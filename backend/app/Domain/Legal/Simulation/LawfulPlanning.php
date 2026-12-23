@@ -329,6 +329,7 @@ final class LawfulPlanning
                 'state' => $spec['state'] ?? null,
                 'sale_key' => $spec['sale_key'] ?? null,
                 'record_key' => $spec['record_key'] ?? null,
+                'entity_key' => $spec['entity_key'] ?? null,
                 'unit' => $spec['unit'] ?? null,
                 'period' => $spec['period'] ?? null,
 

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * How one product stands in one market, why, and what the answer rests on.
+ * How one product stands in one market, why, what the answer rests on, and what is sold of it here.
  *
  * A limit on importing it comes first: a registered product that may not be brought in is not one
  * that may be sold. Nor does a registration say that everything else the market asks for is there.
@@ -11,6 +11,7 @@ import StandingLead from '../StandingLead.vue';
 import { formatDate } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { stateTone } from '../../../lib/legalProducts.js';
+import { soldHere, tradeFacts } from '../../../lib/productTrade.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ file: { type: Object, required: true } });
@@ -44,15 +45,21 @@ const facts = computed(() => {
             key: 'research', label: t('legal.products.file.research'), sentence: true, value: t(`legal.products.file.researchState.${research.state}`),
             note: inLocale(research, 'note', locale.value),
         },
+        ...tradeFacts(props.file, { t, locale: locale.value }),
     ];
 });
+const sold = computed(() => soldHere(props.file, { t, locale: locale.value }));
 </script>
 
 <template>
-  <ul v-if="limits.length > 0" class="limits">
+  <ul v-if="limits.length > 0 || sold" class="limits">
     <li v-for="row in limits" :key="row.id">
       <strong>{{ t(`legal.products.file.limitKind.${row.kind}`) }}</strong>
       <bdi>{{ inLocale(row, 'summary', locale) }}</bdi>
+    </li>
+    <li v-if="sold">
+      <strong>{{ sold.title }}</strong>
+      <span>{{ sold.why }}</span>
     </li>
   </ul>
   <StandingLead

@@ -156,6 +156,7 @@ final class SyncCompleteness extends MirrorCheck
     private function fromRow(object $row, QualityScope $scope, int $connectionId, string $checkedAt): ?Finding
     {
         $step = (string) $row->step_key;
+        $name = self::called($step);
         $company = $row->company_id === null ? null : (int) $row->company_id;
         $missing = (int) ($row->missing_count ?? 0);
 
@@ -174,23 +175,23 @@ final class SyncCompleteness extends MirrorCheck
             'incomplete' => $this->confirmed(
                 $missing > 0 ? Finding::HIGH : Finding::MEDIUM,
                 [
-                    'en' => 'The mirror is missing '.$missing.' '.$step.' record'.($missing === 1 ? '' : 's'),
-                    'ar' => 'تنقص المرآة '.$missing.' سجلاً من '.$step,
+                    'en' => $name['en'].': '.$missing.' record'.($missing === 1 ? '' : 's').' in Odoo and not here',
+                    'ar' => $name['ar'].': سجلات لدى أودو لا توجد هنا، وعددها '.$missing,
                 ],
                 [
-                    'en' => 'Odoo returned '.$row->source_count.' records for this step and the '
-                        .'mirror holds '.$row->local_count.'. A full import has completed for it, '
-                        .'so the gap is not the import still running.',
-                    'ar' => 'أعاد أودو '.$row->source_count.' سجلاً لهذه الخطوة وتحوي المرآة '
-                        .$row->local_count.'. وقد اكتمل لها استيراد كامل، فالفجوة ليست استيراداً ما يزال يعمل.',
+                    'en' => 'Odoo returned '.$row->source_count.' of them and the mirror holds '
+                        .$row->local_count.'. A full import has completed, so the gap is not the '
+                        .'import still running.',
+                    'ar' => 'أعاد أودو منها '.$row->source_count.' وتحوي المرآة '.$row->local_count
+                        .'. وقد اكتمل استيراد كامل، فالفجوة ليست استيراداً ما يزال يعمل.',
                 ],
                 $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company), $checkedAt,
             ),
             'incremental_only' => $this->warning(
                 Finding::MEDIUM,
                 [
-                    'en' => $step.' has never completed a full import',
-                    'ar' => 'لم يكتمل استيراد كامل لـ'.$step.' قط',
+                    'en' => $name['en'].': never imported in full',
+                    'ar' => $name['ar'].': لم يكتمل استيراد كامل قط',
                 ],
                 [
                     'en' => 'The mirror holds '.$row->local_count.' of the '.$row->source_count
@@ -206,35 +207,35 @@ final class SyncCompleteness extends MirrorCheck
             'failed' => $this->confirmed(
                 Finding::HIGH,
                 [
-                    'en' => 'The last run of '.$step.' failed',
-                    'ar' => 'فشل آخر تشغيل لـ'.$step,
+                    'en' => $name['en'].': the last reading failed',
+                    'ar' => $name['ar'].': فشلت آخر قراءة',
                 ],
                 [
-                    'en' => 'Whatever this step reads is as stale as its last success, and the '
-                        .'figures over it are correspondingly behind.',
-                    'ar' => 'فما تقرأه هذه الخطوة قديم بقدر آخر نجاح لها، والأرقام المبنية عليه '
+                    'en' => 'What is held here is as old as the last reading that succeeded, and the '
+                        .'figures over it are behind by as much.',
+                    'ar' => 'ما هو محفوظ هنا قديم بقدر آخر قراءة نجحت، والأرقام المبنية عليه '
                         .'متأخرة بالقدر نفسه.',
                 ],
                 $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company), $checkedAt,
             ),
             'access_restricted' => $this->unknown(
                 [
-                    'en' => 'Odoo refused the integration user access to '.$row->model.', so this '
-                        .'step could not be counted at either end.',
-                    'ar' => 'رفض أودو وصول مستخدم التكامل إلى '.$row->model.'، فتعذّر عدّ هذه '
-                        .'الخطوة من أي طرف.',
+                    'en' => $name['en'].': Odoo refused the integration user access to '.$row->model
+                        .', so nothing could be counted at either end.',
+                    'ar' => $name['ar'].': رفض أودو وصول مستخدم التكامل إلى '.$row->model
+                        .'، فتعذّر العدّ من أي طرف.',
                 ],
                 $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
             ),
             'unverifiable', 'in_progress' => $this->unknown(
                 [
                     'en' => (string) $row->status === 'in_progress'
-                        ? 'A synchronisation is reading '.$step.' right now, so a count taken from '
-                            .'it would be a count of a moving target.'
-                        : 'The count for '.$step.' could not be obtained from Odoo.',
+                        ? $name['en'].': being read right now, so a count taken from it would be a '
+                            .'count of a moving target.'
+                        : $name['en'].': the count could not be obtained from Odoo.',
                     'ar' => (string) $row->status === 'in_progress'
-                        ? 'تقرأ مزامنة '.$step.' الآن، فالعدّ المأخوذ منها عدّ لهدف متحرك.'
-                        : 'تعذّر الحصول على عدّ '.$step.' من أودو.',
+                        ? $name['ar'].': القراءة جارية الآن، فالعدّ المأخوذ منها عدّ لهدف متحرك.'
+                        : $name['ar'].': تعذّر الحصول على العدد من أودو.',
                 ],
                 $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
             ),

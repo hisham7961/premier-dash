@@ -116,20 +116,24 @@ final class WithholdingRates
      *
      * @param  Stretch  $stretch
      * @param  string|null  $country  null asks about suppliers abroad in general
+     * @param  array<string, mixed>  $more  what else is known of whoever is paid, keyed by {@see RecordAttribute}
      * @return Asked
      */
-    public function on(array $stretch, ?string $country, ?string $kind): array
+    public function on(array $stretch, ?string $country, ?string $kind, array $more = []): array
     {
-        return $this->asked[implode('|', [$stretch['from'], $country, $kind])] ??= $this->ask($stretch, $country, $kind);
+        $about = $more === [] ? '' : json_encode($more, JSON_THROW_ON_ERROR);
+
+        return $this->asked[implode('|', [$stretch['from'], $country, $kind, $about])] ??= $this->ask($stretch, $country, $kind, $more);
     }
 
     /**
      * @param  Stretch  $stretch
+     * @param  array<string, mixed>  $more
      * @return Asked
      */
-    private function ask(array $stretch, ?string $country, ?string $kind): array
+    private function ask(array $stretch, ?string $country, ?string $kind, array $more): array
     {
-        $record = [
+        $record = $more + [
             RecordAttribute::PAYER_COUNTRY => $this->home === '' ? null : $this->home,
             RecordAttribute::RECIPIENT_COUNTRY => $country,
             RecordAttribute::PAYMENT_KIND => $kind,

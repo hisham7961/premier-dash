@@ -66,9 +66,10 @@ final class CapabilityRegister
         'POST entities/{entity}/tax-liability-events', 'DELETE tax-liability-events/{event}',
     ];
 
-    /** And about a return that was approved before: that it was handed in, and what the authority said. */
+    /** And about a return that was approved before: that it was handed in, and what the authority said, or says when it is asked. */
     private const ENDS_A_RETURN = [
         'POST filings/{filing}/submissions', 'PUT filings/submissions/{submission}/receipt', 'PUT filings/submissions/{submission}/outcome',
+        'POST filings/submissions/{submission}/check',
     ];
 
     /** @var array<string, Capability>|null */
@@ -143,7 +144,7 @@ final class CapabilityRegister
     private static function declared(): array
     {
         return [
-            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search'], ofAnEntity: ['amounts']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
                 ofAnEntity: ['evidence', 'obligations'],
@@ -230,7 +231,8 @@ final class CapabilityRegister
             new Capability(self::FILINGS, true,
                 addresses: ['custom-reports', 'filing-connections', 'filing-forms', 'filing-layouts', 'filings', 'tax-adjustments', 'taxonomies'],
                 ofAnEntity: ['filing-draft', 'filing-options', 'tax-adjustments'],
-                work: ['legal-filing-recheck'],
+                work: ['legal-filing-recheck', 'legal-filing-answers'],
+                notices: ['legal_filing_answered'],
                 waitsFor: [Prerequisite::OFFICIAL_FORMS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::AUTHORITY_CONNECTION, Prerequisite::TAXONOMY_VALIDATOR],
                 keepsRecords: true,
@@ -289,11 +291,12 @@ final class CapabilityRegister
                 ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
             ),
-            new Capability('cases', true, addresses: ['case-vocabulary', 'cases'], ofAnEntity: ['cases', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability('cases', true, addresses: ['case-vocabulary', 'cases'], ofAnEntity: ['cases', 'cost-budget', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
             new Capability(self::CONTROLS, true,
                 addresses: self::COMPLIANCE_ADDRESSES,
                 ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
                 work: ['compliance-register-upkeep'],
+                notices: ['legal_sanctions_match'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
                 betterWith: [
                     Prerequisite::SANCTIONS_LISTS, Prerequisite::CORPORATE_REGISTER, Prerequisite::INSURER_RECORDS,

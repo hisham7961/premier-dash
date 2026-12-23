@@ -74,6 +74,29 @@ final class FirstReadingOfASecondAccountTest extends TestCase
         self::assertSame([1, 1], [$result['detectors'][0]['candidates'], $result['detectors'][0]['held']]);
     }
 
+    /** The last day to file comes whether the books are here or not. */
+    #[Test]
+    public function an_alert_that_is_not_read_from_odoo_waits_for_no_account(): void
+    {
+        $this->read($this->new, 'sales_orders', whole: false);
+        $waits = WaitingAlerts::now();
+        $legal = array_filter(NotificationTypes::keys(), static fn (string $type): bool => str_starts_with($type, 'legal_'));
+
+        self::assertNotSame([], $legal);
+        self::assertSame([], array_intersect($legal, array_keys(NotificationTypes::READ_FROM_ODOO)));
+
+        foreach (array_diff(NotificationTypes::keys(), array_keys(NotificationTypes::READ_FROM_ODOO)) as $type) {
+            self::assertFalse($waits->hold(new Candidate(
+                type: $type,
+                companyId: $this->arriving->id,
+                dedupeKey: 'found',
+                severity: 'warning',
+                title: 'Something happened',
+                titleAr: 'حدث شيء ما',
+            )), $type);
+        }
+    }
+
     /** One figure over both accounts would leave out most of one of them. */
     #[Test]
     public function what_is_added_up_over_both_accounts_waits_for_both(): void

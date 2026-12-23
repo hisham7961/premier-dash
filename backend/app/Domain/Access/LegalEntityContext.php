@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\Scopes\LegalEntityScope;
 use App\Models\User;
@@ -325,10 +326,13 @@ final class LegalEntityContext
      */
     public static function grantedTo(User $user): array
     {
-        $context = new self(new CompanyContext);
-        $context->user = $user;
+        // A page that names everybody who may do something asks this of each of them again and again.
+        return ReadOnce::of('entities given to '.$user->id, static function () use ($user): array {
+            $context = new self(new CompanyContext);
+            $context->user = $user;
 
-        return $context->grantedIds();
+            return $context->grantedIds();
+        });
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\OrderLineBasis;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\TaxPresentation;
@@ -22,6 +23,7 @@ use App\Models\InvoiceItem;
 use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\SalesOrder;
+use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -133,6 +135,36 @@ final class DownPaymentsOnOrdersTest extends TestCase
         self::assertStringContainsString('1 of these 3 lines', $order['items_remarks'][0]['en']);
     }
 
+    /**
+     * The sales overview lists its products from a sum of its own. It added dozens to pieces and pieces to
+     * kilograms, beside a total that converted the ones and refused the others.
+     */
+    #[Test]
+    public function the_lists_of_the_sales_overview_decide_a_quantity_like_the_total_above_them(): void
+    {
+        $piece = $this->unit('Units', 1, '1');
+        $cartons = $this->product('Synthetic cartons', 'consu');
+        $this->line($cartons, '4', '4', '4', null, $piece);
+        $this->line($cartons, '2', '2', '2', null, $this->unit('Dozens', 1, '12'));
+        $powder = $this->product('Synthetic powder', 'consu');
+        $this->line($powder, '4', '4', '4', null, $piece);
+        $this->line($powder, '3', '3', '3', null, $this->unit('Kilograms', 2, '1'));
+        $this->line($this->product('Installation', 'service'), '1', '1', '1', null, $piece);
+        $this->line($this->product('Deposit', 'service'), '1', '0', '1', true, $piece);
+
+        $sales = $this->getJson('/api/v1/sales?range=custom&start=2026-06-01&end=2026-06-30')->assertOk()->json('data');
+        $listed = collect($sales['top_products'])->keyBy('name')->map(static fn (array $row): array => [
+            $row['quantity'] === null ? null : (string) BigDecimal::of($row['quantity'])->strippedOfTrailingZeros(), $row['quantity_state'], $row['quantity_reason'],
+        ]);
+
+        self::assertSame(['10', Metric::OK, null], $listed['Synthetic goods']);
+        self::assertSame(['28', Metric::OK, null], $listed['Synthetic cartons'], 'four pieces and two dozen');
+        self::assertSame([null, Metric::UNAVAILABLE, Unavailable::UNITS_DO_NOT_CONVERT], $listed['Synthetic powder']);
+        self::assertSame(['1', Metric::ESTIMATED, null], $listed['Installation']);
+        self::assertSame(['0', Metric::OK, null], $listed['Deposit'], 'its money is listed, and it is no unit of anything');
+        self::assertSame([Metric::UNAVAILABLE], array_column($sales['top_brands'], 'quantity_state'), 'pieces and kilograms');
+    }
+
     /** A no would call the line goods, and nobody said so. */
     #[Test]
     public function an_odoo_without_the_field_leaves_no_answer_and_not_a_no(): void
@@ -159,7 +191,16 @@ final class DownPaymentsOnOrdersTest extends TestCase
         ]);
     }
 
-    private function line(?Product $product, string $ordered, string $delivered, string $invoiced, ?bool $isDownPayment): void
+    private function unit(string $name, int $category, string $pieces): UnitOfMeasure
+    {
+        return UnitOfMeasure::query()->create([
+            'odoo_connection_id' => $this->account->id, 'odoo_id' => 300 + UnitOfMeasure::query()->count(), 'name' => $name,
+            'reference_name' => $category === 1 ? 'Units' : $name, 'category_odoo_id' => $category, 'factor_inv' => $pieces,
+            'active' => true, 'synced_at' => now(),
+        ]);
+    }
+
+    private function line(?Product $product, string $ordered, string $delivered, string $invoiced, ?bool $isDownPayment, ?UnitOfMeasure $unit = null): void
     {
         $sequence = DB::table('sales_order_items')->count() + 1;
         $amount = $ordered === '0' ? '0' : (string) ((int) $ordered * 5);
@@ -170,7 +211,7 @@ final class DownPaymentsOnOrdersTest extends TestCase
             'product_odoo_id' => $product?->odoo_id, 'name' => $product?->name ?? 'Down payment', 'product_uom_qty' => $ordered,
             'qty_delivered' => $delivered, 'qty_invoiced' => $invoiced, 'price_unit' => '5', 'discount' => '0',
             'price_subtotal' => $amount, 'price_total' => $amount, 'price_tax' => '0', 'currency_code' => 'KWD',
-            'sequence' => $sequence, 'is_downpayment' => $isDownPayment, 'order_date' => '2026-06-10 09:00:00',
+            'sequence' => $sequence, 'is_downpayment' => $isDownPayment, 'uom_id' => $unit?->id, 'order_date' => '2026-06-10 09:00:00',
             'synced_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
     }

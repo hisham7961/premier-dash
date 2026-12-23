@@ -150,6 +150,11 @@ final class Receivables implements Detector
             ];
         }
 
+        // A balance that misses books or was approximated says so, as it does on the finance page.
+        if ($now->isEstimated() && ($said = $now->basisIn('en')) !== null) {
+            $limitations[] = ['en' => $said, 'ar' => (string) $now->basisIn('ar')];
+        }
+
         return [new Insight(
             kind: $this->key(),
             severity: $change->isGreaterThanOrEqualTo(BigDecimal::of(self::URGENT)) ? Insight::URGENT : Insight::NOTABLE,

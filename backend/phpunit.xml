@@ -43,6 +43,9 @@
         <env name="ODOO_PROVIDER" value="mock"/>
         <env name="ODOO_API_KEY" value=""/>
         <env name="FCM_ENABLED" value="false"/>
+        <!-- Whether this machine has Tesseract installed must not decide what a test sees. The tests of
+             text recognition connect an engine themselves. -->
+        <env name="TEXT_RECOGNITION" value="false"/>
         <env name="PREMIER_DEMO_MODE" value="true"/>
     </php>
 </phpunit>

@@ -14,7 +14,8 @@ final readonly class ProposedValue
      *
      * These are not probabilities and nothing measured them. `CLEAR` is a labelled value written one
      * way, `LIKELY` a value whose label says less, `UNSURE` a date that reads two ways. They order a
-     * review queue, and the screens show them in words.
+     * review queue, and the screens show them in words. A value from a page that was recognised from a
+     * picture is never surer than that page.
      */
     public const CLEAR = '0.9000';
 
@@ -29,6 +30,14 @@ final readonly class ProposedValue
         public Passage $passage,
         public string $confidence,
     ) {}
+
+    /** @param  string|null  $ceiling  null where nothing holds it down */
+    public function noSurerThan(?string $ceiling): self
+    {
+        return $ceiling === null || bccomp($this->confidence, $ceiling, 4) <= 0
+            ? $this
+            : new self($this->key, $this->value, $this->passage, $ceiling);
+    }
 
     /** The same value read twice is one proposal. */
     public function identity(): string

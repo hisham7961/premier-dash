@@ -33,6 +33,12 @@ final class SupposedChanges
         'other_costs' => ['Other costs that would come with it are not stated and are not in this profit.', 'التكاليف الأخرى التي تأتي معه غير مذكورة، وليست في هذا الربح.'],
     ];
 
+    /** What is said where one half of a profit was typed for a company that has books of its own. */
+    private const ONE_HALF = [
+        'supposed_turnover' => ['What it would sell in a year is not stated, so no profit is worked out from the costs typed here.', 'ما سيبيعه في سنة غير مذكور، فلا يُحتسب ربح من التكاليف المكتوبة هنا.'],
+        'running_costs' => ['What running it costs in a year is not stated, so no profit is worked out from the turnover typed here.', 'تكلفة تشغيله في سنة غير مذكورة، فلا يُحتسب ربح من الإيراد المكتوب هنا.'],
+    ];
+
     /** What is said of a cost that is neither typed, researched nor stated by a rule. */
     private const NOT_KNOWN = [
         ExpansionDimension::FORMATION_COST => ['What forming it costs is neither stated nor researched.', 'تكلفة التأسيس غير مذكورة ولم يبحثها أحد.'],
@@ -168,6 +174,9 @@ final class SupposedChanges
             $change->profitEitherWay = SupposedAmount::of($turnover, $change->currency)->minus(SupposedAmount::of($costs, $change->currency));
         } elseif ($change->entity === null) {
             $change->profitEitherWay = $this->typed($run, $change, $turnover === null ? 'supposed_turnover' : 'running_costs');
+        } elseif ($turnover !== null || $costs !== null) {
+            $missing = $turnover === null ? 'supposed_turnover' : 'running_costs';
+            $change->lacks($missing, self::ONE_HALF[$missing]);
         }
 
         $this->listed($outcome, $change);
@@ -308,18 +317,30 @@ final class SupposedChanges
     }
 
     /**
-     * The costs the answer lists for this place. What is paid on leaving is no cost of coming.
+     * The costs the answer lists for this place. What is paid on leaving is no cost of coming, and
+     * where its amount is known it is said that it was not taken off.
      *
      * @param  array<string, mixed>  $outcome
      */
     private function listed(array $outcome, SupposedChange $change): void
     {
         foreach ($outcome['costs']['items'] ?? [] as $item) {
-            if ($item['jurisdiction_id'] !== $change->place || $item['paid'] === ScenarioCosts::ON_LEAVING) {
+            if ($item['jurisdiction_id'] !== $change->place) {
                 continue;
             }
 
             $amount = SupposedAmount::read($item['amount']);
+
+            if ($item['paid'] === ScenarioCosts::ON_LEAVING) {
+                if ($amount->isKnown()) {
+                    $change->note(
+                        $item['label'].' is listed with the costs and is not taken off here, because whether this change needs it is not settled.',
+                        $item['label_ar'].' مذكورة مع التكاليف ولا تُطرح هنا، لأنه لم يُبَتّ في حاجة هذا التغيير إليها.',
+                    );
+                }
+
+                continue;
+            }
 
             // A cost this reader may not see is there, and says so itself.
             if (! $amount->isKnown() && $item['amount']->reason !== Unavailable::NOT_PERMITTED) {

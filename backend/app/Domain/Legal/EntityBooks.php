@@ -18,6 +18,7 @@ use App\Models\Currency;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -229,6 +230,19 @@ final class EntityBooks
         return DB::table('companies')->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
             ->distinct()->orderBy('odoo_connection_id')->pluck('odoo_connection_id')
             ->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    /**
+     * The same companies, those of each account together, for whoever may read them one after the other.
+     *
+     * @param  list<int>  $companies
+     * @return list<list<int>>
+     */
+    public static function byAccount(array $companies): array
+    {
+        return array_values(DB::table('companies')->whereIn('id', $companies)->orderBy('odoo_connection_id')->orderBy('id')
+            ->get(['id', 'odoo_connection_id'])->groupBy('odoo_connection_id')
+            ->map(static fn (Collection $some): array => $some->pluck('id')->map(intval(...))->all())->all());
     }
 
     /**
@@ -445,6 +459,32 @@ final class EntityBooks
                 ->orWhereExists($onRecord))
             ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))
             ->exists();
+    }
+
+    /**
+     * The one entity whose books these are, by its number, or null where that is not settled.
+     *
+     * For what is filed under the entity whoever is reading. {@see entityOf()} is for a reader, and says
+     * why there is no answer.
+     */
+    public static function ownerOf(int $companyId): ?int
+    {
+        $owners = self::ownersOf($companyId);
+
+        return count($owners) === 1 ? $owners[0] : null;
+    }
+
+    /** @return list<int> every entity these are on record as the books of. More than one is not settled yet. */
+    public static function ownersOf(int $companyId): array
+    {
+        return DB::table('legal_entity_companies')
+            ->where('company_id', $companyId)
+            ->where('link_state', 'verified')
+            ->distinct()
+            ->orderBy('legal_entity_id')
+            ->pluck('legal_entity_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**

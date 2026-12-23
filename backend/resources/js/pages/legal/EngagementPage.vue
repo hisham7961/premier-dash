@@ -130,7 +130,7 @@ const answer = (request) => ({
     action: t('legal.adviser.answer.act'),
     said: t('legal.adviser.answer.said'),
     fields: [
-        { key: 'answer', type: 'long', label: t('legal.adviser.answer.words') },
+        { key: 'answer', type: 'long', label: t('legal.adviser.answer.words'), hint: request.is_for_a_closing ? t('legal.adviser.answer.forClosing') : null },
         offered.paper(entity.value, { key: 'document_id', label: t('legal.adviser.answer.paper'), hint: t('legal.adviser.answer.paperHint') }),
     ],
     send: (body) => api.answer(entity.value, id.value, request.id, body),

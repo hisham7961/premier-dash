@@ -18,6 +18,7 @@ use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -341,18 +342,26 @@ final class TaxWorkpapers
         return (string) $exact->toScale(max($exact->getScale(), CurrencyPrecision::for($currency)));
     }
 
-    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string}>  $legs */
+    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string, units?: string, list_id?: int}>  $legs */
     private static function legs(array $legs, bool $arabic): ?string
     {
         return $legs === [] ? null : implode($arabic ? '، ثم ' : ', then ', array_map(
-            static fn (array $leg): string => match (true) {
-                $leg['does'] === 'divides' && $arabic => 'مقسوماً على '.$leg['rate'],
-                $leg['does'] === 'divides' => 'divided by '.$leg['rate'],
-                $arabic => 'مضروباً في '.$leg['rate'],
-                default => 'multiplied by '.$leg['rate'],
-            }.($arabic
-                ? ' ('.$leg['currency'].' لكل '.$leg['per'].'، نُشر '.$leg['published_on'].')'
-                : ' ('.$leg['currency'].' for one '.$leg['per'].', published '.$leg['published_on'].')'),
+            static function (array $leg) use ($arabic): string {
+                $units = (string) ($leg['units'] ?? '1');
+                $divides = $leg['does'] === 'divides';
+                $each = $units === '1' ? '' : match (true) {
+                    $divides && $arabic => ' ومضروباً في '.$units,
+                    $divides => ' and multiplied by '.$units,
+                    $arabic => ' ومقسوماً على '.$units,
+                    default => ' and divided by '.$units,
+                };
+                $published = isset($leg['list_id']);
+                $on = PeriodName::day((string) $leg['published_on'], $arabic ? 'ar' : 'en');
+
+                return ($arabic ? ($divides ? 'مقسوماً على ' : 'مضروباً في ') : ($divides ? 'divided by ' : 'multiplied by ')).$leg['rate'].$each.($arabic
+                    ? ' ('.$leg['currency'].' لكل '.($units === '1' ? '' : $units.' ').$leg['per'].($published ? '، نشرته الجهة الرسمية ليوم ' : '، نُشر في ').$on.')'
+                    : ' ('.$leg['currency'].' for '.($units === '1' ? 'one' : $units).' '.$leg['per'].($published ? ', published by the authority for ' : ', published on ').$on.')');
+            },
             $legs,
         ));
     }

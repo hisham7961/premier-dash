@@ -188,6 +188,7 @@ final readonly class TaxesOnRecord
             ->where('legal_entity_id', $entity->id)
             ->whereIn('applicability', ['yes', 'unknown'])
             ->whereDate('period_start', '<=', $to)->whereDate('period_end', '>=', $from)
+            ->exceptToRegister()
             ->orderBy('period_start')->orderBy('id')->get() as $duty) {
             $tax = self::taxOf($duty);
 

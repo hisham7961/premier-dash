@@ -23,8 +23,10 @@ import { lacking, nameOf, PART_TONES } from '../../../lib/entityWords.js';
 import { partOf, partPath } from '../../../lib/entityParts.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const { entityId } = useEntityRecord();
 
 const twin = useAbout((entity, signal) => api.twin(entity, signal));
@@ -69,6 +71,12 @@ const position = computed(() => data.value.position);
 /** A company that is not on Odoo is read from the entries of its own books. */
 const ownEntries = computed(() => position.value.books?.read_from === 'own_entries');
 const saidOfBooks = computed(() => (locale.value === 'ar' ? position.value.books?.said_ar : position.value.books?.said));
+/** Its taxes are read line by line over the same year, where that year is one a tax page can be asked for. */
+const taxLines = computed(() => {
+    const [year, begins] = [position.value.tax?.from?.slice(0, 4), position.value.tax?.from?.slice(4)];
+
+    return begins === '-01-01' ? opens(`/legal/tax-position/reconciliation?entity=${entityId.value}&period=${year}`) : null;
+});
 const figures = computed(() => [
     ...position.value.figures.map((figure) => ({
         key: `${figure.key}-${figure.window}`,
@@ -78,7 +86,7 @@ const figures = computed(() => [
         note: formatDateRange(figure.from, figure.to, locale.value),
     })),
     ...(position.value.tax ? ['collected', 'paid', 'net'].map((key) => ({
-        key: `tax-${key}`, label: t(`legal.twin.tax.${key}`), metric: position.value.tax[key], kind: 'money',
+        key: `tax-${key}`, label: t(`legal.twin.tax.${key}`), metric: position.value.tax[key], kind: 'money', to: taxLines.value,
         note: formatDateRange(position.value.tax.from, position.value.tax.to, locale.value),
     })) : []),
 ]);

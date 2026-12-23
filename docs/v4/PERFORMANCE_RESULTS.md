@@ -310,10 +310,25 @@ asks no Odoo, empties no cache and touches no other database. Leave the machine 
 ends with 1 where a case failed or came back with less than there is. A case over its budget does not make
 it fail: it is named in section 2, and reading that is the work.
 
-On your own data: restore a backup under a name with `bench` in it, never the database people work on,
-bring it up with `premier:upgrade`, and run the last four scripts of
-[`tools/bench/README.md`](../../tools/bench/README.md) against it. They write a token and what is needed to
-make a file, and take both back.
+On your own data, from a backup under a name with `bench` in it, and never on the database people work on:
+
+```bash
+BACKUP_IDENTITY=premier-backup.key bash scripts/restore.sh <archive> premier_bench_own
+(                                               # what is set in these brackets ends with them
+  source tools/upgrade/older-release.sh
+  nothing_leaves "$(mktemp -d)"                 # no mail, no notice, no request to anybody, no job for the workers
+  works_on "$PWD" premier_bench_own || exit 1   # a configuration that was cached would name another database
+  (cd backend && DB_DATABASE=premier_bench_own php artisan premier:upgrade)
+  php tools/bench/every-address.php --database=premier_bench_own
+  php tools/bench/api.php --database=premier_bench_own --runs=15 --json=own.json
+  php tools/bench/beside-evaluation.php --database=premier_bench_own
+)
+dropdb premier_bench_own
+```
+
+Tried with a backup of `main` with invented records. A page of something the business does not have is
+named as empty, and the script then ends with 2. The scripts ask as the first owner who can sign in. The
+token and the files they need for it they take back, and what the evaluation wrote goes with the copy.
 
 ## 10. What these figures do not say
 

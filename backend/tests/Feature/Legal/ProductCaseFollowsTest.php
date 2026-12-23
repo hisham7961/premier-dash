@@ -231,6 +231,49 @@ final class ProductCaseFollowsTest extends TestCase
         self::assertStringNotContainsStringIgnoringCase('fixture reporter', $trail);
     }
 
+    /** Whoever is cleared to know who owns a company is not cleared by that to know who was hurt, nor the other way round. */
+    #[Test]
+    public function the_words_of_work_about_a_report_are_for_whoever_may_read_the_report_wherever_work_is_listed(): void
+    {
+        $report = $this->report();
+        $this->ask($this->officer, 'POST', "product-adverse-events/{$report}/tasks", [
+            'title' => 'Ask whether the wound has healed', 'responsible_user_id' => $this->clerk->id, 'target_on' => '2026-12-29',
+        ])->assertCreated();
+        Task::query()->withoutGlobalScopes()->create([
+            'scope_kind' => Task::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->entity->id, 'kind' => Task::RISK_CORRECTIVE_ACTION,
+            'title' => 'Write to Saffron', 'state' => Task::OPEN, 'target_on' => '2026-12-28',
+            'created_by' => $this->officer->id, 'assigned_to' => $this->clerk->id, 'assigned_by' => $this->officer->id, 'assigned_at' => now(),
+        ]);
+
+        $lists = [
+            'the board' => ['tasks', 'data'],
+            'everybody\'s work' => ['inbox/everybody', 'data'],
+            'the calendar' => ['calendar?from=2026-12-01&to=2026-12-31&kinds[]=task', 'data.entries'],
+            'the tower' => ['control-tower', 'data.figures.tasks_open.meta.rows'],
+        ];
+
+        // The officer may read about the person and not who the parties are, and the clerk the other way round.
+        foreach ([[$this->officer, 'wound', 'Saffron'], [$this->clerk, 'Saffron', 'wound']] as [$reader, $told, $kept]) {
+            foreach ($lists as $where => [$path, $rows]) {
+                $answer = $this->ask($reader, 'GET', $path)->assertOk();
+                self::assertCount(2, $answer->json($rows), "{$where} leaves work out");
+                self::assertStringContainsString($told, (string) $answer->getContent(), $where);
+                self::assertStringNotContainsString($kept, (string) $answer->getContent(), $where);
+            }
+
+            $found = fn (string $word): array => collect($this->ask($reader, 'GET', 'search?q='.$word)->assertOk()->json('data.groups'))->where('type', 'legal_task')->all();
+            self::assertNotSame([], $found($told));
+            self::assertSame([], $found($kept), 'a search says that there is work with this word in it');
+        }
+
+        // Whoever was given it is not told on a list what it says, and reads it on the report it is about.
+        $mine = collect($this->ask($this->clerk, 'GET', 'inbox')->assertOk()->json('data'))->firstWhere('work', Task::REPORT_ACTION);
+        self::assertSame([null, true], [$mine['title'], $mine['is_title_withheld']]);
+        self::assertStringStartsWith("/legal/products/reports/{$report}", $mine['link']);
+        self::assertSame('Ask whether the wound has healed', $this->onTheReport($report, $this->clerk)->json('data.tasks.0.title'));
+        self::assertNull($this->onTheReport($report, $this->reader)->json('data.tasks.0.title'));
+    }
+
     #[Test]
     public function only_whoever_may_read_about_the_person_writes_the_letter_or_puts_the_report_right(): void
     {

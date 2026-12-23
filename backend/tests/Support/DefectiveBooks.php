@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class DefectiveBooks
 {
+    /** The product of the one check that asks what is on file for it, as every account here numbers it. */
+    public const PRODUCT_ON_FILE = 7700;
+
     /**
      * One way to be wrong for each check, in the company the books belong to.
      *
@@ -130,6 +133,11 @@ final class DefectiveBooks
                 $books->bill('BILL/1', '2026-03-10');
                 $books->readPapers();
             },
+            // The register the test hands this check keeps a file of it for the company's own country alone.
+            'sold_without_a_product_file' => static fn (MirroredBooks $books) => $books->invoice('INV/1', '2026-03-10', [
+                'partner' => $books->partner('Fixture customer abroad', ['country_code' => 'AE']),
+                'product' => $books->product('Fixture serum', odooId: self::PRODUCT_ON_FILE),
+            ]),
         ];
     }
 }

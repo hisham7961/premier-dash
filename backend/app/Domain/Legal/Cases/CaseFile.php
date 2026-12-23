@@ -399,7 +399,9 @@ final class CaseFile
                 'recorded_at' => CarbonImmutable::now(),
             ]);
 
-            Corrections::say($this->audit, self::CORRECTED, $held, $changes, self::PARTIES, ['legal_case_change_id' => (int) $change->id, 'kind' => $kind], $by);
+            // A court goes by its name there as well, which somebody typed: with a day it says who the
+            // other side is.
+            Corrections::say($this->audit, self::CORRECTED, $held, $changes, [...self::PARTIES, 'forum_name'], ['legal_case_change_id' => (int) $change->id, 'kind' => $kind], $by);
 
             return [$held->fresh() ?? $held, []];
         });

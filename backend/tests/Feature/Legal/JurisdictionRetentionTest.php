@@ -313,6 +313,9 @@ final class JurisdictionRetentionTest extends TestCase
             // A list of holidays that belonged to nowhere would answer for nowhere.
             'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_holidays.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            // Nor may a published rate stop saying whose it is.
+            'legal_exchange_rate_lists.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_exchange_rates.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
             // is part of its identity — the unique index that deduplicates obligations is keyed on it

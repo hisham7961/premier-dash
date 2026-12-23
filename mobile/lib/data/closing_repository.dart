@@ -40,11 +40,23 @@ class ClosingRepository {
   Future<bool> undo(int id, String step) =>
       _done(_api.delete('$_base/periods/$id/checklist/$step'));
 
+  /// The colleagues who could be asked for something this period needs.
+  Future<List<Json>> peopleToAsk(int id) async =>
+      rowsOf((await _api.get('$_base/periods/$id/missing-data/people'))['data']);
+
   Future<bool> askFor(int id, Json body) =>
       _done(_api.post('$_base/periods/$id/missing-data', body: body));
 
   Future<bool> settle(int question, Json body) =>
       _done(_api.post('$_base/missing-data/$question', body: body));
+
+  /// Whether the period waits for what an adviser asked for. It is answered on the page of their
+  /// engagement.
+  Future<bool> awaitRequest(int id, int request) =>
+      _done(_api.put('$_base/periods/$id/adviser-requests/$request'));
+
+  Future<bool> awaitNoLonger(int id, int request) =>
+      _done(_api.delete('$_base/periods/$id/adviser-requests/$request'));
 
   Future<bool> explain(int id, String check, Json body) =>
       _done(_api.put('$_base/periods/$id/findings/$check/explanation', body: body));

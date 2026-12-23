@@ -10,6 +10,7 @@ use App\Domain\Legal\Advisers\AdviceRequests;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingDocuments;
 use App\Domain\Legal\Closing\ClosingExceptions;
@@ -25,6 +26,7 @@ use App\Domain\Legal\CrossBorder\Treaties;
 use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
+use App\Domain\Legal\Exchange\RateLists;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Modules\Records\PaperReadings;
 use App\Domain\Legal\Monitoring\SourceChanges;
@@ -70,7 +72,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.drafted', 'legal.governance_act.revised', 'legal.governance_act.discarded', 'legal.governance_act.recorded',
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
-        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn', AdviceAwaited::TIED, AdviceAwaited::UNTIED],
         ClosingExplanations::class => ['legal.closing_finding_explained_withdrawn'],
         ClosingDocuments::class => ['legal.closing_document_attached_withdrawn'],
         ClosingReopening::class => [ClosingWorkspace::REOPENED],
@@ -96,6 +98,10 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Treaties::class => [
             'legal.treaty_version.drafted', 'legal.treaty_version.redrafted', 'legal.treaty_version.verified',
             'legal.treaty_version.activated', 'legal.treaty_version.withdrawn',
+        ],
+        RateLists::class => [
+            'legal.exchange_rates.recorded', 'legal.exchange_rates.corrected', 'legal.exchange_rates.approved',
+            'legal.exchange_rates.refused', 'legal.exchange_rates.withdrawn',
         ],
         OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
         OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],

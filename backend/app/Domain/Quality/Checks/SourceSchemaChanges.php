@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality\Checks;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
+use App\Domain\Support\PeriodName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -127,10 +129,11 @@ final class SourceSchemaChanges extends MirrorCheck
             // one rename that cost a figure.
             $wanted = ModelRegistry::allFields($model);
             $lost = array_values(array_intersect($disappeared, $wanted));
+            $on = BusinessTime::dayOf(CarbonImmutable::parse((string) $row->shape_changed_at));
 
             $evidence = [
                 'model' => $model,
-                'changed_at' => (string) $row->shape_changed_at,
+                'changed_at' => self::moment($row->shape_changed_at),
                 'fields_appeared' => count($appeared),
                 'fields_disappeared' => count($disappeared),
                 'fields_this_platform_needs_that_went' => $lost,
@@ -144,14 +147,14 @@ final class SourceSchemaChanges extends MirrorCheck
                     [
                         'en' => $model.' lost '.count($lost).' field'.(count($lost) === 1 ? '' : 's')
                             .' this platform reads',
-                        'ar' => 'فقد '.$model.' '.count($lost).' حقلاً تقرؤها هذه المنصة',
+                        'ar' => 'فقد '.$model.' حقولاً تقرؤها هذه المنصة، وعددها '.count($lost),
                     ],
                     [
-                        'en' => 'Gone since '.$row->shape_changed_at.': '.implode(', ', $lost)
+                        'en' => 'Gone since '.PeriodName::day($on, 'en').': '.implode(', ', $lost)
                             .'. Odoo renames fields between versions, so this is most often an '
                             .'upgrade rather than a deletion — but until the new name is '
                             .'registered, every figure that needed the field is unavailable.',
-                        'ar' => 'غاب منذ '.$row->shape_changed_at.': '.implode('، ', $lost)
+                        'ar' => 'غاب منذ '.PeriodName::day($on, 'ar').': '.implode('، ', $lost)
                             .'. ويغيّر أودو أسماء الحقول بين الإصدارات، فهذا في الغالب ترقية لا '
                             .'حذف — لكن إلى أن تُسجَّل التسمية الجديدة، يبقى كل رقم احتاج الحقل غير متاح.',
                     ],
@@ -161,8 +164,8 @@ final class SourceSchemaChanges extends MirrorCheck
                 : $this->warning(
                     Finding::LOW,
                     [
-                        'en' => $model.' changed shape on '.CarbonImmutable::parse((string) $row->shape_changed_at)->toDateString(),
-                        'ar' => 'تغيّر شكل '.$model.' في '.CarbonImmutable::parse((string) $row->shape_changed_at)->toDateString(),
+                        'en' => $model.' changed shape on '.PeriodName::day($on, 'en'),
+                        'ar' => 'تغيّر شكل '.$model.' في '.PeriodName::day($on, 'ar'),
                     ],
                     [
                         'en' => count($appeared).' field'.(count($appeared) === 1 ? '' : 's')
@@ -170,7 +173,7 @@ final class SourceSchemaChanges extends MirrorCheck
                             .'went is a field this platform reads. Reported so the date is on '
                             .'record: it is usually an Odoo upgrade, and knowing when it happened '
                             .'is what connects it to anything that changed on the same day.',
-                        'ar' => 'ظهر '.count($appeared).' حقلاً وغاب '.count($disappeared)
+                        'ar' => 'عدد الحقول التي ظهرت '.count($appeared).' والتي غابت '.count($disappeared)
                             .'، وليس في الغائب حقلٌ تقرؤه هذه المنصة. ويُعرض ليُسجَّل التاريخ: فهو '
                             .'غالباً ترقية لأودو، ومعرفة موعدها هي ما يربطها بأي شيء تغيّر في اليوم نفسه.',
                     ],

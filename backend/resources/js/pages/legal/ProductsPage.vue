@@ -11,6 +11,7 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
 import ProductTabs from '../../components/legal/products/ProductTabs.vue';
@@ -26,10 +27,11 @@ import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { formatDate, formatNumber } from '../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { counted } from '../../lib/legalRisk.js';
 import { daysText, daysTone, fileCounts, paperName, stateTone } from '../../lib/legalProducts.js';
+import { salesNotes, soldTo } from '../../lib/productTrade.js';
 
 const { t, tn, locale } = useI18n();
 const terminology = useTerminologyStore();
@@ -72,6 +74,10 @@ const columns = computed(() => [
     ...markets.value.map((market) => ({ key: `market-${market.id}`, label: inLocale(market, 'name', locale.value), market })),
 ]);
 
+/** The countries a product goes to with no file of it in force there. A country named by two companies is said once. */
+const soldWithout = (row) => (row.sold_without?.length
+    ? t('legal.products.trade.listed', { countries: formatList([...new Set(row.sold_without.map((line) => soldTo(line.country, locale.value)))], locale.value) })
+    : null);
 const stateIn = (row, market) => row.markets.find((square) => square.jurisdiction_id === market.id)?.state ?? 'not_recorded';
 const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ...row, key: `${row.what}-${row.id}-${row.file_id}` })));
 </script>
@@ -133,6 +139,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
             <template #cell-name="{ row }">
               <router-link :to="`/legal/products/${row.id}`" class="record" @click.stop><bdi>{{ row.name }}</bdi></router-link>
               <span v-if="row.reference" class="code"><bdi>{{ row.reference }}</bdi></span>
+              <span v-if="soldWithout(row)" class="without">{{ soldWithout(row) }}</span>
             </template>
             <template v-for="market in markets" :key="market.id" #[`cell-market-${market.id}`]="{ row }">
               <span v-if="stateIn(row, market) === 'not_recorded'" class="quiet">{{ t('legal.products.state.not_recorded') }}</span>
@@ -144,6 +151,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
           {{ isolateFigures(t('legal.products.marketsLeftOut', { shown: markets.length, total: meta.markets_total })) }}
         </p>
         <TablePager v-if="meta.total > 0" :meta="meta" @page="setPage" @per-page="setPerPage" />
+        <ListNotes :notes="salesNotes(meta.sales, { t, locale })" />
       </ResourceState>
     </PageSection>
   </LegalPage>
@@ -155,6 +163,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
 .record { color: var(--text); font-weight: 600; text-decoration: none; }
 .record:hover { color: var(--brand-ink); text-decoration: underline; }
 .code { display: block; font-size: 12.5px; color: var(--text-muted); }
+.without { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--warning-text); }
 .quiet { font-size: 13px; color: var(--text-muted); }
 .more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
 @media (min-width: 641px) {

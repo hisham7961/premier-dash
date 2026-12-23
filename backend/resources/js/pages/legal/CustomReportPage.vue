@@ -24,8 +24,8 @@ import { useCompanyResource, useRecordId } from '../../composables/useLegalScope
 import { useDialog } from '../../composables/useDialog.js';
 import { useDownload } from '../../composables/useDownload.js';
 import { useReportForm } from '../../composables/useReportForm.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { isFigure, madeOf } from '../../lib/customReports.js';
+import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
+import { isFigure, isForAProgram, madeOf } from '../../lib/customReports.js';
 import { tokenOf } from '../../lib/download.js';
 import { formatName } from '../../lib/filings.js';
 import { formatBucket, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
@@ -100,7 +100,8 @@ const remove = () => dialog.ask({
 });
 
 const { fetching, download } = useDownload();
-const take = () => download(async () => exportsApi.download(tokenOf((await api.export(one.value.id)).data.download_url)), `${one.value.name}.${one.value.format}`);
+const take = () => download(async () => exportsApi.download(tokenOf((await api.export(one.value.id)).data.download_url)), `${one.value.name}.${one.value.format}`, 'file');
+const takeSchema = () => download(() => api.schema(one.value.id, one.value.format), `${one.value.name}.${one.value.format === 'xml' ? 'xsd' : 'schema.json'}`, 'schema');
 </script>
 
 <template>
@@ -118,14 +119,18 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
       <template v-else>
         <LeadFigure :label="t('legal.filing.period')" :statement="formatDateRange(meta.period.from, meta.period.to, locale)">
           <FactList :facts="facts" />
+          <div v-if="isForAProgram(one.format)" class="program">
+            <p>{{ t('legal.filing.reports.schemaFor') }}</p>
+            <UiButton size="sm" variant="ghost" :loading="fetching === 'schema'" @click="takeSchema">{{ t('legal.filing.reports.schema') }}</UiButton>
+          </div>
           <template v-if="rows.length > 0" #answer>
-            <UiButton v-if="auth.can('reports.export') && !one.file_needs" variant="primary" class="take" :loading="fetching !== null" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
+            <UiButton v-if="auth.can('reports.export') && !one.file_needs" variant="primary" class="take" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
             <FileNeeds v-else class="take" :needs="one.file_needs" />
           </template>
         </LeadFigure>
 
         <PageSection :title="t('legal.filing.reports.rows')" framed>
-          <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.filing.reports.noRows')">
+          <DataTable :columns="columns" :rows="rows" :empty-text="saidIn(meta.unanswered, locale) ?? t('legal.filing.reports.noRows')">
             <template v-for="column in columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
               <template v-if="value === null || value === ''">—</template>
               <template v-else-if="column.type === 'date'">{{ formatBucket(value, one.grain, locale, { long: true }) }}</template>
@@ -146,6 +151,8 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
 
 <style scoped>
 .take { margin-block-start: 14px; }
+.program { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.program p { flex: 1 1 18rem; margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 5px; }
 .why { display: inline-block; max-width: 22ch; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); white-space: normal; }
 </style>

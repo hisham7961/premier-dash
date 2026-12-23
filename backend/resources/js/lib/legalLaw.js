@@ -76,7 +76,7 @@ export const stepRows = (path, { t, locale }) => path.steps.map((step) => ({
     done: step.state === 'done',
     about: [
         step.state === 'done' && inOneLine([step.by && asWritten(step.by), step.at && formatDateTime(step.at, locale)], locale),
-        step.state === 'open' && t('legal.law.noCases'),
+        step.state === 'open' && said(step.note, locale),
     ].filter(Boolean),
     ...(step.state === 'now' ? { state: t('legal.law.now'), tone: 'warning' } : {}),
 }));

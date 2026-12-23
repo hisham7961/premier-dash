@@ -13,6 +13,8 @@ use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\DeductionLaw;
 use App\Domain\Intelligence\Audit\DeductionRule;
 use App\Domain\Intelligence\Audit\DeductionRules;
+use App\Domain\Intelligence\Audit\ProductOnFile;
+use App\Domain\Intelligence\Audit\ProductPapers;
 use App\Domain\Intelligence\Audit\RelatedParties;
 use App\Domain\Intelligence\Audit\RelatedParty;
 use App\Models\Company;
@@ -216,6 +218,16 @@ final class EveryCheckIsolationTest extends AuditTestCase
                 public function of(int $companyId, string $from, string $to): ?array
                 {
                     return [new RelatedParty([4444, 4445], 'Fixture sister company', '2026-01-01', null)];
+                }
+            });
+        }
+
+        if ($key === 'sold_without_a_product_file') {
+            $this->app->instance(ProductPapers::class, new class implements ProductPapers
+            {
+                public function of(int $companyId): array
+                {
+                    return [new ProductOnFile(DefectiveBooks::PRODUCT_ON_FILE, ['KW' => [['since' => null, 'until' => null, 'whole' => true]]])];
                 }
             });
         }

@@ -9,7 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../widgets/primitives.dart' show isolated;
+import '../../widgets/primitives.dart' show isolated, written;
 import 'act_sheet.dart';
 import 'choosing.dart' show yesNoAsk;
 import 'common_asks.dart' show today;
@@ -368,17 +368,13 @@ class ClosingActs {
   /// The form a step is marked as done on.
   FormSheet complete(Json step) {
     String said(String key) => strings('legal.closing.work.$key');
-    // Somebody who could still review or approve the period gives that up by working on it, and is told
-    // so first.
-    final givesUp = rowsOf(one['steps'])
-        .any((part) => part['step'] != 'prepare' && part['why_not'] == null);
 
     return FormSheet(
       title: inLanguage(strings, step['label'], step['label_ar']) ?? '',
       action: said('markDone'),
       body: [
         ?inLanguage(strings, step['evidence'], step['evidence_ar']),
-        if (givesUp) said('countsAsPreparing'),
+        if (wouldGiveUp(one)) said('countsAsPreparing'),
       ].join(' '),
       asks: (_) => [
         FormAsk.words('evidence_reference', said('reference'), hint: said('referenceHint')),
@@ -399,40 +395,63 @@ class ClosingActs {
     send: (_) => _api.undo(_id, '${step['key']}'),
   );
 
+  /// Offers the colleagues who may be asked, by name. One question is asked of one of them or of
+  /// somebody outside.
   RecordAct get askFor {
     String said(String key) => strings('legal.closing.missing.$key');
 
-    return RecordAct.asking(
+    return RecordAct(
       said('ask'),
-      () => FormSheet(
-        title: said('ask'),
-        action: said('action'),
-        held: const {'without': false},
-        asks: (_) => [
-          ...bothAsks(strings, 'subject', said('subject'), required: true),
-          ...bothAsks(strings, 'affects', said('affects'), required: true),
-          FormAsk.words('requested_from', said('from')),
-          FormAsk.day('due_on', said('due')),
-          yesNoAsk(strings, 'without', said('blocking'), required: true),
-        ],
-        send: (answers) => _api.askFor(_id, {
-          ..._written(answers, const [
-            'subject',
-            'subject_ar',
-            'affects',
-            'affects_ar',
-            'requested_from',
-            'due_on',
-          ]),
-          // Asked the way a person decides it: whether the period can do without the answer.
-          'blocking': answers['without'] != true,
-        }),
+      () => sheetOf(
+        context,
+        () => _api.peopleToAsk(_id),
+        (people) => FormSheet(
+          title: said('ask'),
+          action: said('action'),
+          held: const {'without': false},
+          asks: (answers) => [
+            ...bothAsks(strings, 'subject', said('subject'), required: true),
+            ...bothAsks(strings, 'affects', said('affects'), required: true),
+            if (people.isNotEmpty)
+              FormAsk.choice(
+                'asked_of',
+                said('colleague'),
+                peopleChoices(people),
+                hint: said('colleagueHint'),
+              ),
+            if (answers['asked_of'] == null)
+              FormAsk.words(
+                'requested_from',
+                said(people.isEmpty ? 'from' : 'orFrom'),
+                hint: said('fromHint'),
+              ),
+            FormAsk.day('due_on', said('due')),
+            yesNoAsk(strings, 'without', said('blocking'), required: true),
+          ],
+          send: (answers) => _api.askFor(_id, {
+            ..._written(answers, [
+              'subject',
+              'subject_ar',
+              'affects',
+              'affects_ar',
+              // A name typed before a colleague was chosen is no longer who is asked.
+              if (answers['asked_of'] == null) 'requested_from',
+              'due_on',
+            ]),
+            'asked_of': ?int.tryParse('${answers['asked_of']}'),
+            // Asked the way a person decides it: whether the period can do without the answer.
+            'blocking': answers['without'] != true,
+          }),
+        ),
       ),
     );
   }
 
+  /// What this reader may do about one question. Whoever was asked and does not prepare the period
+  /// answers for themselves. Everybody else writes down what came.
   List<RecordAct> settle(Json question) {
     String said(String key) => strings('legal.closing.missing.$key');
+    final prepares = question['may_withdraw'] == true;
     final title = inLanguage(strings, question['subject'], question['subject_ar']) ?? '';
     RecordAct act(String status, String label, String asked, {String? body, bool quiet = false}) =>
         RecordAct.asking(
@@ -451,10 +470,61 @@ class ClosingActs {
         );
 
     return [
-      act('answered', said('answer'), said('answerLabel')),
-      act('withdrawn', said('withdraw'), said('why'), body: said('withdrawBody'), quiet: true),
+      if (question['may_answer'] == true)
+        act(
+          'answered',
+          said(prepares ? 'answer' : 'reply'),
+          said('answerLabel'),
+          body: wouldGiveUp(one) ? said('countsAsPreparing') : null,
+        ),
+      if (prepares)
+        act('withdrawn', said('withdraw'), said('why'), body: said('withdrawBody'), quiet: true),
     ];
   }
+
+  String _advice(String key, [Json? args]) => strings('legal.closing.advice.$key', args);
+
+  /// What an adviser asked for, or who asked where the words are not for this reader.
+  String calledRequest(Json row) => row['title'] == null
+      ? _advice('untitled', {'name': named(row['asked_by'])})
+      : written('${row['title']}');
+
+  String askedByAdviser(Json row) => strings('legal.adviser.askedBy', {
+    'who': named(row['asked_by']),
+    'date': isolated(formatsOf(context).date('${row['asked_at'] ?? ''}')),
+  });
+
+  /// Makes the period wait for one of [offered], which advisers asked and nobody has answered.
+  RecordAct awaitRequest(List<Json> offered) => RecordAct.asking(
+    _advice('add'),
+    () => FormSheet(
+      title: _advice('add'),
+      action: _advice('act'),
+      body: [
+        _advice('addBody'),
+        if (wouldGiveUp(one)) strings('legal.closing.work.countsAsPreparing'),
+      ].join(' '),
+      held: {if (offered.length == 1) 'request': '${offered.single['id']}'},
+      asks: (_) => [
+        FormAsk.choice('request', _advice('which'), [
+          for (final row in offered)
+            ('${row['id']}', calledRequest(row), row['title'] == null ? null : askedByAdviser(row)),
+        ], required: true),
+      ],
+      send: (answers) => _api.awaitRequest(_id, int.parse('${answers['request']}')),
+    ),
+  );
+
+  RecordAct awaitNoLonger(Json row) => RecordAct.asking(
+    _advice('untie'),
+    () => FormSheet(
+      title: calledRequest(row),
+      action: _advice('untie'),
+      body: _advice('untieBody'),
+      send: (_) => _api.awaitNoLonger(_id, idOf(row['id'])),
+    ),
+    quiet: true,
+  );
 
   // ─── What the checks found ───
 

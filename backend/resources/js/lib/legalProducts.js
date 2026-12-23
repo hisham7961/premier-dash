@@ -71,7 +71,8 @@ export function paperName({ what, kind }, t) {
 export const plainDecimal = (value) => (value === null || value === undefined ? null : String(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''));
 
 /** What a market file lacks, in the words and the tone the file itself has for it. */
-export function lackState({ status, state }, t) {
+export function lackState({ file_id: file, status, state }, t) {
+    if (file === null) return { tone: 'danger', label: t('legal.products.trade.soldNoFile') };
     if (status !== null) return { tone: stateTone(status), label: t(`legal.products.state.${status}`) };
     if (state !== null) return { tone: requirementTone(state), label: t(`legal.products.file.states.${state}`) };
 

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -16,6 +17,7 @@ import 'adviser_pieces.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'filing_screen.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'rule_version_screen.dart';
@@ -362,6 +364,7 @@ class RequestScreen extends StatelessWidget {
                   'line': subjectLine(context, about),
                 }),
               ),
+            if (request['is_for_a_closing'] == true) _closing(context, request),
             if (needed != null)
               wantedBy(
                 context,
@@ -389,6 +392,23 @@ class RequestScreen extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  /// The closing of the books that waits for it, by name to whoever may open those.
+  Widget _closing(BuildContext context, Json request) {
+    final strings = Strings.of(context);
+    final one = mapOrNull(request['closing']);
+    if (one == null) return ProseText(strings('legal.adviser.forAClosing'));
+
+    return LinkText(
+      strings('legal.adviser.forClosing', {
+        'what': together(strings, [
+          saidOf(strings, one['name']),
+          named(saidOf(strings, one['books'])),
+        ]),
+      }),
+      onTap: legalLink(context, one['link'] as String?, auth: desk.auth, filters: desk.filters),
     );
   }
 

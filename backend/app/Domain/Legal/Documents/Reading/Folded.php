@@ -73,7 +73,8 @@ final readonly class Folded
     }
 
     /**
-     * The original with the characters behind some parts of the folded text left out of it.
+     * The original with the characters behind some parts of the folded text left out of it. A page that
+     * ended inside one still ends there, so what comes after it stays on the page it was on.
      *
      * @param  list<array{int, int}>  $parts  where each starts in {@see $text} and how long it is, in bytes, in
      *                                        order and none reaching into the next
@@ -95,8 +96,9 @@ final readonly class Folded
 
         foreach ($parts as [$start, $length]) {
             $from = $at + mb_strlen(substr($this->text, $byte, $start - $byte));
-            $left .= implode('', array_slice($characters, $at, $from - $at)).$instead;
-            $at = $from + mb_strlen(substr($this->text, $start, $length));
+            $gone = substr($this->text, $start, $length);
+            $left .= implode('', array_slice($characters, $at, $from - $at)).$instead.str_repeat("\f", substr_count($gone, "\f"));
+            $at = $from + mb_strlen($gone);
             $byte = $start + $length;
         }
 

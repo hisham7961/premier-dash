@@ -156,10 +156,10 @@ class TargetMetrics
 
         return [
             'target' => Metric::ok($targetMoney, ['targets' => $targets->count()]),
-            'achieved' => Metric::ok($achievedMoney),
-            'remaining' => Metric::ok($targetMoney->minus($achievedMoney)),
-            'percent' => $percent,
-            'pace' => $this->pace($targetMoney, $achievedMoney, $periodStart, $periodEnd, $anchor),
+            'achieved' => Metric::ok($achievedMoney)->asSureAs($achieved),
+            'remaining' => Metric::ok($targetMoney->minus($achievedMoney))->asSureAs($achieved),
+            'percent' => $percent->asSureAs($achieved),
+            'pace' => $this->pace($targetMoney, $achievedMoney, $periodStart, $periodEnd, $anchor)->asSureAs($achieved),
             'metric_key' => $metricKey,
             'period' => [
                 'type' => $periodType,

@@ -3,8 +3,9 @@
 /// A file the reader sends in is supplementary material, never a correction to the ledger:
 /// nothing here writes to Odoo and nothing here changes a figure. The server reads the file,
 /// decides what it got out of it, and says so; this screen prints that account and does not
-/// improve on it. A scan with no text layer is shown as a file nothing was read from, in
-/// those words, because a reader not told that will assume the answer covered the invoice.
+/// improve on it. A scan nothing was read from is shown as one, and a file whose words were
+/// recognised from a picture says that they may be wrong, because a reader told neither will
+/// assume the answer covered the invoice as it stands.
 ///
 /// Carrying a file on a question is a choice, and it is shown as one: a chip the reader ticks.
 /// A file that could not be read cannot be carried — there would be nothing to carry — so its
@@ -21,6 +22,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/page_certainty.dart';
 
 /// The band above the composer: one chip per file, plus a line when something needs saying.
 class AttachmentBar extends StatelessWidget {
@@ -266,9 +268,9 @@ class _FileRow extends StatelessWidget {
           ),
 
           // A sentence only where there is something to say. A file that was read says so by
-          // being readable; a scan with no text layer has to say it in words, because
-          // silence there reads as success.
-          if (!file.readable)
+          // being readable; a scan with no text layer, or one whose words came out of a
+          // picture, has to say it in words, because silence there reads as success.
+          if (!file.readable || file.recognition != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
@@ -288,6 +290,8 @@ class _FileRow extends StatelessWidget {
                 ),
               ),
             ),
+
+          if (file.recognition case final seen?) PageCertainty(seen),
 
           // What may no longer be read may not be fetched or deleted either.
           if (!file.withheld)

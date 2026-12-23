@@ -18,6 +18,14 @@ use Carbon\CarbonImmutable;
 final readonly class Happening
 {
     /**
+     * A registration limit passed on a day, or by it. Nobody records that: the documents add up to it. So no
+     * duty is told apart by it, and it is only said beside the one it made.
+     */
+    public const LIMIT_PASSED = 'limit_passed';
+
+    public const LIMIT_PASSED_BY = 'limit_passed_by';
+
+    /**
      * @param  string  $event  one of `DutyEvent::ALL`
      * @param  CarbonImmutable  $on  the calendar day of it
      * @param  string  $key  the same for the same thing whenever it is read, so that with its day it
@@ -63,7 +71,9 @@ final readonly class Happening
     {
         $on = is_string($kept['on'] ?? null) ? RuleWords::day($kept['on']) : null;
 
-        if ($on === null || ! in_array($kept['code'] ?? null, DutyEvent::ALL, true)) {
+        $isALimit = in_array($kept['code'] ?? null, [self::LIMIT_PASSED, self::LIMIT_PASSED_BY], true);
+
+        if ($on === null || (! $isALimit && ! in_array($kept['code'] ?? null, DutyEvent::ALL, true))) {
             return null;
         }
 
@@ -77,7 +87,7 @@ final readonly class Happening
             'invoices' => '/legal/cross-border/documents/'.$kept['record']['id'],
             'product_adverse_events' => RecordPage::PAGES[ProductAdverseEvent::class].$kept['record']['id'],
             'product_recalls' => RecordPage::PAGES[ProductRecall::class].$kept['record']['id'],
-            default => null,
+            default => $isALimit ? '/legal/thresholds' : null,
         };
 
         return [
