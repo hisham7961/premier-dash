@@ -22,6 +22,7 @@ use App\Models\ClosingPeriod;
 use App\Models\ConsolidationRun;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\SavedAnalysis;
 use App\Models\TransferPricingWorkpaper;
@@ -195,17 +196,21 @@ final class GuardedExport
     private function ofAFiling(Request $request, User $user): ?GuardrailAttempt
     {
         $filing = $request->route('filing');
-        $format = (string) $request->string('format');
-        $taxonomy = $request->filled('taxonomy_id') ? LegalTaxonomy::query()->find($request->integer('taxonomy_id')) : null;
+        [$writtenIn, $format, $problems] = FilingDocuments::asked(
+            $request->filled('format') ? (string) $request->string('format') : null,
+            $request->filled('taxonomy_id') ? $request->integer('taxonomy_id') : null,
+            $request->filled('layout_id') ? $request->integer('layout_id') : null,
+        );
 
-        if (! $filing instanceof LegalFiling
-            || ($request->filled('taxonomy_id') && $taxonomy === null)
-            || app(FilingDocuments::class)->problemsMaking($filing, $format, $taxonomy, $user) !== []) {
+        if (! $filing instanceof LegalFiling || $problems !== []
+            || app(FilingDocuments::class)->problemsMaking($filing, $format, $writtenIn, $user) !== []) {
             return null;
         }
 
         return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), [(int) $filing->company_id], [(int) $filing->legal_entity_id], [
-            'filing' => (int) $filing->id, 'taxonomy' => $taxonomy === null ? null : (int) $taxonomy->id, 'language' => app()->getLocale(),
+            'filing' => (int) $filing->id, 'taxonomy' => $writtenIn instanceof LegalTaxonomy ? (int) $writtenIn->id : null, 'language' => app()->getLocale(),
+            // Named only where one was asked for, so what was released before there were any is still that.
+            ...($writtenIn instanceof LegalFormLayout ? ['layout' => (int) $writtenIn->id] : []),
         ]);
     }
 
