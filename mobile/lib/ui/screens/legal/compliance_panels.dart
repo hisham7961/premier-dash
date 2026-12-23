@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../models/papers.dart' show wordsIn;
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -130,7 +130,7 @@ class _Registrations extends StatelessWidget {
       empty: strings('legal.compliance.registration.none'),
       rows: [
         for (final row in rowsOf(mapOf(area['on_file'])['registrations']))
-          if (wordsIn(strings, row['withheld_because']) case final why?)
+          if (saidOf(strings, row['withheld_because']) case final why?)
             // One for a tax, withheld from this reader. Nobody is said to have left anything out.
             RowTile(
               title: said(strings, row),

@@ -7,6 +7,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -273,7 +274,7 @@ class _TimelineState extends State<_Timeline> {
       rows: [
         if (events.isEmpty) SaidInstead(strings('legal.timeline.none')),
         for (final event in _all ? events : events.take(_first)) _event(context, event),
-        if (wordsIn(strings, meta['taxes_withheld_because']) case final why?)
+        if (saidOf(strings, meta['taxes_withheld_because']) case final why?)
           SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
         if (_all && total > shown)
           SaidInstead(

@@ -189,18 +189,33 @@ role had it and on the person where the person differs from the role.
 
 - **To read tax the old permission is still needed beside the new one.** `finance.view_tax` opens the tax
   pages of finance and `legal.view_financial_exposure` what is estimated, as before. An amount of tax
-  needs `tax.view_exposure` besides, and a registration or a setting needs `tax.view_registrations`. To act on tax
-  only the new one is asked for, so `legal.manage_obligations` and `legal.approve_actions` no longer do it.
+  needs `tax.view_exposure` besides, and a registration or a setting needs `tax.view_registrations`. To
+  act on tax only the new one is asked for, so `legal.manage_obligations` and `legal.approve_actions` no
+  longer do it.
 - **Whoever opens the legal centre and has nothing to do with tax loses one page.** Where each company is
   registered was open to everybody with `legal.view`. Give `tax.view_registrations` to those who
   should go on seeing it.
 - **Two people, always.** Whoever prepared a calculation or a return does not review or approve it, the
-  owner included. A business of one person can prepare both and approve neither until somebody else is
-  given `tax.review_calculations` or `tax.approve_returns`.
-- **Changes that wait.** A registration, its number and dates, how a tax is worked out, and whether a
-  company's tax register is on or off are changed by asking. Somebody else approves the change and only then
-  does it count. That takes `tax.approve_settings`, which nobody is given: until the owner gives it, only the
-  owner can approve, and a change the owner asks for waits for somebody else to hold it.
+  owner included, and it makes no difference who asked for the approval. A business of one person can
+  prepare both and approve neither until somebody else is given `tax.review_calculations` or
+  `tax.approve_returns`. The review of a return takes another holder of `tax.prepare_returns`. Sending one to
+  an authority, which is off as shipped, takes `legal.approve_actions` as well.
+- **Changes that wait.** A registration, its number and dates, a company's tax number, how a tax is worked
+  out, and whether a company's tax register is on or off are changed by asking, the first time included.
+  Somebody else approves the change and only then does it count. That takes `tax.approve_settings`, which
+  nobody is given: until the owner gives it, only the owner can approve, and a change the owner asks for
+  waits for somebody else to hold it. What waits is shown on the page of what it would change, and a
+  request that nobody answers goes on waiting until whoever asked takes it back.
+- **Files.** A report, an export or a package with amounts of tax in it takes `tax.export` as well as the
+  permission to export. One that is about tax is refused without it. One that is about something wider
+  leaves its tax out and says so. The same figures are read on their pages without it.
+- **What was kept before.** An annual report, a register or an answer of the assistant that names a tax
+  registration or an amount of tax is closed to a reader who lacks the permission for it now, whenever it
+  was made.
+- **What is read without these.** That a company has a registration for some tax, and in the calendar the
+  day it ends, though not which tax, its number or its state. A notice says no more than that to anybody.
+  The balance of a tax account in the trial balance, the ledger and the balance sheet. Tax certificates,
+  penalties and the file on transfer pricing, which keep the permissions they had.
 - **One thing is wider than before.** A registration can be written in the tax settings and in the company's
   own file, and one permission now covers both. Whoever could change it in one of them can ask for a
   change in the other. Neither counts until it is approved.

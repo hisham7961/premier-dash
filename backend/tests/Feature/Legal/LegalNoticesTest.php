@@ -205,6 +205,19 @@ final class LegalNoticesTest extends TestCase
         self::assertSame('A duty passed its due date with no filing on record', $this->toldTo($this->owner)[2] ?? null);
     }
 
+    /** One notice goes to everybody who may read the legal centre, and which tax it is takes more than that. */
+    #[Test]
+    public function a_notice_says_that_a_tax_registration_ends_and_not_for_which_tax(): void
+    {
+        $this->registration($this->entity, '2026-12-27', ['kind' => 'vat', 'number' => 'VAT-555000']);
+        $this->tell('2026-12-20');
+
+        $told = Notification::query()->where('user_id', $this->owner->id)->sole();
+        self::assertStringContainsString('Tax registration', $told->body);
+        self::assertStringContainsString('تسجيل ضريبي', $told->body_ar);
+        self::assertStringNotContainsString('VAT', (string) json_encode($told->getAttributes()));
+    }
+
     #[Test]
     public function a_title_that_can_name_somebody_is_in_no_notice(): void
     {

@@ -177,7 +177,12 @@ final class DatedNotices
 
     private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale): string
     {
-        $title = $entry->namesSomebody || $entry->needs !== null ? null : ($entry->title[$locale] ?? $entry->title['en'] ?? null);
+        $title = match (true) {
+            $entry->namesSomebody || $entry->needs !== null => null,
+            // One notice goes to everybody. Which tax it is for is read on the entity's own file by whoever may.
+            $entry->namesATax => (string) __('legal_entities.a_tax_registration', [], $locale),
+            default => $entry->title[$locale] ?? $entry->title['en'] ?? null,
+        };
         $words = (string) __('monitoring.notice_about.'.($title === null ? 'unnamed' : 'named'), [
             'entity' => self::isolated($entity->displayName($locale)),
             'title' => self::isolated($title),

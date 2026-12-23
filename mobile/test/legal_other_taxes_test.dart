@@ -127,6 +127,7 @@ void main() {
   }) => openLegalScreen(
     tester,
     LegalModule.otherTaxes,
+    permissions: const ['legal.view', 'tax.view_exposure'],
     answers: {'/legal/entities/1/other-taxes': position},
     // A test states the period it means and does not depend on the day it runs.
     page: (auth, filters) =>

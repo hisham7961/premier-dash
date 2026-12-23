@@ -13857,6 +13857,8 @@ export default {
         pendingBody: 'Nothing changes for this person until you save. Saving also signs them out, so the new access applies on their next request rather than whenever their session happens to end.',
         ownerTitle: 'The owner holds everything',
         ownerBody: 'The owner account is not governed by a role, and its permissions cannot be narrowed here — that is what stops the platform locking everyone out of itself.',
+        outsideTitle: 'Their engagements decide this',
+        outsideBody: 'An adviser from outside may do what is written in each engagement, and that ends with it. Nothing is given or taken away here.',
         reachTitle: 'Companies this person may read',
         reachNone: 'No company. Until one is granted on the users screen, every permission below shows them nothing.',
         sensitive: 'Sensitive',

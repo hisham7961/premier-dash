@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Status\MissingFacts;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -43,6 +44,8 @@ final class CalendarView
     /** @var list<int>|null the places asked about, or null for every one of them */
     private ?array $within = null;
 
+    private RegistrationDisclosure $taxes;
+
     public function __construct(
         private readonly LegalCalendar $calendar,
         private readonly LegalEntityContext $entities,
@@ -52,6 +55,7 @@ final class CalendarView
 
     /**
      * @param  list<string>|null  $kinds
+     * @param  RegistrationDisclosure|null  $taxes  what the reader may be told of tax registrations, and without it nothing
      * @return array{data: array<string, mixed>, meta: array<string, mixed>}
      */
     public function answer(
@@ -63,7 +67,9 @@ final class CalendarView
         bool $withSettled,
         bool $mayNamePeople,
         ?int $jurisdictionId = null,
+        ?RegistrationDisclosure $taxes = null,
     ): array {
+        $this->taxes = $taxes ?? RegistrationDisclosure::visibleTo(null);
         $this->within = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
         $this->named = LegalEntity::query()
             ->whereKey($entity === null ? $this->entities->ids() : [$entity->id])
@@ -137,6 +143,7 @@ final class CalendarView
         $entity = $entry->legalEntityId === null ? null : ($this->named[$entry->legalEntityId] ?? null);
         $place = $this->placeOf($entry);
         $withheld = $entry->namesSomebody && ! $mayNamePeople;
+        $isSomeTax = $entry->namesATax && ! $this->taxes->opensAt((int) $entry->legalEntityId);
         $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);
 
         return [
@@ -151,9 +158,15 @@ final class CalendarView
             'is_missed' => $this->isMissed($entry),
             'standing' => Worded::of('date_standing', $entry->standing),
             'because' => $entry->because === null ? null : self::why($entry->because),
-            'title' => $withheld ? null : $entry->title,
+            'title' => match (true) {
+                $withheld => null,
+                $isSomeTax => array_combine(['en', 'ar'], RegistrationDisclosure::called()),
+                default => $entry->title,
+            },
             // Named rather than left out: a line with no words would read as a record with no title.
             'is_title_withheld' => $withheld,
+            // Why the line says only that it is a tax registration, and not which.
+            'withheld_because' => $isSomeTax ? $this->taxes->why((int) $entry->legalEntityId) : null,
             'entity' => $entity === null ? null : [
                 'id' => (int) $entity->id, 'name' => $entity->displayName('en'), 'name_ar' => $entity->displayName('ar'),
             ],
