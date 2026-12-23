@@ -140,7 +140,7 @@ final class CompanyAuthorityTest extends TestCase
     #[Test]
     public function a_permission_switched_off_for_somebody_can_be_given_for_one_company(): void
     {
-        $this->give([$this->first], to: $this->userWith([self::KEY], [$this->first->id]))
+        $this->give([$this->first], to: $this->userWith([Permissions::LEGAL_VIEW, self::KEY], [$this->first->id]))
             ->assertUnprocessable()->assertJsonPath('problems', ['held_for_every_company_already']);
 
         $this->give([$this->first])->assertCreated();

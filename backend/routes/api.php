@@ -4360,6 +4360,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->prefix('users')->name('users.')->group(function (): void {
                         Route::get('/', [UserAdminController::class, 'index'])->name('index');
 
+                        // Who may say yes to what waits for a second person, for whoever hands that out.
+                        Route::get('who-decides', [UserAdminController::class, 'whoDecides'])->name('who-decides');
+
                         // §28's effective-permission preview. A read, so no `reauth`: an
                         // administrator checking what somebody can see should not pay a password
                         // for the answer, and the acts that change it already do.

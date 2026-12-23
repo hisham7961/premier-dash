@@ -2022,6 +2022,10 @@ class UserAdminRepository {
   Future<Map<String, dynamic>> effectivePermissions(int userId) =>
       _api.get('/admin/users/$userId/permissions');
 
+  /// Who holds each permission that only an owner gives, which is who may say yes where two people
+  /// are asked for.
+  Future<Map<String, dynamic>> whoDecides() => _api.get('/admin/users/who-decides');
+
   /// What one person was given for named companies only, and what this reader may still give them.
   Future<Map<String, dynamic>> companyPermissions(int userId) =>
       _api.get('/admin/users/$userId/company-permissions');

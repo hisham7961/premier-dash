@@ -15312,6 +15312,20 @@ export default {
             some: 'For some companies',
             only: 'Only for {companies}',
         },
+        byAnOwner: 'Only an owner gives this permission.',
+        // Who may say yes to what waits for a second person.
+        decides: {
+            title: 'Who may decide today',
+            note: 'What takes two people waits for somebody with one of these permissions, and only an owner gives them.',
+            owners: 'Every owner holds them all: {names}.',
+            nobody: 'Nobody but an owner.',
+            from: {
+                role: '{name}, with their role',
+                override: '{name}, given to them by name',
+                companies: '{name}, only for {companies}',
+                engagement: '{name}, through an engagement',
+            },
+        },
         // Named on a page that stays closed for want of one, in the server's words.
         named: {
             finance: { view: 'View finance', view_tax: 'View tax' },

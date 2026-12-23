@@ -12,7 +12,10 @@ use App\Domain\Access\OutsideAccounts;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\TwoFactorPolicy;
+use App\Domain\Access\WhoDecides;
 use App\Http\Controllers\Controller;
+use App\Http\Support\AuthorityRefusal;
+use App\Http\Support\CompanyGrantView;
 use App\Http\Support\RecoveryView;
 use App\Models\Company;
 use App\Models\Currency;
@@ -167,16 +170,37 @@ final class UserAdminController extends Controller
                 'counts' => EffectivePermissions::summarise($rows),
                 'groups' => Permissions::groups(),
                 // What the reader is allowed to hand out. An administrator cannot grant a
-                // permission they do not hold themselves, so the screen greys those rather than
-                // offering a control that will be refused on save.
-                'grantable' => $request->user()?->is_owner
-                    ? array_keys(Permissions::catalogue())
-                    : ($request->user()?->grantedPermissionKeys() ?? []),
+                // permission they do not hold themselves, nor one that only an owner gives, so the
+                // screen greys those rather than offering a control that will be refused on save.
+                'grantable' => Escalation::mayGive($request->user()),
                 'note' => 'A permission is only half of what somebody can reach. The companies '
                     .'below bound every figure they are allowed to read, and a permission over a '
                     .'company they do not hold shows them nothing.',
                 'note_ar' => 'الصلاحية نصف ما يستطيع الشخص الوصول إليه. فالشركات أدناه تحدّ كل '
                     .'رقم يُسمح له بقراءته، والصلاحية على شركة لا يملكها لا تُظهر له شيئاً.',
+            ],
+        ]);
+    }
+
+    /**
+     * Who may say yes today to what waits for a second person: everybody who holds a permission that
+     * only an owner gives, permission by permission, and how they came by it.
+     */
+    public function whoDecides(): JsonResponse
+    {
+        $holders = WhoDecides::today();
+
+        return response()->json([
+            'data' => array_map(
+                static fn (string $permission, array $people): array => CompanyGrantView::permission($permission) + ['people' => $people],
+                array_keys($holders),
+                $holders,
+            ),
+            'meta' => [
+                'as_of' => now()->toIso8601String(),
+                // They hold every one of these, so they are named once and not under each.
+                'owners' => User::query()->where('is_owner', true)->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+                    ->map(static fn (User $owner): array => ['id' => (int) $owner->id, 'name' => $owner->name])->all(),
             ],
         ]);
     }
@@ -371,27 +395,9 @@ final class UserAdminController extends Controller
 
         // The same gauntlet `restore()` runs, and for the same reason: an administrator who
         // cannot grant themselves the profit figures must not be able to take over an account
-        // that already holds them. Role first, then the keys — `wouldEscalate()`'s order.
-        if ($actor !== null && ! $user->is($actor)) {
-            $user->loadMissing(['role', 'permissionOverrides']);
-
-            if ($user->role !== null && ($refused = Escalation::beyondRole($actor, $user->role)) !== null) {
-                return response()->json([
-                    'error' => 'role_beyond_your_own',
-                    'message' => 'This account holds a role that holds more than you do. Ask the owner.',
-                    'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
-                    'permission' => $refused,
-                ], 403);
-            }
-
-            if (($refused = Escalation::beyondAccount($actor, $user)) !== null) {
-                return response()->json([
-                    'error' => 'permission_not_held',
-                    'message' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',
-                    'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك ضبط كلمة مروره. اطلب ذلك من المالك.',
-                    'permission' => $refused,
-                ], 403);
-            }
+        // that already holds them.
+        if ($actor !== null && ! $user->is($actor) && ($refused = $this->refuseTheAccount('password', $actor, $user)) !== null) {
+            return $refused;
         }
 
         $revoked = DB::transaction(function () use ($user, $data): int {
@@ -643,27 +649,8 @@ final class UserAdminController extends Controller
             return RecoveryView::passwordWaits();
         }
 
-        // Role first, then the overrides, which is the order `wouldEscalate()` asks them in:
-        // the account's effective grant includes everything its role carries, so asking about
-        // the keys first would answer "permission_not_held" for what is really a role the
-        // actor cannot hand out, and name one arbitrary key out of a dozen.
-        if ($actor !== null && $user->role !== null
-            && ($refused = Escalation::beyondRole($actor, $user->role)) !== null) {
-            return response()->json([
-                'error' => 'role_beyond_your_own',
-                'message' => 'This account holds a role that holds more than you do. Ask the owner.',
-                'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
-                'permission' => $refused,
-            ], 403);
-        }
-
-        if ($actor !== null && ($refused = Escalation::beyondAccount($actor, $user)) !== null) {
-            return response()->json([
-                'error' => 'permission_not_held',
-                'message' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',
-                'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك استعادته. اطلب ذلك من المالك.',
-                'permission' => $refused,
-            ], 403);
+        if ($actor !== null && ($refused = $this->refuseTheAccount('restore', $actor, $user)) !== null) {
+            return $refused;
         }
 
         $temporaryPassword = Str::password(16);
@@ -753,12 +740,7 @@ final class UserAdminController extends Controller
             $role = Role::query()->find($data['role_id']);
 
             if ($role !== null && ($refused = Escalation::beyondRole($actor, $role)) !== null) {
-                return response()->json([
-                    'error' => 'role_beyond_your_own',
-                    'message' => 'You can only give somebody a role that holds no more than you do.',
-                    'message_ar' => 'لا تعطِ أحداً دوراً صلاحياته أوسع من صلاحياتك.',
-                    'permission' => $refused,
-                ], 422);
+                return AuthorityRefusal::toGiveTheRole($refused);
             }
         }
 
@@ -766,12 +748,30 @@ final class UserAdminController extends Controller
             && ($refused = Escalation::beyond($actor, EffectivePermissions::newlyGiven(
                 $subject, $role, EffectivePermissions::overridesFrom($data['permission_overrides'])
             ))) !== null) {
-            return response()->json([
-                'error' => 'permission_not_held',
-                'message' => 'You can only grant permissions you hold yourself.',
-                'message_ar' => 'لا تمنح إلا الصلاحيات التي تملكها.',
-                'permission' => $refused,
-            ], 422);
+            return AuthorityRefusal::toGive($refused);
+        }
+
+        return null;
+    }
+
+    /**
+     * Refuse to put into somebody's hands an account that may do or see more than they can: to set
+     * its password (`password`) or to bring it back (`restore`).
+     *
+     * Role first, then the keys, which is the order {@see self::wouldEscalate()} asks them in: what the
+     * account may do includes everything its role carries, so asking about the keys first would name
+     * one arbitrary key out of a dozen for what is really a role they cannot hand out.
+     */
+    private function refuseTheAccount(string $act, User $actor, User $user): ?JsonResponse
+    {
+        $user->loadMissing(['role', 'permissionOverrides']);
+
+        if ($user->role !== null && ($refused = Escalation::beyondRole($actor, $user->role)) !== null) {
+            return AuthorityRefusal::toHaveTheAccount($act, 'role_beyond_your_own', $refused);
+        }
+
+        if (($refused = Escalation::beyondAccount($actor, $user)) !== null) {
+            return AuthorityRefusal::toHaveTheAccount($act, 'permission_not_held', $refused);
         }
 
         return null;

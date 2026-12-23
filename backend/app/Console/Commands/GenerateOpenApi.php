@@ -2466,6 +2466,7 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.users.permissions' => 'What one person may actually do, key by key: the role\'s grant, any '
             .'per-user decision, the effective answer and where it comes from, with the companies and '
             .'connections that bound it. A read: it changes nothing and needs no re-authentication.',
+        'api.v1.admin.users.who-decides' => 'Who holds each permission that only an owner gives, as it stands today: with their role, by name, for named companies only or through an engagement. Each of them is the yes an act of two people waits for. The owners, who hold all of them, are named once in `meta.owners`.',
         'api.v1.admin.users.destroy' => 'Deactivate an account. The record is kept so the audit trail still names who did what.',
         'api.v1.admin.users.restore' => 'Restore a deactivated account. It must set a new password.',
         'api.v1.admin.users.company-permissions.index' => 'What one person may do for named companies only, beside what their role gives for every company they reach: every grant with who gave it, what for, from when and until when, what became of it, and the permission it needs beside it where it opens nothing alone. `meta.can_give` is what this reader may give them, and for which of their companies.',
