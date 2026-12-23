@@ -29,7 +29,7 @@ const APPLIES = { yes: 'info', no: 'neutral', unknown: 'warning' };
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const { entity, entityId } = useLegalEntity();
+const { entityId } = useLegalEntity();
 const { view, viewed } = useLegalView(['day']);
 const register = useEntityResource((id, signal) => api.all(id, signal, view.value), () => JSON.stringify(view.value));
 const found = computed(() => register.data.value.data);
@@ -70,7 +70,6 @@ const forms = computed(() => found.value.forms.map((form) => ({
     tone: APPLIES[form.applies],
 })));
 
-const isAmerican = computed(() => entity.value?.country_code === 'US');
 const us = computed(() => {
     const said = found.value.us_classification;
 
@@ -93,7 +92,7 @@ const facts = computed(() => [
     <ResourceState :resource="register" :rows="8">
       <StandingLead :label="word('lead')" :standing="word('some', { n: count(covered), all: count(found.domains.length) })" :why="inLocale(meta, 'coverage_note', locale)"><FactList :facts="facts" /></StandingLead>
 
-      <PageSection v-if="isAmerican" :title="word('us')">
+      <PageSection v-if="meta.asks_us_classification" :title="word('us')">
         <RowList :rows="[us]"><template #acts><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template></RowList>
       </PageSection>
 

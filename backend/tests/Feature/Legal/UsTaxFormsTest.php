@@ -299,7 +299,7 @@ final class UsTaxFormsTest extends TestCase
     {
         $this->rule();
         $this->classified($this->entityInTheUs(), UsClassification::FOREIGN_OWNED_DISREGARDED);
-        $body = $this->ask($this->reader, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertOk()->json('data');
+        $body = $this->ask($this->reader, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertOk()->assertJsonPath('meta.asks_us_classification', true)->json('data');
 
         self::assertSame(UsClassification::FOREIGN_OWNED_DISREGARDED, $body['us_classification']['classification']);
         self::assertFalse($body['us_classification']['verified'], 'Recorded, and nobody has checked it.');
