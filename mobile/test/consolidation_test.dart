@@ -354,7 +354,7 @@ void main() {
           {
             'company': _amber,
             'other': _basalt,
-            'verdict': _word('apart', 'Two companies', 'شركتان'),
+            'verdict': _word('different', 'Two companies', 'شركتان'),
             'counts': null,
             'basis': null,
           },
@@ -378,7 +378,7 @@ void main() {
           },
         ],
         'rulings': [
-          {'company_id': 1, 'other_company_id': 2, 'verdict': 'apart'},
+          {'company_id': 1, 'other_company_id': 2, 'verdict': 'different'},
         ],
       });
       expect(structureToBeginWith(null, _amber), {
