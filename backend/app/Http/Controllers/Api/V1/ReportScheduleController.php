@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Console\Commands\DeliverScheduledReports;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\SavedReport;
@@ -149,7 +148,7 @@ class ReportScheduleController extends Controller
     /** @return array<string, mixed> */
     private function present(ReportSchedule $row): array
     {
-        $cutOff = $row->wasCutOff();
+        $cutOff = $row->neverEnded();
 
         return [
             'id' => $row->id,
@@ -165,8 +164,8 @@ class ReportScheduleController extends Controller
             'saved_report_id' => $row->saved_report_id,
             // Begun long ago and never finished: whoever reads it is told so, and not that it is being made.
             'last_status' => $cutOff ? 'failed' : $row->last_status,
-            'last_reason' => $cutOff ? DeliverScheduledReports::CUT_OFF['en'] : $row->last_reason,
-            'last_reason_ar' => $cutOff ? DeliverScheduledReports::CUT_OFF['ar'] : $row->last_reason_ar,
+            'last_reason' => $cutOff ? ReportSchedule::CUT_OFF['en'] : $row->last_reason,
+            'last_reason_ar' => $cutOff ? ReportSchedule::CUT_OFF['ar'] : $row->last_reason_ar,
             // The day it was due, where it was made on a later one.
             'last_late_since' => $row->lateSince(),
             'last_run_at' => $row->last_run_at?->toIso8601String(),

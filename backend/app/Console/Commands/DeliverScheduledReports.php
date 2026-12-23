@@ -81,12 +81,6 @@ class DeliverScheduledReports extends Command
         'ar' => 'لا يصل هذا الحساب إلى أي شركة.',
     ];
 
-    /** It was begun and the process that made it was stopped. */
-    public const CUT_OFF = [
-        'en' => 'It stopped before it was finished.',
-        'ar' => 'توقّف قبل أن يكتمل.',
-    ];
-
     protected $signature = 'premier:deliver-scheduled-reports
                             {--id= : Deliver one schedule by id, whatever its cadence says}
                             {--dry-run : Report what would be delivered and write nothing}';
@@ -178,7 +172,7 @@ class DeliverScheduledReports extends Command
 
         if ($claimed === 0) {
             $cutOff()->update([
-                'last_status' => 'failed', 'last_reason' => self::CUT_OFF['en'], 'last_reason_ar' => self::CUT_OFF['ar'], 'updated_at' => $now,
+                'last_status' => 'failed', 'last_reason' => ReportSchedule::CUT_OFF['en'], 'last_reason_ar' => ReportSchedule::CUT_OFF['ar'], 'updated_at' => $now,
             ]);
         }
 

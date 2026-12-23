@@ -3,6 +3,7 @@
     "(and :count more errors)": "{2} (وخطآن آخران)|[3,10] (و:count أخطاء أخرى)|[11,99] (و:count خطأً آخر)|[100,*] (و:count خطأ آخر)",
     "The given data was invalid.": "المعلومات المرسلة غير صحيحة.",
     "Authentication required.": "سجّل الدخول أولاً.",
+    "You do not have permission to change this.": "لا تملك صلاحية تعديل هذا.",
     "You do not have permission to view this.": "لا تملك صلاحية الاطلاع على هذا.",
     "That date range is longer than five years. Please narrow it.": "تزيد هذه الفترة على خمس سنوات. اختر فترة أقصر.",
     "Only the owner can change a rule that applies to every company.": "القاعدة التي تسري على كل الشركات لا يغيّرها إلا المالك.",

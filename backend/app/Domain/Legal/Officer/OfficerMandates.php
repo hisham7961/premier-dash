@@ -110,12 +110,6 @@ final class OfficerMandates
         return $turn?->slot === $mandate->last_slot ? null : $turn;
     }
 
-    /** The name of the turn a moment belongs to, on the entity's own clock. */
-    public function slotOf(LegalOfficerMandate $mandate, LegalEntity $entity, CarbonImmutable $at): string
-    {
-        return Recurrence::slot((string) $mandate->cadence, $this->there($entity, $at));
-    }
-
     /** When it works next, or null where it was stopped. */
     public function nextAt(LegalOfficerMandate $mandate, LegalEntity $entity, CarbonImmutable $now): ?CarbonImmutable
     {

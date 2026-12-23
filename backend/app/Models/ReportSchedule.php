@@ -51,6 +51,12 @@ class ReportSchedule extends Model
     /** One that is still being made after this long was cut off. */
     public const CUT_OFF_AFTER_MINUTES = 30;
 
+    /** It was begun and the process that made it was stopped. */
+    public const CUT_OFF = [
+        'en' => 'It stopped before it was finished.',
+        'ar' => 'توقّف قبل أن يكتمل.',
+    ];
+
     /** How often one turn is begun: a report that stops the whole run each time would keep the others from theirs. */
     public const BEGUN_AT_MOST = 2;
 
@@ -71,7 +77,7 @@ class ReportSchedule extends Model
     }
 
     /** It was begun and nobody finished it: a restart, a full memory, a power cut. */
-    public function wasCutOff(): bool
+    public function neverEnded(): bool
     {
         return $this->last_status === self::RUNNING
             && $this->last_run_at?->lessThan(now()->subMinutes(self::CUT_OFF_AFTER_MINUTES)) === true;

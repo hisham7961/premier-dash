@@ -118,6 +118,7 @@ The center reads these and has no copy of any of them (`LegalSchemaScopeTest`,
 | People and what they may do | `users`, `roles`, `permissions`, `permission_role`, `permission_user`, `user_company_access`, `user_preferences`, `device_tokens`, `personal_access_tokens`, `password_reset_tokens`, `sessions`, `audit_logs` |
 | What the business entered | `company_business_activities`, `company_tax_settings`, `tax_category_assignments`, `expense_account_categories`, `revenue_account_categories`, `product_brands`, `product_brand_mappings`, `sales_targets`, `budgets`, `budget_plans`, `cash_flow_assumptions`, `inventory_thresholds`, `reorder_decisions`, `insight_decisions`, `notification_rules` |
 | What somebody saved, asked for or was told | `dashboards`, `saved_analyses`, `report_exports`, `report_schedules`, `what_if_scenarios`, `notifications` |
+| Which turn of unattended work was taken, for whom and how it ended | `work_turns` |
 | The assistant | `ai_providers`, `ai_models`, `ai_routing_profiles`, `ai_routing_steps`, `ai_budgets`, `ai_spend`, `ai_conversations`, `ai_messages`, `ai_message_sources`, `ai_message_attachments`, `ai_attachments`, `ai_benchmark_cases`, `ai_benchmark_runs` |
 | Set-up, and the framework's own | `app_settings`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations` |
 
@@ -133,6 +134,7 @@ No column of these was renamed or removed. What V4 added to them:
 | `what_if_scenarios` | the legal supposition, the rules and treaties it was answered with, its approval | Legal scenarios beside the financial ones |
 | `users`, `device_tokens` | who made an account and who set its password last, the day a recovery began, the sign-in a phone is told under | Who may be the second person at a gate, and giving an account back |
 | `ai_models`, `currency_rates`, `report_schedules` | the price of a search of the web, the rate as it was given, a reason in Arabic | |
+| `report_schedules` | since when it waits for its turn, the day the last one was due, how often one was begun | A turn that was missed is made up for once and says so |
 | `odoo_connections`, `odoo_capabilities` | the protocol, how it was chosen, what each protocol answered, the capability ladder | [ODOO_COMPATIBILITY_MATRIX.md](../v3/ODOO_COMPATIBILITY_MATRIX.md) |
 | `invoice_items`, `sync_jobs`, `sync_runs` | the kind of line, down payments, what a reading refused and why it stopped | The mirror's own accuracy |
 
