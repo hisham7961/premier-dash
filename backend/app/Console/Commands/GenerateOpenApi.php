@@ -888,6 +888,7 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.risks.closure',
         'api.v1.legal.officer.suggestions.accept',
         'api.v1.legal.officer.suggestions.decline',
+        'api.v1.legal.jurisdictions.source-searches.finds.decide',
         // It is at work already.
         'api.v1.legal.entities.officer.runs.start',
         'api.v1.legal.tax-adjustments.destroy',
