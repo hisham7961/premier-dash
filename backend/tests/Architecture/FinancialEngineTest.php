@@ -296,6 +296,7 @@ final class FinancialEngineTest extends TestCase
         // How sure of itself a model says it is about a rule it proposes, asked only whether it lies
         // between nought and one. It is stored as it was written and no figure is made of it.
         'Domain/Legal/LegalRuleRegistry.php' => 'a confidence between nought and one',
+        'Domain/Legal/Packs/Research/DraftWriter.php' => 'a confidence between nought and one',
 
         // ── app/Http, which Rule 2 covers through PRESENTERS ──────────────────────────────
         //
