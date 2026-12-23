@@ -11,7 +11,7 @@ namespace App\Domain\Legal\Capabilities;
  * what it says, and the commands on the schedule ask it whose turn it is. An address nobody declared
  * fails `CapabilityRegisterTest`, so a new page cannot arrive outside it.
  *
- * Every part is shipped on. Twelve cannot be turned off, because the others stand on them: without the
+ * Every part is shipped on. Thirteen cannot be turned off, because the others stand on them: without the
  * companies, the places and their rules, the papers, the approvals and the policies that refuse an
  * operation, a part that is on would answer wrongly instead of not at all.
  */
@@ -130,6 +130,11 @@ final class CapabilityRegister
                 ofAnEntity: ['evidence', 'obligations'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
                 notices: ['legal_deadline_approaching', 'legal_obligation_overdue', 'legal_renewal_due'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('discovery', false,
+                addresses: ['discovery'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
             ),

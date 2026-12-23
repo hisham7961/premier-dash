@@ -175,6 +175,7 @@ use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -2457,6 +2458,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('legalEntity')->name('missing');
                     Route::get('{legalEntity}/uncovered', [ObligationStatusController::class, 'uncovered'])
                         ->whereNumber('legalEntity')->name('uncovered');
+                });
+
+                // Which duties the rules put on whom, and why. Whether each is met is told above.
+                Route::prefix('discovery')->name('discovery.')->group(function (): void {
+                    Route::get('/', [WhatAppliesController::class, 'index'])->name('index');
+                    Route::get('{legalEntity}', [WhatAppliesController::class, 'show'])
+                        ->whereNumber('legalEntity')->name('show');
                 });
 
                 /*

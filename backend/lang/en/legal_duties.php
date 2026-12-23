@@ -24,4 +24,13 @@ return [
         'needs_the_paper' => 'A date is taken with the document that states it. Choose the document, or leave the date out.',
         'states_a_date' => 'Write the date this document states, or leave the document out.',
     ],
+
+    // How a duty came to be on record.
+    'came' => [
+        'found_by_a_rule' => 'Found by a rule',
+        'added_by_a_person' => 'Added by hand',
+        'came_with_a_list' => 'Came with a list the company keeps',
+        'read_off_a_record' => 'Read off a document or a licence on record',
+        'added_and_found_by_a_rule_since' => 'Added by hand first, and found by a rule since',
+    ],
 ];

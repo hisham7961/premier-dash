@@ -314,6 +314,38 @@ class LegalObligation extends Model
         return $wasRead ? null : $this->manual_provenance;
     }
 
+    /** The paper behind it is one this reader is not told about. The caller has loaded it. */
+    public function restsOnAPaperOutOfSight(): bool
+    {
+        return $this->due_document_id !== null && $this->dueDocument === null;
+    }
+
+    /**
+     * How it came to be on record, in both languages, or null where that would tell of a paper this
+     * reader is not told about. One a person added before a rule found it says both, because the
+     * reason they gave is still beside it.
+     *
+     * @return array{code: string, en: string, ar: string}|null
+     */
+    public function howItCame(): ?array
+    {
+        if ($this->restsOnAPaperOutOfSight()) {
+            return null;
+        }
+
+        $code = match (true) {
+            $this->origin === self::IMPORTED => 'came_with_a_list',
+            $this->origin === self::MANUAL => $this->basisGiven() === null ? 'read_off_a_record' : 'added_by_a_person',
+            default => $this->basisGiven() === null ? 'found_by_a_rule' : 'added_and_found_by_a_rule_since',
+        };
+
+        return [
+            'code' => $code,
+            'en' => (string) __('legal_duties.came.'.$code, [], 'en'),
+            'ar' => (string) __('legal_duties.came.'.$code, [], 'ar'),
+        ];
+    }
+
     /**
      * What to call a duty no rule produced, in both languages, or null where a rule has the title.
      *

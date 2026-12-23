@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSource;
 use App\Models\LegalSourceVersion;
 
 /**
@@ -67,6 +69,7 @@ final class RuleCitation
             'article' => $source->article_section,
             'published_on' => $source->published_on?->toDateString(),
             'read_on' => $source->retrieved_at?->toDateString(),
+            'to' => RecordPage::PAGES[LegalSource::class].$source->legal_source_id,
         ])->values()->all();
     }
 

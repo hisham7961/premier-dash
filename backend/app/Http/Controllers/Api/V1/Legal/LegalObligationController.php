@@ -533,8 +533,8 @@ class LegalObligationController extends Controller
     {
         /** @var array<string, mixed> $reason */
         $reason = $obligation->applicability_reason ?? [];
-        // The paper behind it is one this reader is not told about, so nothing here says there is one.
-        $unnamed = $obligation->due_document_id !== null && $obligation->dueDocument === null;
+        // Nothing here says that there is such a paper.
+        $unnamed = $obligation->restsOnAPaperOutOfSight();
 
         return [
             'id' => (int) $obligation->id,
@@ -560,6 +560,7 @@ class LegalObligationController extends Controller
             'manual_provenance' => $unnamed ? null : $obligation->manual_provenance,
             // What somebody wrote as their reason for adding it, which stays with it when a rule finds it.
             'basis_given' => $unnamed ? null : $obligation->basisGiven(),
+            'how_it_came' => $obligation->howItCame(),
             'recorded_at' => $obligation->recorded_by === null ? null : $obligation->created_at?->toJSON(),
             'came_from' => $unnamed ? null : $obligation->cameFrom(),
 
