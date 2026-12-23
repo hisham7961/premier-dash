@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories.dart' show UserAdminRepository;
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
@@ -18,7 +19,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'common_asks.dart' show today;
-import 'compliance_pieces.dart' show StateChip;
+import 'company_grants.dart';
 import 'form_asks.dart' show Choice, picked, pickAsk;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -71,7 +72,6 @@ class _People extends StatelessWidget {
   final List<Json> parts;
   final int _enough;
 
-  static bool _isOver(Json one) => one['state'] == 'ran_out' || one['state'] == 'taken_back';
   static int _approvers(Json company) => (company['approvers'] as num?)?.toInt() ?? 0;
   bool _isShort(Json company) => _approvers(company) < _enough;
 
@@ -86,13 +86,20 @@ class _People extends StatelessWidget {
     final short = companies.where(_isShort).length;
     final counts = [
       for (final one in given)
-        if (!_isOver(one)) one,
+        if (!grantIsOver(one)) one,
     ];
     final over = [
       for (final one in given)
-        if (_isOver(one)) one,
+        if (grantIsOver(one)) one,
     ];
     Future<void> done(Object _) => SectionedPage.refresh(context);
+    final mayTake = desk.auth.user?.can('admin.manage_users') ?? false;
+    Widget row(Json one, {bool counts = false}) => CompanyGrantRow(
+      one,
+      whose: isolated('${mapOf(one['person'])['name']}'),
+      taking: counts && mayTake ? takingBack(strings, desk.auth, one, mapOf(one['person'])) : null,
+      done: done,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,12 +127,12 @@ class _People extends StatelessWidget {
           note: said('givenNote'),
           rows: [
             if (counts.isEmpty) NothingYet(said('nothingGiven')),
-            for (final one in counts) _given(context, strings, one, done: done),
+            for (final one in counts) row(one, counts: true),
             if (over.isNotEmpty)
               FoldedPart(
                 title: strings.plural('legal.closing.people.over', over.length),
-                inset: 0,
-                children: [for (final one in over) _given(context, strings, one)],
+                rows: true,
+                children: [for (final one in over) row(one)],
               ),
           ],
         ),
@@ -159,78 +166,6 @@ class _People extends StatelessWidget {
             tone: Urgency.warning,
           )),
       ],
-    );
-  }
-
-  /// One part given to one person for one company, from when until when. With [done] it can be taken
-  /// back by whoever administers people.
-  Widget _given(
-    BuildContext context,
-    Strings strings,
-    Json one, {
-    Future<void> Function(Object answer)? done,
-  }) {
-    String said(String key, [Json? args]) => strings('legal.closing.people.$key', args);
-    String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
-    String label(Json row) => named(inLanguage(strings, row['label'], row['label_ar']));
-    final needs = rowsOf(one['needs']);
-    final ended = mapOrNull(one['ended']);
-
-    return RecordRow(
-      title: isolated('${mapOf(one['person'])['name']}'),
-      end: StateChip(said('state.${one['state']}'), switch (one['state']) {
-        'counts' => Signal.positive,
-        'begins_later' => Signal.info,
-        _ => Signal.none,
-      }),
-      lines: [
-        said('what', {
-          'what': label(mapOf(one['permission'])),
-          'company': named(mapOf(one['company'])['name']),
-        }),
-        one['until'] == null
-            ? said('noEnd', {'from': day(one['from'])})
-            : said('days', {'from': day(one['from']), 'until': day(one['until'])}),
-        said('by', {'name': named(one['given_by']), 'date': day(one['given_at'])}),
-        if (!_isOver(one) && needs.isNotEmpty)
-          said('inert', {
-            'what': together(strings, [for (final need in needs) label(need)]),
-          }),
-        if (ended != null)
-          one['state'] == 'taken_back' && ended['by'] != null
-              ? said('endedBy', {'name': named(ended['by']), 'date': day(ended['at'])})
-              : said('ranOut', {'date': day(ended['at'])}),
-        inLanguage(strings, ended?['reason'], ended?['reason_ar']),
-      ],
-      children: [
-        if (one['purpose'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
-        if (done != null && (desk.auth.user?.can('admin.manage_users') ?? false))
-          ActRow([_takeBack(strings, one)], done: done),
-      ],
-    );
-  }
-
-  RecordAct _takeBack(Strings strings, Json one) {
-    String said(String key, [Json? args]) => strings('legal.closing.people.$key', args);
-    final person = mapOf(one['person']);
-
-    return RecordAct.asking(
-      said('takeBack'),
-      () => FormSheet(
-        title: said('takeBack'),
-        action: said('takeBack'),
-        body: said('takeBackBody', {
-          'name': named(person['name']),
-          'company': named(mapOf(one['company'])['name']),
-        }),
-        danger: true,
-        asks: (_) => [FormAsk.words('reason', said('why'), required: true, lines: 3)],
-        send: (answers) => desk.closing.takeFrom(
-          idOf(person['id']),
-          idOf(one['id']),
-          '${answers['reason']}'.trim(),
-        ),
-      ),
     );
   }
 
@@ -309,16 +244,17 @@ class _People extends StatelessWidget {
         send: (answers) {
           final where = [for (final (id, _, _) in _companiesFor(answers)) id];
 
-          return desk.closing.give(int.parse('${answers['person']}'), {
-            'permission': answers['permission'],
-            'company_ids': [
-              for (final id in where.length == 1 ? where : picked(answers['company_ids']))
-                int.parse(id),
-            ],
-            'from': answers['from'],
-            'until': answers['until'],
-            'purpose': '${answers['purpose']}'.trim(),
-          });
+          return UserAdminRepository(desk.auth.api)
+              .giveForCompanies(int.parse('${answers['person']}'), {
+                'permission': answers['permission'],
+                'company_ids': [
+                  for (final id in where.length == 1 ? where : picked(answers['company_ids']))
+                    int.parse(id),
+                ],
+                'from': answers['from'],
+                'until': answers['until'],
+                'purpose': '${answers['purpose']}'.trim(),
+              });
         },
       ),
       primary: true,

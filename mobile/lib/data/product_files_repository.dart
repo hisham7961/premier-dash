@@ -17,6 +17,10 @@ class ProductFilesRepository {
 
   Future<Json> summary([Map<String, String> view = const {}]) =>
       _record(_api.get('/legal/product-summary', query: view));
+
+  /// Those whose missing registration or licence matters first, an answer for each Odoo account.
+  Future<Json> priorities(Map<String, String> query) =>
+      _api.get('/legal/product-priorities', query: query);
   Future<Json> products(Json query) => _api.get('/legal/products', query: query);
   Future<Json> product(int id) => _record(_api.get('/legal/products/$id'));
   Future<Json> batches(int product) => _record(_api.get('/legal/products/$product/batches'));

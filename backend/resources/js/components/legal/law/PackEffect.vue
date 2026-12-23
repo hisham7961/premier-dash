@@ -30,11 +30,12 @@ const props = defineProps({
     version: { type: Number, required: true },
 });
 
-const TONES = { begins: 'warning', becomes_unknown: 'warning', date_moves: 'info', on_other_terms: 'info' };
+const TONES = { begins: 'warning', becomes_unknown: 'warning', withheld: 'warning', date_moves: 'info', on_other_terms: 'info' };
 
 const { t, tn, locale } = useI18n();
 const directory = useLegalEntityStore();
 const day = (value) => formatDate(value, locale.value);
+const named = (things) => formatList(things.map((what) => said(what, locale.value)), locale.value);
 
 /** Several companies in one answer are for whoever may see them side by side. */
 const asked = computed(() => (useAuthStore().can('reports.view_combined')
@@ -60,7 +61,8 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
         to: duty.version_id ? { name: 'legal.rule', params: { version: duty.version_id } } : undefined,
         about: [
             duty.due_was && duty.due_now && t('legal.law.dayMoves', { was: day(duty.due_was), now: day(duty.due_now) }),
-            duty.missing.length > 0 && t('legal.law.missing', { what: formatList(duty.missing.map((what) => said(what, locale.value)), locale.value) }),
+            duty.missing.length > 0 && t('legal.law.missing', { what: named(duty.missing) }),
+            duty.withheld.length > 0 && t('legal.law.withheld', { what: named(duty.withheld) }),
         ].filter(Boolean),
         state: said(duty.move, locale.value),
         tone: TONES[duty.move.code] ?? 'neutral',

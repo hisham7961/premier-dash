@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/work.dart';
@@ -654,7 +655,8 @@ class LetterDetails extends LetterPart {
               fact(
                 w(context, 'amount'),
                 letter['stated_amount_withheld'] == true
-                    ? w(context, 'amountWithheld')
+                    ? saidOf(strings, letter['stated_amount_withheld_because']) ??
+                          w(context, 'amountWithheld')
                     : _amount(context, mapOrNull(letter['stated_amount'])),
                 quiet: letter['stated_amount_withheld'] == true,
               ),

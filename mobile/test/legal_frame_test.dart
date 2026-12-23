@@ -250,6 +250,9 @@ void main() {
         for (final page in match[1]!.split(',')) page.trim().replaceAll("'", ''),
     ];
 
+    /// Of those, what this app has a page of its own for, and where that is.
+    const alsoHere = {'recover': 'lib/ui/screens/way_back_screens.dart'};
+
     test('is the web’s, but for the pages that stay at a desk by name', () {
       expect(web.length, greaterThanOrEqualTo(8), reason: 'the web’s list was not read');
 
@@ -288,7 +291,13 @@ void main() {
 
     test('says why each page behind a link stays on the web', () {
       expect(byLink, isNotEmpty, reason: 'the pages behind a link were not read');
-      expect(legalWebOnly.keys, containsAll(byLink));
+      expect([...legalWebOnly.keys, ...alsoHere.keys], containsAll(byLink));
+
+      for (final MapEntry(key: page, value: path) in alsoHere.entries) {
+        expect(byLink, contains(page), reason: '$page is not behind a link any more');
+        expect(legalWebOnly.keys, isNot(contains(page)), reason: page);
+        expect(File(path).existsSync(), isTrue, reason: '$page has no page here');
+      }
     });
 
     test('names every page and every group in both languages', () {

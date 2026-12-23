@@ -1958,6 +1958,27 @@ class UserAdminRepository {
   Future<Map<String, dynamic>> effectivePermissions(int userId) =>
       _api.get('/admin/users/$userId/permissions');
 
+  /// What one person was given for named companies only, and what this reader may still give them.
+  Future<Map<String, dynamic>> companyPermissions(int userId) =>
+      _api.get('/admin/users/$userId/company-permissions');
+
+  /// Gives one permission for the companies in [grant] and for no other. Behind `reauth`.
+  Future<bool> giveForCompanies(int userId, Map<String, dynamic> grant) async {
+    await _api.post('/admin/users/$userId/company-permissions', body: grant);
+
+    return true;
+  }
+
+  /// Ends one of them, for good. Behind `reauth`.
+  Future<bool> takeBackForCompany(int userId, int grant, String reason) async {
+    await _api.post(
+      '/admin/users/$userId/company-permissions/$grant/revocation',
+      body: {'reason': reason},
+    );
+
+    return true;
+  }
+
   /// Creates an account. Behind `reauth`.
   ///
   /// [password] is required and never generated here. The server stopped choosing one
