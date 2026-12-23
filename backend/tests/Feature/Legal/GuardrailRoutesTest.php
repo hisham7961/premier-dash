@@ -207,7 +207,7 @@ final class GuardrailRoutesTest extends TestCase
     public function a_period_moves_no_further_while_a_policy_refuses_and_may_always_go_back(): void
     {
         $period = $this->openMonth();
-        $closer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->company->id]);
+        $closer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_PREPARE_CLOSING], [$this->company->id]);
         $url = '/api/v1/legal/closing/periods/'.$period->id;
 
         $this->actingAs($closer)->patchJson($url, ['status' => ClosingLifecycle::IN_REVIEW])->assertOk();

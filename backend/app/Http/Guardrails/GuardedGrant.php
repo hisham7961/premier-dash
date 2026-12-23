@@ -254,13 +254,15 @@ final class GuardedGrant
             : null;
     }
 
-    /** With no request there yet, whoever grants it is also the one who asks. */
+    /**
+     * Whoever could not say yes to it is told what stops them, and nothing of a policy. With no request
+     * there yet, whoever grants it is also the one who asks.
+     */
     private function mayGrant(User $user, string $operation, ?Approval $asked): bool
     {
-        $may = $asked === null ? $this->approvals->mayDecide($user, $operation) : $this->approvals->mayDecideThis($user, $asked);
-        $askedByThem = $asked === null || (int) $asked->requested_by === (int) $user->id;
-
-        return $may && ! ($askedByThem && ApprovalOperation::needsASecondPerson($operation));
+        return $asked === null
+            ? $this->approvals->mayDecide($user, $operation) && ! ApprovalOperation::needsASecondPerson($operation)
+            : $this->approvals->mayAnswer($user, $asked);
     }
 
     /**
