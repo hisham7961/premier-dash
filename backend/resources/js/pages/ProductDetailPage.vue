@@ -54,7 +54,7 @@ const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
 
-const { data, state, load, blocked } = useResource((signal) =>
+const { data, state, error, load, blocked } = useResource((signal) =>
     records.product(route.params.id, filters.query, signal),
 );
 
@@ -374,7 +374,7 @@ watch(() => route.params.id, () => load());
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
         <StateBlock v-else-if="!product" state="loading" page :rows="5" />
 
         <template v-else>

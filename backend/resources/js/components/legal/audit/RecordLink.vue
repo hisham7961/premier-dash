@@ -4,7 +4,7 @@
  *
  * Every record page answers for the companies chosen at the top. The books being read here may be
  * another company's, and the record would then be looked for in the wrong ones and not found, so
- * following the link chooses its company first.
+ * following the link chooses its company first. The address names it for a window of its own.
  */
 import { computed } from 'vue';
 import { knownByNumber, recordPage } from '../../../lib/legalAudit.js';
@@ -22,7 +22,12 @@ const props = defineProps({
 
 const filters = useFilterStore();
 const opens = useOpenable();
-const page = computed(() => opens(recordPage(props.link)));
+const page = computed(() => {
+    const address = opens(recordPage(props.link));
+
+    // The pages of the center find the company of a record themselves.
+    return address === null || address.startsWith('/legal/') ? address : `${address}?company=${props.companyId}`;
+});
 const mono = computed(() => knownByNumber(props));
 
 function choose() {

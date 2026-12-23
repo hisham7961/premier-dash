@@ -34,7 +34,7 @@ const { t, tn, locale } = useI18n();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { data, state, load, blocked } = useResource(() => records.delivery(route.params.id));
+const { data, state, error, load, blocked } = useResource(() => records.delivery(route.params.id));
 const shipment = computed(() => data.value?.data ?? null);
 const lines = computed(() => shipment.value?.lines ?? []);
 /*
@@ -116,7 +116,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
         <StateBlock v-else-if="!shipment" state="loading" page :rows="4" />
 
         <template v-else>

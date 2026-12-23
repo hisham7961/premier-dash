@@ -27,7 +27,7 @@ import { formatDate, formatList } from '../lib/format.js';
 const route = useRoute();
 const { t, locale } = useI18n();
 
-const { data, state, load, blocked } = useResource(() => records.payment(route.params.id));
+const { data, state, error, load, blocked } = useResource(() => records.payment(route.params.id));
 const payment = computed(() => data.value?.data ?? null);
 
 /*
@@ -82,7 +82,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
         <StateBlock v-else-if="!payment" state="loading" page :rows="4" />
 
         <template v-else>

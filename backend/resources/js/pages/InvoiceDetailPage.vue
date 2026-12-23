@@ -31,7 +31,7 @@ const { t, locale } = useI18n();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const { data, state, load, blocked } = useResource(() => records.invoice(route.params.id));
+const { data, state, error, load, blocked } = useResource(() => records.invoice(route.params.id));
 const invoice = computed(() => data.value?.data ?? null);
 
 /*
@@ -154,7 +154,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="blocked" :state="error?.status === 404 ? 'missing' : state" page @retry="load" />
         <StateBlock v-else-if="!invoice" state="loading" page :rows="5" />
 
         <template v-else>
