@@ -12469,6 +12469,10 @@ export default {
                         matches_decided: 'Decision on several pairs of documents',
                         report_asked: 'Report of a group asked for',
                     },
+                    planned_cash: { withdrawn: 'Planned cash taken out of the forecast' },
+                },
+                inventory: {
+                    reorder: { cleared: 'Decision about a purchase taken back' },
                 },
                 legal: {
                     case_opened: 'Case opened',

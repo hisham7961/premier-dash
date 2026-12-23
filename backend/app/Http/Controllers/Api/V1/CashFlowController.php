@@ -6,9 +6,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\CashFlow\Cadence;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\Horizon;
+use App\Domain\Intelligence\CashFlow\PlanningAssumption;
 use App\Domain\Intelligence\CashFlow\PlanningAssumptionLog;
 use App\Domain\Intelligence\CashFlow\RecurringCostReader;
 use App\Domain\Intelligence\CashFlow\Scenario;
@@ -20,9 +22,16 @@ use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\CashFlowPlanDecisionRequest;
 use App\Http\Requests\CashFlowPlanRequest;
 use App\Http\Requests\CashFlowRequest;
+use App\Http\Support\GateWords;
+use App\Http\Support\Refusal;
 use App\Http\Support\ScenarioCash;
+use App\Http\Support\WaitingChanges;
+use App\Http\Support\Words;
 use App\Models\CashFlowAssumption;
+use App\Models\User;
+use App\Providers\Intelligence\PlannedCashDecisions;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
  * V3 §35: how much cash there is, what is due in, what is due out, and when it runs short.
@@ -41,13 +50,16 @@ use Illuminate\Http\JsonResponse;
  * receipt or payment, listing them, and deciding on one. Those write to this platform's own table
  * and to nothing else: no accounting record is created and nothing is sent to Odoo. Entering needs
  * `finance.plan_cash`, which is an authority of its own, because adding money to a forecast on
- * nobody's evidence but a person's word is not the same act as reading one.
+ * nobody's evidence but a person's word is not the same act as reading one. Deciding on one passes the
+ * gate every approval passes, so a plan that waits also stands in the list of approvals.
  */
 class CashFlowController extends Controller
 {
     public function __construct(
         private readonly CashFlowEngine $engine,
         private readonly PlanningAssumptionLog $plans,
+        private readonly PlannedCashDecisions $planned,
+        private readonly WaitingChanges $changes,
         private readonly ScenarioCash $scenarios,
     ) {}
 
@@ -190,7 +202,7 @@ class CashFlowController extends Controller
         $context = $request->metricContext();
 
         return response()->json([
-            'data' => $this->plans->all($context),
+            'data' => $this->withWhatWaits($this->plans->all($context), $context->companyIds, $request->user()),
             'meta' => [
                 'companies' => $context->companyIds,
                 'statuses' => CashFlowAssumption::STATUSES,
@@ -199,6 +211,8 @@ class CashFlowController extends Controller
                 'permissions' => [
                     Permissions::FINANCE_PLAN_CASH => $request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH),
                 ],
+                // Whoever enters a plan approves it as well, unless the business has asked for two people.
+                'needs_somebody_else' => ApprovalOperation::needsASecondPerson(ApprovalOperation::PLANNED_CASH_APPROVE),
                 'local_only' => 'A planning assumption is entered here and lives here. Nothing is '
                     .'written to Odoo and no accounting record is created.',
                 'local_only_ar' => 'افتراض التخطيط يُدخَل هنا ويبقى هنا. فلا شيء يُكتب في أودو '
@@ -208,7 +222,8 @@ class CashFlowController extends Controller
     }
 
     /**
-     * Enter one planned receipt or payment. It starts proposed and is in no statement yet.
+     * Enter one planned receipt or payment. It starts proposed, waits for an answer and is in no
+     * statement yet.
      *
      * A company outside the reader's scope is a 404 rather than a 403: a request naming a company
      * id is a request and not an authority, and telling the sender which ids exist is itself a
@@ -219,44 +234,88 @@ class CashFlowController extends Controller
     {
         abort_unless($request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH), 403);
 
-        $plan = $this->plans->record(
-            $request->metricContext(),
-            $request->companyId(),
-            $request->direction(),
-            $request->label(),
-            $request->amount(),
-            $request->amountCurrency(),
-            $request->expectedOn(),
-            $request->user(),
-            $request->note(),
-            $request->paysFor(),
-        );
+        $context = $request->metricContext();
 
-        abort_if($plan === null, 404);
+        // Entered and asked for, or neither.
+        $plan = DB::transaction(function () use ($request, $context): ?PlanningAssumption {
+            $entered = $this->plans->record(
+                $context,
+                $request->companyId(),
+                $request->direction(),
+                $request->label(),
+                $request->amount(),
+                $request->amountCurrency(),
+                $request->expectedOn(),
+                $request->user(),
+                $request->note(),
+                $request->paysFor(),
+            );
 
-        return response()->json(['data' => $plan], 201);
+            if ($entered !== null) {
+                $this->planned->ask($entered->id, $request->user());
+            }
+
+            return $entered;
+        });
+
+        if ($plan === null) {
+            return Refusal::notFound('planning');
+        }
+
+        [$said] = $this->withWhatWaits([$plan], $context->companyIds, $request->user());
+
+        return response()->json([
+            'data' => $said,
+            'meta' => ['waits' => Words::text(($said['waiting']['may_decide'] ?? false) ? 'planning.plan_waits' : 'planning.plan_waits_for_somebody_else')],
+        ], 201);
     }
 
     /**
      * Approve, reject or withdraw one plan.
      *
-     * A decision that the log refuses — a plan already decided on, a row in another company — is a
-     * 404 for the same reason as above, and a 409 would be telling the sender that the row exists.
+     * A plan that is not open to the decision — one already decided on, a row in another company — is
+     * a 404 for the same reason as above, and a 409 would be telling the sender that the row exists.
+     * Everything else that stands in the way is the gate's to say, and is said.
      */
     public function decide(CashFlowPlanDecisionRequest $request, int $assumption): JsonResponse
     {
         abort_unless($request->user()->hasPermission(Permissions::FINANCE_PLAN_CASH), 403);
 
-        $plan = $this->plans->decide(
-            $request->metricContext(),
-            $assumption,
-            $request->status(),
-            $request->user(),
-        );
+        $context = $request->metricContext();
+        $plan = $this->plans->openTo($context, $assumption, $request->status());
 
-        abort_if($plan === null, 404);
+        if ($plan === null) {
+            return Refusal::notFound('planning');
+        }
 
-        return response()->json(['data' => $plan]);
+        [$problems, $asked] = $this->planned->decide($plan, $request->status(), $request->user(), $request->seenDigest(), $request->note());
+
+        if ($problems !== []) {
+            return GateWords::refusal($problems, 'planning', $request->seenDigest(), $asked?->payload_digest);
+        }
+
+        return response()->json([
+            'data' => $this->withWhatWaits([$this->plans->one($assumption, $context)], $context->companyIds, $request->user())[0],
+        ]);
+    }
+
+    /**
+     * Each plan with the request that waits on it, or with what was written when it was answered.
+     *
+     * @param  list<PlanningAssumption>  $plans
+     * @param  list<int>  $companyIds
+     * @return list<array<string, mixed>>
+     */
+    private function withWhatWaits(array $plans, array $companyIds, User $reader): array
+    {
+        $waiting = array_column($this->changes->of($this->planned->waitingAt($companyIds), $reader, inWords: false), null, 'subject_id');
+        $notes = $this->planned->notesAt($companyIds);
+
+        return array_map(static fn (PlanningAssumption $plan): array => [
+            ...$plan->jsonSerialize(),
+            'decision_note' => $notes[$plan->id] ?? null,
+            'waiting' => $waiting[$plan->id] ?? null,
+        ], $plans);
     }
 
     /** When the mirror these figures were read from last caught up with Odoo. */
