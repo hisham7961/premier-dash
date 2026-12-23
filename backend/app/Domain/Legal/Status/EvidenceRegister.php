@@ -295,7 +295,7 @@ final readonly class EvidenceRegister
             }
         }
 
-        return $this->gate->consume($standing->id, $by, self::payload($row), 'evidence:'.$row->id);
+        return $this->gate->consume(ApprovalOperation::EVIDENCE_ACCEPT, $standing->id, $by, self::payload($row), 'evidence:'.$row->id);
     }
 
     /**

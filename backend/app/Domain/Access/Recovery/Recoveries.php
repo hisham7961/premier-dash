@@ -83,12 +83,18 @@ final class Recoveries
             ->whereNotNull('two_factor_confirmed_at')
             ->with(['role.permissions', 'permissionOverrides'])
             ->get()
-            ->filter(static fn (User $one): bool => $one->hasTwoFactorEnabled()
-                && $one->hasPermission(Permissions::ADMIN_VIEW)
-                && $one->hasPermission(Permissions::ADMIN_RECOVER_ACCOUNTS))
+            ->filter(self::may(...))
             ->map(static fn (User $one): int => (int) $one->id)
             ->values()
             ->all();
+    }
+
+    /** Whether this person can let somebody back in now. */
+    public static function may(User $one): bool
+    {
+        return $one->is_active && ! $one->trashed() && $one->recovering_since === null && $one->hasTwoFactorEnabled()
+            && $one->hasPermission(Permissions::ADMIN_VIEW)
+            && $one->hasPermission(Permissions::ADMIN_RECOVER_ACCOUNTS);
     }
 
     /**

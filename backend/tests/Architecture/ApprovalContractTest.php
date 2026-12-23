@@ -196,6 +196,41 @@ final class ApprovalContractTest extends TestCase
         );
     }
 
+    /**
+     * The gate compares what an approval was given for with what it is about to be spent on.
+     *
+     * That holds nothing where the caller reads the operation off the approval it was handed, because
+     * then the two are the same by themselves. So each of them has to say what it is about to do.
+     */
+    #[Test]
+    public function whoever_spends_an_approval_says_on_what(): void
+    {
+        $itself = '/^(ApprovalOperation::[A-Z_]+|\$this->operation\(\)|self::(CONCLUDED\[|approvalNeeded\()|\(string\) AutonomyCatalogue::approvalFor\()/';
+        $calls = $offenders = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            preg_match_all('/(?:gate|approvals)\s*->consume\(\s*(?:\/\/[^\n]*\s*)*([^\n]+)/i', (string) file_get_contents($file->getPathname()), $found);
+
+            foreach ($found[1] as $argument) {
+                $calls[] = $argument;
+
+                if (preg_match($itself, $argument) !== 1) {
+                    $offenders[] = str_replace(app_path().'/', '', $file->getPathname()).': '.$argument;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(35, count($calls), 'approvals are spent another way now, and this reads none of it');
+        $this->assertSame([], $offenders, 'These do not say what the approval is spent on.');
+    }
+
     #[Test]
     public function the_gate_is_resolvable_with_both_scopes(): void
     {

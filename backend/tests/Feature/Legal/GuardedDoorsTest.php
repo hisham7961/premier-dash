@@ -235,14 +235,27 @@ final class GuardedDoorsTest extends TestCase
     {
         $period = $this->openMonth();
         $reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [$this->company->id]);
-        $period->forceFill(['reviewer_id' => $reviewer->id, 'reviewer_assigned_at' => now()])->save();
+        $approves = fn (): User => $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], [$this->company->id]);
+        $worked = $approves();
+        $period->forceFill([
+            'reviewer_id' => $reviewer->id, 'reviewer_assigned_at' => now(), 'prepared_by' => [...$period->preparers(), (int) $worked->id],
+        ])->save();
         $waiting = [
             'review' => $this->signatureOn($period, ApprovalOperation::CLOSING_REVIEW),
             'approval' => $this->signatureOn($period, ApprovalOperation::CLOSING_APPROVE),
         ];
         $this->refuses();
 
-        foreach (['review' => $reviewer, 'approval' => $this->owner] as $stage => $signer) {
+        // Neither the owner, who asked for both, nor somebody who did some of the work could sign it anyway. They
+        // are told that, and learn of no policy.
+        foreach ([[$this->owner, ['needs_a_second_person', 'you_prepared_it']], [$worked, ['you_prepared_it']]] as [$person, $why]) {
+            $told = $this->actingAs($person)->postJson('/api/v1/legal/closing/periods/'.$period->id.'/approval/decision', [
+                'decision' => 'approve', 'seen_digest' => $waiting['approval']->payload_digest, 'qualification' => 'Fixture accountant',
+            ])->assertUnprocessable()->assertJsonPath('problems', $why);
+            self::assertNull($told->json('guardrail'));
+        }
+
+        foreach (['review' => $reviewer, 'approval' => $approves()] as $stage => $signer) {
             $this->actingAs($signer)->postJson('/api/v1/legal/closing/periods/'.$period->id.'/'.$stage.'/decision', [
                 'decision' => 'approve', 'seen_digest' => $waiting[$stage]->payload_digest, 'qualification' => 'Fixture accountant',
             ])->assertStatus(423)->assertJsonPath('guardrail.operation', 'approval.grant');
@@ -268,8 +281,10 @@ final class GuardedDoorsTest extends TestCase
             'approval' => $this->signatureOn($filing, ApprovalOperation::FILING_APPROVE),
         ];
         $this->refuses();
+        // The owner asked for both, so neither is theirs to give.
+        $approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_APPROVE_RETURNS], [$this->company->id]);
 
-        foreach (['review' => $this->worker(), 'approval' => $this->owner] as $stage => $signer) {
+        foreach (['review' => $this->worker(), 'approval' => $approver] as $stage => $signer) {
             $address = '/api/v1/legal/filings/'.$filing->id.'/'.$stage.'/decision';
             $seen = ['seen_digest' => $waiting[$stage]->payload_digest];
 

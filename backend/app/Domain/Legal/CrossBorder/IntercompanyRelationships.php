@@ -93,7 +93,7 @@ final readonly class IntercompanyRelationships
         }
 
         return DB::transaction(function () use ($row, $approvalId, $by): array {
-            [$approval, $refused] = $this->approvals->consume($approvalId, $by, self::payload($row), 'intercompany:'.$row->id);
+            [$approval, $refused] = $this->approvals->consume(ApprovalOperation::INTERCOMPANY_RELATE, $approvalId, $by, self::payload($row), 'intercompany:'.$row->id);
 
             if (! $approval instanceof Approval) {
                 return [null, $refused];

@@ -183,7 +183,7 @@ final readonly class Workpapers
         }
 
         return DB::transaction(function () use ($row, $approvalId, $by): array {
-            [$approval, $refused] = $this->approvals->consume($approvalId, $by, self::payload($row), 'workpaper:'.$row->id);
+            [$approval, $refused] = $this->approvals->consume(ApprovalOperation::TRANSFER_PRICING_APPROVE, $approvalId, $by, self::payload($row), 'workpaper:'.$row->id);
 
             if (! $approval instanceof Approval) {
                 return [null, $refused];

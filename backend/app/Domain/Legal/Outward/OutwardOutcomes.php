@@ -136,7 +136,7 @@ final class OutwardOutcomes
         // Together, so that an approval is never used up with nothing written down for it. A refusal is
         // returned and not thrown, so that the gate's own record of it is kept.
         return DB::transaction(function () use ($entity, $act, $operation, $approval, $paper, $on, $given, $by): array {
-            [$spent, $refused] = $this->approvals->consume((int) $approval->id, $by, (array) $act->payload, 'outward-outcome:'.$operation.':'.$act->subjectId);
+            [$spent, $refused] = $this->approvals->consume((string) AutonomyCatalogue::approvalFor($operation), (int) $approval->id, $by, (array) $act->payload, 'outward-outcome:'.$operation.':'.$act->subjectId);
 
             if ($spent === null) {
                 return [null, array_map(static fn (string $problem): string => match ($problem) {

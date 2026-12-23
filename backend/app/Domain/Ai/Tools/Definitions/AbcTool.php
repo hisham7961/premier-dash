@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools\Definitions;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -19,6 +21,7 @@ use App\Domain\Intelligence\Abc\AbcEngine;
 use App\Domain\Intelligence\Abc\AbcThresholds;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Support\Redactor;
 
 /**
@@ -46,10 +49,15 @@ use App\Domain\Support\Redactor;
  * reported separately and are not given a letter, because a share of a total cannot be negative and
  * calling such a row "class C" hides it among the merely small.
  */
-final class AbcTool implements AiTool
+final class AbcTool implements AiTool, OpensMore
 {
     /** Rows sent back. Concentration is answered by the head of the list, not by all of it. */
     private const MAX_ROWS = 25;
+
+    /** What is apportioned, and among whom, where nobody said. */
+    private const METRIC = 'revenue';
+
+    private const DIMENSION = 'customer';
 
     public function __construct(private readonly AbcEngine $abc) {}
 
@@ -122,14 +130,22 @@ final class AbcTool implements AiTool
         return Permissions::DASHBOARD_VIEW;
     }
 
+    public function opens(array $arguments): array
+    {
+        return [
+            ...MetricRegistry::permissionsBehind([($arguments['metric'] ?? '') ?: self::METRIC]),
+            ...DimensionPermissions::behind([($arguments['dimension'] ?? '') ?: self::DIMENSION]),
+        ];
+    }
+
     public function run(array $arguments, ToolContext $context): ToolResult
     {
         if ($context->companyIds() === []) {
             throw ToolRefused::noCompanies();
         }
 
-        $metric = Argument::text($arguments, 'metric') ?? 'revenue';
-        $dimension = Argument::text($arguments, 'dimension') ?? 'customer';
+        $metric = Argument::text($arguments, 'metric') ?? self::METRIC;
+        $dimension = Argument::text($arguments, 'dimension') ?? self::DIMENSION;
         $range = EngineReading::range($arguments, 'last_90_days');
         $limit = Argument::whole($arguments, 'limit', 15, 1, self::MAX_ROWS);
 
