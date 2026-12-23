@@ -19,6 +19,9 @@ final readonly class NoticeBeforeTheEnd
 
     public const MONTHS = 'months';
 
+    /** @var list<string> */
+    public const UNITS = [self::DAYS, self::MONTHS];
+
     private const WORDS = [
         'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'six' => 6, 'nine' => 9, 'twelve' => 12,
         'ten' => 10, 'fourteen' => 14, 'fifteen' => 15, 'twenty' => 20, 'thirty' => 30, 'forty-five' => 45, 'sixty' => 60, 'ninety' => 90,

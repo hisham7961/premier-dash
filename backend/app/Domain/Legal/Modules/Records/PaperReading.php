@@ -32,6 +32,14 @@ final readonly class PaperReading
     public const STATES = [self::WAITS, self::SAME, self::LEFT, self::CHANGED, self::RECORDED];
 
     /**
+     * Whose end the last day for notice was counted from: the day the sentence itself names, the end the
+     * entry gives, the one its paper gives, or none yet.
+     *
+     * @var list<string>
+     */
+    public const COUNTED_FROM = ['sentence', 'entry', 'paper', 'unknown'];
+
+    /**
      * @param  string  $about  a field of the entry, or the register under it that takes a clause
      * @param  mixed  $value  as the field takes it; null where a date cannot be counted yet, and for a clause
      * @param  mixed  $held  what the entry says today

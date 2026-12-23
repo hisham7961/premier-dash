@@ -718,6 +718,10 @@ export const compliance = {
     addVersion: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/versions`, payload),
     moveRecord: (entity, record, status) => api.patch(`${entityAt(entity)}/compliance-records/${record}/status`, { status }),
     confirmRecord: (entity, record) => api.post(`${entityAt(entity)}/compliance-records/${record}/confirmation`, {}),
+    /** One thing read in its document: `{ about, reading, outcome: 'taken' | 'left', …what a clause's entry says }`. */
+    compareWithPaper: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/readings`, payload),
+    /** What an entry of the register of contracts would begin with, from the paper of one. */
+    contractFrom: (entity, document) => api.get(`${entityAt(entity)}/documents/${document}/contract-entry`),
     askForDecision: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/decision-request`, payload),
     draftNotice: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/notices`, payload),
 

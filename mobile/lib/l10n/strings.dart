@@ -1868,6 +1868,11 @@ const Map<String, String> _en = {
   'legal.document.links.withheld': 'Name withheld',
   'legal.document.links.chooseKind': 'Choose a kind',
   // What rests on a paper, in whichever of its versions.
+  'legal.document.contract.unrecorded':
+      'This contract is not on the register of contracts, so nothing follows its dates or what each side owes.',
+  'legal.document.contract.record': 'Record this contract',
+  'legal.document.contract.check':
+      'The dates and the parties are the ones read in this document. Check them before you save.',
   'legal.document.restsOn.title': 'What rests on it',
   'legal.document.restsOn.waiting': 'Waits to be accepted',
   'legal.document.restsOn.otherVersion': 'It rests on version {n}, not on this one.',
@@ -4876,6 +4881,38 @@ const Map<String, String> _en = {
   'legal.compliance.entry.newVersionNote': 'The version before it stays on file, unchanged.',
   'legal.compliance.entry.newerVersion': 'There is a newer version',
   'legal.compliance.entry.olderVersion': 'The version before it',
+  'legal.compliance.paperRead.title': 'Read in its document',
+  'legal.compliance.paperRead.subtitle':
+      'Each is beside the words it was read from. It is not in this entry until you take it over.',
+  'legal.compliance.paperRead.notRead':
+      'No words could be read in its document, so nothing is proposed from it.',
+  'legal.compliance.paperRead.nothing':
+      'Nothing this entry has a place for was found in its document.',
+  'legal.compliance.paperRead.allDone': 'Everything read in its document has been dealt with.',
+  'legal.compliance.paperRead.withheld':
+      'Not compared with this entry yet: {n}. Comparing needs the permission to see sensitive parties, because the words can name people.',
+  'legal.compliance.paperRead.take': 'Take it over',
+  'legal.compliance.paperRead.record': 'Record it',
+  'legal.compliance.paperRead.leave': 'Leave it out',
+  'legal.compliance.paperRead.afterAll': 'Take it over after all',
+  'legal.compliance.paperRead.open': 'Open it',
+  'legal.compliance.paperRead.settled': 'Dealt with: {n}',
+  'legal.compliance.paperRead.saysNow': 'The entry says {value}.',
+  'legal.compliance.paperRead.before.days': '{n} days',
+  'legal.compliance.paperRead.before.daysOne': '{n} day',
+  'legal.compliance.paperRead.before.months': '{n} months',
+  'legal.compliance.paperRead.before.monthsOne': '{n} month',
+  'legal.compliance.paperRead.from.sentence':
+      '{length} before {date}, the day the words themselves name.',
+  'legal.compliance.paperRead.from.entry': '{length} before {date}, the end this entry gives.',
+  'legal.compliance.paperRead.from.paper': '{length} before {date}, the end its document gives.',
+  'legal.compliance.paperRead.from.unknown':
+      '{length} before the end. Record the end first, and the day is counted from it.',
+  'legal.compliance.paperRead.state.waits': 'To compare',
+  'legal.compliance.paperRead.state.same': 'The entry agrees',
+  'legal.compliance.paperRead.state.left': 'Left out',
+  'legal.compliance.paperRead.state.changed': 'Changed since it was taken over',
+  'legal.compliance.paperRead.state.recorded': 'Recorded',
   'legal.compliance.entry.notHere': 'This entry is not here',
   'legal.compliance.deadline.title': 'By when',
   'legal.compliance.deadline.from': 'Counted from {moment}',
@@ -13844,6 +13881,11 @@ const Map<String, String> _ar = {
   'legal.document.links.withheld': 'الاسم محجوب',
   'legal.document.links.chooseKind': 'اختر نوعاً',
   // What rests on a paper, in whichever of its versions.
+  'legal.document.contract.unrecorded':
+      'هذا العقد غير مسجَّل في سجل العقود، فلا متابعة لتواريخه ولا لما على كل طرف.',
+  'legal.document.contract.record': 'تسجيل هذا العقد',
+  'legal.document.contract.check':
+      'التواريخ والأطراف هي ما قُرئ في هذا المستند. راجعها قبل الحفظ.',
   'legal.document.restsOn.title': 'ما يستند إليه',
   'legal.document.restsOn.waiting': 'بانتظار القبول',
   'legal.document.restsOn.otherVersion': 'يستند إلى النسخة {n} لا إلى هذه.',
@@ -16978,6 +17020,40 @@ const Map<String, String> _ar = {
   'legal.compliance.entry.newVersionNote': 'تبقى النسخة السابقة محفوظة كما هي.',
   'legal.compliance.entry.newerVersion': 'توجد نسخة أحدث',
   'legal.compliance.entry.olderVersion': 'النسخة السابقة',
+  'legal.compliance.paperRead.title': 'ما قُرئ في مستنده',
+  'legal.compliance.paperRead.subtitle':
+      'كل أمر بجانب العبارة التي قُرئ منها، ولا يدخل القيد قبل أن تعتمده فيه.',
+  'legal.compliance.paperRead.notRead': 'تعذّرت قراءة أي نص في مستنده، فلا يُقترح منه شيء.',
+  'legal.compliance.paperRead.nothing': 'لم يُعثر في مستنده على ما له مكان في هذا القيد.',
+  'legal.compliance.paperRead.allDone': 'بُتّ في كل ما قُرئ في مستنده.',
+  'legal.compliance.paperRead.withheld':
+      'ما لم يُقارَن بهذا القيد بعد: {n}. تتطلب المقارنة صلاحية الاطلاع على الأطراف الحساسة، لأن النص قد يذكر أسماء أشخاص.',
+  'legal.compliance.paperRead.take': 'اعتماده في القيد',
+  'legal.compliance.paperRead.record': 'تسجيله',
+  'legal.compliance.paperRead.leave': 'استبعاده',
+  'legal.compliance.paperRead.afterAll': 'اعتماده رغم استبعاده',
+  'legal.compliance.paperRead.open': 'فتحه',
+  'legal.compliance.paperRead.settled': 'ما بُتّ فيه: {n}',
+  'legal.compliance.paperRead.saysNow': 'يقول القيد: {value}.',
+  'legal.compliance.paperRead.before.days': '{n} يوماً',
+  'legal.compliance.paperRead.before.daysOne': 'يوم واحد',
+  'legal.compliance.paperRead.before.daysTwo': 'يومان',
+  'legal.compliance.paperRead.before.daysFew': '{n} أيام',
+  'legal.compliance.paperRead.before.months': '{n} شهراً',
+  'legal.compliance.paperRead.before.monthsOne': 'شهر واحد',
+  'legal.compliance.paperRead.before.monthsTwo': 'شهران',
+  'legal.compliance.paperRead.before.monthsFew': '{n} أشهر',
+  'legal.compliance.paperRead.from.sentence':
+      '{length} قبل {date}، وهو اليوم الذي تذكره العبارة نفسها.',
+  'legal.compliance.paperRead.from.entry': '{length} قبل {date}، وهو تاريخ الانتهاء في هذا القيد.',
+  'legal.compliance.paperRead.from.paper': '{length} قبل {date}، وهو تاريخ الانتهاء في مستنده.',
+  'legal.compliance.paperRead.from.unknown':
+      '{length} قبل الانتهاء. سجّل تاريخ الانتهاء أولاً ليُحسب منه هذا اليوم.',
+  'legal.compliance.paperRead.state.waits': 'بانتظار المقارنة',
+  'legal.compliance.paperRead.state.same': 'مطابق للقيد',
+  'legal.compliance.paperRead.state.left': 'مستبعد',
+  'legal.compliance.paperRead.state.changed': 'تغيّر القيد بعد اعتماده',
+  'legal.compliance.paperRead.state.recorded': 'مسجَّل',
   'legal.compliance.entry.notHere': 'هذا القيد ليس هنا',
   'legal.compliance.deadline.title': 'الموعد الأخير',
   'legal.compliance.deadline.from': 'محسوب من {moment}',
