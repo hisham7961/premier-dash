@@ -113,13 +113,14 @@ final class CashFlowEngine
         $outflows = $this->add($outflows, $taxes['filed'], $horizon, $currency);
 
         // §35's recurring expenses, which exist on no document and are therefore kept out of the
-        // figures above and published as a second chain beside them.
-        $recurring = $this->recurring->schedule($context, $horizon);
+        // figures above and published as a second chain beside them. An entry that is a tax repeats
+        // among the taxes, and not here as well.
+        $recurring = $this->recurring->schedule($context, $horizon, $taxes['entries']);
 
         // And §35's local approved planning assumptions, which exist on no document either, and
         // ride in the same second chain: the two are different in where they come from and alike in
         // what they are worth, which is nothing until somebody says so.
-        $planned = $this->planned->schedule($context, $horizon);
+        $planned = $this->planned->schedule($context, $horizon, $taxes['spoken_for']);
 
         // The legal costs somebody agreed to. No bill in the books says so, which is what puts them
         // beside the plans and not among the bills.

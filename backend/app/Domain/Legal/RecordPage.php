@@ -46,11 +46,13 @@ use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -109,6 +111,7 @@ final class RecordPage
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
+        LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
@@ -120,6 +123,7 @@ final class RecordPage
         CrossBorderDetermination::class => '/legal/cross-border/presence',
         IntercompanyRelationship::class => '/legal/cross-border/related-parties',
         LegalTaxCredit::class => '/legal/tax-ledger/credits',
+        LegalTaxLiabilityEvent::class => '/legal/tax-ledger',
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',

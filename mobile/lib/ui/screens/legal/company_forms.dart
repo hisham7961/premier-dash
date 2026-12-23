@@ -39,15 +39,22 @@ enum _Asks { words, long, figure, day, choice }
 
 /// One thing a form asks for.
 class Box {
-  const Box.words(this.key, this.label, {this.hint, this.required = false, this.when})
-    : _asks = _Asks.words,
-      sentAs = null,
-      choices = null,
-      find = null,
-      follows = null;
+  const Box.words(
+    this.key,
+    this.label, {
+    this.hint,
+    this.required = false,
+    this.when,
+    this.offers = const [],
+  }) : _asks = _Asks.words,
+       sentAs = null,
+       choices = null,
+       find = null,
+       follows = null;
 
   const Box.long(this.key, this.label, {this.required = false, this.when})
     : _asks = _Asks.long,
+      offers = const [],
       sentAs = null,
       hint = null,
       choices = null,
@@ -56,6 +63,7 @@ class Box {
 
   const Box.figure(this.key, this.label, {this.hint, this.required = false})
     : _asks = _Asks.figure,
+      offers = const [],
       sentAs = null,
       choices = null,
       find = null,
@@ -64,6 +72,7 @@ class Box {
 
   const Box.day(this.key, this.label, {this.required = false, this.when, this.sentAs})
     : _asks = _Asks.day,
+      offers = const [],
       hint = null,
       choices = null,
       find = null,
@@ -79,6 +88,7 @@ class Box {
     this.required = false,
     this.when,
   }) : _asks = _Asks.choice,
+       offers = const [],
        sentAs = null;
 
   final _Asks _asks;
@@ -86,6 +96,9 @@ class Box {
   final String label;
   final String? hint;
   final bool required;
+
+  /// What words are usually answered with: what is written, and the name it goes by.
+  final List<(String, String)> offers;
 
   /// The server's name for it, where that is not [key].
   final String? sentAs;
@@ -289,6 +302,7 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
         error: error,
         lines: box._asks == _Asks.long ? 3 : 1,
         number: box._asks == _Asks.figure,
+        offers: box.offers,
         onChanged: (words) => _answer(box, words),
       ),
       _Asks.day => DayField(
@@ -469,7 +483,12 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
 
 // ─── Everything that may be written about a company from a phone ───
 
-typedef _Offered = ({List<Json> places, List<Json> people, List<Json> decisions});
+typedef _Offered = ({
+  List<Json> places,
+  List<Json> people,
+  List<Json> decisions,
+  List<Json> formsOfCompany,
+});
 
 List<Choice> _byName(Iterable<Choice> choices) =>
     [...choices]..sort((a, b) => a.name.compareTo(b.name));
@@ -598,13 +617,29 @@ class RecordForms {
   Future<_Offered> _offered() async {
     if (_known case final known?) return known;
 
-    final [places, people, decisions] = await Future.wait([
+    final [places, people, decisions, formsOfCompany] = await Future.wait([
       desk.record.jurisdictions(),
       desk.record.people(),
       desk.record.decisions(state: 'recorded'),
+      _formsOfCompany(),
     ]);
 
-    return _known = (places: places, people: people, decisions: decisions);
+    return _known = (
+      places: places,
+      people: people,
+      decisions: decisions,
+      formsOfCompany: formsOfCompany,
+    );
+  }
+
+  /// The forms of company the rules of its place describe. They are only suggested, so a form opens
+  /// without them.
+  Future<List<Json>> _formsOfCompany() async {
+    try {
+      return rowsOf((await desk.record.formOfCompany())['offered']);
+    } on ApiException {
+      return const [];
+    }
   }
 
   Future<Object?> _open(
@@ -1034,6 +1069,9 @@ extension ParticularsForms on RecordForms {
   }
 
   List<Box> _particulars(Strings strings, Json company, [_Offered? offered]) {
+    final forms = [
+      for (final form in offered?.formsOfCompany ?? const <Json>[]) ?nameOf(strings, form),
+    ];
     String label(String key) => strings('legal.record.particulars.$key');
 
     return [
@@ -1058,7 +1096,12 @@ extension ParticularsForms on RecordForms {
           ]);
         },
       ),
-      Box.words('entity_form', label('entity_form')),
+      Box.words(
+        'entity_form',
+        label('entity_form'),
+        hint: forms.isEmpty ? null : strings('legal.place.form.suggested'),
+        offers: [for (final name in forms) (name, name)],
+      ),
       Box.words('registration_number', label('registration_number')),
       Box.words('tax_identification_number', label('tax_identification_number')),
       Box.day('formation_date', label('formation_date')),

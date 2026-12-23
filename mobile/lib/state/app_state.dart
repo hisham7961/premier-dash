@@ -321,6 +321,9 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whoever is signed in works for somebody else and was let in by an engagement.
+  bool get fromOutside => user?.fromOutside ?? false;
+
   /// An adviser from outside turns to another business that engaged them.
   void workFor(int entity) {
     user = user?.under(entity);

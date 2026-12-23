@@ -115,13 +115,14 @@ class LegalEntityController extends Controller
             ->get()
             ->groupBy('legal_entity_id');
 
-        $off = $this->parts->offForEach($entities->pluck('id')->map(intval(...))->all());
+        $ids = $entities->pluck('id')->map(intval(...))->all();
+        [$off, $resting] = [$this->parts->offForEach($ids), $this->parts->offForEach($ids, resting: true)];
 
         return response()->json([
             'data' => $entities->map(fn (LegalEntity $entity): array => $this->present(
                 $entity,
                 $links->get($entity->id)?->all() ?? [],
-                $off[(int) $entity->id],
+                ['parts_off' => $off[(int) $entity->id], 'parts_resting' => $resting[(int) $entity->id]],
             ))->all(),
             'meta' => [
                 // §4: a count the reader can trust is a count that says what it excludes. Planned
@@ -404,7 +405,7 @@ class LegalEntityController extends Controller
 
     /**
      * @param  list<LegalEntityCompany>  $links
-     * @param  list<string>|null  $off  the parts of the centre that are off for it, where they are known already
+     * @param  array{parts_off: list<string>, parts_resting: list<string>}|null  $off  the parts of the centre that are off for it, where they are known already
      * @return array<string, mixed>
      */
     private function present(LegalEntity $entity, array $links, ?array $off = null): array
@@ -431,7 +432,11 @@ class LegalEntityController extends Controller
             'tax_residency_country' => $entity->tax_residency_country,
             'accent_color' => $entity->accent_color,
             'notes' => $entity->notes,
-            'parts_off' => $off ?? $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
+            // The parts that are closed for it, and the registers that are off and still read.
+            ...$off ?? [
+                'parts_off' => $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
+                'parts_resting' => $this->parts->offForEach([(int) $entity->id], resting: true)[(int) $entity->id],
+            ],
             'fact_count' => $entity->facts_count ?? null,
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,

@@ -21,6 +21,7 @@ import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
 import 'legal_view.dart';
+import 'register_at_rest.dart';
 import 'what_it_needs.dart';
 
 /// What a page is about: the legal entity and the filing period its reader chose, and what its
@@ -60,9 +61,11 @@ class LegalPage extends StatefulWidget {
     this.entity = false,
     this.period = false,
     this.follows = const {},
+    this.area,
     this.now,
     this.actions = const [],
     this.floatingAction,
+    this.stillTakes = StillTakes.nothing,
   });
 
   final LegalModule module;
@@ -83,11 +86,19 @@ class LegalPage extends StatefulWidget {
   /// The parts of the center's view its answer can be narrowed by. The page offers no others.
   final Set<ViewPart> follows;
 
+  /// The part an engagement has to open before an adviser from outside may read this page, for a page
+  /// that is read in another part of the center than the one it is listed under.
+  final String? area;
+
   /// The day the periods on offer are counted back from. Stated by a test; today otherwise.
   final DateTime? now;
 
   final List<Widget> actions;
   final Widget? floatingAction;
+
+  /// What can still be written here while this register is turned off. Only the tax registers are
+  /// read while they are off, and the page says that this one is.
+  final StillTakes stillTakes;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -132,12 +143,13 @@ class _LegalPageState extends State<LegalPage> {
   bool get _permitted {
     final reader = widget.auth.user;
 
-    return reader != null && widget.module.opensTo(reader.can, reader.engagedFor);
+    return reader != null &&
+        widget.module.opensTo(reader.can, reader.engagedFor, area: widget.area);
   }
 
   /// An adviser from outside reads for the one business that engaged them: they choose among no
   /// companies, and what the center needs from its own staff is not theirs to put right.
-  bool get _fromOutside => widget.auth.user?.fromOutside ?? false;
+  bool get _fromOutside => widget.auth.fromOutside;
 
   /// The one thing they can do about it is to ask whoever engaged them.
   bool get _notPart => _fromOutside && !_permitted;
@@ -155,8 +167,20 @@ class _LegalPageState extends State<LegalPage> {
     final companies = {..._companies};
     final answer = await LegalRepository(widget.auth.api).entities();
     _scope.remember(companies, answer);
+    // Whether something new can be begun here is known only once the entity is.
+    if (mounted && widget.floatingAction != null) setState(() {});
 
     return answer;
+  }
+
+  /// This register is turned off for the entity being read: it is read, and nothing new is begun.
+  bool get _rests {
+    if (!widget.entity) return false;
+    final entity = _scope.entityIn([
+      for (final row in listOf(_scope.directoryFor(_companies)?['data'])) mapOf(row),
+    ]);
+
+    return entity != null && restsFor(entity, widget.module);
   }
 
   @override
@@ -168,7 +192,7 @@ class _LegalPageState extends State<LegalPage> {
         if (!_fromOutside) ScopePill(filters: widget.filters, compact: true),
       ],
     ),
-    floatingActionButton: _isOpen ? widget.floatingAction : null,
+    floatingActionButton: _isOpen && !_rests ? widget.floatingAction : null,
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,6 +258,7 @@ class _LegalPageState extends State<LegalPage> {
     final view = _scope.viewFor(_follows);
     // One company can be without a part of the center that the next one has.
     final isOff = listOf(entity?['parts_off']).contains(widget.module.name);
+    final rests = entity != null && restsFor(entity, widget.module);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,7 +289,16 @@ class _LegalPageState extends State<LegalPage> {
                     child: StateBlock(state: LoadState.off),
                   ),
                 ]
-              : widget.regions(context, LegalSubject._(entity, period, directory, view)),
+              : [
+                  if (rests)
+                    RegisterAtRest(
+                      widget.module,
+                      auth: widget.auth,
+                      entity: (entity['id'] as num).toInt(),
+                      takes: widget.stillTakes,
+                    ),
+                  ...widget.regions(context, LegalSubject._(entity, period, directory, view)),
+                ],
         ),
         if (!isOff && !_fromOutside && !needNothing.contains(widget.module)) ...[
           const SizedBox(height: 14),

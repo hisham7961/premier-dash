@@ -290,6 +290,7 @@ final class JurisdictionRetentionTest extends TestCase
 
             // A guardrail about one country's law. Removing the country would switch it off.
             'legal_guardrail_policies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_module_decisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A list of holidays that belonged to nowhere would answer for nowhere.
@@ -324,6 +325,8 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_book_entries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_liability_events.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_tax_liability_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_tax_payments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
@@ -411,6 +414,7 @@ final class JurisdictionRetentionTest extends TestCase
                 'compliance_notices' => 0,
                 'tax_payments' => 0,
                 'tax_refund_claims' => 0,
+                'tax_liability_events' => 0,
                 'filings' => 0,
                 'forms' => 0,
                 'taxonomies' => 0,

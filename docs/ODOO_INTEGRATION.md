@@ -373,7 +373,9 @@ Switching between providers is one setting on the admin screen, and the response
    itself — `has_access`, falling back to `check_access` and then to the pre-18
    `check_access_rights` — rather than trusting this application's own allowlists. The right to
    write on `ir.attachment` is printed and does not fail the command, because no Odoo user is
-   without it. A dataset the account may do without and cannot read is printed as not needed.
+   without it. A dataset the account may do without and cannot read is printed as not needed, and
+   so is one that comes with an Odoo module this database does not have. A user who may not read
+   what the platform needs does not pass, although they cannot change anything either.
 5. Switch the provider from `mock` to `json2`.
 6. Run a full sync and watch Admin → Sync.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.

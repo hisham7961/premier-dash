@@ -131,7 +131,7 @@ final class HiringScenario implements ScenarioBlocks
         );
 
         $byEmployer = $sum('employer');
-        $figure = static fn (BigDecimal $amount): Metric => $why ?? $run->disclosure->modelled(
+        $figure = static fn (BigDecimal $amount): Metric => $why ?? $run->disclosure->tax(
             SimulatedBasis::estimated(Money::of($amount, $currency), ['as_of' => $run->asOf(), 'headcount' => $people]),
         );
 
@@ -201,7 +201,7 @@ final class HiringScenario implements ScenarioBlocks
             'per' => $outcome['applies_per'] ?? null,
             'amount' => $line['open'] !== null
                 ? SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $line['open'][0], $line['open'][1])
-                : $run->disclosure->modelled(SimulatedBasis::estimated(
+                : $run->disclosure->tax(SimulatedBasis::estimated(
                     Money::of($line['amount'], $currency),
                     ['rule_version_id' => (int) $line['reading']->version->id, 'as_of' => $run->asOf()],
                 )),

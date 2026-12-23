@@ -109,13 +109,14 @@ class _Source {
     _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
     _care(),
     _about(),
-    FoldedParts([
-      (
-        title: _w('looks'),
-        said: null,
-        children: [_Looks(key: ObjectKey(answer), desk: desk, id: id)],
-      ),
-    ]),
+    if (!desk.fromOutside)
+      FoldedParts([
+        (
+          title: _w('looks'),
+          said: null,
+          children: [_Looks(key: ObjectKey(answer), desk: desk, id: id)],
+        ),
+      ]),
   ];
 
   // ─── Whether it was read in time ───

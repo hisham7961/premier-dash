@@ -248,6 +248,21 @@ final class Freshness implements JsonSerializable
     }
 
     /**
+     * The same, as the models those steps would have read.
+     *
+     * @return list<string>
+     */
+    public static function modelsNotOffered(OdooConnection $connection): array
+    {
+        $models = array_column(MapperRegistry::steps(), 'model', 'key');
+
+        return array_values(array_unique(array_map(
+            static fn (string $step): string => $models[$step] ?? $step,
+            self::absentFromOdoo($connection),
+        )));
+    }
+
+    /**
      * Has any of these synchronisation steps ever completed, for the companies in scope?
      *
      * This is the question that separates a verified zero from no measurement at all. "No

@@ -8,6 +8,7 @@ const { t } = useI18n();
 const tabs = computed(() => [
     { to: '/legal/cross-border', label: t('legal.crossBorder.tabs.supplies') },
     { to: '/legal/cross-border/classifications', label: t('legal.crossBorder.tabs.kinds') },
+    { to: '/legal/cross-border/by-country', label: t('legal.crossBorder.tabs.dealings') },
     { to: '/legal/cross-border/presence', label: t('legal.crossBorder.tabs.presence') },
     { to: '/legal/cross-border/related-parties', label: t('legal.crossBorder.tabs.parties') },
     { to: '/legal/cross-border/agreements', label: t('legal.crossBorder.tabs.agreements') },

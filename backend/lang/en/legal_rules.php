@@ -693,6 +693,8 @@ return [
         'unknown:jurisdiction' => 'That place is not on record.',
         'unknown:jurisdiction_id' => 'That place is not on record.',
         'unknown:supersedes_id' => 'The version it replaces is not one of this rule or pack.',
+        'the_text_is_not_accepted' => 'A text nobody has accepted yet names nothing for certain. Have it accepted first.',
+        'a_place_in_a_text_names_the_text' => 'Name the text before the place in it.',
         'unknown:legal_source_version_id' => 'That text is not on record.',
         'unknown:country_pack_id' => 'That pack is not on record.',
         'unknown:canonical_rule_id' => 'That rule is not on record.',

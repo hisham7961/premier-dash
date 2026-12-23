@@ -13,6 +13,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
@@ -20,6 +21,7 @@ import UiButton from '../../components/UiButton.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useResting } from '../../composables/useResting.js';
 import { useStandingActs } from '../../components/legal/tax/useStandingActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
@@ -33,6 +35,9 @@ const meta = computed(() => register.data.value.meta);
 
 const dialog = useDialog(() => register.load());
 const acts = useStandingActs(dialog, entityId);
+// Turned off, the register is read and takes no new question.
+const rests = useResting('taxRegistrations');
+const mayAsk = computed(() => !rests.value && register.data.value?.meta.may_ask === true);
 
 const ofASupplier = ({ question }) => question === 'treaty_entitlement';
 /** One heading for each country with every question asked of it, and then the suppliers. */
@@ -69,10 +74,11 @@ const facts = computed(() => [
 
 <template>
   <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity>
-    <template v-if="register.data.value?.meta.may_ask" #actions>
+    <template v-if="mayAsk" #actions>
       <UiButton size="sm" :loading="dialog.opening.value === 'ask'" @click="acts.ask()">{{ t('legal.taxRegister.standing.ask') }}</UiButton>
     </template>
     <TaxRegisterTabs />
+    <RegisterAtRest register="taxRegistrations" />
 
     <ResourceState :resource="register" :rows="6">
       <StandingLead :label="t('legal.taxRegister.standing.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>

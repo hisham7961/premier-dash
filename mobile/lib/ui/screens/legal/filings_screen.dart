@@ -26,6 +26,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
+import 'register_at_rest.dart' show StillTakes;
 import 'searched_list.dart' show FoundList, PagedRows;
 import 'signing_pieces.dart' show daysAway;
 
@@ -54,6 +55,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       filters: widget.filters,
       entity: true,
       follows: const {ViewPart.place},
+      stillTakes: StillTakes.filed,
       floatingAction: auth.may('legal.manage_obligations')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.open(),
@@ -80,7 +82,8 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 signal: Signal.none,
                 page: () => FilingReportsScreen(auth: auth, filters: widget.filters),
               ),
-            if (auth.may('legal.view_financial_exposure'))
+            // They are read with the taxes, which an engagement opens apart from the returns.
+            if (auth.may('legal.view_financial_exposure') && desk.opens('tax'))
               (
                 title: strings('legal.filing.tabs.adjustments'),
                 figure: null,
@@ -88,7 +91,8 @@ class _FilingsScreenState extends State<FilingsScreen> {
                 page: () => FilingAdjustmentsScreen(auth: auth, filters: widget.filters),
               ),
           ]),
-          ProseText(strings('legal.filing.atDesk'), style: Theme.of(context).textTheme.bodySmall),
+          if (!desk.fromOutside)
+            ProseText(strings('legal.filing.atDesk'), style: Theme.of(context).textTheme.bodySmall),
           // The last line stays clear of the button that floats over the page.
           if (auth.may('legal.manage_obligations')) const SizedBox(height: 50),
         ];

@@ -19,6 +19,7 @@ import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
 import 'cross_border_screen.dart';
 import 'data_rooms_screen.dart';
+import 'discovery_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'expansion_screen.dart';
@@ -66,6 +67,7 @@ enum LegalGroup {
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
   status(LegalGroup.overview, ['legal.view']),
+  discovery(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
@@ -127,14 +129,15 @@ enum LegalModule {
     documents || correspondence => 'documents',
     entities || governance => 'corporate',
     risks || cases => 'cases',
-    jurisdictions || rules || sources => 'rules',
+    rules || sources => 'rules',
     _ => null,
   };
 
   /// Whether it opens to somebody who holds what [can] says. [engagedFor] is what an adviser from
-  /// outside is engaged for, and null for whoever works here.
-  bool opensTo(bool Function(String permission) can, List<String>? engagedFor) =>
-      permissions.every(can) && (engagedFor == null || engagedFor.contains(engagedArea));
+  /// outside is engaged for, and null for whoever works here. A page behind it can be read in
+  /// another [area].
+  bool opensTo(bool Function(String permission) can, List<String>? engagedFor, {String? area}) =>
+      permissions.every(can) && (engagedFor == null || engagedFor.contains(area ?? engagedArea));
 
   /// The page's address on the web, which is its name with hyphens. `legal_frame_test.dart` holds
   /// it to the web's own list.
@@ -154,6 +157,7 @@ enum LegalModule {
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     status => StatusScreen(auth: auth, filters: filters),
+    discovery => DiscoveryScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
     jurisdictions => JurisdictionsScreen(auth: auth, filters: filters),
@@ -202,8 +206,8 @@ const legalWebOnly = <String, String>{
   'onboarding':
       'Entering a company from nothing goes part by part with its documents at hand, and so do '
       'forming or closing one, writing its decisions down, taking in its books and bringing its '
-      'records or its evidence in from a spreadsheet. This app shows every part of a company, names '
-      'what it lacks and takes single changes to it.',
+      'records, its duties or its evidence in from a spreadsheet. This app shows every part of a '
+      'company, names what it lacks and takes single changes to it.',
   'invitation':
       'An adviser opens it once, from a link somebody passed on to them, to choose the password of '
       'an account they have not signed in to yet. A link that opens in any browser asks nobody to '

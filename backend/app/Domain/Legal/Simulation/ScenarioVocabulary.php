@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -35,6 +36,7 @@ final class ScenarioVocabulary
     public function __construct(
         private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ActivityNames $activities = new ActivityNames,
+        private readonly FormsOfCompany $forms = new FormsOfCompany,
     ) {}
 
     /**
@@ -66,6 +68,15 @@ final class ScenarioVocabulary
         }
 
         $called = $this->activities->of(array_map(strval(...), array_keys($found['activity_codes'])));
+
+        // A form of company has rules of its own, which name it and may be the only ones that do.
+        foreach ($jurisdictionIds as $place) {
+            foreach ($this->forms->in($place, $asOf)['forms'] as $form) {
+                $found['entity_form'][$form['code']]['jurisdiction_ids'][$place] = $place;
+                $found['entity_form'][$form['code']]['named_by'][$form['rule']['rule_key']] = $form['rule']['rule_key'];
+                $called[$form['code']] ??= ['en' => $form['name'], 'ar' => $form['name_ar']];
+            }
+        }
 
         return array_map(static function (array $codes) use ($called): array {
             ksort($codes);

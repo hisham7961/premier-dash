@@ -9,11 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api_client.dart';
+import '../../../data/advisers_repository.dart' show PortalRepository;
 import '../../../data/papers_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/records.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
@@ -50,6 +52,30 @@ class Desk {
   String entityName(Strings strings) => legalEntityName(strings, entity);
 
   bool _can(String permission) => auth.user?.can(permission) ?? false;
+
+  /// Read by an adviser, who is answered from a list of addresses. Every other one asked for them is
+  /// written down as something they tried, so a page asks for nothing else on their behalf.
+  bool get fromOutside => auth.fromOutside;
+
+  /// The companies whose books this reader has. An adviser is offered no choice among them, and has
+  /// those whose accounts were opened to them.
+  List<Company> get companies => fromOutside ? auth.user?.companies ?? const [] : filters.available;
+
+  /// A part of the center is theirs to read. Always so for whoever works here; an engagement opens
+  /// some parts and leaves the others closed.
+  bool opens(String area) => auth.user?.engagedIn(area) ?? false;
+
+  /// [open] where the part it leads to is open to them, and null where it is not.
+  VoidCallback? into(String area, VoidCallback open) => opens(area) ? open : null;
+
+  /// A file can be taken away. An engagement says so on its own, apart from what may be read.
+  bool get mayTakeCopies => !fromOutside || _can('reports.export');
+
+  /// Where the file of a paper on the register is fetched. An adviser from outside is given it
+  /// through pages of their own, which write down under which engagement it was taken.
+  String fileOf(int paper) => fromOutside
+      ? PortalRepository(auth.api, entityId).paperFile(paper)
+      : papers.documentFile(paper);
 
   /// File papers, write letters, and settle what was read off either.
   bool get mayFile => _can('legal.manage_documents');
@@ -756,19 +782,23 @@ class LinkText extends StatelessWidget {
   const LinkText(this.words, {super.key, required this.onTap});
 
   final String words;
-  final VoidCallback onTap;
+
+  /// Null where it leads nowhere for whoever reads this. The words then stand on their own.
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 44),
-        alignment: AlignmentDirectional.centerStart,
-      ),
-      onPressed: onTap,
-      child: ProseText(words),
-    ),
-  );
+  Widget build(BuildContext context) => onTap == null
+      ? ProseText(words)
+      : Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 44),
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            onPressed: onTap,
+            child: ProseText(words),
+          ),
+        );
 }

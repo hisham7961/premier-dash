@@ -406,6 +406,7 @@ class WordsField extends StatefulWidget {
     this.error,
     this.lines = 1,
     this.number = false,
+    this.offers = const [],
   });
 
   final String label;
@@ -416,6 +417,10 @@ class WordsField extends StatefulWidget {
   final String? error;
   final int lines;
   final bool number;
+
+  /// What it is usually answered with, one tap each: what is written, and the name it goes by.
+  /// Anything else can still be typed.
+  final List<(String, String)> offers;
 
   @override
   State<WordsField> createState() => _WordsFieldState();
@@ -444,7 +449,24 @@ class _WordsFieldState extends State<WordsField> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
+  Widget build(BuildContext context) => widget.offers.isEmpty
+      ? _field()
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            _field(),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (words, name) in widget.offers)
+                  ActionChip(label: Text(isolated(name)), onPressed: () => widget.onChanged(words)),
+              ],
+            ),
+          ],
+        );
+
+  Widget _field() => ValueListenableBuilder(
     valueListenable: _words,
     builder: (context, written, _) => TextField(
       controller: _words,
@@ -615,6 +637,7 @@ class FormAsk {
     this.required = false,
     this.lines = 1,
     this.number = false,
+    this.offers = const [],
   }) : _kind = _Asks.words,
        choices = const [],
        kinds = const [],
@@ -625,6 +648,7 @@ class FormAsk {
   const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
     : _kind = _Asks.day,
       choices = const [],
+      offers = const [],
       kinds = const [],
       lines = 1,
       number = false,
@@ -633,6 +657,7 @@ class FormAsk {
   const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
     : _kind = _Asks.choice,
       kinds = const [],
+      offers = const [],
       lines = 1,
       number = false,
       from = null,
@@ -643,6 +668,7 @@ class FormAsk {
     : _kind = _Asks.yes,
       required = false,
       choices = const [],
+      offers = const [],
       kinds = const [],
       lines = 1,
       number = false,
@@ -654,6 +680,7 @@ class FormAsk {
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
     : _kind = _Asks.file,
       choices = const [],
+      offers = const [],
       lines = 1,
       number = false,
       from = null,
@@ -665,6 +692,7 @@ class FormAsk {
     : _kind = _Asks.own,
       hint = null,
       choices = const [],
+      offers = const [],
       kinds = const [],
       lines = 1,
       number = false,
@@ -680,6 +708,9 @@ class FormAsk {
   final List<String> kinds;
   final int lines;
   final bool number;
+
+  /// What words are usually answered with: what is written, and the name it goes by.
+  final List<(String, String)> offers;
   final DateTime? from;
   final DateTime? to;
   final Widget Function(Object? value, ValueChanged<Object?> onChanged, String? error)? draw;
@@ -694,6 +725,7 @@ class FormAsk {
       error: error,
       lines: lines,
       number: number,
+      offers: offers,
       onChanged: onChanged,
     ),
     _Asks.day => DayField(

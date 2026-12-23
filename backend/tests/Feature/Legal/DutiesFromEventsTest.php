@@ -14,14 +14,17 @@ use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\EvaluationReplay;
+use App\Jobs\EvaluateLegalObligations;
 use App\Jobs\RenewLicences;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvaluation;
 use App\Models\Partner;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -159,6 +162,56 @@ final class DutiesFromEventsTest extends TestCase
         $this->assertSame('2028-01-31', $this->inScope(fn (): array => app(DueDatesAhead::class)->of($renewal, $this->entity, 1))[0]['due_on']);
     }
 
+    /** The night takes its turn in the database, so a schedule that fires twice works once. */
+    #[Test]
+    public function a_second_pass_in_the_same_slot_does_no_work_and_one_that_is_asked_for_does(): void
+    {
+        $this->rule('duty.renewal', RuleOutcome::RENEWAL_CYCLE, ['renews' => 'licence', 'every_months' => 12, 'notice_days' => 60], publish: true);
+        $this->artisan('premier:evaluate-obligations')->assertSuccessful();
+        $turn = $this->passes()->sole();
+        $this->assertSame([LegalMonitoringRun::FINISHED, LegalMonitoringRun::BY_SCHEDULE, 'day:2026-12-22'], [$turn->state, $turn->cause, $turn->slot]);
+
+        // Something a pass that worked would find.
+        $this->factOn($this->entity, LegalFactKey::LICENCE, ['label' => 'Trade licence', 'expires_on' => '2027-02-01']);
+        $this->travel(2)->hours();
+        $this->artisan('premier:evaluate-obligations')->assertSuccessful();
+        $this->assertCount(0, $this->under('duty.renewal'));
+        $this->assertEquals($turn->getAttributes(), $this->passes()->sole()->getAttributes());
+
+        $this->artisan('premier:evaluate-obligations', ['--again' => true])->assertSuccessful();
+        $this->assertCount(1, $this->under('duty.renewal'));
+
+        $this->travelTo('2026-12-23 09:00:00');
+        $this->artisan('premier:evaluate-obligations')->assertSuccessful();
+        $this->assertSame(['day:2026-12-22', 'day:2026-12-23'], $this->passes()->pluck('slot')->all());
+        $this->assertCount(1, $this->under('duty.renewal'));
+    }
+
+    /** Held to one legal person from its first question to its last, and to the companies behind it. */
+    #[Test]
+    public function a_queued_pass_reads_one_entity_and_only_the_books_behind_it(): void
+    {
+        $this->placeOnTheMap('KW', 'KW');
+        $this->rule('duty.abroad', RuleOutcome::EVENT_DUTY, ['form' => 'EXAMPLE-9', 'on_event' => DutyEvent::FIRST_SALE_INTO_A_MARKET], publish: true);
+        $theirs = Company::query()->withoutGlobalScopes()->whereKeyNot($this->company->id)->firstOrFail();
+        $other = $this->entityOf($theirs, ['name' => 'Another legal person', 'jurisdiction_id' => $this->place->id]);
+        $this->sale($theirs, 'KW', '2026-11-20');
+
+        $context = app(LegalEntityContext::class);
+        $strayed = [];
+        DB::listen(function (QueryExecuted $query) use ($context, &$strayed): void {
+            if (str_contains($query->sql, '"legal_') && ($context->isUnscoped() || $context->ids() !== [(int) $this->entity->id])) {
+                $strayed[] = $query->sql;
+            }
+        });
+        app()->call([new EvaluateLegalObligations((int) $this->entity->id, null, true), 'handle']);
+
+        $this->assertSame([], $strayed);
+        $this->assertCount(0, $this->under('duty.abroad'), 'the other company sold there and this one did not');
+        $this->assertSame([(int) $this->entity->id], $this->passes()->pluck('legal_entity_id')->map(intval(...))->all());
+        $this->assertSame(0, LegalObligation::query()->withoutGlobalScopes()->where('legal_entity_id', $other->id)->count());
+    }
+
     /** @param  array<string, mixed>  $outcome */
     private function rule(string $key, string $kind, array $outcome, bool $publish = false): void
     {
@@ -193,6 +246,12 @@ final class DutiesFromEventsTest extends TestCase
     private function inScope(callable $what): mixed
     {
         return app(LegalEntityContext::class)->runOnly((int) $this->entity->id, $what(...));
+    }
+
+    /** @return Collection<int, LegalMonitoringRun> */
+    private function passes(): Collection
+    {
+        return LegalMonitoringRun::query()->withoutLegalEntityScope()->where('subject', LegalMonitoringRun::RE_EVALUATION)->orderBy('id')->get();
     }
 
     /** @return Collection<int, LegalObligation> */

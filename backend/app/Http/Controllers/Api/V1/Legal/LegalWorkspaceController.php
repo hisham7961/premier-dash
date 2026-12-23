@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\MissingPermission;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\Memory\CorporateMemory;
 use App\Domain\Legal\Workspace\Memory\MemoryEntry;
@@ -64,7 +65,10 @@ class LegalWorkspaceController extends Controller
     {
         /** @var User $reader */
         $reader = $request->user();
-        abort_unless(AdvisorPacks::mayMake($reader), 403, __('legal.advisor_pack_not_permitted'));
+
+        if (($lacks = AdvisorPacks::whatIsMissing($reader)) !== null) {
+            throw MissingPermission::of($lacks, $reader, 'legal.advisor_pack_not_permitted');
+        }
 
         $asked = $request->validate([
             'purpose' => ['required', 'string', Rule::in(array_keys(AdvisorPacks::PURPOSES))],

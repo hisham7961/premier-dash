@@ -46,7 +46,7 @@ defineExpose({ look });
           :class="{ 'sheet__page--current': page.current }"
           :aria-current="page.current ? 'page' : undefined"
           @click="$emit('close')"
-        >{{ nameOf(page) }}</router-link>
+        >{{ nameOf(page) }}<span v-if="page.rests" class="sheet__rests">{{ t('legal.atRest.off') }}</span></router-link>
       </section>
     </div>
   </UiModal>
@@ -66,6 +66,7 @@ defineExpose({ look });
     font-size: 13px;
     font-weight: 600;
 }
+.sheet__rests { margin-inline-start: 8px; font-size: 12px; color: var(--text-muted); }
 .sheet__page {
     display: flex;
     align-items: center;

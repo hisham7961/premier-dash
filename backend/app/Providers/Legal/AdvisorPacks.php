@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\Metric;
@@ -73,9 +74,10 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
         private CompanyContext $companies,
     ) {}
 
-    public static function mayMake(User $reader): bool
+    /** The permission somebody lacks for one, or null where they may have it. */
+    public static function whatIsMissing(User $reader): ?string
     {
-        return ReportPackages::permits(ReportPackages::ADVISOR, $reader);
+        return ReportPackages::whatIsMissing(ReportPackages::ADVISOR, $reader);
     }
 
     public function purposes(): array
@@ -105,10 +107,9 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
 
     public function whyNot(User $reader): ?array
     {
-        return self::mayMake($reader) ? null : [
-            'en' => (string) __('legal.advisor_pack_not_permitted', [], 'en'),
-            'ar' => (string) __('legal.advisor_pack_not_permitted', [], 'ar'),
-        ];
+        $lacks = self::whatIsMissing($reader);
+
+        return $lacks === null ? null : MissingPermission::of($lacks, $reader, 'legal.advisor_pack_not_permitted')->inBoth();
     }
 
     public function make(LegalEntity $entity, string $purpose, string $from, string $to, User $by, string $locale): ReportExport
@@ -226,6 +227,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
     private function figures(LegalEntity $entity, string $from, string $to, User $by, bool $arabic): BundledTable
     {
         $basis = [
+            'assessed' => ['The authority’s assessment', 'الربط الصادر عن الجهة'],
             'filed' => ['The return handed in', 'الإقرار المقدَّم'],
             'worked_out' => ['Worked out from approved rules', 'محتسب من القواعد المعتمدة'],
             'not_known' => ['Not known', 'غير معروف'],
@@ -238,8 +240,11 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'from' => ['Period from', 'الفترة من', 'date'],
             'to' => ['Period to', 'الفترة إلى', 'date'],
             'due_on' => ['Due on', 'تاريخ الاستحقاق', 'date'],
+            'kind' => ['Recorded or estimated', 'مسجَّل أم مقدَّر', 'text'],
             'basis' => ['Where the amount comes from', 'مصدر المبلغ', 'text'],
             'due' => ['Amount', 'المبلغ', 'money'],
+            'charged' => ['Penalties and interest', 'الغرامات والفوائد', 'money'],
+            'removed' => ['Reversed, cancelled or settled another way', 'ما عُكس أو أُلغي أو سُوّي بطريقة أخرى', 'money'],
             'paid' => ['Paid', 'المدفوع', 'money'],
             'left' => ['Left to pay', 'المتبقي', 'money'],
             'currency' => ['Currency', 'العملة', 'text'],
@@ -253,8 +258,11 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
                 'from' => $row['from'],
                 'to' => $row['to'],
                 'due_on' => $row['due_on'],
+                'kind' => $arabic ? $row['kind_label_ar'] : $row['kind_label'],
                 'basis' => $basis[$row['basis']][$arabic ? 1 : 0],
                 'due' => $written($row['due']),
+                'charged' => $written($row['charged']),
+                'removed' => $written($row['removed']),
                 'paid' => $written($row['paid']),
                 'left' => $written($row['outstanding']),
                 'currency' => $told['currency'] ?? $row['due']->jsonSerialize()['currency'] ?? null,

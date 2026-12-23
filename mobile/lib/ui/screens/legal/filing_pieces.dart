@@ -78,7 +78,7 @@ String reportDays(Strings strings, Formats formats, Json report) => report['rang
 List<Company> booksOfEntity(Desk desk) => [
   for (final link in rowsOf(desk.entity['company_links']))
     if (link['link_state'] == 'verified')
-      ...desk.filters.available.where((company) => company.id == link['company_id']),
+      ...desk.companies.where((company) => company.id == link['company_id']),
 ];
 
 /// The books a page reads: the ones chosen last, or the first of the entity's.

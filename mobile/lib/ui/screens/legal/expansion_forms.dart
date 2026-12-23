@@ -220,7 +220,7 @@ FormSheet findingSheet(
   Json? cell,
 }) {
   final (:offered, :subjects) = choices;
-  final correcting = cell != null && isAnswered(cell);
+  final correcting = cell != null && isFound(cell);
   final countries = countriesOffered(strings, offered);
   final currencies = currenciesOffered(offered);
 
@@ -251,6 +251,14 @@ FormSheet findingSheet(
     asks: (answers) {
       final subject = subjectOf(answers);
       final outcomes = _outcomes[subject];
+      final place = places
+          .where((one) => cell != null || '${one['id']}' == '${answers['place']}')
+          .firstOrNull;
+      // The code is what is kept, because a simulation compares it.
+      final forms = [
+        for (final form in rowsOf(place?['forms_of_company']))
+          ('${form['code']}', wordsOf(strings, form, 'name') ?? '${form['code']}'),
+      ];
 
       return [
         if (cell == null) ...[
@@ -362,10 +370,7 @@ FormSheet findingSheet(
         if (subject == 'risks')
           _whatCouldGoWrong(
             strings,
-            places
-                    .where((one) => cell != null || '${one['id']}' == '${answers['place']}')
-                    .firstOrNull ??
-                places.first,
+            place ?? places.first,
             known: cell != null || answers['place'] != null,
           ),
         FormAsk.choice(
@@ -374,7 +379,12 @@ FormSheet findingSheet(
           worded(const ['mainland', 'free_zone'], (one) => strings('legal.expansion.zone.$one')),
           hint: strings('legal.expansion.form.zoneHint'),
         ),
-        FormAsk.words('entity_form', strings('legal.expansion.form.entityForm')),
+        FormAsk.words(
+          'entity_form',
+          strings('legal.expansion.form.entityForm'),
+          hint: forms.isEmpty ? null : strings('legal.place.form.suggested'),
+          offers: forms,
+        ),
         FormAsk.words(
           'source_locator',
           strings('legal.expansion.form.where'),

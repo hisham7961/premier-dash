@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/screens/legal/change_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -18,6 +19,7 @@ import 'package:premier_dashboard/ui/screens/legal/source_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/sources_screen.dart';
 
 import 'layout_fit.dart';
+import 'legal_advice.dart' show Asking;
 import 'legal_duties.dart';
 import 'legal_papers.dart' show Reading, handsOver;
 import 'legal_screen.dart';
@@ -92,9 +94,11 @@ Future<LegalScreen> _list(
   String locale = 'en',
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  List<Map<String, dynamic>>? engagements,
 }) => openLegalScreen(
   tester,
   LegalModule.sources,
+  engagements: engagements,
   page: (auth, filters) => SourcesScreen(auth: auth, filters: filters),
   answers: {
     _sources: sourceList([
@@ -133,9 +137,11 @@ Future<LegalScreen> _one(
   String locale = 'en',
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  List<Map<String, dynamic>>? engagements,
 }) => openLegalScreen(
   tester,
   LegalModule.sources,
+  engagements: engagements,
   page: (auth, filters) => SourceScreen(
     desk: Desk(auth: auth, filters: filters, entity: const {}),
     id: 21,
@@ -164,9 +170,11 @@ Future<LegalScreen> _changed(
   String locale = 'en',
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  List<Map<String, dynamic>>? engagements,
 }) => openLegalScreen(
   tester,
   LegalModule.sources,
+  engagements: engagements,
   page: (auth, filters) => ChangeScreen(
     desk: Desk(auth: auth, filters: filters, entity: const {}),
     id: 5,
@@ -1213,6 +1221,29 @@ void main() {
   });
 
   // ─── In Arabic, and at one and a half times the text size ───
+
+  testWidgets('an adviser from outside reads the law and none of what is left to do about it', (
+    tester,
+  ) async {
+    // `openLegalScreen` holds an adviser's pages to what the server answers them: what has to be
+    // brought, what was handed in under older rules and whom a change concerns are not asked for.
+    final engagements = [
+      engagement({
+        'areas': ['rules'],
+      }),
+    ];
+    const strings = Strings(Locale('en'));
+
+    final list = await _list(tester, engagements: engagements);
+    expect(list.says('Example Gazette'), isTrue);
+
+    final source = await _one(tester, engagements: engagements);
+    expect(source.didAsk('$_source/texts'), isTrue);
+    expect(source.lines, isNot(contains(strings('legal.source.looks'))));
+
+    final change = await _changed(tester, engagements: engagements);
+    expect(change.didAsk(_change), isTrue);
+  });
 
   testWidgets('in Arabic the three pages are Arabic, with Western digits that stay in place', (
     tester,
