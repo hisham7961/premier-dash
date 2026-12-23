@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
@@ -44,20 +45,21 @@ final class GovernanceFacts
     ];
 
     /**
+     * @param  bool  $withTaxNumbers  whether the entity's tax number and its registrations with tax authorities are among them
      * @return array{identity: list<array<string, ?string>>, facts: list<array<string, ?string>>, registrations: list<array<string, ?string>>, acts: list<array<string, ?string>>}
      */
-    public function of(LegalEntity $entity, string $from, string $to): array
+    public function of(LegalEntity $entity, string $from, string $to, bool $withTaxNumbers): array
     {
         return [
-            'identity' => self::identity($entity),
+            'identity' => self::identity($entity, $withTaxNumbers),
             'facts' => $this->facts($entity, $to),
-            'registrations' => $this->registrations($entity, $to),
+            'registrations' => $this->registrations($entity, $to, $withTaxNumbers),
             'acts' => $this->acts($entity, $from, $to),
         ];
     }
 
     /** @return list<array<string, ?string>> */
-    private static function identity(LegalEntity $entity): array
+    private static function identity(LegalEntity $entity, bool $withTaxNumbers): array
     {
         $rows = [];
 
@@ -66,7 +68,7 @@ final class GovernanceFacts
             ['Legal form', 'الشكل القانوني', $entity->entity_form, null],
             ['Country', 'الدولة', $entity->country_code, null],
             ['Registration number', 'رقم القيد', $entity->registration_number, null],
-            ['Tax number', 'الرقم الضريبي', $entity->tax_identification_number, null],
+            ...($withTaxNumbers ? [['Tax number', 'الرقم الضريبي', $entity->tax_identification_number, null]] : []),
             ['Formed on', 'تاريخ التأسيس', $entity->formation_date === null ? null : substr((string) $entity->formation_date, 0, 10), null],
             ['Books kept in', 'عملة الدفاتر', $entity->functional_currency, null],
         ] as [$label, $labelAr, $value, $valueAr]) {
@@ -134,11 +136,12 @@ final class GovernanceFacts
     }
 
     /** @return list<array<string, ?string>> */
-    private function registrations(LegalEntity $entity, string $on): array
+    private function registrations(LegalEntity $entity, string $on, bool $withTaxNumbers): array
     {
         return LegalEntityRegistration::query()
             ->where('legal_entity_id', '=', $entity->id)
             ->inForceOn($on)
+            ->when(! $withTaxNumbers, static fn ($rows) => $rows->whereNotIn('kind', LegalRegistrationKind::TAXES))
             ->with('authority')
             ->orderBy('kind')
             ->orderBy('id')

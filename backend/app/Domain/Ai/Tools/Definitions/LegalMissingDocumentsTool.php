@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Workspace\LegalDisclosure;
@@ -22,7 +23,7 @@ use Illuminate\Support\Collection;
  * approved rule says what has to be on file, that is said as not known and never as "nothing is
  * missing".
  */
-final class LegalMissingDocumentsTool implements AiTool
+final class LegalMissingDocumentsTool implements AiTool, OpensMore
 {
     /** As many as an answer can show; the count beside them is of all of them. */
     private const MOST_ROWS = 40;
@@ -56,6 +57,12 @@ final class LegalMissingDocumentsTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        // Which tax a registration is for. Without it the answer says only that there is one.
+        return [Permissions::TAX_VIEW_REGISTRATIONS];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

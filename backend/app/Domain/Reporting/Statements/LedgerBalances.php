@@ -24,6 +24,10 @@ final class LedgerBalances
     /** Earlier than any ledger, for "from the first entry onward". */
     private const BEGINNING = '0001-01-01';
 
+    public const BY_DAY = 'day';
+
+    public const BY_MONTH = 'month';
+
     /**
      * Every account that carries anything up to `$to`, in account-code order.
      *
@@ -67,6 +71,42 @@ final class LedgerBalances
                     lines: (int) $row->lines,
                 );
             })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * What named accounts moved by in each stretch of time up to `$to`, day by day or month by month.
+     *
+     * For whoever has to take each stretch at its own rate. A month is cut at `$from`, so what came
+     * before a span that opens inside it is told apart from what is in it. Still one company, and in the
+     * currency its books are kept in.
+     *
+     * @param  list<int>  $accountOdooIds
+     * @return list<AccountMovement>
+     */
+    public function movements(int $companyId, array $accountOdooIds, string $from, string $to, string $by): array
+    {
+        if ($accountOdooIds === []) {
+            return [];
+        }
+
+        return self::posted($companyId)
+            ->whereIn('l.account_odoo_id', $accountOdooIds)
+            ->where('l.date', '<=', $to)
+            ->select('l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group')
+            ->selectRaw($by === self::BY_DAY ? 'l.date::text as stretch' : "to_char(l.date, 'YYYY-MM') as stretch")
+            ->selectRaw('(l.date >= ?) as within', [$from])
+            ->selectRaw('sum(l.debit - l.credit) as net')
+            ->groupByRaw('1, 2, 3, 4, 5, 6')
+            ->orderByRaw('5, 1')
+            ->get()
+            ->map(static fn (object $row): AccountMovement => new AccountMovement(
+                AccountBalance::keyOf((int) $row->account_odoo_id, $row->account_code, $row->account_type, $row->internal_group),
+                (string) $row->stretch,
+                (bool) $row->within,
+                BigDecimal::of((string) $row->net),
+            ))
             ->values()
             ->all();
     }

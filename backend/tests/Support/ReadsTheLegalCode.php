@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Odoo\MethodAllowlist;
+
 /**
  * The code of the Legal & Compliance Center wherever it lies, with its comments taken out.
  *
@@ -61,5 +63,23 @@ trait ReadsTheLegalCode
         }
 
         return $code;
+    }
+
+    /** @return list<string> what a piece of code would do to reach Odoo, in the order it is looked for */
+    protected static function waysOut(string $code): array
+    {
+        $unmistakable = array_filter(MethodAllowlist::KNOWN_MUTATING, static fn (string $method): bool => str_contains($method, '_'));
+        // `create` and `write` are said of a great many things. Beside the name of an Odoo model, or as
+        // the method of a request, they are said of Odoo.
+        $ordinary = implode('|', array_diff(MethodAllowlist::KNOWN_MUTATING, $unmistakable));
+
+        $ways = [
+            'names the layer that speaks to Odoo or fills the mirror' => '/\bApp\\\\Domain\\\\(?:Odoo|Sync)\\\\/',
+            'writes an address of Odoo by hand' => '~json/2\b|xmlrpc/2|/jsonrpc\b|X-Odoo-Database|\bbase_url\b~i',
+            'names a method that changes a record in Odoo' => '/\b(?:'.implode('|', $unmistakable).')\b/',
+            'asks a model of Odoo to change a record' => '/[\'"][a-z]+(?:\.[a-z_]+)+[\'"]\s*,\s*[\'"](?:'.$ordinary.')[\'"]|[\'"]method[\'"]\s*=>\s*[\'"](?:'.$ordinary.')[\'"]/',
+        ];
+
+        return array_keys(array_filter($ways, static fn (string $pattern): bool => preg_match($pattern, $code) === 1));
     }
 }

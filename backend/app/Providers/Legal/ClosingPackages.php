@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
@@ -181,12 +183,17 @@ final class ClosingPackages
         $entityId = FiscalAnchor::legalEntityIdFor($company);
         $entity = $entityId === null ? null : LegalEntity::query()->find($entityId);
         $arabic = $locale === 'ar';
+        // Its other half is the statements, so somebody who may not take these along still gets the report,
+        // without them, and it says so.
+        $lacks = $kind !== ReportPackages::ANNUAL || $entity === null ? null : $by->firstMissing(Permissions::filesNeed([Permissions::TAX_VIEW_REGISTRATIONS]));
+        $taxNumbers = $kind === ReportPackages::ANNUAL && $entity !== null && $lacks === null;
         $filters = [
             'from' => $answer['period']['from'],
             'to' => $answer['period']['to'],
             'companies' => [(int) $company->id],
             'closing_period_id' => (int) $period->id,
             ...($entityId === null ? [] : ['legal_entity_id' => $entityId]),
+            ...($taxNumbers ? ['carries' => [ReportPackages::TAX_NUMBERS]] : []),
         ];
 
         return $this->runner->runPackage(
@@ -199,7 +206,7 @@ final class ClosingPackages
                 'currency' => $answer['statements']['balance_sheet']['currency'] ?? null,
                 'rules' => PackVersions::named($answer['rules']),
             ]),
-            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic, $locale): array {
+            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic, $locale, $taxNumbers, $lacks): array {
                 $tables = new ClosingPackageTables($this->executor, $snapshot, $arabic);
                 $label = ReportPackages::label($kind)[$arabic ? 'ar' : 'en'];
 
@@ -207,9 +214,12 @@ final class ClosingPackages
                     'title' => $label.': '.$company->displayName().($arabic ? '، ' : ', ')
                         .PeriodName::between($answer['period']['from'], $answer['period']['to'], $locale),
                     'class' => $kind === ReportPackages::ANNUAL ? ArtifactClass::ACCOUNTING_STATEMENT : ArtifactClass::WORKPAPER,
-                    'notes' => $this->statedOnEveryFile($signature, $arabic),
+                    'notes' => [
+                        ...$this->statedOnEveryFile($signature, $arabic),
+                        ...($lacks === null ? [] : [MissingPermission::leftOut($lacks, 'tax_numbers_left_out')[$arabic ? 1 : 0]]),
+                    ],
                     'rows' => self::each($kind === ReportPackages::ANNUAL
-                        ? $tables->annual($entity === null ? null : $this->governance->of($entity, $answer['period']['from'], $answer['period']['to']))
+                        ? $tables->annual($entity === null ? null : $this->governance->of($entity, $answer['period']['from'], $answer['period']['to'], $taxNumbers))
                         : $tables->audit($chain)),
                     'manifest' => [
                         'kind' => $kind,
