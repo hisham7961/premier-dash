@@ -355,7 +355,7 @@ final class SubscriptionHistoryTest extends TestCase
         self::assertSame('no_subscription_history', $bridge['reason']);
         self::assertNull($bridge['opening']);
         self::assertNull($bridge['closing']);
-        self::assertStringContainsString($this->today, (string) $bridge['basis']);
+        self::assertStringContainsString(PeriodName::day($this->today, 'en'), (string) $bridge['basis']);
         self::assertNotSame('', trim((string) $bridge['basis_ar']));
     }
 

@@ -336,7 +336,7 @@ final class PartyChecksTest extends AuditTestCase
         $result = $this->examine('subscription_revenue', from: '2026-04-01', to: '2026-06-05');
         self::assertSame(CheckResult::CLEAN, $result->status);
         self::assertNull($result->unjudged[0]['count']);
-        self::assertStringContainsString('2026-05-01', $result->unjudged[0]['en']);
+        self::assertStringContainsString('1 May 2026', $result->unjudged[0]['en']);
     }
 
     // ─── The paper behind a document ───
