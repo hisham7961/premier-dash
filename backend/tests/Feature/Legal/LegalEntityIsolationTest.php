@@ -33,6 +33,7 @@ use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tower\MadeOf;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -1002,6 +1003,7 @@ final class LegalEntityIsolationTest extends TestCase
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
             'format' => 'xml',
+            'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
     }
 

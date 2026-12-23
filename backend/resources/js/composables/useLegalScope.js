@@ -114,20 +114,23 @@ export function useLegalView(follows, several = () => true) {
 }
 
 /**
- * A link can name the place it is about: `?jurisdiction_id=12`, from a figure counted by country. It
- * becomes the center's place, and leaves the address, where it would outlast the next choice.
+ * A link can name the place it is about, `?jurisdiction_id=12` from a figure counted by country, and the
+ * filing period, `?period=2026-Q4` from an amount of that quarter. Each becomes the center's own choice,
+ * and leaves the address, where it would outlast the next one.
  */
-export function useNamedPlace() {
+export function useNamedView() {
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
 
-    watch(() => route.query.jurisdiction_id, (named) => {
-        if (!/^[1-9]\d*$/.test(named ?? '')) return;
+    watch([() => route.query.jurisdiction_id, () => route.query.period], ([place, period]) => {
+        const { jurisdiction_id: _place, period: _period, ...others } = route.query;
+        const names = { place: /^[1-9]\d*$/.test(place ?? ''), period: /^\d{4}(-Q[1-4])?$/.test(period ?? '') };
+        if (!names.place && !names.period) return;
 
-        filters.setLegalView({ jurisdiction: Number(named) });
-        const { jurisdiction_id: _, ...query } = route.query;
-        router.replace({ query, hash: route.hash });
+        if (names.place) filters.setLegalView({ jurisdiction: Number(place) });
+        if (names.period) filters.setFilingPeriod(period);
+        router.replace({ query: others, hash: route.hash });
     }, { immediate: true, flush: 'sync' });
 }
 

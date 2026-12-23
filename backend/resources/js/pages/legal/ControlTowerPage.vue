@@ -104,7 +104,7 @@ const notes = computed(() => [
           </PageSection>
 
           <PageSection v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')">
-            <AmountRows :figures="figures" :companies="companies" />
+            <AmountRows :figures="figures" :companies="companies" :view="view" />
           </PageSection>
 
           <PageSection v-if="figures.tasks_open" :title="t('legal.tower.workInHand')">

@@ -71,6 +71,7 @@ Future<void> Function()? legalLink(
 
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
+  final period = RegExp(r'^\d{4}(-Q[1-4])?$').stringMatch(address.queryParameters['period'] ?? '');
 
   final isOfEvery = entity != null && filters.legal.every;
 
@@ -83,11 +84,12 @@ Future<void> Function()? legalLink(
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
     }
-    // The place a link names becomes the center's own, as it does on the web.
+    // The place and the filing period a link names become the center's own, as they do on the web.
     if (place != null) {
       final view = filters.legal;
       view.setView(place: place, activity: view.activity, asOf: view.asOf);
     }
+    if (period != null) filters.legal.choosePeriod(period);
     final page = record ?? module.screen(auth, filters);
 
     return Navigator.of(context).push(
