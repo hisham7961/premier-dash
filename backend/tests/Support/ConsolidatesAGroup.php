@@ -11,6 +11,7 @@ use App\Domain\Consolidation\Matching\MatchDesk;
 use App\Domain\Consolidation\Matching\MatchFinder;
 use App\Domain\Consolidation\Papers\ChartDesk;
 use App\Domain\Consolidation\Papers\PaperDesk;
+use App\Domain\Consolidation\Papers\ReversalDesk;
 use App\Domain\Consolidation\Reason;
 use App\Domain\Consolidation\RunDesk;
 use App\Domain\Support\Figures;
@@ -224,6 +225,17 @@ trait ConsolidatesAGroup
         self::assertSame([], $problems);
 
         return $paper->fresh();
+    }
+
+    /** The entry that takes another one back, approved like any other. */
+    protected function reversed(ConsolidationAdjustment $entry, string $on): ConsolidationAdjustment
+    {
+        $this->contextFor($this->preparer);
+        [$turned, $problems] = app(ReversalDesk::class)->draft($entry, $on, 'Entered twice.', 'A fixture paper.', $this->preparer);
+        self::assertSame([], $problems);
+
+        /** @var ConsolidationAdjustment */
+        return $this->putUpAndApproved($turned);
     }
 
     /** A report as somebody who may read all of it finds it once it has been worked out. */

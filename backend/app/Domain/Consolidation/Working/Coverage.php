@@ -9,7 +9,6 @@ use App\Domain\Consolidation\Reason;
 use App\Domain\Reporting\Statements\LedgerCoverage;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\ConsolidationAdjustment;
-use App\Models\ConsolidationAdjustmentLine;
 use App\Models\ConsolidationMember;
 
 /**
@@ -92,8 +91,7 @@ final class Coverage
         $turned = GroupEntries::turned($entries);
 
         foreach ($entries as $entry) {
-            if ($entry->kind === ConsolidationAdjustment::INVESTMENT && ! in_array((int) $entry->id, $turned, true)
-                && $entry->lines->contains(static fn (ConsolidationAdjustmentLine $line): bool => (int) $line->company_id === $company)) {
+            if (in_array($company, GroupEntries::bought($entry), true) && ! in_array((int) $entry->id, $turned, true)) {
                 return [];
             }
         }

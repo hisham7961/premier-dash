@@ -104,7 +104,7 @@ final readonly class Consolidator
         $this->partners->forget();
         $dealings = $this->dealings->among($groupId, $inTheLines, $from, $to);
         $out = $this->eliminations->into($sheet, $dealings, $inTheLines, $rates, $placing, $to);
-        [$entries, $leftOut, $wrong] = $run->isFormal() ? GroupEntries::inForce(Prerequisites::entries($groupId, $to), array_keys($worked)) : [[], [], []];
+        [$entries, $waits, $wrong] = $run->isFormal() ? GroupEntries::inForce(Prerequisites::entries($groupId, $to), array_keys($worked)) : [[], [], []];
 
         if ($run->isFormal()) {
             $this->entries->into($sheet, $entries, $placing, $from);
@@ -112,16 +112,17 @@ final readonly class Consolidator
         }
 
         $turned = GroupEntries::turned($entries);
-        $inside = (new StillInside($inTheLines, $rates, $placing))
-            ->entered(array_filter($entries, static fn (ConsolidationAdjustment $one): bool => ! in_array((int) $one->id, $turned, true)), $from)
-            ->named($dealings->inside(), $out, $to);
+        $standing = array_values(array_filter($entries, static fn (ConsolidationAdjustment $one): bool => ! in_array((int) $one->id, $turned, true)));
+        $inside = (new StillInside($inTheLines, $rates, $placing))->entered($standing, $from)->named($dealings->inside(), $out, $to);
 
         foreach ($wrong as $company => $reasons) {
             $inside[$company] = [...$inside[$company] ?? [], ...$reasons];
         }
 
+        $isShared = array_filter($worked, static fn (Worked $one): bool => $one->taken->hasOutsideOwners()) !== [];
         $notes = [
-            ...$leftOut,
+            ...$waits,
+            ...array_map(static fn (int $number): array => Reason::of('entry_says_not_whose', ['number' => $number]), $isShared ? GroupEntries::ofNobody($standing) : []),
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
             ...count($inTheLines) < 2 ? [] : self::unseen($this->partners->silent($groupId, array_keys($inTheLines))),
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
@@ -292,6 +293,8 @@ final readonly class Consolidator
             }
 
             $kept += ['reasons' => []];
+            // What is wrong about a company that is not there, such as an entry that goes on naming it.
+            $kept['reasons'] = [...$kept['reasons'], ...$one === null ? $inside[$id] ?? [] : []];
             $isComplete = $isComplete && $kept['reasons'] === [];
             $row->forceFill([
                 'coverage' => $kept, 'currency_code' => $one?->taken->currency, 'books_read_at' => $about[$id]['books']['read_at'] ?? null, 'is_complete' => $kept['reasons'] === [],
