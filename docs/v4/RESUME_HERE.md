@@ -48,7 +48,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
-| `mend` defects named in reports that nobody owns | none of its own | being built |
+| `mend` defects named in reports that nobody owns | none of its own | **joined** |
 | `fixrec` accounts, second factor, recovery: what the review named | §37 | being built |
 | `fixgroup` the consolidation: what the review named | §36 | being built |
 | `fixadv` advisers and rooms: what the review named | R25 to R28 | being built |
