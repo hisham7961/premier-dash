@@ -2,10 +2,10 @@
 /*
  * Companies.
  *
- * These records come from Odoo and are never written back. Only presentation is editable
- * here — a display name, an accent colour, the order they appear in. The card says so,
- * because an administrator looking at an editable form reasonably assumes it saves to the
- * system of record.
+ * These records come from Odoo and are never written back. What is editable here is a display
+ * name, an accent colour, the order they appear in, and whether a company appears at all. The
+ * card says so, because an administrator looking at an editable form reasonably assumes it saves
+ * to the system of record.
  *
  * They are grouped by the Odoo account they were read from, and that grouping is not a
  * nicety. A company is only identifiable alongside its account: two Odoo databases can hold
@@ -25,16 +25,19 @@ import UiCard from '../../components/UiCard.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
+import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime } from '../../lib/format.js';
 
 const ui = useUiStore();
+const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => admin.companies());
@@ -83,23 +86,37 @@ function draftFor(company) {
             display_name_override: company.display_name_override ?? '',
             accent_color: company.accent_color ?? '#4f46e5',
             sequence: company.sequence ?? 0,
+            is_selected: company.is_selected !== false,
         };
     }
     return drafts.value[company.id];
 }
 
 async function save(company) {
-    saving.value = company.id;
     const draft = draftFor(company);
+    const wasShown = company.is_selected !== false;
+
+    // Asked first, because it takes the company away from everybody and not only from this page.
+    if (wasShown && !draft.is_selected
+        && !window.confirm(t('admin.companies.takeOutConfirm', { name: company.display_name }))) {
+        draft.is_selected = true;
+        return;
+    }
+
+    saving.value = company.id;
     try {
         await admin.updateCompany(company.id, {
             display_name_override: draft.display_name_override || null,
             accent_color: draft.accent_color || null,
             sequence: Number(draft.sequence) || 0,
+            is_selected: draft.is_selected,
         });
         ui.toast(t('app.saved'), 'success');
-        await load();
+        // The companies at the top of every page are the session's own list of them.
+        await Promise.all([load(), auth.refresh().catch(() => null)]);
     } catch (cause) {
+        // The last company cannot be taken out: the switch goes back to what the server holds.
+        draft.is_selected = wasShown;
         ui.toast(cause.message, 'danger');
     } finally {
         saving.value = null;
@@ -148,7 +165,9 @@ onMounted(load);
                             :label="group.name ?? t('admin.companies.accountUnknown')"
                         />
                         <StatusChip tone="neutral" :label="company.currency_code" />
-                        <StatusChip :tone="company.is_active ? 'positive' : 'neutral'" :label="company.is_active ? t('app.yes') : t('app.no')" />
+                        <!-- Two answers of two people: whether Odoo still uses it, and whether it is wanted here. -->
+                        <StatusChip v-if="!company.is_active" tone="neutral" :label="t('admin.odoo.companyInactive')" />
+                        <StatusChip v-if="company.is_selected === false" tone="warning" :label="t('admin.odoo.companyHidden')" />
                     </template>
 
                     <div class="form">
@@ -161,6 +180,10 @@ onMounted(load);
                         <UiField :label="t('admin.companies.sequence')">
                             <UiInput v-model="draftFor(company).sequence" inputmode="numeric" numeric />
                         </UiField>
+                        <div class="form__shown">
+                            <UiSwitch v-model="draftFor(company).is_selected" :label="t('admin.companies.shown')" />
+                            <p class="t-body-sm form__hint">{{ t('admin.companies.shownHint') }}</p>
+                        </div>
                         <div class="form__submit">
                             <UiButton variant="primary" :loading="saving === company.id" @click="save(company)">
                                 {{ t('app.save') }}
@@ -202,8 +225,11 @@ onMounted(load);
     align-items: end;
 }
 @media (min-width: 900px) {
-    .form { grid-template-columns: 2fr 1fr 1fr auto; }
+    .form { grid-template-columns: 2fr 1fr 1fr; }
+    .form__shown { grid-column: span 2; }
+    .form__submit { justify-content: flex-end; }
 }
 .form__submit { display: flex; }
+.form__hint { margin: 2px 0 0; max-inline-size: 80ch; color: var(--text-muted); }
 .meta { margin: 12px 0 0; color: var(--text-subtle); }
 </style>
