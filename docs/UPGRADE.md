@@ -170,9 +170,10 @@ then the old containers may already have been replaced. That is why section 2 ru
   What each step does stands in [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6. The
   lines of orders are asked about down payments by the first comparison of the night, and nobody has to
   do anything.
-- **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
-  given theirs under Administration. Tax has permissions of its own from this release on, and those are
-  the one exception: whoever worked on tax before is given what opens the same, as the table below says.
+- **Permissions.** `premier:upgrade` names the ones that are new. The owner holds them all; everybody else
+  keeps what they had and is given the new ones under Administration. Where the legal centre itself is new,
+  every `legal.*` permission is one of them. Tax has permissions of its own from this release on, and those
+  are the one exception: whoever worked on tax before is given what opens the same, as the table below says.
 - **Companies.** `php artisan premier:bring-in-companies` says which legal record it would make for each
   company already here, and `--write` makes them. Each link waits for somebody to confirm it.
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
