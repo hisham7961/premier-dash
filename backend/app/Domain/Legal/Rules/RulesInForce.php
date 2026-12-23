@@ -136,6 +136,34 @@ final class RulesInForce
     }
 
     /**
+     * The last day a version that governs a date goes on governing, or null where nothing on record ends it.
+     *
+     * Its own dates do not say. They were settled before anybody knew what would follow, so a version
+     * replaced from July has no end written on it, and told by its dates alone the old rate reads as the
+     * rate from then on.
+     */
+    public function governsUntil(LegalRuleVersion $version, string $date): ?string
+    {
+        $rule = $version->rule;
+
+        if (! $rule instanceof LegalRule) {
+            return $version->effective_to?->toDateString();
+        }
+
+        $history = $this->read(CountryPack::query()->whereKey($rule->country_pack_id), LegalRule::query()->whereKey($rule->id));
+
+        foreach (self::edgesWithin($history, $date, '9999-12-31') as $edge) {
+            $governing = array_map(static fn (array $pair): int => (int) $pair[1]->id, $this->settledOn($history, $edge)['governing']);
+
+            if (! in_array((int) $version->id, $governing, true)) {
+                return CarbonImmutable::parse($edge)->subDay()->toDateString();
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Two versions of one rule claiming one date, as a sentence somebody can act on.
      *
      * @param  non-empty-list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>  $ambiguous

@@ -114,7 +114,8 @@ final class LegalTaxDueTool implements AiTool, OpensMore
         $figures = $read->flatMap(static fn (array $one): array => $one['worked_out']);
         $settled = $read->every(static fn (array $one): bool => $one['ambiguous'] === [] && $one['unverified'] === 0)
             && $figures->every(static fn (Metric $figure): bool => $figure->isAvailable());
-        $grounding = LegalGround::decide($versions, $to, $settled);
+        $days = $read->reduce(static fn (array $all, array $one): array => $all + $one['read_for'], []);
+        $grounding = LegalGround::decide($versions, $to, $settled, days: $days);
         $rows = $read->flatMap(fn (array $one): array => $this->rows($one, $versions, $from, $to, $arabic))->values();
 
         $disclosed = LegalGround::disclosure(
@@ -136,6 +137,7 @@ final class LegalTaxDueTool implements AiTool, OpensMore
                 $this->unverified($read),
                 LegalGround::notAllOf(LegalGround::leftOut($entities)),
             ),
+            days: $days,
         );
 
         return new ToolResult(
@@ -211,6 +213,10 @@ final class LegalTaxDueTool implements AiTool, OpensMore
             'owed' => $owed,
             'rules' => $rules,
             'versions' => array_merge(...array_values($rules)),
+            // The first day of the period each version was the law, by its id.
+            'read_for' => array_column(
+                array_merge($sales['basis']['rates_in_force'], ...array_values(array_column($others, 'rules_in_force'))), 'from', 'rule_version_id',
+            ),
             'worked_out' => $workedOut,
             'figures' => [$sales['figures']['tax_net'], ...$workedOut, ...array_column($owed, 'outstanding')],
             'ambiguous' => [...$sales['basis']['rules_ambiguous'], ...array_merge(...array_values(array_column($others, 'rules_ambiguous')))],
