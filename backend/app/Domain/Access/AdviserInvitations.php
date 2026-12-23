@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Models\AdvisorInvitation;
 use App\Models\Role;
 use App\Models\User;
@@ -21,6 +22,8 @@ use Illuminate\Support\Str;
  */
 final class AdviserInvitations
 {
+    public function __construct(private readonly PrivilegedAccount $accounts) {}
+
     public static function daysItOpens(): int
     {
         return max(1, (int) config('premier.legal.advisers.invitation_days', 7));
@@ -56,7 +59,8 @@ final class AdviserInvitations
     /**
      * A new link in place of the one before, for an adviser who has not used theirs.
      *
-     * Not for one who has: a second link would be a way of taking their account by asking for it.
+     * Not for one who has: a second link would be a way of taking their account by asking for it. For
+     * the same reason it is made only by somebody the account is no gain to.
      *
      * @return array{0: AdvisorInvitation|null, 1: string|null, 2: list<string>}
      */
@@ -64,6 +68,10 @@ final class AdviserInvitations
     {
         if ($this->wasAccepted($adviser)) {
             return [null, null, ['already_accepted']];
+        }
+
+        if (! $this->mayHoldTheLinkOf($adviser, $by)) {
+            return [null, null, ['link_is_an_owners_to_make']];
         }
 
         [$invitation, $token] = DB::transaction(function () use ($by, $adviser): array {
@@ -89,12 +97,18 @@ final class AdviserInvitations
             ->with('user.role')
             ->first();
 
-        $adviser = $invitation?->user;
+        return $invitation !== null && $this->opens($invitation) ? $invitation : null;
+    }
 
-        return $invitation?->state() === 'open'
-            && $adviser !== null && $adviser->is_active && ! $adviser->trashed() && $adviser->isFromOutside()
-                ? $invitation
-                : null;
+    /** Whether a link still lets its adviser into their account. Both people are read again. */
+    public function opens(AdvisorInvitation $invitation): bool
+    {
+        $adviser = User::query()->with('role')->find($invitation->user_id);
+        $maker = User::query()->find($invitation->invited_by);
+
+        return $invitation->state() === 'open'
+            && $adviser?->is_active === true && $adviser->isFromOutside()
+            && $maker?->is_active === true && $this->mayHoldTheLinkOf($adviser, $maker);
     }
 
     /** Use it: the first password is set, and the link opens nothing afterwards. */
@@ -124,6 +138,16 @@ final class AdviserInvitations
     public function wasAccepted(User $adviser): bool
     {
         return AdvisorInvitation::query()->where('user_id', $adviser->id)->whereNotNull('accepted_at')->exists();
+    }
+
+    /**
+     * Whether somebody may have the link into this account. They have read it and could use it
+     * themselves, so it is theirs only while they may let advisers in, and while the account opens
+     * nothing that they do not have. An engagement given since can have changed that.
+     */
+    private function mayHoldTheLinkOf(User $adviser, User $maker): bool
+    {
+        return $maker->hasPermission(Permissions::LEGAL_MANAGE_ADVISORS) && ! $this->accounts->reachesMoreThan($maker, $adviser);
     }
 
     /** @return array{0: AdvisorInvitation, 1: string} */

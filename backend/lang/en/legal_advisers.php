@@ -94,6 +94,7 @@ return [
         'accepted' => 'Account in use',
         'expired' => 'The link ran out',
         'withdrawn' => 'The invitation was taken back',
+        'ended' => 'The link no longer works',
     ],
 
     'standing_state' => [
@@ -191,6 +192,7 @@ return [
 
         // Inviting.
         'already_accepted' => 'This adviser has already opened their account, so a new link is not made for them.',
+        'link_is_an_owners_to_make' => 'The account behind this link can open more than you can. Ask an owner to make the link.',
         'no_open_invitation' => 'There is no open invitation to take back.',
         'name_is_taken' => 'An account with that sign-in name or address exists already.',
 

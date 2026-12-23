@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -338,6 +339,50 @@ final class ApprovalGateTest extends TestCase
         $this->assertNull($again);
         $this->assertContains('not_pending', $problems);
         $this->assertSame(Approval::APPROVED, $row->fresh()?->status);
+    }
+
+    /** Each way a request can end, and what the history and the trail call it. */
+    private const ENDS = [
+        Approval::APPROVED => [ApprovalEvent::APPROVED, 'legal.approval.granted'],
+        Approval::REJECTED => [ApprovalEvent::REJECTED, 'legal.approval.refused'],
+        Approval::WITHDRAWN => [ApprovalEvent::WITHDRAWN, 'legal.approval.withdrawn'],
+        Approval::SUPERSEDED => [ApprovalEvent::SUPERSEDED, 'legal.approval.superseded'],
+    ];
+
+    #[Test]
+    public function every_step_is_on_the_history_and_on_the_trail_and_none_leads_back(): void
+    {
+        [, $first] = $this->seedCompanies();
+        $person = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [$first->id]);
+        $this->resolveFor($person);
+        $end = fn (Approval $row, string $as): array => match ($as) {
+            Approval::APPROVED => $this->gate()->approve($row->id, $person, $row->payload_digest),
+            Approval::REJECTED => $this->gate()->reject($row->id, $person, $row->payload_digest),
+            Approval::WITHDRAWN => $this->gate()->withdraw($row->id, $person),
+            Approval::SUPERSEDED => $this->gate()->supersede($row->id, $person),
+        };
+
+        $this->assertEqualsCanonicalizing(array_diff(Approval::STATUSES, [Approval::PENDING]), array_keys(self::ENDS), 'a way to end that is tried by nobody here');
+
+        foreach (self::ENDS as $status => [$event, $named]) {
+            [$row] = $this->gate()->request(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $person, ['paper' => $status], companyId: $first->id);
+            $this->assertNotNull($row);
+            $this->assertSame([], $end($row, $status)[1], $status);
+
+            // Decided once. Whatever is tried afterwards changes nothing, and is written down as tried.
+            foreach (array_keys(self::ENDS) as $again) {
+                $this->assertSame([null, ['not_pending']], $end($row, $again), "{$status}, then {$again}");
+            }
+
+            $this->assertSame($status, $row->fresh()?->status);
+
+            $history = ApprovalEvent::query()->where('approval_id', $row->id)->orderBy('id')->pluck('action')->all();
+            $trail = AuditLog::query()->where('subject_id', (string) $row->id)->where('action', 'like', 'legal.approval.%')->orderBy('id')->get();
+
+            $this->assertSame([ApprovalEvent::REQUESTED, $event, ...array_fill(0, 4, ApprovalEvent::REFUSED)], $history, $status);
+            $this->assertSame(['legal.approval.requested', $named, ...array_fill(0, 4, 'legal.approval.decision_refused')], $trail->pluck('action')->all(), $status);
+            $this->assertSame([[(int) $person->id, (int) $first->id]], $trail->map(static fn (AuditLog $one): array => [(int) $one->user_id, (int) $one->company_id])->unique()->values()->all());
+        }
     }
 
     #[Test]
