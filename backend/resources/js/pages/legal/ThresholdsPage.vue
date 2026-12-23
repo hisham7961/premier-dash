@@ -28,6 +28,7 @@ import { figureNotes } from '../../lib/figureNotes.js';
 import { formatBucket, formatDateRange } from '../../lib/format.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { windowText } from '../../lib/measuredOver.js';
+import { broughtIn } from '../../lib/publishedRates.js';
 import { limitRows, nearestLimit } from '../../lib/thresholds.js';
 
 const { t, tn, locale } = useI18n();
@@ -88,6 +89,12 @@ function outlook(row) {
 
     return (projection?.available === false || crossing === null) && why !== reasonFor(row) ? why : null;
 }
+
+/**
+ * At which day's exchange rate books in another currency were brought into the limit's own. What is
+ * said of the months to come takes in what is said of those behind.
+ */
+const converted = (row) => broughtIn(row.projected?.converted ?? row.converted, { t, locale: locale.value });
 
 const columns = computed(() => [
     { key: 'title', label: t('legal.threshold.limitName'), primary: true, prose: true },
@@ -153,6 +160,7 @@ const method = computed(() => {
             <dt>{{ t('legal.tax.packVersion') }}</dt>
             <dd><bdi>{{ nearest.pack_version }}</bdi></dd>
           </dl>
+          <p v-if="converted(nearest).length > 0" class="limit__line">{{ isolateFigures(converted(nearest).join(' ')) }}</p>
           <p v-if="nearest.crossed" class="limit__line">{{ meta.crossing_note }}</p>
           <p v-else-if="nearest.state === 'near'" class="limit__line">{{ isolateFigures(meta.near_note) }}</p>
           <p v-else-if="reasonFor(nearest) && !saidByFigure(nearest)" class="limit__line">{{ reasonFor(nearest) }}</p>
@@ -167,6 +175,7 @@ const method = computed(() => {
               <p class="note">{{ measured(row) }}</p>
               <p v-if="row.upTo" class="note">{{ inThisLanguage(row.because, row.because_ar) }}</p>
               <p v-if="reasonFor(row)" class="note">{{ reasonFor(row) }}</p>
+              <p v-if="converted(row).length > 0" class="note">{{ isolateFigures(converted(row).join(' ')) }}</p>
               <p v-if="outlook(row)" class="note">{{ isolateFigures(outlook(row)) }}</p>
             </template>
             <template #cell-figure="{ row, value }">

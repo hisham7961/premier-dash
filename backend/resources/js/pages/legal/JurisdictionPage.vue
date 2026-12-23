@@ -18,6 +18,7 @@ import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import PublishedRates from '../../components/legal/law/PublishedRates.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RulesOfPlace from '../../components/legal/law/RulesOfPlace.vue';
 import SourcesLookedFor from '../../components/legal/law/SourcesLookedFor.vue';
@@ -202,6 +203,7 @@ function done(answer) {
           <p class="parts"><router-link v-for="part in place.children" :key="part.id" :to="{ name: 'legal.jurisdiction', params: { place: part.id } }"><bdi>{{ nameOf(part) }}</bdi></router-link></p>
         </PageSection>
         <Authorities :place="place" :kinds="record.data.value.meta.authority_kinds" :may-keep="mayKeep" @changed="record.load()" />
+        <PublishedRates :place-id="id" :may-keep="mayKeep" :may-decide="auth.can('legal.approve_rules')" />
         <PageSection :title="t('legal.place.about')"><div class="boxed"><FactList :facts="facts" /></div></PageSection>
         <p class="onward">
           <router-link :to="{ name: 'legal.sources', query: { jurisdiction_id: id } }">{{ t('legal.place.toSources') }}</router-link>

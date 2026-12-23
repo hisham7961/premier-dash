@@ -403,6 +403,59 @@ void main() {
     });
   });
 
+  testWidgets('books in another currency say at which exchange rate they were compared', (
+    tester,
+  ) async {
+    Map<String, dynamic> converted(String en, {Object? rates}) => {
+      'conversion': 'authority_named_day',
+      'day': '2026-11-20',
+      'en': en,
+      'ar': 'يُحوَّل المجموع بسعر الجهة.',
+      'rates': rates,
+    };
+    final page = await open(
+      tester,
+      _position([
+        _limit({
+          'converted': converted(
+            'The total is brought in at the rate the authority publishes for 20 November 2026.',
+            rates: [
+              {
+                'does': 'divides',
+                'currency': 'KWD',
+                'per': 'AED',
+                'units': '100',
+                'rate': '8.7',
+                'published_on': '2026-11-01',
+                'list_id': 7,
+                'source_id': 21,
+              },
+            ],
+          ),
+        }),
+        // Each amount at the rate of its own day has no one rate to show.
+        _limit({
+          'rule_version_id': 412,
+          'title': 'Another registration',
+          'share_used': '3.0',
+          'position': 'below',
+          'headroom': '1.000',
+          'converted': converted('Each amount is brought in at the rate of its own day.'),
+        }),
+      ]),
+      forecast: _quiet,
+    );
+
+    expect(
+      page.says(
+        'for 20 November 2026. That rate is 8.7 KWD for 100 AED, published by the authority from',
+      ),
+      isTrue,
+    );
+    expect(page.lines, contains('Each amount is brought in at the rate of its own day.'));
+    expect((await open(tester, _position(), forecast: _quiet)).says('That rate is'), isFalse);
+  });
+
   testWidgets('with no legal entity it is a different screen, not limits nobody is measured '
       'against', (tester) async {
     final page = await open(tester, _position(), entities: legalEntities(const []));
