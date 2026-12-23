@@ -589,6 +589,70 @@ Json _withheld([Json over = const {}]) => {
   ...over,
 };
 
+/// What the country of the one who receives gives back, by an invented rule and in invented amounts.
+Json _atHome([Json over = const {}]) => {
+  'place': {'id': 1, 'code': 'KW', 'name': 'Kuwait', 'name_ar': 'الكويت'},
+  'rule': {
+    'version_id': 91,
+    'title': 'Credit for tax paid abroad (example)',
+    'title_ar': 'ائتمان عن ضريبة دُفعت في الخارج (مثال)',
+  },
+  'says': {
+    'en': 'Tax paid abroad comes off, up to the tax here on the same income.',
+    'ar': 'تُخصم ضريبة الخارج بقدر الضريبة هنا على الدخل نفسه.',
+  },
+  'rate': {
+    'version_id': 92,
+    'title': 'Tax on profit (example)',
+    'title_ar': 'ضريبة الأرباح (مثال)',
+  },
+  'percent': '10',
+  'costs': _sum('400.000'),
+  'tax_here': _sum('60.000'),
+  'most': _sum('100.000'),
+  'given_back': _sum('100.000'),
+  'still_due': _sum('0.000'),
+  'off_the_rest': _sum('40.000'),
+  'not_given_back': _sum('50.000'),
+  'reasons': <Json>[],
+  'taken_as': {
+    'en': 'Taken as part of a profit taxed at one rate.',
+    'ar': 'محسوب جزءاً من ربح يخضع لنسبة واحدة.',
+  },
+  ...over,
+};
+
+/// Everything a rule and somebody's figures would have to say, unsaid.
+const _nothingSaid = {
+  'rule': null,
+  'says': null,
+  'rate': null,
+  'percent': null,
+  'costs': null,
+  'tax_here': null,
+  'most': null,
+  'given_back': null,
+  'still_due': null,
+  'off_the_rest': null,
+  'not_given_back': null,
+  'taken_as': null,
+};
+
+/// An agreement this business is paid under, with what its own country makes of the tax held back.
+Json _received(Json atHome, [Json over = const {}]) => _loan({
+  'our_side': 'provider',
+  'we_pay': false,
+  'withholding': _withheld({
+    'withheld': _sum('150.000'),
+    'net': _sum('850.000'),
+    'treaty': {
+      ...(_withheld()['treaty'] as Json),
+      'residence_relief': {'method': null, 'article': null, 'at_home': atHome},
+    },
+    ...over,
+  }),
+});
+
 const _files = '/legal/entities/1/transfer-pricing';
 
 Json _file([Json over = const {}]) => {
@@ -1600,6 +1664,111 @@ void main() {
     ]);
   });
 
+  testWidgets('a payment received says what comes back at home, by which rule, and what is lost', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {_agreement: _of(_received(_atHome()))});
+
+    _inOrder(page, [
+      'What Kuwait gives back',
+      'Tax on it in Kuwait',
+      '60.000',
+      '10% of what is left after costs of 400.000 KWD',
+      'The most that can come back',
+      '100.000',
+      'Comes back',
+      '100.000',
+      'Still due in Kuwait',
+      '0.000',
+      'Of that, off the tax on the rest of the profit',
+      '40.000',
+      'Does not come back',
+      '50.000',
+      'By the approved rule Credit for tax paid abroad (example).',
+      'up to the tax here on the same income',
+      'Taken as part of a profit taxed at one rate.',
+    ]);
+
+    final nothingLost = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _received(
+          _atHome({'costs': null, 'off_the_rest': _sum('0.000'), 'not_given_back': _sum('0.000')}),
+        ),
+      ),
+    });
+    expect(nothingLost.says('10% of the payment'), isTrue);
+    expect(nothingLost.says('Does not come back'), isFalse, reason: 'a line for nothing');
+    expect(nothingLost.says('off the tax on the rest'), isFalse);
+  });
+
+  testWidgets('what nobody can know of it is said with its reason, never as an amount', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _received(
+          _atHome({
+            ..._nothingSaid,
+            'reasons': [
+              {
+                'key': 'no_approved_rule_gives_it_back',
+                'names': <String>[],
+                'text': 'No approved rule of Kuwait gives back tax paid in another country.',
+                'text_ar': 'لا قاعدة معتمدة في الكويت تعيد ضريبة دُفعت في بلد آخر.',
+              },
+            ],
+          }),
+        ),
+      ),
+    });
+    _inOrder(page, [
+      'What Kuwait gives back',
+      'No approved rule of Kuwait gives back tax paid in another country.',
+    ]);
+    for (final words in ['Comes back', 'Still due in Kuwait', 'By the approved rule']) {
+      expect(page.says(words), isFalse, reason: words);
+    }
+
+    // Without the right to estimates the rule stays and its amounts go.
+    final reader = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _received(
+          _atHome({..._nothingSaid, 'rule': _atHome()['rule'], 'says': _atHome()['says']}),
+          {'figures_withheld': true, 'gross': null, 'withheld': null, 'net': null},
+        ),
+      ),
+    });
+    expect(reader.says('By the approved rule Credit for tax paid abroad (example).'), isTrue);
+    expect(reader.says('Comes back'), isFalse);
+    expect(reader.says('Taken as part of'), isFalse, reason: 'nothing was worked out');
+  });
+
+  testWidgets('what it cost to earn is asked for a payment received, and for no other', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(_received(_atHome())),
+      'POST $_agreement/withholding': _of(_received(_atHome())),
+    });
+    await page.tap('Work it out again');
+    await page.enter('Amount before tax (KWD)', '1000');
+    await page.enter('What it cost to earn (KWD)', '400');
+    await page.tap('Work out the tax');
+
+    final [[address, body as Json]] = _written(page);
+    expect(address, 'POST $_agreement/withholding');
+    expect((body['gross'], body['costs']), ('1000', '400'));
+
+    for (final ours in [true, null]) {
+      final paid = await _open(tester, _agreementPage, {
+        _agreement: _of(_loan({'we_pay': ours, 'withholding': _withheld()})),
+      });
+      await paid.tap('Work it out again');
+      expect(paid.says('Amount before tax'), isTrue);
+      expect(paid.says('What it cost to earn'), isFalse);
+    }
+  });
+
   testWidgets('without an approved rate no tax is stated, and no treaty on record is not none', (
     tester,
   ) async {
@@ -2089,6 +2258,26 @@ void main() {
         _agreement: _of(_loan({'withholding': _withheld()})),
       },
       'حالة ملفه',
+    ),
+    'an agreement we are paid under': (
+      _agreementPage,
+      {
+        _agreement: _of(
+          _received(
+            _atHome({
+              'reasons': [
+                {
+                  'key': 'the_costs_of_earning_it_are_not_given',
+                  'names': <String>[],
+                  'text': 'Costs of 400.000 KWD are taken off first.',
+                  'text_ar': 'تُخصم أولاً تكاليف قدرها 400.000 KWD.',
+                },
+              ],
+            }),
+          ),
+        ),
+      },
+      'تُخصم أولاً تكاليف',
     ),
     'the pricing files': (
       _filesPage,
