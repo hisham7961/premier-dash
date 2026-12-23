@@ -101,10 +101,10 @@ final class Promotion
         return ['ready' => $problems === [], 'act' => $act, 'proof' => $proof, 'problems' => $problems];
     }
 
-    /** The registrar's word on a decision that still stands, the one with a paper before one without. */
+    /** The registrar's word on a decision that still stands, one with a paper first, and a later one before the one it replaced. */
     public static function provenBy(LegalGovernanceAct $act): ?LegalGovernanceActRegistration
     {
-        return $act->registrations()->standing()
-            ->orderByRaw('evidence_document_id IS NULL')->orderBy('id')->first();
+        return $act->registrations()->standing()->withExists('replacement')
+            ->orderByRaw('evidence_document_id IS NULL')->orderBy('replacement_exists')->orderBy('id')->first();
     }
 }

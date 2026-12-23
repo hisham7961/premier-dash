@@ -180,6 +180,38 @@ test('what an authority did is asked for in words and carried out from the appro
     });
 });
 
+test('a second certificate names the one it replaces, and only the later one speaks for the authority', async () => {
+    const path = `POST ${URL}/7/registrations/attestation`;
+    const [first, second] = [proof(), proof({ id: 4, authority_reference: 'EXAMPLE-REG-2', supersedes_registration_id: 3 })];
+
+    await decision(act({ registrations: [first] }), { [path]: { data: {} } }, {}, async (page) => {
+        await page.click('Enter an answer');
+        await page.fill('What it did', 'registered');
+        await page.fill('Authority', 'Example Registry');
+        await page.fill('Registered on', '2026-12-10');
+        await page.fill('Its number there', 'EXAMPLE-REG-2');
+        await page.fill('What it issued', 'certificate');
+        await page.fill('It takes the place of', '3');
+        await page.fill('Does it have to be registered?', 'not_required');
+        await press(page, 'Ask for approval');
+        assert.match(page.text(), /Still needed: Filed on, Why not\./, 'both are asked for by the server');
+        assert.deepEqual(written(page), []);
+
+        await page.fill('Filed on', '2026-12-01');
+        await page.fill('Why not', 'Advice of 3 December');
+        await press(page, 'Ask for approval');
+        const [[, body]] = written(page);
+        assert.deepEqual([body.supersedes_registration_id, body.authority_reference, body.requirement_basis], [3, 'EXAMPLE-REG-2', 'Advice of 3 December']);
+    });
+
+    const replaced = await decision(act({ registrations: [first, second] }));
+    inOrder(replaced, 'Registered with Example Registry', 'Replaced', 'EXAMPLE-REG-1', 'Registered with Example Registry', 'EXAMPLE-REG-2', 'It takes the place of', 'EXAMPLE-REG-1');
+    assert.equal(times(replaced, 'Replaced'), 1);
+    // The later one was taken back, so the first is the authority's word again.
+    const given = await decision(act({ registrations: [first, { ...second, standing: false, withdrawn_at: '2026-12-15T08:00:00Z', withdrawal_reason: 'Copied wrongly' }] }));
+    assert.equal(times(given, 'Replaced'), 0);
+});
+
 test('a decision out of reach is not here, and says how to look for it', async () => {
     const missing = () => new Response(JSON.stringify({ message: 'Not found.' }), { status: 404 });
     assert.match(await visit(AT, recordOf({ '/governance-acts/7': missing })), /This decision is not among yours/);

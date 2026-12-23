@@ -5551,6 +5551,8 @@ const Map<String, String> _en = {
   'legal.decision.proof.sectionBody':
       'Where a decision has to be registered, only this gives it effect in law.',
   'legal.decision.proof.taken': 'Taken back',
+  'legal.decision.proof.replaces': 'It takes the place of',
+  'legal.decision.proof.replacesHint': 'Choose one only where this answer corrects or renews it.',
   'legal.decision.proof.party': 'Authority',
   'legal.decision.proof.filed': 'Filed on',
   'legal.decision.proof.registered': 'Registered on',
@@ -19661,6 +19663,9 @@ const Map<String, String> _ar = {
   'legal.decision.proof.section': 'ما فعلته الجهة',
   'legal.decision.proof.sectionBody': 'حين يلزم تسجيل القرار، فهذا وحده ما يجعل له أثراً قانونياً.',
   'legal.decision.proof.taken': 'مسحوب',
+  'legal.decision.proof.replaces': 'يحل محل',
+  'legal.decision.proof.replacesHint':
+      'لا تختر جواباً سابقاً إلا إذا كان هذا الجواب يصححه أو يجدده.',
   'legal.decision.proof.party': 'الجهة',
   'legal.decision.proof.filed': 'تاريخ التقديم',
   'legal.decision.proof.registered': 'تاريخ التسجيل',

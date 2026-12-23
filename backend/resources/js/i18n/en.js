@@ -4089,6 +4089,8 @@ export default {
                 sectionBody: 'Where a decision has to be registered, only this gives it effect in law.',
                 add: 'Enter an answer',
                 taken: 'Taken back',
+                replaces: 'It takes the place of',
+                replacesHint: 'Choose one only where this answer corrects or renews it.',
                 outcome: 'What it did',
                 party: 'Authority',
                 filed: 'Filed on',
