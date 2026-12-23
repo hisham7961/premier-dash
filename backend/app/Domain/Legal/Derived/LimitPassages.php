@@ -9,6 +9,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\Money;
+use App\Domain\Support\ReadOnce;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -73,6 +74,12 @@ final class LimitPassages
      *                                       over earlier periods reaches
      */
     public function of(LegalEntity $entity, LegalRule $rule, CarbonImmutable $asOf, bool $wholeWay = true, ?CarbonImmutable $since = null): LimitPassage
+    {
+        // Whose books and at which rates is the same for every day of it, and nothing is written here.
+        return ReadOnce::during(fn (): LimitPassage => $this->read($entity, $rule, $asOf, $wholeWay, $since));
+    }
+
+    private function read(LegalEntity $entity, LegalRule $rule, CarbonImmutable $asOf, bool $wholeWay, ?CarbonImmutable $since): LimitPassage
     {
         $asOf = CarbonImmutable::parse($asOf->toDateString());
         $begins = self::beginningOf($entity, $rule) ?? $asOf;
