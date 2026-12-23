@@ -475,7 +475,8 @@
     "mobile/lib/ui/screens/legal/thresholds_screen.dart"
    ],
    "where": "backend/app/Domain/Legal/Derived/ThresholdPosition.php and backend/app/Domain/Legal/Obligations/ObligationEngine.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Nearness, warning and forecast are given for every place with a branch or a registration and for every country or state the books show customers in: backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php, on the page about limits, in the watch and in the duties. A place known only from the sales is asked what its law says of selling there and nothing else, also by a rule that reads nothing but those sales. A limit left out is named with its reason, and customers without a country or a state are said as places that may be missing. Both clients: backend/resources/js/pages/legal/ThresholdsPage.vue, mobile/lib/ui/screens/legal/thresholds_screen.dart."
   },
   "S6.6": {
    "piece": "ask",
@@ -552,7 +553,8 @@
     "backend/app/Domain/Legal/Profile/FiscalCalendar.php (its quarters are used only by the closing)"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationPeriod.php and ObligationEngine.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The periods an authority gave a registration (how often, or every so many days, and from which day) place its duties, its returns and their due dates: backend/app/Domain/Legal/Obligations/FilingCycles.php, asked by the nightly evaluation, duties added by hand, the dates ahead, the preview of a new pack and the last day of a return. They go before what the rule says and are read as they stood on the day. A rule can say a quarter or a half of the company's own financial year. Asked and shown on both clients (backend/resources/js/composables/useRecordActs.js, mobile/lib/ui/screens/legal/company_forms.dart). A length without a first day is shown as supposed and given no date unless it is as long as the rule's own period."
   },
   "S6.9": {
    "piece": "when",
@@ -576,7 +578,8 @@
     "backend/app/Domain/Legal/Audit/FindingType.php (no finding of a missing return)"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php and backend/app/Jobs",
-   "state": "open"
+   "state": "closed",
+   "how": "Periods that were over before anybody looked are placed once, by the law and the record of their own days, back to a stated horizon (24 months, a setting) and never before the company was formed: backend/app/Domain/Legal/Obligations/EarlierPeriods.php, backend/app/Jobs/LookBackAtDuties.php. They stand as `nothing is recorded about it`, neither met nor missed, with one notice a company. A new rule, fact, registration or place has the look taken again. What nobody can tell of then is counted with the fact that is missing. On both clients: backend/resources/js/components/legal/duty/EarlierPeriods.vue, mobile/lib/ui/screens/legal/status_screen.dart."
   },
   "S6.10": {
    "piece": "when",
@@ -600,7 +603,8 @@
     "search register_by in both clients: only scenarioTables.js and scenario_tables.dart"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Derived/ThresholdPosition.php and the limits page of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "The day a limit was passed is read out of the documents by the law of each day (backend/app/Domain/Legal/Derived/LimitPassages.php), and the last day to register is counted from it by the rule the limit names. Both stand in the duty, the calendar, the notice and on the page about limits of both clients (backend/resources/js/pages/legal/ThresholdsPage.vue, mobile/lib/ui/screens/legal/thresholds_screen.dart). Where the day is not certain it is `on that day or before` and no last day is counted. The duty keeps the day and not the figure; the page about limits tells a reader without the right to figures neither."
   },
   "S6.11": {
    "piece": "law",
@@ -864,7 +868,8 @@
     "grep past period|backfill|from formation|crossed_on in Domain/Legal and Providers"
    ],
    "where": "backend/app/Domain/Legal/Audit/ with backend/app/Domain/Legal/Obligations/ObligationEngine.php, then AuditPage.vue / AuditComparisonPage.vue and audit_screen.dart / audit_comparison_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "From the day of formation somebody can ask of each year which returns, renewals, registrations and limits its law asked for, beside what is on record (backend/app/Domain/Legal/Audit/DutiesOfAYear.php, backend/app/Domain/Legal/Audit/LimitsOfAYear.php), and whether the tax on purchases, the tax held back and the tax on profit of each period agree with the rules of then (backend/app/Domain/Legal/Audit/PurchaseTaxOfThen.php, backend/app/Domain/Legal/Audit/WithholdingOfThen.php, backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php). A run is about one subject and is carried in the background. Nothing on record is said as that, never as missed. The running year is not judged. For a company that is not on Odoo the duties and the tax on profit are judged, and the other taxes are refused with the reason, because no entry says what was taxed. Both clients: backend/resources/js/pages/legal/AuditComparisonPage.vue, backend/resources/js/pages/legal/AuditPage.vue, mobile/lib/ui/screens/legal/audit_comparison_screen.dart, mobile/lib/ui/screens/legal/audit_duties_screen.dart."
   },
   "S11.2": {
    "piece": "file",
@@ -1126,7 +1131,8 @@
     "WhatApplies.php, WhatAppliesPage.vue, DiscoveryPage.vue, what_applies_screen.dart, discovery_screen.dart"
    ],
    "where": "backend/resources/js/pages/legal/DiscoveryPage.vue and mobile/lib/ui/screens/legal/discovery_screen.dart, or take the address away",
-   "state": "open"
+   "state": "closed",
+   "how": "Decided: the address stays, and the page about what applies shows it on both clients as a region of its own, one line for a company, a place and an activity, and a line opens its duties there: backend/resources/js/components/legal/duty/DutiesByActivity.vue, mobile/lib/ui/screens/legal/discovery_screen.dart. The grid was written anew (backend/app/Domain/Legal/Obligations/ApplicabilityMatrix.php), because it also counted closed duties and earlier periods and so differed from the page beside it."
   },
   "S16.1": {
    "piece": "risk",
