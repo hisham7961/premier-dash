@@ -6046,8 +6046,8 @@
   "landed": "M6b"
  },
  "R21.20": {
-  "state": "implemented",
-  "evidence": "A paper is marked privileged for a case with a reason and lifted with one (backend/app/Domain/Legal/Documents/DocumentPrivilege.php). Without `legal.view_privileged` it is absent everywhere the register is read, and nothing says that it is there (backend/app/Models/Scopes/PrivilegeScope.php), and the database refuses a marker with nobody's name and reason on it. Each reading is written down once. All three ways to a paper from outside keep it back: the pack for an adviser leaves it out and says only how many (backend/app/Providers/Legal/AdvisorPacks.php), the door papers are sent through takes it only where somebody chose it as privileged (backend/app/Domain/Legal/Outward/OutwardActs.php), and an engagement opens it only where its terms say so (backend/app/Domain/Access/Engagement.php). The marker's own tests have passed; the last three named are written and have not been run, and the pack and the door were looked at on demo data.",
+  "state": "tested",
+  "evidence": "A paper is marked privileged for a case with a reason and lifted with one (backend/app/Domain/Legal/Documents/DocumentPrivilege.php). Without `legal.view_privileged` it is absent everywhere the register is read, and nothing says that it is there (backend/app/Models/Scopes/PrivilegeScope.php), and the database refuses a marker with nobody's name and reason on it. Each reading is written down once. All three ways to a paper from outside keep it back: the pack for an adviser leaves it out and says only how many (backend/app/Providers/Legal/AdvisorPacks.php), the door papers are sent through takes it only where somebody chose it as privileged (backend/app/Domain/Legal/Outward/OutwardActs.php), and an engagement opens it only where its terms say so (backend/app/Domain/Access/Engagement.php). The pack and the door were looked at on demo data. A redacted copy says all but a few words of its paper, so marking the paper marks the copies made from any version of it, those in an open room among them, and says how many (components/legal/case/CasePapers.vue, mobile/lib/ui/screens/legal/case_acts.dart). One that was privileged for a reason of its own keeps it, and each is lifted by itself. Copies of papers that were marked before this are marked once with the upgrade, unless somebody had lifted them since.",
   "tests": [
    "without_the_key_it_is_absent_and_nothing_says_that_it_is",
    "with_the_key_it_is_read_and_each_reading_is_written_down_once",
@@ -6055,7 +6055,10 @@
    "the_database_refuses_a_marker_nobody_stands_behind",
    "the_pack_for_an_adviser_leaves_it_out_and_says_only_how_many",
    "it_is_sent_only_where_somebody_chose_it_as_the_privileged_paper_it_is",
-   "an_engagement_opens_it_only_where_its_terms_say_so"
+   "an_engagement_opens_it_only_where_its_terms_say_so",
+   "marking_a_paper_closes_the_copies_made_from_it_to_everybody_it_closes_the_paper_to",
+   "each_copy_is_lifted_by_itself_and_one_marked_for_its_own_reason_keeps_it",
+   "a_copy_made_before_its_paper_was_marked_is_marked_by_the_upgrade_unless_somebody_lifted_it"
   ],
   "landed": "M6"
  },
@@ -7170,21 +7173,24 @@
   ]
  },
  "R25.12": {
-  "state": "implemented",
-  "evidence": "Everything the centre has to say is a candidate handed to the one dispatcher by app/Providers/Legal/CentreNotices.php. One that names no entity is refused and not delivered more widely. Seen on the running application: the same pass run twice wrote its notices once. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run.",
+  "state": "tested",
+  "evidence": "Everything the centre has to say is a candidate handed to the one dispatcher by app/Providers/Legal/CentreNotices.php. One that names no entity is refused and not delivered more widely. Seen on the running application: the same pass run twice wrote its notices once. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand as well. Somebody from outside is told by a list and not by the permission alone (app/Domain/Access/Engagement.php): what is written to them, and the days of the records in the parts their engagement opens where the notice is about. The dispatcher asks it before anything goes out, and app/Domain/Notifications/NoticeAccess.php before anything is read. Every kind of notice is on it or named as never told, and a test asks for each.",
   "tests": [
    "nothing_in_the_centre_writes_a_notice_itself",
    "a_notice_that_names_no_entity_is_refused_and_not_delivered_widely",
    "a_day_is_told_of_as_it_comes_closer_and_not_every_morning",
    "a_reader_of_the_entitys_other_company_is_told_and_is_not_shown_the_first_one",
    "a_notice_says_which_of_the_readers_companies_show_what_it_is_about",
-   "the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it"
+   "the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it",
+   "every_kind_of_notice_is_named_once_as_told_or_as_never_told",
+   "what_is_handed_out_and_what_is_read_are_the_same_answer",
+   "what_one_business_opens_says_nothing_about_the_other"
   ],
   "landed": "M3"
  },
  "R25.13": {
-  "state": "implemented",
-  "evidence": "app/Domain/Notifications/NoticeEscalation.php raises a matter once more, to those who can act on it, when nobody answered in time; whoever takes it on answers for everybody. Reading a notice does not answer it, and a matter settled meanwhile is not raised. A date of a register climbs like every other, because the register says whether it still stands (app/Domain/Legal/Modules/Due/DueNotices.php), and every notice nobody answered is looked at, however many there are. What is still open after its day is asked about again until it is closed: the morning after, once a week for a month and then every thirty days, first of whoever has it (app/Domain/Legal/Calendar/LeadTime.php, app/Providers/Legal/DatedNotices.php). Taking it on answers the question that was asked and not the next one. Whoever is given a duty or a task, or is asked to step in, is told once (app/Providers/Legal/GivenNotices.php), and a request to step in climbs when nobody answers it. It was checked over filled data by hand. Its tests are written and not run, and nobody has seen the pages of it.",
+  "state": "tested",
+  "evidence": "app/Domain/Notifications/NoticeEscalation.php raises a matter once more, to those who can act on it, when nobody answered in time; whoever takes it on answers for everybody. Reading a notice does not answer it, and a matter settled meanwhile is not raised. A date of a register climbs like every other, because the register says whether it still stands (app/Domain/Legal/Modules/Due/DueNotices.php), and every notice nobody answered is looked at, however many there are. What is still open after its day is asked about again until it is closed: the morning after, once a week for a month and then every thirty days, first of whoever has it (app/Domain/Legal/Calendar/LeadTime.php, app/Providers/Legal/DatedNotices.php). Taking it on answers the question that was asked and not the next one. Whoever is given a duty or a task, or is asked to step in, is told once (app/Providers/Legal/GivenNotices.php), and a request to step in climbs when nobody answers it. It was checked over filled data by hand, and nobody has seen the pages of it. Only somebody of the business takes a matter on: an adviser is offered no such answer and has no address for one (app/Http/Support/NoticeRows.php, app/Http/Support/AdviserDoors.php), a matter climbs past them, and one that only an adviser had taken on waits for an answer again.",
   "tests": [
    "an_unanswered_notice_is_raised_once_more_to_the_people_who_can_act",
    "answering_it_stops_the_escalation_for_everybody_who_was_told",
@@ -7197,7 +7203,9 @@
    "every_unanswered_notice_is_looked_at_however_many_there_are",
    "what_is_still_open_is_asked_about_again_first_of_whoever_has_it_until_it_is_closed",
    "whoever_is_given_a_duty_is_told_once_and_silence_climbs_only_where_no_day_will_ask_again",
-   "whoever_is_asked_to_step_in_is_told_and_answers_by_taking_the_notice_on"
+   "whoever_is_asked_to_step_in_is_told_and_answers_by_taking_the_notice_on",
+   "taking_a_matter_on_is_for_the_business",
+   "the_upgrade_asks_again_about_what_only_an_adviser_took_on"
   ],
   "landed": "M3"
  },
@@ -7837,46 +7845,47 @@
   "landed": "M9"
  },
  "R28.1": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Access/Roles.php holds four roles for people from outside (accountant, lawyer, auditor, other adviser) with Arabic names, apart from the staff accountant, each with the one permission that opens the centre. Without an engagement such an account reaches no company and no legal entity, whatever else somebody ticks for it: app/Domain/Access/EngagementInForce.php. Signed in as one, pages/legal/PortalPage.vue says that nobody has engaged them yet and draws no menu of the center. An app signed in as one opens on the same page and offers nothing of the business: mobile/lib/ui/screens/shell_screen.dart, mobile/lib/ui/screens/legal/portal_screen.dart.",
   "tests": [
    "somebody_from_outside_begins_with_nothing",
    "somebody with no engagement yet is told so",
    "the app opens on what they are engaged for and offers nothing of the business"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.2": {
-  "state": "implemented",
-  "evidence": "app/Http/Controllers/Api/V1/Legal/AdvisorController.php invites, behind legal.manage_advisors and the password asked again. app/Domain/Access/AdviserInvitations.php makes the account and a link that works once and for some days. pages/legal/AdvisorsPage.vue gives the link once, to copy, and says that no mail is sent. backend/resources/js/outside/InvitationPage.vue lets the person invited set a first password; the word of the link stands behind the # and reaches no address and no log. No route without a session makes an account. The phone invites and shows the link once as well (mobile/lib/ui/screens/legal/advisers_screen.dart); the invitation itself is opened in a browser.",
+  "state": "tested",
+  "evidence": "app/Http/Controllers/Api/V1/Legal/AdvisorController.php invites, behind legal.manage_advisors and the password asked again. app/Domain/Access/AdviserInvitations.php makes the account and a link that works once and for some days. pages/legal/AdvisorsPage.vue gives the link once, to copy, and says that no mail is sent. backend/resources/js/outside/InvitationPage.vue lets the person invited set a first password; the word of the link stands behind the # and reaches no address and no log. No route without a session makes an account. The phone invites and shows the link once as well (mobile/lib/ui/screens/legal/advisers_screen.dart); the invitation itself is opened in a browser. An address or a name of an account that was closed is refused, with who can bring that account back.",
   "tests": [
    "an_invitation_opens_the_account_once_and_the_account_opens_nothing",
    "every_link_that_opens_nothing_answers_alike",
    "no_route_without_a_session_makes_an_account",
    "a_page_opened_by_a_link_passes_nothing_on",
    "nothing_else_is_reachable_without_a_session",
-   "an invitation is passed on by hand, and its link is said once"
+   "an invitation is passed on by hand, and its link is said once",
+   "whoever_invites_an_adviser_of_before_is_told_how_the_account_comes_back"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.3": {
-  "state": "implemented",
-  "evidence": "database/migrations/2027_02_12_091000_an_engagement_says_when_it_begins_and_what_it_opens.php gives the access to one legal entity a discipline, a purpose, a first and a last day, what it opens and the approval it rests on, beside who gave it and when it was taken back. One adviser has one engagement at a time for one entity, which the table itself holds to. app/Models/UserLegalEntityAccess.php is the record, app/Domain/Legal/Advisers/EngagementDesk.php gives and ends it. Given and ended on the phone too: mobile/lib/ui/screens/legal/adviser_acts.dart, mobile/lib/ui/screens/legal/engagement_screen.dart.",
+  "state": "tested",
+  "evidence": "database/migrations/2027_02_12_091000_an_engagement_says_when_it_begins_and_what_it_opens.php gives the access to one legal entity a discipline, a purpose, a first and a last day, what it opens and the approval it rests on, beside who gave it and when it was taken back. One adviser has one engagement at a time for one entity, which the table itself holds to. app/Models/UserLegalEntityAccess.php is the record, app/Domain/Legal/Advisers/EngagementDesk.php gives and ends it. Given and ended on the phone too: mobile/lib/ui/screens/legal/adviser_acts.dart, mobile/lib/ui/screens/legal/engagement_screen.dart. A new engagement in the place of one that stands takes over the questions about what it opens, and the others are taken back with the reason. What is still open when the last day passes is taken back within the hour (app/Console/Commands/SettleAdviserQuestions.php).",
   "tests": [
    "every_way_in_closes_with_the_access",
    "access_ends_at_the_end_of_its_last_day_without_anybody_doing_anything",
    "taking_access_back_closes_the_next_request_and_keeps_the_record_of_it",
    "an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else",
-   "engaging somebody says that it opens nothing before a second person agrees"
+   "engaging somebody says that it opens nothing before a second person agrees",
+   "the_next_engagement_takes_over_what_it_opens_and_the_rest_is_taken_back",
+   "what_is_left_open_when_the_last_day_passes_is_taken_back_by_itself",
+   "one_that_is_over_already_is_not_ended_again_and_nothing_stays_open_under_it"
   ],
-  "remaining": "Its tests have not been run since the engagement took its terms.",
   "landed": "M9"
  },
  "R28.4": {
-  "state": "implemented",
-  "evidence": "app/Http/Middleware/KeepAdvisersToTheirEngagement.php asks at each request whether an engagement stands, app/Domain/Access/EngagementInForce.php answers it for whatever has no request, and app/Http/Support/ExportContents.php asks again when a finished file is fetched. Seen in the browser: an engagement was ended while its adviser had a page open and while they were writing, and the next request led to the page that says who ended it and when (backend/resources/js/stores/auth.js, backend/resources/js/App.vue). On the phone a refusal has the engagements read again, once for all requests refused together (mobile/lib/core/api_client.dart, mobile/lib/state/app_state.dart), and where one ended the adviser is back at the start page, which says that it ended and when (mobile/lib/ui/screens/shell_screen.dart). Seen on the running app in both languages.",
+  "state": "tested",
+  "evidence": "app/Http/Middleware/KeepAdvisersToTheirEngagement.php asks at each request whether an engagement stands, app/Domain/Access/EngagementInForce.php answers it for whatever has no request, and app/Http/Support/ExportContents.php asks again when a finished file is fetched. Seen in the browser: an engagement was ended while its adviser had a page open and while they were writing, and the next request led to the page that says who ended it and when (backend/resources/js/stores/auth.js, backend/resources/js/App.vue). On the phone a refusal has the engagements read again, once for all requests refused together (mobile/lib/core/api_client.dart, mobile/lib/state/app_state.dart), and where one ended the adviser is back at the start page, which says that it ended and when (mobile/lib/ui/screens/shell_screen.dart). Seen on the running app in both languages. A question ends with the engagement it was asked under: app/Domain/Legal/Advisers/WhatMayBeAsked.php is asked when one is put, handed on, answered and signed, and both clients say why one can no longer be answered.",
   "tests": [
    "an_engagement_that_ends_closes_an_open_session_a_finished_file_and_a_notice_on_its_way",
    "nothing_is_said_under_an_engagement_that_has_ended",
@@ -7886,13 +7895,14 @@
    "an engagement that ends while a page of it is open leads back to where they start",
    "a refusal is told once the engagements were read again, and one reading does for all",
    "a refusal is told where the engagements cannot be read again either",
-   "one that ends while they are signed in is said to have ended, not to have failed"
+   "one that ends while they are signed in is said to have ended, not to have failed",
+   "what_was_asked_under_an_engagement_that_ran_out_is_answered_under_no_other",
+   "a question whose engagement is over says why, and offers no way to answer it"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.5": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "An engagement is for one entity, and the scope of every legal record follows from it for a person from outside: app/Domain/Access/EngagementInForce.php, app/Http/Support/AdviserDoors.php. backend/resources/js/api/client.js names that one entity on each of their requests. A report about several entities is not listed for them: app/Http/Controllers/Api/V1/Legal/ComplianceReportController.php. The phone names it too: mobile/lib/core/api_client.dart. tests/Architecture/EveryTableIsIsolatedTest.php lists each statement that goes round the scope of a model, with its reason.",
   "tests": [
    "an_adviser_of_one_business_reaches_nothing_of_the_next",
@@ -7902,12 +7912,11 @@
    "what one business opened to them is not open in the next",
    "a link about a business that never engaged them opens nothing of another"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.6": {
-  "state": "implemented",
-  "evidence": "app/Http/Support/AdviserDoors.php names the routes that answer a person from outside, by the areas their engagement opens; any other is refused and written down. backend/resources/js/lib/outsider.js keeps the menu, the links and the start of the web to the same. Every page of every area was opened as an adviser and every button on it pressed: none asks for what is refused. The phone keeps to the same in mobile/lib/ui/screens/legal/legal_modules.dart: 49 of its pages were opened as an adviser engaged for everything and up to sixteen things pressed on each, and nothing a page led to was refused.",
+  "state": "tested",
+  "evidence": "app/Http/Support/AdviserDoors.php names the routes that answer a person from outside, by the areas their engagement opens; any other is refused and written down. backend/resources/js/lib/outsider.js keeps the menu, the links and the start of the web to the same. Every page of every area was opened as an adviser and every button on it pressed: none asks for what is refused. The phone keeps to the same in mobile/lib/ui/screens/legal/legal_modules.dart: 49 of its pages were opened as an adviser engaged for everything and up to sixteen things pressed on each, and nothing a page led to was refused. Taking a matter on for the business is not among their addresses.",
   "tests": [
    "nothing_but_what_is_written_down_answers_somebody_from_outside",
    "what_is_written_down_is_there_and_reads",
@@ -7917,73 +7926,80 @@
    "an_adviser_reads_a_kept_working_and_is_offered_no_file_of_it",
    "offers an adviser from outside the parts they are engaged for and no other",
    "a page that is not part of their engagement says so and asks for nothing",
-   "a place and an entity are read without the parts no engagement opens"
+   "a place and an entity are read without the parts no engagement opens",
+   "taking_a_matter_on_is_for_the_business"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.7": {
-  "state": "implemented",
-  "evidence": "app/Domain/Access/Engagement.php opens accounting, salaries, owners and privileged papers each by itself, through the permissions that already withhold them from staff. A withheld name is masked and says why. Nobody opens to an adviser what they may not see themselves, and components/legal/advisors/EngageDialog.vue does not offer it. No page of the centre shows salaries today, and the form says that of the category. The phone offers nobody more than they hold either: mobile/lib/ui/screens/legal/adviser_acts.dart. A privileged paper without the key is answered 404 and not the 403 this row names, because a refusal would say that the paper exists.",
+  "state": "tested",
+  "evidence": "app/Domain/Access/Engagement.php opens accounting, salaries, owners and privileged papers each by itself, through the permissions that already withhold them from staff. A withheld name is masked and says why. Nobody opens to an adviser what they may not see themselves, and components/legal/advisors/EngageDialog.vue does not offer it. No page of the centre shows salaries today, and the form says that of the category. The phone offers nobody more than they hold either: mobile/lib/ui/screens/legal/adviser_acts.dart. A privileged paper without the key is answered 404 and not the 403 this row names, because a refusal would say that the paper exists. A notice reaches an adviser by the same parts: what is written to them, and the days of the records in a part that is open (app/Domain/Access/Engagement.php, asked by app/Domain/Notifications/NotificationDispatcher.php and app/Domain/Notifications/NoticeAccess.php).",
   "tests": [
    "each_part_is_opened_by_itself_and_what_stays_closed_says_so",
    "nobody_opens_to_an_adviser_more_than_they_hold",
    "an_adviser_is_given_the_days_of_what_their_engagement_opens",
    "an_engagement_opens_it_only_where_its_terms_say_so",
    "what somebody may not see themselves is not theirs to open to an adviser",
-   "an engagement leads with what the adviser asked for, and says what it opens"
+   "an engagement leads with what the adviser asked for, and says what it opens",
+   "the_days_of_a_part_reach_whoever_may_open_it_and_nobody_else_from_outside",
+   "a_part_that_is_shut_takes_its_notices_with_it",
+   "every_kind_of_notice_is_named_once_as_told_or_as_never_told"
   ],
-  "remaining": "Its tests are written and have not been run. What counts as privileged in each country is for a qualified person to say.",
-  "landed": "M10"
+  "landed": "M10",
+  "remaining": "What counts as privileged in each country is for a qualified person to say."
  },
  "R28.8": {
-  "state": "implemented",
-  "evidence": "app/Domain/Legal/Advisers/Reviews.php puts an obligation to an adviser and keeps the verdict (reviewed, queried, accepted), who gave it, when, the remarks and the version seen. It changes nothing of the obligation. Asked on pages/legal/EngagementPage.vue, answered on pages/legal/PortalReviewPage.vue. On the phone it is asked on mobile/lib/ui/screens/legal/engagement_screen.dart and answered on mobile/lib/ui/screens/legal/advice_screens.dart.",
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Advisers/Reviews.php puts an obligation to an adviser and keeps the verdict (reviewed, queried, accepted), who gave it, when, the remarks and the version seen. It changes nothing of the obligation. Asked on pages/legal/EngagementPage.vue, answered on pages/legal/PortalReviewPage.vue. On the phone it is asked on mobile/lib/ui/screens/legal/engagement_screen.dart and answered on mobile/lib/ui/screens/legal/advice_screens.dart. It can be answered for as long as the engagement stands that opens the obligation.",
   "tests": [
    "what_an_adviser_says_of_a_duty_is_kept_and_settles_nothing",
    "only_what_the_engagement_opens_is_put_to_them",
    "an answer goes with the version that was read, and settles nothing",
    "a record that changed after the question says so before it is answered",
-   "what is theirs to do, or was done by them, is said to them as theirs"
+   "what is theirs to do, or was done by them, is said to them as theirs",
+   "what_was_asked_under_an_engagement_that_ran_out_is_answered_under_no_other"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.9": {
-  "state": "implemented",
-  "evidence": "A rule version is signed through app/Domain/Legal/Advisers/SignOffDecision.php by the one approval gate, bound to that version and naming the licence relied on. The rule stays as inactive as it was, and pages/legal/PortalReviewPage.vue says so beside the signature. A version that came after the question is not signed by answering it, on the phone neither: mobile/lib/ui/screens/legal/portal_acts.dart.",
+  "state": "tested",
+  "evidence": "A rule version is signed through app/Domain/Legal/Advisers/SignOffDecision.php by the one approval gate, bound to that version and naming the licence relied on. The rule stays as inactive as it was, and pages/legal/PortalReviewPage.vue says so beside the signature. A version that came after the question is not signed by answering it, on the phone neither: mobile/lib/ui/screens/legal/portal_acts.dart. A signature is asked for and given only once a second colleague has said that the account is in the adviser's own hands and how they know (app/Domain/Access/Vouching.php). That is nobody who let them in, and not whoever asks. A new link, address, name or password from somebody else ends it (app/Domain/Access/AdviserAccountWatch.php). It is said on pages/legal/AdvisorPage.vue and mobile/lib/ui/screens/legal/adviser_screen.dart, kept with the signature, and a signature from before says that it is from before.",
   "tests": [
    "a_signature_on_a_rule_puts_nothing_in_force",
    "a_signature_goes_on_naming_the_licence_it_was_given_on",
    "what_changed_after_the_question_is_not_signed_by_answering_it",
    "a signature names the licence it rests on, and is given on the version shown",
-   "a version that came after the question is not signed by answering it"
+   "a version that came after the question is not signed by answering it",
+   "a_signature_is_asked_for_and_taken_once_a_second_colleague_says_whose_account_it_is",
+   "a_question_that_was_open_is_not_signed_after_the_word_was_taken_back",
+   "nobody_who_had_a_way_into_the_account_says_whose_it_is",
+   "the_word_ends_with_what_somebody_else_does_to_the_account",
+   "accounts_there_are_say_who_let_them_in_and_earlier_signatures_that_they_are_earlier",
+   "a colleague says that the account is theirs and how they know, and takes it back"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.10": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/Advisers/AdviceSubject.php binds a verdict on a draft return to the draft as it stood. No route that submits anything is open to an adviser, and nothing on their page of a return offers it. The phone offers an opinion there and nothing that hands a return in: mobile/lib/ui/screens/legal/advice_screens.dart.",
   "tests": [
    "a_verdict_on_a_return_is_about_the_draft_they_read_and_hands_nothing_in",
    "an answer goes with the version that was read, and settles nothing"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.11": {
-  "state": "implemented",
-  "evidence": "app/Domain/Legal/Advisers/AdviceSubject.php binds the approval of a report to the finished file and its digest, and app/Http/Support/AdviceView.php says with both digests when the report has moved on. app/Http/Support/AskableRecords.php offers the reports somebody made themselves and tells two of one day apart by the moment. Made, put to an adviser, fetched, approved with the password and read back in the browser. The phone tells two files apart by the moment and the format as well: mobile/lib/ui/screens/legal/adviser_pieces.dart.",
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Advisers/AdviceSubject.php binds the approval of a report to the finished file and its digest, and app/Http/Support/AdviceView.php says with both digests when the report has moved on. app/Http/Support/AskableRecords.php offers the reports somebody made themselves and tells two of one day apart by the moment. Made, put to an adviser, fetched, approved with the password and read back in the browser. The phone tells two files apart by the moment and the format as well: mobile/lib/ui/screens/legal/adviser_pieces.dart. An approval waits for a second colleague who vouches for the account, as the signature on a rule does (app/Domain/Access/Vouching.php).",
   "tests": [
    "an_approval_stays_with_the_file_it_was_given_for",
-   "what_changed_after_the_question_is_not_signed_by_answering_it"
+   "what_changed_after_the_question_is_not_signed_by_answering_it",
+   "a_signature_is_asked_for_and_taken_once_a_second_colleague_says_whose_account_it_is"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.12": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Http/Controllers/Api/V1/Legal/AdviserPortalController.php takes a file through the one register and the one pipeline and keeps the engagement it came under. pages/legal/PortalPapersPage.vue sends it and says when the same paper was here already. The phone sends a file or a photograph the same way: mobile/lib/ui/screens/legal/portal_acts.dart.",
   "tests": [
    "a_paper_an_adviser_brings_says_who_brought_it_and_under_what",
@@ -7991,32 +8007,29 @@
    "one_class_stores_what_somebody_uploads",
    "a paper they bring goes to the business, and one it had already is not kept twice"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.13": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/Advisers/AdviceNotes.php keeps notes, and one marked privileged is absent, with its count, for whoever may not read such papers. components/legal/advisors/NotesPart.vue offers the mark only to whoever could read it back. On the phone: mobile/lib/ui/screens/legal/portal_screen.dart, mobile/lib/ui/screens/legal/adviser_acts.dart.",
   "tests": [
    "a_privileged_note_is_not_there_for_whoever_may_not_read_such_things",
    "a note is marked privileged only by whoever may read what is marked",
    "a note is laid out in the language it was written in, whatever the page is in"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.14": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/Advisers/AdviceRequests.php opens a task on the one task list for somebody who works on that entity, with a day. pages/legal/PortalRequestsPage.vue asks for it and offers only the people the adviser deals with. On the phone: mobile/lib/ui/screens/legal/portal_acts.dart.",
   "tests": [
    "what_an_adviser_asks_lands_with_somebody_they_work_with",
    "they ask for what is missing, of somebody they are named"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.15": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/Advisers/AdviceRequests.php takes a request for missing data from open to answered to closed, with who and when, and the same request raised twice is one. app/Domain/Notifications/NotificationEngine.php tells the person asked, once. It is raised on pages/legal/PortalRequestsPage.vue or beside the question it belongs to, answered in words or with a document on pages/legal/EngagementPage.vue, where what is open stands first, and closed by the adviser. app/Providers/Legal/AdviserNotices.php makes the two notices, to whoever was asked and to the adviser once there is an answer: each once for one request, without what was typed, and to everybody who runs the advisers of that entity where whoever was asked can no longer answer. Seen among the owner's notices on an example installation in both languages, leading to the engagement. On the phone a request is raised in mobile/lib/ui/screens/legal/portal_acts.dart and answered and closed on mobile/lib/ui/screens/legal/advice_screens.dart.",
   "tests": [
    "whoever_is_asked_is_told_once_and_nobody_else_is",
@@ -8032,23 +8045,22 @@
    "what was answered is closed by whoever asked for it",
    "who waits for us leads the list, and one that has ended is folded away"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.16": {
-  "state": "implemented",
-  "evidence": "Every act of an adviser is written as advisor.* and every act on a room as dataroom.* through app/Domain/Access/AuditLogger.php, and app/Http/Support/AdviserLog.php serves the log whole to the owner (pages/legal/EngagementPage.vue) and, to the adviser, for their own engagement (pages/legal/PortalLogPage.vue). The phone reads both logs, with a name for every step: mobile/lib/ui/screens/legal/adviser_pieces.dart.",
+  "state": "tested",
+  "evidence": "Every act of an adviser is written as advisor.* and every act on a room as dataroom.* through app/Domain/Access/AuditLogger.php, and app/Http/Support/AdviserLog.php serves the log whole to the owner (pages/legal/EngagementPage.vue) and, to the adviser, for their own engagement (pages/legal/PortalLogPage.vue). The phone reads both logs, with a name for every step: mobile/lib/ui/screens/legal/adviser_pieces.dart. The trail names the version a question was about, answered and signed by its digest (app/Domain/Support/Redactor.php).",
   "tests": [
    "an_adviser_reads_the_log_of_their_own_engagement_and_of_no_other",
    "what_lets_somebody_in_or_turns_them_away_is_watched",
    "every_act_has_a_name_in_both_languages",
-   "every step of theirs has a name in the log"
+   "every step of theirs has a name in the log",
+   "a_named_digest_survives_so_the_audit_trail_can_say_which_text_it_meant"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.17": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "An engagement, the signature on a rule and the approval of a report go through app/Domain/Approvals/ApprovalGate.php, where nobody decides what they asked for unless the settings let that kind be decided alone. Which kinds take two is set in one place. The pages offer the decision only to whoever may take it: app/Http/Support/RoomView.php and app/Http/Controllers/Api/V1/Legal/EngagementController.php say so for each request that waits. The phone says of what waits that somebody else has to agree: mobile/lib/ui/screens/legal/data_room_screen.dart, mobile/lib/ui/screens/legal/adviser_acts.dart.",
   "tests": [
    "whoever_asks_for_an_engagement_does_not_decide_on_it_where_two_people_are_wanted",
@@ -8056,23 +8068,24 @@
    "a room somebody else has to agree to says that it waits, in the list and by itself",
    "engaging somebody says that it opens nothing before a second person agrees"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.18": {
-  "state": "implemented",
-  "evidence": "app/Domain/Legal/Advisers/Standings.php keeps the body, the number, the place, the discipline, the days and who was shown it. A signature needs one that holds on the day and names it. pages/legal/AdvisorPage.vue shows each as shown to us, never as verified, in no colour of an all-clear, and pages/legal/PortalReviewPage.vue tells an adviser with none why they cannot sign. It has to come from the country the rule or the report is about; a rule of a group of countries takes one from any member. The phone says the same: mobile/lib/ui/screens/legal/adviser_screen.dart, mobile/lib/ui/screens/legal/advice_screens.dart.",
+  "state": "tested",
+  "evidence": "app/Domain/Legal/Advisers/Standings.php keeps the body, the number, the place, the discipline, the days and who was shown it. A signature needs one that holds on the day and names it. pages/legal/AdvisorPage.vue shows each as shown to us, never as verified, in no colour of an all-clear, and pages/legal/PortalReviewPage.vue tells an adviser with none why they cannot sign. It has to come from the country the rule or the report is about; a rule of a group of countries takes one from any member. The phone says the same: mobile/lib/ui/screens/legal/adviser_screen.dart, mobile/lib/ui/screens/legal/advice_screens.dart. Beside the licence stands who vouches for the account, and the page of an engagement says when a signature cannot be asked for yet and what is missing (pages/legal/EngagementPage.vue, mobile/lib/ui/screens/legal/engagement_screen.dart).",
   "tests": [
    "nothing_is_signed_without_a_licence_that_holds_today_and_there",
    "a_signature_goes_on_naming_the_licence_it_was_given_on",
    "nobody signs without a licence on record, and they are told what is missing",
-   "a signature names the licence it rests on, and is given on the version shown"
+   "a signature names the licence it rests on, and is given on the version shown",
+   "an_account_nobody_can_speak_of_yet_is_named_with_the_reason",
+   "the page of an engagement says that a signature cannot be asked for, and leads on"
   ],
-  "remaining": "Its tests are written and have not been run. Asking a professional register whether a licence is real needs that register.",
-  "landed": "M10"
+  "landed": "M10",
+  "remaining": "Asking a professional register whether a licence is real needs that register."
  },
  "R28.19": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/DataRooms/DataRooms.php: a named room with its recipient, purpose, beginning and end, made behind legal.manage_advisors and the password asked again. It stays on record after it ends. pages/legal/DataRoomsPage.vue lists them, those that are over last; pages/legal/DataRoomPage.vue holds one with its papers, links, log, release and end. On the phone: mobile/lib/ui/screens/legal/data_rooms_screen.dart, mobile/lib/ui/screens/legal/data_room_screen.dart.",
   "tests": [
    "a_room_is_made_by_whoever_runs_the_advisers_with_the_password_asked_again",
@@ -8083,11 +8096,10 @@
    "a later day that waits is said beside the day that stands",
    "letting more out does not say that the room was closed until now"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.20": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Models/LegalDataRoomDocument.php keeps for each paper whether it may be read, printed or taken away. app/Domain/Legal/DataRooms/RoomReleases.php puts what goes out to an approval, so a paper added later is not seen until somebody agrees. Whoever decides reads each paper by name and version with what may be done with it: app/Http/Support/Requests/AboutTheOutside.php. The phone puts a paper in with what may be done with it: mobile/lib/ui/screens/legal/data_room_acts.dart.",
   "tests": [
    "nothing_in_a_room_is_seen_before_somebody_agreed_to_that_very_paper",
@@ -8096,11 +8108,10 @@
    "a_room_is_agreed_to_by_the_papers_it_lets_out",
    "a paper added later is released by itself, and not the room again"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.21": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Access/LinkSecret.php draws 64 characters and keeps only their digest. app/Http/Controllers/Api/V1/Outside/GuestRoomController.php takes them in a header, and app/Domain/Legal/DataRooms/RoomGuests.php asks at every request for the link, the room, the days and the paper. The guest opens backend/resources/js/outside/RoomPage.vue, which takes the word from behind the # and keeps it out of the address, of the history and of every log. A link that opens nothing is answered 404 in the same words whatever the reason, and not the 403 this row names, so that nobody learns that it once was one; the log of the room has the reason. The phone makes links and takes them back (mobile/lib/ui/screens/legal/data_room_acts.dart); a room is read in a browser.",
   "tests": [
    "a_link_is_a_word_nobody_guesses_shown_once_and_kept_nowhere",
@@ -8109,12 +8120,11 @@
    "a_page_opened_by_a_link_passes_nothing_on",
    "nobody is given a link to a room that was not agreed to"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.22": {
-  "state": "implemented",
-  "evidence": "app/Http/Support/RoomStamp.php and app/Domain/Support/Pdf/StampedPdf.php write recipient, purpose and time into every page served. A paper that cannot be stamped is not given, and backend/resources/js/outside/RoomPage.vue says so. A link inside a stamped copy goes to an address or is taken out, one that starts a program among them, however its action is spelled.",
+  "state": "tested",
+  "evidence": "app/Http/Support/RoomStamp.php and app/Domain/Support/Pdf/StampedPdf.php write recipient, purpose and time into every page served. A paper that cannot be stamped is not given, and backend/resources/js/outside/RoomPage.vue says so. A link inside a stamped copy goes to an address or is taken out, one that starts a program among them, however its action is spelled. A copy holds the pages as they are seen and nothing else of the file (app/Domain/Support/Pdf/WhatPagesShow.php): no page that was taken out, no small pictures of the pages, no bookmarks and tags, no earlier state, no attached file. A photograph is written anew without what a telephone noted beside it (app/Domain/Support/Pdf/BarePicture.php). A paper with a layer switched off, or a picture of more dots than docs/LIMITS.md says, is not put in a room and says why.",
   "tests": [
    "every_page_says_who_the_copy_was_given_to_what_for_and_when",
    "a_name_stands_as_it_was_typed_whatever_is_in_it",
@@ -8127,23 +8137,28 @@
    "a_file_that_packs_its_objects_is_read_as_any_other",
    "a_file_whose_table_is_wrong_is_read_all_the_same",
    "one_that_cannot_be_written_out_whole_is_refused",
-   "without_a_printer_nothing_is_given_and_nothing_is_made"
+   "without_a_printer_nothing_is_given_and_nothing_is_made",
+   "a_page_that_was_taken_out_is_not_in_it",
+   "a_link_to_a_page_that_is_there_goes_there_still",
+   "a_note_that_nobody_sees_stays_behind",
+   "a_paper_with_a_layer_switched_off_is_not_copied",
+   "a_photograph_keeps_what_is_seen_and_nothing_a_telephone_wrote_beside_it",
+   "a_picture_goes_out_with_what_is_seen_on_it_and_nothing_else",
+   "what_cannot_go_out_as_it_is_seen_is_not_put_in_a_room_and_not_given_from_one"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.23": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Http/Support/RoomView.php says in both languages, in every answer about a room, that a stamp and a missing download do not stop a photograph of the screen. pages/legal/DataRoomsPage.vue says it in the form that makes a room, and pages/legal/DataRoomPage.vue on the page of the room above its documents and its links, before a link is made. The guest reads their side of it on backend/resources/js/outside/RoomPage.vue. The phone says it in the form that makes a room and in the one that makes a link (mobile/lib/ui/screens/legal/data_room_acts.dart), and on the page of the room above both (mobile/lib/ui/screens/legal/data_room_screen.dart).",
   "tests": [
    "every_answer_about_a_room_says_what_sharing_cannot_prevent",
    "what a room cannot prevent stands on its page before there is a link"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.24": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/DataRooms/RoomGuests.php counts a copy in one statement that only succeeds below the limit, so two asked for at once cannot both pass, and app/Http/Support/RoomDelivery.php refuses a paper that may only be read. A number of copies typed into the form is taken as a number: app/Http/Controllers/Api/V1/Legal/DataRoomController.php.",
   "tests": [
    "a_paper_shared_to_be_read_is_not_handed_over_by_its_address",
@@ -8151,11 +8166,10 @@
    "a_figure_typed_into_a_form_is_the_number_of_copies_that_may_be_taken",
    "a_copy_is_counted_written_down_and_known_again"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.25": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "app/Domain/Legal/DataRooms/RoomLog.php keeps every opening, copy and refusal with its reason, those of ended and revoked links too, and serves it to those who run the room. components/legal/rooms/RoomLog.vue shows it, refusals with their reason in words. On the phone: mobile/lib/ui/screens/legal/data_room_screen.dart.",
   "tests": [
    "whoever_was_let_in_or_turned_away_is_on_the_log_of_the_room",
@@ -8163,12 +8177,11 @@
    "a_link_that_opens_nothing_says_so_and_no_more_and_the_log_says_why",
    "a_copy_is_counted_written_down_and_known_again"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.26": {
-  "state": "implemented",
-  "evidence": "app/Http/Support/RedactedCopies.php makes a new paper from the words that are left, reads it back to see that nothing taken out is in it, and names the version it was made from, the reason and who made it. pages/legal/RedactedCopyPage.vue marks the words on the paper itself or takes them typed, and shows what is left before the copy is made. The phone shows a copy with what it was made from, by whom and why (mobile/lib/ui/screens/legal/document_screen.dart); making one is done on the web.",
+  "state": "tested",
+  "evidence": "app/Http/Support/RedactedCopies.php makes a new paper from the words that are left, reads it back to see that nothing taken out is in it, and names the version it was made from, the reason and who made it. pages/legal/RedactedCopyPage.vue marks the words on the paper itself or takes them typed, and shows what is left before the copy is made. The phone shows a copy with what it was made from, by whom and why (mobile/lib/ui/screens/legal/document_screen.dart). One is made on the phone as well: mobile/lib/ui/screens/legal/redacted_copy_screen.dart. A passage is found however the paper writes it (app/Domain/Legal/Documents/Reading/HoweverWritten.php): letters drawn together or in other forms, a hyphen at the end of a line, a number in groups, Arabic as a file draws it. The finished copy is asked in the same way, and one in which a passage can still be read is not kept. The web and the phone mark the places by the same rules (backend/resources/js/lib/redaction.js, mobile/lib/core/redaction.dart), and one list of cases holds all three. A copy is privileged with its paper, whichever came first.",
   "tests": [
    "what_was_taken_out_is_not_in_the_file",
    "who_took_something_out_and_why_is_on_record_and_never_what",
@@ -8177,13 +8190,17 @@
    "the_words_are_shown_to_whoever_may_have_the_file_and_that_is_written_down",
    "without_a_printer_nothing_is_given_and_nothing_is_made",
    "a copy with words taken out says so, and what it was made from",
-   "a paper names the copies made of it, and the rooms it is in to who keeps them"
+   "a paper names the copies made of it, and the rooms it is in to who keeps them",
+   "a_passage_is_found_however_the_paper_writes_it",
+   "a_passage_is_taken_out_however_the_paper_writes_it",
+   "a_copy_in_which_a_passage_can_still_be_read_is_not_kept",
+   "marking_a_paper_closes_the_copies_made_from_it_to_everybody_it_closes_the_paper_to",
+   "what is left is read once more, and then the copy is made of it"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.27": {
-  "state": "implemented",
+  "state": "tested",
   "evidence": "A room keeps the version and the digest of each paper, and app/Http/Support/RoomProof.php works the digest out again from the stored file and finds a copy by its own. components/legal/rooms/RoomProof.vue takes a file or its digest and says whether it is one that was given, to whom and when; the file never leaves the browser. The phone looks up a digest that is typed: mobile/lib/ui/screens/legal/data_room_screen.dart.",
   "tests": [
    "a_room_goes_on_giving_the_version_that_was_put_in_it",
@@ -8191,12 +8208,11 @@
    "a_copy_is_counted_written_down_and_known_again",
    "a digest is looked up whole or not at all"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R28.28": {
-  "state": "implemented",
-  "evidence": "Under the one entry of the centre, on the web and on the phone. For the business: pages/legal/AdvisorsPage.vue, pages/legal/AdvisorPage.vue, pages/legal/EngagementsPage.vue, pages/legal/EngagementPage.vue, pages/legal/DataRoomsPage.vue, pages/legal/DataRoomPage.vue and pages/legal/RedactedCopyPage.vue; mobile/lib/ui/screens/legal/advisers_screen.dart, mobile/lib/ui/screens/legal/adviser_screen.dart, mobile/lib/ui/screens/legal/engagement_screen.dart, mobile/lib/ui/screens/legal/data_rooms_screen.dart and mobile/lib/ui/screens/legal/data_room_screen.dart. For the adviser, who begins at their engagement on both: pages/legal/PortalPage.vue with its questions, requests, notes, documents, reports and log; mobile/lib/ui/screens/legal/portal_screen.dart and mobile/lib/ui/screens/legal/advice_screens.dart, opened by mobile/lib/ui/screens/shell_screen.dart. For whoever has no session, in a browser only: backend/resources/js/outside/RoomPage.vue and backend/resources/js/outside/InvitationPage.vue. What stays on the web says why in mobile/lib/ui/screens/legal/legal_modules.dart and in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md. An engagement that has not begun, has run out or was ended is named with its day, also when it ends while a page of it is open, and so is a room, a link and an invitation that opens nothing. Every form of the web was sent and every page looked at in a browser on a desktop and at 390 px; every page of the phone was drawn over an example installation, in ordinary and in large type; both in Arabic and English, light and dark.",
+  "state": "tested",
+  "evidence": "Under the one entry of the centre, on the web and on the phone. For the business: pages/legal/AdvisorsPage.vue, pages/legal/AdvisorPage.vue, pages/legal/EngagementsPage.vue, pages/legal/EngagementPage.vue, pages/legal/DataRoomsPage.vue, pages/legal/DataRoomPage.vue and pages/legal/RedactedCopyPage.vue; mobile/lib/ui/screens/legal/advisers_screen.dart, mobile/lib/ui/screens/legal/adviser_screen.dart, mobile/lib/ui/screens/legal/engagement_screen.dart, mobile/lib/ui/screens/legal/data_rooms_screen.dart, mobile/lib/ui/screens/legal/data_room_screen.dart and mobile/lib/ui/screens/legal/redacted_copy_screen.dart. For the adviser, who begins at their engagement on both: pages/legal/PortalPage.vue with its questions, requests, notes, documents, reports and log; mobile/lib/ui/screens/legal/portal_screen.dart and mobile/lib/ui/screens/legal/advice_screens.dart, opened by mobile/lib/ui/screens/shell_screen.dart. For whoever has no session, in a browser only: backend/resources/js/outside/RoomPage.vue and backend/resources/js/outside/InvitationPage.vue. What stays on the web says why in mobile/lib/ui/screens/legal/legal_modules.dart and in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md. An engagement that has not begun, has run out or was ended is named with its day, also when it ends while a page of it is open, and so is a room, a link and an invitation that opens nothing. Every form of the web was sent and every page looked at in a browser on a desktop and at 390 px; every page of the phone was drawn over an example installation, in ordinary and in large type; both in Arabic and English, light and dark.",
   "tests": [
    "they start at their engagement, and their own pages and account open whatever it opens",
    "a page opens under the engagement its address names, and what the other one opened does not open it",
@@ -8213,7 +8229,6 @@
    "says why each page behind a link stays on the web",
    "holds every destination that is not a tab"
   ],
-  "remaining": "Its tests are written and have not been run.",
   "landed": "M10"
  },
  "R29.1": {

@@ -10,11 +10,13 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 
 ## Recovery of accounts
 - Two other people need `admin.recover_accounts` with `admin.view`, each with an authenticator, before anybody can let the owner back in. An owner who is alone has no way in through the platform; `docs/RUNBOOK.md` §9 has the way by hand.
-- A recovery waits 30 minutes, 120 with a second person; a link lives an hour, the set-up twenty minutes, five wrong answers end it; three recoveries for a person in seven days, ten for an administrator in a day. A link tapped on a phone opens in the browser. (See `reports/fixrec.md` for what changed since.)
+- A recovery waits 30 minutes, 120 with a second person; a link lives an hour, the set-up twenty minutes, five wrong answers end it; three recoveries for a person in seven days, ten for an administrator in a day. A link tapped on a phone opens in the browser. The second person has 24 hours. A link that takes a new password comes with six digits that are told by voice. A password or sign-in name somebody else gave in the last 14 days takes a second person, unless an owner opens the recovery. A link for a new password given out before the update has to be made again, and the phone app has to be built anew, because the old one cannot send the six digits.
 
 ## Who may give what
 - An administrator no longer gives back a permission the owner had withheld from somebody by leaving the refusal out of a saved list. The trail (`admin.permissions_changed`) shows what was changed about whom.
-- Only an owner gives a permission that approves (see `reports/fixrec.md` for the list).
+- Only an owner gives a permission that approves (nine of them; `reports/fixrec.md` has the list). Whoever holds one from before keeps it: look through them once after the update and take away what should not stay.
+- The approval gate takes no second yes from an account the asker made or whose password they set last. A colleague who still uses a password the owner gave them is therefore no second person for what the owner asks: have them change it.
+- Whoever is not an owner sets no password of an adviser or of somebody who reaches more than they do.
 - Tax: the migration gives `tax.approve_settings` to nobody, so only the owner agrees to a change of tax settings and nobody agrees to one the owner asks for, the first set-up included: give it to a second person; the same for `tax.review_calculations` and `tax.approve_returns` where the owner prepares.
   Reading takes the old permission and the new one, acting only the new one; sending a return takes `legal.approve_actions` too. That there is a registration for some tax and the day it ends is read with `legal.view`; which tax, number and state are not. A grant for one company holds even where the person's own setting takes that permission away. Penalties, transfer pricing files, tax certificates and other papers, and the balances of tax accounts in the ledger keep their old permissions.
 
@@ -67,7 +69,11 @@ Only the owner holds the three permissions as shipped and nobody approves what t
 Several at once cost `reports.view_combined`; without it the list of companies shows only those of the books chosen at the top. Exposure, risk grid, forecast, comparison with the books and payments stay one company at a time, on purpose, and the page says so.
 
 ## Advisers
-One engaged for duties but not risks still sees that a confirmed critical risk exists, without its title. Closed to advisers are forms of company, rule drafts, trying a rule, discovery, dealings across borders, transfer pricing, simulations, expansion and custom reports. A signature under a rule or report needs a licence from the country it is about. R28.7 and R28.21 answer 404 on purpose where the rows say 403. (See `reports/fixadv.md` for what a signature needs now.)
+- One engaged for duties but not risks still sees that a confirmed critical risk exists, without its title. Closed to advisers are forms of company, rule drafts, trying a rule, discovery, dealings across borders, transfer pricing, simulations, expansion and custom reports. A signature under a rule or report needs a licence from the country it is about. R28.7 and R28.21 answer 404 on purpose where the rows say 403.
+- **To do after the update:** an adviser's signature counts only once a second colleague has said that the account is in the adviser's own hands and how they know. Where one person alone manages advisers, a second needs `legal.manage_advisors`. A new link, address, name or password given by somebody else ends it. Signatures given before stay and say that they are from before.
+- **For the owner to decide:** which registers an engagement for "Compliance reports" shows. It shows all of them today, and the form says so.
+- Copies that left a room before the update are with whoever took them and are not made anew: `docs/UPGRADE.md` §5 says to look through the logs of open rooms.
+- A question put to an adviser ends with the engagement it was asked under, or goes on to the next one that opens the record.
 
 ## The assistant
 What is kept (answers, files, reviews, exports, links) closes with the access that opened it; a review kept before this stays closed until a new one is asked for. Besides the answerer three named classes write to a model (a change explained, a rule drafted, a model verified). An estimate written as a fact is named in the answer. A real model was never run: it needs an authorisation, a budget and a provider.
