@@ -6154,8 +6154,8 @@
   ]
  },
  "R22.5": {
-  "state": "implemented",
-  "evidence": "Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked. One written ٠ to ٩ is never given, because the engine knows two of these ten signs, and the file says that some may be missing without a mark. A page that gave nothing or was not got through is named, and a law is never read from a picture: where a page of it is one, its text names that page. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built.",
+  "state": "tested",
+  "evidence": "Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked. One written ٠ to ٩ is never given, because the engine knows two of these ten signs, and the file says that some may be missing without a mark. A page that gave nothing or was not got through is named, and a law is never read from a picture: where a page of it is one, its text names that page. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built. A page of a PDF that is packed in a way that cannot be opened here is named like one that is a picture, and the paper counts as read in part (app/Domain/Ai/Attachments/Readers/PdfReader.php). A table or a cell that was cut says so. A long file is given to the assistant in as many parts as it has.",
   "tests": [
    "a_picture_is_kept_and_said_not_to_have_been_read",
    "a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named",
@@ -6167,7 +6167,11 @@
    "no_copy_is_made_from_a_paper_with_a_page_nobody_read_and_the_others_carry_a_warning",
    "a_model_is_told_which_words_came_out_of_a_picture_and_what_nobody_read",
    "the_text_of_a_law_is_never_taken_from_a_picture",
-   "scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them"
+   "scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them",
+   "a_page_that_cannot_be_opened_is_named_and_the_file_is_not_read_whole",
+   "a_long_file_is_given_out_to_its_last_line",
+   "a_table_longer_than_what_is_kept_says_that_it_was_cut",
+   "a_file_that_claims_millions_of_pages_is_looked_at_as_far_as_any_other"
   ],
   "landed": "M7"
  },
@@ -6244,8 +6248,8 @@
   ]
  },
  "R22.12": {
-  "state": "implemented",
-  "evidence": "A malware scanner stands between the disk and the reader. app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php asks ClamAV over its own protocol, and infrastructure/docker-compose.prod.yml has it as a service under the profile `scan`, on a network of its own. Off as delivered, and then every file says that nobody scanned it. Once it is on, a file that was not scanned opens for nobody, older ones included, until app/Console/Commands/ScanFiles.php (every five minutes) has been round. One with a finding is set aside: not read, not opened, not downloaded, not given to the assistant. Whoever decides about files is told (app/Domain/Notifications/Detectors/MalwareScanDetector.php), and a person with the permission `admin.decide_files` keeps it shut or destroys it with a reason and the password, on the web (pages/admin/FilesSetAsidePage.vue) and the phone (mobile/lib/ui/screens/files_set_aside_screen.dart). A scanner that does not answer means waiting and never clean. A file that is read once and not kept as a file is looked at at the door (app/Http/Middleware/ScanUploads.php), and a test finds every way a file comes in. Tried through the real addresses against ClamAV 1.5.5 that knew one invented phrase: a clean file, one with the phrase, both decisions, and no answer.",
+  "state": "tested",
+  "evidence": "A malware scanner stands between the disk and the reader. app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php asks ClamAV over its own protocol, and infrastructure/docker-compose.prod.yml has it as a service under the profile `scan`, on a network of its own. Off as delivered, and then every file says that nobody scanned it. Once it is on, a file that was not scanned opens for nobody, older ones included, until app/Console/Commands/ScanFiles.php (every five minutes) has been round. One with a finding is set aside: not read, not opened, not downloaded, not given to the assistant. Whoever decides about files is told (app/Domain/Notifications/Detectors/MalwareScanDetector.php), and a person with the permission `admin.decide_files` keeps it shut or destroys it with a reason and the password, on the web (pages/admin/FilesSetAsidePage.vue) and the phone (mobile/lib/ui/screens/files_set_aside_screen.dart). A scanner that does not answer means waiting and never clean. A file that is read once and not kept as a file is looked at at the door (app/Http/Middleware/ScanUploads.php), and a test finds every way a file comes in. Tried through the real addresses against ClamAV 1.5.5 that knew one invented phrase: a clean file, one with the phrase, both decisions, and no answer. The words of a paper that waits for a scan or was set aside are held with it: they are not shown where a copy is made, no copy is made, and a contract among them is not read by the assistant (app/Domain/Legal/Workspace/ContractReading.php).",
   "tests": [
    "a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable",
    "a_file_nobody_scanned_is_never_called_safe",
@@ -6257,7 +6261,8 @@
    "a_file_of_a_document_under_a_legal_hold_is_not_destroyed",
    "a_file_that_is_not_kept_is_scanned_before_anything_reads_it",
    "every_way_a_file_comes_in_is_scanned",
-   "what_clamav_says_is_taken_as_it_says_it_and_silence_as_no_answer"
+   "what_clamav_says_is_taken_as_it_says_it_and_silence_as_no_answer",
+   "the_words_of_a_held_paper_go_into_no_copy_and_to_no_assistant"
   ],
   "remaining": "It is off until the owner starts it: the profile `scan` and CLAMAV_ADDRESS, with 3 to 4 GB of memory more, step by step in docs/RUNBOOK.md §10. The container and ClamAV's full definitions were never started here, and the standard harmless test file was not tried.",
   "landed": "M7"
@@ -6335,10 +6340,12 @@
  "R22.18": {
   "state": "verified",
   "landed": "M7",
-  "evidence": "app/Domain/Ai/Attachments/Attachments.php seals a legal original before it touches the disk and opens it only inside the authenticated download, where the original's hash is compared. The disk holds none of the words. Seen on the running application: the file on the disk is not the file that was sent, and the download is.",
+  "evidence": "app/Domain/Ai/Attachments/Attachments.php seals a legal original before it touches the disk and opens it only inside the authenticated download, where the original's hash is compared. The disk holds none of the words. Seen on the running application: the file on the disk is not the file that was sent, and the download is. A change of the key looks at the bytes of each file and not at its row, and counts files no record names as well (app/Domain/Platform/EncryptedAtRest.php).",
   "tests": [
    "the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived",
-   "a_sealed_file_that_was_tampered_with_is_refused_by_name_and_reported_once"
+   "a_sealed_file_that_was_tampered_with_is_refused_by_name_and_reported_once",
+   "a_sealed_file_whose_row_does_not_say_so_is_brought_under_the_new_key_too",
+   "a_file_no_key_opens_is_counted_although_its_row_says_nothing_of_a_seal"
   ],
   "remaining": "The key is the application's own. Whether it moves to a managed key or an encrypted disk is the owner's decision. The words read out of a paper stay in the database unencrypted, because they are searched."
  },
@@ -6380,8 +6387,8 @@
   "landed": "M7"
  },
  "R22.22": {
-  "state": "implemented",
-  "evidence": "Letters and contracts are both drafted here and both wait for a yes. A drafted answer stays an internal draft until a holder of the approval permission approves these exact words and papers through the one gate, app/Domain/Approvals/ApprovalGate.php; the approval keeps who, when and the digest, and a later edit breaks it. Every draft carries a notice that it is not legal advice. Seen on the running application from draft to sent. A contract is drafted from clauses the business wrote and somebody approved, filled with what is on record, and what is not on record stays open in the text under its name (app/Domain/Legal/Documents/Contracts/ContractTexts.php). No clause is shipped, only headings; a clause that rests on a rule names it. Every change is a version, a draft with an open place or with a model's words nobody took over cannot be put up for approval, and the yes is to one version. Its paper is in the archive, says draft on every page, and is never signed or sent by the platform; what comes back signed is filed and named on the draft. For the words of one clause a model is told the kind of contract, the heading, the names of the places and a sentence typed for it, which is refused where it holds a figure or a name on record. Web: pages/legal/ContractTextPage.vue; phone: lib/ui/screens/legal/contract_text_screen.dart. The drafting of contracts was tried by hand on the server and its web pages driven over the server's own code; its tests have not been run.",
+  "state": "tested",
+  "evidence": "Letters and contracts are both drafted here and both wait for a yes. A drafted answer stays an internal draft until a holder of the approval permission approves these exact words and papers through the one gate, app/Domain/Approvals/ApprovalGate.php; the approval keeps who, when and the digest, and a later edit breaks it. Every draft carries a notice that it is not legal advice. Seen on the running application from draft to sent. A contract is drafted from clauses the business wrote and somebody approved, filled with what is on record, and what is not on record stays open in the text under its name (app/Domain/Legal/Documents/Contracts/ContractTexts.php). No clause is shipped, only headings; a clause that rests on a rule names it. Every change is a version, a draft with an open place or with a model's words nobody took over cannot be put up for approval, and the yes is to one version. Its paper is in the archive, says draft on every page, and is never signed or sent by the platform; what comes back signed is filed and named on the draft. For the words of one clause a model is told the kind of contract, the heading, the names of the places and a sentence typed for it, which is refused where it holds a figure or a name on record. Web: pages/legal/ContractTextPage.vue; phone: lib/ui/screens/legal/contract_text_screen.dart. The drafting of contracts was tried by hand on the server and its web pages driven over the server's own code; its tests have not been run. Words of a model that were taken out and put in again are the model's still, in the next version and in a later one, until somebody takes them over. A redacted copy is not made of a draft, and is not taken for the contract as it was signed.",
   "tests": [
    "a_send_with_no_approval_is_refused",
    "editing_the_draft_after_approval_invalidates_the_approval",
