@@ -244,6 +244,24 @@ final class DataQualityCenterTest extends TestCase
     }
 
     #[Test]
+    public function the_endpoint_narrows_to_one_account_and_tells_of_no_other(): void
+    {
+        [, , , $beta] = $this->seedTwoConnections();
+        $user = $this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH], [$this->first->id]);
+        $of = fn (int $account) => $this->actingAs($user)->getJson('/api/v1/admin/data-quality?connection_id='.$account);
+
+        self::assertSame(
+            [['id' => $this->connection->id, 'name' => 'Test']],
+            $of($this->connection->id)->assertOk()->json('data.scope.connections'),
+        );
+        self::assertSame(
+            $of(999999)->assertUnprocessable()->json(),
+            $of($beta->id)->assertUnprocessable()->json(),
+            'the answer tells whether there is an account with that number',
+        );
+    }
+
+    #[Test]
     public function a_company_named_in_the_payload_cannot_widen_the_scope(): void
     {
         // A reader who may see both companies, but may not combine them. `?companies=` would be
