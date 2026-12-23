@@ -89,9 +89,8 @@ class _PortalScreenState extends State<PortalScreen> {
 
     try {
       return await portalOf(_desk).show();
-    } on ApiException catch (cause) {
-      if (cause.saidAtTheDoor == null) rethrow;
-      await widget.auth.renewEngagements();
+    } on ApiException {
+      // Being refused had the session read again: what became of the engagement is in it.
       if (_stands) rethrow;
 
       return const {};
@@ -146,8 +145,9 @@ class _PortalScreenState extends State<PortalScreen> {
                 key: ValueKey(_reader?.engagedBy),
                 load: _load,
                 rows: 5,
+                // It can end while a page behind this one is open, after this was asked.
                 builder: (context, start) =>
-                    _Start(desk: _desk, engagement: _engagement, start: start),
+                    _Start(desk: _desk, engagement: _engagement, start: _stands ? start : const {}),
               ),
             ],
           ),
@@ -189,19 +189,17 @@ class _Start extends StatelessWidget {
       );
     }
 
+    final purpose = '${engagement['purpose'] ?? ''}';
+    // Where there are several, the business is named in the choice above, and once is enough.
+    final chosenAbove = purpose.isNotEmpty && (desk.auth.user?.engagements.length ?? 0) > 1;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         RecordHead(
-          title: nameOf(strings, engagement['entity']) ?? '',
-          lines: [
-            together(strings, [
-              nameOf(strings, engagement['discipline_label']),
-              daysOf(context, engagement),
-            ]),
-            isolated('${engagement['purpose'] ?? ''}'),
-          ],
+          title: chosenAbove ? purpose : nameOf(strings, engagement['entity']) ?? '',
+          lines: [fieldAndDays(context, engagement), if (!chosenAbove) isolated(purpose)],
         ),
         if (start.isEmpty)
           EngagementStanding(engagement, forTheAdviser: true)
@@ -251,6 +249,7 @@ class _Start extends StatelessWidget {
             for (final row in reviews.take(shown))
               ReviewTile(
                 row,
+                own: true,
                 onTap: () => _open(context, ReviewScreen(desk: desk, id: idOf(row['id']))),
               ),
           ],
@@ -287,7 +286,7 @@ class _Start extends StatelessWidget {
           most: 6,
           builder: (context, shown, more) => RowsCard(
             title: t('pages.title'),
-            note: t('pages.body', {'entity': named(nameOf(strings, start['entity']))}),
+            note: t('pages.body'),
             rows: [
               for (final (title, page) in pages.take(shown))
                 RowTile(title: title, onTap: () => _open(context, page())),
@@ -467,7 +466,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
 
     final note = switch (_part) {
       PortalPart.reviews => saidIn(strings, mapOf(read['meta'])['verdicts']),
-      PortalPart.notes => strings('legal.adviser.notesBody'),
+      PortalPart.notes => strings('legal.portal.notesBody'),
       _ => null,
     };
 
@@ -537,6 +536,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     return switch (_part) {
       PortalPart.reviews => ReviewTile(
         row,
+        own: true,
         onTap: () => _open(ReviewScreen(desk: _desk, id: id)),
       ),
       PortalPart.requests => RequestTile(

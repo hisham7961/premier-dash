@@ -186,8 +186,12 @@ class _Paper extends PaperPart {
   Widget _redacted(Json source) {
     String r(String key, [Json? args]) => strings('legal.redaction.$key', args);
     final from = mapOrNull(source['document']);
-    final kinds = formatsOf(context)
-        .list([for (final kind in rowsOf(source['kinds'])) ?nameOf(strings, kind)]);
+    // Each is a name on its own, and stands inside a sentence here.
+    final kinds = formatsOf(context).list([
+      for (final kind in rowsOf(source['kinds']))
+        if (nameOf(strings, kind) case final name? when name.isNotEmpty)
+          name[0].toLowerCase() + name.substring(1),
+    ]);
 
     return NoteBox(
       tone: Urgency.info,

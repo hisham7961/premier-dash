@@ -118,10 +118,7 @@ class AdviserScreen extends StatelessWidget {
             title: isolated(nameOf(strings, row['entity']) ?? ''),
             quiet: const {'ended', 'revoked'}.contains(row['state']),
             chips: [stateOf(strings, row, engagementSignals)],
-            lines: [
-              together(strings, [nameOf(strings, row['discipline_label']), daysOf(context, row)]),
-              isolated('${row['purpose'] ?? ''}'),
-            ],
+            lines: [fieldAndDays(context, row), isolated('${row['purpose'] ?? ''}')],
             onTap: () async {
               await openPage<void>(
                 context,

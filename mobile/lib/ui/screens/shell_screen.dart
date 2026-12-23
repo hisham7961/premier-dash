@@ -68,9 +68,20 @@ class _ShellScreenState extends State<ShellScreen> {
   /// The tab being read, by its name: which tabs there are follows what the reader may open.
   String? _tab;
 
+  /// The business an adviser from outside is at work for, and whether its engagement stands.
+  (int?, bool) get _engagement {
+    final reader = widget.auth.user;
+
+    return (reader?.engagedBy, reader?.engagement?['state'] == 'standing');
+  }
+
+  late (int?, bool) _engaged;
+
   @override
   void initState() {
     super.initState();
+    _engaged = _engagement;
+    widget.auth.addListener(_onReader);
     _loadScope();
     _loadTerminology();
     // The words arrive after the first frame, so the destinations that carry one are rebuilt
@@ -83,8 +94,20 @@ class _ShellScreenState extends State<ShellScreen> {
     widget.filters.onCompaniesChosen = _rememberCompanies;
   }
 
+  /// An engagement that ends while a page of it is open takes its adviser back to where they start,
+  /// which says who ended it and when. Every page over that one would only be refused.
+  void _onReader() {
+    final (business, stood) = _engaged;
+    _engaged = _engagement;
+
+    if (stood && _engaged == (business, false)) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
   @override
   void dispose() {
+    widget.auth.removeListener(_onReader);
     widget.auth.terminology.removeListener(_onTerminology);
     widget.filters.removeListener(_onFilters);
     widget.filters.onCompaniesChosen = null;
