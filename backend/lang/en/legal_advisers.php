@@ -216,7 +216,7 @@ return [
         'query_says_nothing' => 'Say what has to be answered first.',
         'record_gone' => 'The record this was about is no longer there.',
         'record_moved' => 'The record has changed since you opened it. Read it again, then give your verdict on what it says now.',
-        'no_current_standing' => 'Accepting this is a professional signature, and no standing in your field is on record that is current today. Ask whoever engaged you to record it.',
+        'no_current_standing' => 'Accepting this is a professional signature, and no standing in your field is on record that was issued in the country this is about and is current today. Ask whoever engaged you to record it.',
         'needs_a_signature' => 'Accepting this puts your name under it, so it is signed and not only answered. Use the signature.',
         'moved_since_asked' => 'What you were asked to sign has changed since you were asked. The business has to ask you again about the version as it is now.',
         'sign_off_not_waiting' => 'The signature this was asked for is no longer waiting. The business has to ask you again.',

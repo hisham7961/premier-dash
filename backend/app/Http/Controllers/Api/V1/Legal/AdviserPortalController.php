@@ -127,7 +127,10 @@ final class AdviserPortalController extends Controller
     {
         [$adviser, $engagement] = $this->standing($request);
         $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
-        $standing = $this->standings->reliedOn($adviser, (string) $engagement->discipline);
+        $signed = AdviceSubject::isSigned((string) $review->subject_kind)
+            ? AdviceSubject::find((string) $review->subject_kind, (int) $review->subject_id, (int) $entity->id)
+            : null;
+        $standing = $this->standings->reliedOn($adviser, (string) $engagement->discipline, $signed);
 
         return response()->json([
             'data' => AdviceView::review($review->load(AdviceView::REVIEW_WITH), $adviser),
