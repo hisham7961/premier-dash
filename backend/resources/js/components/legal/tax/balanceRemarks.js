@@ -8,6 +8,9 @@ import { formatDate, formatDateRange, formatNumber } from '../../../lib/format.j
 import { isAvailable } from '../../../lib/metric.js';
 import { decimalSign, decimalsOf, formatDecimal } from '../../../lib/money.js';
 
+/** The colour beside the word for what kind of liability a tax is. */
+export const KIND_TONES = { recorded_liability: 'warning', estimated_obligation: 'info', settled_liability: 'positive' };
+
 /** @param {{t: Function, tn: Function, locale: string, period: {from: string, to: string}}} of the page's words and the period it shows */
 export function balanceRemarks(row, { t, tn, locale, period }) {
     const word = (key, params) => t(`legal.taxLedger.balances.${key}`, params);
