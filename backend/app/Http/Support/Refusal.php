@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Approvals\ApprovalWords;
 use Illuminate\Http\JsonResponse;
 
 /**
  * A refusal a person can act on: the machine's reasons, and a sentence for each in both languages.
  *
  * `problems` stays a list of keys, as every other refusal on this platform has it. `details` is the
- * same list as sentences. A key with no sentence of its own, such as one the approval gate returns,
- * is left out of `details` rather than shown to a reader as a key.
+ * same list as sentences. What the approval gate refused is said in the gate's words where the page
+ * has none of its own for it. A key nobody wrote a sentence for is left out of `details` rather than
+ * shown to a reader as a key.
  */
 final class Refusal
 {
@@ -97,6 +99,9 @@ final class Refusal
 
             if (is_string($english) && $english !== $key) {
                 $sentences[] = ['code' => $problem, 'en' => $english, 'ar' => (string) __($key, locale: 'ar')];
+            } elseif (isset(ApprovalWords::SENTENCES[$problem])) {
+                [$english, $arabic] = ApprovalWords::SENTENCES[$problem];
+                $sentences[] = ['code' => $problem, 'en' => $english, 'ar' => $arabic];
             }
         }
 

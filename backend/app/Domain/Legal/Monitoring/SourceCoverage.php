@@ -139,7 +139,7 @@ final readonly class SourceCoverage
                 }
             }
 
-            return $this->gate->consume((int) $approval->id, $by, $payload, 'jurisdiction:'.$jurisdiction->id);
+            return $this->gate->consume(ApprovalOperation::JURISDICTION_CERTIFY, (int) $approval->id, $by, $payload, 'jurisdiction:'.$jurisdiction->id);
         });
     }
 

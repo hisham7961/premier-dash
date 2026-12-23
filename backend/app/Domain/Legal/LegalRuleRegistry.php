@@ -814,6 +814,7 @@ final class LegalRuleRegistry
             LegalRuleVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
 
             [$consumed, $approvalProblems] = $this->approvals->consume(
+                ApprovalOperation::RULE_ACTIVATE,
                 $approvalId,
                 $by,
                 $this->activationPayload($version),

@@ -192,7 +192,7 @@ final readonly class SourceChanges
             }
 
             if ($approval instanceof Approval) {
-                [$approval, $problems] = $this->gate->consume((int) $approval->id, $by, self::payload($row), 'source_change:'.$row->id);
+                [$approval, $problems] = $this->gate->consume(ApprovalOperation::SOURCE_CHANGE_ACCEPT, (int) $approval->id, $by, self::payload($row), 'source_change:'.$row->id);
             }
 
             if (! $approval instanceof Approval) {
