@@ -9863,6 +9863,7 @@ export default {
             amount: 'المبلغ',
             when: 'متى',
             noDate: 'بلا تاريخ',
+            paidFrom: { month: 'كل شهر من {date}', year: 'كل سنة من {date}' },
             amountIn: '{amount} في {place}',
             band: {
                 one: 'شخص واحد بأجر {amount} في السنة',
@@ -11908,6 +11909,11 @@ export default {
             notCounted: 'غير محتسب',
             after: '{date}، بعد نهاية هذا البيان',
             before: '{date}، قبل بداية هذا البيان',
+            every: {
+                month: 'كل شهر من {date}، {times} في هذا البيان',
+                year: 'كل سنة من {date}، {times} في هذا البيان',
+            },
+            times: { one: 'مرة واحدة', two: 'مرتين', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' },
             highest: 'إذا كان المبلغ نطاقاً احتُسب أعلاه.',
             rate: 'محوَّل بأسعار صرف {date}.',
             cannot: 'لا يمكن وضع هذا السيناريو بجانب فواتيرك',
