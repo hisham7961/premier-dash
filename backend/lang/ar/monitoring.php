@@ -15,6 +15,8 @@ return [
     // الأيام المتبقية داخل الجملة.
     'when' => '{0} اليوم|{1} غدًا|{2} بعد يومين|[3,10] بعد :count أيام|[11,*] بعد :count يومًا',
 
+    'still_open' => 'ما زال مفتوحًا.',
+
     // اليوم الذي تُحسب منه المهلة.
     'anchor' => [
         'period_end' => 'نهاية الفترة',
@@ -93,6 +95,20 @@ return [
     'notice_about' => [
         'named' => ':entity: :title. التاريخ: :on.',
         'unnamed' => ':entity، التاريخ: :on.',
+    ],
+    // أُسند إلى أحدهم عمل. يقرؤه هو، ومن يوزّعون العمل إن لم يُجب.
+    'given' => [
+        'duty' => 'إسناد التزام',
+        'task' => 'إسناد مهمة',
+        'risk' => 'إسناد مخاطرة',
+        'case' => 'إسناد قضية',
+        'step_in' => 'طلب تدخّل في التزام',
+        'given_by' => 'الإسناد من :by بتاريخ :on.',
+        'given_on' => 'تاريخ الإسناد: :on.',
+        'asked_by' => 'الطلب من :by بتاريخ :on.',
+        'asked_on' => 'تاريخ الطلب: :on.',
+        'falls_due' => 'موعد الاستحقاق: :on.',
+        'aimed_for' => 'التاريخ المستهدف: :on.',
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
@@ -182,13 +198,16 @@ return [
         'nobody_answered_it' => 'تسأل القاعدة هذا عمّا حدث، ولم يُجب أحد بعد.',
         'what_was_read_does_not_fit_the_rule' => 'ما قُرئ ليس بالصيغة التي تتوقعها القاعدة.',
         'the_stored_rule_could_not_be_evaluated' => 'تعذّر تشغيل القاعدة المعتمدة بصيغتها الحالية.',
-        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة مرتبطة بهذا الكيان برابط موثَّق، فلا يمكن قراءة دفاتره.',
+        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة على أودو مرتبطة بهذا الكيان برابط موثَّق ولم تُضف قيود من دفاتره الخاصة، فلا دفاتر تُقرأ.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان، وليست كلها ضمن صلاحيتك.',
         'the_books_of_this_entity_are_in_several_odoo_accounts' => 'دفاتر الكيان في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معًا.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدّد الكيان عملة، وشركاته تستخدم عملات مختلفة، فلا يمكن جمع أرقامها.',
         'the_figures_could_not_be_stated_in_one_currency' => 'ينقص سعر صرف، فلا يمكن عرض الأرقام بعملة واحدة.',
         'part_of_the_window_has_not_been_read' => 'ترجع القاعدة إلى أيام لم تُقرأ من أودو بعد.',
         'no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
+        'some_months_have_no_entry_in_its_own_books' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة شيئًا عن بعض الأشهر التي ترجع إليها القاعدة.',
+        'its_own_entries_are_in_several_currencies' => 'قيود دفاتر الكيان الخاصة بأكثر من عملة ولم تُذكر له عملة خاصة به، فلا يمكن جمعها.',
+        'an_entry_of_its_own_books_does_not_say_this' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة ما تسأل عنه القاعدة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',
         'no_formation_date_is_recorded_for_this_entity' => 'لا يوجد تاريخ تأسيس مسجَّل لهذا الكيان.',
         'this_entity_records_no_country' => 'لا توجد دولة مسجَّلة لهذا الكيان، فلا يُعرف ما هو خارجها.',
@@ -226,7 +245,7 @@ return [
         'record_it' => 'سجّلها على الكيان مع ذكر مصدرها.',
         'verify_it' => 'يلزم أن يوثّق السجلَّ شخصٌ يستطيع أن يشهد بصحته.',
         'complete_it' => 'أكمل السجل بالتفصيل المحدَّد الذي تقرؤه القاعدة.',
-        'link_a_company' => 'اربط الكيان بشركته ووثّق الرابط.',
+        'link_a_company' => 'اربط الكيان بشركته ووثّق الرابط. وإن لم تكن الشركة على أودو فأضف قيود دفاترها الخاصة بدلاً من ذلك.',
         'state_the_currency' => 'حدّد العملة الخاصة بالكيان.',
         'add_the_rate' => 'أضف سعر الصرف الناقص لهذه الفترة.',
         'correct_the_rule' => 'يلزم تصحيح القاعدة واعتمادها من جديد، ولن يجيب عنها أي تسجيل على الكيان.',
@@ -241,6 +260,8 @@ return [
         'complete_it_in_odoo' => 'أضف الدولة الناقصة لهؤلاء العملاء في أودو.',
         'check_the_bank' => 'راجعها مع كشف البنك نفسه.',
         'name_the_party' => 'اذكر الكيان ضمن الأطراف ذات العلاقة واختر جهة اتصاله في أودو.',
+        'bring_in_its_entries' => 'أضف قيود تلك الأشهر، أو سجّل أنه لم يُقيَّد فيها شيء.',
+        'ask_who_keeps_its_books' => 'اسأل من يمسك دفاتر الكيان، أو مستشارًا ضريبيًا، ثم أضف الالتزام يدويًا إن كان ينطبق.',
     ],
 
     // How far a source can still be relied on.

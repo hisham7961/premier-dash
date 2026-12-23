@@ -64,7 +64,7 @@ final readonly class ImpactFigure
         // Asked before anything is added up: sales nobody may read, or nobody has imported, come to
         // no kinds of sale at all, and a sum over none of them would be nought.
         $companies = EntityBooks::verifiedCompanies($entity);
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, EntityBooks::currencyFor($entity, $companies), $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, EntityBooks::currencyFor($entity, $companies), $from, of: $entity);
 
         if ($refused !== null) {
             return $answer($refused);

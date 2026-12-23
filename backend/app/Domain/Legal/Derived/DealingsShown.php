@@ -43,7 +43,9 @@ final readonly class DealingsShown
     public function over(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, User $reader): array
     {
         $currency = EntityBooks::currencyFor($entity, $companies);
-        $why = static fn (string $what): ?Metric => EntityBooks::whyNothingCanBeAdded($companies, $currency, $from->toDateString(), EntityBooks::CHOOSE_ONE, $what);
+        $why = static fn (string $what): ?Metric => EntityBooks::whyNothingCanBeAdded(
+            $companies, $currency, $from->toDateString(), EntityBooks::CHOOSE_ONE, $what, $entity, OwnBooks::DEALINGS,
+        );
         $whyNoDocuments = $why(EntityBooks::DOCUMENTS);
         $whyNoPayments = $why(EntityBooks::PAYMENTS);
         $home = strtoupper(trim((string) $entity->country_code));

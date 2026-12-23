@@ -64,6 +64,8 @@ final readonly class ObligationDesk
 
             $obligation->forceFill([
                 'owner_id' => $to->id,
+                'assigned_by' => $by->id,
+                'assigned_at' => CarbonImmutable::now(),
                 'lifecycle_state' => $before['lifecycle_state'] === LegalObligation::DRAFT
                     ? LegalObligation::ASSIGNED
                     : $before['lifecycle_state'],

@@ -171,6 +171,7 @@ class LegalThresholdController extends Controller
                 // Why the list is empty or short of a limit, in the position's own words.
                 'problem' => $position['problem'],
                 'problem_ar' => $position['problem_ar'],
+                'books' => $position['books'],
                 'forecasts' => $forecasts,
             ],
             'meta' => [
@@ -253,9 +254,11 @@ class LegalThresholdController extends Controller
         $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom);
 
         if ($series['unavailable_reason'] !== null) {
-            // Here every month is there to read. What keeps the figure from being stated keeps its
-            // history from being drawn, and the position has said it.
-            $apart = $series['unavailable_reason'] === Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS;
+            // What keeps the figure from being stated keeps its history from being drawn, and the
+            // position has said it.
+            $apart = $row['reason'] !== null && in_array($series['unavailable_reason'], [
+                Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+            ], true);
 
             return $answer + [
                 'projection' => null,

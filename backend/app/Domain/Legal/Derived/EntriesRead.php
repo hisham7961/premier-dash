@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Derived;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Support\PeriodName;
+use Carbon\CarbonImmutable;
+
+/**
+ * What a company's own entries say of a span of days, and which of its months they say nothing of.
+ *
+ * A month with an entry was kept, and a month somebody said was quiet had nothing in it. Any other
+ * month is unknown, and what the entries come to is then a part of the whole.
+ */
+final readonly class EntriesRead
+{
+    /**
+     * @param  Metric  $income  what income accounts came to, credit less debit
+     * @param  Metric  $expenses  what expense accounts came to, debit less credit
+     * @param  int  $months  the months of the span on which there was a company
+     * @param  list<string>  $without  those nobody said anything about, as `2026-03`
+     * @param  list<string>  $quiet  those somebody said had nothing to book
+     */
+    public function __construct(
+        public string $from,
+        public string $to,
+        public ?string $currency,
+        public Metric $income,
+        public Metric $expenses,
+        public int $lines,
+        public ?string $firstOn,
+        public ?string $lastOn,
+        public int $months,
+        public array $without,
+        public array $quiet,
+    ) {}
+
+    /** Whether every month was either kept or said to be quiet. */
+    public function isWhole(): bool
+    {
+        return $this->without === [];
+    }
+
+    /** Whether there is anything to add up: an entry, or somebody's word that there was nothing. */
+    public function saysAnything(): bool
+    {
+        return $this->lines > 0 || $this->isWhole();
+    }
+
+    /**
+     * Their income, as the figure a limit is measured on. An entry says it is income and not which of
+     * it is a sale, so all of it counts and the figure says so. It names the months it is short of too.
+     */
+    public function turnover(): Metric
+    {
+        $money = $this->income->money();
+
+        if ($money === null) {
+            return $this->income;
+        }
+
+        $basis = fn (string $locale): string => implode(' ', [
+            $this->saidOfThem($locale), self::one('all_income_counts', $locale), ...($this->isWhole() ? [] : [$this->saidOfTheRest($locale)]),
+        ]);
+
+        return Metric::estimated($money, $basis('en'), $this->meta(), $basis('ar'));
+    }
+
+    /** Income less expenses. A month that is missing could add to it or take from it, so it needs them all. */
+    public function profit(): Metric
+    {
+        [$income, $expenses] = [$this->income->money(), $this->expenses->money()];
+
+        return match (true) {
+            ! $this->isWhole() => $this->whyNotWhole(),
+            $income === null => $this->income,
+            $expenses === null => $this->expenses,
+            default => Metric::ok($income->minus($expenses), $this->meta()),
+        };
+    }
+
+    /** The answer to a figure that needs every month, where some of them are missing. */
+    public function whyNotWhole(): Metric
+    {
+        return Metric::missing(Unavailable::MONTHS_WITHOUT_ENTRIES, $this->saidOfTheRest('en'), $this->saidOfTheRest('ar'), $this->meta());
+    }
+
+    /** Where the figure comes from and the days its entries are from. */
+    public function saidOfThem(string $locale): string
+    {
+        return $this->firstOn === null || $this->lastOn === null
+            ? self::one('nothing_was_booked', $locale, ['period' => PeriodName::between($this->from, $this->to, $locale, true)])
+            : self::one('from_entries', $locale, ['days' => PeriodName::between($this->firstOn, $this->lastOn, $locale, true)]);
+    }
+
+    /** Which months nothing is known of, by name where they are few. */
+    public function saidOfTheRest(string $locale): string
+    {
+        $missing = count($this->without);
+
+        if ($missing > 3) {
+            return self::one('nothing_of_many', $locale, [
+                'count' => (string) $missing, 'of' => (string) $this->months, 'first' => self::month($this->without[0], $locale),
+            ]);
+        }
+
+        $names = array_map(static fn (string $month): string => self::month($month, $locale), $this->without);
+        $last = array_pop($names);
+
+        return self::one('nothing_of', $locale, [
+            'months' => $names === [] ? (string) $last : implode($locale === 'ar' ? '، ' : ', ', $names).($locale === 'ar' ? ' و' : ' and ').$last,
+        ]);
+    }
+
+    /**
+     * What travels with every figure made of them.
+     *
+     * @return array{own_books: array<string, mixed>}
+     */
+    public function meta(): array
+    {
+        return ['own_books' => [
+            'from' => $this->from, 'to' => $this->to, 'first_on' => $this->firstOn, 'last_on' => $this->lastOn,
+            'lines' => $this->lines, 'months' => $this->months, 'months_without' => $this->without, 'months_quiet' => $this->quiet,
+        ]];
+    }
+
+    private static function month(string $month, string $locale): string
+    {
+        return PeriodName::between($month.'-01', CarbonImmutable::parse($month.'-01')->endOfMonth()->toDateString(), $locale, true);
+    }
+
+    /** @param  array<string, string>  $with */
+    private static function one(string $key, string $locale, array $with = []): string
+    {
+        return (string) __('legal_books.figures.'.$key, $with, $locale);
+    }
+}

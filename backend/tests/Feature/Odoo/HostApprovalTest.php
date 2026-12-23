@@ -296,19 +296,19 @@ final class HostApprovalTest extends TestCase
         // Through the guided sequence rather than an English substring of a hard-coded list. The
         // list it used to read was five sentences that could not be said in Arabic; this names the
         // step, so the assertion is about what the owner is told to do rather than about wording.
-        self::assertSame(OdooSetupGuide::HOST_AUTHORIZED, $response->json('meta.setup.next'));
+        //
+        // The server's own list allows this host, so the first of the two answers is there already,
+        // and the step says that it is the server's and nobody's by name.
+        self::assertSame(OdooSetupGuide::HOST_APPROVED, $response->json('meta.setup.next'));
 
         $steps = collect($response->json('meta.setup.steps'))->keyBy('key');
 
-        self::assertSame(OdooSetupGuide::WAITING, $steps[OdooSetupGuide::HOST_AUTHORIZED]['state']);
-        self::assertSame(
-            'api.v1.admin.odoo.hosts.authorize',
-            $steps[OdooSetupGuide::HOST_AUTHORIZED]['action'],
-            'and names the route that does it',
-        );
-        // Approving comes second, and is blocked until the installation allows the host at all —
-        // which is P2's security half: both answers, in that order.
-        self::assertSame(OdooSetupGuide::BLOCKED, $steps[OdooSetupGuide::HOST_APPROVED]['state']);
+        self::assertSame(OdooSetupGuide::DONE, $steps[OdooSetupGuide::HOST_AUTHORIZED]['state']);
+        self::assertSame('the_server_itself_allows_this_host', $steps[OdooSetupGuide::HOST_AUTHORIZED]['reason']);
+        // Approving it for this account is the second answer and stays a person's, which is P2's
+        // security half: an address allowed for one account opens it for no other.
+        self::assertSame(OdooSetupGuide::WAITING, $steps[OdooSetupGuide::HOST_APPROVED]['state']);
+        self::assertSame('api.v1.admin.odoo.host.approve', $steps[OdooSetupGuide::HOST_APPROVED]['action'], 'and names the route that does it');
     }
 
     #[Test]

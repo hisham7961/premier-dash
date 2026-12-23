@@ -49,6 +49,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Platform/PlatformState.php' => 'whether the platform is set up',
         'Domain/Platform/Restore/KeptInRedis.php' => 'keeps nothing: it empties the cache after a restore',
         'Domain/Reporting/Definition/ReportAvailability.php' => 'whether the books hold what a report needs, and never a figure',
+        'Domain/Sync/AccountCheck.php' => 'that an account carried over was asked how it is doing within the quarter hour, and no answer',
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
         'Http/Middleware/RecordRefusedRecoveries.php' => 'that somebody met the limit of a recovery was already written down this hour, and no answer',
