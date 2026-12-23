@@ -6,6 +6,7 @@ namespace Tests\Feature\Admin;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Reorder\ReorderPolicy;
+use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -312,6 +313,26 @@ final class ThresholdPolicyApiTest extends TestCase
         $this->assertContains('0.9500', $response->json('meta.service_levels'));
         $this->assertSame(ReorderPolicy::SAFETY_METHODS, $response->json('meta.safety_stock_methods'));
         $this->assertStringContainsString('one field at a time', (string) $response->json('meta.precedence'));
+    }
+
+    #[Test]
+    public function a_change_is_on_the_trail_of_the_company_and_says_nothing_of_what_the_rule_was_for_another(): void
+    {
+        $id = $this->rule(['company_id' => $this->companyId, 'supplier_id' => $this->supplierId, 'purchase_budget' => '4317.000']);
+        $change = function (array $sent) use ($id): AuditLog {
+            $this->actingAs($this->owner())->patchJson($this->acrossCompanies($this->url($id)), $sent)->assertOk();
+
+            return AuditLog::query()->where('action', 'admin.threshold_updated')->latest('id')->firstOrFail();
+        };
+
+        $own = $change(['purchase_budget' => '5000']);
+        $this->assertSame($this->companyId, (int) $own->company_id);
+        $this->assertStringContainsString('4317', (string) json_encode($own->changes['purchase_budget']));
+
+        $gone = $change(['company_id' => $this->otherCompanyId, 'purchase_budget' => '6000']);
+        $this->assertSame($this->otherCompanyId, (int) $gone->company_id);
+        $this->assertEquals(['company_id' => ['from' => $this->companyId, 'to' => $this->otherCompanyId]], $gone->changes);
+        $this->assertContains('purchase_budget', $gone->context['fields']);
     }
 
     #[Test]

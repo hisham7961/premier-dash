@@ -174,7 +174,7 @@ final class CompanyAdminController extends Controller
                 'from' => $before,
                 'to' => $after,
                 'preset' => $data['preset'] ?? null,
-            ]);
+            ], companyId: (int) $company->id);
         }
 
         return response()->json([
@@ -233,6 +233,7 @@ final class CompanyAdminController extends Controller
                 $company->is_selected ? 'admin.company_selected' : 'admin.company_deselected',
                 $company,
                 context: ['name' => $company->name, 'odoo_connection_id' => $company->odoo_connection_id],
+                companyId: (int) $company->id,
             );
         }
 

@@ -212,8 +212,9 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
-  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
-  was given that company. What is on the trail already is not changed, and such a change names no company.
+  rule for notices is filed under the company it belongs to from this release on, and so is a change of the
+  company itself: what it is called here, what it does, and whether it is counted. Whoever was given that
+  company reads it. What is on the trail already is not changed, and such a change names no company.
 - **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
   may hold some, and there four things wait for a person. A pair of documents that was verified is verified
   once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
