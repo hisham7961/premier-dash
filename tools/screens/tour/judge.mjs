@@ -164,6 +164,9 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         // What is not in the page's own language is kept for whoever knows where each word came from,
         // but not where the page says itself that it is the name in the other language.
         if (/بالإنجليزي|بالعربي|\bin (English|Arabic)\b|\b(English|Arabic) (name|text|title)\b/i.test(calledBy(el))) return;
+        // Nor where it says so to whoever listens, as over the two sides of a contract.
+        const part = el.closest('[lang]');
+        if (part !== root && letters[part?.lang] && part.lang !== spoken) return;
         for (const [run] of text.matchAll(foreign)) {
             if (/\p{L}{2,}/u.test(run)) other.push({ text: clean(run), within: text, alone: !mine.test(text), ...whereOf(el) });
         }
