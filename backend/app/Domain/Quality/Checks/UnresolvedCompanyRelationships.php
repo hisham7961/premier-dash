@@ -51,12 +51,28 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
         ],
     ];
 
-    /** Every table keyed to both a connection and a company, for the cross-connection check. */
+    /**
+     * Every table keyed to both a connection and a company, for the cross-connection check, with what
+     * the pages call its records.
+     */
     private const SCOPED = [
-        'sales_orders', 'sales_order_items', 'invoices', 'invoice_items', 'invoice_taxes',
-        'payments', 'purchase_orders', 'purchase_order_items', 'inventory_balances',
-        'inventory_movements', 'accounting_entries', 'accounting_entry_lines', 'taxes',
-        'warehouses', 'inventory_locations', 'partners', 'products',
+        ['sales_orders', 'sales orders', 'طلبات البيع'],
+        ['sales_order_items', 'sales order lines', 'بنود طلبات البيع'],
+        ['invoices', 'invoices and bills', 'الفواتير وفواتير الموردين'],
+        ['invoice_items', 'invoice lines', 'بنود الفواتير'],
+        ['invoice_taxes', 'taxes of invoices', 'ضرائب الفواتير'],
+        ['payments', 'payments', 'المدفوعات'],
+        ['purchase_orders', 'purchase orders', 'أوامر الشراء'],
+        ['purchase_order_items', 'purchase order lines', 'بنود أوامر الشراء'],
+        ['inventory_balances', 'stock balances', 'أرصدة المخزون'],
+        ['inventory_movements', 'stock moves', 'حركات المخزون'],
+        ['accounting_entries', 'journal entries', 'قيود اليومية'],
+        ['accounting_entry_lines', 'lines of journal entries', 'بنود قيود اليومية'],
+        ['taxes', 'taxes', 'الضرائب'],
+        ['warehouses', 'warehouses', 'المستودعات'],
+        ['inventory_locations', 'stock locations', 'مواقع المخزون'],
+        ['partners', 'contacts', 'جهات الاتصال'],
+        ['products', 'products', 'المنتجات'],
     ];
 
     public function key(): string
@@ -189,7 +205,7 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
     {
         $findings = [];
 
-        foreach (self::SCOPED as $table) {
+        foreach (self::SCOPED as [$table, $english, $arabic]) {
             $rows = DB::table($table.' as t')
                 ->join('companies as c', 'c.id', '=', 't.company_id')
                 ->whereIn('t.odoo_connection_id', $connections)
@@ -204,9 +220,8 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
                 $findings[] = $this->confirmed(
                     Finding::CRITICAL,
                     [
-                        'en' => $row->records.' record'.((int) $row->records === 1 ? '' : 's').' in '
-                            .$table.' point at another connection\'s company',
-                        'ar' => $row->records.' سجلاً في '.$table.' يشير إلى شركة اتصال آخر',
+                        'en' => 'Records that point at another connection\'s company, in '.$english.': '.$row->records,
+                        'ar' => 'سجلات تشير إلى شركة اتصال آخر، في '.$arabic.': '.$row->records,
                     ],
                     [
                         'en' => 'This should not be possible: the row is keyed to one connection and '

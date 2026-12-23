@@ -29,7 +29,9 @@ const steps = computed((drawn) => (route.path !== here && drawn
     ? drawn
     : trailOf(router, route, (permission) => auth.canSomewhere(permission), props.within?.query).filter(({ to }) => opens(to) !== null)));
 
-const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? t(name));
+/** A link of its own begins as a line does. Inside "Back to …" the same words keep their small letter. */
+const alone = (words) => words.charAt(0).toUpperCase() + words.slice(1);
+const says = ({ name, isBefore }) => (isBefore ? t('legal.trail.backTo', { place: t(name) }) : props.within?.label ?? alone(t(name)));
 </script>
 
 <template>

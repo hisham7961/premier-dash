@@ -21,7 +21,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'audit_pieces.dart' show Following;
-import 'compliance_pieces.dart' show StateChip;
+import 'compliance_pieces.dart' show FirstFew, Folded, StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'market_pieces.dart' show StandingLead;
 import 'officer_pieces.dart' show FootNote;
@@ -181,6 +181,29 @@ class _Step extends StatelessWidget {
   /// The review asked the specialists for words. One that did not has none to miss.
   final bool isWorded;
 
+  static bool _isMissing(Metric metric) => !metric.isAvailable && !metric.isRange;
+
+  /// What the step rests on, in a line that says how much of it there is and how much of it nobody
+  /// could give.
+  String? _behind(Strings strings, BuildContext context) {
+    final figures = rowsOf(step['figures']);
+    final parts = [
+      for (final (key, n) in [
+        ('figures', figures.length),
+        (
+          'figuresMissing',
+          figures.map((one) => Metric.from(one['amount'])).where(_isMissing).length,
+        ),
+        ('rulesBehind', rowsOf(step['rule_versions']).length),
+      ])
+        if (n > 0) strings.plural('legal.workspace.review.$key', n),
+    ];
+
+    return parts.isEmpty
+        ? null
+        : strings('legal.workspace.review.behind', {'what': formatsOf(context).list(parts)});
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -215,14 +238,33 @@ class _Step extends StatelessWidget {
           ProseText(line, style: text.bodySmall),
         if (why != null) ProseText(why, style: text.bodyMedium),
         if (isReached) ...[
-          for (final one in rowsOf(step['findings'])) _Finding(one, desk: desk),
+          if (rowsOf(step['findings']) case final found when found.isNotEmpty)
+            FirstFew(
+              count: found.length,
+              most: 6,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  for (final one in found.take(shown)) _Finding(one, desk: desk),
+                  ...more,
+                ],
+              ),
+            ),
           if (more > 0)
             ProseText(
               strings.plural('legal.workspace.review.foundMore', more),
               style: text.bodySmall,
             ),
-          _Figures(rowsOf(step['figures'])),
-          _Rules(rowsOf(step['rule_versions']), desk: desk),
+          if (_behind(strings, context) case final words?)
+            Folded(
+              title: words,
+              bare: true,
+              children: [
+                _Figures(rowsOf(step['figures'])),
+                _Rules(rowsOf(step['rule_versions']), desk: desk),
+              ],
+            ),
           _Made(step, desk: desk),
           if (isWorded) _Words(mapOrNull(step['words']), desk: desk),
         ],
@@ -408,31 +450,41 @@ class _Made extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(said('made'), style: text.titleSmall),
-          for (final one in made)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  LinkText(
-                    isolated(saidOf(strings, one['title']) ?? ''),
-                    onTap: link('${one['href'] ?? ''}'),
+          FirstFew(
+            count: made.length,
+            most: 4,
+            builder: (context, shown, more) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final one in made.take(shown))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        LinkText(
+                          isolated(saidOf(strings, one['title']) ?? ''),
+                          onTap: link('${one['href'] ?? ''}'),
+                        ),
+                        for (final line in [
+                          saidOf(strings, one['kind']),
+                          if (one['due_on'] case final String day)
+                            said('due', {'date': isolated(formats.date(day))}),
+                          if (rules[one['rule_version_id']] case final rule?)
+                            said('forVersion', {'rule': isolated(rule)}),
+                          said(one['new'] == true ? 'fresh' : 'held'),
+                        ].nonNulls)
+                          ProseText(line, style: text.bodySmall),
+                        if (saidOf(strings, one['state']) case final state?)
+                          StateChip(state, Signal.info),
+                      ],
+                    ),
                   ),
-                  for (final line in [
-                    saidOf(strings, one['kind']),
-                    if (one['due_on'] case final String day)
-                      said('due', {'date': isolated(formats.date(day))}),
-                    if (rules[one['rule_version_id']] case final rule?)
-                      said('forVersion', {'rule': isolated(rule)}),
-                    said(one['new'] == true ? 'fresh' : 'held'),
-                  ].nonNulls)
-                    ProseText(line, style: text.bodySmall),
-                  if (saidOf(strings, one['state']) case final state?)
-                    StateChip(state, Signal.info),
-                ],
-              ),
+                ...more,
+              ],
             ),
+          ),
         ],
       ),
     );

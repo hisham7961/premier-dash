@@ -18,6 +18,7 @@ import 'contract_pieces.dart';
 import 'contract_text_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedRows;
 
@@ -74,10 +75,9 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
       // No engagement opens the drafts of a business to an adviser.
       area: '',
       floatingAction: _mayWrite
-          ? FloatingActionButton.extended(
-              onPressed: () => _begin(draftSheet),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.contractText.begin.draft')),
+          ? MainButton(
+              strings('legal.contractText.begin.draft'),
+              () => _desk == null ? null : () => _begin(draftSheet),
             )
           : null,
       regions: (context, subject) {

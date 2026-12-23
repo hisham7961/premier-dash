@@ -23,6 +23,13 @@ final class TesseractRecognition implements ReadsPageByPage
     /** Dots along the longer side of a page as it is drawn. On A4 that is 300 to the inch. */
     private const DOTS = 3508;
 
+    /**
+     * Up to how many dots for each letter that stands alone a line is writing and not dirt. Arabic has many
+     * of the first and few of the second, and since 5.4 the engine leaves a line with more than two out
+     * without a word. Six is what it was before, and changes nothing there.
+     */
+    private const DOTS_ARE_LETTERS = 'textord_noise_normratio=6';
+
     /** For a picture the engine opens itself. More than any camera or scanner makes of one page. */
     public const MOST_DOTS = 64_000_000;
 
@@ -181,6 +188,7 @@ final class TesseractRecognition implements ReadsPageByPage
             '-l', implode('+', self::LANGUAGES),
             '--psm', in_array(self::ORIENTATION, $this->languages(), true) ? '1' : '3',
             '-c', 'tessedit_create_tsv=1',
+            '-c', self::DOTS_ARE_LETTERS,
             ...($pageOfFile === null ? [] : ['-c', "tessedit_page_number={$pageOfFile}"]),
         ], $folder, $seconds);
     }

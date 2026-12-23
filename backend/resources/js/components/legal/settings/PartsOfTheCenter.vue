@@ -7,6 +7,7 @@
  * that is off is read as before, and turning one off takes a reason and shows first what stays owed.
  * It is turned off or on once somebody else who may approve tax settings agrees, and waits below until then.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import PageSection from '../../PageSection.vue';
@@ -43,7 +44,8 @@ const rows = computed(() => store.parts.filter((part) => part.may_be_turned_off)
     ],
     state: t(part.on ? 'legal.switches.on' : 'legal.switches.off'),
     tone: part.on ? 'positive' : 'neutral',
-})));
+// What is off, or off for somebody, is what a reader looks for here.
+})).sort((a, b) => (a.part.on && a.about.filter(Boolean).length === 0) - (b.part.on && b.about.filter(Boolean).length === 0)));
 const waiting = computed(() => store.parts.flatMap((part) => part.waiting ?? []));
 const always = computed(() => store.parts.filter((part) => !part.may_be_turned_off).map(named));
 
@@ -101,9 +103,11 @@ const send = ({ on, where: _, estimates, ...about }) => store.decide(changing.va
 <template>
   <PageSection id="parts" :title="t('legal.switches.title')" :subtitle="t('legal.switches.intro')">
     <ResourceState :resource="store.resource" :rows="6">
-      <RowList :rows="rows">
+      <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="8">
+      <RowList :rows="shown">
         <template #acts="{ row }"><UiButton size="sm" variant="ghost" :aria-label="t('legal.switches.changeOf', { part: row.name })" @click="change(row.part)">{{ t('legal.switches.change') }}</UiButton></template>
       </RowList>
+      </FirstFew>
       <p class="always">{{ t('legal.switches.always') }}</p>
       <ul class="names"><li v-for="name in always" :key="name">{{ name }}</li></ul>
     </ResourceState>

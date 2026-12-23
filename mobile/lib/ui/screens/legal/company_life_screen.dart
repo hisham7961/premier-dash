@@ -411,9 +411,7 @@ class _TimelineState extends State<_Timeline> {
                   padding: EdgeInsets.zero,
                 ),
                 onPressed: () => setState(() => _all = true),
-                child: Text(
-                  strings('legal.timeline.more', {'n': formats.count(events.length - _first)}),
-                ),
+                child: Text(strings.plural('legal.timeline.more', events.length - _first)),
               ),
             )
           : null,

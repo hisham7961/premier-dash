@@ -38,7 +38,7 @@ older_release() {
 
     for one in "$here"/backend/vendor/*; do
         case "$(basename "$one")" in
-            composer | bin | autoload.php) cp -rL "$one" "$2/backend/vendor/" ;;
+            composer | bin | autoload.php) cp -RL "$one" "$2/backend/vendor/" ;;
             *) ln -s "$(readlink -f "$one")" "$2/backend/vendor/" ;;
         esac
     done

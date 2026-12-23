@@ -95,6 +95,10 @@ docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod ex
   php artisan premier:create-owner
 ```
 
+`scripts/tests/deployment.test.sh` carries this section out on a machine nothing else runs on, with
+settings and a certificate it makes up, signs in, takes a backup, brings it back and takes everything
+away again. The pipeline runs it with the images of every release.
+
 ---
 
 ## 3. Directly on the host
@@ -441,7 +445,11 @@ the live database needs `PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it`.
 
 Both scripts reach Postgres directly when `psql` and `pg_dump` are on the machine, and
 through `docker compose exec postgres` when they are not, so the same commands work on the
-compose deployment and on a Postgres host. The files are reached the same way: in
+compose deployment and on a Postgres host. Where the machine has these two and the platform runs in
+containers all the same, name the containers, in the line for the night as well:
+`COMPOSE_FILE=/var/www/premier/infrastructure/docker-compose.prod.yml`. On a host a `pg_dump` newer
+than the server is refused with 3 and nothing is taken, because an older server cannot read back what
+a newer one writes. The files are reached the same way: in
 `backend/storage/app` on a host, and through the application's image, which has the volume, on a
 compose deployment. Where the two are not in the same place — the Postgres client is on the machine
 and the application is in containers — `PREMIER_STORAGE_DIR` names the directory that holds

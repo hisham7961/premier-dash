@@ -23,6 +23,7 @@ import 'document_screen.dart';
 import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
 import 'paper_words.dart';
@@ -72,11 +73,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
-          ? FloatingActionButton.extended(
-              onPressed: () => _register.currentState?.add(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.document.add')),
-            )
+          ? MainButton(strings('legal.document.add'), () => _register.currentState?.add)
           : null,
       regions: (context, subject) {
         final desk = deskOf(subject, widget.auth, widget.filters);

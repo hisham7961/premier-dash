@@ -42,6 +42,22 @@ test('what waits is listed by when, the late ones first, and says what is asked,
     assert.ok(text.indexOf('53 days ago') < text.indexOf('In 5 days'));
 });
 
+test('what is overdue is never put behind a press, and the rest of a long list says how many there are', async () => {
+    const late = Array.from({ length: 8 }, (_, at) => toStepIn({ key: `step_in:${at + 100}`, id: at + 100 }));
+    const open = Array.from({ length: 9 }, (_, at) => toDecide({ key: `decision:${at + 200}`, id: at + 200 }));
+    const rows = (page) => page.all('li').filter((row) => /^(step_in|decision):/.test(row.props?.id ?? '')).length;
+
+    await read(inbox([...late, ...open]), {
+        look: async (page) => {
+            assert.equal(rows(page), 14, 'all eight that are late, and six of the nine others');
+            await page.click('Show all 9');
+            assert.equal(rows(page), 17);
+            await page.click('Show fewer');
+            assert.equal(rows(page), 14);
+        },
+    });
+});
+
 test('work the legal officer put there says so and names nobody, until somebody hands it on', async () => {
     const mark = fromTheOfficer({ stands_as: { code: 'open', en: 'Open task', ar: 'مهمة مفتوحة' }, because: { code: 'work', en: 'Work to put on the list', ar: 'أعمال تُضاف إلى القائمة' } });
     const text = await read(inbox([work({ from: null, from_the_officer: mark })]), {
@@ -183,7 +199,7 @@ test('work that comes round says when, for whom and what became of its last turn
         comesRound({ id: 4, title: 'Read the accounts', cadence: 'quarterly', month: 2, day_of_month: 5 }),
     ) } });
 
-    assert.match(text, /Reconcile the ledger\nOn day 1 of every month at 09:00, for Example clerk\nLast turn on Dec 01, 2026: A task was opened\nNext on Jan 01, 2027/);
+    assert.match(text, /Reconcile the ledger\nOn day 1 of every month at 09:00, for Example clerk\nLast turn on Dec 1, 2026: A task was opened\nNext on Jan 1, 2027/);
     assert.match(text, /Read the gazette\nEvery Sunday at 09:00, for Example clerk\nLast turn on Dec 20, 2026: Whoever it runs for may no longer give out work\./);
     assert.match(text, /Check the licences\nOn January 10 every year at 09:00, for Example clerk\nSwitched off/);
     assert.match(text, /On day 5 of the second month of every quarter at 09:00/);

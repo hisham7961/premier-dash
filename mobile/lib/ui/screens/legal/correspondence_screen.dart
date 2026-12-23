@@ -24,6 +24,7 @@ import 'letter_acts.dart';
 import 'letter_rows.dart';
 import 'letter_screen.dart';
 import 'letter_words.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
 import 'searched_list.dart';
@@ -63,11 +64,7 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
-          ? FloatingActionButton.extended(
-              onPressed: () => _inbox.currentState?.record(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.letter.record')),
-            )
+          ? MainButton(strings('legal.letter.record'), () => _inbox.currentState?.record)
           : null,
       regions: (context, subject) {
         final desk = deskOf(subject, widget.auth, widget.filters);

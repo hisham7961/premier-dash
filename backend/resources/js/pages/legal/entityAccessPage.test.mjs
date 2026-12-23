@@ -77,7 +77,7 @@ test('what is not known, not enough or not told is said', async () => {
         assert.match(text, /Not recorded/);
         assert.match(text, /2 more companies let people in\. They are not among yours, so they are not named\./);
         assert.match(text, /2 that have ended/);
-        assert.match(text, /Ran out on Dec 01, 2026/);
+        assert.match(text, /Ran out on Dec 1, 2026/);
         assert.match(text, /Taken back by .?Example owner.? on Dec 17, 2026[^\n]*The budget is agreed\./);
     });
 });

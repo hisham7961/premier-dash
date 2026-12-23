@@ -1,0 +1,5 @@
+- Regenerate locale-keys.json and docs/openapi.json after joining.
+- Run GuardrailApiTest, the legal inbox tests, the consolidation report tests and the data-quality tests: their code changed and no PHP test was run.
+- auditPages.test.mjs fails until wt/q3 (0129af79) is joined.
+- Owner: whether a door may ask for less than the server behind it (table in reports/q3-faults.md).
+- The rebuilt web pages need `npm run build`; the build is not in the commits.

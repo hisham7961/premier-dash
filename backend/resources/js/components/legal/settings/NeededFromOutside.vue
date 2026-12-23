@@ -3,6 +3,7 @@
  * What the center needs that no software supplies: an approved rule, a paid service, an authority's
  * connection, a qualified person. What is missing comes first, with the parts that wait for it.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import { computed } from 'vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
@@ -33,6 +34,6 @@ const rows = computed(() => needsOfAll(store.parts).map((need) => ({
 
 <template>
   <PageSection id="needs" :title="t('legal.needs.all')" :subtitle="t('legal.needs.intro')">
-    <ResourceState :resource="store.resource" :rows="6"><RowList :rows="rows" /></ResourceState>
+    <ResourceState :resource="store.resource" :rows="6"><FirstFew v-slot="{ rows: shown }" :rows="rows" :most="6"><RowList :rows="shown" /></FirstFew></ResourceState>
   </PageSection>
 </template>

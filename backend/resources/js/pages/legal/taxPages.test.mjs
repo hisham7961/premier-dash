@@ -565,7 +565,7 @@ test('books in another currency say at which exchange rate they were compared', 
         limit({ rule_version_id: 2, title: 'Another registration', share_used: '3.0', converted: at('Each amount is brought in at the rate of its own day.') }),
     ]));
 
-    assert.match(text, /for 20 November 2026\. That rate is 8\.7 KWD for 100 AED, published by the authority from Nov 01, 2026\./);
+    assert.match(text, /for 20 November 2026\. That rate is 8\.7 KWD for 100 AED, published by the authority from Nov 1, 2026\./);
     assert.match(text.slice(text.indexOf('Other limits')), /Each amount is brought in at the rate of its own day\./);
     assert.ok(!(await thresholds(limits([limit()]))).includes('That rate is'));
 
@@ -597,7 +597,7 @@ test('a limit that was passed says on which day, what it came to then and by whe
 
     // Whoever is registered has no last day any more, and a limit nobody passed has no day at all.
     const registered = await thresholds(limits([limit({ ...over, passed: day, duty, registered: { since: '2026-07-01' } })]));
-    assert.match(registered, /Registered since\nJul 01, 2026/);
+    assert.match(registered, /Registered since\nJul 1, 2026/);
     assert.doesNotMatch(registered, /Last day to register/);
     assert.doesNotMatch(await thresholds(limits([limit({ passed: null, duty: { ...duty, due_on: null, no_date: { code: 'x', en: 'No day.', ar: '' } } })])), /Passed on|Last day/);
 });

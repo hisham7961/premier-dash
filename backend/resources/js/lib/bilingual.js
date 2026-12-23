@@ -12,3 +12,6 @@ export const asTyped = (words) => words.replace(/[\u2066-\u2069]/g, '');
 
 /** Somebody in a list of people. Where two have one name, the server sends what each signs in with. */
 export const calledApart = ({ name, sign_in: signIn }) => (signIn ? `${name} (${signIn})` : name);
+
+/** Words of a chip or a heading taken into a line of ours: "2 in force". An abbreviation keeps its capitals, and Arabic has none. */
+export const amidLine = (words) => (words && !/^\p{Lu}{2}/u.test(words) ? words.charAt(0).toLowerCase() + words.slice(1) : words ?? '');

@@ -58,7 +58,7 @@ class _StatusScreenState extends State<StatusScreen> {
     entity: true,
     several: true,
     follows: const {ViewPart.place, ViewPart.activity, ViewPart.form},
-    floatingAction: addDutyButton(context, widget.auth, () => _report.currentState?.add()),
+    floatingAction: addDutyButton(context, widget.auth, () => _report.currentState?.add),
     regions: (context, subject) {
       final desk = deskOf(subject, widget.auth, widget.filters);
 

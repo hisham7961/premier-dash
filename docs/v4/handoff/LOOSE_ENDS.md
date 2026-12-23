@@ -4,9 +4,8 @@ What an engineer saw in somebody else's part, and nobody has yet. The lead takes
 
 | # | What | Seen by | State |
 |---|---|---|---|
-| 15 | Phone: on eleven pages the main button does nothing until their list has arrived. | v1 | for `pages` |
 | 23 | The phone's findings of data quality open only pages about accounts. | accounts | stays: no requirement asks for it, and a link to a section opens nothing there on purpose |
-| 29 | Phone: a form, a layout or a taxonomy that the search finds opens the page of filings, because setting them up stays on the web. | center | stays, unless `pages` finds better |
+| 29 | Phone: a form, a layout or a taxonomy that the search finds opens the page of filings, because setting them up stays on the web. | center | stays |
 | 30 | Both clients set goals for three figures of sales and the budget for legal costs; the other budgets the server takes have no form. | center | stays: no requirement asks for them |
 | 37 | A licence and its paper with the same last day are told of twice. A paper that was retired can still be named as proof by its number in filings, tasks, products and statements about the company. | papers | stays: no list offers a retired paper, and whoever types its number is on record with it |
 | 40 | A kind of expense is given to an account on the web only, not on the phone. | when | stays unless a requirement asks for it; for the parity table |

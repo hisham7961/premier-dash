@@ -619,8 +619,9 @@ PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
 #    delete from personal_access_tokens;
 ```
 
-With Docker the first is `compose run --rm --no-deps php php artisan premier:after-restore --write`, and the
-third is typed into `compose exec postgres psql -U <user> -d <name>`. Then "The old code".
+With Docker the first is `compose run --rm --no-deps php php artisan premier:after-restore --write`, the
+second needs the two variables of 1.3 again, and the third is typed into
+`compose exec postgres psql -U <user> -d <name>`. Then "The old code".
 
 Is it the new release that is to go on, on a database restored from before the upgrade, then the order is
 another: restore, `premier:upgrade`, `premier:after-restore --write`, start.

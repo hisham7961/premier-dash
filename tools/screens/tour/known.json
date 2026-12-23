@@ -148,5 +148,11 @@
         "kinds": ["state"],
         "what": "\"(?:جاهز متى شئت|Ready when you are)\"",
         "why": "Nobody has asked the explorer anything yet, so no answer to a question is missing."
+    },
+    {
+        "file": "backend/lang/ar/legal_advisers.php",
+        "kinds": ["language"],
+        "what": "\"أبدِ رأيك في",
+        "why": "What an adviser is asked is written once, in the adviser's own language."
     }
 ]

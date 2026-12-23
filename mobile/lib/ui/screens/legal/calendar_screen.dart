@@ -23,6 +23,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show Folded;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -290,7 +291,8 @@ class _Dates extends StatelessWidget {
             title: strings('legal.calendar.passed'),
             note: strings('legal.calendar.passedIntro'),
             rows: [
-              for (final month in byMonth(missed)) _Month(month, entry: entry),
+              for (final (month, :open) in _opened(byMonth(missed)))
+                _Month(month, entry: entry, open: open),
               ..._notes(reasons(missed), small),
             ],
           ),
@@ -307,8 +309,8 @@ class _Dates extends StatelessWidget {
                 ),
               )
             else ...[
-              for (final month in byMonth(entries, rowsOf(data['holidays'])))
-                _Month(month, entry: entry, today: '${meta['today']}'),
+              for (final (month, :open) in _opened(byMonth(entries, rowsOf(data['holidays']))))
+                _Month(month, entry: entry, open: open, today: '${meta['today']}'),
               ..._notes([
                 if (count('entries') > entries.length)
                   strings('legal.calendar.firstOnly', {
@@ -324,6 +326,7 @@ class _Dates extends StatelessWidget {
           Panel(
             title: strings('legal.calendar.noDate'),
             note: strings('legal.calendar.noDateIntro'),
+            most: 6,
             rows: [for (final one in undated) entry(one)],
           ),
         if (rowsOf(meta['working_days']) case final known when known.isNotEmpty)
@@ -335,6 +338,17 @@ class _Dates extends StatelessWidget {
         ], title: strings('legal.calendar.howItWorks')),
       ],
     );
+  }
+
+  /// The nearest months are open, up to about [_inView] dates. Each later one is a line with its name
+  /// and how many dates it holds.
+  static List<(HeldMonth, {bool open})> _opened(List<HeldMonth> months) {
+    var before = 0;
+
+    return [
+      for (final (index, month) in months.indexed)
+        (month, open: (before += datesIn(month)) <= _inView || index == 0),
+    ];
   }
 
   /// Why dates are not certain, each reason once under the list and not on every date it is true of.
@@ -351,12 +365,20 @@ class _Dates extends StatelessWidget {
   ];
 }
 
-/// A month's name, and under it its days with what falls on each. A day is named once.
-class _Month extends StatelessWidget {
-  const _Month(this.held, {required this.entry, this.today});
+/// How many dates are open at once.
+const _inView = 8;
 
-  final ({String month, List<DayHeld> days}) held;
+typedef HeldMonth = ({String month, List<DayHeld> days});
+
+int datesIn(HeldMonth held) => held.days.fold(0, (sum, day) => sum + day.entries.length);
+
+/// A month's name, and behind it its days with what falls on each. A day is named once.
+class _Month extends StatelessWidget {
+  const _Month(this.held, {required this.entry, required this.open, this.today});
+
+  final HeldMonth held;
   final Widget Function(Json entry) entry;
+  final bool open;
   final String? today;
 
   @override
@@ -365,19 +387,19 @@ class _Month extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
-          child: Semantics(
-            header: true,
-            child: Text(
-              formatsOf(context).bucket(held.month, 'month'),
-              style: theme.textTheme.labelLarge?.copyWith(color: colors.muted),
+    final dates = datesIn(held);
+
+    return Folded(
+      title: formatsOf(context).bucket(held.month, 'month'),
+      subtitle: dates == 0
+          ? null
+          : ProseText(
+              strings.plural('legal.calendar.dates', dates),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
-          ),
-        ),
+      open: open,
+      flush: true,
+      children: [
         for (final (index, day) in held.days.indexed) ...[
           if (index > 0) const Divider(indent: 16),
           Row(

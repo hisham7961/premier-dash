@@ -79,7 +79,7 @@ test('the list of sources and the list of changes each keep their own filter in 
 test('changes announced and not in force are asked for apart from those that wait', async () => {
     const text = await list({ '/legal/changes/forthcoming': { data: [change(said({ state: 'accepted', kind: 'future_effective', decided_by: 'Example owner', decided_at: '2026-12-22T09:00:00+00:00' }))] } }, {}, (page) => page.click('Announced'));
 
-    assert.match(text, /Announced, and not in force yet\nApr 01, 2027/);
+    assert.match(text, /Announced, and not in force yet\nApr 1, 2027/);
     assert.match(text, /Accepted by Example owner on Dec 22, 2026/);
 });
 
@@ -106,7 +106,7 @@ test('approved rules that answer one question differently are both shown, and ne
     const version = (id, rate, title) => ({ rule: { id, key: 'vat.standard', title, title_ar: title }, version_id: id, version_label: `2026.0${id}`, effective_from: '2026-01-01', effective_to: null, outcome: { rate }, trust: null });
     const text = await list({ '/legal/rules/conflicts': { data: [{ why: worded('same_days', 'Both cover the same days.'), jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, versions: [version(1, '5', 'First example rule'), version(2, '7.5', 'Second example rule')] }] } });
 
-    assert.match(text, /Kuwait, Both cover the same days\.\nFirst example rule\s*2026\.01, From Jan 01, 2026, 5%\nSecond example rule\s*2026\.02, From Jan 01, 2026, 7\.5%/);
+    assert.match(text, /Kuwait, Both cover the same days\.\nFirst example rule\s*2026\.01, From Jan 1, 2026, 5%\nSecond example rule\s*2026\.02, From Jan 1, 2026, 7\.5%/);
     assert.doesNotMatch(await list(), /Rules that disagree/);
 });
 
@@ -207,7 +207,7 @@ test('a source says whether it was read on time, what was recorded from it and w
 
     assert.match(text, /\nOfficial sources\nExample Revenue Office: sales tax law\nReading it\nRead on time\nSentence about current\./);
     assert.match(text, /Read again\nEvery 30 days/);
-    assert.match(text, /Example law 7 of 2025\s*A person compared it with the official text\.\nFrom Jan 01, 2026\nAccepted/);
+    assert.match(text, /Example law 7 of 2025\s*A person compared it with the official text\.\nFrom Jan 1, 2026\nAccepted/);
     assert.match(text, /May it be quoted\?\nAccepted as a source\nOver the network\nThis platform may read tax\.example\.gov\nIts changes go to\nNobody/);
     assert.match(text, /Every reading\nDec 22, 2026[^\n]*It says something other than what is on record\./);
     assert.doesNotMatch(text, /Changes found in it/);
@@ -322,7 +322,7 @@ test('somebody says what changed before it can be decided on', async () => {
 test('whoever may decide accepts it or says why not, and whoever may not asks for the decision', async () => {
     const answers = { 'POST /legal/changes/5/refuse': { data: {} }, 'POST /legal/changes/5/decision': { data: {} } };
     await opened(wholeChange(said()), answers, {}, async (page) => {
-        assert.match(page.text(), /Kind of change\nThe text was amended\nApplies from\nApr 01, 2027\nWhat it means for you\nThe rate goes up for goods\.\nRead by\nExample reader, Dec 22, 2026/);
+        assert.match(page.text(), /Kind of change\nThe text was amended\nApplies from\nApr 1, 2027\nWhat it means for you\nThe rate goes up for goods\.\nRead by\nExample reader, Dec 22, 2026/);
         await press(page, 'It is not a change in the law');
         await page.fill('Why', 'Only the page layout moved.');
         await press(page, 'It is not a change in the law');

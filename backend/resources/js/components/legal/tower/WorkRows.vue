@@ -13,10 +13,12 @@ import { hasFigure } from '../../../lib/entitiesCompared.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
 import { caseRows, changeRows, paperRows, workRows } from '../../../lib/towerRegisters.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({ figures: { type: Object, required: true } });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const words = computed(() => ({ t, tn, locale: locale.value }));
 
 const registers = computed(() => {
@@ -40,7 +42,13 @@ const registers = computed(() => {
             key: 'changes', label: 'changesInLaw', metric: changes, rows: changeRows(of(changes).changes, words.value), total: of(changes).waiting,
             about: [of(changes).settled > 0 && tn('legal.tower.changesSettled', of(changes).settled)],
         },
-    ].filter(({ metric }) => hasFigure(metric)).map((register) => ({ ...register, name: t(`legal.tower.${register.label}`), about: inOneLine(register.about, locale.value) }));
+    ].filter(({ metric }) => hasFigure(metric)).map((register) => ({
+        ...register,
+        // Work can be of a part of the centre this reader has no page of.
+        rows: register.rows.map((row) => ({ ...row, to: opens(row.to) })),
+        name: t(`legal.tower.${register.label}`),
+        about: inOneLine(register.about, locale.value),
+    }));
 });
 
 /** One with nothing in it can still hold something nobody could tell, and that is not nothing. */

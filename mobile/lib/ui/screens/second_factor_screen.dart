@@ -267,6 +267,16 @@ class _Devices extends StatelessWidget {
 
   final AuthController auth;
 
+  /// The one in use first, then the others from the latest used, and those never used at the end.
+  static List<Json> _latestFirst(List<Json> sessions) => [...sessions]
+    ..sort((a, b) {
+      final here = (b['current'] == true ? 1 : 0) - (a['current'] == true ? 1 : 0);
+
+      return here != 0
+          ? here
+          : '${b['last_used_at'] ?? ''}'.compareTo('${a['last_used_at'] ?? ''}');
+    });
+
   Future<Object?> _end(Json session) async {
     if (session['current'] == true) {
       await auth.signOut();
@@ -289,8 +299,9 @@ class _Devices extends StatelessWidget {
       return Panel(
         title: strings('secondFactor.devices'),
         note: strings('secondFactor.devicesBody'),
+        most: 5,
         rows: [
-          for (final session in rowsOf(answer['data']))
+          for (final session in _latestFirst(rowsOf(answer['data'])))
             PanelRow(
               key: ValueKey(session['id']),
               children: [

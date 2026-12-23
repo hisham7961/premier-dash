@@ -21,6 +21,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart';
+import 'compliance_pieces.dart' show FewRows;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -145,15 +146,18 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     // Where other companies were chosen meanwhile, the page has asked for theirs already.
     Future<void> again() async => context.mounted ? SectionedPage.refresh(context) : null;
 
-    List<Widget> part(String? named, List<Json> those, {String? why}) => [
+    List<Widget> part(String? named, List<Json> those, {String? why, int most = 6}) => [
       if (those.isNotEmpty && named != null)
         _PartHead(counted('legal.approval.$named', those.length), why: why),
-      for (final row in those)
-        _Request(
-          row,
-          sheet: () => _sheetOf(idOf(row['id'])),
-          after: (answer) => _after(answer, again),
-        ),
+      if (those.isNotEmpty)
+        FewRows([
+          for (final row in those)
+            _Request(
+              row,
+              sheet: () => _sheetOf(idOf(row['id'])),
+              after: (answer) => _after(answer, again),
+            ),
+        ], most: most),
     ];
 
     return Panel(
@@ -162,7 +166,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           : strings('legal.outside.tabs.requests'),
       note: meta['note'] == null ? null : '${meta['note']}',
       rows: [
-        ...part('forYou', yours),
+        ...part('forYou', yours, most: 10),
         // Why, once for all of them: whoever asked for one of these sees that they did in its row.
         ...part('forOthers', others, why: strings('legal.approval.forOthersWhy')),
         ...part(waits ? 'decidedAlready' : null, decided),

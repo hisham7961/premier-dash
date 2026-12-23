@@ -178,7 +178,7 @@ function done(answer) {
               <UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton>
             </template>
             <UiButton variant="ghost" size="sm" :loading="fetching !== null" @click="save">{{ t('legal.law.saveFile') }}</UiButton>
-            <UiButton v-if="mayDecide && shown.is_active" variant="danger" size="sm" @click="doing = 'withdraw'">{{ t('legal.law.withdraw') }}</UiButton>
+            <UiButton v-if="mayDecide && shown.is_active" variant="danger-quiet" size="sm" @click="doing = 'withdraw'">{{ t('legal.law.withdraw') }}</UiButton>
           </template>
           <p v-if="inLocale(detail.version, 'summary', locale)" class="summary">{{ inLocale(detail.version, 'summary', locale) }}</p>
           <p v-if="detail.version.status_note" class="summary">{{ said(detail.version.worded, locale) }}. <bdi>{{ detail.version.status_note }}</bdi></p>

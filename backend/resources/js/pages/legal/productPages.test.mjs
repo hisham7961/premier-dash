@@ -135,7 +135,7 @@ test('what has to be ordered now comes first, and each product says why it stand
         text, 'What has to be ordered now comes first, then what sells most.',
         'Example Hand Gel 50ml', 'To be ordered now: 46.774 boxes', 'Expected to sell about 9.677 boxes a day', 'The stock lasts until Dec 28, 2026', 'Number 5 of 5 by sales, 6.98% of them',
         'No registration on file', 'Health licence', 'Not on file', 'Fixture licence rule',
-        'Example Gauze', 'Number 1 of 5 by sales, 38.76% of them', 'Next order around Feb 01, 2027', 'Incomplete', 'Valid until Mar 31, 2026',
+        'Example Gauze', 'Number 1 of 5 by sales, 38.76% of them', 'Next order around Feb 1, 2027', 'Incomplete', 'Valid until Mar 31, 2026',
         'Sold or running low, without a market file', 'What a market asks of them is not known.', 'Example Balm', 'At or below its stock threshold',
         'Sales are the confirmed orders from Dec 23, 2025 to Dec 22, 2026.',
     );
@@ -284,7 +284,7 @@ test('somebody who may only read is offered nothing to press, and is told that n
 
     assert.match(text, /Names are withheld\. They need the permission to see sensitive parties\./);
     // The country and that a holder is on record stay; the mask itself is not something to read.
-    inOrder(text, 'Registration holder', 'Withheld', 'Who answers for it here', 'Manufacturer', 'Germany', 'Since Jan 01, 2025', 'Authorised representative', 'Withheld');
+    inOrder(text, 'Registration holder', 'Withheld', 'Who answers for it here', 'Manufacturer', 'Germany', 'Since Jan 1, 2025', 'Authorised representative', 'Withheld');
     assert.doesNotMatch(text, /•/);
     for (const act of ['Update what is known', 'Add a document', 'Add a party', 'Record a label', 'Add a safety document', 'Ask for approval', 'Turn down']) {
         assert.doesNotMatch(text, new RegExp(act), act);

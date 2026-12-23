@@ -24,6 +24,7 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show FewRows;
 
 /// Whose papers a page reads and what its reader may do with them, handed on to the pages opened
 /// from it.
@@ -490,7 +491,14 @@ Future<void> shareKept(BuildContext context, Future<File> Function() make, [Stri
 
 /// A part of a record under its own name: what belongs together in one card.
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.title, this.note, this.rows = const [], this.foot});
+  const Panel({
+    super.key,
+    required this.title,
+    this.note,
+    this.rows = const [],
+    this.foot,
+    this.most,
+  });
 
   final String title;
 
@@ -502,6 +510,9 @@ class Panel extends StatelessWidget {
 
   /// What can be done about all of it.
   final Widget? foot;
+
+  /// How many rows are in view until somebody asks for the others.
+  final int? most;
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +534,10 @@ class Panel extends StatelessWidget {
               ],
             ),
           ),
-          for (final row in rows) ...[const Divider(), row],
+          if (most case final few?)
+            FewRows(rows, most: few)
+          else
+            for (final row in rows) ...[const Divider(), row],
           if (foot case final last?) ...[
             const Divider(),
             Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 14), child: last),

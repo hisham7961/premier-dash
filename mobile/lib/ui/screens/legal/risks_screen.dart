@@ -25,6 +25,7 @@ import 'each_company.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
 import 'risk_forecast.dart';
@@ -64,11 +65,7 @@ class _RisksScreenState extends State<RisksScreen> {
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
       floatingAction: can('legal.manage_obligations')
-          ? FloatingActionButton.extended(
-              onPressed: () => _register.currentState?.record(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.risk.record')),
-            )
+          ? MainButton(strings('legal.risk.record'), () => _register.currentState?.record)
           : null,
       regions: (context, subject) {
         final desk = deskOf(subject, widget.auth, widget.filters);

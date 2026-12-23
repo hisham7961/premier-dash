@@ -16,6 +16,7 @@ import 'expansion_words.dart' show dayOf, wordsOf;
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'scenario_compare_screen.dart';
 import 'scenario_forms.dart';
@@ -47,11 +48,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
       auth: widget.auth,
       filters: widget.filters,
       floatingAction: widget.auth.user?.can('legal.manage_entities') ?? false
-          ? FloatingActionButton.extended(
-              onPressed: () => _list.currentState?.start(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.scenario.start')),
-            )
+          ? MainButton(strings('legal.scenario.start'), () => _list.currentState?.start)
           : null,
       regions: (context, _) => [
         AsyncSection<(List<Json>, Json)>(

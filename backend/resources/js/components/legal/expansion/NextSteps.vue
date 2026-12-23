@@ -3,6 +3,7 @@
  * Remarks one under the other in the order they matter, each with what it rests on beside it, so that
  * a reader can check it before doing it.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import RestsOn from './RestsOn.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
@@ -18,12 +19,14 @@ const { locale } = useI18n();
 </script>
 
 <template>
+  <FirstFew v-slot="{ rows }" :rows="remarks" :most="4">
   <ol class="steps">
-    <li v-for="remark in remarks" :key="remark.key">
+    <li v-for="remark in rows" :key="remark.key">
       <p class="steps__says">{{ isolateFigures(inLanguage(locale, remark.statement, remark.statement_ar)) }}</p>
       <RestsOn v-if="remark.rests_on.length > 0" :on="remark.rests_on" :company="company" />
     </li>
   </ol>
+  </FirstFew>
 </template>
 
 <style scoped>

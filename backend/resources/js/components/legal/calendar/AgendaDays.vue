@@ -1,19 +1,47 @@
 <script setup>
-/* Days in order under their months, and what falls on each. A day is named once, however much does. */
+/*
+ * Days in order under their months, and what falls on each. A day is named once, however much does.
+ *
+ * The nearest months are open, up to about a screen of dates. Each later one is a line with its name
+ * and how many dates it holds, and opens by itself when an address or a day of the overview names a
+ * day in it.
+ */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import FirstFew from '../../FirstFew.vue';
 import DatedItem from './DatedItem.vue';
+import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
 import { weekdayOf } from '../../../lib/legalCalendar.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     /** From `byMonth()`. */
     months: { type: Array, required: true },
     today: { type: String, default: null },
     whose: { type: Boolean, default: false },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
+const route = useRoute();
+
+/** So many dates are open at once, and so many of one month before it is cut. */
+const IN_VIEW = 10;
+const named = computed(() => /^#day-(\d{4}-\d{2}-\d{2})$/.exec(route.hash)?.[1] ?? null);
+const held = computed(() => {
+    let before = 0;
+
+    return props.months.map((one, index) => {
+        const dates = one.days.reduce((sum, { entries }) => sum + entries.length, 0);
+        before += dates;
+
+        let sum = 0;
+        const most = Math.max(3, one.days.filter(({ entries }) => (sum += entries.length) <= IN_VIEW).length);
+
+        return { ...one, dates, most, open: index === 0 || before <= IN_VIEW || named.value?.slice(0, 7) === one.month };
+    });
+});
 
 const nameOf = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
 const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.value });
@@ -21,10 +49,13 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 
 <template>
   <div class="agenda">
-    <section v-for="{ month, days } in months" :key="month" class="month">
-      <h3 class="month__name">{{ nameOf(month) }}</h3>
-      <ol class="month__days">
-        <li v-for="day in days" :id="`day-${day.on}`" :key="day.on" class="day" :class="{ 'day--named': $route.hash === `#day-${day.on}` }">
+    <details v-for="{ month, days, dates, most, open } in held" :key="month" class="month" :open="open">
+      <summary class="month__head">
+        <h3 class="month__name">{{ nameOf(month) }}</h3>
+        <span v-if="dates > 0" class="month__holds figures">{{ isolateFigures(tn('legal.calendar.dates', dates)) }}</span>
+      </summary>
+      <FirstFew v-slot="{ rows: shown }" :rows="days" :most="most" :named="days.findIndex(({ on }) => on === named)" inset><ol class="month__days">
+        <li v-for="day in shown" :id="`day-${day.on}`" :key="day.on" class="day" :class="{ 'day--named': $route.hash === `#day-${day.on}` }">
           <p class="day__date">
             <time :datetime="day.on">
               <span class="day__number"><span class="num">{{ numberOf(day.on) }}</span></span>
@@ -39,8 +70,8 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
             <li v-for="entry in day.entries" :key="entry.key"><DatedItem :entry="entry" :whose="whose" /></li>
           </ul>
         </li>
-      </ol>
-    </section>
+      </ol></FirstFew>
+    </details>
   </div>
 </template>
 
@@ -51,7 +82,12 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
     border-radius: var(--radius-lg);
 }
 .month + .month { border-block-start: 1px solid var(--border); }
-.month__name { margin: 0; padding: 12px 16px 4px; font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-muted); }
+.month__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 12px 16px; cursor: pointer; }
+.month__head:hover .month__name { color: var(--brand-ink); }
+.month__head:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
+.month[open] > .month__head { padding-block-end: 4px; }
+.month__name { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.month__holds { font-size: 13px; color: var(--text-muted); }
 .month__days, .day__what { margin: 0; padding: 0; list-style: none; }
 .day {
     display: grid;
@@ -70,6 +106,6 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
 .day__holiday { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 @media (min-width: 720px) {
     .day { grid-template-columns: 6rem minmax(0, 1fr); gap: 20px; padding-inline: 20px; }
-    .month__name { padding-inline: 20px; }
+    .month__head { padding-inline: 20px; }
 }
 </style>

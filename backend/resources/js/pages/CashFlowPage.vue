@@ -316,7 +316,7 @@ watch([horizon, basis, scenario, supposedId, () => filters.currency], () => {
                     }) }}
                 </p>
 
-                <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket">
+                <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket" :most="10">
                     <template #cell-bucket="{ row }">
                         <bdi>{{ formatDate(row.bucket, locale) }}</bdi>
                     </template>

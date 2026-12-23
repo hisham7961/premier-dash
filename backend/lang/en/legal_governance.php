@@ -241,7 +241,7 @@ return [
         'basis' => 'Ground for it',
         'business' => 'What was decided',
         'capital' => 'Capital',
-        'changes' => 'What it changes on the company\'s record',
+        'changes' => 'Changes to the company\'s record',
         'class' => 'Class of shares',
         'conditions' => 'Conditions to be met first',
         'consideration' => 'Price',

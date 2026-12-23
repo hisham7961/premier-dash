@@ -7,6 +7,7 @@
  * it, and it stays in view for as long as the page is read. Nothing here can be changed. What is only
  * known for today, the duties and the figures, is not on it.
  */
+import FirstFew from '../../components/FirstFew.vue';
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthorityRows from '../../components/legal/governance/AuthorityRows.vue';
@@ -198,7 +199,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
 
             <template v-for="part in PARTS" :key="part">
               <PageSection v-if="partsOf(part).length > 0 || (part === 'tax' && year)" :title="t(`legal.onADay.sections.${part}`)">
-                <OpeningRows v-if="partsOf(part).length > 0" v-slot="{ row }" :rows="partsOf(part)"><FactList :facts="row.facts" /></OpeningRows>
+                <FirstFew v-if="partsOf(part).length > 0" v-slot="{ rows }" :rows="partsOf(part)" :most="6"><OpeningRows v-slot="{ row }" :rows="rows"><FactList :facts="row.facts" /></OpeningRows></FirstFew>
                 <p v-if="part === 'tax' && year" class="year">{{ isolateFigures(year) }}</p>
               </PageSection>
             </template>

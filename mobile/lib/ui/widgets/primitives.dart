@@ -97,10 +97,12 @@ class ScreenTitle extends StatelessWidget {
           child: folds
               ? SizedBox(
                   // Wide enough for the longer of the two lines where they are most alike.
-                  width: [
-                    for (var at = 1; at < words.length; at++)
-                      math.max(wide(words.take(at)), wide(words.skip(at))),
-                  ].reduce(math.min).ceilToDouble(),
+                  width:
+                      [
+                        for (var at = 1; at < words.length; at++)
+                          math.max(wide(words.take(at)), wide(words.skip(at))),
+                      ].reduce(math.min).ceilToDouble() +
+                      1,
                   child: Text(text, maxLines: 2),
                 )
               // Room of its own: laid out without any, a line that runs both ways is measured a hair

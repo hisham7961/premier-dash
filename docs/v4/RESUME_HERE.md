@@ -48,7 +48,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | **joined** |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
 | `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
-| `pages` long pages, order, words and buttons that do nothing, on screens that stand | `briefs/pages.md` | being built |
+| `pages` long pages, order, words and buttons that do nothing, on screens that stand | `briefs/pages.md` | **joined**, `reports/pages.md` |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
 | `mend` defects named in reports that nobody owns | none of its own | **joined** |
@@ -92,14 +92,8 @@ On 23 December eight readers held the owner's text against the code and found 13
 
 ## Seen on the pages and not corrected yet
 
-- `/legal/jurisdictions/<id>`: the texts behind a subject repeat one title twenty times (say each once, then how many more); a rule whose "what it says" is empty ("Rent a desk in the zone"); "2 In force" inside a line takes a small letter in English; with sixty rules the page is 7,300 px long and 18,300 on a phone.
-- `/legal/sources?tab=changes`: 10,900 px and 29,000 on a phone: show the newest and open the older ones.
-- `/legal/rules/packs/<id>`: the red "Withdraw it" is the strongest thing on the page; it should be a quiet button in the danger colour. `/legal/rules/packs/<id>/write` without a version says that something went wrong: lead back to the pack.
-- The links back "the company" and "the subject" begin with a small letter in English. The name of the open page is cut in the strip of the center's menu at phone width.
-- `/legal/entities/<id>/from-file/...` on a phone: a card of its own for each column with one word in it: plain rows.
-- `/admin/data-quality` names checks and datasets by their code.
-- Arabic: one spelling of the tanwin throughout ("اً"; about 700 words are written "ًا"). By a script, when nobody has files open.
-- Only the pages named here were looked at in English and at phone width; the others were last seen in Arabic.
+- Arabic: one spelling of the tanwin throughout ("اً"; about 700 words are written "ًا"). By a script (`tools/v4/lead/tanwin.py --write`, then `regen.sh`), when nobody has files open.
+- Study, inbox, everybody's work, calendar and review stay a little above 4,000 px at a desk, because what is late or open is not folded there (`handoff/reports/pages.md`).
 
 ## The owner's decisions
 
@@ -131,7 +125,7 @@ The one review of the new code went part by part and has ended on 23 December. W
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 
-What is left to begin: `pages` alone, once `q3` has handed in, with the open points of the web and the phone in `handoff/LOOSE_ENDS.md` and what `q3` found. Never more than three or four at a time.
+Nothing is left to begin: `q3` and `fixrules` hand in, and then comes the round below. What was tried in containers for the first time, the start of the whole release and the way from `main` to it and back, are two jobs of the pipeline: `deployment`, and `upgrade`, which runs only when it is asked for by itself (`-f "inputs[only]=upgrade"`).
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.

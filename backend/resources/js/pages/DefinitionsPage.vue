@@ -7,11 +7,14 @@
  * the currency treatment, when the figure cannot be produced, and what to read with care.
  * The list is filtered server-side to what the caller may see, so it never describes a
  * figure their role hides.
+ *
+ * The names stand in one list and each opens on its own explanation, because somebody comes here for
+ * one figure and not to read them all. A search that leaves a few opens them.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
-import UiCard from '../components/UiCard.vue';
+import OpeningRows from '../components/legal/OpeningRows.vue';
 import UiInput from '../components/UiInput.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -36,6 +39,8 @@ const entries = computed(() => {
     );
 });
 
+const FEW = 3;
+const rows = computed(() => entries.value.map((entry) => ({ key: entry.key, name: say(entry, 'name'), open: entries.value.length <= FEW, entry })));
 const meta = computed(() => data.value?.meta ?? null);
 
 const FIELDS = [
@@ -66,18 +71,14 @@ onMounted(load);
             :body="locale === 'ar' ? meta.note_ar : meta.note"
         />
 
-        <UiCard padded>
-            <UiInput v-model="search" :placeholder="t('app.search')" />
-        </UiCard>
+        <div class="find"><UiInput v-model="search" :placeholder="t('app.search')" :aria-label="t('app.search')" /></div>
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && !entries.length" state="loading" :rows="6" />
         <StateBlock v-else-if="state === 'ready' && !entries.length" state="empty" :retryable="false" />
 
-        <UiCard v-for="entry in entries" v-else :key="entry.key" :title="locale === 'ar' ? entry.name_ar : entry.name">
-            <template #header>
-                <p class="t-body-sm key mono">{{ entry.key }}</p>
-            </template>
+        <OpeningRows v-else v-slot="{ row: { entry } }" :rows="rows">
+            <p class="t-body-sm key mono">{{ entry.key }}</p>
 
             <dl class="def">
                 <template v-for="field in FIELDS" :key="field.key">
@@ -92,12 +93,13 @@ onMounted(load);
             <p v-if="say(entry, 'caution')" class="caution" dir="auto">
                 <strong>{{ t('definitions.caution') }}:</strong> {{ say(entry, 'caution') }}
             </p>
-        </UiCard>
+        </OpeningRows>
     </PageBody>
 </template>
 
 <style scoped>
-.key { margin: 2px 0 0; color: var(--text-subtle); }
+.find { max-width: 32rem; }
+.key { margin: 0 0 4px; color: var(--text-muted); }
 .def {
     display: grid;
     grid-template-columns: 1fr;
