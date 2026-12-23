@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 
 import 'legal_advice.dart';
@@ -18,6 +19,7 @@ import 'legal_papers.dart' show Reading, aroundPapers, paper, paperRow, papers, 
 import 'legal_screen.dart';
 
 const _papers = '/legal/entities/1/documents';
+const _reports = '/legal/entities/1/compliance-reports';
 const _start = '/legal/portal/entities/1';
 
 /// Where links lead under [engagements]. They are pressed by their address.
@@ -187,6 +189,85 @@ void main() {
     expect(page.says(en('legal.law.whatWaits')), isFalse);
   });
 
+  testWidgets('what the registers hold is asked as a report, where the engagement opens that', (
+    tester,
+  ) async {
+    const columns = [
+      {'key': 'title', 'type': 'text', 'label': 'Requirement', 'label_ar': 'المتطلب'},
+      {'key': 'due_on', 'type': 'date', 'label': 'Due on', 'label_ar': 'تاريخ الاستحقاق'},
+    ];
+    final opened = engagement({
+      'areas': ['reports'],
+    });
+    Future<LegalScreen> open(Json terms, {List<String> off = const []}) => openLegalScreen(
+      tester,
+      LegalModule.documents,
+      page: (auth, filters) => PortalScreen(auth: auth, filters: filters),
+      engagements: [terms],
+      answers: {
+        if (off.isNotEmpty)
+          '/auth/me': {
+            'data': {
+              ...signedIn(engagements: [terms])['data'] as Json,
+              'legal_parts_off': off,
+            },
+          },
+        _start: start(terms: terms),
+        _reports: {
+          'data': {
+            'reports': [
+              {
+                'key': 'requirements',
+                'label': 'Requirements',
+                'label_ar': 'المتطلبات',
+                'columns': columns,
+                'statuses': const <Json>[],
+                'counts_documents': true,
+              },
+            ],
+            'saved': const <Json>[],
+          },
+          'meta': {
+            'formats': ['csv'],
+            'documents': const <Json>[],
+            'entities': const <Json>[],
+            'may_package': false,
+          },
+        },
+        '$_reports/requirements': {
+          'data': {
+            'dataset': 'requirements',
+            'columns': columns,
+            'rows': [
+              [
+                {'en': 'Hold a storage permit', 'ar': 'حيازة تصريح تخزين'},
+                '2027-01-31',
+              ],
+            ],
+          },
+          'meta': {'total': 1},
+        },
+      },
+    );
+
+    final page = await open(opened);
+    await page.tap(en('legal.portal.tabs.reports'));
+    expect(page.says('Hold a storage permit'), isTrue);
+    // Its areas are a list of the business, and this engagement lets no file be taken.
+    expect(page.didAsk('/legal/compliance-modules'), isFalse);
+    expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+
+    // Neither where it was not opened, nor where both parts they belong to are turned off.
+    for (final (terms, off) in [
+      (engagement(), const <String>[]),
+      (opened, const ['controls', 'technology']),
+    ]) {
+      final closed = await open(terms, off: off);
+      expect(closed.says(en('legal.portal.lead.nothing')), isTrue, reason: '$off');
+      expect(closed.lines, isNot(contains(en('legal.portal.tabs.reports'))), reason: '$off');
+    }
+  });
+
   testWidgets('a link opens where their engagement reaches and is drawn as words elsewhere', (
     tester,
   ) async {
@@ -204,6 +285,7 @@ void main() {
     for (final address in const [
       '/legal/portal?entity=1',
       '/legal/portal/reviews/7?entity=1',
+      '/legal/portal/reports?entity=1',
       '/legal/documents/5?entity=1',
       '/legal/jurisdictions/1',
       // What one business opened is not open in the next, either way round.
