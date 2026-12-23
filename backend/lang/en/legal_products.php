@@ -169,5 +169,6 @@ return [
         'sales_withheld' => 'What sells most is not shown to you here.',
         'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
+        'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
     ],
 ];
