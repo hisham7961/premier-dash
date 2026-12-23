@@ -65,6 +65,11 @@ const facts = computed(() => [
     { key: 'code', label: t('legal.place.code'), value: place.value.code },
     { key: 'currency', label: t('legal.place.currency'), value: place.value.currency_code },
     { key: 'zone', label: t('legal.place.timezone'), value: place.value.timezone },
+    // Whether anything filed there was ever accepted. What was invented for trying the software says so.
+    ...(held.value?.published ? [
+        { key: 'forms', label: t('legal.place.itsForms'), value: said(held.value.published.forms, locale.value), sentence: true },
+        { key: 'taxonomies', label: t('legal.place.itsTaxonomies'), value: said(held.value.published.taxonomies, locale.value), sentence: true },
+    ] : []),
     { key: 'notes', label: t('legal.place.notes'), value: place.value.notes },
 ]);
 

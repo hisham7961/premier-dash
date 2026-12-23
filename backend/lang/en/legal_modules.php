@@ -215,4 +215,23 @@ return [
         'rules_approved' => ['name' => 'Rules approved', 'means' => 'Rules a qualified person approved are in force here. No filing made under them is on record as accepted by the authority.'],
         'certified' => ['name' => 'Certified', 'means' => 'A qualified person signed for the texts and rules as they stand, and a filing made here was accepted by the authority, with the authority’s own paper on record.'],
     ],
+
+    // Whether what is described here of the authorities of a place was ever accepted by one of them.
+    'published' => [
+        'forms' => [
+            'none' => 'Not verified. No form of an authority has been approved for use here.',
+            'invented' => 'Not verified. The forms approved here were invented for trying the software.',
+            'described' => 'Not verified. No filing made on one of the forms is on record as accepted by the authority.',
+            'proven' => 'Verified. The authority accepted a filing made on one of the forms, and its answer is on record.',
+        ],
+        'taxonomies' => [
+            'none' => 'Not verified. No taxonomy of an authority has been approved for use here.',
+            'invented' => 'Not verified. The taxonomies approved here were invented for trying the software.',
+            'described' => 'Not verified. No document written in one of the taxonomies is on record as accepted by the authority.',
+            'proven' => 'Verified. The authority accepted a document written in one of the taxonomies, and its answer is on record.',
+        ],
+    ],
+
+    // How an invented form or taxonomy is named, wherever it is named.
+    'invented_name' => ':name, invented for trying the software',
 ];

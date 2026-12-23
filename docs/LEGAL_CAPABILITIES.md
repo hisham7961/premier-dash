@@ -100,7 +100,7 @@ place never reads as supported because there is a page about it.
 | Software tried (جُرّبت البرمجيات) | The pages were tried with invented rules. No law of this place is on record. | A pack of invented rules, marked as invented. It can earn no higher word, however many of its tests pass |
 | Texts held (النصوص محفوظة) | Official texts are on record. No rule made from them is approved, so nothing is worked out from them. | An official text a second person accepted |
 | Rules approved (القواعد معتمدة) | Rules a qualified person approved are in force here. No filing made under them is on record as accepted by the authority. | A rule from a pack that is not invented, approved and in force today |
-| Certified (موثَّق) | A qualified person signed for the texts and rules as they stand, and a filing made here was accepted by the authority, with the authority’s own paper on record. | All three at once: such a rule, a qualified person’s signature that still covers the texts and rules as they are, and a filing the authority accepted, with its own paper on record |
+| Certified (موثَّق) | A qualified person signed for the texts and rules as they stand, and a filing made here was accepted by the authority, with the authority’s own paper on record. | All three at once: such a rule, a qualified person’s signature that still covers the texts and rules as they are, and a filing the authority accepted, with its own paper on record. One made on an invented form or in an invented taxonomy does not count |
 
 Each place and its word is on the page Official sources, with the rules and the accepted filings
 behind it. That is where an installation’s own coverage is read. It is not listed here, because this

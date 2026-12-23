@@ -215,6 +215,13 @@ class _Place extends StatelessWidget {
                         : isolated('$value'),
                     quiet: value == null || '$value'.isEmpty,
                   ),
+                // Whether anything filed here was ever accepted. What was invented says so.
+                if (mapOrNull(law['published']) case final published?)
+                  for (final (label, of) in [
+                    ('legal.place.itsForms', 'forms'),
+                    ('legal.place.itsTaxonomies', 'taxonomies'),
+                  ])
+                    Fact(strings(label), saidOf(strings, published[of]) ?? ''),
               ],
             ),
           ],

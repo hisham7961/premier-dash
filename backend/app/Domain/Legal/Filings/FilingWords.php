@@ -132,6 +132,7 @@ final class FilingWords
         'no_reference_to_ask_about' => ['The authority gave no number to ask about it by.', 'لم تعطِ الجهة رقماً يُستفسر به عنه.'],
         'answer_not_understood' => ['The authority\'s system answered something this platform does not understand. Nothing was recorded.', 'ردّ نظام الجهة بما لا تفهمه هذه المنصة. ولم يُسجَّل شيء.'],
         'sending_not_approved' => ['Nobody has approved sending this document.', 'لم يعتمد أحد إرسال هذا المستند.'],
+        'invented_is_not_sent' => ['It is written on a form or in a taxonomy that was invented for trying the software. Nothing of that kind is sent to an authority.', 'أُعدّ على نموذج أو تصنيف مخترع لتجربة البرنامج، ولا يُرسل شيء من ذلك إلى جهة.'],
     ];
 
     /**

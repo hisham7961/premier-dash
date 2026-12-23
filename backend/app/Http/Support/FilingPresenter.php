@@ -198,6 +198,8 @@ final class FilingPresenter
                 'outcome' => (string) $document->validation['outcome'],
                 'outcome_label' => $outcome['en'],
                 'outcome_label_ar' => $outcome['ar'],
+                // Made on a form or in a taxonomy that was made up to try the software.
+                'invented' => ($document->validation['invented'] ?? false) === true,
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
                 'findings' => ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries) ? $document->validation['findings'] : null,
