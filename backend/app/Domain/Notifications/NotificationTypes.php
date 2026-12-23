@@ -81,6 +81,9 @@ final class NotificationTypes
 
     public const SECURITY_EVENT = 'security_event';
 
+    /** The malware scan found something in a file, or stopped answering. */
+    public const MALWARE_SCAN = 'malware_scan';
+
     /** Somebody is being let back into their account: opened, used, over. */
     public const ACCOUNT_RECOVERY = 'account_recovery';
 
@@ -434,6 +437,17 @@ final class NotificationTypes
                 'description_ar' => 'دخول من جهاز جديد، أو حساب مقفل، أو تغيير في من يرى ماذا.',
                 'push_body' => 'Something changed in account security.',
                 'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
+            ],
+            self::MALWARE_SCAN => [
+                'name' => 'Malware scan',
+                'name_ar' => 'فحص البرمجيات الخبيثة',
+                'permission' => Permissions::ADMIN_DECIDE_FILES,
+                'configurable' => false,
+                'thresholds' => [],
+                'description' => 'Something was found in an uploaded file, or the scanner stopped answering, so that new files cannot be opened.',
+                'description_ar' => 'عُثر على شيء في ملف مرفوع، أو توقّف الفاحص عن الاستجابة فلا يمكن فتح الملفات الجديدة.',
+                'push_body' => 'The malware scan needs somebody to look at it.',
+                'push_body_ar' => 'فحص البرمجيات الخبيثة يحتاج إلى من ينظر فيه.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

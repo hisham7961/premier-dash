@@ -19,6 +19,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
+use App\Jobs\ReadAttachment;
 use App\Jobs\ReadLegalDocument;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentLink;
@@ -202,15 +203,19 @@ final class LegalDocumentController extends Controller
             ],
             $request->user(),
             $attachment,
-            $attachment === null || $attachment->isQuarantined() ? null : ReadLegalDocument::readingOf($attachment),
+            $attachment?->hasBeenRead() === true ? ReadLegalDocument::readingOf($attachment) : null,
         );
 
         if ($document === null) {
             // The bytes arrived and the legal record did not, so the orphan goes. Leaving it would
             // put a file on the disk that nothing points at and no retention rule reaches.
-            $attachment?->delete();
+            $attachment?->letGo();
 
             return self::refused($problems);
+        }
+
+        if ($attachment !== null) {
+            ReadAttachment::soon($attachment, $request->user());
         }
 
         return response()->json(['data' => $this->view->detail($document, $request->user())], 201);

@@ -2384,6 +2384,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.recoveries.refuse' => 'Say no as the second person, which ends the recovery.',
         'api.v1.admin.recoveries.withdraw' => 'End a recovery. The password and the second factor stay as they were.',
         'api.v1.admin.recoveries.terms' => 'How many minutes pass before a link works. The owner sets it, and never below what is built in.',
+        'api.v1.admin.files.index' => 'The files a malware scan found something in, the undecided ones first: what was found and by what, where the file came in, who brought it and what was decided. Its name is given only to a reader who could have read it there. `meta.scanner` says whether a scanner is connected and answering, how old its definitions are and how many files wait for it.',
+        'api.v1.admin.files.decide' => 'Keep such a file shut or destroy it, with a reason. Kept can still become destroyed and destroyed is for good; nothing opens the file or hands it over. Refused for a document under a legal hold. Needs a recent re-authentication.',
         'api.v1.admin.roles.index' => 'Roles and the permission catalogue they are built from.',
         'api.v1.admin.roles.store' => 'Create a role.',
         'api.v1.admin.roles.update' => 'Change a role. Removing a permission revokes its members\' sessions.',

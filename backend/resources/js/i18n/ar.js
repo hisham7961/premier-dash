@@ -14066,6 +14066,14 @@ export default {
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
                 },
+                files: {
+                    set_aside: 'عزل ملف بعد فحص البرمجيات الخبيثة',
+                    refused_at_the_door: 'رفض ملف عند فحص البرمجيات الخبيثة',
+                    set_aside_kept: 'إبقاء ملف معزولاً بعد الفحص',
+                    set_aside_destroyed: 'إتلاف ملف بعد الفحص',
+                    scanner_silent: 'توقّف فاحص البرمجيات الخبيثة عن الاستجابة',
+                    scanner_answers: 'عودة فاحص البرمجيات الخبيثة إلى الاستجابة',
+                },
                 platform_files: {
                     sealed: 'تشفير الملفات المحفوظة الأقدم',
                 },

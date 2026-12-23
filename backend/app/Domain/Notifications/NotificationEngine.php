@@ -52,6 +52,7 @@ final class NotificationEngine
         NotificationTypes::ODOO_KEY_EXPIRING,
         NotificationTypes::ODOO_KEY_EXPIRED,
         NotificationTypes::SECURITY_EVENT,
+        NotificationTypes::MALWARE_SCAN,
         NotificationTypes::LEGAL_WORK_HEALTH,
     ];
 

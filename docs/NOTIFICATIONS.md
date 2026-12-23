@@ -59,6 +59,7 @@ a figure that person's own dashboard would refuse to show them.
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
 | `security_event` | A lockout, a 2FA change, a new account | `admin.view_audit_log` | **no** |
+| `malware_scan` | The malware scan found something in a file, turned one away, or the scanner stopped answering | `admin.decide_files` | **no** |
 | `account_recovery` | A recovery of an account was opened, agreed to, used, finished or ended in another way | none for the person whose account it is, `admin.recover_accounts` for the others | **no** |
 
 Every type is named by an entry in `routes/console.php` or raised by a command of its own, and
@@ -89,7 +90,7 @@ The hard part of an alerting system is the silence, not the noise.
 - **Business figures while the first sync is still running.** A half-filled mirror has orders
   without their invoices and stock without its thresholds, so `suppress_during_initial_sync`
   holds those types back until the connection's first full read has finished. The four
-  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event` — are evaluated
+  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event`, `malware_scan` — are evaluated
   anyway: none of them reads a figure out of the mirror, and the first of them is the alert
   that says the mirror is not being filled.
 
@@ -348,6 +349,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
+| `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |
 | `account_recovery` | `account_recovery:{recovery}:{what happened}` | once for each thing that happened, and once for each link that is used |
 
 A unique index on `(user_id, dedupe_key)` enforces it in the database, so two runners racing

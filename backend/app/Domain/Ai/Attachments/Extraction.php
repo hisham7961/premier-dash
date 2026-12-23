@@ -106,6 +106,27 @@ final class Extraction
         );
     }
 
+    /**
+     * How reading it ended, as a stored file keeps it on its own row. The words go beside it.
+     *
+     * @param  list<string>  $flags  what the scan of the words found
+     * @return array<string, mixed>
+     */
+    public function columns(array $flags): array
+    {
+        return [
+            'state' => $this->state,
+            'failure' => $this->failure,
+            'pages' => $this->pages,
+            'rows' => $this->rows,
+            'columns' => $this->columns,
+            'sheets' => $this->sheets,
+            'truncated' => $this->truncated,
+            'summary' => $this->summary === [] ? null : $this->summary,
+            'flags' => $flags === [] ? null : $flags,
+        ];
+    }
+
     public function usable(): bool
     {
         return $this->state === AiAttachment::EXTRACTED;
