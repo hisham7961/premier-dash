@@ -448,6 +448,24 @@ final class EntityBooks
     }
 
     /**
+     * The one entity whose books these are, by its number, or null where that is not settled.
+     *
+     * For what is filed under the entity whoever is reading. {@see entityOf()} is for a reader, and says
+     * why there is no answer.
+     */
+    public static function ownerOf(int $companyId): ?int
+    {
+        $ids = DB::table('legal_entity_companies')
+            ->where('company_id', $companyId)
+            ->where('link_state', 'verified')
+            ->distinct()
+            ->limit(2)
+            ->pluck('legal_entity_id');
+
+        return $ids->count() === 1 ? (int) $ids->first() : null;
+    }
+
+    /**
      * Whose books these are, or why that is not settled.
      *
      * Two entities verified on one set of books is a question about whose law applies, and taking

@@ -145,7 +145,11 @@ final class ClosingHistory
         $asked = ClosingBlocker::query()->findMany($about(ClosingBlocker::class))->keyBy('id');
         $missing = ClosingException::query()->findMany($about(ClosingException::class))->keyBy('id');
         $people = User::query()->withTrashed()
-            ->whereKey($entries->where('action', ClosingReviewers::ASSIGNED)->map(static fn (AuditLog $one): ?int => $one->changes['to'] ?? null)->filter()->unique()->all())
+            ->whereKey($entries->map(static fn (AuditLog $one): ?int => match ((string) $one->action) {
+                ClosingReviewers::ASSIGNED => $one->changes['to'] ?? null,
+                ClosingWorkspace::MISSING_DATA_RAISED => $one->changes['asked_of'] ?? null,
+                default => null,
+            })->filter()->unique()->all())
             ->pluck('name', 'id');
         $told = static fn (ClosingException $one): bool => ClosingExceptions::mayRead((string) $one->hold_reason, (string) $one->hold_subject, $reader);
 
@@ -159,7 +163,11 @@ final class ClosingHistory
             $parts = match ((string) $entry->action) {
                 ClosingWorkspace::STATE_MOVED => [ClosingLifecycle::describe((string) ($said['to'] ?? ''))],
                 ClosingWorkspace::STAGE_REQUESTED => [ClosingApproval::named((string) ($said['operation'] ?? ''))],
-                ClosingWorkspace::MISSING_DATA_RAISED, ClosingWorkspace::MISSING_DATA_ANSWERED => [self::pair($asked->get($which)?->subject, $asked->get($which)?->subject_ar)],
+                // With whom it was asked of, where that was a colleague.
+                ClosingWorkspace::MISSING_DATA_RAISED, ClosingWorkspace::MISSING_DATA_ANSWERED => [
+                    self::pair($asked->get($which)?->subject, $asked->get($which)?->subject_ar),
+                    self::pair($people[$said['asked_of'] ?? 0] ?? null),
+                ],
                 ClosingDecision::FIRST_SIGNATURE => [ClosingApproval::named((string) ($said['about'] ?? ''))],
                 ClosingReviewers::ASSIGNED => [($said['to'] ?? null) === null ? ['Nobody', 'لا أحد'] : self::pair($people[$said['to']] ?? null)],
                 self::WITHDRAWN => [$request === null ? null : ClosingApproval::named(ClosingApproval::subjectOf($request), $request->operation === ClosingApproval::COUNTERSIGN)],

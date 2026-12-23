@@ -15,7 +15,9 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
+use App\Models\ClosingBlocker;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -271,8 +273,9 @@ final class Inbox
                 'id' => (int) $task->id,
                 'title' => $withheld ? null : $task->called(),
                 'is_title_withheld' => $withheld,
-                // What was typed says what to do. The duty it is for says whose return and which one.
-                'about' => $duty?->called(),
+                // What was typed says what to do. The duty it is for says whose return and which one, and
+                // a closing which period of whose books.
+                'about' => $duty?->called() ?? self::closingBehind($task),
                 'period_key' => $duty?->period_key,
                 // Some work ends with what it is about, or with what proves it, and is finished there.
                 'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),
@@ -308,6 +311,17 @@ final class Inbox
         }
 
         return $items;
+    }
+
+    /** @return array{en: string, ar: string}|null the period that waits for this piece of work */
+    private static function closingBehind(Task $task): ?array
+    {
+        $period = $task->subject instanceof ClosingBlocker ? $task->subject->period : null;
+
+        return $period === null ? null : [
+            'en' => implode(', ', array_filter([PeriodName::of($period, 'en'), $period->books('en')])),
+            'ar' => implode('، ', array_filter([PeriodName::of($period, 'ar'), $period->books('ar')])),
+        ];
     }
 
     /**

@@ -3682,12 +3682,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                 balance costs on every other screen and the tax
                  *                                 item what tax costs, so a close cannot be a
                  *                                 cheaper address for either.
-                 *   `legal.prepare_closing`       open a period, raise and settle a missing-data
-                 *                                 entry, answer for a finding, attach a document,
+                 *   `legal.prepare_closing`       open a period, ask for missing data and settle
+                 *                                 it, answer for a finding, attach a document,
                  *                                 name the reviewer, move the lifecycle, ask for a
                  *                                 review and for the approval. Opening one names
                  *                                 its company in the body, so there it is checked
                  *                                 in `ClosingWorkspace`.
+                 *   being asked for something     answer that one question. Checked there too.
                  *   `legal.review_closing`, or    record the review. Checked by the approval gate,
                  *   the reviewer named            so there is no middleware here.
                  *   `legal.approve_closing`       give or refuse the final approval, with the
@@ -3724,13 +3725,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::delete('periods/{period}/checklist/{item}', [ClosingController::class, 'withdrawItem'])
                         ->whereNumber('period')->name('checklist.withdraw');
 
+                    // Whoever was asked answers, and need not prepare closings. The workspace asks.
+                    Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
+                        ->whereNumber('blocker')->name('missing-data.settle');
+
                     Route::middleware('permission:legal.prepare_closing')->group(function (): void {
                         Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
                             ->whereNumber('period')->middleware('guardrail:closing.advance')->name('periods.state');
+                        Route::get('periods/{period}/missing-data/people', [ClosingController::class, 'peopleToAsk'])
+                            ->whereNumber('period')->name('missing-data.people');
                         Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
                             ->whereNumber('period')->name('missing-data.store');
-                        Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
-                            ->whereNumber('blocker')->name('missing-data.settle');
                         Route::post('periods/{period}/review', [ClosingController::class, 'requestReview'])
                             ->whereNumber('period')->name('review.request');
                     });

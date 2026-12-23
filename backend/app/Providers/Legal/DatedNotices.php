@@ -51,6 +51,8 @@ final class DatedNotices
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
         'letter:answer_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'task:aimed_for' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        // Of what a bank or a supplier was asked for, to whoever asked. A colleague has it as a task.
+        'closing:needed_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'registration:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'document:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
         'evidence:runs_out' => [NotificationTypes::LEGAL_RENEWAL_DUE, NotificationTypes::LEGAL_RENEWAL_DUE],
@@ -64,7 +66,7 @@ final class DatedNotices
      *
      * @var list<string> by kind and moment
      */
-    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'registration:runs_out'];
+    private const FOLLOWED = ['duty:falls_due', 'risk:act_by', 'case:act_by', 'letter:answer_by', 'task:aimed_for', 'closing:needed_by', 'registration:runs_out'];
 
     /** How far back a passed day is still told of, to somebody who was never told. */
     private const LATE_FOR = 365;

@@ -22,6 +22,7 @@ use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingVersions;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Closing\InformationAsked;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -253,6 +254,12 @@ class ClosingController extends Controller
         return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
+    /** The colleagues something can be asked of for this period. */
+    public function peopleToAsk(ClosingPeriod $period): JsonResponse
+    {
+        return response()->json(['data' => InformationAsked::people($period)]);
+    }
+
     /** Raise an entry in the register of what the accountant does not have. */
     public function raiseMissingData(Request $request, ClosingPeriod $period): JsonResponse
     {
@@ -261,6 +268,7 @@ class ClosingController extends Controller
             'subject_ar' => ['required', 'string', 'max:255'],
             'affects' => ['required', 'string', 'max:4000'],
             'affects_ar' => ['required', 'string', 'max:4000'],
+            'asked_of' => ['sometimes', 'nullable', 'integer'],
             'requested_from' => ['sometimes', 'nullable', 'string', 'max:255'],
             'due_on' => ['sometimes', 'nullable', 'date'],
             'blocking' => ['sometimes', 'boolean'],
@@ -291,7 +299,8 @@ class ClosingController extends Controller
         );
 
         if ($row === null) {
-            return $this->refused($problems);
+            // Whoever was asked answers, and whoever prepares the period. Everybody else has no part in it.
+            return $this->refused($problems, $problems === ['not_a_preparer'] ? 403 : 422);
         }
 
         $period = $row->period;

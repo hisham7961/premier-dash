@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\CashFlowAssumption;
+use App\Models\ClosingBlocker;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -135,6 +136,7 @@ final class RecordPage
 
     /** What is read on the page of something else: the column that names it, and what that is. */
     public const PART_OF = [
+        ClosingBlocker::class => ['closing_period_id', ClosingPeriod::class],
         ClosingException::class => ['closing_period_id', ClosingPeriod::class],
         LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
@@ -248,6 +250,14 @@ final class RecordPage
         [$column, $of] = self::PART_OF[$record::class];
         $id = $record->getAttribute($column);
 
-        return $id === null ? null : self::PAGES[$of].$id;
+        if ($id === null) {
+            return null;
+        }
+
+        // A period is read in its company's books. Whoever was asked for something is told of it while
+        // they look at another, so the address says which.
+        $books = $record instanceof ClosingBlocker && $record->company_id !== null ? '?company='.$record->company_id : '';
+
+        return self::PAGES[$of].$id.$books;
     }
 }
