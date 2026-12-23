@@ -243,7 +243,9 @@ final class CorrespondenceWorkTest extends TestCase
             $this->onLetter($letter, 'tasks', ['title' => 'x', 'assign_to' => $person->id])->assertStatus(422)->assertJsonPath('problems', [$problem]);
         }
 
-        $offered = array_column($this->onLetter($letter, 'people', [], null, 'GET')->assertOk()->json('data'), 'id');
+        $offered = array_column(
+            $this->actingAs($this->clerk())->getJson("/api/v1/legal/tasks/people?kind=correspondence_action&entity={$this->cedar->id}&letter={$letter}")->assertOk()->json('data'), 'id',
+        );
         self::assertContains($gone->id, $offered);
         self::assertNotContains($outsider->id, $offered);
         self::assertNotContains($noLaw->id, $offered);

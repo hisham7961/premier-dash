@@ -141,7 +141,7 @@ final class OutwardDoorTest extends TestCase
         $owner = $this->userWith([], isOwner: true);
         $this->tried($owner, ['operation' => 'act_for_the_company', 'what' => 'Pay', 'with_whom' => 'Example registry', 'approval_id' => $approval, 'subject_kind' => 'entity'])
             ->assertUnprocessable()->assertJsonPath('problems', ['no_connector', 'approval_missing']);
-        $this->callAs($owner, 'POST', '/api/v1/legal/entities/'.$this->harbour->id.'/outward/attempts', ['approval_id' => $approval] + self::PAYMENT)
+        $this->callAs($owner, 'POST', $this->acrossCompanies('/api/v1/legal/entities/'.$this->harbour->id.'/outward/attempts'), ['approval_id' => $approval] + self::PAYMENT)
             ->assertUnprocessable()->assertJsonPath('problems', ['approval_missing']);
         self::assertSame(0, StandInCarrier::$times);
 
@@ -310,7 +310,7 @@ final class OutwardDoorTest extends TestCase
         $this->recorded(['evidence_document_id' => $theirs['id']] + $done)->assertUnprocessable()->assertJsonPath('problems', ['unknown:document']);
         // Nor is an approval of this entity's one of the other's.
         $owner = $this->userWith([], isOwner: true);
-        $this->callAs($owner, 'POST', '/api/v1/legal/entities/'.$this->harbour->id.'/outward/outcomes', ['evidence_document_id' => $theirs['id']] + $done)
+        $this->callAs($owner, 'POST', $this->acrossCompanies('/api/v1/legal/entities/'.$this->harbour->id.'/outward/outcomes'), ['evidence_document_id' => $theirs['id']] + $done)
             ->assertUnprocessable()->assertJsonPath('problems', ['unknown:approval']);
         self::assertSame(0, LegalOutwardOutcome::query()->withoutGlobalScopes()->count());
 

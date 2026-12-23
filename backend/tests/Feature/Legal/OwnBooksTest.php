@@ -202,12 +202,21 @@ final class OwnBooksTest extends TestCase
         ])->assertCreated()->json('data.id');
         $this->assertSame((int) $this->entity->id, (int) LegalAccountingImport::query()->withoutGlobalScopes()->findOrFail($given)->legal_entity_id);
 
-        // And no row can be moved to another company afterwards.
-        try {
-            DB::transaction(fn () => DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->update(['legal_entity_id' => $this->second->id]));
-            $this->fail('entries were moved to another company');
-        } catch (QueryException $refusal) {
-            $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
+        // And no row can be moved to another company afterwards, nor written for one company out of the file of another.
+        $row = (array) DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->orderBy('id')->first();
+
+        foreach ([
+            'stays as it was booked' => fn () => DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->update(['legal_entity_id' => $this->second->id]),
+            'legal_accounting_entries_import_foreign' => fn () => DB::table('legal_accounting_entries')->insert(
+                ['legal_entity_id' => $this->second->id, 'line' => 9_999, 'digest' => hash('sha256', 'a line of its own')] + array_diff_key($row, ['id' => true]),
+            ),
+        ] as $why => $try) {
+            try {
+                DB::transaction($try);
+                $this->fail('entries of one company became entries of another');
+            } catch (QueryException $refusal) {
+                $this->assertStringContainsString($why, $refusal->getMessage());
+            }
         }
 
         // A file of one company is not there under the address of another.

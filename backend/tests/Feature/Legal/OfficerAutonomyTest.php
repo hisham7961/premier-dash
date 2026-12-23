@@ -235,7 +235,7 @@ final class OfficerAutonomyTest extends TestCase
             $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_OFFICER)->assertSuccessful();
 
             return [
-                LegalOfficerRun::query()->withoutGlobalScopes()->pluck('slot')->all(),
+                LegalOfficerRun::query()->withoutGlobalScopes()->orderBy('id')->pluck('slot')->all(),
                 LegalOfficerProposal::query()->withoutGlobalScopes()->count(),
                 LegalExecutiveRun::query()->withoutGlobalScopes()->pluck('slot')->all(),
                 Notification::query()->withoutGlobalScopes()->where('type', NotificationTypes::LEGAL_OFFICER)->where('user_id', $this->owner->id)->count(),

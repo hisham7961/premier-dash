@@ -267,7 +267,7 @@ final class ProductCaseFollowsTest extends TestCase
         }
 
         // Whoever was given it is not told on a list what it says, and reads it on the report it is about.
-        $mine = collect($this->ask($this->clerk, 'GET', 'inbox')->assertOk()->json('data'))->firstWhere('work', Task::REPORT_ACTION);
+        $mine = collect($this->ask($this->clerk, 'GET', 'inbox')->assertOk()->json('data'))->firstWhere('what.code', Task::REPORT_ACTION);
         self::assertSame([null, true], [$mine['title'], $mine['is_title_withheld']]);
         self::assertStringStartsWith("/legal/products/reports/{$report}", $mine['link']);
         self::assertSame('Ask whether the wound has healed', $this->onTheReport($report, $this->clerk)->json('data.tasks.0.title'));

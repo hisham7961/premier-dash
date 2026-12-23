@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\NotificationTypes;
@@ -15,6 +16,7 @@ use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalTaxRefundStep;
 use App\Models\User;
 use App\Providers\Legal\DatedNotices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -146,7 +148,7 @@ final class PapersOfAnotherCompanyTest extends TestCase
 
         // The case keeps its list whole, because a file that looks thinner than it is misleads whoever works on it.
         $this->read($this->holdsTheFirst, $this->places()['the papers of a case'][0])
-            ->assertJsonPath('data.0.id', (int) $this->advice->id)->assertJsonPath('data.0.title', '•••')->assertJsonPath('data.0.privilege_reason', '•••');
+            ->assertJsonPath('data.0.id', (int) $this->advice->id)->assertJsonPath('data.0.title', DocumentDisclosure::MASK)->assertJsonPath('data.0.privilege_reason', DocumentDisclosure::MASK);
     }
 
     /** One notice goes to everybody who may open the entity, and they do not all hold the same companies. */
@@ -223,7 +225,12 @@ final class PapersOfAnotherCompanyTest extends TestCase
         ]);
 
         DB::table('legal_tax_payments')->insert($tax + ['paid_on' => '2026-04-10', 'reference' => 'EX-1', 'document_id' => $paper]);
-        DB::table('legal_tax_refund_claims')->insert($tax + ['basis' => 'Paid twice over', 'correspondence_id' => $this->letter->id]);
+        $claim = (int) DB::table('legal_tax_refund_claims')->insertGetId($tax + ['basis' => 'Paid twice over', 'correspondence_id' => $this->letter->id]);
+        // It has been there since its first step.
+        DB::table('legal_tax_refund_steps')->insert($written + [
+            'claim_id' => $claim, 'legal_entity_id' => $entity, 'company_id' => $this->first->id, 'state' => LegalTaxRefundStep::PREPARED,
+            'happened_on' => '2026-04-20', 'recorded_by' => $by, 'recorded_at' => now(),
+        ]);
         DB::table('legal_tax_liability_events')->insert($tax + [
             'kind' => 'penalty', 'happened_on' => '2026-05-01', 'reason' => 'Late by a month', 'document_id' => $paper, 'correspondence_id' => $this->letter->id, 'state' => 'stands',
         ]);

@@ -240,7 +240,7 @@ final class RelatedPartyReportsTest extends TestCase
         ], [
             $file['level'], $file['line'], $file['line_ar'], $file['method'], $file['evidence'], $file['conclusion'], $file['review'], $file['source']['page'],
         ]);
-        self::assertStringContainsString('Version 1, approved by '.$this->both->name.' on 22 December 2026.', $file['note']);
+        self::assertStringContainsString('Version 1, approved by '.$this->another->name.' on 22 December 2026.', $file['note']);
         self::assertStringContainsString('The books have changed since it was drawn up.', $file['note']);
         self::assertStringContainsString('المستند: مستند موقَّع', $file['evidence_ar']);
 
@@ -529,11 +529,12 @@ final class RelatedPartyReportsTest extends TestCase
         ])->assertCreated()->json('data.id');
     }
 
+    /** On the word of somebody who wrote none of it. */
     private function approve(int $paper, ?string $note = null): void
     {
         $id = (int) $this->ask($this->both, 'POST', $this->papers("{$paper}/approval-request"))->assertStatus(202)->json('data.approval_id');
         [, $problems] = app(ApprovalGate::class)->approve(
-            $id, $this->both, (string) Approval::query()->withoutGlobalScopes()->findOrFail($id)->payload_digest, $note, 'a qualified reviewer',
+            $id, $this->another, (string) Approval::query()->withoutGlobalScopes()->findOrFail($id)->payload_digest, $note, 'a qualified reviewer',
         );
         self::assertSame([], $problems);
         $this->ask($this->both, 'POST', $this->papers("{$paper}/approval"), ['approval_id' => $id])->assertOk();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\LegalCorrespondence;
@@ -64,7 +65,7 @@ final class TheWayOfALetterTest extends TestCase
     public function it_arrives_is_answered_and_the_answer_goes_out_on_another_persons_word(): void
     {
         $letter = $this->letterArrives(by: $this->writer);
-        self::assertSame(['incoming', 'received', '•••', true, 'blocked', false], [
+        self::assertSame(['incoming', 'received', DocumentDisclosure::MASK, true, 'blocked', false], [
             $letter['direction'], $letter['state'], $letter['subject'], $letter['masked'], $letter['transmission'], $letter['deadline_actionable'],
         ]);
         $this->assertDatabaseHas('legal_correspondence', [
