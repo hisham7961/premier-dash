@@ -184,6 +184,7 @@ final class ForecastTool implements AiTool, OpensMore
                 'stockouts' => EngineReading::plain($outlook['stockouts']),
                 'observations' => $meta['observations'] ?? 0,
                 'buckets_not_measured' => $meta['buckets_not_measured'] ?? 0,
+                'buckets_estimated' => $meta['buckets_estimated'] ?? 0,
                 'buckets_incomplete' => $meta['buckets_incomplete'] ?? 0,
                 'buckets_dropped' => $meta['buckets_dropped'] ?? 0,
                 'anomalies_unavailable' => EngineReading::plain($meta['anomalies_unavailable'] ?? null),
@@ -195,7 +196,9 @@ final class ForecastTool implements AiTool, OpensMore
                 .'of a promotion, a holiday, a lost customer or a won tender. Where `stockouts` '
                 .'names buckets, those buckets record what could be sold rather than what was '
                 .'wanted: do not describe them as a fall in demand, and say the projection built '
-                .'through them is a floor.',
+                .'through them is a floor. Where a row of the history has the state `estimated`, its '
+                .'figure is an estimate: say so with every such figure you name, and never put a rise '
+                .'or a fall between it and another month down to the business.',
         );
     }
 
@@ -266,10 +269,16 @@ final class ForecastTool implements AiTool, OpensMore
         $rows = [];
 
         foreach ($outlook['history'] as $point) {
+            // A month of the history may be an estimate too, and then it was not measured.
+            $estimated = ($point['state'] ?? 'ok') === 'estimated';
+
             $rows[] = [
                 'period' => $point['bucket'],
-                'group' => ['basis' => $arabic ? 'مقاس' : 'measured'],
-                'metrics' => [$metric => ['value' => $point['value'], 'state' => 'ok', 'is_money' => $money]],
+                'group' => ['basis' => match (true) {
+                    $estimated => $arabic ? 'تقدير' : 'estimate',
+                    default => $arabic ? 'مقاس' : 'measured',
+                }],
+                'metrics' => [$metric => ['value' => $point['value'], 'state' => $estimated ? 'estimated' : 'ok', 'is_money' => $money]],
             ];
         }
 
@@ -299,6 +308,21 @@ final class ForecastTool implements AiTool, OpensMore
      * @return array{en: string, ar: string}|null
      */
     private function caveat(array $projection, array $meta, mixed $stockouts = null): ?array
+    {
+        $said = array_filter([$this->aboutTheLine($projection, $meta, $stockouts), ...$meta['notes'] ?? []]);
+
+        return $said === [] ? null : [
+            'en' => implode(' ', array_column($said, 'en')),
+            'ar' => implode(' ', array_column($said, 'ar')),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $projection
+     * @param  array<string, mixed>  $meta
+     * @return array{en: string, ar: string}|null
+     */
+    private function aboutTheLine(array $projection, array $meta, mixed $stockouts): ?array
     {
         if (($projection['available'] ?? false) !== true) {
             // The engine says what it would have needed — "8 months are needed, 5 are
