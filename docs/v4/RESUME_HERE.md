@@ -64,7 +64,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 |---|---|---|
 | `p1` quantities from invoices wherever they are shown | 15 | **joined**, all closed |
 | `accounts` several Odoo accounts side by side | 13 | **joined**, all closed |
-| `versions` Odoo releases and protocols | 7 | being built |
+| `versions` Odoo releases and protocols | 7 | **joined**, all closed |
 | `own` companies outside Odoo | 4 | **joined**, all closed |
 | `taxes` the arithmetic of taxes | 7 | being built |
 | `ask` what a rule may ask | 6 | **joined**, all closed |
