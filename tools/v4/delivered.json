@@ -358,14 +358,22 @@
   "landed": "reconciliation"
  },
  "R2.17": {
-  "state": "partial",
-  "evidence": "One table, one gate, one digest and one dialog for every approval, and one task board (app/Domain/Approvals/ApprovalGate.php, app/Domain/Legal/Work/TaskBoard.php, backend/resources/js/components/legal/ApprovalDialog.vue).",
+  "state": "implemented",
+  "evidence": "One table, one gate and one digest for every approval, and one task board: app/Domain/Approvals/ApprovalGate.php, app/Domain/Legal/Work/TaskBoard.php. The two older decisions are on it: money somebody plans for (app/Providers/Intelligence/PlannedCashDecisions.php, operation finance.planned_cash.approve) and what to buy (app/Providers/Intelligence/BuyingDecisions.php, operation inventory.reorder.approve). Each is about one company and bound to everything that was asked, takes the permission it always took, and asks no second person unless the business wants one under Legal, Settings. app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php and app/Domain/Intelligence/Reorder/DecisionLog.php only write down what the gate decided, and what was decided before stays readable and valid (database/migrations/2027_03_03_090000_a_plan_and_a_purchase_decision_name_the_approval_behind_them.php). A request is read and answered in one dialog (components/legal/ApprovalDialog.vue, ui/screens/legal/approval_sheet.dart) or on the page of the thing itself, where it is the same request with the same digest and the same password question (components/planning/WaitingRequest.vue, ui/screens/planning_decisions.dart). The list of approvals on the phone has the words and the acts of the web's for every operation there is; an account recovery is answered on its own page and stands in neither (ui/screens/legal/request_words.dart, ui/screens/legal/approvals_screen.dart).",
   "tests": [
    "a_changed_payload_invalidates_the_approval",
-   "only_the_gate_decides_a_status"
+   "only_the_gate_decides_a_status",
+   "one_person_decides_alone_where_nobody_else_is_asked_for",
+   "a_purchase_waits_for_the_second_person_and_is_approved_for_what_was_asked",
+   "an_approval_to_buy_is_used_once_and_for_its_own_quantity",
+   "plans_from_before_the_gate_are_read_counted_and_decided_as_they_were",
+   "the_list_of_approvals_answers_what_the_page_asked",
+   "a plan that waits is approved for what was read, and the statement is asked for again",
+   "where two have to agree it is asked for, and whoever asked takes it back",
+   "a plan is approved for what was read, and whoever was a moment later is told so"
   ],
-  "landed": "M10",
-  "remaining": "Neither older decision log is on the shared gate yet: app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php and app/Domain/Intelligence/Reorder/DecisionLog.php."
+  "remaining": "Its new tests are written and have not been run. Both decisions were asked over their addresses with invented records that were rolled back, and both web pages were opened once on those answers. The phone's pages were analysed and never opened.",
+  "landed": "M10"
  },
  "R2.18": {
   "state": "implemented",
@@ -8051,14 +8059,24 @@
   "landed": "M9"
  },
  "R31.8": {
-  "state": "partial",
-  "evidence": "`approvals` and app/Domain/Approvals/ApprovalGate.php stand outside the legal module, granting is behind `reauth`, and every step is on the trail.",
+  "state": "implemented",
+  "evidence": "`approvals` and app/Domain/Approvals/ApprovalGate.php stand outside the legal module and every step is on the trail. Of the 18 addresses that grant an approval 17 ask for the password again; accepting the evidence of a duty does not, and tests/Architecture/GuardrailBoundaryTest.php names it as the only one. Whoever answers with a digest that is not the one that stands is refused with both, the one they sent and the one of the request (app/Http/Support/BothDigests.php): in the list of approvals, for filings, closings, consolidations and account recoveries, for planned cash and for what to buy. cash_flow_assumptions and reorder_decisions are decided through the gate and each row names the approval behind it (app/Http/Controllers/Api/V1/CashFlowController.php, app/Http/Controllers/Api/V1/ReorderController.php). Two people answering one request at once are taken one after the other, and the second is told that it was decided. After such a refusal both pages are read again on both clients, with the reason beside what stands now, and a refusal typed into a form is still about what was read when the form was opened (components/planning/WaitingRequest.vue, ui/screens/planning_decisions.dart).",
   "tests": [
    "a_decision_against_a_payload_the_decider_never_saw_is_refused",
-   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail"
+   "every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail",
+   "an_answer_to_other_figures_is_refused_with_both_fingerprints",
+   "either_decision_asks_for_the_password_again",
+   "nobody_answers_for_a_company_they_were_not_given",
+   "a_reader_who_may_not_decide_sees_that_something_waits_and_not_what",
+   "a_plan_that_was_decided_is_answered_like_one_that_is_nobodys_business",
+   "whoever was a moment later is told so, and sees who decided",
+   "a request that moved is read again with the reason beside it, and the next answer is to what stands now",
+   "what is refused in the form is what was read when it was opened",
+   "a purchase that moved is read again, and the next answer is to what stands now",
+   "what is refused on the sheet is what was read when it was opened"
   ],
-  "landed": "M10",
-  "remaining": "The decisions on planned cash and on reorders still have a lifecycle of their own (app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php, app/Domain/Intelligence/Reorder/DecisionLog.php), and a digest that does not match is refused by name without both values."
+  "remaining": "Its new tests are written and have not been run. Two answers at the same moment were not tried.",
+  "landed": "M10"
  },
  "R31.9": {
   "state": "implemented",
@@ -8155,10 +8173,24 @@
   "remaining": "The test of the five registers is being written."
  },
  "R31.18": {
-  "state": "planned",
-  "evidence": "",
-  "tests": [],
-  "remaining": "Nothing in the product and industry pages reads the product ranking, the expected demand or the purchase suggestions yet, and nothing there works any of them out again."
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Products/ProductsInDemand.php asks for a product's place among the sales, the demand projected for it and the order suggested; app/Providers/Legal/DemandOfProducts.php answers with what app/Domain/Intelligence/Abc/AbcEngine.php and app/Domain/Intelligence/Reorder/ReorderEngine.php say (the second projects its demand with app/Domain/Intelligence/Forecast/ForecastEngine.php), each asked for whoever is reading. app/Domain/Legal/Products/ProductsToSeeTo.php only puts in order: what has to be ordered now, then what sells most, each with why it stands there and what it lacks in which market. A product that sells and has no file is in a list of its own, because nobody has looked into what a market asks of it. A reader without the figures gets the order by what is missing, is told which permission it takes, and cannot read the figures out of the order. Each Odoo account is an answer of its own. On the page of products and on that of what a business does, on both clients: components/legal/products/SeeToFirst.vue, ui/screens/legal/products_first.dart. The module imports none of the engines.",
+  "tests": [
+   "what_has_to_be_ordered_now_comes_first_and_then_what_sells_most_each_with_its_reason",
+   "a_reader_without_the_figures_is_told_so_and_can_tell_nothing_from_the_order",
+   "with_the_sales_and_without_the_stock_the_order_is_by_what_sells",
+   "two_accounts_are_two_answers_and_neither_is_ranked_among_the_other",
+   "a_rule_that_asks_for_a_licence_is_named_and_a_market_nobody_looked_into_is_not_called_missing",
+   "the_books_of_an_entity_are_those_of_its_own_companies",
+   "a_company_products_are_turned_off_for_is_left_out_and_its_own_page_says_so",
+   "both_lists_fit_in_what_the_engine_answers_at_once",
+   "what has to be ordered now comes first, and each product says why it stands there and what it lacks",
+   "the products to see to first are those of the chosen business, whatever activity is looked at",
+   "what has to be ordered now comes first, and each says why and what it lacks",
+   "the products to see to first are those of the business, unless it is without them"
+  ],
+  "remaining": "Its tests are written and have not been run. The phone's section was analysed and never opened.",
+  "landed": "M10"
  },
  "R31.19": {
   "state": "implemented",
@@ -8776,8 +8808,8 @@
   "tests": [
    "every_job_is_dispatched_to_a_queue_a_worker_reads"
   ],
-  "landed": "M10",
-  "remaining": "The benchmark of the business API beside a full evaluation has not been run."
+  "remaining": "The script that times the business pages with and without a full legal evaluation is written by the engineer of operations in tools/bench and is not in the branch yet, so the comparison has not been run and nothing is known of its outcome.",
+  "landed": "M10"
  },
  "R33.17": {
   "remaining": "The claim quantifies over every V4 figure, status and screen and most of V4 is not built (M7-M9); 'blocked' is also not among Metric's four states.",

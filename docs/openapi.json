@@ -4237,6 +4237,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4433,6 +4436,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4530,6 +4536,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -24648,9 +24657,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -24718,9 +24728,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -24788,9 +24799,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,

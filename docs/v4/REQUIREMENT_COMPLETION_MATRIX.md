@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 12 |
-| `partial` | 168 |
-| `implemented` | 276 |
+| `planned` | 11 |
+| `partial` | 166 |
+| `implemented` | 279 |
 | `tested` | 213 |
 | `verified` | 256 |
 | `externally blocked` | 10 |
@@ -51,11 +51,11 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 27 | 36 | 41 | 31 | — | 135 |
+| M1 | — | 25 | 38 | 41 | 31 | — | 135 |
 | M2 | — | 18 | 22 | 27 | 12 | 4 | 83 |
 | M3 | — | 29 | 34 | 25 | 19 | 1 | 108 |
 | M4 | 1 | 23 | 19 | 39 | 34 | — | 116 |
-| M5 | 1 | 13 | 1 | 13 | 68 | — | 96 |
+| M5 | — | 13 | 2 | 13 | 68 | — | 96 |
 | M6 | — | 21 | 8 | 49 | 14 | — | 92 |
 | M7 | — | 10 | 31 | 2 | 35 | 4 | 82 |
 | M8 | 5 | 9 | 49 | 14 | 17 | — | 94 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**122** now `partial`, **270** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 865 of 935 sub-capabilities.
+**120** now `partial`, **273** now `implemented`, **213** now `tested`, **256** now `verified`, **4** now `externally blocked` — 866 of 935 sub-capabilities.
 
 ## Index
 
@@ -480,7 +480,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 5 | 16 | 10 | 1 |
+| 4 | 17 | 10 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -500,7 +500,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.14` | M2 | `implemented` ⟵ | Introduce exactly one legal rule-evaluation service — the approved Hybrid Legal Intelligence Engine — as the single path by which any statutory liability or obligation applicability is computed, so no module evaluates legal rules on its own. |
 | `R2.15` | M2 | `implemented` ⟵ | Persist versioned calculation artifacts that reference the shared money and analytical services, so a legal or tax figure can be replayed later against the rule-pack version, metric vocabulary version and as-of date it was computed under. |
 | `R2.16` | M4 | `implemented` ⟵ | Keep modelled statutory liability strictly separate from posted Odoo tax amounts: a modelled figure is stored in local-only tables, labelled as modelled/estimated, and can never overwrite, amend or erase a recorded amount. |
-| `R2.17` | M1 | `partial` ⟵ | Build one shared, reusable approval/workflow primitive (subject type and id, stage, assignee, decision, decided_by/at, reopen invalidation, binding to an immutable payload hash) used by every legal module, and never a legal-only competing workflow engine. |
+| `R2.17` | M1 | `implemented` ⟵ | Build one shared, reusable approval/workflow primitive (subject type and id, stage, assignee, decision, decided_by/at, reopen invalidation, binding to an immutable payload hash) used by every legal module, and never a legal-only competing workflow engine. |
 | `R2.18` | M1 | `implemented` ⟵ | Give the legal modules a common domain registry and event contracts, with each legal capability in its own bounded module — do not collapse every legal function into one giant class or service. |
 | `R2.19` | M1 | `partial` ⟵ | Keep legal controllers thin: a controller validates, delegates to a domain service and shapes the response, and performs no business query, money computation or rule evaluation of its own. |
 | `R2.20` | M1 | `tested` ⟵ | Keep every V4 migration additive and tested: no destructive change to an existing table, each migration reversible or its irreversibility documented, and schema columns/indexes covered by the existing schema guards. |
@@ -722,17 +722,17 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* What is missing is the modelled-liability store itself and a test asserting the separation holds once one exists.
 
-**`R2.17` — M1 · `partial`**
+**`R2.17` — M1 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A single approval table and service serve legal review, obligation execution and external-action approval; at least one existing decision log is migrated onto it; one client surface (an ApprovalDialog on the existing modal and the existing reauth_required step-up) is the only approval UI; a test proves a changed payload invalidates an approval.
 
-*Evidence.* One table, one gate, one digest and one dialog for every approval, and one task board (app/Domain/Approvals/ApprovalGate.php, app/Domain/Legal/Work/TaskBoard.php, backend/resources/js/components/legal/ApprovalDialog.vue).
+*Evidence.* One table, one gate and one digest for every approval, and one task board: app/Domain/Approvals/ApprovalGate.php, app/Domain/Legal/Work/TaskBoard.php. The two older decisions are on it: money somebody plans for (app/Providers/Intelligence/PlannedCashDecisions.php, operation finance.planned_cash.approve) and what to buy (app/Providers/Intelligence/BuyingDecisions.php, operation inventory.reorder.approve). Each is about one company and bound to everything that was asked, takes the permission it always took, and asks no second person unless the business wants one under Legal, Settings. app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php and app/Domain/Intelligence/Reorder/DecisionLog.php only write down what the gate decided, and what was decided before stays readable and valid (database/migrations/2027_03_03_090000_a_plan_and_a_purchase_decision_name_the_approval_behind_them.php). A request is read and answered in one dialog (components/legal/ApprovalDialog.vue, ui/screens/legal/approval_sheet.dart) or on the page of the thing itself, where it is the same request with the same digest and the same password question (components/planning/WaitingRequest.vue, ui/screens/planning_decisions.dart). The list of approvals on the phone has the words and the acts of the web's for every operation there is; an account recovery is answered on its own page and stands in neither (ui/screens/legal/request_words.dart, ui/screens/legal/approvals_screen.dart).
 
-*Tests.* `a_changed_payload_invalidates_the_approval`, `only_the_gate_decides_a_status`
+*Tests.* `a_changed_payload_invalidates_the_approval`, `only_the_gate_decides_a_status`, `one_person_decides_alone_where_nobody_else_is_asked_for`, `a_purchase_waits_for_the_second_person_and_is_approved_for_what_was_asked`, `an_approval_to_buy_is_used_once_and_for_its_own_quantity`, `plans_from_before_the_gate_are_read_counted_and_decided_as_they_were`, `the_list_of_approvals_answers_what_the_page_asked`, `a plan that waits is approved for what was read, and the statement is asked for again`, `where two have to agree it is asked for, and whoever asked takes it back`, `a plan is approved for what was read, and whoever was a moment later is told so`
 
-*Remaining.* Neither older decision log is on the shared gate yet: app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php and app/Domain/Intelligence/Reorder/DecisionLog.php.
+*Remaining.* Its new tests are written and have not been run. Both decisions were asked over their addresses with invented records that were rolled back, and both web pages were opened once on those answers. The phone's pages were analysed and never opened.
 
 *Notes.* Measured absence: the only propose-decide state machine is PlanningAssumptionLog over cash_flow_assumptions (hardcoded to one company, one amount, no assignee, no stages, no reopen, no audit row, and the same user may approve their own row) and the differently-shaped App\Domain\Intelligence\Reorder\DecisionLog; no generic approval/task/assignment table exists across the 80 migrations; grep for approval in resources/js returns zero hits (docs/v4/ARCHITECTURE_AND_REUSE.md:2335, :2396-2399, :3339-3342, :3642-3666). The SHA-256 hashing primitive for payload binding already exists (:131). Spec wording: 'never build a legal-only competing workflow engine'.
 
@@ -11519,9 +11519,9 @@ milestones.
 
 Owner §31 requires the Legal & Compliance Center to be built on top of the Premier Dash modules that already exist rather than beside them, naming seventeen of them explicitly (Multi-Company Management, Multi-Account Odoo Integration, Financial Intelligence, Business Intelligence, Data Quality Center, AI Model Benchmark, ABC Analysis, Demand Forecasting, Smart Reorder, Cash Flow Forecast, What-if Analysis, Dashboard Builder, Workflow Builder, Notifications, Reporting Engine, Permissions & Security, Audit Logs). It further requires that multi-account Odoo support keep working across Odoo versions, Community and Enterprise, self-hosting and custom domains; that companies with no Odoo link still be served, through additional data sources, manual entry, Excel/CSV import and documents; and that the existing Odoo connection policy be preserved with no assumption that write permissions exist. Normative §2 turns this into the "no parallel system" rule (no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store or permissions implementation) plus an up-front reuse inventory and architecture tests; normative §30 adds that local legal metadata stays separate from source-authoritative financial records and that imports be validated, previewed, provenanced, deduplicated and barred from cross-entity assignment.
 
-| `planned` | `partial` | `implemented` | `tested` |
-|---|---|---|---|
-| 1 | 5 | 16 | 4 |
+| `partial` | `implemented` | `tested` |
+|---|---|---|
+| 4 | 18 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11532,7 +11532,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.5` | M1 | `tested` ⟵ | Reuse Multi-Company Management for legal scope: a legal entity's access derives from the existing user_company_access grants plus an explicit legal-entity grant, and standalone and planned entities work without relaxing the mirror's (odoo_connection_id, odoo_id) identity and without dummy Odoo IDs. |
 | `R31.6` | M1 | `implemented` ⟵ | Carry source provenance on every legal record derived from mirrored data, as the (odoo_connection_id, odoo_id) pair the mirror uses, so evidence drawn from two Odoo accounts with colliding source IDs is never conflated and a record the owner typed says nothing about a source it does not have. |
 | `R31.7` | M1 | `implemented` ⟵ | Read all mirrored business and financial evidence through the existing canonical mirror models and the read-only Odoo provider; introduce no second mirror table, no legal-only copy of an Odoo record shape, and no legal sync path. |
-| `R31.8` | M1 | `partial` ⟵ | Implement one shared, reusable approval/workflow primitive — a proposed operation bound to an immutable serialised payload and its digest, with explicit one-way transitions, an authorised decider who is re-checked against company scope, and an audit row on every transition — and use it for legal review and obligation execution rather than a legal-only workflow engine. |
+| `R31.8` | M1 | `implemented` ⟵ | Implement one shared, reusable approval/workflow primitive — a proposed operation bound to an immutable serialised payload and its digest, with explicit one-way transitions, an authorised decider who is re-checked against company scope, and an audit row on every transition — and use it for legal review and obligation execution rather than a legal-only workflow engine. |
 | `R31.9` | M1 | `implemented` ⟵ | Preserve the existing Odoo connection policy unchanged: legal onboarding and legal evidence reads must function with a minimal read-only integration user, must demand no additional Odoo permission or model access beyond what the existing model registry declares, and must not assume write permissions exist. |
 | `R31.10` | M1 | `tested` ⟵ | Let a company with no Odoo link carry its legal facts by manual entry, as dated fact versions with effective-date and recorded-date semantics, an explicit provenance (declared / observed / AI-proposed / verified), the person who recorded it, and a refusal to mark anything verified without a named verifier. |
 | `R31.11` | M1 | `partial` ⟵ | Provide Excel and CSV import of legal facts and evidence for companies with no Odoo link, with per-row validation reported in full rather than stopping at the first bad row, a preview before commit, recorded provenance for the imported file, deduplication against rows already present, and a hard refusal to assign a row to a legal entity the importer cannot reach. |
@@ -11542,7 +11542,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.15` | M4 | `implemented` ⟵ | Read every recorded business or financial fact a legal, tax or audit artifact needs by metric id through the existing metric registry and query engine, with the reader's own permission filter applied, and recompute none of them inside the legal module. |
 | `R31.16` | M4 | `implemented` ⟵ | Keep modelled statutory liability and posted accounting fact in separate stores and separate presentation, so a legal rule's computed amount can never overwrite, correct or stand in for a tax amount Odoo actually posted, and a figure is labelled recorded or estimated at every point it is shown. |
 | `R31.17` | M4 | `implemented` ⟵ | Deliver legal and compliance reports, filing drafts and audit packages as entries in the existing report catalogue running through the existing export lifecycle, inheriting its permission gate, paging, column contract, provenance block, download token, re-authorisation at download time, expiry and pruner. |
-| `R31.18` | M5 | `planned` | Have industry and product compliance read the existing ABC analysis, demand forecasting and smart reorder engines for the product, stock and movement facts it needs, performing no duplicate business calculation of its own. |
+| `R31.18` | M5 | `implemented` ⟵ | Have industry and product compliance read the existing ABC analysis, demand forecasting and smart reorder engines for the product, stock and movement facts it needs, performing no duplicate business calculation of its own. |
 | `R31.19` | M6 | `implemented` ⟵ | Feed tax and legal liabilities, their timing, and estimated compliance costs into the existing cash flow forecast engine as scheduled outflows with their own claim stratum, rather than building a legal-only liability forecaster. |
 | `R31.20` | M6 | `implemented` ⟵ | Build the legal and tax simulator on the existing what-if scenario engine and its saved-scenario library, reusing its deterministic exact-decimal arithmetic over the finance baseline, rather than a second scenario engine. |
 | `R31.21` | M7 | `implemented` ⟵ | Ingest legal documents through the one existing attachment pipeline — its count/size/extension-allowlist/byte-sniff/hash/private-disk/reader/injection-scan ordering — by widening that pipeline, adding no second uploader, type allowlist, extractor or injection fence, and no redundant document store. |
@@ -11639,17 +11639,17 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Reuse targets, all read: app/Domain/Sync/MapperRegistry.php (30 steps over 27 Odoo models), app/Domain/Sync/SyncRunner.php, app/Domain/Odoo/Contracts/OdooProvider.php. The V4 schema so far adds only legal-native tables, so nothing is violated yet — but there is no test that would catch the first violation.
 
-**`R31.8` — M1 · `partial`**
+**`R31.8` — M1 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A shared approvals service and `approvals` table exist outside app/Domain/Legal, the approve verb sits behind the `reauth` middleware, a digest mismatch is refused with both values, and the existing cash_flow_assumptions and reorder_decisions decision paths are refactored onto it rather than left as parallel lifecycles.
 
-*Evidence.* `approvals` and app/Domain/Approvals/ApprovalGate.php stand outside the legal module, granting is behind `reauth`, and every step is on the trail.
+*Evidence.* `approvals` and app/Domain/Approvals/ApprovalGate.php stand outside the legal module and every step is on the trail. Of the 18 addresses that grant an approval 17 ask for the password again; accepting the evidence of a duty does not, and tests/Architecture/GuardrailBoundaryTest.php names it as the only one. Whoever answers with a digest that is not the one that stands is refused with both, the one they sent and the one of the request (app/Http/Support/BothDigests.php): in the list of approvals, for filings, closings, consolidations and account recoveries, for planned cash and for what to buy. cash_flow_assumptions and reorder_decisions are decided through the gate and each row names the approval behind it (app/Http/Controllers/Api/V1/CashFlowController.php, app/Http/Controllers/Api/V1/ReorderController.php). Two people answering one request at once are taken one after the other, and the second is told that it was decided. After such a refusal both pages are read again on both clients, with the reason beside what stands now, and a refusal typed into a form is still about what was read when the form was opened (components/planning/WaitingRequest.vue, ui/screens/planning_decisions.dart).
 
-*Tests.* `a_decision_against_a_payload_the_decider_never_saw_is_refused`, `every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`
+*Tests.* `a_decision_against_a_payload_the_decider_never_saw_is_refused`, `every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `an_answer_to_other_figures_is_refused_with_both_fingerprints`, `either_decision_asks_for_the_password_again`, `nobody_answers_for_a_company_they_were_not_given`, `a_reader_who_may_not_decide_sees_that_something_waits_and_not_what`, `a_plan_that_was_decided_is_answered_like_one_that_is_nobodys_business`, `whoever was a moment later is told so, and sees who decided`, `a request that moved is read again with the reason beside it, and the next answer is to what stands now`, `what is refused in the form is what was read when it was opened`, `a purchase that moved is read again, and the next answer is to what stands now`, `what is refused on the sheet is what was read when it was opened`
 
-*Remaining.* The decisions on planned cash and on reorders still have a lifecycle of their own (app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php, app/Domain/Intelligence/Reorder/DecisionLog.php), and a digest that does not match is refused by name without both values.
+*Remaining.* Its new tests are written and have not been run. Two answers at the same moment were not tried.
 
 *Notes.* Owner §31 names 'Workflow Builder' as an existing section to reuse, but it does not exist: docs/v4/ARCHITECTURE_AND_REUSE.md (approvals area, Gaps) records that `find app/ database/ -iname '*approv*' -o -iname '*workflow*'` returns only OdooHostApproval.php and HostApprovals.php, and that no approvals/pending/assignee table exists anywhere. Normative §2 anticipates this: 'if absent or incomplete, implement shared reusable primitives'. The two closest existing shapes to generalise are app/Domain/Intelligence/CashFlow/PlanningAssumptionLog::decide() and ReorderController::staleFigure(); neither compares the decider against the requester and neither writes an audit row, so four-eyes must be added in the shared service, modelled on Escalation::isOwnAuthority().
 
@@ -11769,11 +11769,17 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Reuse targets: app/Domain/Reporting/Definition/ReportCatalogue.php, ReportDefinition.php, app/Domain/Reporting/ReportRunner.php (::run()/::runView()), ReportWriter.php and app/Jobs/RunReportExport.php. The inventory's duplication warnings for this area are explicit: no second export row or lifecycle (a `compliance_exports` table would drift from the pruner's status vocabulary and retain files for ever), and no second file writer — add a `match` arm to ReportWriter::write() rather than pulling in another PDF or spreadsheet library beside OpenSpout.
 
-**`R31.18` — M5 · `planned`**
+**`R31.18` — M5 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Product/industry compliance screens and rules resolve those facts through App\Domain\Intelligence\Abc\AbcEngine, Forecast\ForecastEngine and Reorder\ReorderCalculator (or the metric ids they publish), and no ranking, projection or reorder-point arithmetic appears under app/Domain/Legal.
 
-*Remaining.* Nothing in the product and industry pages reads the product ranking, the expected demand or the purchase suggestions yet, and nothing there works any of them out again.
+*Evidence.* app/Domain/Legal/Products/ProductsInDemand.php asks for a product's place among the sales, the demand projected for it and the order suggested; app/Providers/Legal/DemandOfProducts.php answers with what app/Domain/Intelligence/Abc/AbcEngine.php and app/Domain/Intelligence/Reorder/ReorderEngine.php say (the second projects its demand with app/Domain/Intelligence/Forecast/ForecastEngine.php), each asked for whoever is reading. app/Domain/Legal/Products/ProductsToSeeTo.php only puts in order: what has to be ordered now, then what sells most, each with why it stands there and what it lacks in which market. A product that sells and has no file is in a list of its own, because nobody has looked into what a market asks of it. A reader without the figures gets the order by what is missing, is told which permission it takes, and cannot read the figures out of the order. Each Odoo account is an answer of its own. On the page of products and on that of what a business does, on both clients: components/legal/products/SeeToFirst.vue, ui/screens/legal/products_first.dart. The module imports none of the engines.
+
+*Tests.* `what_has_to_be_ordered_now_comes_first_and_then_what_sells_most_each_with_its_reason`, `a_reader_without_the_figures_is_told_so_and_can_tell_nothing_from_the_order`, `with_the_sales_and_without_the_stock_the_order_is_by_what_sells`, `two_accounts_are_two_answers_and_neither_is_ranked_among_the_other`, `a_rule_that_asks_for_a_licence_is_named_and_a_market_nobody_looked_into_is_not_called_missing`, `the_books_of_an_entity_are_those_of_its_own_companies`, `a_company_products_are_turned_off_for_is_left_out_and_its_own_page_says_so`, `both_lists_fit_in_what_the_engine_answers_at_once`, `what has to be ordered now comes first, and each product says why it stands there and what it lacks`, `the products to see to first are those of the chosen business, whatever activity is looked at`, `what has to be ordered now comes first, and each says why and what it lacks`, `the products to see to first are those of the business, unless it is without them`
+
+*Remaining.* Its tests are written and have not been run. The phone's section was analysed and never opened.
 
 *Notes.* Engines confirmed on disk: backend/app/Domain/Intelligence/Abc/AbcEngine.php (+ AbcRanking, AbcThresholds, AbcMovement), app/Domain/Intelligence/Forecast/ForecastEngine.php (+ ForecastMethod, and interval tests), app/Domain/Intelligence/Reorder/ReorderCalculator.php (+ ReorderRecommendation, app/Models/ReorderDecision.php). Each already has an AI tool wrapper under app/Domain/Ai/Tools/Definitions/ that shows the sanctioned read shape. Three engines are named in one row because the owner lists them as three sections to reuse and the assertion is the same for each — a later session must check all three, not one.
 
@@ -12587,7 +12593,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Tests.* `every_job_is_dispatched_to_a_queue_a_worker_reads`
 
-*Remaining.* The benchmark of the business API beside a full evaluation has not been run.
+*Remaining.* The script that times the business pages with and without a full legal evaluation is written by the engineer of operations in tools/bench and is not in the branch yet, so the comparison has not been run and nothing is known of its outcome.
 
 *Notes.* backend/config/horizon.php supervises exactly sync/sync-2/sync-3/sync-4 (line 231), notifications (249), exports (267) and default (284); `grep -rn "'legal'" backend/config/` returns nothing. SyncLane::forId() in backend/app/Domain/Sync/SyncLane.php is the existing per-connection lane helper and SyncLaneTest refuses a lane no supervisor reads — only four lanes exist and a fifth Odoo account shares one, with the sharing reported rather than hidden. Adding a lane also means editing the clear-by-name list in docs/RUNBOOK.md (see R33.31).
 
