@@ -3476,10 +3476,8 @@ const Map<String, String> _en = {
   'legal.taxLedger.balances.waitingOne':
       '1 change to it waits for approval and does not count yet.',
   'legal.taxLedger.balances.beyondBooks': 'More than the entry in the books carries, by {amount}.',
-  'legal.taxLedger.balances.counted.beyond_its_parts':
-      'The cash forecast counts the shorter periods inside this one, and from this one only what is owed beyond them.',
-  'legal.taxLedger.balances.counted.in_its_parts':
-      'The cash forecast counts the shorter periods inside this one, so this one is not counted again.',
+  'legal.taxLedger.balances.counted.beyond_its_parts': 'The cash forecast counts the shorter periods inside this one, and from this one only what is owed beyond them.',
+  'legal.taxLedger.balances.counted.in_its_parts': 'The cash forecast counts the shorter periods inside this one, so this one is not counted again.',
   'legal.taxLedger.balances.counted.in_a_longer_period':
       'The cash forecast counts it in the longer period it lies in, and not again here.',
   'legal.taxLedger.balances.overlaps':
@@ -3546,14 +3544,12 @@ const Map<String, String> _en = {
   'legal.taxLedger.asOf.late': 'Some of what is shown was written down after that day.',
   'legal.taxLedger.asOf.notYet': 'The day chosen has not come yet, so this is how it stands today.',
   'legal.taxLedger.event.title': 'What changed it without a payment',
-  'legal.taxLedger.event.note':
-      'A liability goes only when it is paid, or when what ended it is recorded here with its document.',
+  'legal.taxLedger.event.note': 'A liability goes only when it is paid, or when what ended it is recorded here with its document.',
   'legal.taxLedger.event.none':
       'No assessment, penalty, reversal or cancellation is recorded for this period.',
   'legal.taxLedger.event.record': 'Record a change',
   'legal.taxLedger.event.recordOf': 'Record a change to {tax}',
-  'legal.taxLedger.event.body':
-      'Write down what an authority decided or what a document shows. All but a penalty counts only once somebody else has approved it.',
+  'legal.taxLedger.event.body': 'Write down what an authority decided or what a document shows. All but a penalty counts only once somebody else has approved it.',
   'legal.taxLedger.event.what': 'What happened',
   'legal.taxLedger.event.amount': 'Amount',
   'legal.taxLedger.event.amountHint':
@@ -3577,8 +3573,7 @@ const Map<String, String> _en = {
   'legal.taxLedger.event.letterWithheld': 'A letter behind it is on file that you may not open.',
   'legal.taxLedger.event.takeBack': 'Take it back',
   'legal.taxLedger.event.takeBackBody': 'It no longer counts. The record is kept with your reason.',
-  'legal.taxLedger.event.takeBackAsks':
-      'Taking it back lowers what is owed, so it goes on counting until somebody else has approved that.',
+  'legal.taxLedger.event.takeBackAsks': 'Taking it back lowers what is owed, so it goes on counting until somebody else has approved that.',
   'legal.taxLedger.event.takenBack': 'Your reason is on record.',
   'legal.taxLedger.event.takeBackWaits':
       'Taking it back was asked for by {name} and waits for approval.',
@@ -3767,11 +3762,9 @@ const Map<String, String> _en = {
   'legal.taxRegister.matters.usUnchecked': 'Recorded and not checked.',
   'legal.taxRegister.matters.usSince': 'Since {on}.',
   'legal.taxRegister.inactive': 'Inactive registrations',
-  'legal.taxRegister.inactiveNote':
-      'None of these is in force on this day. What was recorded under them stays on record, and so does what is owed on it.',
+  'legal.taxRegister.inactiveNote': 'None of these is in force on this day. What was recorded under them stays on record, and so does what is owed on it.',
   'legal.taxRegister.before.title': 'Said before in the tax settings',
-  'legal.taxRegister.before.note':
-      'What was stated for a company earlier. A line may be a number that was put right, and not a registration that ended.',
+  'legal.taxRegister.before.note': 'What was stated for a company earlier. A line may be a number that was put right, and not a registration that ended.',
   'legal.taxRegister.before.by': 'Stated by {name}, replaced on {on}.',
   'legal.taxRegister.before.replaced': 'Replaced on {on}.',
   'legal.taxWork.tabs.compare': 'Against the books',
@@ -10673,8 +10666,7 @@ const Map<String, String> _en = {
   'legal.atRest.when': '{on}',
   'legal.atRest.whenBy': '{on}, by {name}',
   'legal.atRest.still.nothing': 'Nothing new is entered here while it is off.',
-  'legal.atRest.still.liability':
-      'What changes or ends a liability can still be recorded: a payment, an assessment, a penalty, a reversal or a cancellation.',
+  'legal.atRest.still.liability': 'What changes or ends a liability can still be recorded: a payment, an assessment, a penalty, a reversal or a cancellation.',
   'legal.atRest.still.filed':
       'What became of a return that was approved before can still be recorded.',
 };
@@ -14232,8 +14224,7 @@ const Map<String, String> _ar = {
   'legal.taxLedger.event.none': 'لا يوجد ربط أو غرامة أو عكس أو إلغاء مسجَّل عن هذه الفترة.',
   'legal.taxLedger.event.record': 'تسجيل تغيير',
   'legal.taxLedger.event.recordOf': 'تسجيل تغيير على {tax}',
-  'legal.taxLedger.event.body':
-      'دوّن ما قررته الجهة أو ما يثبته مستند. وباستثناء الغرامة، لا يُحتسب شيء إلا بعد أن يوافق عليه شخص آخر.',
+  'legal.taxLedger.event.body': 'دوّن ما قررته الجهة أو ما يثبته مستند. وباستثناء الغرامة، لا يُحتسب شيء إلا بعد أن يوافق عليه شخص آخر.',
   'legal.taxLedger.event.what': 'ما حدث',
   'legal.taxLedger.event.amount': 'المبلغ',
   'legal.taxLedger.event.amountHint':
