@@ -383,7 +383,7 @@ final readonly class DigitalServices
     /** @param  list<\stdClass>  $rows */
     private static function added(array $rows, TaxCurrency $in): Metric
     {
-        $sum = new MoneySum($in->code, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates());
 
         foreach ($rows as $row) {
             $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);

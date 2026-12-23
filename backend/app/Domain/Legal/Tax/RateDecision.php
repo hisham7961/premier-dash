@@ -770,7 +770,7 @@ final class RateDecision
     /** @param  list<Row>  $rows */
     private function summed(array $rows, TaxCurrency $in): MoneySum
     {
-        $sum = new MoneySum($in->code, $this->exchange ??= $this->converter ?? CurrencyConverter::make());
+        $sum = new MoneySum($in->code, $in->rates($this->exchange ??= $this->converter ?? CurrencyConverter::make()));
 
         foreach ($rows as $row) {
             $sum->add($row['amount'], $row['code'], $in->dayFor($row['date']), $row['company_id']);

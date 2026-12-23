@@ -13631,6 +13631,13 @@ export default {
                         activated: 'Version of a tax treaty put in force',
                         withdrawn: 'Version of a tax treaty withdrawn',
                     },
+                    exchange_rates: {
+                        recorded: 'Exchange rates of an authority recorded',
+                        corrected: 'Exchange rates of an authority corrected before the decision',
+                        approved: 'Exchange rates of an authority put in use',
+                        refused: 'Exchange rates of an authority refused',
+                        withdrawn: 'Exchange rates of an authority taken back',
+                    },
                     transfer_pricing_workpaper: {
                         drafted: 'Transfer pricing file drawn up',
                         revised: 'Transfer pricing file changed',

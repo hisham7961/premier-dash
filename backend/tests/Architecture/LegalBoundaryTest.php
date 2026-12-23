@@ -262,6 +262,9 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             // Which days nobody works somewhere, and where that was read.
             'legal_holiday_years',
             'legal_holidays',
+            // What an authority says one currency is worth in another, and on which paper.
+            'legal_exchange_rate_lists',
+            'legal_exchange_rates',
             'country_packs',
             'country_pack_versions',
             'legal_rules',

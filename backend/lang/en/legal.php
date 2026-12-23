@@ -452,6 +452,7 @@ return [
         'legal.intercompany_relationship.approve' => 'Allow two of your own entities to be read side by side',
         'legal.transfer_pricing_workpaper.approve' => 'Approve a transfer pricing file',
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
+        'legal.exchange_rates.approve' => 'Use the exchange rates an authority published',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
         'admin.account.recover' => 'Let somebody back into their account',

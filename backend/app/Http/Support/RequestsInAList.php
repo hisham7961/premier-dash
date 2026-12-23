@@ -16,6 +16,7 @@ use App\Models\ComplianceNotice;
 use App\Models\ConsolidationGroup;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
@@ -46,6 +47,7 @@ final readonly class RequestsInAList
         LegalRuleMergeReview::class => ['country_pack', 'country_pack_id'],
         LegalSourceVersion::class => ['source', 'legal_source_id'],
         TaxTreatyVersion::class => ['treaty', 'tax_treaty_id'],
+        LegalExchangeRateList::class => ['jurisdiction', 'jurisdiction_id'],
         LegalObligationEvidence::class => ['duty', 'legal_obligation_id'],
         LegalObligationOverride::class => ['duty', 'legal_obligation_id'],
         LegalRiskFine::class => ['risk', 'legal_risk_id'],

@@ -309,6 +309,15 @@ final class ApprovalOperation
     /** Put a verified treaty version in force, which is what lets a reduced rate be read from it. */
     public const TREATY_ACTIVATE = 'legal.treaty_version.activate';
 
+    /**
+     * Exchange rates an authority published, copied from its paper, may be worked with.
+     *
+     * Given to the paper as a whole, down to each currency and day on it, because that is how it was
+     * published. It says that what was typed is what was printed. Whoever says so needs no
+     * qualification for it, and holds the permission by which any law is put in force.
+     */
+    public const EXCHANGE_RATES_APPROVE = 'legal.exchange_rates.approve';
+
     /** Record a qualified person's conclusion on a permanent establishment in one country. */
     public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
 
@@ -906,6 +915,14 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
+            ],
+
+            self::EXCHANGE_RATES_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
             ],
 
             self::ESTABLISHMENT_CONCLUDE => [

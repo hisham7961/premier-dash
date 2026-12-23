@@ -42,7 +42,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
             'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts', 'legal_text_comparisons',
-            'sanctions_list_versions', 'sanctions_list_entries', 'legal_holiday_years', 'legal_holidays',
+            'sanctions_list_versions', 'sanctions_list_entries', 'legal_holiday_years', 'legal_holidays', 'legal_exchange_rate_lists', 'legal_exchange_rates',
             'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
