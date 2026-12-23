@@ -78,6 +78,10 @@ final readonly class Duties implements ExecutiveStep
             $told->doubt('duties_not_decided', ['count' => count($duties['undecided'])]);
         }
 
+        if (($duties['counts']['nothing_recorded'] ?? 0) > 0) {
+            $told->doubt('duties_nothing_recorded', ['count' => $duties['counts']['nothing_recorded']]);
+        }
+
         foreach ($standing['coverage_unknown'] as $uncovered) {
             $place = $uncovered['jurisdiction_id'] === null ? null : $places->firstWhere('id', $uncovered['jurisdiction_id']);
             $told->found($place === null ? 'no_place_on_record' : 'no_law_on_file', ['place' => self::placeOf($place)], StepTold::UNKNOWN);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring\Watch;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Models\ClosingChecklistItem;
@@ -36,6 +37,10 @@ final class SettlementWatcher implements Watcher
     {
         $seen = new Sightings;
 
+        foreach ($at->books() as $book) {
+            $this->unsettled($book, $at, $seen);
+        }
+
         foreach ($at->companyIds as $company) {
             $ledger = $this->books->ledger($company, $at->from, $at->to);
 
@@ -53,29 +58,29 @@ final class SettlementWatcher implements Watcher
                 '/legal/audit',
                 lasts: false,
             ));
-
-            $open = ClosingPeriod::query()
-                ->withoutGlobalScope(CompanyScope::class)
-                ->where('company_id', $company)
-                ->where('status', '!=', ClosingLifecycle::APPROVED)
-                ->whereDate('period_end', '<', $at->today)
-                ->whereNotIn('id', ClosingChecklistItem::query()
-                    ->withoutGlobalScope(CompanyScope::class)
-                    ->where('company_id', $company)
-                    ->where('item_key', self::STEP)
-                    ->select('closing_period_id'))
-                ->orderBy('period_end')
-                ->pluck('id');
-
-            $seen->saw(new Sighting(
-                self::NOT_RECONCILED,
-                Sighting::records('closing_period', $open),
-                $company,
-                [Permissions::FINANCE_VIEW],
-                '/legal/closing',
-            ));
         }
 
         return $seen;
+    }
+
+    /** Periods that are over and whose bank nobody has said they reconciled, whoever keeps the books. */
+    private function unsettled(Book $book, Look $at, Sightings $seen): void
+    {
+        $open = $book->narrow(ClosingPeriod::query()->withoutGlobalScope(CompanyScope::class))
+            ->where('status', '!=', ClosingLifecycle::APPROVED)
+            ->whereDate('period_end', '<', $at->today)
+            ->whereNotIn('id', $book->narrow(ClosingChecklistItem::query()->withoutGlobalScope(CompanyScope::class))
+                ->where('item_key', self::STEP)
+                ->select('closing_period_id'))
+            ->orderBy('period_end')
+            ->pluck('id');
+
+        $seen->saw(new Sighting(
+            self::NOT_RECONCILED,
+            Sighting::records('closing_period', $open),
+            $book->companyId,
+            [Permissions::FINANCE_VIEW],
+            '/legal/closing',
+        ));
     }
 }

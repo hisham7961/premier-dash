@@ -12,6 +12,7 @@ use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Domain\Sync\SyncRunner;
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\Company;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\SyncJob;
@@ -118,6 +119,35 @@ final class InvoiceLineRefreshTest extends TestCase
         $this->assertUnitsAreWithheld();
     }
 
+    /** A line of a known kind may still be a down payment, and only Odoo can say that it is none. */
+    #[Test]
+    public function lines_of_a_known_kind_wait_for_the_word_on_down_payments(): void
+    {
+        $this->aCopyThatKnowsEveryKind();
+
+        self::assertSame([InvoiceLineRefresh::DOWN_PAYMENTS_NOT_READ, 4], [$this->now()['state'], $this->now()['no_down_payment_answer']]);
+        self::assertSame(Metric::ESTIMATED, $this->units()->state);
+        self::assertTrue(BigDecimal::of(40)->isEqualTo($this->units()->value), 'counted, and said to be unverified');
+
+        $this->reconcile($this->odoo());
+
+        self::assertSame([InvoiceLineRefresh::DONE, 0], [$this->now()['state'], $this->now()['no_down_payment_answer']]);
+        self::assertSame(Metric::OK, $this->units()->state);
+    }
+
+    #[Test]
+    public function an_odoo_without_the_field_is_not_asked_again_and_the_units_stay_an_estimate(): void
+    {
+        $this->aCopyThatKnowsEveryKind();
+        OdooCapability::query()->create([
+            'odoo_connection_id' => $this->account->id, 'model' => 'account.move.line', 'available' => true, 'readable' => true,
+            'fields' => ['id' => ['type' => 'integer'], 'display_type' => ['type' => 'selection']],
+        ]);
+
+        self::assertSame(InvoiceLineRefresh::DOWN_PAYMENTS_NOT_SAID, $this->now()['state']);
+        self::assertSame(Metric::ESTIMATED, $this->units()->state);
+    }
+
     #[Test]
     public function the_lines_of_an_archived_company_are_counted_as_not_asked_for(): void
     {
@@ -183,6 +213,13 @@ final class InvoiceLineRefreshTest extends TestCase
                 ]);
             }
         }
+    }
+
+    /** The four sales, copied when their kind was asked for and down payments were not. */
+    private function aCopyThatKnowsEveryKind(): void
+    {
+        DB::table('invoice_items')->where('price_unit', '<>', 5)->delete();
+        DB::table('invoice_items')->update(['display_type' => 'product']);
     }
 
     /**

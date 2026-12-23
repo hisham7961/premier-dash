@@ -18,7 +18,8 @@ const STATES = { below: 'under', approaching: 'near', crossed: 'crossed' };
  * `share` is how much of the limit has been used, as a percentage; null where the two were not
  * compared, which is not the same as none of it. `room` is what is left, or, over the limit, by how
  * much it was passed. `atLeast` says that some of what is measured is missing: the share is then this
- * much or more, and whether the limit was passed may be unknown.
+ * much or more, and whether the limit was passed may be unknown. `upTo` is the most it can be, where
+ * somebody can say, and what is left is then counted from there.
  *
  * @param {object|null} position `data` of the thresholds answer
  * @param {object|null} forecast `data` of the forecast answer, null while it is not here
@@ -36,6 +37,7 @@ export function limitRows(position, forecast = null) {
             limit: amount(row.amount, row),
             over,
             atLeast,
+            upTo: atLeast ? amount(row.up_to, row) : null,
             room: compared ? amount(over ? String(row.headroom).slice(1) : row.headroom, row) : null,
             share: (compared || atLeast) && row.share_used !== null ? Number(row.share_used) : null,
             state: compared ? STATES[row.position] : 'unknown',

@@ -11,6 +11,7 @@ use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Status\StatusJudgement;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -183,6 +184,7 @@ class LegalObligation extends Model
             'status_since' => 'immutable_datetime',
             'assigned_at' => 'immutable_datetime',
             'indicated_for' => 'date',
+            'looked_back_on' => 'date',
         ];
     }
 
@@ -429,6 +431,7 @@ class LegalObligation extends Model
         return match ($this->closure_reason) {
             ObligationRegistry::DID_NOT_HAPPEN => (string) __('legal_duties.closed.did_not_happen'),
             ObligationRegistry::OTHER_PERIODS => (string) __('legal_duties.closed.other_periods'),
+            ObligationRegistry::NOT_ASKED_THEN => (string) __('legal_duties.closed.not_asked_then'),
             default => $this->closure_reason,
         };
     }
@@ -481,6 +484,17 @@ class LegalObligation extends Model
     public function wasFiled(): bool
     {
         return in_array($this->lifecycle_state, self::FILED_STATES, true);
+    }
+
+    /**
+     * A duty of a period that was over when it was found, and nobody has said a word about it since.
+     *
+     * It is neither done nor let pass here, so nothing calls it late and nobody is asked about it one
+     * by one. Taken up by somebody, or with anything on file, it is a duty like any other.
+     */
+    public function isUntold(): bool
+    {
+        return $this->status_because === StatusJudgement::NOTHING_RECORDED && $this->compliance_status === self::UNKNOWN;
     }
 
     /**
@@ -556,11 +570,40 @@ class LegalObligation extends Model
      *
      * Compared in the database, row by row, because one list can hold a filing due in Dubai and one
      * due in Kuwait, and at eleven at night in one of them it is already tomorrow.
+     *
+     * What nothing is recorded about is not late, and is left out unless it is asked for.
      */
-    public function scopePastDueAt(Builder $query, CarbonInterface $instant): Builder
+    public function scopePastDueAt(Builder $query, CarbonInterface $instant, bool $withUntold = false): Builder
     {
         return $query->whereNotNull('due_on')
-            ->whereRaw('due_on < (cast(? as timestamptz) at time zone due_timezone)::date', [$instant->toIso8601String()]);
+            ->whereRaw('due_on < (cast(? as timestamptz) at time zone due_timezone)::date', [$instant->toIso8601String()])
+            ->when(! $withUntold, static fn (Builder $q): Builder => $q->exceptUntold());
+    }
+
+    /** {@see self::isUntold()}, asked of the database. */
+    public function scopeUntold(Builder $query): Builder
+    {
+        return $query->where('status_because', StatusJudgement::NOTHING_RECORDED)->where('compliance_status', self::UNKNOWN);
+    }
+
+    public function scopeExceptUntold(Builder $query): Builder
+    {
+        return $query->whereRaw(
+            '(status_because is distinct from ? or compliance_status <> ?)',
+            [StatusJudgement::NOTHING_RECORDED, self::UNKNOWN],
+        );
+    }
+
+    /**
+     * Those come after what somebody still has to do: they are years of returns that were over before
+     * anybody looked.
+     */
+    public function scopeUntoldLast(Builder $query): Builder
+    {
+        return $query->orderByRaw(
+            'coalesce(status_because = ? and compliance_status = ?, false)',
+            [StatusJudgement::NOTHING_RECORDED, self::UNKNOWN],
+        );
     }
 
     /** Due from today to `$days` days from now, each on its own calendar. */

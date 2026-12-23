@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
+use Brick\Math\BigDecimal;
 
 /**
  * What a scenario would have a business pay, and when, as far as it says.
@@ -40,6 +41,8 @@ final class ScenarioOutflows
 
     private const NO_DAY = ['This scenario does not say when it would happen.', 'لا يذكر هذا السيناريو متى يحدث ذلك.'];
 
+    private const THROUGH_THE_YEAR = ['It is paid through the year, and nothing here says on which days.', 'يُدفع خلال السنة، ولا شيء هنا يحدّد في أي أيام.'];
+
     /**
      * @param  array<string, mixed>  $answer  as `ScenarioOutcome::for()` gives it
      * @return list<array{key: string, label: string, label_ar: string, amount: Metric, on: string|null, every: string|null, why_undated: string|null, why_undated_ar: string|null, jurisdiction_id: int|null, rule_version_id: int|null}>
@@ -50,6 +53,7 @@ final class ScenarioOutflows
             ...self::charges($definition, $answer),
             ...self::costs($definition, $answer),
             ...self::employment($definition, $answer),
+            ...self::taxOnProfit($definition, $answer),
         ];
 
         if (count($definition->jurisdictionIds) < 2 || in_array($definition->type, self::IN_EVERY_PLACE, true)) {
@@ -72,18 +76,88 @@ final class ScenarioOutflows
      */
     public static function leftOut(LegalScenarioDefinition $definition): array
     {
-        if ($definition->type !== LegalScenarioType::IMPORT) {
+        $out = [];
+        $name = static function (string $key, ?string $amount, array $label, array $why) use (&$out, $definition): void {
+            $currency = $definition->currency();
+
+            // Left empty it is no part of the scenario, and the answer says that it was not stated.
+            if ($amount !== null && $currency !== null) {
+                $out[] = ['key' => $key, 'label' => $label[0], 'label_ar' => $label[1], 'amount' => self::typed($amount, $currency), 'why' => $why[0], 'why_ar' => $why[1]];
+            }
+        };
+
+        if ($definition->type === LegalScenarioType::IMPORT) {
+            $name('goods', $definition->decimal('customs_value'), ['The goods themselves, at their customs value', 'البضاعة نفسها، بقيمتها الجمركية'], [
+                'What the supplier is paid, and on which day, is not part of this scenario.',
+                'ما يُدفع للمورّد، وفي أي يوم، ليس من هذا السيناريو.',
+            ]);
+        }
+
+        // A company as it stands is in the bills already, so only what is new to it is named.
+        if (in_array($definition->type, [LegalScenarioType::NEW_ENTITY, LegalScenarioType::NEW_BRANCH, LegalScenarioType::NEW_ACTIVITY], true)) {
+            $name('running_costs', $definition->decimal('running_costs'), ['Running it for a year', 'تشغيله سنة'], self::THROUGH_THE_YEAR);
+        }
+
+        if (isset($definition->inputs['costs_by_jurisdiction'])) {
+            $name('costs', self::sumOf($definition, 'costs_by_jurisdiction'), ['Costs of selling there for a year', 'تكاليف البيع هناك لسنة'], self::THROUGH_THE_YEAR);
+        }
+
+        if ($definition->type === LegalScenarioType::HIRING) {
+            $name('other_costs', $definition->decimal('other_costs'), ['Other costs for a year', 'تكاليف أخرى لسنة'], self::THROUGH_THE_YEAR);
+        }
+
+        return $out;
+    }
+
+    private static function sumOf(LegalScenarioDefinition $definition, string $field): ?string
+    {
+        $sum = null;
+
+        foreach ($definition->jurisdictionIds as $place) {
+            $amount = $definition->amountFor($field, $place);
+            $sum = $amount === null ? $sum : (string) BigDecimal::of($sum ?? '0')->plus($amount);
+        }
+
+        return $sum;
+    }
+
+    /**
+     * What the scenario adds to the tax on profit, where that was worked out.
+     *
+     * More sales have theirs among the charges, and a distribution changes none.
+     *
+     * @param  array<string, mixed>  $answer
+     * @return list<array<string, mixed>>
+     */
+    private static function taxOnProfit(LegalScenarioDefinition $definition, array $answer): array
+    {
+        if (! isset($answer['effect']) || $definition->type === LegalScenarioType::SALES_GROWTH) {
             return [];
         }
 
-        return [[
-            'key' => 'goods',
-            'label' => 'The goods themselves, at their customs value',
-            'label_ar' => 'البضاعة نفسها، بقيمتها الجمركية',
-            'amount' => self::typed((string) $definition->decimal('customs_value'), (string) $definition->currency()),
-            'why' => 'What the supplier is paid, and on which day, is not part of this scenario.',
-            'why_ar' => 'ما يُدفع للمورّد، وفي أي يوم، ليس من هذا السيناريو.',
-        ]];
+        $changes = $definition->type === LegalScenarioType::RELOCATION
+            ? ScenarioEffect::onTheGroup($answer['effect'])
+            : ScenarioEffect::onTheCompany($answer['effect']);
+        $added = $changes['tax'] ?? null;
+
+        return $added === null || SupposedAmount::read($added)->high?->isPositive() !== true ? [] : [self::moreTax($added)];
+    }
+
+    /**
+     * The date an author gives says when something would happen, which is not when a tax on the
+     * profit of a whole period is paid.
+     *
+     * @return array<string, mixed>
+     */
+    private static function moreTax(Metric $added): array
+    {
+        return self::flow(
+            'tax_on_profit',
+            'Increase in tax on the profit of the period',
+            'زيادة الضريبة على ربح المدة',
+            $added,
+            undated: ['It falls due after the period it is charged on, and nothing here says on which day.', 'تُستحق بعد المدة التي تُفرض عليها، ولا شيء هنا يحدّد في أي يوم.'],
+        );
     }
 
     /**
@@ -106,18 +180,10 @@ final class ScenarioOutflows
             // taxes of the statement, and would be in it twice. Less tax is no payment at all.
             $added = $answer['tax']['change'] ?? $answer['tax']['liability'];
 
-            // The date an author gives says when sales would grow, which is not when a tax on the
-            // profit of a whole period is paid.
-            return $added->money()?->isPositive() === false ? [] : [self::flow(
-                'tax_on_profit',
-                'Increase in tax on the profit of the period',
-                'زيادة الضريبة على ربح المدة',
-                $added,
-                undated: ['It falls due after the period it is charged on, and nothing here says on which day.', 'تُستحق بعد المدة التي تُفرض عليها، ولا شيء هنا يحدّد في أي يوم.'],
-            )];
+            return $added->money()?->isPositive() === false ? [] : [self::moreTax($added)];
         }
 
-        return array_map(static fn (array $part): array => self::flow(
+        $flows = array_map(static fn (array $part): array => self::flow(
             (string) $part['component'],
             (string) $part['label'],
             (string) $part['label_ar'],
@@ -127,6 +193,12 @@ final class ScenarioOutflows
             place: $part['jurisdiction_id'] ?? null,
             rule: $part['rule_version_id'] ?? null,
         ), $answer['tax']['components'] ?? []);
+        $others = $definition->type === LegalScenarioType::IMPORT ? $definition->decimal('other_costs') : null;
+
+        // One consignment is paid for once, and what comes with it comes with it.
+        return $others === null
+            ? $flows
+            : [...$flows, self::flow('other_costs', 'Other costs', 'تكاليف أخرى', self::typed($others, (string) $definition->currency()), $on, undated: $undated)];
     }
 
     /**

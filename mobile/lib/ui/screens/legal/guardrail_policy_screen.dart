@@ -87,7 +87,10 @@ class GuardrailPolicyScreen extends StatelessWidget {
         now: now ?? (proposed == null ? latest : null),
         proposed: proposed,
         change: mayWrite && policy['state'] != 'ended'
-            ? RecordAct(t('change'), () => writePolicy(context, desk, id: id))
+            ? RecordAct(
+                t('change'),
+                () => openPage<int>(context, GuardrailPolicyForm(desk: desk, id: id)),
+              )
             : null,
       ),
       PolicyAbout(words, mapOf(policy['about'])),

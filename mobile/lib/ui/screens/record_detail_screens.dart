@@ -461,12 +461,24 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           : items.isEmpty
           ? _Unavailable(title: strings('state.empty'), body: strings('orders.noLines'))
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final line in items.whereType<Map>())
                   _Line(
                     line: line.cast<String, dynamic>(),
                     currency: currency,
                     decimals: data['currency_decimals'] as int?,
+                  ),
+                // What is not known about them, in the server's own words.
+                for (final remark
+                    in ((data['items_remarks'] as List?) ?? const []).whereType<Map>())
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: ProseText(
+                      '${remark[strings.locale.languageCode] ?? remark['en'] ?? ''}',
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: 11.5, color: PremierColors.of(context).subtle),
+                    ),
                   ),
               ],
             ),
@@ -1302,6 +1314,14 @@ class _Line extends StatelessWidget {
                   color: PremierColors.of(context).subtle,
                 ),
               ),
+            ),
+          // What the line counts as, where that is something else than goods. One whose kind Odoo has
+          // not said looks like a sale and may be the cost of one; the sentence beneath the lines
+          // says why.
+          if (const {'down_payment', 'kind_not_said'}.contains(line['counts_as']))
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: aside([strings('orders.countsAs.${line['counts_as']}')]),
             ),
           if (!isNote) ...[
             const SizedBox(height: 4),
