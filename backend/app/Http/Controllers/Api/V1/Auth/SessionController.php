@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Sync\DataSource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
@@ -24,14 +26,19 @@ class SessionController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        // Whoever looks after the accounts knows them all. Everybody else is told of those behind the
+        // companies they may choose between, and learns of no other.
+        $accounts = $user->is_owner || $user->hasPermission(Permissions::ADMIN_MANAGE_ODOO)
+            ? null
+            : app(ScopeSelection::class)->accountsBehind($user);
 
         return response()->json([
             'user' => new UserResource($user->load(UserResource::relations())),
             'server_time' => now()->toIso8601String(),
             // The badge follows where the data actually comes from — the active connection's
             // provider — not an environment flag that can be left on after go-live.
-            'demo_mode' => DataSource::isDemo(),
-            'data_source' => DataSource::describe(),
+            'demo_mode' => DataSource::isDemo($accounts),
+            'data_source' => DataSource::describe($accounts),
         ]);
     }
 

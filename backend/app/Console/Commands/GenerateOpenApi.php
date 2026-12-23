@@ -1071,10 +1071,16 @@ final class GenerateOpenApi extends Command
                         'server_time' => ['type' => 'string', 'format' => 'date-time'],
                         'demo_mode' => [
                             'type' => 'boolean',
-                            'description' => 'Follows the active connection\'s provider, not an environment flag — '
-                                .'so it cannot be left true after go-live.',
+                            'description' => 'Whether any Odoo account behind the companies this account may choose '
+                                .'between shows demonstration data. It follows the provider of each, not an '
+                                .'environment flag, so it cannot be left true after go-live.',
                         ],
-                        'data_source' => ['type' => 'string', 'description' => 'Where the figures on this server come from.'],
+                        'data_source' => [
+                            'type' => 'object',
+                            'description' => 'Where the figures come from, account by account (`connections`). Only '
+                                .'the accounts behind the companies this account may choose between are named, '
+                                .'unless it looks after the accounts.',
+                        ],
                     ],
                     'required' => ['user', 'server_time', 'demo_mode', 'data_source'],
                 ],

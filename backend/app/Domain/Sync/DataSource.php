@@ -45,9 +45,10 @@ final class DataSource
         'bank_statements', 'bank_statement_lines', 'document_papers',
     ];
 
-    public static function isDemo(): bool
+    /** @param  list<int>|null  $accounts  as {@see describe()} takes them */
+    public static function isDemo(?array $accounts = null): bool
     {
-        return self::describe()['state'] !== 'live';
+        return self::describe($accounts)['is_demo'];
     }
 
     /**
@@ -69,11 +70,17 @@ final class DataSource
      *
      * A disabled account is not read from, so it does not colour the answer.
      *
+     * Somebody who reads some of the accounts is answered from those alone. The name of an account is
+     * itself a fact about the owner's business, and one they do not read is on no screen of theirs.
+     *
+     * @param  list<int>|null  $accounts  null for every one there is
      * @return array{provider: ?string, state: 'demo'|'live'|'mixed'|'unknown', is_demo: bool, live_since: ?string, connections: list<array{id:int, name:string, provider:string, state:string, live_since:?string}>}
      */
-    public static function describe(): array
+    public static function describe(?array $accounts = null): array
     {
-        $connections = OdooConnection::activeConnections();
+        $connections = OdooConnection::activeConnections()
+            ->filter(static fn (OdooConnection $connection): bool => $accounts === null || in_array((int) $connection->id, $accounts, true))
+            ->values();
 
         if ($connections->isEmpty()) {
             $demo = (bool) config('premier.demo_mode');
