@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 14770,
+    "count": 14772,
     "web_count": 13020,
-    "handset_count": 10427,
+    "handset_count": 10437,
     "keys": [
         "abc.bandCount",
         "abc.boundaryTitle",
@@ -14251,6 +14251,8 @@
         "state.errorBody",
         "state.forbidden",
         "state.forbiddenBody",
+        "state.forbiddenNeeds",
+        "state.forbiddenNeedsOne",
         "state.notRefreshed",
         "state.notRefreshedError",
         "state.notRefreshedForbidden",
