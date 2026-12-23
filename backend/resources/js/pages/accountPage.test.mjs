@@ -152,6 +152,34 @@ test('a linked account of Google or Apple is named and can be taken off', async 
     });
 });
 
+test('a device is asked about before it is signed out', async () => {
+    const devices = [
+        { id: 4, name: 'This browser', current: true, created_at: '2026-12-22T08:00:00Z', last_used_at: null },
+        { id: 7, name: 'Old telephone', current: false, created_at: '2026-10-01T08:00:00Z', last_used_at: null },
+    ];
+    const mine = account({}, {
+        answers: {
+            '/auth/sessions': () => ({ data: devices }),
+            'DELETE /auth/sessions/7': () => { devices.pop(); return { message: 'Signed out.' }; },
+        },
+    });
+    const ended = (page) => page.asked.filter(({ method, path }) => method === 'DELETE' && path.startsWith('/auth/sessions'));
+
+    await look(mine, 'en', async (page) => {
+        await page.click('Sign out This browser');
+        assert.match(page.text(), /You are signed out here, and sign in again with your password\./);
+        await page.click('Cancel');
+        await page.click('Sign out Old telephone');
+        assert.match(page.text(), /Whoever uses it has to sign in there again\./);
+        assert.equal(ended(page).length, 0);
+
+        await page.click('Sign out');
+        assert.deepEqual(ended(page).map(({ path }) => path), ['/auth/sessions/7']);
+        assert.doesNotMatch(page.text(), /Old telephone/);
+        assert.match(page.text(), /This browser/);
+    });
+});
+
 test('a password is changed from here, and why it was not is said beside it', async () => {
     const mine = account({}, {
         answers: {

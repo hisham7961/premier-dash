@@ -46,24 +46,25 @@ async function passwordChanged(answer) {
     await sessions.load();
 }
 
-async function revoke(session) {
-    try {
-        await authApi.revokeSession(session.id);
-        if (session.current) {
-            auth.forceSignOut();
-            router.push('/login');
-            return;
-        }
-        await sessions.load();
-    } catch (cause) {
-        ui.toast(cause.message, 'danger');
-    }
-}
-
-/* What is asked about twice: signing out everywhere, and taking a linked account off. */
+/* What is asked about twice: signing a device out, or all of them, and taking a linked account off. */
 const { busy, refusals, run, forget } = useAct();
+const ending = ref(null);
 const leaving = ref(false);
 const removing = ref(null);
+
+function askToEnd(session) {
+    forget();
+    ending.value = session;
+}
+
+async function end() {
+    if (!await run(() => authApi.revokeSession(ending.value.id))) return;
+    const here = ending.value.current;
+    ending.value = null;
+    if (!here) return sessions.load();
+    auth.forceSignOut();
+    router.push('/login');
+}
 
 function askToLeave() {
     forget();
@@ -193,7 +194,9 @@ if (!auth.isFromOutside) onMounted(identities.load);
                             <span v-if="session.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(session.last_used_at, locale) }}</span>
                         </p>
                     </div>
-                    <UiButton size="sm" variant="ghost" @click="revoke(session)">{{ t('settings.revoke') }}</UiButton>
+                    <UiButton size="sm" variant="ghost" :aria-label="t('settings.revokeOf', { device: session.name })" @click="askToEnd(session)">
+                        {{ t('settings.revoke') }}
+                    </UiButton>
                 </li>
             </ul></FirstFew>
         </UiCard>
@@ -218,6 +221,18 @@ if (!auth.isFromOutside) onMounted(identities.load);
             :refusals="refusals"
             @close="removing = null"
             @done="unlink"
+        />
+        <ActDialog
+            :open="ending !== null"
+            size="sm"
+            danger
+            :title="t('settings.revokeOf', { device: ending?.name ?? '' })"
+            :body="t(ending?.current ? 'settings.revokeHereBody' : 'settings.revokeBody')"
+            :action="t('settings.revoke')"
+            :busy="busy"
+            :refusals="refusals"
+            @close="ending = null"
+            @done="end"
         />
         <ActDialog
             :open="leaving"

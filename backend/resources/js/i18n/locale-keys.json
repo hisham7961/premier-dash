@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 17184,
-    "web_count": 15249,
+    "count": 17187,
+    "web_count": 15252,
     "handset_count": 12957,
     "keys": [
         "abc.bandCount",
@@ -16596,6 +16596,9 @@
         "settings.revoke",
         "settings.revokeAll",
         "settings.revokeAllBody",
+        "settings.revokeBody",
+        "settings.revokeHereBody",
+        "settings.revokeOf",
         "settings.role",
         "settings.secondFactor.add",
         "settings.secondFactor.code",

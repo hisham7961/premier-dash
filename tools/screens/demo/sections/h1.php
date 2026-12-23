@@ -92,7 +92,7 @@ return static function (LegalDemoWorld $world): void {
         $yearly('employment', 'staff.return', 'Report the staff employed in the free zone (example)', 'الإفصاح عن العاملين في المنطقة الحرة (مثال)', 12, 28, [
             'when' => ['all' => [
                 ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 10]],
-                ['compare' => ['input' => 'classified', 'op' => '=', 'value' => 'free_zone_person']],
+                ['compare' => ['input' => 'classified', 'op' => '=', 'value' => 'FZ-1']],
             ]],
             'reads' => [
                 'staff' => ['type' => 'integer', 'source' => 'fact', 'fact_key' => LegalFactKey::EMPLOYEE_COUNT],
