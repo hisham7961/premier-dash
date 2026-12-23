@@ -89,6 +89,7 @@ use App\Domain\Legal\Workspace\Search\AreasByName;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Quality\LegalReadiness;
+use App\Domain\Quality\TaxAgreement;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Http\Support\AskableRecords;
@@ -123,6 +124,7 @@ use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
+use App\Providers\Legal\TaxInThreePlaces;
 use App\Providers\Legal\TaxLinesOfTheBooks;
 use App\Providers\Legal\TradeInProducts;
 use App\Providers\Legal\WhatIsThere;
@@ -210,6 +212,7 @@ class LegalServiceProvider extends ServiceProvider
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
+        $this->app->scoped(TaxAgreement::class, TaxInThreePlaces::class);
 
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);

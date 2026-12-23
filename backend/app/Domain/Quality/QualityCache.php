@@ -34,11 +34,12 @@ use Illuminate\Support\Facades\Cache;
  *   - the companies and connections in scope, spelled out rather than described, because two
  *     scopes that describe alike must still not share an answer;
  *   - the reader's permissions, because a check behind one is reported as not permitted rather
- *     than run, and that is part of the answer;
+ *     than run, and that is part of the answer; and whether they may have amounts of tax here,
+ *     because a file asks for more than a page does and is no place for what was read on one;
  *   - which checks were asked for, because a narrowed report says it looked at a subset and must
  *     never be served to a reader who asked for all of them;
  *   - for a reader of the legal records, which of them are in view and the last thing recorded about
- *     them, because no sync cycle moves when a person writes one down.
+ *     them or decided on a rule, because no sync cycle moves when a person writes one down.
  *
  * WHAT IS STORED
  * --------------
@@ -129,6 +130,7 @@ final class QualityCache
             .':n'.implode('.', $connections)
             .':k'.substr(hash('sha256', implode(',', $checks)), 0, 12)
             .':p'.substr(hash('sha256', implode(',', $permissions)), 0, 12)
+            .':t'.($scope->user->mayReadFiguresOf(TaxAgreement::PERMISSION) ? 1 : 0)
             .($scope->user->hasPermission(LegalReadiness::PERMISSION) ? ':l'.app(LegalReadiness::class)->fingerprint() : '');
     }
 

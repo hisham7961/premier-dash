@@ -123,7 +123,10 @@ final class QualityCenter
 
             $permission = $check->permission();
 
-            if ($permission !== null && ! $scope->user->mayReadFiguresOf($permission)) {
+            // Who may be told at all comes first: asking for a permission while a file is written marks the
+            // file as one its figures were left out of.
+            if (($check instanceof AsksWhoIsReading && ! $check->isFor($scope->user))
+                || ($permission !== null && ! $scope->user->mayReadFiguresOf($permission))) {
                 $notPermitted++;
 
                 continue;

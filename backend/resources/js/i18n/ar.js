@@ -16118,6 +16118,7 @@ export default {
         },
         dataset: {
             legal_records: 'السجلات القانونية',
+            tax_figures: 'أرقام الضريبة',
         },
         evidence: {
             table: 'الجدول',
@@ -16155,6 +16156,15 @@ export default {
             details_missing: 'البيانات الناقصة',
             held_back: 'ما يوقف الإقفال',
             not_known: 'ما تعذّرت معرفته',
+            in_the_books: 'في الدفاتر',
+            by_the_rules: 'وفق القواعد المعتمدة',
+            on_the_register: 'في السجل',
+            apart: 'الفرق',
+            periods_compared: 'الفترات التي قورنت',
+            periods_apart: 'الفترات المختلفة',
+            periods_not_compared: 'فترات لم تُقارن',
+            taxes: 'الضرائب',
+            taxes_not_compared: 'ضرائب لم تُقارن',
         },
     },
 

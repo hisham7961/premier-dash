@@ -15398,6 +15398,7 @@ export default {
         },
         dataset: {
             legal_records: 'Legal records',
+            tax_figures: 'Tax figures',
         },
         evidence: {
             table: 'Table',
@@ -15435,6 +15436,15 @@ export default {
             details_missing: 'Missing details',
             held_back: 'Holding the close back',
             not_known: 'Could not be told',
+            in_the_books: 'In the books',
+            by_the_rules: 'By the approved rules',
+            on_the_register: 'On the register',
+            apart: 'Difference',
+            periods_compared: 'Periods compared',
+            periods_apart: 'Periods that differ',
+            periods_not_compared: 'Periods not compared',
+            taxes: 'Taxes',
+            taxes_not_compared: 'Taxes not compared',
         },
     },
 

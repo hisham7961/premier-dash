@@ -14,7 +14,6 @@ use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RegisteredPlace;
-use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -271,11 +270,8 @@ final class BooksFilingFigures implements FilingFigures
     private static function registeredIn(Jurisdiction $place, string $kind, Company|LegalEntity $book, string $from, string $to): RegisteredPlace|Metric|null
     {
         $entity = $kind === CorporateTaxComputation::KIND ? null : self::entityOf($book);
-        $home = $entity instanceof LegalEntity ? RegisteredPlaces::homeOf($entity) : '';
 
-        return $home === '' || strtoupper((string) $place->country_code) === $home
-            ? null
-            : RegisteredPlaces::holding(RuleWorkings::placesAbroad($kind, $entity, $from, $to), $place) ?? RegisteredPlaces::whyNone($place);
+        return $entity instanceof LegalEntity ? RuleWorkings::registeredIn($place, $kind, $entity, $from, $to) : null;
     }
 
     /**
