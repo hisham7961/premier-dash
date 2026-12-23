@@ -480,6 +480,7 @@ class LetterTasks extends LetterPart {
                 final people = await open.desk.holders(
                   'correspondence_action',
                   company: letter['company_id'],
+                  letter: letter['id'],
                 );
                 if (!context.mounted) return null;
 

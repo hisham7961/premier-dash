@@ -1499,6 +1499,8 @@ final class LegalEntityIsolationTest extends TestCase
         'parent_id' => null,
         'record_id' => ComplianceRecord::class,
         'parent_record_id' => ComplianceRecord::class,
+        'task' => Task::class,
+        'letter' => LegalCorrespondence::class,
         'assigned_to' => null,
     ];
 

@@ -141,6 +141,9 @@ final class WhatTheOfficerMakesTest extends TestCase
             self::assertNull($row['from'], $list);
         }
 
+        $onTheBoard = fn (): array => $this->callAs($this->owner, 'GET', '/api/v1/legal/tasks')->assertOk()->json('data.0');
+        self::assertSame([$task, $clerk->id, null], [$onTheBoard()['id'], $onTheBoard()['assigned_to'], $onTheBoard()['assigned_by']]);
+
         $said = $this->toldTo($clerk);
         self::assertStringContainsString('Given by the legal officer on 10 December 2026.', $said->body);
         self::assertStringContainsString('الإسناد من المسؤول القانوني بتاريخ', $said->body_ar);
@@ -153,6 +156,7 @@ final class WhatTheOfficerMakesTest extends TestCase
         $row = $this->listed($next, self::INBOX, $task);
         self::assertSame(['made', 'open', 'open_work', 'work'], $this->markOn($row));
         self::assertSame($this->owner->name, $row['from']['name']);
+        self::assertSame([$next->id, $this->owner->id], [$onTheBoard()['assigned_to'], $onTheBoard()['assigned_by']]);
         self::assertStringContainsString($this->owner->name, $this->toldTo($next)->body);
     }
 

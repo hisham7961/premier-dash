@@ -10,6 +10,7 @@ use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\WorkIsAbout;
+use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -27,7 +28,8 @@ final class TaskDates implements DatedRecords
             $span->ofTheEntity(Task::query())
                 ->when(! $span->withSettled, fn (Builder $q): Builder => $q->live()),
             'target_on',
-        )->withSubjectNamed()->orderBy('target_on')->orderBy('id')->get();
+        )->withSubjectNamed()->orderBy('target_on')->orderBy('id')->get()
+            ->loadMorph('subject', [LegalCorrespondence::class => ['paperAsFiled']]);
 
         foreach ($tasks as $task) {
             yield new CalendarEntry(
@@ -48,6 +50,8 @@ final class TaskDates implements DatedRecords
                 // Nor is what stands in an area that asks for more ever repeated in a notice.
                 namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true) || WorkIsAbout::asksForMore($task->subject),
                 tellsOfHarm: $task->kind === Task::REPORT_ACTION,
+                // What there is to do about a letter is for whoever reaches the letter.
+                filedUnder: $task->subject instanceof LegalCorrespondence ? $task->subject->filedUnder() : [],
             );
         }
     }

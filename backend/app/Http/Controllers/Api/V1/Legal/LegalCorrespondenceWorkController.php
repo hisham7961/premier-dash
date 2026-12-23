@@ -9,7 +9,6 @@ use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Products\WordsAboutAPerson;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
-use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Models\LegalCorrespondence;
@@ -111,16 +110,11 @@ final class LegalCorrespondenceWorkController extends Controller
 
         $to = isset($data['assign_to']) ? User::query()->find((int) $data['assign_to']) : null;
 
-        if (isset($data['assign_to'])) {
-            $problems = $to === null
-                ? ['assignee_not_found']
-                : WorkHolder::problems($to, (int) $correspondence->legal_entity_id, $correspondence->company_id === null ? null : (int) $correspondence->company_id);
-
-            if ($problems !== []) {
-                return $this->view::refused($problems);
-            }
+        if (isset($data['assign_to']) && $to === null) {
+            return $this->view::refused(['assignee_not_found']);
         }
 
+        // The board asks of whoever is named whether they reach this letter.
         [$task, $problems] = $this->board->openFor(
             $correspondence,
             Task::CORRESPONDENCE_ACTION,

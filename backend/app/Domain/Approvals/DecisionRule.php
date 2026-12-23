@@ -27,6 +27,9 @@ interface DecisionRule
     /**
      * Why it cannot be decided this way now, or nothing.
      *
+     * Asked too of whoever takes back what somebody else asked for. There only `not_permitted` counts,
+     * which says that the record behind it is kept from them.
+     *
      * @param  string  $decision  one of `Approval::DECIDED`
      * @return list<string>
      */

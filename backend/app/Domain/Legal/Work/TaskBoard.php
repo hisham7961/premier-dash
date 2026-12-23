@@ -111,6 +111,7 @@ final class TaskBoard
             $scope['company_id'] ?? null,
             // An adviser holds the verdict they were asked for, and nothing else under that name.
             $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
+            $subject,
         ) ?: self::against($subject, $assignTo));
 
         if ($problems !== []) {
@@ -239,7 +240,8 @@ final class TaskBoard
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             $task->company_id === null ? null : (int) $task->company_id,
             (string) $task->kind,
-        ) ?: self::against(self::isAbout($task), $person);
+            $task->subject,
+        ) ?: self::against(self::askedForIn($task), $person);
     }
 
     /**
@@ -448,21 +450,21 @@ final class TaskBoard
     }
 
     /**
-     * What this work is about. What a closing asked for is read past the companies being looked at: whoever
-     * may see the work may open that company, and is not always looking at it.
+     * What a closing asked for, where that is what this work is. Read past the companies being looked at:
+     * whoever may see the work may open that company, and is not always looking at it.
      */
-    private static function isAbout(Task $task): ?Model
+    private static function askedForIn(Task $task): ?ClosingBlocker
     {
         return (string) $task->subject_type === (new ClosingBlocker)->getMorphClass()
             ? ClosingBlocker::query()->withoutCompanyScope()->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()])->find($task->subject_id)
-            : $task->subject;
+            : null;
     }
 
     /**
      * What the thing itself has against this person having it, beyond what any such work takes.
      *
      * Answering for a closing is work on it, and whoever reviews or approves the period does none of that.
-     * Everything else is for whoever may open it: {@see WorkIsAbout}.
+     * Whether they may open it at all is asked before: {@see WorkIsAbout}.
      *
      * @return list<string>
      */
@@ -470,9 +472,7 @@ final class TaskBoard
     {
         $period = $subject instanceof ClosingBlocker ? $subject->period : null;
 
-        return $period === null
-            ? WorkIsAbout::to($person)->problems($subject)
-            : array_values(array_filter([ClosingDuties::whyNotAsk($period, $person)]));
+        return array_values(array_filter([$period === null ? null : ClosingDuties::whyNotAsk($period, $person)]));
     }
 
     /**

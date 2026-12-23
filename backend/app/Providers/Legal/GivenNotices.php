@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\PagesOfParts;
 use App\Domain\Legal\Cases\CaseVocabulary;
@@ -17,6 +18,7 @@ use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalCase;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
@@ -185,6 +187,12 @@ final class GivenNotices
         foreach ($given as $task) {
             // Whoever an adviser asked is told of the request itself. Whoever was given it since is told here.
             if ($task->subject instanceof LegalAdviceRequest && (int) $task->subject->asked_by === (int) $task->assigned_by) {
+                continue;
+            }
+
+            // Whoever has lost the letter since is not told what there is to do about it.
+            if ($task->subject instanceof LegalCorrespondence && ($task->assignee === null
+                || LegalEntityContext::keptFrom($task->assignee, (int) $task->legal_entity_id, $task->subject->filedUnder()) !== [])) {
                 continue;
             }
 

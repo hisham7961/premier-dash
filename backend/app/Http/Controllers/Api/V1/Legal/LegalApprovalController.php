@@ -344,13 +344,10 @@ class LegalApprovalController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        $user = $request->user();
         $this->withheld = $this->elsewhere->among([$approval]);
 
-        // Whoever asked may always. For anybody else it takes reaching the company it is about.
-        [$row, $problems] = (int) $approval->requested_by === (int) $user->id || $this->withheld === []
-            ? $this->gate->withdraw((int) $approval->id, $user, $data['note'] ?? null)
-            : [null, ['not_permitted']];
+        // Whoever asked may always. For anybody else it takes reaching what it is about, which the gate asks.
+        [$row, $problems] = $this->gate->withdraw((int) $approval->id, $request->user(), $data['note'] ?? null);
 
         return $this->answer($approval, $row, $problems, $request);
     }

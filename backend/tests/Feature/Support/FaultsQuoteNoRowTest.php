@@ -115,6 +115,17 @@ final class FaultsQuoteNoRowTest extends TestCase
     }
 
     #[Test]
+    public function a_trace_says_which_calls_led_there_and_not_what_they_were_called_with(): void
+    {
+        $thrown = static fn (string $name): RuntimeException => new RuntimeException('Refused.');
+
+        self::assertArrayNotHasKey('args', $thrown(self::NAME)->getTrace()[0]);
+
+        // Before the application has begun, the settings of the image are all there is.
+        self::assertMatchesRegularExpression('/^zend\.exception_ignore_args\s*=\s*On$/m', (string) file_get_contents(base_path('../infrastructure/php/php.ini')));
+    }
+
+    #[Test]
     public function every_log_that_writes_somewhere_is_cleaned(): void
     {
         $open = array_keys(array_filter(

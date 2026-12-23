@@ -31,6 +31,9 @@ class RunAiBenchmark implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public int $tries = 3;
 
+    /** @var list<int> whoever did not answer a moment ago does not answer now either */
+    public array $backoff = [60, 300];
+
     public int $timeout = 600;
 
     public function __construct(public readonly int $runId) {}

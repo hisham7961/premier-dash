@@ -155,10 +155,15 @@ final class ActsWanted
         );
     }
 
-    /** @return list<WantedAct> letters to the entity whose confirmed day to answer is near or gone */
+    /**
+     * Letters to the entity whose confirmed day to answer is near or gone, as far as whoever the review is for
+     * could open them: the request is put in their name.
+     *
+     * @return list<WantedAct>
+     */
     private function letters(LegalEntity $entity, string $until): array
     {
-        return LegalCorrespondence::query()
+        return LegalCorrespondence::query()->openToWhoeverAsks()
             ->where('legal_entity_id', $entity->id)
             ->unanswered()->dueBetween('0001-01-01', $until)
             ->orderBy('response_due_at')->get()
