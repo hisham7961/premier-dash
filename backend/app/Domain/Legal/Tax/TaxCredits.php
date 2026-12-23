@@ -289,7 +289,7 @@ final class TaxCredits extends TaxLedger
             return ($input['withheld_from'] ?? null) === null ? [] : ['missing:document_id'];
         }
 
-        return LegalDocument::query()->whereKey((int) $paper)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown:document_id'];
+        return LegalDocument::query()->openToWhoeverAsks()->whereKey((int) $paper)->where('legal_entity_id', $entity->id)->exists() ? [] : ['unknown:document_id'];
     }
 
     /** @return array<string, mixed> */

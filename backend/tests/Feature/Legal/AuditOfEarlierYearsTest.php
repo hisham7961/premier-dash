@@ -28,12 +28,15 @@ use App\Models\Partner;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
+use Tests\Support\LooksForAFigure;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
@@ -49,6 +52,7 @@ final class AuditOfEarlierYearsTest extends TestCase
 {
     use BuildsAnApprovedRule;
     use KeepsBooks;
+    use LooksForAFigure;
     use RefreshDatabase;
     use RunsATaxLedger;
     use SignsInAfresh;
@@ -204,7 +208,7 @@ final class AuditOfEarlierYearsTest extends TestCase
         self::assertSame('finding_figures', $seen['withheld'][0]['what']);
         self::assertSame([null, 'not_permitted'], [$seen['findings'][0]['figures'], $seen['findings'][0]['figures_state']]);
         self::assertSame([null], array_unique(array_column($seen['periods'], 'compared')));
-        self::assertStringNotContainsString('2016', (string) json_encode([$seen['findings'], $seen['periods']]));
+        self::assertFigureNowhere('2016', [$seen['findings'], $seen['periods']]);
     }
 
     #[Test]
@@ -223,7 +227,10 @@ final class AuditOfEarlierYearsTest extends TestCase
         $this->callAs($this->owner, 'POST', $this->address().'/'.$run['id'].'/passes')->assertOk();
         Queue::assertPushed(CarryLegalAudit::class, 1);
 
-        (new CarryLegalAudit((int) $this->entity->id, (int) $run['id']))->failed(null);
+        // A worker lets go of the place it held in the queue as soon as it begins, and then it was cut off.
+        $job = new CarryLegalAudit((int) $this->entity->id, (int) $run['id']);
+        (new UniqueLock(Cache::store()))->release($job);
+        $job->failed(null);
         self::assertTrue($this->opened((int) $run['id'])['waits_for_somebody']);
         $this->callAs($this->owner, 'POST', $this->address().'/'.$run['id'].'/passes')->assertOk()->assertJsonPath('data.waits_for_somebody', false);
         Queue::assertPushed(CarryLegalAudit::class, 2);
