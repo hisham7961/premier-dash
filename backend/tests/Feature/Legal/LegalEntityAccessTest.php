@@ -258,6 +258,23 @@ final class LegalEntityAccessTest extends TestCase
         $this->grant($inside, $this->standalone, ['kind' => 'advisor']);
     }
 
+    /** What an account opens is weighed when it is recovered. What it has can be taken from it at any time. */
+    #[Test]
+    public function an_account_that_is_being_recovered_is_let_in_nowhere_new_until_that_is_over(): void
+    {
+        $colleague = $this->colleague('sara');
+        $id = $this->give($this->manager, $this->linked, ['until' => now()->addWeek()->toDateString()])->assertCreated()->json('data.id');
+        $colleague->forceFill(['recovering_since' => now()])->save();
+
+        // A longer end is a new decision too.
+        $this->refused($this->manager, $this->linked, ['until' => null], 'is_being_let_back_in');
+        self::assertSame([$id], UserLegalEntityAccess::query()->whereNull('revoked_at')->pluck('id')->all());
+        $this->actingAs($this->manager)->postJson($this->access($this->linked)."/{$id}/revocation", ['reason' => 'Left the finance team'])->assertOk();
+
+        $colleague->forceFill(['recovering_since' => null])->save();
+        $this->give($this->manager, $this->linked, ['until' => null])->assertCreated();
+    }
+
     #[Test]
     public function the_list_says_how_each_person_gets_in_and_names_nobody_the_reader_may_not_know_of(): void
     {

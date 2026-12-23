@@ -116,6 +116,7 @@ final class EngagementDesk
     public function problems(User $by, LegalEntity $entity, EngagementTerms $terms): array
     {
         return array_values(array_unique([
+            ...$this->problemsWithTheAccount($terms),
             ...$this->problemsWithTheWords($terms),
             ...$this->problemsWithTheDays($terms),
             ...$this->problemsWithTheGiver($by, $entity, $terms),
@@ -227,6 +228,17 @@ final class EngagementDesk
         $engagement->update(['revoked_at' => now(), 'revoked_by' => $by->id, 'revoked_reason' => trim($reason)]);
 
         return [$engagement, []];
+    }
+
+    /**
+     * What an account opens is weighed when it is recovered, so it stays as it is until that is over. The
+     * row is held where somebody decides, and a recovery opened at the same moment waits for the decision.
+     *
+     * @return list<string>
+     */
+    private function problemsWithTheAccount(EngagementTerms $terms): array
+    {
+        return User::query()->whereKey($terms->adviserId)->lockForUpdate()->value('recovering_since') === null ? [] : ['is_being_let_back_in'];
     }
 
     /** @return list<string> */

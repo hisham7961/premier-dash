@@ -21,6 +21,7 @@ return [
         'nobody_signs_in_with_that' => 'No active account signs in with that name. The account has to exist first.',
         'an_owner_reaches_everything' => 'This person is an owner and already reaches every entity.',
         'your_own_access' => 'You cannot change your own access. Ask a colleague who may.',
+        'is_being_let_back_in' => 'This person is being let back into their account now. Give them the access once that is over.',
         'already_through_a_company' => 'This person already reaches the entity through a company they hold. Taking that company away has to be enough to end it, so no second access is given.',
         'engaged_and_not_let_in' => 'This is an outside adviser\'s account. Engage them on the advisers page, which also records what for and what it opens.',
         'reason_missing' => 'Say why the access ends.',

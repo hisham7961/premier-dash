@@ -373,6 +373,34 @@ final class AdviserEngagementTest extends TestCase
             ->assertJsonPath('data.state', Engagement::STANDING);
     }
 
+    /** What an account opens is weighed when it is recovered, so nobody asks for more then and nobody says yes to it. */
+    #[Test]
+    public function an_adviser_who_is_being_let_back_in_is_engaged_once_that_is_over(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $first = $this->person(self::RUNS_THE_ADVISERS);
+        $second = $this->person([...self::RUNS_THE_ADVISERS, Permissions::REPORTS_EXPORT]);
+        AppSetting::set(ApprovalOperation::SECOND_PERSON_SETTING, [ApprovalOperation::ADVISER_ENGAGE], 'legal');
+        $ask = fn (): TestResponse => $this->callAs($first, 'POST', $this->engagementsUrl(), $this->terms($adviser));
+
+        $adviser->forceFill(['recovering_since' => now()])->save();
+        $ask()->assertUnprocessable()->assertJsonPath('problems', ['is_being_let_back_in'])
+            ->assertJsonPath('details.0.ar', __('legal_advisers.problems.is_being_let_back_in', locale: 'ar'));
+
+        $adviser->forceFill(['recovering_since' => null])->save();
+        $approval = Approval::query()->withoutGlobalScopes()->findOrFail($ask()->assertCreated()->json('meta.approval_id'));
+        $decide = fn (): TestResponse => $this->callAs($second, 'POST', '/api/v1/legal/approvals/'.$approval->id.'/approval', ['seen_digest' => $approval->payload_digest]);
+
+        // The recovery was opened after somebody had asked.
+        $adviser->forceFill(['recovering_since' => now()])->save();
+        $decide()->assertUnprocessable()->assertJsonPath('problems', ['is_being_let_back_in']);
+        self::assertSame(0, UserLegalEntityAccess::query()->where('user_id', $adviser->id)->count());
+
+        $adviser->forceFill(['recovering_since' => null])->save();
+        $decide()->assertOk();
+        self::assertSame(1, UserLegalEntityAccess::query()->where('user_id', $adviser->id)->count());
+    }
+
     // ── What it opens, and where it ends ──────────────────────────────────────────────
 
     /** @return iterable<string, array{bool, string}> whether somebody ends it, and what the adviser is told */
