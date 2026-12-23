@@ -21,6 +21,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
+import 'jurisdiction_screen.dart' show RulesInForce;
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -43,19 +44,113 @@ class RulesScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       follows: const {ViewPart.place},
-      regions: (context, subject) => [
-        AsyncSection<(Json, Json)>(
-          rows: 6,
-          panel: true,
-          load: () => bothOf(desk.rules.inHand(subject.view), desk.rules.subjects(subject.view)),
-          builder: (context, answers) => _Rules(
-            desk: desk,
-            inHand: answers.$1,
-            subjects: rowsOf(answers.$2['data']),
-            viewed: subject.viewed,
+      // An adviser from outside reads the law of the place of whoever engaged them.
+      entity: auth.fromOutside,
+      regions: (context, subject) => auth.fromOutside
+          ? _forAnAdviser(context, desk, subject)
+          : [
+              AsyncSection<(Json, Json)>(
+                rows: 6,
+                panel: true,
+                load: () =>
+                    bothOf(desk.rules.inHand(subject.view), desk.rules.subjects(subject.view)),
+                builder: (context, answers) => _Rules(
+                  desk: desk,
+                  inHand: answers.$1,
+                  subjects: rowsOf(answers.$2['data']),
+                  viewed: subject.viewed,
+                ),
+              ),
+            ],
+    );
+  }
+
+  /// The rules in force first, and then what is on record of any place. What is still being prepared
+  /// is with those who prepare it.
+  List<Widget> _forAnAdviser(BuildContext context, Desk desk, LegalSubject subject) {
+    final strings = Strings.of(context);
+    final place = mapOrNull(subject.entity['jurisdiction']);
+
+    return [
+      if (place != null)
+        RulesInForce(
+          desk: desk,
+          place: idOf(place['id']),
+          more: LinkLine(
+            isolated(nameOf(strings, place) ?? ''),
+            () => openPlace(context, desk, place['id']),
           ),
         ),
-      ],
+      AsyncSection<Json>(
+        rows: 6,
+        panel: true,
+        load: () => desk.rules.subjects(subject.view),
+        builder: (context, answer) => _OnRecord(
+          desk: desk,
+          subjects: rowsOf(answer['data']),
+          empty: strings('legal.law.nothingOnRecord'),
+        ),
+      ),
+      ExplainNotes([
+        strings('legal.law.howShips'),
+        strings('legal.law.howApproved'),
+      ], title: strings('legal.law.howTitle')),
+    ];
+  }
+}
+
+/// The subjects somebody wrote law for, wherever they apply.
+class _OnRecord extends StatelessWidget {
+  const _OnRecord({
+    required this.desk,
+    required this.subjects,
+    required this.empty,
+    this.onOpen,
+    this.more,
+  });
+
+  final Desk desk;
+  final List<Json> subjects;
+
+  /// Said where there is none.
+  final String empty;
+
+  /// Opens one of them. Null where its page is not this reader's.
+  final void Function(Object? subject)? onOpen;
+
+  /// The way on from here, where there is one.
+  final Widget? more;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return FirstFew(
+      count: subjects.length,
+      most: 14,
+      builder: (context, shown, rest) => RowsCard(
+        title: strings('legal.law.onRecord'),
+        empty: empty,
+        rows: [
+          for (final row in subjects.take(shown))
+            RowTile(
+              title: isolated(titleIn(strings, row) ?? ''),
+              chips: [
+                StatusChip(
+                  saidOf(strings, row['standing']) ?? '',
+                  tone: standingTone(context, mapOf(row['standing'])['code']),
+                ),
+                if (row['test_only'] == true) StatusChip(strings('legal.law.invented')),
+              ],
+              lines: [
+                nameOf(strings, row['jurisdiction']),
+                if (mapOrNull(row['version']) case final version?) versionLine(strings, version),
+              ],
+              onTap: onOpen == null ? null : () => onOpen!(row['id']),
+            ),
+        ],
+        foot: [...rest, ?more],
+      ),
     );
   }
 }
@@ -107,41 +202,15 @@ class _Rules extends StatelessWidget {
             ProseText(strings('legal.law.atADesk'), style: small),
           ],
         ),
-        FirstFew(
-          count: subjects.length,
-          most: 14,
-          builder: (context, shown, more) => RowsCard(
-            title: strings('legal.law.onRecord'),
-            empty: strings(viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
-            rows: [
-              for (final row in subjects.take(shown))
-                RowTile(
-                  title: isolated(titleIn(strings, row) ?? ''),
-                  chips: [
-                    StatusChip(
-                      saidOf(strings, row['standing']) ?? '',
-                      tone: standingTone(context, mapOf(row['standing'])['code']),
-                    ),
-                    if (row['test_only'] == true) StatusChip(strings('legal.law.invented')),
-                  ],
-                  lines: [
-                    nameOf(strings, row['jurisdiction']),
-                    if (mapOrNull(row['version']) case final version?)
-                      versionLine(strings, version),
-                  ],
-                  onTap: () => _open(context, row['id']),
-                ),
-            ],
-            foot: [
-              ...more,
-              LinkLine(
-                strings('legal.law.toPlaces'),
-                () => openPage<void>(
-                  context,
-                  LegalModule.jurisdictions.screen(desk.auth, desk.filters),
-                ),
-              ),
-            ],
+        _OnRecord(
+          desk: desk,
+          subjects: subjects,
+          empty: strings(viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
+          onOpen: (subject) => _open(context, subject),
+          more: LinkLine(
+            strings('legal.law.toPlaces'),
+            () =>
+                openPage<void>(context, LegalModule.jurisdictions.screen(desk.auth, desk.filters)),
           ),
         ),
         ExplainNotes([

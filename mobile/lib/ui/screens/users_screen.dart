@@ -44,6 +44,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
 
 /// Whether this reader may open user administration at all.
@@ -205,6 +206,14 @@ class _UsersScreenState extends State<UsersScreen> {
                         ),
                         onSetPassword: () =>
                             _openPassword(directory.users[index], directory.options),
+                        // Without two-factor authentication there is nothing to recover, and nobody
+                        // recovers their own account.
+                        onRecover:
+                            mayRecoverAccounts(widget.auth.user) &&
+                                directory.users[index].twoFactorEnabled &&
+                                directory.users[index].id != widget.auth.user?.id
+                            ? () => _openRecovery(directory.users[index])
+                            : null,
                       ),
                     ),
                   );
@@ -247,6 +256,12 @@ class _UsersScreenState extends State<UsersScreen> {
 
     if (changed == true) _reload();
   }
+
+  Future<void> _openRecovery(AdminUser user) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => RecoveriesScreen(auth: widget.auth, person: user.id),
+    ),
+  );
 }
 
 class _UserRow extends StatelessWidget {
@@ -259,6 +274,7 @@ class _UserRow extends StatelessWidget {
     required this.onDeactivate,
     required this.onRestore,
     required this.onSetPassword,
+    required this.onRecover,
   });
 
   final AdminUser user;
@@ -269,6 +285,9 @@ class _UserRow extends StatelessWidget {
   final VoidCallback onDeactivate;
   final VoidCallback onRestore;
   final VoidCallback onSetPassword;
+
+  /// Null where this reader cannot let this person back in.
+  final VoidCallback? onRecover;
 
   @override
   Widget build(BuildContext context) {
@@ -363,6 +382,7 @@ class _UserRow extends StatelessWidget {
                 onSelected: (choice) => switch (choice) {
                   'edit' => onEdit(),
                   'password' => onSetPassword(),
+                  'recover' => onRecover?.call(),
                   'deactivate' => onDeactivate(),
                   'restore' => onRestore(),
                   _ => null,
@@ -372,6 +392,8 @@ class _UserRow extends StatelessWidget {
                     PopupMenuItem(value: 'edit', child: Text(strings('users.edit'))),
                   if (!user.isDeactivated)
                     PopupMenuItem(value: 'password', child: Text(strings('users.setPassword'))),
+                  if (!user.isDeactivated && onRecover != null)
+                    PopupMenuItem(value: 'recover', child: Text(strings('users.recover'))),
                   // The owner's own account cannot be switched off — the server refuses it,
                   // and offering the action only to have it refused teaches nothing.
                   if (!user.isDeactivated && !user.isOwner)

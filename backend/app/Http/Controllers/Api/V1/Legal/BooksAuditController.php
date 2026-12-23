@@ -553,7 +553,7 @@ final class BooksAuditController extends Controller
                     // False once the amount is another one: it was said about the earlier.
                     'stands' => $finding->isExplained(),
                 ],
-                'requests' => $finding->requests()->with(['requester', 'task.assignee'])->orderByDesc('id')->get()
+                'requests' => $finding->requests()->with(RemediationRequestResource::RELATIONS)->orderByDesc('id')->get()
                     ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))->all(),
                 'may_be_asked' => $mayAct ? WorkHolder::listed($this->whoMayOpen($entity, $finding)) : [],
             ],

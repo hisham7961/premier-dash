@@ -41,6 +41,7 @@ const route = useRoute();
 const filters = useFilterStore();
 /** Who opens a company is for the people who may change it. The server asks for either as well. */
 const mayGiveAccess = computed(() => useAuthStore().canAny(['legal.manage_entities', 'legal.manage_advisors']));
+const mayEngage = computed(() => useAuthStore().can('legal.manage_advisors'));
 /** A file joins the company's papers, so bringing one in takes that permission besides what its rows take. */
 const mayBringIn = computed(() => useAuthStore().can('legal.manage_documents') && useAuthStore().canAny(['legal.manage_entities', 'legal.manage_obligations']));
 const named = useRecordId('entity');
@@ -70,6 +71,10 @@ const says = computed(() => (company.value === null ? null : [
       <span class="company__links">
         <router-link v-if="mayBringIn" :to="{ name: 'legal.entity-file', params: { entity: company.id } }">{{ t('legal.fromFile.title') }}</router-link>
         <router-link v-if="mayGiveAccess" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
+        <template v-if="mayEngage">
+          <router-link :to="{ name: 'legal.engagements', query: { entity: company.id } }">{{ t('legal.modules.advisors') }}</router-link>
+          <router-link :to="{ name: 'legal.data-rooms', query: { entity: company.id } }">{{ t('legal.modules.dataRoom') }}</router-link>
+        </template>
       </span>
     </div>
     <CompanyHere>

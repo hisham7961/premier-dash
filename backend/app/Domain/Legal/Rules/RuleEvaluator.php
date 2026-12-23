@@ -108,14 +108,14 @@ final class RuleEvaluator
         $missing = [];
         $refused = [];
 
-        /** @var array<string, array{type: string, value: mixed, counts_a_record_that_is_open: bool}> $resolved */
+        /** @var array<string, array{type: string, value: mixed, may_be_more: bool, up_to: string|null}> $resolved */
         $resolved = [];
 
         foreach (RuleExpression::inputsRead($expression) as $name) {
             $resolved[$name] = [
                 'type' => (string) ($declared[$name]['type'] ?? ''),
                 'value' => self::resolve($name, $declared[$name], $evidence, $missing, $refused),
-                'counts_a_record_that_is_open' => self::countsARecordThatIsOpen($declared[$name]),
+                ...self::howMuchMore($declared[$name], $evidence[$name] ?? null),
                 // Decided from the declaration, once, before anything is read. See
                 // {@see ProtectedEvidence}: the value is never put in the trace for anybody, which
                 // is the only arrangement under which a stored trace is safe to serve, to log, to
@@ -160,6 +160,30 @@ final class RuleEvaluator
             '>=' => $comparison >= 0,
             default => null,
         };
+    }
+
+    /**
+     * Whether the truth may be more than the number given, and how much more.
+     *
+     * Two ways it can be: the number is how many rows are recorded, or it is a computed figure that
+     * came with its other end in `up_to`. An end of null says that nobody knows how much more.
+     *
+     * @param  array<string, mixed>  $declaration
+     * @return array{may_be_more: bool, up_to: string|null}
+     */
+    private static function howMuchMore(array $declaration, mixed $supplied): array
+    {
+        if (self::countsARecordThatIsOpen($declaration)) {
+            return ['may_be_more' => true, 'up_to' => null];
+        }
+
+        $isAPart = ($declaration['source'] ?? null) === RuleInputs::FROM_DERIVED
+            && is_array($supplied) && array_key_exists('up_to', $supplied);
+
+        return [
+            'may_be_more' => $isAPart,
+            'up_to' => $isAPart && is_scalar($supplied['up_to']) ? (string) $supplied['up_to'] : null,
+        ];
     }
 
     /**
@@ -221,21 +245,25 @@ final class RuleEvaluator
      *
      * One representative of each is enough, because the verdict cannot vary within a region.
      *
+     * A figure whose other end is known is the stretch `[held, most]` instead of the ray. It meets
+     * `n > k` only where `most` lies past `k`, and `n = k` only where `k` lies on it.
+     *
      * @return list<string> the numbers to compare, as strings, so nothing is widened to a float
      */
-    private static function pointsToAgreeOn(string $held, string $literal): array
+    private static function pointsToAgreeOn(string $held, string $literal, ?string $most = null): array
     {
         try {
             $h = BigDecimal::of($held);
             $k = BigDecimal::of($literal);
+            // One past the larger of the two: in the `n > k` region whichever way they compare.
+            $m = $most === null ? $h->max($k)->plus(1) : BigDecimal::of($most);
         } catch (MathException) {
             return [];
         }
 
-        // One past the larger of the two: in the `n > k` region whichever way they compare.
-        $points = [(string) $h->max($k)->plus(1)];
+        $points = $m->isGreaterThan($k) ? [(string) $m] : [];
 
-        if ($h->isLessThanOrEqualTo($k)) {
+        if ($h->isLessThanOrEqualTo($k) && $m->isGreaterThanOrEqualTo($k)) {
             $points[] = (string) $k;
         }
 
@@ -290,7 +318,11 @@ final class RuleEvaluator
         }
 
         if (is_string($unit)) {
-            if (! is_array($supplied) || array_diff(array_keys($supplied), ['value', 'unit']) !== []) {
+            // Only a figure this platform worked out can say that there may be more of it. Somebody
+            // who supplies a number states the number.
+            $stated = ($declaration['source'] ?? null) === RuleInputs::FROM_DERIVED ? ['value', 'unit', 'up_to'] : ['value', 'unit'];
+
+            if (! is_array($supplied) || array_diff(array_keys($supplied), $stated) !== []) {
                 $refused[] = 'unit_not_stated:'.$name;
 
                 return null;
@@ -298,6 +330,12 @@ final class RuleEvaluator
 
             if (($supplied['unit'] ?? null) !== $unit) {
                 $refused[] = 'unit_differs:'.$name;
+
+                return null;
+            }
+
+            if (! self::isAnEndOf($supplied['value'] ?? null, $supplied['up_to'] ?? null)) {
+                $refused[] = 'not_a_decimal:'.$name;
 
                 return null;
             }
@@ -326,6 +364,18 @@ final class RuleEvaluator
         }
 
         return $supplied;
+    }
+
+    /** Whether the other end of a figure is an exact number that is not below the figure itself. */
+    private static function isAnEndOf(mixed $value, mixed $upTo): bool
+    {
+        if ($upTo === null) {
+            return true;
+        }
+
+        $order = is_scalar($value) && ! is_float($value) && ! is_float($upTo) ? self::compareNumbers($value, $upTo) : null;
+
+        return $order !== null && $order <= 0;
     }
 
     /**
@@ -453,8 +503,9 @@ final class RuleEvaluator
         // two recorded shareholders answers a determinate **yes** — which asserts that no third
         // shareholder exists that nobody recorded, and is §9's forbidden conversion in the same
         // place, and for the same reason, as a set operator answering the direction it withholds.
-        if ($answer !== null && ($resolved[$name]['counts_a_record_that_is_open'] ?? false)) {
-            foreach (self::pointsToAgreeOn((string) $held, (string) $literal) as $point) {
+        // A computed figure that came with its other end is held to the same.
+        if ($answer !== null && ($resolved[$name]['may_be_more'] ?? false)) {
+            foreach (self::pointsToAgreeOn((string) $held, (string) $literal, $resolved[$name]['up_to'] ?? null) as $point) {
                 if (self::verdict($operator, self::compareNumbers($point, $literal)) !== $answer) {
                     return self::leaf(RuleExpression::COMPARE, $path, self::UNKNOWN, [
                         'reason' => 'an_unrecorded_row_would_change_this',
@@ -497,6 +548,18 @@ final class RuleEvaluator
             ]);
         }
 
+        // One of the values listed may be the truth where the number held is only part of it.
+        foreach (($resolved[$name]['may_be_more'] ?? false) ? $values : [] as $candidate) {
+            if (self::mayStillReach($held, $candidate, $resolved[$name]['up_to'] ?? null)) {
+                return self::leaf(RuleExpression::IN, $path, self::UNKNOWN, [
+                    'reason' => 'an_unrecorded_row_would_change_this',
+                    'input' => $name,
+                    'values' => array_map(self::shown(...), $values),
+                    ...self::evidenceShown($name, $resolved, $held),
+                ]);
+            }
+        }
+
         $found = false;
 
         foreach ($values as $candidate) {
@@ -513,6 +576,16 @@ final class RuleEvaluator
             'values' => array_map(self::shown(...), $values),
             ...self::evidenceShown($name, $resolved, $held),
         ]);
+    }
+
+    /** Whether a number that is only part of the truth may come to this one, or already has and may pass it. */
+    private static function mayStillReach(mixed $held, mixed $candidate, ?string $most): bool
+    {
+        $below = self::compareNumbers($held, $candidate);
+
+        return $below !== null && $below <= 0
+            && ($most === null || (self::compareNumbers($most, $candidate) ?? -1) >= 0)
+            && ! ($most !== null && self::compareNumbers($held, $most) === 0);
     }
 
     /**

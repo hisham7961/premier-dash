@@ -1,0 +1,359 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Access;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\FederatedSignIn;
+use App\Domain\Access\Permissions;
+use App\Domain\Access\Recovery\PrivilegedAccount;
+use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Platform\Restore\CutOffWork;
+use App\Models\AccountRecovery;
+use App\Models\AuditLog;
+use App\Models\DeviceToken;
+use App\Models\Notification;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\RecoversAccounts;
+use Tests\TestCase;
+
+/**
+ * Letting a colleague back in, from the side of the colleague: what the link opens, for how long and
+ * for whom, and what stays shut until it is over.
+ */
+final class RecoveryDoorsTest extends TestCase
+{
+    use RecoversAccounts;
+    use RefreshDatabase;
+
+    private string $token;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedPermissions();
+        $this->seedCompanies();
+        [, $this->token] = $this->administrator();
+    }
+
+    private function signIn(User $user, string $password = self::PASSWORD): TestResponse
+    {
+        return $this->by(null, 'POST', '/auth/login', ['email' => $user->email, 'password' => $password, 'device_name' => 'a telephone']);
+    }
+
+    private function begin(string $word, string $password = self::PASSWORD): TestResponse
+    {
+        return $this->by(null, 'POST', '/auth/recovery/begin', ['token' => $word, 'password' => $password, 'password_confirmation' => $password]);
+    }
+
+    private function finish(string $session, string $code): TestResponse
+    {
+        return $this->by(null, 'POST', '/auth/recovery/finish', ['session' => $session, 'code' => $code]);
+    }
+
+    // ------------------------------------------------------------------ the account while it lasts
+
+    #[Test]
+    public function everything_that_was_open_ends_when_a_recovery_begins(): void
+    {
+        [$subject, $session] = $this->somebody();
+        $another = $subject->createToken('a telephone')->plainTextToken;
+        $device = DeviceToken::query()->create(['user_id' => $subject->id, 'platform' => 'android', 'token' => 'a device', 'token_hash' => hash('sha256', 'a device')]);
+        $halfWay = $this->signIn($subject)->assertOk()->json('challenge_token');
+
+        $this->by($session, 'GET', '/auth/me')->assertOk();
+        $this->opened($this->token, $subject);
+
+        $this->by($session, 'GET', '/auth/me')->assertUnauthorized();
+        $this->by($another, 'GET', '/auth/me')->assertUnauthorized();
+        self::assertNotNull($device->refresh()->revoked_at);
+
+        // The right code, for a sign-in that began before.
+        $this->by(null, 'POST', '/auth/login/two-factor', ['challenge_token' => $halfWay, 'code' => $this->codeOf($subject)])->assertJsonMissingPath('token');
+        self::assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $subject->id)->count());
+    }
+
+    #[Test]
+    public function nobody_signs_in_until_it_is_over(): void
+    {
+        [$subject] = $this->somebody();
+        $this->opened($this->token, $subject);
+
+        // Only somebody who knows the password is told why.
+        $this->signIn($subject)->assertForbidden()->assertJsonPath('error', 'account_in_recovery');
+        self::assertStringNotContainsString('account_in_recovery', (string) $this->signIn($subject, 'something else')->assertUnprocessable()->getContent());
+
+        // A session that got through some other way answers nothing either.
+        $slipped = $subject->createToken('it should not be there')->plainTextToken;
+        $this->by($slipped, 'GET', '/auth/me')->assertUnauthorized();
+        self::assertNull(PersonalAccessToken::findToken($slipped));
+
+        self::assertContains(FederatedSignIn::RECOVERING, (new \ReflectionClass(FederatedSignIn::class))->getConstants());
+    }
+
+    // ------------------------------------------------------------------ the link
+
+    #[Test]
+    public function a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case(): void
+    {
+        [$subject] = $this->somebody();
+        $answer = $this->opened($this->token, $subject);
+        $word = self::wordIn($answer);
+        $recovery = AccountRecovery::query()->findOrFail($answer->json('data.id'));
+
+        // Before its time it says when, and opens nothing.
+        $this->by(null, 'POST', '/auth/recovery/look', ['token' => $word])->assertOk()->assertJsonPath('data.works_now', false);
+        $this->begin($word)->assertUnprocessable()->assertJsonPath('problems', ['too_early']);
+        self::assertSame(AccountRecovery::ISSUED, $recovery->refresh()->state);
+
+        $this->travelTo(CarbonImmutable::parse($recovery->usable_from)->addMinute());
+        $this->begin($word)->assertOk();
+        $used = $this->begin($word)->assertNotFound()->getContent();
+
+        [, $late] = $this->withALink($this->token, $this->somebody()[0]);
+        $this->travel(RecoveryTerms::LINK_MINUTES)->minutes();
+        $ranOut = $this->begin($late)->assertNotFound()->getContent();
+
+        [$withdrawn, $takenBack] = $this->withALink($this->token, $this->somebody()[0]);
+        $this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$withdrawn->id}/withdrawal")->assertOk();
+        $gone = $this->begin($takenBack)->assertNotFound()->getContent();
+
+        $never = $this->begin(str_repeat('a', 64))->assertNotFound()->getContent();
+
+        self::assertSame([$used, $used, $used], [$ranOut, $gone, $never]);
+    }
+
+    #[Test]
+    public function the_link_and_what_follows_from_it_are_never_in_an_address_and_are_kept_by_nobody(): void
+    {
+        foreach (Route::getRoutes() as $route) {
+            if (str_starts_with((string) $route->getName(), 'api.v1.auth.recovery.')) {
+                self::assertSame([], $route->parameterNames(), (string) $route->getName());
+                self::assertSame(['POST'], $route->methods());
+            }
+        }
+
+        [$subject] = $this->somebody();
+        [, $word] = $this->withALink($this->token, $subject);
+        $answer = $this->begin($word)->assertOk();
+        self::assertStringContainsString('no-store', (string) $answer->headers->get('Cache-Control'));
+        self::assertSame('no-referrer', $answer->headers->get('Referrer-Policy'));
+
+        $session = (string) $answer->json('data.session');
+        $secret = (string) $answer->json('data.secret');
+        $codes = $this->finish($session, $this->codeOf($secret))->assertOk()->json('data.recovery_codes');
+
+        $everything = (string) json_encode([DB::table('audit_logs')->get(), DB::table('account_recoveries')->get(), DB::table('notifications')->get(), DB::table('users')->get()]);
+
+        foreach ([$word, $session, $secret, ...$codes] as $said) {
+            self::assertStringNotContainsString($said, $everything);
+        }
+    }
+
+    // ------------------------------------------------------------------ what it leads to
+
+    #[Test]
+    public function what_the_link_starts_reaches_the_new_second_factor_and_nothing_else(): void
+    {
+        [$subject] = $this->somebody();
+        $before = $subject->two_factor_secret;
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $session = (string) $this->begin($word)->assertOk()->json('data.session');
+
+        // It is no token, in any of the places one is presented.
+        foreach (['/auth/me', '/companies', '/admin/recoveries', '/notifications'] as $elsewhere) {
+            $this->by($session, 'GET', $elsewhere)->assertUnauthorized();
+        }
+        self::assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $subject->id)->count());
+
+        // The old one stands until the new one is proven, so closing the page has cost nothing.
+        self::assertSame($before, $subject->refresh()->two_factor_secret);
+        $this->by(null, 'POST', '/auth/recovery/enrolment', ['session' => $session])->assertOk();
+
+        $this->travel(RecoveryTerms::SESSION_MINUTES)->minutes();
+        $this->finish($session, $this->codeOf((string) $recovery->refresh()->new_secret))->assertNotFound();
+        self::assertSame($before, $subject->refresh()->two_factor_secret);
+    }
+
+    #[Test]
+    public function finishing_replaces_the_second_factor_and_signs_nobody_in(): void
+    {
+        [$subject] = $this->somebody();
+        $old = (string) $subject->two_factor_secret;
+        $oldCodes = $subject->two_factor_recovery_codes;
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $begun = $this->begin($word)->assertOk();
+        $new = (string) $begun->json('data.secret');
+
+        $this->finish((string) $begun->json('data.session'), $this->codeOf($old))->assertUnprocessable()->assertJsonPath('problems', ['code_wrong']);
+        $finished = $this->finish((string) $begun->json('data.session'), $this->codeOf($new))->assertOk()->assertJsonMissingPath('data.token');
+        self::assertCount(8, $finished->json('data.recovery_codes'));
+
+        self::assertSame(AccountRecovery::FINISHED, $recovery->refresh()->state);
+        self::assertSame([null, null], [$recovery->new_secret, $recovery->session_hash]);
+        self::assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $subject->id)->count());
+        self::assertSame($new, $subject->refresh()->two_factor_secret);
+        self::assertNotEquals($oldCodes, $subject->two_factor_recovery_codes);
+
+        // And then as everybody: the password, and a code from the new one. The old one opens nothing.
+        $challenge = $this->signIn($subject)->assertOk()->assertJsonPath('two_factor_required', true)->assertJsonMissingPath('token')->json('challenge_token');
+        $this->by(null, 'POST', '/auth/login/two-factor', ['challenge_token' => $challenge, 'code' => $this->codeOf($old)])->assertJsonMissingPath('token');
+        $this->by(null, 'POST', '/auth/login/two-factor', ['challenge_token' => $challenge, 'code' => $this->codeOf($new)])->assertOk()->assertJsonStructure(['token']);
+    }
+
+    #[Test]
+    public function a_new_password_meets_the_policy_and_counts_only_once_it_is_finished(): void
+    {
+        [$subject] = $this->somebody();
+        [, $word] = $this->withALink($this->token, $subject, ['password_mode' => AccountRecovery::SET]);
+
+        $this->begin($word, 'a')->assertUnprocessable()->assertJsonValidationErrors('password');
+        $begun = $this->begin($word, 'Quite-Another-Horse-7!')->assertOk();
+        self::assertTrue(Hash::check(self::PASSWORD, $subject->refresh()->password));
+
+        $this->finish((string) $begun->json('data.session'), $this->codeOf((string) $begun->json('data.secret')))->assertOk();
+        self::assertTrue(Hash::check('Quite-Another-Horse-7!', $subject->refresh()->password));
+        self::assertFalse(Hash::check(self::PASSWORD, $subject->password));
+    }
+
+    /** Two people could otherwise take the owner's account between them. */
+    #[Test]
+    public function the_owner_keeps_the_password_they_have(): void
+    {
+        [$owner] = $this->somebody(isOwner: true);
+        $this->administrator();
+
+        $this->by($this->confirmed($this->token), 'POST', '/admin/recoveries', self::form($owner, ['password_mode' => AccountRecovery::SET]))
+            ->assertUnprocessable()->assertJsonPath('problems', ['owner_confirms_password']);
+    }
+
+    #[Test]
+    #[TestWith(['password'])]
+    #[TestWith(['code'])]
+    public function five_wrong_answers_use_it_up(string $what): void
+    {
+        [$subject] = $this->somebody();
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $session = $what === 'code' ? (string) $this->begin($word)->assertOk()->json('data.session') : '';
+        $wrong = fn (): TestResponse => $what === 'code' ? $this->finish($session, '000000') : $this->begin($word, 'something else');
+
+        for ($i = 1; $i < RecoveryTerms::WRONG_AT_MOST; $i++) {
+            $wrong()->assertUnprocessable();
+        }
+
+        $wrong()->assertNotFound();
+        self::assertSame(AccountRecovery::READY, $recovery->refresh()->state);
+        self::assertSame([null, null], [$recovery->link_hash, $recovery->session_hash]);
+
+        // The right one comes too late.
+        ($what === 'code' ? $this->finish($session, $this->codeOf($subject)) : $this->begin($word))->assertNotFound();
+    }
+
+    #[Test]
+    public function a_link_is_not_tried_at_without_end(): void
+    {
+        $answers = array_map(fn (): int => $this->by(null, 'POST', '/auth/recovery/look', ['token' => str_repeat('b', 64)])->status(), range(1, 11));
+
+        self::assertSame(404, $answers[0]);
+        self::assertSame(429, $answers[10]);
+    }
+
+    // ------------------------------------------------------------------ "I did not ask for this"
+
+    #[Test]
+    public function the_person_stops_it_with_what_signing_in_takes(): void
+    {
+        [$subject] = $this->somebody();
+        $before = $subject->two_factor_secret;
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $stop = fn (array $sent): TestResponse => $this->by(null, 'POST', '/auth/recovery/contest', $sent + ['email' => $subject->email, 'password' => self::PASSWORD]);
+
+        $wrong = [
+            $stop(['code' => '000000']),
+            $stop(['password' => 'something else', 'code' => $this->codeOf($subject)]),
+            $this->by(null, 'POST', '/auth/recovery/contest', ['email' => 'nobody@premier-dash.test', 'password' => self::PASSWORD, 'code' => '000000']),
+        ];
+
+        foreach ($wrong as $answer) {
+            self::assertSame($wrong[0]->assertUnprocessable()->getContent(), $answer->getContent());
+        }
+        self::assertTrue($recovery->refresh()->isOpen());
+
+        $stop(['code' => $this->codeOf($subject)])->assertOk()->assertJsonPath('data.stopped', true)->assertJsonMissingPath('token');
+
+        self::assertSame(AccountRecovery::CONTESTED, $recovery->refresh()->state);
+        self::assertSame((int) $subject->id, (int) $recovery->ended_by);
+        $this->begin($word)->assertNotFound();
+        self::assertNull($subject->refresh()->recovering_since);
+        self::assertSame($before, $subject->two_factor_secret);
+        $this->signIn($subject)->assertOk()->assertJsonPath('two_factor_required', true);
+
+        // The next one takes a second person, however little the account may do.
+        $this->administrator();
+        $next = $this->opened($this->token, $subject)->assertJsonPath('data.state.code', AccountRecovery::WAITING);
+        self::assertContains(PrivilegedAccount::CONTESTED, array_column($next->json('data.second_person_because'), 'code'));
+    }
+
+    // ------------------------------------------------------------------ who hears of it
+
+    #[Test]
+    public function the_person_and_whoever_may_recover_accounts_hear_of_each_step(): void
+    {
+        [$owner] = $this->somebody(isOwner: true);
+        [$bystander] = $this->somebody([Permissions::ADMIN_VIEW]);
+        [$subject] = $this->somebody();
+        [, $word] = $this->withALink($this->token, $subject);
+        $begun = $this->begin($word)->assertOk();
+        $this->finish((string) $begun->json('data.session'), $this->codeOf((string) $begun->json('data.secret')))->assertOk();
+
+        $told = static fn (User $whom): array => Notification::query()->withoutGlobalScopes()
+            ->where('type', NotificationTypes::ACCOUNT_RECOVERY)->where('user_id', $whom->id)->orderBy('id')->get()
+            ->map(static fn (Notification $one): string => $one->data['moment'])->all();
+
+        self::assertSame(['opened', 'begun', 'finished'], $told($subject));
+        self::assertSame(['opened', 'begun', 'finished'], $told($owner));
+        self::assertSame([], $told($bystander));
+    }
+
+    /** An attempt that went nowhere is an entry of its own, and says of whom where that is known. */
+    #[Test]
+    public function what_was_turned_away_at_the_door_is_on_the_trail(): void
+    {
+        [$subject] = $this->somebody();
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $this->begin($word, 'something else')->assertUnprocessable();
+        $this->begin(str_repeat('c', 64))->assertNotFound();
+
+        $entries = AuditLog::query()->where('action', 'auth.account_recovery_refused')->orderBy('id')->get();
+        self::assertSame([(string) $subject->id, null], $entries->pluck('subject_id')->all());
+        self::assertSame([$recovery->id, ['password_wrong']], [$entries[0]->context['recovery_id'], $entries[0]->context['because']]);
+
+        self::assertContains('auth.account_recovery_refused', (new \ReflectionClass(AuditLogger::class))->getConstant('SECURITY_ACTIONS'));
+    }
+
+    // ------------------------------------------------------------------ an older copy of the database
+
+    #[Test]
+    public function a_link_from_before_a_backup_opens_nothing_after_it_is_restored(): void
+    {
+        [$subject] = $this->somebody();
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+
+        app(CutOffWork::class)->close();
+
+        $this->begin($word)->assertNotFound();
+        self::assertSame(AccountRecovery::EXPIRED, $recovery->refresh()->state);
+        self::assertNull($subject->refresh()->recovering_since);
+    }
+}

@@ -221,17 +221,27 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `backend/app/Domain/Access/LegalEntityAccessDesk.php` does the same for access to a legal entity, with a purpose, an end and a name behind each grant.
 - `backend/app/Http/Middleware/EnsureRecentAuthentication.php` asks for the password again before a serious act.
 - `backend/app/Domain/Approvals/ApprovalOperation.php` says which acts take a second person, the owner included.
+- `backend/app/Domain/Access/Recovery/PrivilegedAccount.php` takes a second person before anybody is let back into an account that administers, approves, or reaches more than whoever opens the recovery.
+- `backend/app/Domain/Access/Recovery/RecoveryTerms.php` makes every recovery wait, and the person whose account it is can stop it in that time.
 
 **Tests**
 - `EscalationTest::an_administrator_cannot_grant_a_permission_they_do_not_hold`
 - `EscalationTest::an_administrator_cannot_change_their_own_role_or_permissions`
 - `LegalEntityAccessTest::nobody_hands_on_more_than_they_have`
 - `ApprovalGateTest::dual_control_does_not_exempt_the_owner`
+- `AccountRecoveryTest::nobody_recovers_their_own_account`
+- `AccountRecoveryTest::a_privileged_account_takes_a_second_person`
+- `RecoveryDoorsTest::the_person_stops_it_with_what_signing_in_takes`
+- `NoWayRoundTheSecondFactorTest::nothing_excuses_anybody`
 - `RouteGroupPermissionTest::every_serious_legal_act_asks_for_the_password_again_or_says_why_it_does_not`
 
 **What is left.** The owner's account can do everything one person may do, and nothing here is above
 it. What it does is on the audit trail. A second factor can be required of it, and is not until the
 owner asks for that in the settings.
+
+Whoever opens a recovery is told its link and passes it on. Where no second person is needed they
+could use it themselves and take the account over. The person is told at once and has the wait to
+stop it, the others who may recover accounts are told as well, and the trail says who opened it.
 
 ### 11. External connector retries
 

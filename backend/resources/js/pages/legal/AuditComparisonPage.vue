@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router';
 import AskDialog from '../../components/legal/audit/AskDialog.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import FinishRequest from '../../components/legal/audit/FinishRequest.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
@@ -128,6 +129,14 @@ function asked() {
     askingAbout.value = null;
     resource.load();
 }
+
+/** The work of one request that is being finished. */
+const finishing = ref(null);
+
+function finished() {
+    finishing.value = null;
+    resource.load();
+}
 </script>
 
 <template>
@@ -177,13 +186,21 @@ function asked() {
         ]"
       />
 
-      <PeriodFinding :finding="shown" :may-ask="meta.may?.act === true" @close="opened = null" @ask="askingAbout = opened; opened = null" />
+      <PeriodFinding
+        :finding="shown"
+        :entity="entityId"
+        :may-ask="meta.may?.act === true"
+        @close="opened = null"
+        @ask="askingAbout = opened; opened = null"
+        @finish="finishing = $event; opened = null"
+      />
       <AskDialog
         :open="askingAbout !== null"
         :ask="(payload) => api.askAboutPeriod(entityId, askingAbout, payload)"
         @close="askingAbout = null"
         @asked="asked"
       />
+      <FinishRequest :task="finishing" :entity="entityId" @close="finishing = null" @done="finished" />
     </RecordState>
   </LegalPage>
 </template>

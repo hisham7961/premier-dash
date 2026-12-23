@@ -126,11 +126,19 @@ final class MissingModels extends MirrorCheck
 
             $probed = 0;
             $present = 0;
+            $lacking = 0;
 
             foreach ($mirrored as $model) {
                 $row = $rows->get($model);
 
                 if ($row === null) {
+                    continue;
+                }
+
+                if (! $row->available && ModelRegistry::mayBeAbsent($model)) {
+                    // Asked, and a healthy account may have no such model.
+                    $lacking++;
+
                     continue;
                 }
 
@@ -186,7 +194,7 @@ final class MissingModels extends MirrorCheck
                     )->withMetrics($metrics);
             }
 
-            $unprobed = count($mirrored) - $probed;
+            $unprobed = count($mirrored) - $probed - $lacking;
 
             if ($unprobed > 0) {
                 $findings[] = $this->unknown(
@@ -206,8 +214,8 @@ final class MissingModels extends MirrorCheck
             if ($present > 0 && $present === $probed) {
                 $findings[] = $this->clean(
                     [
-                        'en' => 'All '.$present.' probed models are installed and readable.',
-                        'ar' => 'كل النماذج المفحوصة البالغة '.$present.' مثبَّتة وقابلة للقراءة.',
+                        'en' => 'Of the models asked about, the '.$present.' this account needs are installed and readable.',
+                        'ar' => 'مما فُحص من النماذج، كل ما يحتاجه هذا الحساب، وعدده '.$present.'، مثبَّت وقابل للقراءة.',
                     ],
                     ['models_present' => $present],
                     (string) $rows->max('probed_at'),

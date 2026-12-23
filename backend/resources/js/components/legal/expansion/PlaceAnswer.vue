@@ -12,7 +12,7 @@ import FigureValue from '../../FigureValue.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { isAnswered, lengthInWords, outcomeTone, penaltyInWords, rateInWords } from '../../../lib/legalExpansion.js';
+import { formsInWords, isAnswered, lengthInWords, outcomeTone, penaltyInWords, rateInWords } from '../../../lib/legalExpansion.js';
 import { inLanguage, nameIn, SEVERITY_TONES } from '../../../lib/legalRisk.js';
 import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -67,6 +67,10 @@ const taxes = computed(() => (props.cell.rules?.groups ?? []).filter(({ state })
     open: group.not_settled.map((one) => words(one, 'title')),
 })));
 const silent = computed(() => (props.cell.rules?.groups ?? []).filter(({ state }) => state === 'silent').map((group) => words(group, 'label')));
+
+/** What the rules say form by form. It stands beside what somebody found about the place as a whole. */
+const forms = computed(() => formsInWords(props.cell, { locale: locale.value }));
+const unsettledForms = computed(() => (props.cell.by_form?.unsettled ?? []).map((one) => words(one, 'title')));
 
 const markets = computed(() => props.cell.for_these_markets);
 const aside = computed(() => (markets.value?.set_aside > 0 ? t('legal.expansion.otherMarkets', {
@@ -135,9 +139,23 @@ const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: 
       </template>
     </dl>
 
-    <p v-if="!cell.rules && cell.needs_expert_verification" class="answer__quiet">{{ t('legal.expansion.unchecked') }}</p>
+    <template v-if="forms.length > 0">
+      <p class="answer__quiet">{{ t('legal.expansion.byForm') }}</p>
+      <dl class="taxes">
+        <template v-for="form in forms" :key="form.id">
+          <dt><router-link :to="{ name: 'legal.rule', params: { version: form.id } }"><bdi>{{ form.name }}</bdi></router-link></dt>
+          <dd>
+            <p v-for="limit in form.limits" :key="limit.key">{{ limit.text }}</p>
+            <p class="answer__quiet">{{ form.answer }}</p>
+          </dd>
+        </template>
+      </dl>
+    </template>
+    <p v-if="unsettledForms.length > 0" class="answer__quiet">{{ t('legal.expansion.notSettled', { rules: names(unsettledForms) }) }}</p>
 
-    <details class="more">
+    <p v-if="cell.statement && cell.needs_expert_verification" class="answer__quiet">{{ t('legal.expansion.unchecked') }}</p>
+
+    <details v-if="cell.rules || cell.statement" class="more">
       <summary>{{ cell.rules ? t('legal.expansion.source.rules') : readOn(cell.as_of) }}</summary>
       <template v-if="cell.rules">
         <ul class="answer__list">
@@ -190,6 +208,7 @@ const readOn = (day) => isolateFigures(t('legal.expansion.source.read', { date: 
 .risk__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block-end: 2px; color: var(--text-muted); }
 .taxes { margin: 0; }
 .taxes dt { font-size: 13px; color: var(--text-muted); }
+.taxes dt a { color: var(--brand-ink); }
 .taxes dd { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .more { width: 100%; font-size: 13px; }
 .more summary { padding-block: 4px; color: var(--text-muted); cursor: pointer; }

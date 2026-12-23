@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Legal\Derived\DealingFigure;
+use App\Domain\Legal\Derived\Dealings;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Status\MissingFacts;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -137,10 +142,33 @@ final class DerivedFigureCoverageTest extends TestCase
     #[Test]
     public function every_figure_carries_a_name_in_both_languages(): void
     {
-        foreach (DerivedFigure::catalogue() as $key => $declared) {
+        foreach ([...DerivedFigure::catalogue(), ...DealingFigure::catalogue()] as $key => $declared) {
             self::assertNotSame('', trim($declared['label']), $key);
             self::assertNotSame('', trim($declared['label_ar']), $key);
             self::assertNotSame($declared['label'], $declared['label_ar'], $key.' is not translated');
         }
+    }
+
+    /** A rule names a figure by one key whichever catalogue holds it, so no key may stand in two. */
+    #[Test]
+    public function no_figure_goes_by_the_name_of_another(): void
+    {
+        $keys = [...DerivedFigure::all(), ...array_keys(OwnershipFigure::catalogue()), ...array_keys(DealingFigure::catalogue())];
+
+        self::assertSame($keys, array_values(array_unique($keys)));
+
+        foreach ($keys as $key) {
+            self::assertMatchesRegularExpression('/^[a-z][a-z0-9_]{2,62}$/', $key);
+            self::assertStringNotContainsString(':country', implode('', (array) FigureName::of($key)), $key);
+        }
+    }
+
+    #[Test]
+    public function whatever_keeps_a_dealing_uncertain_says_whose_move_it_is(): void
+    {
+        $codes = array_values(array_filter((new ReflectionClass(Dealings::class))->getConstants(), is_string(...)));
+
+        self::assertNotSame([], $codes);
+        self::assertSame([], array_values(array_diff($codes, array_keys(MissingFacts::GAPS))));
     }
 }

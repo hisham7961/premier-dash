@@ -3,17 +3,19 @@
  * holds what it asks for. A row that leads nowhere is a line of text and not a link.
  */
 import { useRouter } from 'vue-router';
+import { mayFollow } from '../lib/outsider.js';
 import { useAuthStore } from '../stores/auth.js';
 
 export function useOpenable() {
     const router = useRouter();
     const auth = useAuthStore();
 
-    /** @returns {?string} the address, or null */
+    /** @returns the address, a path or a named page as it was given, or null */
     return (address) => {
-        if (!address?.startsWith('/')) return null;
-        const { name, meta } = router.resolve(address);
+        if (typeof address === 'string' ? !address.startsWith('/') : !address) return null;
+        const page = router.resolve(address);
+        if (page.name === 'not-found' || (auth.isFromOutside && !mayFollow(auth.engagement, page))) return null;
 
-        return name !== 'not-found' && [meta.permission ?? []].flat().every((one) => auth.can(one)) ? address : null;
+        return [page.meta.permission ?? []].flat().every((one) => auth.can(one)) ? address : null;
     };
 }

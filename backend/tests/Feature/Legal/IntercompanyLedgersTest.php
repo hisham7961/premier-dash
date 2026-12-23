@@ -307,6 +307,32 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertSame([], $this->ledgers($party, path: '?from=2026-11-01&to=2026-11-30')->json('data.not_known'));
     }
 
+    /** One of two sources of the same side was read, and the other never was. */
+    #[Test]
+    public function what_was_read_does_not_vouch_for_what_was_not(): void
+    {
+        $party = $this->nameEachOther();
+        $this->linkTheTwo();
+        $sale = $this->sale('1000');
+        $this->purchase('400');
+
+        $read = fn (string $step): bool => DB::table('sync_checkpoints')->insert([
+            'odoo_connection_id' => $this->company->odoo_connection_id, 'company_id' => $this->otherCompany->id, 'step_key' => $step, 'model' => 'account.move',
+            'last_success_at' => '2026-12-21 03:00:00', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $read('invoices');
+
+        $answer = $this->ledgers($party, path: '?from=2026-11-01&to=2026-11-30');
+        self::assertSame(['theirs_is_read_in_part'], $answer->json('data.not_known.*.key'));
+        // What was found there is still added up. What was not found there is not called missing.
+        $sold = $answer->json('data.flows.0');
+        self::assertSame(['400.000', null, 'nothing_to_compare'], [$sold['theirs'][0]['recorded']['amount'], $sold['ours'][0]['unmatched'], $sold['differences'][0]['difference']['reason']]);
+        self::assertSame([[null, ['not_found_on_this_side']], [$sale, []]], array_map(static fn (array $row): array => [$row['ours']['id'] ?? null, $row['why']], $sold['rows']));
+
+        $read('payments');
+        self::assertSame([], $this->ledgers($party, path: '?from=2026-11-01&to=2026-11-30')->json('data.not_known'));
+    }
+
     #[Test]
     public function amounts_are_withheld_and_the_count_of_what_needs_somebody_is_not(): void
     {

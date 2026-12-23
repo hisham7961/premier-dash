@@ -1,23 +1,23 @@
 <script setup>
 /* Every page of the center in one list, with its search above it: what a narrow window has instead of the column. */
-import { computed, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import SearchBox from '../SearchBox.vue';
 import UiModal from '../UiModal.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
-import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 defineProps({
     open: { type: Boolean, required: true },
     /** From `legalNavigation()`. */
     groups: { type: Array, required: true },
+    maySearch: { type: Boolean, required: true },
+    /** What a page is called, as the column beside the page calls it. */
+    nameOf: { type: Function, required: true },
 });
 defineEmits(['close']);
 
-const auth = useAuthStore();
 const { t } = useI18n();
 const finder = ref(null);
-const maySearch = computed(() => auth.can('legal.view'));
 
 /** Opened to look for something: the dialog takes the focus as it opens, and the field after it. */
 async function look() {
@@ -46,7 +46,7 @@ defineExpose({ look });
           :class="{ 'sheet__page--current': page.current }"
           :aria-current="page.current ? 'page' : undefined"
           @click="$emit('close')"
-        >{{ t(`legal.modules.${page.key}`) }}<span v-if="page.rests" class="sheet__rests">{{ t('legal.atRest.off') }}</span></router-link>
+        >{{ nameOf(page) }}<span v-if="page.rests" class="sheet__rests">{{ t('legal.atRest.off') }}</span></router-link>
       </section>
     </div>
   </UiModal>

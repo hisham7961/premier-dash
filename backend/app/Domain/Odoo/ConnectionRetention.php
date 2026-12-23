@@ -188,6 +188,7 @@ final class ConnectionRetention
         ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],
         ['legal_tax_liability_events', 'company_id', 'companies', 'assessments and other changes to a tax'],
         ['legal_standing_tasks', 'company_id', 'companies', 'repeating tasks'],
+        ['consolidation_group_companies', 'company_id', 'companies', 'consolidation groups'],
     ];
 
     /**

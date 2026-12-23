@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -59,10 +60,14 @@ String subjectName(Strings strings, Json subject) =>
 
 List<Json> _taxesOf(Json cell) => rowsOf(mapOf(cell['rules'])['groups']);
 
+/// Whether somebody wrote down what they found here.
+bool isFound(Json cell) => '${cell['statement'] ?? ''}'.isNotEmpty;
+
 /// Whether anybody, or any rule on file, says something in this cell.
 bool isAnswered(Json cell) =>
-    '${cell['statement'] ?? ''}'.isNotEmpty ||
-    _taxesOf(cell).any((group) => group['state'] != 'silent');
+    isFound(cell) ||
+    _taxesOf(cell).any((group) => group['state'] != 'silent') ||
+    mapOf(cell['by_form']).values.any((some) => rowsOf(some).isNotEmpty);
 
 /// The subjects at least one of [places] has an answer to, under their headings.
 List<(String group, List<Json> subjects)> answeredIn(Json comparison, List<Json> places) {
@@ -130,12 +135,35 @@ List<String> linesOf(Strings strings, Json tax) => [
 ];
 
 /// That two approved versions claim the day, so that neither is quoted. Null where none do.
-String? contestedIn(Strings strings, Json tax) => switch (rowsOf(tax['not_settled'])) {
+String? unsettledIn(Strings strings, Object? among) => switch (rowsOf(among)) {
   [] => null,
   final rules => strings('legal.expansion.notSettled', {
     'rules': namesOf(strings, [for (final rule in rules) wordsOf(strings, rule, 'title')]),
   }),
 };
+
+String? contestedIn(Strings strings, Json tax) => unsettledIn(strings, tax['not_settled']);
+
+/// What a rule asks of who owns a company. The rest of what it asks of a form is on the place's
+/// page.
+const _aboutOwners = {'most_held_from_abroad', 'needs_a_local_partner'};
+
+/// The forms of company the rules of a place speak of, each with what it comes to for this study.
+List<Json> formsIn(Json cell) => rowsOf(mapOf(cell['by_form'])['forms']);
+
+/// "Most that may be held from abroad: 49%", for each limit on who owns a company of this form.
+List<String> ownersLimits(Strings strings, Json form) => [
+  for (final limit in rowsOf(form['limits']))
+    if (_aboutOwners.contains(limit['field']))
+      '${saidOf(strings, limit['label']) ?? ''}: '
+          '${isolated(saidOf(strings, limit['value']) ?? '')}',
+];
+
+/// What the limits of a form come to for the share and the owners this study declares.
+String comesTo(Strings strings, Json form) => saidOf(strings, form['answer']) ?? '';
+
+String? contestedForms(Strings strings, Json cell) =>
+    unsettledIn(strings, mapOf(cell['by_form'])['unsettled']);
 
 /// The taxes a cell has something on, a contested one included.
 List<Json> taxesSaid(Json cell) => [

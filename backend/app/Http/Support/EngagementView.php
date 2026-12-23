@@ -14,6 +14,7 @@ use App\Models\LegalAdviceReview;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -42,19 +43,12 @@ final class EngagementView
             ], true))
             ->values();
 
-        // By number and not through the scope, which hides an entity the moment its engagement ends.
-        // The numbers are those of this person's own engagements.
-        $names = DB::table('legal_entities')
-            ->whereIn('id', $engagements->pluck('legal_entity_id')->all())
-            ->get(['id', 'name', 'name_ar'])
-            ->keyBy('id');
+        // Not through the scope, which hides an entity the moment its engagement ends. The numbers are
+        // those of this person's own engagements.
+        $names = self::entitiesOf($engagements);
 
         return $engagements->map(static fn (UserLegalEntityAccess $one): array => self::terms($one) + [
-            'entity' => [
-                'id' => (int) $one->legal_entity_id,
-                'name' => (string) ($names[$one->legal_entity_id]->name ?? ''),
-                'name_ar' => $names[$one->legal_entity_id]->name_ar ?? null,
-            ],
+            'entity' => $names[(int) $one->legal_entity_id],
             // What the clients draw their pages from while this engagement is the one chosen.
             'permissions' => $one->stands() ? Engagement::keysOf($one) : [],
         ])->all();
@@ -82,32 +76,70 @@ final class EngagementView
         ];
     }
 
-    /** The same with who gave it, and how it ended, for whoever engages people here. */
+    /**
+     * The same with who gave each and how it ended, for whoever engages people here.
+     *
+     * An adviser is one person whichever entity engaged them, so one of these can be for an entity
+     * whose companies are not the ones being looked at. It is named and counted all the same: read
+     * through the scope it would have no name, and nothing would wait for it. The caller answers for
+     * the reader reaching every entity among them.
+     *
+     * @param  Collection<int, UserLegalEntityAccess>  $engagements
+     * @return array<int, array<string, mixed>> by the number of the engagement
+     */
+    public static function each(Collection $engagements): array
+    {
+        $names = self::entitiesOf($engagements);
+        $open = static fn (string $table): array => DB::table($table)
+            ->whereIn('legal_entity_id', array_keys($names))
+            ->whereIn('engagement_id', $engagements->pluck('id')->all())
+            ->where('state', LegalAdviceReview::OPEN)
+            ->groupBy('engagement_id')
+            ->selectRaw('engagement_id, count(*) as waiting')
+            ->pluck('waiting', 'engagement_id')
+            ->all();
+        [$reviews, $requests] = [$open((new LegalAdviceReview)->getTable()), $open((new LegalAdviceRequest)->getTable())];
+
+        return $engagements->mapWithKeys(static fn (UserLegalEntityAccess $one): array => [(int) $one->id => self::terms($one) + [
+            'entity' => $names[(int) $one->legal_entity_id],
+            'adviser' => self::person($one->user),
+            'given_by' => $one->grantedBy?->name,
+            'given_at' => $one->created_at?->toIso8601String(),
+            'approval_id' => $one->approval_id === null ? null : (int) $one->approval_id,
+            'ended_by' => $one->revokedBy?->name,
+            'ended_because' => $one->revoked_reason,
+            'waiting' => [
+                'reviews' => (int) ($reviews[$one->id] ?? 0),
+                'requests' => (int) ($requests[$one->id] ?? 0),
+            ],
+        ]])->all();
+    }
+
+    /**
+     * One of them.
+     *
+     * @return array<string, mixed>
+     */
     public static function whole(UserLegalEntityAccess $engagement): array
     {
-        $open = static fn (string $model, array $states): int => $model::query()
-            ->where('legal_entity_id', $engagement->legal_entity_id)
-            ->where('engagement_id', $engagement->id)
-            ->whereIn('state', $states)
-            ->count();
+        return self::each(collect([$engagement]))[(int) $engagement->id];
+    }
 
-        return self::terms($engagement) + [
-            'entity' => [
-                'id' => (int) $engagement->legal_entity_id,
-                'name' => (string) $engagement->legalEntity?->name,
-                'name_ar' => $engagement->legalEntity?->name_ar,
-            ],
-            'adviser' => self::person($engagement->user),
-            'given_by' => $engagement->grantedBy?->name,
-            'given_at' => $engagement->created_at?->toIso8601String(),
-            'approval_id' => $engagement->approval_id === null ? null : (int) $engagement->approval_id,
-            'ended_by' => $engagement->revokedBy?->name,
-            'ended_because' => $engagement->revoked_reason,
-            'waiting' => [
-                'reviews' => $open(LegalAdviceReview::class, [LegalAdviceReview::OPEN]),
-                'requests' => $open(LegalAdviceRequest::class, [LegalAdviceRequest::OPEN]),
-            ],
-        ];
+    /**
+     * What each of these entities is called, by its number.
+     *
+     * @param  Collection<int, UserLegalEntityAccess>  $engagements
+     * @return array<int, array{id: int, name: string, name_ar: string|null}>
+     */
+    private static function entitiesOf(Collection $engagements): array
+    {
+        return DB::table('legal_entities')
+            ->whereIn('id', $engagements->pluck('legal_entity_id')->unique()->values()->all())
+            ->get(['id', 'name', 'name_ar'])
+            ->mapWithKeys(static fn (object $entity): array => [(int) $entity->id => [
+                'id' => (int) $entity->id, 'name' => (string) $entity->name, 'name_ar' => $entity->name_ar,
+            ]])
+            ->all();
     }
 
     /** @return array<string, mixed> */

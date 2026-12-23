@@ -1405,10 +1405,15 @@
   "landed": "reconciliation"
  },
  "R6.15": {
-  "state": "partial",
-  "evidence": "Only the authorities half exists as typed content: backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php creates legal_authorities (code, kind, name, name_ar, website) per jurisdiction, written by backend/app/Domain/Legal/JurisdictionRegistry.php::createAuthority/updateAuthority/removeAuthority and reachable at legal/jurisdictions/{id}/authorities. Adjacent but separate: backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php (expansion_facts) carries FOREIGN_OWNERSHIP with cap_percent and RESIDENCE per jurisdiction for the §19 expansion advisor.",
-  "remaining": "There is no representation of the legal entity forms a jurisdiction offers or of any constraint per form — legal_entities.entity_form is a nullable free-text string (migration 2026_12_30_092000, line 98), and there is no minimum capital, ownership limit, local-partner requirement or licence prerequisite bound to a form anywhere; expansion_facts holds ownership caps per jurisdiction, not per form, and is not pack content under the pack lifecycle.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Packs/FormsOfCompany.php reads the forms of company a place offers out of its approved rules of kind `entity_form`: the most that may be held from abroad, a local partner, owners, capital, a resident manager and a licence first. Each form carries the state of its rule, the version of the text it cites, and a list of what the rule leaves unsaid, so that no limit written down is never read as no limit. An authority names the accepted text it is known from and the place in it (app/Models/LegalAuthority.php::standing(), database column in backend/database/migrations/2027_03_14_090000_an_authority_names_the_text_it_is_known_from.php). GET /legal/jurisdictions/{jurisdiction}/forms-of-company and the pack's version (`forms_of_company`) give them; GET /legal/entities/{entity}/form-of-company says what a company's own form asks of it, and app/Domain/Legal/Expansion/PlaceForms.php sets each form against the share a study means to hold. Web: components/legal/law/FormsTable.vue, components/legal/law/FormsOfPlace.vue, components/legal/entity/FormOfCompany.vue. Phone: ui/screens/legal/forms_of_company.dart. The tests are written and have not run.",
+  "tests": [
+   "two_authorities_and_three_forms_are_read_back_with_what_each_rests_on",
+   "an_authority_does_not_rest_on_a_text_nobody_accepted",
+   "a_study_is_told_what_each_form_would_let_it_hold",
+   "a_company_reads_what_its_own_form_asks_and_a_form_no_rule_names_asks_nothing_known"
+  ],
+  "landed": "M2"
  },
  "R6.16": {
   "state": "tested",
@@ -1422,10 +1427,12 @@
   "landed": "reconciliation"
  },
  "R6.17": {
-  "state": "partial",
-  "evidence": "The periodic half is built and tested: backend/app/Domain/Legal/Rules/RuleOutcome.php declares the due_date kind (anchor, offset_days, offset_months, day_of_month, month_of_year, recurs) over nine ANCHORS and filing_requirement (form, frequency, channel, dated_by), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php evaluates the named dating rule rather than reading its outcome; anniversary dating works through the registration_date and incorporation_date anchors. Tests passing: backend/tests/Feature/Legal/DeadlineResolverTest.php::a_reviewed_dating_rule_puts_a_date_on_the_filing, ::a_date_counted_from_incorporation_uses_the_entity_formation_date, ::a_date_counted_from_registration_uses_the_registration_in_that_jurisdiction.",
-  "remaining": "The event-based half is not delivered: DeadlineResolver::RESOLVABLE_ANCHORS (line 81) deliberately excludes event_date, notice_date and invoice_date, so an event-triggered filing gets no date, and backend/app/Domain/Legal/Obligations/ObligationEngine.php:348 writes trigger_key => '' unconditionally, so no event-triggered obligation is ever produced; licence and permit renewal cycles have no representation of their own.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "A pack states a duty as a rule of kind `filing_requirement` or `event_duty` and a renewal as one of kind `renewal_cycle` (app/Domain/Legal/Rules/RuleOutcome.php), each dated by a rule of kind `due_date` with a named anchor, days, months and what happens on a day off. app/Domain/Legal/Obligations/DeadlineResolver.php counts the date, moves it off a weekend or a holiday that somebody recorded and keeps the date it was moved from; app/Domain/Legal/Obligations/DueDatesAhead.php gives the next dates of a duty, and both clients show them on its page. The test is written and has not run.",
+  "tests": [
+   "the_next_dates_of_a_quarterly_return_move_off_a_day_off_and_a_renewal_has_one_a_year_on"
+  ],
+  "landed": "M2"
  },
  "R6.18": {
   "state": "implemented",
@@ -1477,8 +1484,10 @@
  },
  "R7.2": {
   "state": "implemented",
-  "evidence": "app/Domain/Legal/Rules/LawOnADay.php takes a place, a subject and a day and answers with the version in force on it, or with the named reason why there is none: nothing kept, nothing approved yet, a day before the first version, or two versions that both claim it. It never falls back to the newest.",
+  "evidence": "app/Domain/Legal/Rules/LawOnADay.php takes a place, a subject and a day and answers with the version in force on it, or with the named reason why there is none: nothing kept, nothing approved yet, a day before the first version, or withdrawn. It never falls back to the newest, and `whyNot()` is that reason in the form every figure states one. Its test is written and has not run.",
   "tests": [
+   "a_day_before_the_law_began_is_told_when_it_began_and_is_not_handed_the_first_version",
+   "a_place_nobody_wrote_anything_about_is_unknown_on_every_subject",
    "the_law_on_the_date_decides_and_not_the_status",
    "an_unresearched_jurisdiction_is_unknown_and_never_clear"
   ],
@@ -1567,8 +1576,13 @@
   "landed": "reconciliation"
  },
  "R7.12": {
-  "remaining": "The explicit company id is absent everywhere: AuditLogger::log()'s sixth parameter $companyId is never supplied by any call in backend/app/Http/Controllers/Api/V1/Legal or backend/app/Domain/Legal (they pass legal_entity_id in the context instead), so every legal audit row stores company_id = NULL; supersession is also folded into legal.rule_version.activated rather than logged as its own act, there is no rollback act to log, and a refused approval is written by ApprovalGate::note() under the approvals vocabulary rather than a legal.* action.",
-  "state": "partial"
+  "state": "implemented",
+  "evidence": "Granting and refusing the approval of a version of a rule, putting it in force and replacing it are each an act on the one trail, with who did it: `legal.approval.granted`, `legal.approval.refused`, `legal.rule_version.activated` and `legal.rule_version.superseded`, written through app/Domain/Access/AuditLogger.php by app/Http/Controllers/Api/V1/Legal/LegalRuleController.php. Replacing a version of a pack or of a text is one as well (app/Http/Controllers/Api/V1/Legal/CountryPackController.php, app/Http/Controllers/Api/V1/Legal/LegalSourceController.php). There is no table of legal acts beside it, and the test asks the schema. A public rule belongs to no company, so its acts carry the person and no company on purpose, where the acceptance asks for `company_id`; every act on a company's own record carries that company. The new test is written and has not run.",
+  "tests": [
+   "putting_a_rule_in_force_replacing_it_and_refusing_one_are_each_on_the_one_trail",
+   "an_act_on_public_legal_knowledge_belongs_to_no_company"
+  ],
+  "landed": "M2"
  },
  "R7.13": {
   "state": "implemented",
@@ -2060,8 +2074,15 @@
   "landed": "reconciliation"
  },
  "R9.20": {
-  "remaining": "Discovery reacts to no event: ObligationEngine::evaluateEntity is driven only by the nightly premier:evaluate-obligations pass over rules in force, and there is no event record to react to — grep for lifecycle_event / LegalEntityEvent / entity_events over backend/database/migrations and backend/app/Models returns nothing, and the tracker records entity lifecycle events as still owed by M5.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Rules/DutyEvent.php declares what may happen to a company, and app/Domain/Legal/Obligations/Happenings.php reads each of them off the records already kept, so nobody types an event in and reading twice finds the same thing under the same key. app/Domain/Legal/Obligations/ObligationEngine.php puts one duty on for one happening under an approved rule, and app/Domain/Legal/Obligations/LicenceRenewals.php steps aside where such a rule dates the renewal. The tests are written and have not run.",
+  "tests": [
+   "a_licence_near_its_end_is_renewed_once_under_the_rule_and_writing_it_down_again_adds_nothing",
+   "the_time_allowed_runs_from_the_day_it_happened_and_the_duty_goes_when_the_record_does",
+   "a_first_sale_is_read_from_this_companys_books_alone_and_left_open_where_they_do_not_say",
+   "one_that_ends_soon_makes_one_duty_and_looking_again_makes_no_more"
+  ],
+  "landed": "M3"
  },
  "R9.21": {
   "state": "implemented",
@@ -2070,10 +2091,13 @@
   "landed": "reconciliation"
  },
  "R9.22": {
-  "state": "partial",
-  "evidence": "Scheduled and idempotent halves are built: backend/routes/console.php:228 schedules premier:evaluate-obligations daily with onOneServer and withoutOverlapping; backend/app/Console/Commands/EvaluateObligations.php queues one EvaluateLegalObligations job per registered()->live() entity so a timeout leaves one entity unevaluated rather than the estate half-judged, and the job is ShouldBeUnique on (entity, date) with uniqueFor(). Neither duplication nor a silently dropped company occurs: the unique index legal_obligations_identity_unique plus ObligationRegistry's unchanged-means-unwritten path make a repeated pass a no-op, and every selected entity gets its own job.",
-  "remaining": "Two clauses are the opposite of what is built, deliberately: the pass is NOT company-scoped and does not restore the company scope or the owner's permissions at run time — EvaluateObligations::handle and EvaluateLegalObligations::handle both wrap their work in LegalEntityContext::runUnscoped() (defended in their docblocks, because a scoped nightly scan would fail closed and issue a false clean bill); and the run takes a withoutOverlapping/unique-job lock rather than claiming its slot with a conditional UPDATE before doing work.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "`premier:evaluate-obligations` runs every night (backend/routes/console.php) and queues one app/Jobs/EvaluateLegalObligations.php for each registered company. The job takes its turn for the day in the database (app/Domain/Legal/Monitoring/MonitoringRuns.php::claim()) and does nothing where that turn was taken; `--again` asks for it on purpose. It is held to its one legal entity and to the companies behind it from the first question to the last (`LegalEntityContext::runOnly`), and so is app/Domain/Legal/Obligations/ObligationEngine.php itself. The tests are written and have not run.",
+  "tests": [
+   "a_second_pass_in_the_same_slot_does_no_work_and_one_that_is_asked_for_does",
+   "a_queued_pass_reads_one_entity_and_only_the_books_behind_it"
+  ],
+  "landed": "M3"
  },
  "R9.23": {
   "state": "implemented",
@@ -2082,10 +2106,18 @@
   "landed": "reconciliation"
  },
  "R9.24": {
-  "state": "partial",
-  "evidence": "The record shape exists: backend/app/Models/LegalObligation.php:109-114 declares origin derived|manual with ORIGINS, the migration adds manual_provenance (backend/database/migrations/2026_12_30_110000_...php:122-127) with a CHECK requiring provenance on a manual row, the manual origin shares the same legal_obligations_identity_unique dedup identity so it cannot shadow a discovered twin, ObligationRegistry::markCompliant accepts a manual origin's provenance in place of a rule version, and the origin and provenance are presented on the wire (LegalObligationController.php:178).",
-  "remaining": "Nobody can actually add one: there is no POST route that creates an obligation — the only writes under `obligations` are {obligation}/evidence, {obligation}/close and {obligation}/tasks (backend/routes/api.php:1631-1643) — and ObligationRegistry exposes no manual-add method, so a holder of legal.manage_obligations cannot record a manual obligation.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Models/LegalObligation.php tells three origins apart: found by a rule, added by a person, brought in with a list (backend/database/migrations/2027_03_14_091000_a_duty_may_be_added_by_hand_or_brought_in_from_a_file.php). POST /legal/entities/{entity}/obligations takes `legal.manage_obligations` and a reason (app/Domain/Legal/Obligations/DutiesByHand.php, app/Http/Controllers/Api/V1/Legal/EntityDutyController.php). A duty an approved rule describes goes by that rule's name and period, so that the one a person adds and the one the rule finds are one record, whichever came first, and it keeps who added it and why. Web: components/legal/duty/AddDuty.vue, and a list from a file in pages/legal/EntityFilePage.vue. Phone: ui/screens/legal/add_duty.dart; the list from a file is for a desk and the phone says so. The tests are written and have not run.",
+  "tests": [
+   "adding_one_takes_the_permission_and_a_reason_and_says_who_added_it",
+   "one_a_rule_found_already_is_that_duty_and_not_a_second",
+   "one_added_first_is_handed_to_the_rule_that_finds_it_and_keeps_who_added_it_and_why",
+   "a_rule_that_cannot_tell_or_says_no_is_heard_beside_the_person_and_is_not_cited_for_it",
+   "a_date_is_taken_only_with_a_paper_of_this_company_that_states_it",
+   "a_name_somebody_typed_is_not_handed_to_a_model",
+   "a_list_of_duties_is_taken_in_once_and_a_row_a_rule_describes_is_that_rules_duty"
+  ],
+  "landed": "M3"
  },
  "R9.25": {
   "state": "implemented",
@@ -2098,6 +2130,18 @@
   "evidence": "Coverage is never read as compliance. backend/app/Domain/Legal/ControlTower.php::complianceScore() makes the no-coverage case its first branch, returning Metric::unavailable(NO_LEGAL_COVERAGE) with the gap counted in both languages — and it fires even when obligations exist, so a hand-recorded obligation in an unresearched country does not make the country covered. `scope.jurisdictions_without_a_pack` names each uncovered jurisdiction by id, code, name, name_ar and coverage_status. Partial coverage downgrades the score to `estimated` with a basis saying how many jurisdictions contribute nothing. The obligation list says the same on itself: meta.coverage_note = legal.obligation_list_is_what_is_known (LegalObligationController.php:126-130). The engine reports its own gaps: evaluateEntity returns `complete` plus a `declined` list, logged on every run. Coverage itself is derived from the packs, not asserted beside them — backend/tests/Architecture/CoverageIsDerivedTest.php was executed here and passed (every_mention_of_the_column_is_accounted_for, the_column_has_exactly_one_derivation_and_one_default, the_derivation_writes_only_when_the_value_changed).",
   "remaining": "Only the jurisdiction dimension is reported: there is no coverage-unknown report per entity classification or per obligation family, so 'no active rule covers this entity's legal form' or 'no rule covers payroll filings here' is not named anywhere.",
   "landed": "reconciliation"
+ },
+ "R9.27": {
+  "state": "implemented",
+  "evidence": "A module of its own on both clients, \"What applies\": app/Domain/Legal/Obligations/WhatApplies.php counts each duty once under the answer its rules gave, and gives a count of its own to what could not be decided, to a place no approved rule speaks for and to a company nobody has gone through yet. From there one opens the duties of one company with what each rule was told and what is missing, then the duty, its rule and the text of the law. Web: pages/legal/DiscoveryPage.vue, pages/legal/WhatAppliesPage.vue. Phone: ui/screens/legal/discovery_screen.dart, ui/screens/legal/what_applies_screen.dart. Each has its loading, empty, failed, unknown and withheld state in Arabic and English. The tests are written and have not run, and the phone's pages have been analysed and never drawn.",
+  "tests": [
+   "a_duty_is_counted_once_under_its_own_answer_and_the_places_and_companies_add_up_to_it",
+   "where_nobody_has_a_rule_or_nobody_has_looked_that_is_said_beside_the_nought",
+   "each_duty_says_what_its_rule_was_told_what_is_missing_and_never_what_is_protected",
+   "every_step_from_all_companies_to_the_text_of_the_law_answers",
+   "a_company_out_of_reach_is_counted_nowhere_and_its_page_is_not_there"
+  ],
+  "landed": "M3"
  },
  "R10.1": {
   "state": "tested",
@@ -8247,10 +8291,13 @@
   "remaining": "The new tests are written and have not been run."
  },
  "R33.12": {
-  "state": "partial",
-  "evidence": "The provenance value is part of the pack's identity rather than a flag on it: country_packs.test_only sits inside the unique key (jurisdiction_id, topic, test_only) so a synthetic pack cannot be promoted into the real one it stands in for, and the citation trigger exempts it precisely because it cites nothing (backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php). No screen or report counts a synthetic pack as coverage: backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() filters CountryPack::real(), backend/tests/Architecture/CoverageIsDerivedTest.php holds jurisdictions.coverage_status to exactly one derivation and one default, and backend/app/Http/Controllers/Api/V1/Legal/CountryPackController.php::coverage() publishes test_only per topic with has_content false for a synthetic pack.",
-  "remaining": "The two counts are not published side by side: no test report or per-country matrix counts real and synthetic packs separately — docs/v4/COUNTRY_RULE_COVERAGE.md still does not exist — so a reader sees test_only per topic row but no country-level statement that a country's packs are synthetic only.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "docs/v4/COUNTRY_RULE_COVERAGE.md, written by app/Console/Commands/GenerateCoverageDoc.php from the registers, gives for each place the subjects with law in force and the packs of invented rules as two counts that are never added, and no percentage. An invented pack is a pack of its own beside the real one and can never become it (`country_packs.test_only`), and app/Domain/Legal/Packs/PlaceCoverage.php counts it apart on both clients. No test has run.",
+  "tests": [
+   "a_place_with_only_invented_rules_is_not_certified_and_is_given_no_share",
+   "the_coverage_of_countries_is_the_one_the_registers_write_and_names_tests_that_exist"
+  ],
+  "landed": "M2"
  },
  "R33.13": {
   "state": "implemented",
@@ -8708,5 +8755,140 @@
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"
+ },
+ "R37.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Permissions.php carries admin.recover_accounts, sensitive and given to no role as shipped; every route under admin/recoveries in backend/routes/api.php asks for it, and app/Http/Controllers/Api/V1/Admin/AccountRecoveryController.php opens a recovery for the person that is named. Giving the permission follows app/Domain/Access/Escalation.php.",
+  "tests": [
+   "a_recovery_is_read_only_by_whoever_may_recover_accounts"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.2": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/StrongReauthentication.php: the password and a code from the authenticator, good for five minutes and one act, never a recovery code and never the same code twice. app/Http/Middleware/EnsureStrongAuthentication.php asks for it on opening, on making a link and on agreeing, and turns away whoever has no second factor. No setting takes it off.",
+  "tests": [
+   "each_act_takes_a_password_and_a_code_given_for_it_a_moment_ago",
+   "a_code_confirms_once_and_a_recovery_code_never"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.3": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/IdentityCheck.php: how, by which channel, what was checked and why, all four required. The channels are the ones the administrator chooses (in person, a video call, the number already known); a message, an e-mail and a call that comes in are not on the list. What was written is stored encrypted, is read on the page of the recovery, and stands in the audit log and in the approval as nothing or as a digest.",
+  "tests": [
+   "how_somebody_was_checked_is_required_and_stands_in_no_log"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.4": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryTrail.php writes one entry for each step with who, whom and which. app/Http/Middleware/RecordRefusedRecoveries.php stands ahead of the permission, the limits and the confirmation and writes down whatever they turn away. The page of a recovery shows both.",
+  "tests": [
+   "every_step_is_one_entry_that_names_who_whom_and_which",
+   "what_was_turned_away_at_the_door_is_on_the_trail"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.5": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryDoor.php ends every session and token, revokes the devices and forgets the sign-ins that wait for a code, in the transaction that opens the recovery. app/Http/Controllers/Api/V1/Auth/LoginController.php asks again under a lock at the one place a session begins, app/Http/Middleware/EnsureAccountActive.php on every request, and nobody sets another password for the account meanwhile.",
+  "tests": [
+   "everything_that_was_open_ends_when_a_recovery_begins",
+   "nobody_signs_in_until_it_is_over",
+   "nobody_gives_the_account_another_password_meanwhile"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.6": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/Recoveries.php makes the link, says it once and keeps its digest; it works for an hour and once. app/Domain/Access/Recovery/RecoveryUse.php gives one answer to one that ran out, was used, was taken back or never was. The word stands behind the # of the address and in the body of a request, so no server and no log sees it. What a restored backup brings back is ended by app/Domain/Platform/Restore/CutOffWork.php.",
+  "tests": [
+   "a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case",
+   "the_link_and_what_follows_from_it_are_never_in_an_address_and_are_kept_by_nobody",
+   "another_link_replaces_the_one_before_and_there_are_five",
+   "a_link_from_before_a_backup_opens_nothing_after_it_is_restored"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryUse.php and app/Http/Controllers/Api/V1/Auth/RecoveryController.php: the password, then a new authenticator, then new recovery codes. What the link starts is no session of the platform and reaches those three answers only, for twenty minutes. The old second factor and codes are replaced when a code from the new one is right. Nobody is signed in by it.",
+  "tests": [
+   "what_the_link_starts_reaches_the_new_second_factor_and_nothing_else",
+   "finishing_replaces_the_second_factor_and_signs_nobody_in",
+   "a_new_password_meets_the_policy_and_counts_only_once_it_is_finished"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.8": {
+  "state": "implemented",
+  "evidence": "app/Providers/Access/RecoveryNotices.php sends notices through app/Domain/Notifications/NotificationDispatcher.php when a recovery is opened, used, finished, stopped, withdrawn, not agreed to or ran out: one to the person and one to everybody else who may recover accounts, the owner among them. That somebody agreed is told to whoever opened it. They go out at any hour, past the daily cap, and to the devices the recovery signed out. Nobody can turn them off.",
+  "tests": [
+   "the_person_and_whoever_may_recover_accounts_hear_of_each_step"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.9": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryTerms.php: a link waits 30 minutes, or 120 where a second person agreed, and the owner can only make that longer. Three recoveries for a person in seven days, ten for an administrator in a day, five links, five wrong answers. app/Providers/AppServiceProvider.php limits opening and use by person, address and link. The person stops it from the sign-in page with their password and second factor, whoever may recover accounts withdraws it, and what nobody finishes ends by app/Jobs/ExpireAccountRecovery.php.",
+  "tests": [
+   "an_account_is_recovered_three_times_in_a_week_and_ten_are_opened_in_a_day",
+   "people_can_be_made_to_wait_longer_and_never_less",
+   "five_wrong_answers_use_it_up",
+   "a_link_is_not_tried_at_without_end",
+   "the_person_stops_it_with_what_signing_in_takes",
+   "a_recovery_nobody_finished_ends_by_itself"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/PrivilegedAccount.php says why one administrator is not enough: the owner, administration, an approval (for one company as well), consolidation, more reach than whoever opens it, or a recovery its holder stopped lately. app/Providers/Access/RecoveryApproval.php and app/Providers/Access/RecoveryDecision.php put it to the one approval gate, bound to exactly what was shown, and neither whoever opened it nor the person can agree. Nobody recovers their own account, which the database refuses too. The owner keeps the password they have.",
+  "tests": [
+   "nobody_recovers_their_own_account",
+   "a_privileged_account_takes_a_second_person",
+   "a_right_for_one_company_takes_a_second_person_as_well",
+   "saying_no_ends_it_and_opens_the_account_again",
+   "a_recovery_that_was_changed_after_it_was_agreed_to_makes_no_link",
+   "the_question_to_the_second_person_stands_in_no_list_of_approvals",
+   "the_owner_keeps_the_password_they_have"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.11": {
+  "state": "implemented",
+  "evidence": "Web: resources/js/pages/admin/RecoveriesPage.vue, resources/js/pages/admin/RecoveryPage.vue and resources/js/components/recovery/OpenRecovery.vue for the administrator; resources/js/outside/RecoverPage.vue, resources/js/outside/StopRecoveryPage.vue and the hint on resources/js/pages/LoginPage.vue for the person. Phone: mobile/lib/ui/screens/recoveries_screen.dart, mobile/lib/ui/screens/recovery_screen.dart and mobile/lib/ui/screens/way_back_screens.dart, with the hint on mobile/lib/ui/screens/login_screen.dart. Both carry the whole way in English and Arabic. A tapped link opens in the browser; on the phone it is pasted, and the authenticator is added by its key.",
+  "tests": [
+   "is confirmed before it is sent, each time it is done",
+   "was turned away leaves its confirmation for the next try",
+   "travel in the body of a request and in no address",
+   "are read out of a link of this server and of no other",
+   "are kept on this phone while they are good, and no longer"
+  ],
+  "remaining": "Its tests are written and have not been run. No page was looked at in a picture.",
+  "landed": "M10"
+ },
+ "R37.12": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/NoWayRoundTheSecondFactorTest.php reads the code: a session begins in one place and after the second factor was asked about, a recovery signs nobody in and leaves no account without one, no column, setting or list excuses anybody, and no command and no job opens, agrees to or finishes a recovery. docs/RUNBOOK.md says what is left where the owner is the only one, and that it is no part of the platform.",
+  "tests": [
+   "a_session_begins_in_one_place_and_only_after_the_second_factor_was_asked_about",
+   "a_recovery_signs_nobody_in_and_leaves_no_account_without_a_second_factor",
+   "nothing_excuses_anybody",
+   "no_command_and_no_job_lets_anybody_in"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
  }
 }

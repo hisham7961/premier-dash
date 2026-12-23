@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\Admin\AccountRecoveryController;
 use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
@@ -30,6 +32,7 @@ use App\Http\Controllers\Api\V1\Auth\InvitationController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
+use App\Http\Controllers\Api\V1\Auth\RecoveryController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
@@ -37,6 +40,14 @@ use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySelectionController;
+use App\Http\Controllers\Api\V1\Consolidation\ChartController as ConsolidationChartController;
+use App\Http\Controllers\Api\V1\Consolidation\EntryController as ConsolidationEntryController;
+use App\Http\Controllers\Api\V1\Consolidation\GroupController as ConsolidationGroupController;
+use App\Http\Controllers\Api\V1\Consolidation\MatchController as ConsolidationMatchController;
+use App\Http\Controllers\Api\V1\Consolidation\PaperController as ConsolidationPaperController;
+use App\Http\Controllers\Api\V1\Consolidation\PolicyController as ConsolidationPolicyController;
+use App\Http\Controllers\Api\V1\Consolidation\ReportController as ConsolidationReportController;
+use App\Http\Controllers\Api\V1\Consolidation\StructureController as ConsolidationStructureController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -70,6 +81,7 @@ use App\Http\Controllers\Api\V1\Legal\DataRoomController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
+use App\Http\Controllers\Api\V1\Legal\EntityDutyController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
@@ -87,6 +99,7 @@ use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\FilingFormController;
 use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
 use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
+use App\Http\Controllers\Api\V1\Legal\FormsOfCompanyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
@@ -104,6 +117,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
+use App\Http\Controllers\Api\V1\Legal\LegalDealingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
@@ -169,12 +183,14 @@ use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
 use App\Http\Controllers\Api\V1\Legal\RedactedCopyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleResearchController;
 use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -199,6 +215,8 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Support\Consolidation\GroupAccess;
+use App\Http\Support\Consolidation\RunFile;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -244,6 +262,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('invitation/look', [InvitationController::class, 'look'])->name('invitation.look');
             Route::post('invitation', [InvitationController::class, 'accept'])->name('invitation.accept');
         });
+
+        /*
+        | A colleague who lost their phone and their recovery codes, with the link an administrator gave
+        | them. It sets up a new second factor and signs nobody in. The link and what follows from it are
+        | read from the body, so that no address and no log holds either.
+        */
+        Route::middleware(['recovery.refusals', 'throttle:recovery-use'])->prefix('recovery')->name('recovery.')->group(function (): void {
+            Route::post('look', [RecoveryController::class, 'look'])->name('look');
+            Route::post('begin', [RecoveryController::class, 'begin'])->name('begin');
+            Route::post('enrolment', [RecoveryController::class, 'enrolment'])->name('enrolment');
+            Route::post('finish', [RecoveryController::class, 'finish'])->name('finish');
+        });
+
+        // "I did not ask for this." It takes what signing in takes, so it spends the same allowance.
+        Route::post('recovery/contest', [RecoveryController::class, 'contest'])
+            ->middleware(['recovery.refusals', 'throttle:login'])
+            ->name('recovery.contest');
     });
 
     /*
@@ -974,6 +1009,86 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:finance.view')->name('ledger.entry-lines');
 
         /*
+        | One report over companies of several Odoo accounts: the only place where their figures are
+        | added together, because the owner asked for it, somebody was given the keys to it, and what it
+        | rests on was approved by a second person. No other route reaches over two accounts.
+        |
+        | A report states whole balance sheets, so every route that shows an amount asks for every
+        | permission a balance sheet asks for, beside its own. `reports.view_combined` opens none of it.
+        */
+        Route::prefix('finance/consolidation')->name('finance.consolidation.')
+            ->middleware('permission:'.Permissions::FINANCE_VIEW_CONSOLIDATION)
+            ->whereNumber(['group', 'company', 'structure', 'policy', 'chart', 'entry', 'match', 'run', 'line', 'part'])
+            ->group(function (): void {
+                $prepare = 'permission:'.Permissions::FINANCE_PREPARE_CONSOLIDATION;
+                $approve = 'permission:'.Permissions::FINANCE_APPROVE_CONSOLIDATION;
+                $figures = array_map(static fn (string $key): string => 'permission:'.$key, GroupAccess::figures());
+
+                Route::get('options', [ConsolidationGroupController::class, 'options'])->name('options');
+                Route::get('groups', [ConsolidationGroupController::class, 'index'])->name('groups.index');
+                Route::post('groups', [ConsolidationGroupController::class, 'store'])->middleware($prepare)->name('groups.store');
+
+                Route::prefix('groups/{group}')->name('groups.')->group(function () use ($prepare, $approve, $figures): void {
+                    Route::get('/', [ConsolidationGroupController::class, 'show'])->name('show');
+                    Route::middleware($prepare)->group(function (): void {
+                        Route::put('/', [ConsolidationGroupController::class, 'update'])->name('update');
+                        Route::post('archive', [ConsolidationGroupController::class, 'archive'])->name('archive');
+                        Route::post('companies', [ConsolidationGroupController::class, 'addCompany'])->name('companies.store');
+                        Route::delete('companies/{company}', [ConsolidationGroupController::class, 'removeCompany'])->name('companies.destroy');
+                    });
+
+                    // What a group rests on: who belongs, the policy, its accounts and its own entries. Each
+                    // is written by one person and counts once another approved it.
+                    foreach ([
+                        'structures' => ['structure', ConsolidationStructureController::class, ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, []],
+                        'policies' => ['policy', ConsolidationPolicyController::class, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE, []],
+                        'charts' => ['chart', ConsolidationChartController::class, ApprovalOperation::CONSOLIDATION_CHART_APPROVE, []],
+                        'entries' => ['entry', ConsolidationEntryController::class, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE, $figures],
+                    ] as $papers => [$kind, $controller, $operation, $costs]) {
+                        Route::prefix($papers)->name($papers.'.')->middleware($costs)->group(function () use ($kind, $controller, $operation, $prepare, $approve): void {
+                            Route::get('/', [$controller, 'index'])->name('index');
+                            Route::post('/', [$controller, 'store'])->middleware($prepare)->name('store');
+                            Route::get('{'.$kind.'}', [$controller, 'show'])->name('show');
+                            Route::put('{'.$kind.'}', [$controller, 'update'])->middleware($prepare)->name('update');
+                            Route::delete('{'.$kind.'}', [ConsolidationPaperController::class, 'drop'])->defaults('kind', $kind)->middleware($prepare)->name('drop');
+                            Route::post('{'.$kind.'}/put-up', [ConsolidationPaperController::class, 'putUp'])->defaults('kind', $kind)->middleware($prepare)->name('put-up');
+                            Route::post('{'.$kind.'}/take-back', [ConsolidationPaperController::class, 'takeBack'])->defaults('kind', $kind)->middleware($prepare)->name('take-back');
+                            Route::post('{'.$kind.'}/refuse', [ConsolidationPaperController::class, 'refuse'])->defaults('kind', $kind)->middleware($approve)->name('refuse');
+                            Route::post('{'.$kind.'}/approve', [ConsolidationPaperController::class, 'approve'])->defaults('kind', $kind)
+                                ->middleware([$approve, 'reauth', 'guardrail:approval.grant,'.$operation])->name('approve');
+                        });
+                    }
+
+                    Route::get('charts/{chart}/accounts', [ConsolidationChartController::class, 'accounts'])->name('charts.accounts');
+                    Route::put('charts/{chart}/placings', [ConsolidationChartController::class, 'place'])->middleware($prepare)->name('charts.placings');
+                    Route::post('entries/{entry}/reverse', [ConsolidationEntryController::class, 'reverse'])->middleware([...$figures, $prepare])->name('entries.reverse');
+
+                    // Nobody says two documents are one dealing without seeing both, so deciding costs what seeing costs.
+                    Route::prefix('matches')->name('matches.')->middleware($figures)->group(function () use ($prepare): void {
+                        Route::get('/', [ConsolidationMatchController::class, 'index'])->name('index');
+                        Route::get('alone', [ConsolidationMatchController::class, 'alone'])->middleware('throttle:analytics')->name('alone');
+                        Route::get('{match}', [ConsolidationMatchController::class, 'show'])->name('show');
+                        Route::middleware($prepare)->group(function (): void {
+                            Route::post('/', [ConsolidationMatchController::class, 'store'])->name('store');
+                            Route::post('find', [ConsolidationMatchController::class, 'find'])->middleware('throttle:analytics')->name('find');
+                            Route::post('decisions', [ConsolidationMatchController::class, 'decideMany'])->name('decide-many');
+                            Route::post('{match}/decision', [ConsolidationMatchController::class, 'decide'])->name('decide');
+                        });
+                    });
+
+                    Route::get('reports', [ConsolidationReportController::class, 'index'])->name('reports.index');
+                    Route::prefix('reports')->name('reports.')->middleware($figures)->group(function (): void {
+                        Route::post('/', [ConsolidationReportController::class, 'store'])->middleware('throttle:analytics')->name('store');
+                        Route::get('{run}', [ConsolidationReportController::class, 'show'])->name('show');
+                        Route::get('{run}/lines/{line}/parts', [ConsolidationReportController::class, 'parts'])->name('parts');
+                        Route::get('{run}/parts/{part}/entries', [ConsolidationReportController::class, 'entries'])->name('entries');
+                        Route::post('{run}/export', [ConsolidationReportController::class, 'export'])
+                            ->middleware(['permission:'.Permissions::REPORTS_EXPORT, 'throttle:exports', 'guardrail:export.produce,'.RunFile::VIEW])->name('export');
+                    });
+                });
+            });
+
+        /*
         | Deliveries, receipts and internal transfers. No single permission covers all three:
         | the controller narrows to the kinds the caller holds sales, purchases or inventory
         | permission for. `inventory.view` is the loosest of the three and opens the door.
@@ -1554,6 +1669,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/completeness', [EntityProfileController::class, 'completeness'])->name('completeness');
                         Route::get('{entity}/calendar', [EntityProfileController::class, 'calendar'])->name('calendar');
                         Route::get('{entity}/footprint', [EntityProfileController::class, 'footprint'])->name('footprint');
+                        // Its form of company beside what the approved rules of its place ask of one.
+                        Route::get('{entity}/form-of-company', [EntityProfileController::class, 'formOfCompany'])->name('form-of-company');
+                    });
+
+                    // A duty somebody adds beside the ones the rules find, and what there is to choose from.
+                    Route::middleware('permission:legal.manage_obligations')->whereNumber('entity')->name('obligations.')->group(function (): void {
+                        Route::get('{entity}/obligations/choices', [EntityDutyController::class, 'choices'])->name('choices');
+                        Route::post('{entity}/obligations', [EntityDutyController::class, 'store'])->name('store');
                     });
 
                     // The register, and the one read that turns a database refusal into a sentence
@@ -1910,7 +2033,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
-                    // Facts and evidence from a file somebody saved. The file joins the company's papers,
+                    // Facts, duties and evidence from a file somebody saved. The file joins the company's papers,
                     // so bringing one in costs what filing a paper costs besides what its rows cost.
                     Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
                         Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
@@ -1922,6 +2045,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
+                        });
+                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/obligations/from-file')->name('obligations.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'duties'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtDuties'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeDuties'])->name('store');
                         });
                     });
 
@@ -2101,6 +2229,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
+                    Route::get('{jurisdiction}/forms-of-company', FormsOfCompanyController::class)
+                        ->whereNumber('jurisdiction')->name('forms-of-company');
+                    Route::get('{jurisdiction}/rule-research', [RuleResearchController::class, 'index'])
+                        ->whereNumber('jurisdiction')->name('rule-research.index');
+                    Route::get('{jurisdiction}/rule-research/{run}', [RuleResearchController::class, 'show'])
+                        ->whereNumber('jurisdiction')->whereNumber('run')->name('rule-research.show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
@@ -2110,6 +2244,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
                             ->whereNumber('jurisdiction')->name('destroy');
+
+                        // A model drafts the rules of one subject from the official texts held for the place.
+                        // It is a use of the assistant as well, and is paid for by whoever asks.
+                        Route::post('{jurisdiction}/rule-research', [RuleResearchController::class, 'store'])
+                            ->whereNumber('jurisdiction')->middleware('permission:ai.use')->name('rule-research.store');
 
                         // What somebody found out about a place on one of the advisor's subjects.
                         Route::put('{jurisdiction}/research/{subject}', [ExpansionResearchController::class, 'record'])
@@ -2467,6 +2606,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('legalEntity')->name('missing');
                     Route::get('{legalEntity}/uncovered', [ObligationStatusController::class, 'uncovered'])
                         ->whereNumber('legalEntity')->name('uncovered');
+                });
+
+                // Which duties the rules put on whom, and why. Whether each is met is told above.
+                Route::prefix('discovery')->name('discovery.')->group(function (): void {
+                    Route::get('/', [WhatAppliesController::class, 'index'])->name('index');
+                    Route::get('{legalEntity}', [WhatAppliesController::class, 'show'])
+                        ->whereNumber('legalEntity')->name('show');
                 });
 
                 /*
@@ -3808,6 +3954,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
                     });
 
+                // Sales and payments by country, and dealings with the owner's other entities. Each part
+                // costs its own `finance` permission, which the answer says part by part.
+                Route::get('entities/{entity}/dealings', [LegalDealingController::class, 'index'])->whereNumber('entity')->name('entities.dealings.index');
+                Route::get('entities/{entity}/dealings/records', [LegalDealingController::class, 'records'])->whereNumber('entity')->name('entities.dealings.records');
+
                 Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
                     ->whereNumber(['entity', 'party', 'fact', 'link'])
                     ->group(function (): void {
@@ -4008,6 +4159,33 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{user}/company-permissions/{grant}/revocation', [CompanyAuthorityController::class, 'revoke'])
                                 ->whereNumber('user')->whereNumber('grant')->name('company-permissions.revoke');
                         });
+                    });
+
+                /*
+                | Letting a colleague back in who lost their phone and their recovery codes.
+                |
+                | A permission of its own, which no role holds as shipped, and every refusal is kept on
+                | the audit trail. `reauth.strong` is on the acts that open the way further: it takes
+                | the password and a code from the authenticator, for each of them, and no setting turns
+                | it off. What can be done with a link is under `auth/recovery`, without a session.
+                */
+                Route::middleware(['recovery.refusals', 'permission:admin.recover_accounts', 'two_factor'])
+                    ->prefix('recoveries')->name('recoveries.')->whereNumber('recovery')->group(function (): void {
+                        Route::get('/', [AccountRecoveryController::class, 'index'])->name('index');
+                        Route::get('people', [AccountRecoveryController::class, 'people'])->name('people');
+                        Route::get('{recovery}', [AccountRecoveryController::class, 'show'])->name('show');
+
+                        Route::post('/', [AccountRecoveryController::class, 'store'])
+                            ->middleware(['throttle:recovery-open', 'reauth.strong'])->name('store');
+                        Route::post('{recovery}/link', [AccountRecoveryController::class, 'link'])
+                            ->middleware('reauth.strong')->name('link');
+                        Route::post('{recovery}/approval', [AccountRecoveryController::class, 'approve'])
+                            ->middleware(['reauth.strong', 'reauth'])->name('approve');
+
+                        // These only ever close the way, so they ask for no more than any other act here.
+                        Route::post('{recovery}/refusal', [AccountRecoveryController::class, 'refuse'])->middleware('reauth')->name('refuse');
+                        Route::post('{recovery}/withdrawal', [AccountRecoveryController::class, 'withdraw'])->middleware('reauth')->name('withdraw');
+                        Route::put('terms', [AccountRecoveryController::class, 'terms'])->middleware('reauth')->name('terms');
                     });
 
                 Route::middleware(['permission:admin.manage_roles', 'two_factor'])

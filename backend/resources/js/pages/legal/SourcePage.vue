@@ -38,14 +38,15 @@ const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
 const changes = useCompanyResource((signal) => legalChanges.list({ source_id: id.value, state: 'all' }, signal), () => id.value);
 const copies = useCompanyResource((signal) => api.copies(id.value, signal), () => id.value);
-const looks = useCompanyResource((signal) => api.looks(id.value, signal), () => id.value);
+/** How the platform read it is kept for whoever looks after the sources. */
+const looks = auth.isFromOutside ? null : useCompanyResource((signal) => api.looks(id.value, signal), () => id.value);
 
 const source = computed(() => record.data.value?.data ?? null);
 const meta = computed(() => record.data.value?.meta ?? {});
 const title = computed(() => (source.value ? inLocale(source.value, 'name', locale.value) : t('legal.source.source')));
 const found = computed(() => changes.data.value?.data ?? []);
 
-const reload = () => [record, changes, copies, looks].forEach((resource) => resource.load());
+const reload = () => [record, changes, copies, looks].forEach((resource) => resource?.load());
 
 /* ── What it is ────────────────────────────────────────────────────────────────────────── */
 
@@ -123,7 +124,7 @@ function corrected(answer) {
         </div>
       </PageSection>
 
-      <PageSection :title="t('legal.source.looks')"><Looks :looks="looks" /></PageSection>
+      <PageSection v-if="looks" :title="t('legal.source.looks')"><Looks :looks="looks" /></PageSection>
 
       <ActForm
         :open="correcting && known.length > 0"

@@ -69,6 +69,9 @@ class CompanyRepository {
   Future<List<Json>> jurisdictions() async =>
       rowsOf((await _api.get('/legal/jurisdictions'))['data']);
 
+  /// What the law asks of the form this company has, and the forms the rules of its place describe.
+  Future<Json> formOfCompany() => _data(_api.get('$_company/form-of-company'));
+
   Future<List<Json>> authoritiesOf(int jurisdiction) async =>
       rowsOf((await _data(_api.get('/legal/jurisdictions/$jurisdiction')))['authorities']);
 

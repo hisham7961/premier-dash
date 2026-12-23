@@ -19,7 +19,12 @@ class LoginChallenge
 {
     private const TTL_SECONDS = 300;
 
+    /** Each wrong code starts the five minutes again, so this is also how many times it can last them. */
+    private const ATTEMPTS = 5;
+
     private const PREFIX = 'login-challenge:';
+
+    private const ENDED = 'login-challenges-ended:';
 
     /**
      * @return array{token: string, expires_in: int}
@@ -33,19 +38,37 @@ class LoginChallenge
             'device_name' => $deviceName,
             'ip' => $ip,
             'attempts' => 0,
+            'issued_at' => microtime(true),
         ], self::TTL_SECONDS);
 
         return ['token' => $token, 'expires_in' => self::TTL_SECONDS];
     }
 
     /**
-     * @return array{user_id: int, device_name: string, ip: ?string, attempts: int}|null
+     * @return array{user_id: int, device_name: string, ip: ?string, attempts: int, issued_at?: float}|null
      */
     public function peek(string $token): ?array
     {
         $data = Cache::get(self::PREFIX.hash('sha256', $token));
 
-        return is_array($data) ? $data : null;
+        if (! is_array($data)) {
+            return null;
+        }
+
+        $ended = Cache::get(self::ENDED.$data['user_id']);
+
+        return $ended !== null && (float) ($data['issued_at'] ?? 0) <= (float) $ended ? null : $data;
+    }
+
+    /**
+     * End every sign-in to this account that got as far as asking for the code.
+     *
+     * They are kept under what only the browser knows, so they cannot be looked up by person. What is
+     * kept instead is the moment before which none of them counts.
+     */
+    public function forgetAllOf(User $user): void
+    {
+        Cache::put(self::ENDED.$user->id, microtime(true), self::TTL_SECONDS * self::ATTEMPTS);
     }
 
     /**
@@ -63,7 +86,7 @@ class LoginChallenge
 
         $data['attempts'] = (int) $data['attempts'] + 1;
 
-        if ($data['attempts'] >= 5) {
+        if ($data['attempts'] >= self::ATTEMPTS) {
             Cache::forget($key);
 
             return $data['attempts'];

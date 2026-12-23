@@ -184,14 +184,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The same command holds each file it copied to what was recorded when it arrived. It '
                 .'reads the papers of the one entity being put back, and only those whose file it copied.',
         ],
-        'Domain/Legal/Obligations/ObligationEngine.php::evaluateEntity' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'The scheduled evaluation §9 requires. A nightly scan has no signed-in caller, so '
-                .'the scope would fail closed and every entity would be found to owe nothing — a false '
-                .'clean bill, which §4 forbids more strongly than it forbids a gap. The entity is a '
-                .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
-                .'its `legal_entity_id` so that reading one back is scoped as normal.',
-        ],
         'Providers/Audit/ApprovedDeductionRules.php::of' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The books of a company are examined by a queue that runs as nobody, and under the '

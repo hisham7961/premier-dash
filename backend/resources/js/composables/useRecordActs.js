@@ -190,12 +190,17 @@ export function useRecordActs(given = null) {
 
     /* ── What the company is ───────────────────────────────────────────────────────────── */
 
-    const particulars = (company) => [
+    /** The forms of company the rules of its place describe. Without them the form still opens, and it is typed as it was. */
+    const formsHere = async () => ((await api.formOfCompany(entityId.value).catch(() => null))?.data.offered ?? [])
+        .map((form) => ({ value: nameOf(form, locale.value), label: nameOf(form, locale.value) }));
+    const suggested = (forms) => (forms.length > 0 ? { options: forms, hint: t('legal.place.form.suggested') } : {});
+
+    const particulars = (company, forms = []) => [
         { key: 'name', type: 'text', label: t('legal.record.particulars.name'), required: true, wide: true },
         { key: 'name_ar', type: 'text', label: t('legal.record.particulars.name_ar'), wide: true },
         { key: 'country_code', type: 'choice', label: t('legal.record.particulars.country_code'), required: true, options: countryOptions(locale.value) },
         { key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: ({ country_code: country = company.country_code }) => places(country) },
-        { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form') },
+        { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), ...suggested(forms) },
         { key: 'registration_number', type: 'text', label: t('legal.record.particulars.registration_number') },
         { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
         { key: 'formation_date', type: 'date', label: t('legal.record.particulars.formation_date') },
@@ -205,21 +210,21 @@ export function useRecordActs(given = null) {
     const isBlank = (company, key) => [null, undefined, ''].includes(company[key]);
 
     /** Fields nobody has said anything of. Filling one in departs from nothing, so it needs no decision. */
-    const blanksOf = (company) => particulars(company).filter(({ key }) => isBlank(company, key));
+    const blanksOf = (company, forms = []) => particulars(company, forms).filter(({ key }) => isBlank(company, key));
 
     const fillIn = (company) => dialog.ask(async () => {
         await ready();
 
         return {
             title: t('legal.record.particulars.fillIn'), action: t('app.save'), size: 'lg',
-            fields: [...blanksOf(company), from('effective_on'), { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.record.sourceHint'), wide: true }],
+            fields: [...blanksOf(company, await formsHere()), from('effective_on'), { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.record.sourceHint'), wide: true }],
             send: (sent) => api.changeParticulars(entityId.value, plainBody(sent)),
         };
     }, 'fill-in');
 
     const changeParticulars = (company) => dialog.ask(async () => {
         await ready();
-        const boxes = particulars(company).filter(({ key }) => !isBlank(company, key));
+        const boxes = particulars(company, await formsHere()).filter(({ key }) => !isBlank(company, key));
 
         return {
             title: t('legal.record.particulars.change'), body: t('legal.record.particulars.changeBody'), action: t('app.save'), size: 'lg',
@@ -236,6 +241,6 @@ export function useRecordActs(given = null) {
         dialog, addFact, changeFact, endFact, withdrawFact, checkFact,
         addPlace, changePlace, closePlace, checkPlace,
         addRegistration, changeRegistration, checkRegistration,
-        blanksOf, fillIn, changeParticulars, behind, decided, known, places,
+        blanksOf, fillIn, changeParticulars, behind, decided, known, places, formsHere, suggested,
     };
 }

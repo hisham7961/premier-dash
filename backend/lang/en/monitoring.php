@@ -36,6 +36,8 @@ return [
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
         'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
+        'added_against_the_rule' => 'Somebody put it on the register, and the rule that describes it answers that it does not apply. One of the two needs another look.',
+        'added_where_the_rule_cannot_tell' => 'Somebody put it on the register. The rule that describes it cannot tell yet, because something it needs to know is missing.',
     ],
 
     // What a compliance share leaves out, and why there is none.
@@ -195,6 +197,19 @@ return [
         'no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
         'no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this entity.',
+        'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
+        'nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
+        'the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
+        'a_holder_has_no_country_on_record' => 'One of the owners has no country on record.',
+        'the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
+        'the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
+        'the_rule_does_not_say_which_country' => 'The rule compares a figure of one country and does not say which.',
+        'some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+        'only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted, so there may be more. The bank account itself was not examined.',
+        'odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
+        'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
+        'no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties with its contact in Odoo.',
+        'only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, so there may be more.',
     ],
 
     // Why a duty that applies has no due date.
@@ -211,6 +226,7 @@ return [
         'the_entity_has_no_recorded_fiscal_period' => 'The rule counts from the end of the financial year, and none is recorded for this entity.',
         'no_registration_in_this_jurisdiction_states_a_date' => 'The rule counts from the registration date, and no registration here states exactly one.',
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
+        'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
     ],
 
     // Whose move it is.
@@ -224,11 +240,15 @@ return [
         'correct_the_rule' => 'The rule has to be corrected and approved again. Nothing recorded on the entity will answer it.',
         'approve_a_rule' => 'A rule for these dates has to be reviewed and approved.',
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
-        'ask_for_access' => 'Ask whoever manages access for the entity\'s other companies.',
+        'ask_for_access' => 'Ask whoever manages access to open them to you.',
         'answer_it' => 'Somebody who knows what happened has to answer it here.',
+        'add_it_with_its_date' => 'Close this one, and add the duty again with the document that states its date.',
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
         'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',
+        'complete_it_in_odoo' => 'Add the missing country to these customers in Odoo.',
+        'check_the_bank' => 'Check it against the bank\'s own statement.',
+        'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
     ],
 
     // How far a source can still be relied on.
@@ -874,6 +894,8 @@ return [
         'already_done' => 'This work is already finished.',
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
+        'evidence_is_for_finished_work' => 'What was done, and the paper that shows it, are given when the work is finished.',
+        'unknown:completion_document' => 'That document is not in this entity\'s file.',
         'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
         'the_person_is_from_outside' => 'That person is an outside adviser. The business\'s own work stays with its own people; ask an adviser for a verdict instead.',
         'this_stays_with_the_adviser' => 'This was asked of one adviser. To ask another, ask them from their own engagement.',

@@ -90,12 +90,14 @@ class _Change {
     _whatChanged(),
     _compared(),
     _reading(),
-    AsyncSection<Json>(
-      key: ValueKey((answer, 'concerned')),
-      rows: 2,
-      load: () => desk.law.impact(id),
-      builder: (context, found) => _concerned(rowsOf(found['entities'])),
-    ),
+    // Whom it concerns is counted among every business here, which is not an adviser's to read.
+    if (!desk.fromOutside)
+      AsyncSection<Json>(
+        key: ValueKey((answer, 'concerned')),
+        rows: 2,
+        load: () => desk.law.impact(id),
+        builder: (context, found) => _concerned(rowsOf(found['entities'])),
+      ),
     _steps(),
     if (rowsOf(change['looked_at_again']) case final runs when runs.isNotEmpty) _again(runs),
   ];

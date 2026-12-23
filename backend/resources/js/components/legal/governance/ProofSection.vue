@@ -4,6 +4,7 @@
  * for a second person. This, and not the decision, is what has effect in law.
  */
 import { computed } from 'vue';
+import ApprovalsLink from '../ApprovalsLink.vue';
 import FactList from '../FactList.vue';
 import OpeningRows from '../OpeningRows.vue';
 import PageSection from '../../PageSection.vue';
@@ -71,7 +72,7 @@ const canTakeBack = ({ isOver, proof }) => canAsk.value && !isOver && !requests.
       <p v-if="request.reason"><bdi>{{ request.reason }}</bdi></p>
       <p>
         {{ isolateFigures(t(request.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: request.approval_id })) }}
-        <router-link v-if="request.status === 'pending'" to="/legal/approvals" class="proof__go">{{ t('legal.shared.openApprovals') }}</router-link>
+        <ApprovalsLink v-if="request.status === 'pending'" class="proof__go" />
       </p>
       <UiButton v-if="may.write && request.status === 'approved'" size="sm" variant="primary" @click="carryOut(act, request)">{{ t(`legal.decision.request.${request.does}`) }}</UiButton>
     </div>

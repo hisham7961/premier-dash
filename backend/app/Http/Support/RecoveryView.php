@@ -1,0 +1,203 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\Recovery\IdentityCheck;
+use App\Domain\Access\Recovery\Recoveries;
+use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Access\Recovery\SecondPerson;
+use App\Models\AccountRecovery;
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * A recovery as each side of it is shown: the administrator, and the person with the link.
+ *
+ * No link, digest, secret or password is in either. What is said once is added by the act that made it.
+ */
+final readonly class RecoveryView
+{
+    public const WORDS = 'account_recovery';
+
+    /** Where the link leads. What follows the `#` stays in the browser and reaches no server and no log. */
+    public const PAGE = '/recover#';
+
+    public function __construct(private Recoveries $recoveries, private SecondPerson $second) {}
+
+    /** The answer to anybody at the door of an account that is being recovered. */
+    public static function accountIsShut(int $status): JsonResponse
+    {
+        return self::whileItLasts('in_recovery', $status);
+    }
+
+    /** The answer to an administrator who would give such an account another password. */
+    public static function passwordWaits(): JsonResponse
+    {
+        return self::whileItLasts('password_waits', 409);
+    }
+
+    /** @return array<string, mixed> one line of the list */
+    public function row(AccountRecovery $recovery): array
+    {
+        return [
+            'id' => (int) $recovery->id,
+            'account' => self::person($recovery->user),
+            'state' => self::word('state', $recovery->stateNow()),
+            'is_open' => $recovery->isOpen() && $recovery->stands_until->isFuture(),
+            'opened_by' => $recovery->openedBy?->name,
+            'opened_at' => $recovery->created_at?->toIso8601String(),
+            'usable_from' => $recovery->usable_from->toIso8601String(),
+            'stands_until' => $recovery->stands_until->toIso8601String(),
+            'ended_at' => $recovery->ended_at?->toIso8601String(),
+            'ended_by' => $recovery->endedBy?->name,
+        ];
+    }
+
+    /** @return array<string, mixed> everything whoever may recover accounts reads about one */
+    public function full(AccountRecovery $recovery, User $reader): array
+    {
+        $against = $this->recoveries->againstALink($recovery, $reader);
+        $waits = $recovery->stateNow() === AccountRecovery::WAITING;
+
+        return $this->row($recovery) + [
+            'identity' => [
+                'method' => self::word('method', (string) $recovery->identity_method),
+                'channel' => self::word('channel', (string) $recovery->identity_channel),
+                'checked' => $recovery->identity_checked,
+            ],
+            'reason' => $recovery->reason,
+            'password_mode' => self::word('password_mode', (string) $recovery->password_mode),
+            'second_person_because' => self::words('because', $recovery->second_person_because),
+            'link' => [
+                'made' => $recovery->links_made,
+                'at_most' => RecoveryTerms::LINKS_AT_MOST,
+                'expires_at' => $recovery->link_expires_at?->toIso8601String(),
+            ],
+            'may' => [
+                'make_link' => $against === null,
+                'withdraw' => $recovery->isOpen(),
+                'answer' => $waits && ! in_array((int) $reader->id, [(int) $recovery->opened_by, (int) $recovery->user_id], true),
+            ],
+            // Only where it says something to do about it. That it is over is said by the state.
+            'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
+            'digest' => $waits ? $this->second->digestOf($recovery) : null,
+            'steps' => $this->steps($recovery),
+        ];
+    }
+
+    /** @return array<string, mixed> somebody a recovery could be opened for, and what stands against it */
+    public function candidate(User $person, User $by): array
+    {
+        ['problems' => $problems, 'second_person_because' => $because] = $this->recoveries->outlook($person, $by);
+
+        return self::person($person) + [
+            'problems' => Refusal::sentences($problems, self::WORDS),
+            'second_person_because' => self::words('because', $because),
+            'must_confirm_password' => (bool) $person->is_owner,
+        ];
+    }
+
+    /** @return array<string, mixed> what the forms offer, and how things stand for whoever reads them */
+    public function terms(User $reader): array
+    {
+        return [
+            'terms' => RecoveryTerms::current()->toArray() + [
+                'least' => ['wait_minutes' => RecoveryTerms::LEAST_WAIT, 'wait_minutes_privileged' => RecoveryTerms::LEAST_WAIT_PRIVILEGED],
+                'most' => RecoveryTerms::LONGEST_WAIT,
+                'may_change' => (bool) $reader->is_owner,
+            ],
+            'options' => [
+                'methods' => self::words('method', IdentityCheck::METHODS),
+                'channels' => self::words('channel', IdentityCheck::CHANNELS),
+                'password_modes' => self::words('password_mode', [AccountRecovery::CONFIRM, AccountRecovery::SET]),
+            ],
+            'words' => ['least' => IdentityCheck::LEAST_WORDS, 'most' => IdentityCheck::MOST_WORDS],
+            // Without one of their own they can open nothing, and the page says so before the form does.
+            'has_second_factor' => $reader->hasTwoFactorEnabled(),
+            'others_who_can' => count(array_diff($this->recoveries->whoCan(), [(int) $reader->id])),
+        ];
+    }
+
+    /** @return array<string, mixed> what the person with the link is greeted with */
+    public static function forTheHolder(AccountRecovery $recovery): array
+    {
+        return [
+            'name' => $recovery->user->name,
+            'signs_in_as' => $recovery->user->signInIdentifier(),
+            'locale' => $recovery->user->locale,
+            'password_mode' => (string) $recovery->password_mode,
+            'password_policy' => PasswordPolicy::for($recovery->user),
+            'works_now' => $recovery->usable_from->isPast(),
+            'usable_from' => $recovery->usable_from->toIso8601String(),
+            'expires_at' => $recovery->link_expires_at?->toIso8601String(),
+        ];
+    }
+
+    private static function whileItLasts(string $said, int $status): JsonResponse
+    {
+        return response()->json([
+            'error' => 'account_in_recovery',
+            'message' => __(self::WORDS.'.'.$said, locale: 'en'),
+            'message_ar' => __(self::WORDS.'.'.$said, locale: 'ar'),
+        ], $status);
+    }
+
+    /** @return array{id: int, name: string, signs_in_as: string|null, is_owner: bool} */
+    private static function person(User $person): array
+    {
+        return [
+            'id' => (int) $person->id,
+            'name' => (string) $person->name,
+            'signs_in_as' => $person->signInIdentifier(),
+            'is_owner' => (bool) $person->is_owner,
+        ];
+    }
+
+    /**
+     * What happened to it, from the audit trail: the steps, and the attempts that were turned away.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function steps(AccountRecovery $recovery): array
+    {
+        return AuditLog::query()
+            ->with('user:id,name,deleted_at')
+            ->where('subject_type', User::class)
+            ->where('subject_id', (string) $recovery->user_id)
+            ->where('context->recovery_id', (int) $recovery->id)
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (AuditLog $entry): array => [
+                'step' => self::word('step', (string) $entry->action),
+                'by' => $entry->user?->name,
+                'at' => $entry->created_at?->toIso8601String(),
+                'because' => Refusal::sentences(array_values(array_filter((array) ($entry->context['because'] ?? []), is_string(...))), self::WORDS),
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  list<string>  $codes
+     * @return list<array{code: string, en: string, ar: string}>
+     */
+    private static function words(string $list, array $codes): array
+    {
+        return array_map(static fn (string $code): array => self::word($list, $code), array_values($codes));
+    }
+
+    /**
+     * Taken out of its list and not asked for by its path, because the steps have dots of their own.
+     *
+     * @return array{code: string, en: string, ar: string}
+     */
+    private static function word(string $list, string $code): array
+    {
+        $said = static fn (string $locale): string => (string) (((array) __(self::WORDS.'.'.$list, locale: $locale))[$code] ?? $code);
+
+        return ['code' => $code, 'en' => $said('en'), 'ar' => $said('ar')];
+    }
+}

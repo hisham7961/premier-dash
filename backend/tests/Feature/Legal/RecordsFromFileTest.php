@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,16 +22,18 @@ use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
 
 /**
- * Facts and evidence of a company brought in from a file: looked at first, taken in whole, once, and
- * never into anybody else's record.
+ * Facts, duties and evidence of a company brought in from a file: looked at first, taken in whole,
+ * once, and never into anybody else's record.
  */
 final class RecordsFromFileTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use RecordsALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -164,7 +168,7 @@ final class RecordsFromFileTest extends TestCase
     {
         $stranger = $this->entityOf(null, ['name' => 'Example Stranger']);
 
-        foreach (['facts', 'evidence'] as $holds) {
+        foreach (['facts', 'evidence', 'obligations'] as $holds) {
             foreach (['look' => $this->look(...), 'take' => $this->take(...)] as $act) {
                 $act($holds, 'nothing', of: $stranger)->assertNotFound();
             }
@@ -177,6 +181,7 @@ final class RecordsFromFileTest extends TestCase
 
         $this->clerk = $this->granted(array_diff(self::EVERYTHING, [Permissions::LEGAL_MANAGE_OBLIGATIONS]), $this->entity);
         $this->look('evidence', 'nothing')->assertForbidden();
+        $this->look('obligations', 'nothing')->assertForbidden();
         $this->look('facts', 'nothing')->assertOk()->assertJsonPath('data.may_be_taken_in', false);
     }
 
@@ -210,6 +215,37 @@ final class RecordsFromFileTest extends TestCase
         $proof = LegalObligationEvidence::query()->withoutGlobalScopes()->sole();
         $this->assertSame([LegalObligationEvidence::AWAITING, hash('sha256', $file), $june->id], [$proof->review_state, $proof->sha256, $proof->legal_obligation_id]);
         $this->assertNotSame('compliant', $june->fresh()->compliance_status);
+    }
+
+    #[Test]
+    public function a_list_of_duties_is_taken_in_once_and_a_row_a_rule_describes_is_that_rules_duty(): void
+    {
+        $this->travelTo('2026-12-22 09:00:00');
+        $place = $this->placeOnTheMap('AE');
+        $this->entity->forceFill(['jurisdiction_id' => $place->id])->save();
+        $rule = $this->approvedRule($place, RuleOutcome::FILING_REQUIREMENT, ['form' => 'EXAMPLE-1', 'frequency' => 'quarter'], topic: 'licensing', effectiveFrom: '2020-01-01')->rule;
+        $list = implode("\n", [
+            'Duty,What it rests on,Subject,Period,Due on',
+            $rule->title.',Our own list,,2026-Q3,',
+            'Renew an invented permit,Our own list,Licensing,,2027-03-01',
+        ]);
+
+        // A period that no rule goes by, and a date the rule does not give.
+        $wrong = $this->look('obligations', "Duty,What it rests on,Subject,Period,Due on\nNobody described this,Ours,Licensing,2026-Q3,\n{$rule->title},Ours,,2026-Q3,2026-11-30")->assertOk()->json('data.rows');
+        $this->assertSame([['no_rule_by_this_name'], ['follows_from_the_rule']], array_map(static fn (array $row): array => array_column($row['problems'], 'code'), $wrong));
+
+        $seen = $this->look('obligations', $list)->assertOk()->json('data');
+        $this->assertSame([true, false], array_map(static fn (array $row): bool => $row['shown']['by_rule'], $seen['rows']));
+        $this->assertSame(0, LegalObligation::query()->withoutGlobalScopes()->count(), 'looking writes nothing');
+        $paper = $this->take('obligations', $list, $seen['file_sha256'])->assertCreated()->json('data.document.id');
+
+        [$ruled, $own] = LegalObligation::query()->withoutGlobalScopes()->orderBy('id')->get()->all();
+        $this->assertSame(
+            [LegalObligation::IMPORTED, (int) $rule->id, '2026-Q3', null, 'Our own list'],
+            [$ruled->origin, (int) $ruled->legal_rule_id, $ruled->period_key, $ruled->due_document_id, $ruled->manual_provenance],
+        );
+        $this->assertSame([LegalObligation::IMPORTED, null, '2027-03-01', $paper], [$own->origin, $own->legal_rule_id, $own->due_on->toDateString(), $own->due_document_id]);
+        $this->assertSame(['read' => 2, 'new' => 0, 'already_here' => 2, 'refused' => 0], $this->look('obligations', $list)->json('data.counts'));
     }
 
     #[Test]

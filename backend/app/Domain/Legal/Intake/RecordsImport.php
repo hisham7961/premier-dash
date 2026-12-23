@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Intake;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\DutiesByHand;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Profile\FactRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Status\EvidenceRegister;
+use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -22,8 +25,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Facts and evidence brought in from a file, a row at a time, through the registers a person writes
- * to. What a form refuses, a row of a file is refused for the same reason and in the same words.
+ * Facts, duties and evidence brought in from a file, a row at a time, through the registers a person
+ * writes to. What a form refuses, a row of a file is refused for the same reason and in the same words.
  *
  * A file is taken in whole or not at all. Looking at it first runs the very rows that taking it in
  * would write, and undoes them, so a holding that only passes one hundred per cent together with
@@ -43,21 +46,35 @@ final class RecordsImport
     /** @var array<string, array<string, list<LegalEntityFact>>> kind => [what it says => the rows that say it] */
     private array $held = [];
 
+    /** Where a row of a list of duties says what the register of duties asks for. */
+    private const COLUMN_OF = [
+        'legal_rule_id' => 'duty', 'title' => 'duty', 'duty' => 'duty', 'title_ar' => 'duty_ar', 'basis' => 'basis', 'jurisdiction_id' => 'place',
+        'topic' => 'subject', 'period' => 'period', 'due_on' => 'due', 'legal_document_id' => 'paper',
+    ];
+
     /** @var ?Collection<int, LegalObligation> */
     private ?Collection $duties = null;
+
+    /** @var ?array<int, array<string, int>> place => [what a duty its rules describe is called => the rule] */
+    private ?array $described = null;
+
+    /** @var ?array<string, list<int>> what a place is called => the places called that */
+    private ?array $places = null;
 
     public function __construct(
         private readonly FactRegister $facts,
         private readonly ObligationRegistry $obligations,
         private readonly EvidenceRegister $evidence,
+        private readonly DutiesByHand $byHand,
+        private readonly EntityClock $clock,
     ) {}
 
     /**
      * What taking this file in would do. Nothing of it is kept.
      *
      * @param  list<array{line: int, said: array<string, mixed>, problems: list<string>}>  $rows
-     * @param  Closure(Collection<int, LegalEntityFact|LegalObligationEvidence>): array<int, array<string, mixed>>  $shown
-     *                                                                                                                      how the new records read to whoever looks, by id, asked while they are there
+     * @param  Closure(Collection<int, LegalEntityFact|LegalObligationEvidence|LegalObligation>): array<int, array<string, mixed>>  $shown
+     *                                                                                                                                      how the new records read to whoever looks, by id, asked while they are there
      * @return list<array<string, mixed>>
      */
     public function preview(LegalEntity $entity, string $holds, array $rows, User $by, Closure $shown): array
@@ -112,17 +129,19 @@ final class RecordsImport
 
     /**
      * @param  list<array{line: int, said: array<string, mixed>, problems: list<string>}>  $rows
-     * @return list<array{line: int, state: string, record: LegalEntityFact|LegalObligationEvidence|null, said: array<string, mixed>, problems: list<string>}>
+     * @return list<array{line: int, state: string, record: LegalEntityFact|LegalObligationEvidence|LegalObligation|null, said: array<string, mixed>, problems: list<string>}>
      */
     private function run(LegalEntity $entity, string $holds, array $rows, ?LegalDocument $file, User $by): array
     {
         $this->held = [];
-        $this->duties = null;
+        [$this->duties, $this->described, $this->places] = [null, null, null];
 
         return $this->facts->alone($entity, fn (LegalEntity $entity): array => array_map(function (array $row) use ($entity, $holds, $file, $by): array {
-            [$record, $state, $problems] = $holds === RecordsFile::FACTS
-                ? $this->fact($entity, $row, $file, $by)
-                : $this->proof($entity, $row, $file, $by);
+            [$record, $state, $problems] = match ($holds) {
+                RecordsFile::FACTS => $this->fact($entity, $row, $file, $by),
+                RecordsFile::EVIDENCE => $this->proof($entity, $row, $file, $by),
+                RecordsFile::DUTIES => $this->listed($entity, $row, $file, $by),
+            };
 
             return ['line' => $row['line'], 'state' => $state, 'record' => $record, 'said' => $row['said'], 'problems' => array_values(array_unique($problems))];
         }, $rows));
@@ -228,6 +247,96 @@ final class RecordsImport
         }
 
         return [$evidence, self::NEW, []];
+    }
+
+    /**
+     * A duty off the company's own list: the one an approved rule of that place goes by this name for,
+     * in the period the row gives, or else one of the company's own.
+     *
+     * A row that gives a period means one a rule describes. Where no rule goes by its name it is
+     * refused, and not taken in as something else because a word of it was typed otherwise.
+     *
+     * @param  array{line: int, said: array<string, mixed>, problems: list<string>}  $row
+     * @return array{0: ?LegalObligation, 1: string, 2: list<string>}
+     */
+    private function listed(LegalEntity $entity, array $row, ?LegalDocument $file, User $by): array
+    {
+        $said = $row['said'];
+        [$place, $aboutThePlace] = $this->place($entity, $said['place']);
+        [$paper, $aboutThePaper] = $this->paper($entity, $said['paper']);
+        $problems = [...$row['problems'], ...self::companyProblems($entity, $said['company']), ...$aboutThePlace, ...$aboutThePaper];
+
+        $rule = $place === null || $said['duty'] === '' ? null : $this->ruleCalled($entity, $place, $said['duty']);
+
+        if ($rule === null && $said['period'] !== '' && $place !== null && $said['duty'] !== '') {
+            $problems[] = 'no_rule_by_this_name:duty';
+        }
+
+        if ($problems !== []) {
+            return [null, self::REFUSED, $problems];
+        }
+
+        [$duty, $wrong] = $this->byHand->add($entity, [
+            'basis' => $said['basis'], 'due_on' => $said['due'], 'legal_document_id' => $paper?->id,
+            ...($rule === null
+                ? ['jurisdiction_id' => $place, 'topic' => $said['topic'], 'title' => $said['duty'], 'title_ar' => $said['duty_ar']]
+                : ['legal_rule_id' => $rule, 'period' => $said['period']]),
+        ], $by, LegalObligation::IMPORTED, $file);
+
+        if ($duty instanceof LegalObligation) {
+            // While the list is only looked at, the day it gives is not in the row yet.
+            return [$duty->setAttribute('due_on', $duty->due_on ?? ($said['due'] === '' ? null : $said['due'])), $wrong === [] ? self::NEW : self::ALREADY_HERE, []];
+        }
+
+        return [null, self::REFUSED, array_map(static function (string $problem): string {
+            [$code, $field] = [...explode(':', $problem, 2), ''];
+
+            return $code.':'.(self::COLUMN_OF[$field] ?? $field);
+        }, $wrong)];
+    }
+
+    /**
+     * The place a row names, by its code or by either of its names, or the company's own where it names none.
+     *
+     * @return array{0: ?int, 1: list<string>}
+     */
+    private function place(LegalEntity $entity, string $named): array
+    {
+        if ($named === '') {
+            return $entity->jurisdiction_id === null ? [null, ['missing:place']] : [(int) $entity->jurisdiction_id, []];
+        }
+
+        if ($this->places === null) {
+            $this->places = [];
+
+            foreach (Jurisdiction::query()->get(['id', 'code', 'name', 'name_ar']) as $place) {
+                foreach (array_unique(array_map(TableFile::plain(...), array_filter([$place->code, $place->name, $place->name_ar]))) as $called) {
+                    $this->places[$called][] = (int) $place->id;
+                }
+            }
+        }
+
+        $found = $this->places[TableFile::plain($named)] ?? [];
+
+        return count($found) === 1 ? [$found[0], []] : [null, [$found === [] ? 'no_such_place:place' : 'several_places:place']];
+    }
+
+    /** The rule of a place whose duty goes by this name, asked once for a file. */
+    private function ruleCalled(LegalEntity $entity, int $place, string $named): ?int
+    {
+        if ($this->described === null) {
+            $this->described = [];
+
+            foreach ($this->byHand->offered($entity, $this->clock->today($entity)) as ['place' => $where, 'duties' => $duties]) {
+                foreach ($duties as ['rule' => $rule]) {
+                    foreach (array_filter([$rule->title, $rule->title_ar, $rule->key]) as $called) {
+                        $this->described[(int) $where->id][TableFile::plain($called)] ??= (int) $rule->id;
+                    }
+                }
+            }
+        }
+
+        return $this->described[$place][TableFile::plain($named)] ?? null;
     }
 
     /**

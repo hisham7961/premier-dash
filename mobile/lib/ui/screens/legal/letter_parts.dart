@@ -15,6 +15,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
+import 'finish_work.dart';
 import 'letter_acts.dart';
 import 'letter_screen.dart';
 import 'letter_words.dart';
@@ -446,7 +447,16 @@ class LetterTasks extends LetterPart {
             child: ActRow([
               RecordAct.asking(
                 w(context, 'tasks.finish'),
-                () => finishTaskSheet(strings, open.desk, open.words, letter, task),
+                () => finishWorkSheet(
+                  strings,
+                  title: w(context, 'tasks.finish'),
+                  body: w(context, 'tasks.finishBody'),
+                  action: w(context, 'tasks.finish'),
+                  desk: open.desk,
+                  words: open.words.papers,
+                  needed: true,
+                  send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+                ),
               ),
             ]),
           ),
@@ -753,7 +763,9 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
       () => shareFile(
         context,
         open.desk,
-        open.desk.papers.letterFile(open.id, idOf(paper['id'])),
+        open.desk.fromOutside
+            ? open.desk.fileOf(idOf(paper['id']))
+            : open.desk.papers.letterFile(open.id, idOf(paper['id'])),
         '${paper['original_name'] ?? 'document-${paper['id']}'}',
       ),
     );
@@ -798,7 +810,7 @@ class _KeptPaperState extends State<_KeptPaper> with Acts {
                 ],
               ),
             ),
-            if (paper['may_download'] == true)
+            if (paper['may_download'] == true && widget.open.desk.mayTakeCopies)
               IconButton(
                 onPressed: busy ? null : _take,
                 tooltip: '${strings('legal.document.download')}: $name',

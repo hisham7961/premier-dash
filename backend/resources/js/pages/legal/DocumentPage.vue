@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AskButton from '../../components/AskButton.vue';
 import DocumentClauses from '../../components/legal/documents/DocumentClauses.vue';
+import DocumentCopies from '../../components/legal/documents/DocumentCopies.vue';
 import DocumentDetails from '../../components/legal/documents/DocumentDetails.vue';
 import DocumentFile from '../../components/legal/documents/DocumentFile.vue';
 import DocumentHistory from '../../components/legal/documents/DocumentHistory.vue';
@@ -135,6 +136,7 @@ function replaced(document) {
           <DocumentDetails :document="paper" @changed="changed" />
           <DocumentLinks :document="paper" @changed="changed" />
           <DocumentVersions :document="paper" />
+          <DocumentCopies :document="paper" />
           <DocumentKeeping :document="paper" @changed="changed" />
           <DocumentFile :document="paper" @changed="changed" />
           <DocumentHistory :document="paper" />

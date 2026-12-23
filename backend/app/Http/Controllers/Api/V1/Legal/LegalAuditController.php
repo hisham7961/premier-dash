@@ -184,7 +184,7 @@ class LegalAuditController extends Controller
 
         $findings = LegalAuditFinding::query()
             ->where('legal_audit_run_id', $run->id)
-            ->with(['remediationRequests' => static fn ($rows) => $rows->with(['requester', 'task.assignee'])->orderByDesc('id')])
+            ->with(['remediationRequests' => static fn ($rows) => $rows->with(RemediationRequestResource::RELATIONS)->orderByDesc('id')])
             ->orderBy('id')
             ->get();
 

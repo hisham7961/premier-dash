@@ -204,7 +204,7 @@ final class LegalObligationsTool implements AiTool
 
         return ['group' => [
             'entity' => $entities->get($one['legal_entity_id'])?->displayName($say),
-            'duty' => $duty?->called()[$say] ?? RuleCitation::topics()[$one['topic']][$say] ?? $one['topic'],
+            'duty' => $duty?->calledWithoutTypedWords()[$say] ?? RuleCitation::topics()[$one['topic']][$say] ?? $one['topic'],
             'place' => $duty?->jurisdiction?->displayName($say) ?? $one['jurisdiction'],
             'period' => $one['period_key'],
             'due_on' => $one['due_on'],
@@ -223,7 +223,7 @@ final class LegalObligationsTool implements AiTool
     {
         return [
             ...array_map(static function (array $one) use ($duties, $arabic): array {
-                $called = $duties->get($one['obligation_id'])?->called()[$arabic ? 'ar' : 'en'] ?? $one['obligation_key'];
+                $called = $duties->get($one['obligation_id'])?->calledWithoutTypedWords()[$arabic ? 'ar' : 'en'] ?? $one['obligation_key'];
 
                 return LegalGround::cite('legal_obligation', $one['obligation_id'], trim($called.' '.$one['period_key']), $one['legal_entity_id']);
             }, $shown),

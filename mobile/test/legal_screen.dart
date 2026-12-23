@@ -33,6 +33,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adviser_doors.dart';
 import 'fonts.dart';
 
 /// One request the page made.
@@ -57,6 +58,48 @@ Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const 
       },
   ],
   'meta': {'registered': entities.length, 'planned': 0},
+};
+
+/// An engagement as `/auth/me` names it to the adviser from outside it was given to: with the first
+/// of [legalEntities], for its papers, and standing.
+Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
+  'id': 4,
+  'state': 'standing',
+  'state_label': {'name': 'In force', 'name_ar': 'سارٍ'},
+  'discipline': 'law',
+  'discipline_label': {'name': 'Law', 'name_ar': 'القانون'},
+  'purpose': 'Reading the contracts of the year before they are renewed.',
+  'from': '2026-01-01',
+  'until': '2026-12-31',
+  'areas': const ['documents'],
+  'opens': const <String>[],
+  'copies': false,
+  'ended_at': null,
+  'entity': const {
+    'id': 1,
+    'name': 'First Trading Company W.L.L.',
+    'name_ar': 'شركة الأولى للتجارة ذ.م.م',
+  },
+  'permissions': const ['legal.view'],
+  ...over,
+};
+
+/// `GET /auth/me`: somebody who works here, or an adviser from outside with what they were engaged for.
+Map<String, dynamic> signedIn({
+  String locale = 'en',
+  List<String> permissions = const ['legal.view'],
+  List<Map<String, dynamic>> companies = const [],
+  List<Map<String, dynamic>>? engagements,
+}) => {
+  'data': {
+    'id': 1,
+    'name': 'Reader',
+    'email': 'reader@example.test',
+    'locale': locale,
+    'permissions': permissions,
+    'companies': companies,
+    if (engagements != null) ...{'from_outside': true, 'engagements': engagements},
+  },
 };
 
 /// `GET /legal/choices/view`: the places and the activities a register can be narrowed to.
@@ -111,7 +154,8 @@ Map<String, dynamic> unavailable(String reason, [String? detail, String? detailA
 
 var _fontsAreLoaded = false;
 
-/// The page of [module] as somebody holding [permissions] opens it.
+/// The page of [module] as somebody holding [permissions] opens it, or as an adviser from outside
+/// does under [engagements]. Theirs asks for nothing that the server would refuse every adviser.
 ///
 /// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, a
 /// status and the payload it arrived with, or a function of the request that returns any of them.
@@ -122,6 +166,8 @@ Future<LegalScreen> openLegalScreen(
   Widget Function(AuthController auth, FiltersController filters)? page,
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
+  List<Map<String, dynamic>>? engagements,
+  List<Map<String, dynamic>> companies = const [],
   Map<String, dynamic>? entities,
   Size size = const Size(390, 6000),
   double textScale = 1,
@@ -137,16 +183,12 @@ Future<LegalScreen> openLegalScreen(
   });
 
   final server = _Server({
-    '/auth/me': {
-      'data': {
-        'id': 1,
-        'name': 'Reader',
-        'email': 'reader@example.test',
-        'locale': locale,
-        'permissions': permissions,
-        'companies': <dynamic>[],
-      },
-    },
+    '/auth/me': signedIn(
+      locale: locale,
+      permissions: permissions,
+      companies: companies,
+      engagements: engagements,
+    ),
     '/companies': {'data': <dynamic>[]},
     '/legal/entities': entities ?? legalEntities(),
     // Where the app reports a failure, so that a failing test says one thing and not two.
@@ -164,6 +206,18 @@ Future<LegalScreen> openLegalScreen(
   addTearDown(
     () => expect(server.unanswered, isEmpty, reason: 'the page asked for what no answer was given'),
   );
+  if (engagements != null) {
+    addTearDown(
+      () => expect(
+        [
+          for (final one in server.asked)
+            if (!answersAdvisers(one.method, one.path)) '${one.method} ${one.path}',
+        ],
+        isEmpty,
+        reason: 'the server refuses these to an adviser, and writes down that they asked',
+      ),
+    );
+  }
 
   await tester.pumpWidget(
     MaterialApp(

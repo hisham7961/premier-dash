@@ -18,6 +18,7 @@ import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
 import WhatItNeeds from './WhatItNeeds.vue';
 import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -59,7 +60,11 @@ const waiting = computed(() => {
 /** The part of the center this page is, which can be turned off for one entity and on for the next. */
 const part = legalModuleAt(route.path);
 const isOff = computed(() => props.entity && (directory.entity?.parts_off ?? []).includes(part?.key));
-const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key);
+const isFromOutside = useAuthStore().isFromOutside;
+// Told to whoever can do something about it, which an adviser cannot.
+const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key) && !isFromOutside;
+/** An adviser reads one entity on a day of their choosing. The places and activities to narrow it by are not theirs to list. */
+const narrows = computed(() => (isFromOutside ? props.follows.filter((one) => one === 'day') : props.follows));
 </script>
 
 <template>
@@ -79,10 +84,10 @@ const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHIN
     />
 
     <template v-else>
-      <div v-if="entity || period || follows.length > 0 || $slots.choices" class="choices">
+      <div v-if="entity || period || narrows.length > 0 || $slots.choices" class="choices">
         <EntityPicker v-if="entity" class="choices__entity" />
         <PeriodPicker v-if="period" class="choices__other" />
-        <ViewPicker v-if="follows.length > 0" :follows="follows" class="choices__view" />
+        <ViewPicker v-if="narrows.length > 0" :follows="narrows" class="choices__view" />
         <slot name="choices" />
       </div>
 

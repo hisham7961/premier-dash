@@ -170,7 +170,7 @@ class _Registrations extends StatelessWidget {
               ),
             for (final row in listed) _Registration(row),
           ],
-          foot: CompanyFileLink(desk, 'registrations'),
+          foot: desk.auth.fromOutside ? null : CompanyFileLink(desk, 'registrations'),
         ),
         if (inactive.isNotEmpty)
           Panel(
@@ -240,9 +240,7 @@ class _Before extends StatelessWidget {
     return RecordRow(
       title: '$company',
       lines: [
-        one['number'] == null
-            ? said('noNumber')
-            : said('number', {'number': named(one['number'])}),
+        one['number'] == null ? said('noNumber') : said('number', {'number': named(one['number'])}),
         if (from != null && until != null)
           said('between', {'from': day(from), 'until': day(until)})
         else if (from != null)

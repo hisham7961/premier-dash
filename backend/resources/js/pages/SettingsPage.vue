@@ -181,7 +181,8 @@ async function unlink(provider) {
 }
 
 onMounted(sessions.load);
-onMounted(identities.load);
+// Signing in through another provider is for those who work here, and nobody else is answered about it.
+if (!auth.isFromOutside) onMounted(identities.load);
 </script>
 
 <template>
@@ -197,8 +198,8 @@ onMounted(identities.load);
                     <dd>{{ locale === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name }}</dd>
                 </div>
                 <div><dt>{{ t('settings.timezone') }}</dt><dd>{{ auth.user?.preferences?.timezone }}</dd></div>
-                <div><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
-                <div>
+                <div v-if="!auth.isFromOutside"><dt>{{ t('settings.reportingCurrency') }}</dt><dd>{{ auth.reportingCurrency }}</dd></div>
+                <div v-if="!auth.isFromOutside">
                     <dt>{{ t('filters.companies') }}</dt>
                     <dd dir="auto">{{ formatList(auth.companies.map((c) => c.name), locale) }}</dd>
                 </div>
@@ -262,7 +263,7 @@ onMounted(identities.load);
             </div>
         </UiCard>
 
-        <UiCard :title="t('settings.federated.title')">
+        <UiCard v-if="!auth.isFromOutside" :title="t('settings.federated.title')">
             <p class="t-body-sm federated__hint">{{ t('settings.federated.hint') }}</p>
 
             <p v-if="!identityRows.length" class="t-body-sm federated__empty">

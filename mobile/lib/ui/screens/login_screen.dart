@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import 'legal/act_sheet.dart' show openPage;
+import 'way_back_screens.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.auth});
@@ -20,6 +22,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _goOnWithRecovery();
+  }
+
+  /// The phone may have put this app away while its reader was in the authenticator app, setting up a
+  /// new one. They find themselves where they were.
+  Future<void> _goOnWithRecovery() async {
+    if (await widget.auth.keptRecovery() == null || !mounted) return;
+    await openPage<void>(context, WayBackScreen(auth: widget.auth));
+  }
 
   @override
   void dispose() {
@@ -172,6 +187,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
+                        if (auth.lastError == 'inRecovery')
+                          InRecovery(auth: auth, name: _email.text.trim()),
                         const SizedBox(height: 18),
                         FilledButton(
                           onPressed: auth.busy ? null : _submit,
@@ -305,6 +322,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                       _recovery ? strings('auth.usePassword') : strings('auth.useRecovery'),
                     ),
                   ),
+                  auth.lastError == 'inRecovery' ? InRecovery(auth: auth) : LostBoth(auth: auth),
                   // The way out. This screen is the app's whole `home:`, so there is no
                   // AppBar to carry a back arrow and system back closes the app; and on a
                   // deactivated or locked account verifying cannot succeed, so without this

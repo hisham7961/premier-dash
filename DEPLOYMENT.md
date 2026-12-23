@@ -167,7 +167,9 @@ API key expiry reminders:
 
 1. **Sign in** as the owner. The account is created with `must_change_password`, so the only
    thing reachable is the password screen until a new password is set.
-2. **Turn on 2FA** immediately, in Settings.
+2. **Turn on 2FA** immediately, in Settings. As soon as there are colleagues, give two of them the
+   right to recover accounts. Nobody recovers their own, so without them a lost phone locks the
+   owner out (docs/RUNBOOK.md §9).
 3. **Install the Odoo API key**, Admin → Odoo connection. Read SECURITY.md §4 first: the key
    must belong to a dedicated read-only integration user, not to the owner's administrator
    account.

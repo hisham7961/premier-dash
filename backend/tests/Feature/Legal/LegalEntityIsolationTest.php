@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
@@ -107,6 +108,8 @@ use App\Models\LegalEntityChange;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
+use App\Models\LegalEntityModuleDecision;
+use App\Models\LegalEntityModuleSwitch;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
 use App\Models\LegalExecutiveRun;
@@ -149,6 +152,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -380,6 +384,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'room of papers' => [LegalDataRoom::class, 'legal_entity_id'];
         yield 'paper in a room' => [LegalDataRoomDocument::class, 'legal_entity_id'];
         yield 'link into a room' => [LegalDataRoomLink::class, 'legal_entity_id'];
+
+        yield 'part turned on or off' => [LegalEntityModuleSwitch::class, 'legal_entity_id'];
+        yield 'decision about such a part' => [LegalEntityModuleDecision::class, 'legal_entity_id'];
 
         yield 'review by the executives together' => [LegalExecutiveRun::class, 'legal_entity_id'];
         yield 'step of such a review' => [LegalExecutiveStep::class, 'legal_entity_id'];
@@ -942,7 +949,7 @@ final class LegalEntityIsolationTest extends TestCase
     private const PUBLIC_KNOWLEDGE = [
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
-        LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
+        LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
         LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
@@ -1180,6 +1187,7 @@ final class LegalEntityIsolationTest extends TestCase
         'entities' => LegalEntity::class,
         'entity' => LegalEntity::class,
         'legal_entity_id' => LegalEntity::class,
+        'other' => LegalEntity::class,
         'companies' => Company::class,
         'company' => Company::class,
         'company_id' => Company::class,
@@ -1734,6 +1742,16 @@ final class LegalEntityIsolationTest extends TestCase
         $this->officerFor($entity, $obligation);
         $this->executiveReviewFor($entity);
         $this->outsidersOf($entity, $obligation, $paper);
+        $this->partDecidedFor($entity);
+    }
+
+    /** One part of the centre left on by name, so that nothing here is off because of it. */
+    private function partDecidedFor(LegalEntity $entity): void
+    {
+        $said = ['legal_entity_id' => $entity->id, 'module' => CapabilityRegister::RISKS, 'is_on' => true, 'created_at' => now(), 'updated_at' => now()];
+
+        DB::table('legal_entity_module_switches')->insert($said);
+        DB::table('legal_entity_module_decisions')->insert($said + ['decided_at' => now()]);
     }
 
     /** An adviser with a licence, engaged for it, who was asked, asked for a paper and wrote a note. And a room with that paper in it. */

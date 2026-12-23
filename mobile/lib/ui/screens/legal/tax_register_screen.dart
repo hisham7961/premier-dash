@@ -204,9 +204,7 @@ class _Entry extends StatelessWidget {
     final row = entry.row;
     final standing = entry.standing;
     final figure = entry.figure;
-    final (mayRecord, mayDecide) = desk.rests
-        ? (false, false)
-        : (desk.mayRecord, desk.mayDecide);
+    final (mayRecord, mayDecide) = desk.rests ? (false, false) : (desk.mayRecord, desk.mayDecide);
     final approval = entry.approval;
     Future<void> done(Object said) => settled(context, said);
 

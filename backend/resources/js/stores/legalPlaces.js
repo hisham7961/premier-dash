@@ -8,6 +8,7 @@
 import { computed } from 'vue';
 import { defineStore } from 'pinia';
 import { legalChoices as api } from '../api/endpoints.js';
+import { useAuthStore } from './auth.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from './filters.js';
 
@@ -25,6 +26,9 @@ export const useLegalPlaceStore = defineStore('legalPlaces', () => {
     const scope = () => [...filters.companies].sort((a, b) => a - b).join(',');
 
     async function load() {
+        // Somebody from outside reads one entity, and is given no list of places to narrow it by.
+        if (useAuthStore().isFromOutside) return;
+
         askedFor = scope();
         coming = list.load();
         await coming;

@@ -226,10 +226,10 @@ void main() {
 
   group('The list of pages', () {
     /// `{ to: '/legal/x', key: 'x', group: 'tax', permission: ['legal.view'] }`, as the web lists
-    /// them.
+    /// them. One that somebody from outside reads elsewhere says where in `also`.
     final web = [
       for (final match in RegExp(
-        r"\{ to: '([^']+)', key: '([^']+)', group: '([^']+)', permission: \[([^\]]*)\] \}",
+        r"\{ to: '([^']+)',(?: also: '[^']+',)? key: '([^']+)', group: '([^']+)', permission: \[([^\]]*)\] \}",
       ).allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync()))
         (
           to: match.group(1)!,
@@ -237,6 +237,14 @@ void main() {
           group: match.group(3)!,
           permissions: [for (final p in match.group(4)!.split(',')) p.trim().replaceAll("'", '')],
         ),
+    ];
+
+    /// The pages the server gives to whoever holds a link and is not signed in. They are on no list.
+    final byLink = [
+      for (final match in RegExp(
+        r"foreach \(\[([^\]]+)\] as \$page\)",
+      ).allMatches(File('../backend/routes/web.php').readAsStringSync()))
+        for (final page in match[1]!.split(',')) page.trim().replaceAll("'", ''),
     ];
 
     test('is the web’s, but for the pages that stay at a desk by name', () {
@@ -269,10 +277,15 @@ void main() {
         reason: 'these are here and not on the web',
       );
       expect(
-        legalWebOnly.keys.toSet().difference({for (final page in web) page.key}),
+        legalWebOnly.keys.toSet().difference({for (final page in web) page.key, ...byLink}),
         isEmpty,
         reason: 'these are excused and do not exist',
       );
+    });
+
+    test('says why each page behind a link stays on the web', () {
+      expect(byLink, isNotEmpty, reason: 'the pages behind a link were not read');
+      expect(legalWebOnly.keys, containsAll(byLink));
     });
 
     test('names every page and every group in both languages', () {
@@ -292,6 +305,39 @@ void main() {
       final all = legalNavigation((_) => true);
       expect({for (final pages in all.values) ...pages}, LegalModule.values.toSet());
       expect(all.keys.toSet(), {for (final module in LegalModule.values) module.group});
+    });
+
+    test('offers an adviser from outside the parts they are engaged for and no other', () {
+      Set<LegalModule> offered(List<String> areas) => {
+        for (final pages in legalNavigation((_) => true, engagedFor: areas).values) ...pages,
+      };
+
+      expect(offered(const []), isEmpty);
+      expect(offered(const ['documents']), {LegalModule.documents, LegalModule.correspondence});
+
+      // Every part this app knows of is one the server's list has.
+      final parts = {for (final module in LegalModule.values) ?module.engagedArea};
+      final doors = File('../backend/app/Http/Support/AdviserDoors.php').readAsStringSync();
+      for (final part in parts) {
+        expect(doors, contains("'$part' => ["), reason: part);
+        expect(offered([part]), {
+          for (final module in LegalModule.values)
+            if (module.engagedArea == part) module,
+        }, reason: part);
+      }
+      // What decides, watches or spends is nobody's from outside, whatever they are engaged for.
+      expect(
+        offered([...parts]).intersection({
+          LegalModule.overview,
+          LegalModule.approvals,
+          LegalModule.monitoring,
+          LegalModule.officer,
+          LegalModule.advisors,
+          LegalModule.dataRoom,
+          LegalModule.guardrails,
+        }),
+        isEmpty,
+      );
     });
   });
 

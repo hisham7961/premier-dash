@@ -124,6 +124,8 @@ final class AdviserDoors
         ],
         'rules' => [
             'legal.packs.index', 'legal.packs.show', 'legal.packs.rules.index', 'legal.packs.rules.show',
+            // What an adviser who is asked to sign a version of a rule has to be able to read.
+            'legal.rule-versions.show',
             'legal.rules.in-force', 'legal.rules.conflicts', 'legal.rule-grammar', 'legal.jurisdictions.coverage',
             'legal.sources.index', 'legal.sources.show', 'legal.sources.coverage',
             'legal.sources.texts.index', 'legal.sources.texts.show',
@@ -144,6 +146,21 @@ final class AdviserDoors
         'legal.entities.compliance-reports.export',
         'legal.portal.documents.download',
         'legal.portal.reviews.file',
+    ];
+
+    /**
+     * What the calendar tells an adviser: the kinds of record whose days it may give, under the area
+     * that opens those records.
+     *
+     * It gathers the days of everything there is. One that stands on a record no area opens, such as
+     * a contract, a period being closed or somebody's task, would tell of a part that was left shut.
+     */
+    private const DAYS = [
+        'obligations' => ['duty', 'evidence'],
+        'documents' => ['document', 'letter'],
+        'corporate' => ['registration', 'act'],
+        'cases' => ['case', 'risk'],
+        'rules' => ['rule', 'change'],
     ];
 
     /**
@@ -175,6 +192,15 @@ final class AdviserDoors
     public static function givesACopy(?string $route): bool
     {
         return in_array(self::shorn($route), self::COPIES, true);
+    }
+
+    /**
+     * @param  list<string>  $areas  what an engagement opens
+     * @return list<string> the kinds of day the calendar may give under it
+     */
+    public static function daysUnder(array $areas): array
+    {
+        return array_merge(...array_values(array_intersect_key(self::DAYS, array_flip($areas))));
     }
 
     /** The table that says whose the record in an address is, by the name of its place in it. */
