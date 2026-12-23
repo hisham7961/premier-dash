@@ -9,7 +9,6 @@ import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../models/records.dart' show Company;
 import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart' show yesNoAsk;
@@ -47,17 +46,30 @@ Json _written(Json answers, List<String> names) => {
     if ('${answers[name] ?? ''}'.trim().isNotEmpty) name: '${answers[name]}'.trim(),
 };
 
-/// The books being looked at that this reader prepares, [mayOpenFor] being all of theirs as the
-/// server names them. A permission for one company opens no period in another.
-List<Company> booksToOpen(Desk desk, List<Object?> mayOpenFor) => [
+/// A set of books a period can be opened in, and how the request names it.
+typedef BooksToClose = ({String key, String name, Json of});
+
+/// The books being looked at that this reader prepares, [meta] being what came with the list of periods.
+/// A permission for one company opens no period in another. A company that is not on Odoo is none of
+/// those chosen at the top, so its books are always among them.
+List<BooksToClose> booksToOpen(Strings strings, Desk desk, Json meta) => [
   for (final company in desk.filters.available)
-    if (mayOpenFor.contains(company.id) &&
+    if (listOf(meta['may_open_for']).contains(company.id) &&
         (desk.filters.companyIds.isEmpty || desk.filters.companyIds.contains(company.id)))
-      company,
+      (key: '${company.id}', name: company.displayName, of: {'company_id': company.id}),
+  for (final entity in rowsOf(meta['may_open_own_books_of']))
+    (
+      key: ownBooksOf(entity['id']),
+      name: nameOf(strings, entity) ?? '',
+      of: {'legal_entity_id': entity['id']},
+    ),
 ];
 
+/// What tells an entity's own books from a company's, which are told by their number.
+String ownBooksOf(Object? entity) => 'own $entity';
+
 /// A period is opened in one of these [books], by its length and any day inside it.
-FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json catalogue) {
+FormSheet openPeriodSheet(Strings strings, Desk desk, List<BooksToClose> books, Json catalogue) {
   String said(String key) => strings('legal.closing.open.$key');
 
   return FormSheet(
@@ -65,14 +77,14 @@ FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json 
     action: said('action'),
     body: said('body'),
     held: {
-      if (books.length == 1) 'company_id': '${books.single.id}',
+      if (books.length == 1) 'book': books.single.key,
       'scope': 'month',
       'as_of': _lastMonth(),
     },
     asks: (_) => [
       if (books.length > 1)
-        FormAsk.choice('company_id', strings('legal.closing.company'), [
-          for (final company in books) ('${company.id}', company.displayName, null),
+        FormAsk.choice('book', strings('legal.closing.company'), [
+          for (final book in books) (book.key, isolated(book.name), null),
         ], required: true),
       FormAsk.choice('scope', said('scope'), [
         for (final row in rowsOf(catalogue['scopes']))
@@ -81,7 +93,7 @@ FormSheet openPeriodSheet(Strings strings, Desk desk, List<Company> books, Json 
       FormAsk.day('as_of', said('day'), hint: said('dayHint'), required: true),
     ],
     send: (answers) => desk.closing.open({
-      'company_id': int.tryParse('${answers['company_id']}'),
+      ...books.firstWhere((book) => book.key == answers['book']).of,
       'scope': answers['scope'],
       'as_of': answers['as_of'],
     }),
@@ -158,13 +170,17 @@ class ClosingActs {
   RecordAct sign(Json request) {
     final stage = '${request['stage']}';
     final (name, body) = _signedAs[stage]!;
+    // What approving does to the books: nothing in Odoo, and in a company's own no more entry is taken.
+    final effect = body == 'approvalBody'
+        ? _signs(one['company_id'] == null ? 'locksOwn' : 'locksNothing')
+        : null;
 
     return RecordAct.asking(
       _signs(name),
       () => FormSheet(
         title: _signs(name),
         action: _signs(name),
-        body: _signs(stage == 'approval' && _isYear ? 'yearBody' : body),
+        body: [_signs(stage == 'approval' && _isYear ? 'yearBody' : body), ?effect].join(' '),
         asks: (_) => signatureAsks(strings, _signing),
         send: (answers) => _decide(request, signatureOf(answers), agrees: true),
       ),
