@@ -1200,6 +1200,44 @@ void main() {
     expect(page.says('Our licence is enclosed.'), isTrue);
   });
 
+  testWidgets('one the legal officer drew up says so, and only later versions name a person', (
+    tester,
+  ) async {
+    Json saved(int version, String? author) => {
+      'version': version,
+      'method': author == null ? 'composed' : 'written',
+      'author': author,
+      'by_the_officer': author == null,
+      'authored_at': '2026-12-${19 + version}T09:00:00+00:00',
+      'unsupported': 0,
+      'gaps': 0,
+    };
+    final page = await _open(
+      tester,
+      _ours,
+      ourLetter({
+        'from_the_officer': fromTheOfficer(),
+        'draft': answerDraft({
+          'version': 2,
+          'versions': [saved(2, 'Example officer'), saved(1, null)],
+        }),
+      }),
+    );
+
+    expect(
+      page.says(
+        'Made by the legal officer on 20 Dec 2026, while it went through: Letters to answer.',
+      ),
+      isTrue,
+    );
+    expect(page.says('Version 2 by Example officer, 21 Dec 2026'), isTrue);
+    await page.tap('Earlier versions');
+    expect(page.says('Version 1 by the legal officer, 20 Dec 2026'), isTrue);
+
+    final theirs = await _open(tester, _ours, ourLetter());
+    expect(theirs.says('the legal officer'), isFalse);
+  });
+
   // ─── Approval, and the record that it was sent ───
 
   testWidgets(

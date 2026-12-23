@@ -92,11 +92,16 @@ stands, whether its part of the legal centre is on, and whether whoever gave lea
 still reaches the entity and still holds what the step needs. A step that is refused is written down
 with the reason, and the next one goes on.
 
-- A step that breaks does not stop the others. The run then says that it is incomplete.
+- Where something was left undone the run is incomplete, and says how many times and why.
+- A step that breaks stops no other, and what it had made before it broke stays. The run says that it
+  did not finish. It is taken again after a minute, and once more ten minutes after that. Only the step
+  that broke is then taken.
 - One turn is taken once. Two workers holding the same message do it once.
-- A run that was cut off is taken up where it stopped, and what it had made is not made twice.
+- A run that was cut off is taken up where it stopped, once nothing was heard of it for sixteen minutes.
+  What it had made is not made twice.
 - The books of an entity's companies are read one after another and never added together.
-- Everything a run makes stands in its list, and the trail says which run did it.
+- Everything a run makes stands in its list. What it writes into the records of the entity is on the
+  trail under the number of the run. A suggestion comes onto the trail when somebody decides on it.
 
 **One step can spend money**, the one about the law on file. As shipped it does not: paid research is
 off. Where it is on, and whoever gave the leave could ask for the same thing themselves, the step has
@@ -123,6 +128,21 @@ on record stays open in it under its name.
 What the officer suggests waits. Somebody with `legal.manage_obligations`, who also holds what the
 suggestion itself names, takes it up, which makes a task or a risk, or says no. A gap somebody said no
 to is not suggested again until it has gone away and come back.
+
+## Who is named for it
+
+A run works with the rights of whoever gave the leave. Their number stands on every row it writes, and
+their name on the trail, beside the number of the run. They did none of it, and the pages of the records
+do not say that they did.
+
+- A filing, an answer to a letter, a draft of a contract and a duty say on their own page, and a piece of
+  work in the lists of work, that the officer made or moved them, in which step and in which run. A
+  search for a law and a draft of a rule say that the officer began them.
+- Nobody is named as the one who opened such a filing, wrote the first version of such an answer or
+  contract, or gave such work. That holds for a page, a list, a notice and the history of the entity.
+- A person is named for what they did afterwards: for each later version, and for handing the work on.
+- A request for a yes that the month's review puts does name whoever gave the leave as the one who asks,
+  because they may not say that yes themselves.
 
 ## The review by the executives
 
@@ -383,7 +403,7 @@ opening one again. A policy about anything else is refused by name.
 |---|---|
 | A request, each decision on it, and each attempt that was turned away | on the approval's own history, to which lines are only added, and on the audit trail as `legal.approval.*` |
 | Leave given or ended, and the end of a run | on the trail as `legal.officer.*` |
-| What a run read, made and moved, and what it could not do | in the lines of the run |
+| What a run read, made and moved, and what it could not do | in the lines of the run, and on each record it made or moved |
 | Every attempt to have something done outside | in its own list, and on the trail as `legal.outward.*` |
 | What a person did outside | with its approval and its paper, and on the trail as `legal.outward_outcome.recorded` |
 | A review by the executives, asked for and finished | on the trail as `legal.executive_review.*` |
@@ -452,6 +472,9 @@ An attempt at something outside asks for the password itself, once nothing else 
 | What is on which side, and that a run has no step that takes a person | `AutonomyCatalogueTest::every_operation_the_owner_named_is_on_one_side_and_on_no_other`, `AutonomyCatalogueTest::what_takes_a_person_takes_an_approval_that_is_good_once`, `AutonomyCatalogueTest::a_run_has_no_step_that_takes_a_person`, `AutonomyCatalogueTest::nothing_is_connected_to_the_outside_and_there_is_one_door_to_it` |
 | Leave, and on whose authority a run works | `OfficerAutonomyTest::leave_is_given_for_what_it_may_do_by_itself_and_for_nothing_else`, `OfficerAutonomyTest::a_run_on_its_way_stops_where_its_leave_was_taken_back`, `OfficerAutonomyTest::a_run_works_with_the_rights_whoever_gave_leave_has_now` |
 | What a run leaves behind | `OfficerAutonomyTest::a_run_takes_the_steps_its_leave_names_and_reaches_nobody_outside`, `OfficerAutonomyTest::no_run_says_that_somebody_outside_was_given_something_or_said_something`, `OfficerAutonomyTest::what_it_suggests_waits_for_somebody_who_may_decide_on_it` |
+| A run that breaks, is cut off or is asked for twice | `WhatTheOfficerMakesTest::a_step_that_breaks_stops_no_other_and_only_that_one_is_taken_again`, `WhatTheOfficerMakesTest::a_run_that_was_cut_off_is_taken_up_where_it_stood_once_it_has_gone_quiet`, `OfficerAutonomyTest::a_second_firing_for_the_same_turn_does_nothing_twice_and_tells_nobody_twice` |
+| Nothing is guessed | `WhatTheOfficerMakesTest::a_filing_is_opened_only_where_nothing_about_it_has_to_be_guessed`, `WhatTheOfficerMakesTest::it_moves_a_duty_no_further_than_the_work_on_it_shows`, `WhatTheOfficerMakesTest::a_gap_is_put_forward_as_a_risk_and_only_a_person_enters_it`, `ContractDraftingTest::the_officer_begins_a_draft_only_where_exactly_one_approved_template_fits` |
+| Who is named for what it made | `WhatTheOfficerMakesTest::what_it_made_says_so_on_the_record_and_names_nobody_for_it`, `WhatTheOfficerMakesTest::work_it_put_on_a_list_comes_from_the_officer_until_somebody_hands_it_on`, `WhatTheOfficerMakesTest::work_the_months_review_opens_is_the_officers_where_the_officer_began_the_review`, `ContractDraftingTest::a_draft_the_officer_drew_up_says_so_and_names_a_person_only_for_what_they_wrote_later` |
 | The review by the executives | `ReviewByTheExecutivesTest::every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`, `ReviewByTheExecutivesTest::what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`, `ReviewByTheExecutivesTest::a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it` |
 | One assistant, and lookups that only read | `OneAssistantTest::one_engine_answers_whoever_asks`, `OneAssistantTest::one_list_holds_every_specialist`, `AiToolsAreReadOnlyTest::a_tool_contains_no_write`, `AiToolsAreReadOnlyTest::a_tool_takes_no_argument_that_decides_its_own_scope` |
 | What a legal answer may say and what it carries | `LegalWorkspaceGroundingTest::everything_in_place_is_the_only_state_that_permits_a_definite_claim`, `LegalWorkspaceGroundingTest::no_rule_version_at_all_refuses_rather_than_answering`, `LegalWorkspaceGroundingTest::the_disclosure_envelope_carries_all_seven_fields`, `WhatALegalAnswerRestsOnTest::nothing_of_it_is_read_from_what_the_model_wrote` |

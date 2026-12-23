@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\KeptOverOneBook;
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\MadeByTheOfficer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,9 @@ class LegalFiling extends Model
     use CompanyScoped;
     use KeptOverOneBook;
     use LegalEntityScoped;
+    use MadeByTheOfficer;
+
+    private const OFFICER_KIND = 'filing';
 
     public const DRAFT = 'draft';
 

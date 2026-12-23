@@ -45,7 +45,7 @@ use Carbon\CarbonInterface;
 final class FilingPresenter
 {
     /** What a row of the register needs loaded with it. */
-    public const RELATIONS = ['legalEntity', 'company', 'jurisdiction', 'authority', 'obligation.rule', 'form', 'amendment', 'creator'];
+    public const RELATIONS = ['legalEntity', 'company', 'jurisdiction', 'authority', 'obligation.rule', 'form', 'amendment', 'creator', 'officerItem'];
 
     public function __construct(
         private readonly FilingContents $contents,
@@ -97,7 +97,8 @@ final class FilingPresenter
             'supersedes_id' => $filing->supersedes_id === null ? null : (int) $filing->supersedes_id,
             'amended_by_id' => $filing->amendment === null ? null : (int) $filing->amendment->id,
             'amendment_reason' => $filing->amendment_reason,
-            'opened_by' => $filing->creator?->name,
+            // Nobody, where the legal officer opened it.
+            'opened_by' => $filing->isTheOfficers() ? null : $filing->creator?->name,
             'opened_at' => $filing->created_at?->toIso8601String(),
         ];
     }

@@ -241,6 +241,40 @@ void main() {
     expect(page.says('First Trading'), isFalse);
   });
 
+  testWidgets('work the legal officer put there says so and names nobody, until it is handed on', (
+    tester,
+  ) async {
+    final mark = fromTheOfficer(
+      because: const {
+        'code': 'work',
+        'en': 'Work to put on the list',
+        'ar': 'أعمال تُضاف إلى القائمة',
+      },
+      standsAs: const {'code': 'open', 'en': 'Open task', 'ar': 'مهمة مفتوحة'},
+    );
+    const made =
+        'Made by the legal officer on 20 Dec 2026, while it went through: Work to put on the list.';
+
+    final page = await _open(
+      tester,
+      _waiting([
+        _work({'from': null, 'from_the_officer': mark}),
+      ]),
+    );
+    expect(page.says(made), isTrue);
+    expect(page.says('Example manager'), isFalse);
+    expect(page.says('Since 20 Dec 2026'), isFalse);
+
+    final handedOn = await _open(
+      tester,
+      _waiting([
+        _work({'from_the_officer': mark}),
+      ]),
+    );
+    expect(handedOn.says(made), isTrue);
+    expect(handedOn.says('From Example manager, 20 Dec 2026'), isTrue);
+  });
+
   testWidgets('a decision and a request to step in are answered where they can be read', (
     tester,
   ) async {

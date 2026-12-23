@@ -702,6 +702,8 @@ final class CashFlowStatementTest extends TestCase
             'commitments',
             // What falls due on a filed return, and what only the rules work out to.
             'taxes',
+            // What the business expects to spend on the law.
+            'legal_costs',
             'collection_delay',
             'recurring_costs',
             'planning_assumptions',

@@ -8642,6 +8642,8 @@ export default {
                 made: 'Made by the legal officer on {date}, while it went through: {step}.',
                 moved: 'Moved on by the legal officer on {date}, while it went through: {step}.',
                 run: 'Open the run',
+                // In place of a name: "Version 1 by the legal officer".
+                itself: 'the legal officer',
             },
         },
         // What reaches outside: asked for, approved, done by a person, and tried from here.

@@ -42,16 +42,16 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 2 |
-| `partial` | 17 |
-| `implemented` | 385 |
-| `tested` | 274 |
+| `partial` | 13 |
+| `implemented` | 388 |
+| `tested` | 275 |
 | `verified` | 251 |
 | `externally blocked` | 6 |
 | **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 11 | 51 | 42 | 31 | — | 135 |
+| M1 | — | 7 | 54 | 43 | 31 | — | 135 |
 | M2 | — | — | 40 | 27 | 12 | 4 | 83 |
 | M3 | — | 1 | 60 | 27 | 19 | 1 | 108 |
 | M4 | 1 | — | 43 | 39 | 33 | — | 116 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**3** now `partial`, **377** now `implemented`, **274** now `tested`, **251** now `verified` — 905 of 935 sub-capabilities.
+**3** now `partial`, **380** now `implemented`, **275** now `tested`, **251** now `verified` — 909 of 935 sub-capabilities.
 
 ## Index
 
@@ -12699,20 +12699,20 @@ milestones.
 
 Owner §34 is the meta-section that governs how V4 is built rather than what it computes: review the existing architecture and features, inventory the engines that can be reused, graft the Legal & Compliance Center onto them without a parallel system, surface conflicts and missing requirements before coding, design the architecture/schema/engines/permissions/integrations, split delivery into interlinked phases with acceptance criteria and quality gates each, found every future capability so it can be switched on progressively, plan migration and compatibility against live data, preserve everything already approved, put isolation, security and arithmetic correctness first, and produce one comprehensive execution path that matches the repository's own conventions. The owner then forbids the easy substitutes: no dashboard shells, no mock data, no cosmetic features — real runnable, scalable, verifiable engines, with every dependency on approved legal sources, paid subscriptions, government integrations or qualified human review stated openly. Nothing — no country, no tax model, no government integration — may be called supported without actual proof and tests, and the whole section is additive to the approved plan, never a replacement for it.
 
-| `partial` | `implemented` |
+| `implemented` | `tested` |
 |---|---|
-| 4 | 13 |
+| 16 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R34.1` | M1 | `implemented` | Produce a written review of the existing architecture, plan and shipped features read off the actual code, in which every place the repository's own documentation disagrees with the code is recorded with the code's reading taken as authoritative. |
 | `R34.2` | M1 | `implemented` | Maintain a reuse inventory that names, for every reusable engine and service, its actual file path, the literal call signature a V4 caller invokes, and the intended V4 usage, plus a per-area list of what V4 needs that does not exist with the searches that failed to find it. |
 | `R34.3` | M1 | `implemented` ⟵ | Land V4 as bounded modules inside the existing Laravel monolith with a machine-checked dependency boundary, introducing no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store or permissions implementation. |
-| `R34.4` | M1 | `partial` | Register, before implementation, every conflict between V4 and previously approved V2.1/V3 decisions and every missing or contradictory owner requirement, with the stricter security or read-only boundary preserved and the conflict escalated for owner resolution. |
-| `R34.5` | M1 | `partial` | Publish the foundation design artifacts — data model and migration, isolation and permissions, architecture and reuse, and the integration surface — before or with the code of the milestone that depends on them, one authoritative copy each. |
-| `R34.6` | M1 | `partial` | Split delivery into the interlinked phases M0–M10 and give each phase a tracked entry in the existing implementation tracker naming its predecessor, the tested changes it committed and its open blockers. |
+| `R34.4` | M1 | `implemented` ⟵ | Register, before implementation, every conflict between V4 and previously approved V2.1/V3 decisions and every missing or contradictory owner requirement, with the stricter security or read-only boundary preserved and the conflict escalated for owner resolution. |
+| `R34.5` | M1 | `tested` ⟵ | Publish the foundation design artifacts — data model and migration, isolation and permissions, architecture and reuse, and the integration surface — before or with the code of the milestone that depends on them, one authoritative copy each. |
+| `R34.6` | M1 | `implemented` ⟵ | Split delivery into the interlinked phases M0–M10 and give each phase a tracked entry in the existing implementation tracker naming its predecessor, the tested changes it committed and its open blockers. |
 | `R34.7` | M1 | `implemented` ⟵ | Found every future capability so it can be activated progressively: a capability/feature-flag registry that lets an unfinished V4 module ship dormant and be enabled per company or jurisdiction without a code change or a deploy. |
-| `R34.8` | M1 | `partial` | Attach to every phase an acceptance criterion and a quality gate that a machine can check, so a milestone is closed by a named command whose result is recorded, not by judgement. |
+| `R34.8` | M1 | `implemented` ⟵ | Attach to every phase an acceptance criterion and a quality gate that a machine can check, so a milestone is closed by a named command whose result is recorded, not by judgement. |
 | `R34.9` | M1 | `implemented` ⟵ | Produce a migration and compatibility plan for existing data and functions: additive migrations that are reversible or documented as deliberately irreversible, a dry run, backup and rollback, identity-conflict detection, no silent inference of legal facts from ERP labels, and a published Odoo-version / legal-source-mode compatibility matrix. |
 | `R34.10` | M10 | `implemented` ⟵ | Preserve every previously approved feature and decision — V4 adds one module and replaces nothing — proven by the existing regression and contract suites staying green and by no route, permission or screen being removed or silently re-gated. |
 | `R34.11` | M1 | `implemented` ⟵ | Give isolation, security and arithmetic correctness absolute priority: isolation tests written before the feature they protect, fail-closed scope on every legal record including non-Odoo entities, NOT NULL scope columns with no nullable escape hatch, and exact decimal money arithmetic. |
@@ -12754,27 +12754,41 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* Only the M1 identity slice exists (uncommitted working tree). The specific duplications the inventory warns about — a second uploader, a second document store, a second notification path — have no guard yet; spec §2 also asks for an architecture test prohibiting Odoo writes from legal modules, which today is implied by the import boundary plus the global MethodAllowlist rather than asserted for Legal.
 
-**`R34.4` — M1 · `partial`**
+**`R34.4` — M1 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A named register lists each conflict with the two requirements in tension, the interim decision, and whether the owner must rule on it; M0's acceptance 'architectural conflicts identified' can be answered by pointing at rows rather than at prose.
 
-*Evidence.* Confirmed exactly: `grep -n -i conflict docs/v4/ARCHITECTURE_AND_REUSE.md` returns one hit, line 1662, and it is unrelated (a `conflict` field on an effective-permission row). docs/pre-v4-review/DECISIONS.md is eight pre-V4 review questions the owner ruled on 2026-12-19, each tied to a finding slug — adjudications of defects in the old system, not conflicts between V4's asks and approved V2.1/V3 decisions. FINDINGS_REGISTER.md is likewise a register of reviewer findings at baseline 09efaa88. The 94 capability gaps are missing capabilities, not conflicts. NEW and missed by the claim: docs/v4/IMPLEMENTATION_TRACKER.md §10 'Outstanding owner decisions' records two items explicitly awaiting an owner ruling (cross-Odoo financial consolidation — V4 asks for consolidation while the owner's addendum forbids it until the methodology is approved; and account recovery), and §8 is a decisions-with-reasons table whose last row records 'Cross-Odoo consolidation is designed for but **disabled**'. §11 carries two V3 release conditions forward as open.
+*Evidence.* docs/v4/DISAGREEMENTS.md is the register: each line names the two requirements with their place, what holds in the code until then, and whether the owner has to rule. Section 1 holds what the owner settled, section 2 what the stricter reading settles, section 3 what waits for the owner with the way that holds meanwhile, section 4 how a line is added.
+
+*Remaining.* No test holds the register to the code. Its lines were checked by reading. The conflicts were written down after M0 and not before it, as the row asks.
 
 *Notes.* What exists are gaps (missing capabilities) and defects in the old system, not conflicts between V4's asks and approved decisions. `grep -n -i conflict docs/v4/ARCHITECTURE_AND_REUSE.md` returns one unrelated hit. The spec preamble's duty to 'document the conflict for owner resolution' has no artifact.
 
-**`R34.5` — M1 · `partial`**
+**`R34.5` — M1 · `tested`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* docs/v4/DATA_MODEL_AND_MIGRATION.md and docs/v4/ISOLATION_AND_PERMISSIONS.md exist beside ARCHITECTURE_AND_REUSE.md and describe the tables and permission keys actually migrated, with no second copy of the same content elsewhere in docs/.
 
-*Evidence.* docs/specifications/MASTER_V4.md lines 231-245 list fifteen required documents, thirteen of them under docs/v4/. Of the fifteen, THREE exist, not one: MASTER_V4.md itself (committed at 59c594a), docs/IMPLEMENTATION_TRACKER.md's V4 section (now present at docs/IMPLEMENTATION_TRACKER.md:323, '## 10. V4 — the Legal & Compliance Center'), and docs/v4/ARCHITECTURE_AND_REUSE.md. Twelve of the thirteen docs/v4/* documents are missing, including the two this requirement turns on — DATA_MODEL_AND_MIGRATION.md and ISOLATION_AND_PERMISSIONS.md. docs/v4/ holds only ARCHITECTURE_AND_REUSE.md, IMPLEMENTATION_TRACKER.md and RESUME_HERE.md. The schema and permission design is in code as claimed: backend/database/migrations/2026_12_30_090000 through 094000 (five files, not the three the evidence's '091000..093000' range implies) and backend/app/Domain/Access/Permissions.php:320-449.
+*Evidence.* docs/v4/DATA_MODEL_AND_MIGRATION.md names every table of the migrated schema, docs/v4/ISOLATION_AND_PERMISSIONS.md the permissions and who reaches what, docs/v4/ARCHITECTURE_AND_REUSE.md what is shared, docs/v4/JOINING_SURFACE.md every port between two modules with who answers it, docs/v4/CONSOLIDATION.md the books of a group. One place holds each fact and the others point to it. backend/tests/Architecture/DesignDocumentsTest.php compares the tables with the database and the ports with the service providers, both ways. It passed on this branch. The permission keys were looked up in app/Domain/Access/Permissions.php by a script, and no test holds them.
+
+*Tests.* `the_map_of_the_tables_is_the_schema`, `the_ports_between_modules_are_the_ones_the_providers_answer`
 
 *Notes.* Twelve of the fifteen named documents are missing (REQUIREMENT_COMPLETION_MATRIX, LEGAL_NAVIGATION_AND_PARITY, DATA_MODEL_AND_MIGRATION, ISOLATION_AND_PERMISSIONS, COUNTRY_RULE_COVERAGE, RULE_ENGINE_AND_SOURCE_VERSIONING, TAX_CALCULATION_AND_RECONCILIATION, FILING_VALIDATION_MATRIX, AI_CLCO_AND_APPROVALS, SECURITY_TEST_MATRIX, DEPLOYMENT_AND_ROLLBACK, FINAL_OWNER_REPORT_AR); the nine not listed here belong to the milestones that own their subject matter.
 
-**`R34.6` — M1 · `partial`**
+**`R34.6` — M1 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* `grep -n 'V4' docs/IMPLEMENTATION_TRACKER.md` returns a V4 section with one entry per milestone, each citing the commit and the tests it ran; spec §33's M0–M10 list is mirrored there rather than restated differently.
 
-*Evidence.* docs/specifications/MASTER_V4.md §33 (heading line 208) defines M0–M10 as eleven bullets at lines 212-222, each with its own acceptance clause, committed at 59c594a. docs/IMPLEMENTATION_TRACKER.md (165,647 bytes, modified in the working tree) contains THIRTEEN occurrences of 'V4', a pointer at lines 7-20 and a dedicated section '## 10. V4 — the Legal & Compliance Center' at line 323 which delegates live state to docs/v4/IMPLEMENTATION_TRACKER.md. docs/v4/IMPLEMENTATION_TRACKER.md (20,555 bytes) has §4 'Milestones' with one row per M0–M10 (M0 done, M1 in progress, M2–M10 not started), §2 a commits table, §5 what M1 built, §6 what was run, §7 what M1 still owes, §12 the exact next step. Still partial: §2's newest row reads '_(to be filled by the M1a commit)_' with no SHA, M2–M10 rows cite no commit and no tests, the M1 code is uncommitted, and PROJECT_STATUS.md still has ZERO occurrences of 'V4'.
+*Evidence.* docs/IMPLEMENTATION_TRACKER.md section 10.1 has one entry for each of M0 to M10 and one for the five decisions: what comes before, what it brought, its commits, its state and what blocks what is open. Section 10.2 names its tests. docs/v4/IMPLEMENTATION_TRACKER.md keeps the reasons and what was run at the earlier commits, and points there.
+
+*Tests.* `every_milestone_is_closed_by_tests_that_are_there`
+
+*Remaining.* The results of the tests are empty and marked, for the lead after the full round.
 
 *Notes.* docs/IMPLEMENTATION_TRACKER.md (161 KB, V1–V3) contains no occurrence of 'V4' at all, though spec §0 requires a planned V4 entry; PROJECT_STATUS.md likewise. The M1 code now in the working tree is uncommitted and unrecorded.
 
@@ -12790,11 +12804,17 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* Nothing general exists: only ad hoc env booleans (backend/config/premier.php:193 fcm_enabled, :257 AI_BREAKER_ENABLED). The inventory names the place a legal flag belongs — the first-paint boot payload and its FALLBACK in boot.js (docs/v4/ARCHITECTURE_AND_REUSE.md:3242). Spec §34 also requires feature flags and rule activation in the deployment instructions, so R34.12 depends on this.
 
-**`R34.8` — M1 · `partial`**
+**`R34.8` — M1 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A per-milestone gate table maps each of M0–M10 to the exact suites and commands that close it (e.g. the Architecture suite plus the isolation Feature tests for M1), and CI runs those suites on the branch with the result recorded against a head SHA.
 
-*Evidence.* docs/specifications/MASTER_V4.md gives written acceptance criteria for every milestone at lines 212-222 (NOT 211-225; §33's heading is line 208 and §34's is line 226). .github/workflows/ci.yml defines seven jobs — `backend` (line 40), `frontend` (160), `mobile` (186), `android` (253), `secrets` (344), `dependencies` (424), `deployment` (546) — triggered on `pull_request`, pushes to main, a Monday cron and workflow_dispatch; the backend job runs against `postgres:16-alpine` and `redis:7-alpine` service containers with pint as a step inside it, not as its own job. backend/phpunit.xml declares the three suites Unit, Feature, Architecture (lines 8-16). No per-milestone gate table exists anywhere, and no V4 gate has been recorded against a head SHA.
+*Evidence.* docs/IMPLEMENTATION_TRACKER.md section 10.2 maps M0 to M10 and the five decisions to the command that closes each. The workflow of CI runs the whole suite in eight parts, so every gate is a part of it. backend/tests/Architecture/DesignDocumentsTest.php holds that each test a gate names is one file.
+
+*Tests.* `every_milestone_is_closed_by_tests_that_are_there`
+
+*Remaining.* No gate was run. Section 10.3 is the one empty table where the lead writes each result with its commit.
 
 *Notes.* The criteria are prose in the spec and the CI jobs answer a commit, not a milestone; no artifact maps one to the other, and no V4 gate has been run or recorded.
 

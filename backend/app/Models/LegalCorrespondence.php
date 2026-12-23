@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\MadeByTheOfficer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,9 @@ class LegalCorrespondence extends Model
 {
     use CanBeNamedAsProof;
     use LegalEntityScoped;
+    use MadeByTheOfficer;
+
+    private const OFFICER_KIND = 'letter';
 
     /** The day a letter is to be answered by, in the place the letter names. */
     public const DUE_ON = '(legal_correspondence.response_due_at AT TIME ZONE legal_correspondence.response_due_zone)::date';

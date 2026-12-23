@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\Documents\Contracts\ContractVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\MadeByTheOfficer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class LegalContractText extends Model
 {
     use LegalEntityScoped;
+    use MadeByTheOfficer;
+
+    private const OFFICER_KIND = 'contract_text';
 
     protected $table = 'legal_contract_texts';
 

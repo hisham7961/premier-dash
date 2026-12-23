@@ -202,7 +202,7 @@ export const aroundLetters = { ...aroundPapers, '/legal/correspondence-vocabular
 /** One saved version of our answer, as the letter carries it. */
 export const answerDraft = (over = {}) => {
     const { versions, ...latest } = {
-        version: 1, method: 'written', author: 'Example officer', authored_at: '2026-12-21T09:00:00+00:00', text_sha256: 'cd'.repeat(32),
+        version: 1, method: 'written', author: 'Example officer', by_the_officer: false, authored_at: '2026-12-21T09:00:00+00:00', text_sha256: 'cd'.repeat(32),
         unsupported: 0, gaps: 0, masked: false,
         paragraphs: [
             { kind: 'wording', text: 'With reference to your letter.', text_ar: 'بالإشارة إلى كتابكم.', rests_on: [], supported: null, unsupported_because: [] },
@@ -213,9 +213,9 @@ export const answerDraft = (over = {}) => {
         ],
         ...over,
     };
-    const { version, method, author, authored_at, unsupported, gaps } = latest;
+    const { version, method, author, by_the_officer, authored_at, unsupported, gaps } = latest;
 
-    return { ...latest, versions: versions ?? [{ version, method, author, authored_at, unsupported, gaps }] };
+    return { ...latest, versions: versions ?? [{ version, method, author, by_the_officer, authored_at, unsupported, gaps }] };
 };
 
 /** What somebody was asked to approve, as the letter carries it. */

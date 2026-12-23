@@ -18,6 +18,8 @@ import 'approval_sheet.dart';
 import 'contract_acts.dart';
 import 'contract_pieces.dart';
 import 'contract_words.dart';
+import 'duty_pieces.dart' show linkerOf;
+import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 
 class ContractTextScreen extends StatelessWidget {
@@ -61,6 +63,8 @@ class ContractTextScreen extends StatelessWidget {
           named(desk.entityName(strings)),
         ],
       ),
+      if (text['from_the_officer'] case final trace?)
+        OfficerMark(trace, link: linkerOf(context, desk)),
       for (final one in rowsOf(text['beside']))
         NoteBox(tone: Urgency.info, lines: [?inLanguage(strings, one['text'], one['text_ar'])]),
       _Standing(open),

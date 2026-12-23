@@ -1,7 +1,7 @@
 # V4: what is shared, and where it is
 
 The legal centre stands on the rest of Premier Dash and adds what was not there. This page says what
-there is to build on, how it is called and who calls it, so that nobody writes it a second time.
+there is to build on, how it is called and who calls it, so that nobody writes it a second time. How the modules are joined is in [JOINING_SURFACE.md](JOINING_SURFACE.md), what the database holds in [DATA_MODEL_AND_MIGRATION.md](DATA_MODEL_AND_MIGRATION.md), who may see it in [ISOLATION_AND_PERMISSIONS.md](ISOLATION_AND_PERMISSIONS.md).
 
 It has two parts.
 

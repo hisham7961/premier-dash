@@ -586,7 +586,7 @@ final class WhatIfScenarioTest extends TestCase
             self::assertSame('', (string) $row[$column], $column.' should be empty, not nought');
         }
 
-        self::assertStringContainsString(Unavailable::NOT_PERMITTED, $row['What could not be read']);
+        self::assertStringContainsString('Gross profit: '.Unavailable::describe(Unavailable::NOT_PERMITTED)['en'], $row['What could not be read']);
     }
 
     /**

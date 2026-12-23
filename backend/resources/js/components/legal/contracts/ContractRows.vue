@@ -56,7 +56,8 @@ const still = (row) => [
     </template>
     <template #cell-changed="{ row }">
       <div class="stack quiet">
-        <bdi v-if="row.written_by">{{ row.written_by }}</bdi>
+        <div v-if="row.by_the_officer">{{ t('legal.officer.title') }}</div>
+        <bdi v-else-if="row.written_by">{{ row.written_by }}</bdi>
         <div class="figures">{{ isolateFigures(formatDateTime(row.written_at, locale)) }}</div>
       </div>
     </template>

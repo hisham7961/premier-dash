@@ -172,9 +172,9 @@ class WorkWords extends StatelessWidget {
             strings('legal.inbox.stopped', {'reason': quoted(reason)}),
             style: theme.textTheme.bodyMedium,
           ),
-        if (item['from_the_officer'] != null)
-          OfficerMark(item['from_the_officer'], link: link)
-        else if (item['from'] != null)
+        // What the legal officer put there says who and when by its mark, unless somebody handed it on since.
+        if (item['from_the_officer'] != null) OfficerMark(item['from_the_officer'], link: link),
+        if (item['from'] != null)
           ProseText(
             strings('legal.inbox.from', {
               'name': named(mapOf(item['from'])['name']),
@@ -182,7 +182,7 @@ class WorkWords extends StatelessWidget {
             }),
             style: small,
           )
-        else if (since != null)
+        else if (since != null && item['from_the_officer'] == null)
           ProseText(strings('legal.inbox.since', {'date': since}), style: small),
         if (finished != null) ...[
           ProseText(_ended(strings, finished['by'], day(finished['at'])), style: small),

@@ -9732,6 +9732,31 @@
   ],
   "landed": "M9"
  },
+ "R34.4": {
+  "state": "implemented",
+  "evidence": "docs/v4/DISAGREEMENTS.md is the register: each line names the two requirements with their place, what holds in the code until then, and whether the owner has to rule. Section 1 holds what the owner settled, section 2 what the stricter reading settles, section 3 what waits for the owner with the way that holds meanwhile, section 4 how a line is added.",
+  "tests": [],
+  "remaining": "No test holds the register to the code. Its lines were checked by reading. The conflicts were written down after M0 and not before it, as the row asks.",
+  "landed": "M10"
+ },
+ "R34.5": {
+  "state": "tested",
+  "evidence": "docs/v4/DATA_MODEL_AND_MIGRATION.md names every table of the migrated schema, docs/v4/ISOLATION_AND_PERMISSIONS.md the permissions and who reaches what, docs/v4/ARCHITECTURE_AND_REUSE.md what is shared, docs/v4/JOINING_SURFACE.md every port between two modules with who answers it, docs/v4/CONSOLIDATION.md the books of a group. One place holds each fact and the others point to it. backend/tests/Architecture/DesignDocumentsTest.php compares the tables with the database and the ports with the service providers, both ways. It passed on this branch. The permission keys were looked up in app/Domain/Access/Permissions.php by a script, and no test holds them.",
+  "tests": [
+   "the_map_of_the_tables_is_the_schema",
+   "the_ports_between_modules_are_the_ones_the_providers_answer"
+  ],
+  "landed": "M10"
+ },
+ "R34.6": {
+  "state": "implemented",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md section 10.1 has one entry for each of M0 to M10 and one for the five decisions: what comes before, what it brought, its commits, its state and what blocks what is open. Section 10.2 names its tests. docs/v4/IMPLEMENTATION_TRACKER.md keeps the reasons and what was run at the earlier commits, and points there.",
+  "tests": [
+   "every_milestone_is_closed_by_tests_that_are_there"
+  ],
+  "remaining": "The results of the tests are empty and marked, for the lead after the full round.",
+  "landed": "M10"
+ },
  "R34.7": {
   "state": "implemented",
   "evidence": "app/Domain/Legal/Capabilities/CapabilityRegister.php declares every part of the centre with its addresses, its unattended work and its notices; app/Domain/Legal/Capabilities/CapabilitySwitches.php keeps who put a part to sleep, for the installation, a place or one company, the nearest decision holding. An address of a part that is off answers 423 with a sentence and not 404, a company out of reach still answers 404, nothing recorded is lost, and both clients read the states from GET /legal/modules and the boot payload. components/legal/settings/PartsOfTheCenter.vue and mobile/lib/ui/screens/legal/what_it_needs.dart show them, and the first changes them.",
@@ -9743,6 +9768,15 @@
    "nothing_works_by_itself_for_a_company_its_part_is_off_for"
   ],
   "landed": "M9"
+ },
+ "R34.8": {
+  "state": "implemented",
+  "evidence": "docs/IMPLEMENTATION_TRACKER.md section 10.2 maps M0 to M10 and the five decisions to the command that closes each. The workflow of CI runs the whole suite in eight parts, so every gate is a part of it. backend/tests/Architecture/DesignDocumentsTest.php holds that each test a gate names is one file.",
+  "tests": [
+   "every_milestone_is_closed_by_tests_that_are_there"
+  ],
+  "remaining": "No gate was run. Section 10.3 is the one empty table where the lead writes each result with its commit.",
+  "landed": "M10"
  },
  "R34.9": {
   "state": "implemented",

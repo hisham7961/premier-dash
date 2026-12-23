@@ -92,12 +92,16 @@ final class Exchange
             return [];
         }
 
+        // The legal officer opens a reply and writes its first words with the rights of whoever let it. Nobody did that here.
+        $officers = array_fill_keys($letters->loadMissing('officerItem')->filter(static fn (LegalCorrespondence $letter): bool => $letter->isTheOfficers())->modelKeys(), true);
+        $person = static fn (int $letter, bool $first, ?string $name): ?string => $first && isset($officers[$letter]) ? null : $name;
+
         $moves = LegalCorrespondenceEvent::query()
             ->whereIn('legal_correspondence_id', $ids)
             ->with(['actedBy:id,name', 'proofDocument:id,legal_entity_id'])
             ->orderBy('id')
             ->get()
-            ->map(static fn (LegalCorrespondenceEvent $event): array => self::entry('moved', (int) $event->legal_correspondence_id, $event->acted_at, $event->actedBy?->name) + [
+            ->map(static fn (LegalCorrespondenceEvent $event): array => self::entry('moved', (int) $event->legal_correspondence_id, $event->acted_at, $person((int) $event->legal_correspondence_id, $event->from_state === null, $event->actedBy?->name)) + [
                 'from' => $event->from_state,
                 'to' => (string) $event->to_state,
                 'approval_id' => $event->approval_id === null ? null : (int) $event->approval_id,
@@ -117,7 +121,7 @@ final class Exchange
             ->with('author:id,name')
             ->orderBy('version')
             ->get(['id', 'legal_entity_id', 'legal_correspondence_id', 'version', 'method', 'authored_by', 'authored_at'])
-            ->map(static fn (LegalCorrespondenceDraft $draft): array => self::entry('draft_saved', (int) $draft->legal_correspondence_id, $draft->authored_at, $draft->author?->name) + [
+            ->map(static fn (LegalCorrespondenceDraft $draft): array => self::entry('draft_saved', (int) $draft->legal_correspondence_id, $draft->authored_at, $person((int) $draft->legal_correspondence_id, (int) $draft->version === 1, $draft->author?->name)) + [
                 'version' => (int) $draft->version,
                 'method' => (string) $draft->method,
             ]);

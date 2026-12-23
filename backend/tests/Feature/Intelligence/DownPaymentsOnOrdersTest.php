@@ -185,7 +185,7 @@ final class DownPaymentsOnOrdersTest extends TestCase
     private function product(string $name, string $type): Product
     {
         return Product::query()->create([
-            'odoo_connection_id' => $this->account->id, 'odoo_id' => 6_000 + Product::query()->count(), 'name' => $name,
+            'odoo_connection_id' => $this->account->id, 'odoo_id' => 6_000 + Product::query()->withoutGlobalScopes()->count(), 'name' => $name,
             'product_type' => $type, 'is_storable' => $type !== 'service', 'uom_name' => 'Units', 'currency_code' => 'KWD',
             'active' => true, 'synced_at' => now(),
         ]);
@@ -194,7 +194,7 @@ final class DownPaymentsOnOrdersTest extends TestCase
     private function unit(string $name, int $category, string $pieces): UnitOfMeasure
     {
         return UnitOfMeasure::query()->create([
-            'odoo_connection_id' => $this->account->id, 'odoo_id' => 300 + UnitOfMeasure::query()->count(), 'name' => $name,
+            'odoo_connection_id' => $this->account->id, 'odoo_id' => 300 + UnitOfMeasure::query()->withoutGlobalScopes()->count(), 'name' => $name,
             'reference_name' => $category === 1 ? 'Units' : $name, 'category_odoo_id' => $category, 'factor_inv' => $pieces,
             'active' => true, 'synced_at' => now(),
         ]);

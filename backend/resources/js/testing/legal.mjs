@@ -39,6 +39,14 @@ export const fromOutside = (areas, ...may) => ({
     demo_mode: false, server_time: '2026-12-22T09:00:00Z',
 });
 
+/** What a record the legal officer made says of that, as every kind of record carries it. */
+export const fromTheOfficer = (over = {}) => ({
+    part: { code: 'made', en: 'Made', ar: 'أنشأه' }, stands_as: { code: 'draft', en: 'Draft', ar: 'مسودة' },
+    operation: { code: 'draft_texts', en: 'Draft contracts, letters and replies', ar: 'صياغة مسودات العقود والخطابات والردود' },
+    class: { code: 'autonomous', en: 'By itself', ar: 'يفعله وحده' }, because: { code: 'letters', en: 'Letters to answer', ar: 'خطابات تنتظر الرد' },
+    rests_on: null, at: '2026-12-20T08:00:00+00:00', run: { id: 5, to: '/legal/officer/runs/5?entity=1' }, ...over,
+});
+
 /** `GET /legal/choices/view`: the places and the activities a register can be narrowed to. */
 export const legalChoices = () => ({
     data: {

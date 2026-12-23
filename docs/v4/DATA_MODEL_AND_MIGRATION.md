@@ -61,43 +61,49 @@ the other record up under the same entity first, as `LegalCostEntries`, `Control
 
 | What | Tables |
 |---|---|
-| The legal person and what is known of it, each fact with its dates and where it came from | `legal_entities`, `legal_entity_companies`, `legal_entity_facts`, `legal_entity_establishments`, `legal_entity_registrations`, `legal_entity_changes`, `legal_onboardings`, `legal_entity_module_switches` |
-| What its owners decided, and apart from it what an authority did about that | `legal_governance_acts`, `legal_governance_act_registrations`, `legal_governance_outcomes` |
+| The legal person and what is known of it, each fact with its dates and where it came from | `legal_entities`, `legal_entity_companies`, `legal_entity_facts`, `legal_entity_establishments`, `legal_entity_registrations`, `legal_entity_changes`, `legal_onboardings` |
+| What its owners decided, and apart from it what an authority did about that | `legal_governance_acts`, `legal_governance_act_registrations`, `legal_governance_outcomes`, `legal_dividend_payments` |
 | Forming, closing, selling and merging a company, and asking a bank for an account | `legal_lifecycle_cases`, `legal_lifecycle_stages`, `legal_entity_successions`, `legal_bank_openings` |
 | Books read from a file | `legal_accounting_imports`, `legal_accounting_entries` |
 | Who was let in by name, and advisers from outside | `user_legal_entity_access`, `advisor_invitations`, `advisor_account_events`, `advisor_standings`, `legal_advice_requests`, `legal_advice_reviews`, `legal_advice_notes` |
+| A permission given to one person for one company, and an account given back to somebody who lost their second factor | `user_company_permissions`, `account_recoveries` |
 | Rooms of papers opened to somebody outside | `legal_data_rooms`, `legal_data_room_documents`, `legal_data_room_links` |
-| Places, their authorities and their holidays, and which parts of the center are on there | `jurisdictions`, `legal_authorities`, `legal_holiday_years`, `legal_holidays`, `legal_module_switches` |
-| Where the law is read: the place, the accepted words, what was fetched, and what changed | `legal_sources`, `legal_source_versions`, `legal_source_texts`, `legal_source_checks`, `legal_source_changes`, `legal_evidence_requests`, `legal_change_recommendations`, `legal_change_suggestions` |
+| Places, their authorities, their holidays and the exchange rates they publish | `jurisdictions`, `legal_authorities`, `legal_holiday_years`, `legal_holidays`, `legal_exchange_rate_lists`, `legal_exchange_rates` |
+| Which parts of the center are on, for everybody, for a place and for one entity: how it is, and each decision | `legal_module_switches`, `legal_module_decisions`, `legal_entity_module_switches`, `legal_entity_module_decisions` |
+| Where the law is read: the place, the accepted words, what was fetched, who compared a text with its original, and what changed | `legal_sources`, `legal_source_versions`, `legal_source_texts`, `legal_source_checks`, `legal_text_comparisons`, `legal_source_changes`, `legal_evidence_requests`, `legal_change_recommendations`, `legal_change_suggestions` |
 | Packs of rules, their versions and their trials | `country_packs`, `country_pack_versions`, `country_pack_dry_runs`, `legal_rules`, `legal_rule_versions`, `legal_rule_version_sources`, `legal_rule_merge_reviews` |
+| Looking for where the law is published, and drafts of rules a model writes out of a stored text | `legal_source_searches`, `legal_source_finds`, `legal_rule_research_runs`, `legal_rule_research_texts`, `legal_rule_research_proposals` |
 | Tax treaties | `tax_treaties`, `tax_treaty_parties`, `tax_treaty_versions`, `tax_treaty_rates` |
-| What an authority publishes to file with | `legal_form_definitions`, `legal_taxonomies`, `legal_taxonomy_files`, `legal_taxonomy_mappings`, `legal_filing_endpoints` |
+| What an authority publishes to file with | `legal_form_definitions`, `legal_form_layouts`, `legal_form_layout_files`, `legal_taxonomies`, `legal_taxonomy_files`, `legal_taxonomy_mappings`, `legal_filing_endpoints` |
 | What one entity owes, why, what shows it was met, and what a person said against the platform | `legal_obligations`, `legal_obligation_contributions`, `legal_obligation_evaluations`, `legal_obligation_evidence`, `legal_obligation_exceptions`, `legal_obligation_overrides`, `legal_obligation_escalations` |
-| Taxes: what is expected, claimed, came out, was paid and was asked back | `legal_tax_provisions`, `legal_tax_credits`, `legal_tax_period_results`, `legal_tax_adjustments`, `legal_tax_payments`, `legal_tax_refund_claims`, `legal_tax_refund_steps`, `legal_tax_book_entries` |
+| Taxes: what is expected, claimed, came out, was assessed or written off, was paid and was asked back | `legal_tax_provisions`, `legal_tax_credits`, `legal_tax_period_results`, `legal_tax_adjustments`, `legal_tax_liability_events`, `legal_tax_place_figures`, `legal_tax_payments`, `legal_tax_refund_claims`, `legal_tax_refund_steps`, `legal_tax_book_entries` |
 | Filings, their documents and what the authority answered | `legal_filings`, `legal_filing_artifacts`, `legal_filing_submissions` |
-| Closing a period of one company's books | `legal_closing_periods`, `legal_closing_checklist_items`, `legal_closing_blockers`, `legal_closing_explanations`, `legal_closing_documents`, `legal_closing_packages` |
+| Closing a period of one company's books | `legal_closing_periods`, `legal_closing_checklist_items`, `legal_closing_blockers`, `legal_closing_explanations`, `legal_closing_exceptions`, `legal_closing_versions`, `legal_closing_documents`, `legal_closing_packages` |
+| A group's books added together: who is in it, its policies and accounts, what is matched or adjusted, and each run | `consolidation_groups`, `consolidation_group_companies`, `consolidation_structures`, `consolidation_members`, `consolidation_policies`, `consolidation_charts`, `consolidation_accounts`, `consolidation_mappings`, `consolidation_contacts`, `consolidation_pair_rulings`, `consolidation_matches`, `consolidation_adjustments`, `consolidation_adjustment_lines`, `consolidation_runs`, `consolidation_run_companies`, `consolidation_run_lines`, `consolidation_run_parts`, `consolidation_run_rates` |
 | Looking back over an entity's history | `legal_audit_runs`, `legal_audit_periods`, `legal_audit_findings`, `legal_audit_remediation_requests` |
 | Checking one company's books | `books_audit_methods`, `books_audit_sweeps`, `books_audit_units`, `books_audit_findings`, `account_roles` |
-| Risks, what they could cost, disputes and legal costs | `legal_risks`, `legal_risk_evidence`, `legal_penalty_estimates`, `legal_cases`, `legal_case_risks`, `legal_costs` |
+| Risks, what they could cost, disputes and legal costs | `legal_risks`, `legal_risk_evidence`, `legal_risk_changes`, `legal_risk_fines`, `legal_penalty_estimates`, `legal_cases`, `legal_case_risks`, `legal_case_changes`, `legal_costs` |
 | Papers, what was read out of them, and why one is held or retired | `legal_documents`, `legal_document_links`, `legal_document_extractions`, `legal_document_findings`, `legal_document_decisions` |
+| The words of a contract in work, version by version | `legal_contract_texts`, `legal_contract_text_versions` |
 | Letters from and to an authority | `legal_correspondence`, `legal_correspondence_events`, `legal_correspondence_drafts`, `legal_correspondence_requirements`, `company_mailboxes` |
 | Trade over a border | `cross_border_facts`, `cross_border_presences`, `cross_border_determinations`, `supply_classifications` |
 | Related parties and what they agreed | `related_parties`, `related_party_facts`, `intercompany_relationships`, `intercompany_arrangements`, `intercompany_arrangement_entries`, `intercompany_arrangement_evidence`, `intercompany_allocation_shares`, `intercompany_links`, `transfer_pricing_workpapers` |
-| A product's file in each market | `product_compliance_profiles`, `product_compliance_records`, `product_labels`, `product_claims`, `product_claim_verdicts`, `product_formulations`, `product_formulation_ingredients`, `product_import_restrictions`, `product_safety_documents`, `product_parties`, `product_market_parties`, `product_sites`, `product_site_certificates`, `product_site_certificate_coverages` |
-| Harm reports and recalls | `product_adverse_events`, `product_recalls`, `product_recall_batches`, `product_recall_markets`, `product_recall_events`, `product_recall_texts` |
-| The compliance registers: entries, requirements, controls, workflows, notices | `compliance_records`, `compliance_record_amounts`, `compliance_record_deadlines`, `compliance_record_links`, `compliance_requirements`, `compliance_requirement_controls`, `compliance_assessments`, `compliance_evidence`, `compliance_controls`, `compliance_control_tests`, `compliance_control_exceptions`, `compliance_workflows`, `compliance_workflow_steps`, `compliance_workflow_runs`, `compliance_workflow_run_steps`, `compliance_notices`, `compliance_report_definitions` |
+| A product's file in each market | `product_compliance_profiles`, `product_compliance_records`, `product_classifications`, `product_labels`, `product_claims`, `product_claim_verdicts`, `product_formulations`, `product_formulation_ingredients`, `product_import_restrictions`, `product_safety_documents`, `product_parties`, `product_market_parties`, `product_sites`, `product_site_certificates`, `product_site_certificate_coverages` |
+| Harm reports and recalls | `product_adverse_events`, `product_adverse_event_changes`, `product_recalls`, `product_recall_batches`, `product_recall_markets`, `product_recall_events`, `product_recall_texts` |
+| The compliance registers: entries, requirements, controls, workflows, notices | `compliance_records`, `compliance_record_readings`, `compliance_record_amounts`, `compliance_record_deadlines`, `compliance_record_links`, `compliance_requirements`, `compliance_requirement_controls`, `compliance_assessments`, `compliance_evidence`, `compliance_controls`, `compliance_control_tests`, `compliance_control_exceptions`, `compliance_workflows`, `compliance_workflow_steps`, `compliance_workflow_runs`, `compliance_workflow_run_steps`, `compliance_notices`, `compliance_report_definitions` |
 | Sanctions lists and who was looked up in them | `sanctions_list_versions`, `sanctions_list_entries`, `sanctions_screening_runs`, `sanctions_potential_matches` |
-| Comparing places and supposing a change | `expansion_studies`, `expansion_facts`, `expansion_comparable_jurisdictions`, `what_if_scenario_runs` |
+| Comparing places and supposing a change | `expansion_studies`, `expansion_facts`, `what_if_scenario_runs` |
 | Work on a schedule, what it found and what now has to be read again | `legal_monitoring_runs`, `legal_monitoring_findings`, `legal_change_impacts`, `legal_restatements`, `legal_standing_tasks`, `legal_work_failures` |
 | Guardrails: the policy, its versions, each answer and each release | `legal_guardrail_policies`, `legal_guardrail_policy_versions`, `legal_guardrail_decisions`, `legal_guardrail_releases` |
 | The assistant working on its own, and the executives' review | `legal_officer_mandates`, `legal_officer_runs`, `legal_officer_steps`, `legal_officer_items`, `legal_officer_proposals`, `legal_executive_runs`, `legal_executive_steps` |
 | What was tried or done outside the platform | `legal_outward_attempts`, `legal_outward_outcomes` |
 | Shared by every module: approvals, tasks, stored calculations | `approvals`, `approval_events`, `tasks`, `calculation_artifacts` |
 | More of what Odoo recorded | `bank_statements`, `bank_statement_lines`, `document_papers` |
-| The platform itself | `odoo_authorized_hosts`, `platform_integrations`, `platform_error_groups`, `platform_error_events`, `locales`, `locale_messages`, `federated_identities`, `notification_deliveries`, `audit_seals` |
+| The platform itself | `odoo_authorized_hosts`, `odoo_authorized_host_ports`, `company_tax_setting_versions`, `platform_integrations`, `platform_error_groups`, `platform_error_events`, `locales`, `locale_messages`, `federated_identities`, `notification_deliveries`, `audit_seals` |
 
-What a row of a table means is the first sentence of its model in `backend/app/Models`. Three have no
-model: `audit_seals`, `tax_treaty_parties` and `expansion_comparable_jurisdictions`.
+What a row of a table means is the first sentence of its model in `backend/app/Models`. Two have no
+model: `audit_seals` and `tax_treaty_parties`. `expansion_comparable_jurisdictions` is a view and no table:
+the places a study may compare.
 
 ## 4. The tables that were there before
 
@@ -121,11 +127,13 @@ No column of these was renamed or removed. What V4 added to them:
 |---|---|---|
 | `ai_attachments` | `legal_entity_id`, `closing_period_id`, `legal_source_id`, `encryption`, `scan_state` and what the scanner said | The one store of files. A file belongs to exactly one of a conversation, a legal entity, a close or a source (`ai_attachments_has_exactly_one_owner`) |
 | `audit_logs` | `legal_entity_id`, `seal` | Who may read an entry about a legal person, and whether it was changed since |
-| `ai_conversations`, `ai_messages`, `ai_message_sources` | the legal entities an answer rested on, which specialist gave it, the state of its legal basis | An answer is withheld when the reader has lost one of them |
+| `ai_conversations`, `ai_messages`, `ai_message_sources` | the legal entities an answer rested on, which specialist gave it and why, the state of its legal basis | An answer is withheld when the reader has lost one of them |
 | `notifications` | `legal_entity_id`, `level`, the acknowledgement, what it takes to read it, `matter` | A notice about a legal person |
-| `report_exports` | `artifact_class`, `content_sha256`, `validation`, `held_for`, `held_at` | What a file is, and whether something relies on it |
+| `report_exports` | `artifact_class`, `content_sha256`, `validation`, `held_for`, `held_at`, `encryption` | What a file is, and whether something relies on it |
 | `what_if_scenarios` | the legal supposition, the rules and treaties it was answered with, its approval | Legal scenarios beside the financial ones |
-| `odoo_connections` | the protocol, how it was chosen, the capability ladder | [ODOO_COMPATIBILITY_MATRIX.md](../v3/ODOO_COMPATIBILITY_MATRIX.md) |
+| `users`, `device_tokens` | who made an account and who set its password last, the day a recovery began, the sign-in a phone is told under | Who may be the second person at a gate, and giving an account back |
+| `ai_models`, `currency_rates`, `report_schedules` | the price of a search of the web, the rate as it was given, a reason in Arabic | |
+| `odoo_connections`, `odoo_capabilities` | the protocol, how it was chosen, what each protocol answered, the capability ladder | [ODOO_COMPATIBILITY_MATRIX.md](../v3/ODOO_COMPATIBILITY_MATRIX.md) |
 | `invoice_items`, `sync_jobs`, `sync_runs` | the kind of line, down payments, what a reading refused and why it stopped | The mirror's own accuracy |
 
 ## 5. How a row is written
@@ -164,6 +172,9 @@ does not come through a service.
 | An obligation is met only with accepted evidence, and exempt only with a full exemption that still stands. A person's own judgement can never say that it is met | `premier_obligation_compliant_has_evidence`, `premier_obligation_exempt_has_an_exception`, `legal_obligation_overrides_never_a_clean_bill` |
 | A due date names the version of the rule that set it, or the fact or paper it was read from | `legal_obligations_due_date_names_its_rule` |
 | An approved tax figure is superseded or taken off with a reason, never edited or deleted. Two provisions, or two results, of one tax cannot stand for one day | `premier_tax_ledger_entry_is_immutable`, `premier_tax_ledger_entry_is_undeletable`, `legal_tax_provisions_one_carried_per_day`, `legal_tax_period_results_one_carried_per_day` |
+| A correction, a decision about a fine, an assessment, a decision about a part of the center, and each signed version of a close are only added to | `premier_a_kept_record_is_not_deleted`, `premier_correction_is_kept`, `premier_fine_is_kept`, `premier_a_close_is_kept_as_it_was_signed` |
+| A pack is not published on a text nobody compared with its original, and a model's draft of a rule stands on words that are in the stored text | `premier_pack_version_rests_on_compared_texts`, `premier_research_stands_on_the_stored_text` |
+| An exchange rate of an authority stays as it was decided | `premier_a_decided_exchange_rate_is_kept` |
 | A payment and a refund stay as they were recorded | `premier_tax_settlement_is_kept` |
 | A recorded act of the owners needs an approval of exactly its words, is never rewritten, and cannot be dated in the future | `premier_governance_act_approval_is_real`, `premier_governance_act_is_frozen`, `premier_governance_act_is_not_future_dated` |
 | A planned company becomes a registered one, changes its state or is dissolved only behind a recorded act; dissolution also needs the authority's registration of it and no open registration left | `premier_entity_legal_existence_names_an_act`, `premier_entity_lifecycle_follows_an_act`, `premier_entity_dissolution_ends_its_registrations` |
@@ -178,10 +189,10 @@ does not come through a service.
 
 | Removed | What happens |
 |---|---|
-| A person's account | It is closed and the row stays, so that the trail still names who did what. Were the row itself deleted, a key that says who did something would become empty and the record would stay; seven keys refuse, where a record without its person says nothing; and what was only that person's goes: their grants, licences, invitations, linked sign-ins and runs of a scenario |
+| A person's account | It is closed and the row stays, so that the trail still names who did what. Were the row itself deleted, a key that says who did something would become empty and the record would stay; a few keys refuse, where a record without its person says nothing (an adviser's review, a comparison of a text, who owns a repeating task); and what was only that person's goes: their grants, licences, invitations, linked sign-ins and runs of a scenario |
 | A legal entity | No page and no address deletes one. `php artisan premier:bring-in-companies --undo` removes those it made itself, where nobody has worked on them since. The database refuses while a product file, a related party, an arrangement, a border record, an import, a bank request or a lifecycle case hangs from one, and would delete the rest with it |
 | A place or an authority | Refused while anything names it. `JurisdictionRetention` counts what does, on every path that uses the models |
-| The data of an Odoo account | `ConnectionRetention` refuses while legal evidence rests on its rows, and names it. Otherwise the mirror goes, and with each company what belongs to its books: see section 9 |
+| The data of an Odoo account | `ConnectionRetention` refuses while legal evidence rests on its rows, and names it; a company on the list of a consolidated group is such evidence. Otherwise the mirror goes, and with each company what belongs to its books: see section 9 |
 | A paper | Its file and the words read out of it go once the day somebody set for it has passed (`premier:prune-legal-documents`). The record stays, with its hash. A hold stops it, and so does an open letter that rests on it. With no day set it is kept |
 
 ## 8. When two records may be the same
@@ -199,8 +210,8 @@ Nothing is merged or guessed. A person decides, and the decision has a name on i
 
 ## 9. What is open
 
-- **Removing the data of an Odoo account names less than it removes.** With a company go its closes and
-  their packages, the findings of the books audit, account roles, stored calculations, and the
+- **Removing the data of an Odoo account names less than it removes.** With a company go its closes with
+  their versions, exceptions and packages, the findings of the books audit, account roles, stored calculations, and the
   approvals, tasks and guardrail policies made for that company. `ConnectionRetention::inventory()`
   counts none of these, so the screen that asks before removing does not name them.
 - **Rules put in force before cases were asked for** keep standing without one

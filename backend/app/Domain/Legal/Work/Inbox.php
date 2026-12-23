@@ -334,7 +334,8 @@ final class Inbox
                 'statutory_due_on' => $statutory,
                 'deadline_absence' => $task->deadlineAbsence(),
                 'since' => ($task->assigned_at ?? $task->created_at)?->toIso8601String(),
-                'from' => $task->assigner?->only(['id', 'name']),
+                // What the officer gave says so by its mark, and not by the name of whoever let it work.
+                'from' => $task->wasGivenByTheOfficer() ? null : $task->assigner?->only(['id', 'name']),
                 'entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
                 'company_id' => $task->company_id === null ? null : (int) $task->company_id,
                 'place_id' => $task->jurisdiction_id,

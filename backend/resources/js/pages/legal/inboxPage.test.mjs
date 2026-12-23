@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
-import { legalEntities } from '../../testing/legal.mjs';
+import { fromTheOfficer, legalEntities } from '../../testing/legal.mjs';
 import { comesRound, inbox, roundList, toDecide, toStepIn, work } from '../../testing/legalWork.mjs';
 
 const TWO = { '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }) };
@@ -40,6 +40,19 @@ test('what waits is listed by when, the late ones first, and says what is asked,
     assert.match(text, /\nIn the next 7 days\nPrepare the return\nPrepare a filing, for Sales tax return \(example\), Q4 2026, First Trading\nFrom Example manager, Dec 20, 2026\nIn 5 days\nDec 27, 2026\nThe law gives until Jan 30, 2027\nNot started/);
     assert.match(text, /\nNo date\nAccept evidence that a duty was met\nWaits for your decision, First Trading\nFrom/);
     assert.ok(text.indexOf('53 days ago') < text.indexOf('In 5 days'));
+});
+
+test('work the legal officer put there says so and names nobody, until somebody hands it on', async () => {
+    const mark = fromTheOfficer({ stands_as: { code: 'open', en: 'Open task', ar: 'مهمة مفتوحة' }, because: { code: 'work', en: 'Work to put on the list', ar: 'أعمال تُضاف إلى القائمة' } });
+    const text = await read(inbox([work({ from: null, from_the_officer: mark })]), {
+        look: (page) => assert.equal(page.all('a').filter((a) => a.props.href === '/legal/officer/runs/5?entity=1').length, 1),
+    });
+    assert.match(text, /Made by the legal officer on Dec 20, 2026, while it went through: Work to put on the list\./);
+    assert.doesNotMatch(text, /Example manager|Since Dec 20/, 'whoever let it work gave nobody this');
+
+    const handedOn = await read(inbox([work({ from_the_officer: mark })]));
+    assert.match(handedOn, /Made by the legal officer on Dec 20, 2026/);
+    assert.match(handedOn, /From Example manager, Dec 20, 2026/);
 });
 
 test('a decision and a request to step in are answered where they can be read, and not ticked off here', async () => {

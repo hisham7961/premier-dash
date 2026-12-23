@@ -58,13 +58,13 @@ final readonly class FilingsInMemory implements MemoryStore
     {
         $out = [];
 
-        foreach (LegalFiling::query()->withoutCompanyScope()->with(['obligation.rule', 'creator:id,name'])->whereKey($ids)->get() as $filing) {
+        foreach (LegalFiling::query()->withoutCompanyScope()->with(['obligation.rule', 'creator:id,name', 'officerItem'])->whereKey($ids)->get() as $filing) {
             if ($filing->book()->isHeld()) {
                 $out[(int) $filing->id] = MemoryEntry::of(
                     title: $filing->obligation?->called(),
                     detail: self::period($filing),
                     state: MemoryEntry::state((string) $filing->status, LegalFiling::describe((string) $filing->status)),
-                    by: $filing->creator?->name,
+                    by: $filing->isTheOfficers() ? null : $filing->creator?->name,
                     href: RecordPage::of(RecordPage::about($filing), (int) $entity->id),
                 );
             }

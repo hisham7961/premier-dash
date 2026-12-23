@@ -58,7 +58,9 @@ Color? contractColor(BuildContext context, Json text) {
 String versionLine(BuildContext context, Json version) =>
     Strings.of(context)('legal.contractText.versionBy', {
       'n': formatsOf(context).count(version['version'] as num?),
-      'who': named(version['written_by']),
+      'who': version['by_the_officer'] == true
+          ? Strings.of(context)('legal.officer.mark.itself')
+          : named(version['written_by']),
       'when': formatsOf(context).dateTime('${version['written_at'] ?? ''}'),
     });
 

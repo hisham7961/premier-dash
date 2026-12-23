@@ -49,7 +49,7 @@ final readonly class LettersInMemory implements MemoryStore
         $states = CorrespondenceVocabulary::stateLabels();
         $out = [];
 
-        foreach (LegalCorrespondence::query()->with(['document.attachment', 'authority:id,name,name_ar', 'recordedBy:id,name'])->whereKey($ids)->get() as $letter) {
+        foreach (LegalCorrespondence::query()->with(['document.attachment', 'authority:id,name,name_ar', 'recordedBy:id,name', 'officerItem'])->whereKey($ids)->get() as $letter) {
             if (! $this->letters->reaches($letter)) {
                 continue;
             }
@@ -63,7 +63,7 @@ final readonly class LettersInMemory implements MemoryStore
                     'ar' => $kind['ar'].'، '.($authority->name_ar ?: $authority->name),
                 ],
                 state: MemoryEntry::state((string) $letter->state, $states[$letter->state] ?? null),
-                by: $letter->recordedBy?->name,
+                by: $letter->isTheOfficers() ? null : $letter->recordedBy?->name,
                 href: RecordPage::of(RecordPage::about($letter), (int) $entity->id),
                 masked: ! $words,
             );

@@ -43,7 +43,7 @@ const decided = computed(() => {
     return [t('legal.contractText.approval.about', { n: number(version) }), said];
 });
 
-const versionLine = (one) => t('legal.contractText.versionBy', { n: number(one.version), who: named(one.written_by), when: moment(one.written_at) });
+const versionLine = (one) => t('legal.contractText.versionBy', { n: number(one.version), who: one.by_the_officer ? t('legal.officer.mark.itself') : named(one.written_by), when: moment(one.written_at) });
 const earlier = computed(() => props.text.versions.slice(1));
 </script>
 

@@ -75,9 +75,9 @@ final class TaxDoorsTest extends TestCase
 
     /** The addresses that ask at the door, by what they ask for beside what opens the part they are in. */
     private const AT_THE_DOOR = [
-        P::TAX_VIEW_REGISTRATIONS => ['legal.entities.tax-registrations', 'tax.changes.reject', 'tax.changes.show', 'tax.changes.withdraw', 'tax.settings'],
+        P::TAX_VIEW_REGISTRATIONS => ['legal.across.tax-registrations', 'legal.entities.tax-registrations', 'tax.changes.reject', 'tax.changes.show', 'tax.changes.withdraw', 'tax.settings'],
         P::TAX_VIEW_EXPOSURE => [
-            'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index', 'legal.entities.tax-lateness',
+            'legal.across.tax-settlements', 'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index', 'legal.entities.tax-lateness',
             'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index', 'legal.entities.tax-provisions.index', 'legal.entities.tax-settlements.index',
             'legal.entities.tax-withheld-abroad.index', 'legal.entities.taxes-abroad', 'legal.modules.stays',
         ],
@@ -121,6 +121,7 @@ final class TaxDoorsTest extends TestCase
         'legal.filing-layouts.' => 'how an authority wants a form\'s file laid out, which is the same for everybody',
         'legal.taxonomies.' => 'the taxonomy of an authority, which is the same for everybody',
         'legal.filing-connections.' => 'where an authority would be reached',
+        'legal.entities.risks.fine.tax-register' => 'puts a fine on the register of its tax and shows nothing of it. The controller asks for `tax.prepare_calculations`, and `FineOfARiskTest` holds that',
     ];
 
     /** @var array<string, User> */
@@ -313,9 +314,9 @@ final class TaxDoorsTest extends TestCase
     public function a_register_that_can_do_without_its_tax_numbers_leaves_them_out_and_says_so(): void
     {
         $register = function (User $by): string {
-            $token = $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv'])->assertSuccessful()->json('data.download_token');
+            $made = $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv'])->assertSuccessful()->json('data.id');
 
-            return (string) ReportExport::query()->where('download_token', $token)->sole()->file()?->contents();
+            return (string) ReportExport::query()->findOrFail($made)->file()?->contents();
         };
 
         $whole = $register($this->without());
@@ -357,7 +358,7 @@ final class TaxDoorsTest extends TestCase
     public function every_report_and_figure_of_tax_is_closed_without_each_of_its_permissions(): void
     {
         // The tax on one sale or one bill belongs to that document, and opens with it.
-        $ofADocument = ['revenue_incl_tax', 'sales_tax', 'invoiced_total_incl_tax', 'invoice_tax', 'purchase_cost_incl_tax'];
+        $ofADocument = ['revenue_incl_tax', 'sales_tax', 'invoiced_revenue_incl_tax', 'invoiced_total_incl_tax', 'invoice_tax', 'purchase_cost_incl_tax'];
         $figures = array_values(array_filter(MetricRegistry::ids(), static fn (string $id): bool => str_contains($id, 'tax') && ! in_array($id, $ofADocument, true)));
         // Beside the returns stand two about what related companies sold each other and at what price. They hold no tax.
         $reports = array_values(array_filter(ReportCatalogue::all(), static fn (ReportDefinition $one): bool => in_array($one->category, ['tax', 'returns'], true)
