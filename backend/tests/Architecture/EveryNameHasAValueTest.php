@@ -27,10 +27,10 @@ use ReflectionFunction;
  */
 final class EveryNameHasAValueTest extends TestCase
 {
-    private const CODE = ['app', 'bootstrap/app.php', 'bootstrap/providers.php', 'config', 'database', 'routes'];
+    private const CODE = ['app', 'bootstrap/app.php', 'bootstrap/providers.php', 'config', 'database', 'routes', '../tools'];
 
     /** What PHP itself puts there. */
-    private const THERE = ['GLOBALS', '_SERVER', '_ENV', '_GET', '_POST', '_COOKIE', '_FILES', '_REQUEST', '_SESSION'];
+    private const THERE = ['GLOBALS', '_SERVER', '_ENV', '_GET', '_POST', '_COOKIE', '_FILES', '_REQUEST', '_SESSION', 'argv', 'argc'];
 
     /** After one of these nobody can say which names there are. */
     private const NAMED_WHILE_RUNNING = ['extract', 'compact', 'get_defined_vars'];

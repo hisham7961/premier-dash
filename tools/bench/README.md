@@ -215,11 +215,13 @@ a target the slowest run clears is a target the endpoint clears. A pass with mor
 more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
 and not on `p95`.
 
-`work` is how long the processors were busy with the middle request: this script and the process of the
-database that answers it, together. A request that waits behind somebody else's work takes longer and
-works no longer. **So compare `work` between two releases on a machine that others use**, where the times
-say as much about them. It does not say how long the disk was waited for, a query that the database divides
-among several processes is counted in part, and there is none where the database runs on another machine.
+`work` is how long the processors were busy with a request: this script, a program it starts and the process
+of the database that answers it, together. Of the counted requests it is the least, because what else runs on
+the machine makes a processor slower and never faster. A request that waits behind somebody else's work takes
+longer and works no longer. **So compare `work` between two releases on a machine that others use**, where
+the times say as much about them. It does not say how long the disk was waited for, a query that the database
+divides among several processes is counted in part, and there is none where the database runs on another
+machine.
 
 ---
 
