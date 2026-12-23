@@ -125,8 +125,16 @@ class Piece {
         return this.children.flatMap((child) => [...(child.tag === tag ? [child] : []), ...child.all(tag)]);
     }
 
+    /** Drawn for the eye alone, or not at all. */
+    get isSilent() { return SILENT.has(this.tag) || this.style.display === 'none' || this.props['aria-hidden'] === 'true'; }
+
+    /** Each run of words by itself, as somebody wrote it: links that stand side by side are not one. */
+    words() {
+        return this.isSilent ? [] : [this.own, ...this.children.flatMap((child) => child.words())].filter((said) => /[\p{L}\p{N}]/u.test(said));
+    }
+
     raw() {
-        if (SILENT.has(this.tag) || this.style.display === 'none' || this.props['aria-hidden'] === 'true') return '';
+        if (this.isSilent) return '';
 
         const within = this.own + this.children.map((child) => child.raw()).join('');
         const apart = this.tag === 'bdi' || /(^|\s)num(\s|$)/.test([this.props.class].flat().join(' '));
@@ -220,13 +228,17 @@ const reader = (over) => ({
     selected_company_ids: over.selected ?? (over.companies ?? [{ id: 1 }]).map((company) => company.id),
 });
 
+/** The answer of a server that is still thinking about it when the page is looked at. */
+export const NOT_YET = Symbol('not yet');
+
 /**
  * @param {string} path the address, with its query
- * @param {{answers?: object, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[]}} options
+ * @param {{answers?: object, otherwise?: Function, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[]}} options
+ *     `otherwise` is the answer to whatever `answers` does not name.
  *     `permissions` makes the reader somebody who holds only those; without it they are the owner.
  *     `selected` says which of the companies are chosen at the top; without it all of them are
  */
-export async function openPage(path, { answers = {}, locale = 'en', permissions, companies, selected } = {}) {
+export async function openPage(path, { answers = {}, otherwise, locale = 'en', permissions, companies, selected } = {}) {
     const asked = [];
     const unanswered = [];
     let waiting = 0;
@@ -250,9 +262,10 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
         const method = options.method ?? 'GET';
         const sent = options.body instanceof FormData ? Object.fromEntries(options.body) : options.body && JSON.parse(options.body);
         const request = { method, path: at, query: url.searchParams, body: sent ?? null };
-        const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined);
+        const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined) ?? otherwise;
 
         asked.push(request);
+        if (answer === NOT_YET) return new Promise(() => {});
         waiting += 1;
         try {
             if (answer === undefined) {
@@ -333,6 +346,7 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
         settle,
         fire,
         text: () => root.text(),
+        words: () => root.words(),
         all: (tag) => root.all(tag),
 
         /**

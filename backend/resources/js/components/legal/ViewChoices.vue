@@ -68,7 +68,7 @@ const forms = computed(() => [
     ...directory.forms.map((form) => ({ value: form, label: form })),
 ]);
 
-const failed = computed(() => (['error', 'forbidden', 'offline'].includes(directory.state) ? directory.state : null));
+const failed = computed(() => (['error', 'forbidden', 'off', 'offline'].includes(directory.state) ? directory.state : null));
 const waits = computed(() => directory.state !== 'ready');
 </script>
 
