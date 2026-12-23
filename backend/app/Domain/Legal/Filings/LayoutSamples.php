@@ -24,7 +24,7 @@ final class LayoutSamples
     /** Nobody's, and with a day that cannot be taken for a month. */
     private const FORMED_ON = '2001-03-25';
 
-    private const NUMBER = '1234567890';
+    private const NUMBER = '123456789012345';
 
     private const NAMES = ['entity.name' => 'Invented Company', 'entity.name_ar' => 'شركة مخترعة', 'entity.country' => 'ZZ'];
 
@@ -113,7 +113,8 @@ final class LayoutSamples
             $fact === 'period.to' => $this->from->addMonthsNoOverflow(3)->subDay()->toDateString(),
             FilingFacts::typeOf($fact) === FormField::DATE => self::FORMED_ON,
             isset(self::NAMES[$fact]) => $this->words($key, self::NAMES[$fact], 0),
-            // Every other fact is a number somebody was given. This one was given to nobody.
+            // Every other fact is a number somebody was given. This one was given to nobody, and it is as long
+            // as such numbers get, where there is room.
             default => substr(self::NUMBER, 0, max(1, min($this->room[$key] ?? PHP_INT_MAX, strlen(self::NUMBER)))),
         };
     }

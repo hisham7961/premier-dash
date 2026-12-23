@@ -65,7 +65,9 @@ final class FilingReadiness
     {
         $content ??= $this->contents->of($filing);
         $document = FilingApproval::documentOf($filing);
-        $moved = $document !== null && $document->figures_digest !== $content->digest();
+        $moved = $document !== null && ($document->figures_digest !== $content->digest()
+            // A company that takes another name later did not hand in a wrong one.
+            || (! $filing->isFiled() && FilingContents::movedBeside($filing, $document)));
         $closes = $this->closes->covering($filing->book(), $filing->period_from->toDateString(), $filing->period_to->toDateString(), $reader);
 
         $checks = [
@@ -147,8 +149,8 @@ final class FilingReadiness
             ]],
             $moved => [[
                 'code' => 'figures_moved',
-                'message' => 'The figures, the answers or the rules changed after the last document was made. Make it again.',
-                'message_ar' => 'تغيّرت الأرقام أو الإجابات أو القواعد بعد إعداد آخر مستند. أعِد إعداده.',
+                'message' => 'The figures, the answers, the rules, or a number or name on record changed after the last document was made. Make it again.',
+                'message_ar' => 'تغيّرت بعد إعداد آخر مستند الأرقام أو الإجابات أو القواعد، أو رقم أو اسم مسجَّل. أعِد إعداده.',
             ]],
             FilingApproval::hashInStorage($document) !== $document->content_sha256 => [[
                 'code' => 'document_not_as_made',

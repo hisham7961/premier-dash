@@ -135,6 +135,7 @@ final class FilingWords
         'place_overlaps' => ['"{of}" begins before the place in front of it ends.', 'يبدأ "{of}" قبل أن ينتهي الموضع الذي يسبقه.'],
         'place_past_the_end' => ['"{of}" goes past the end of its record.', 'يتجاوز "{of}" نهاية السطر.'],
         'place_filled_with_one_character' => ['"{of}" is filled up with one character, not with several.', 'يُملأ الباقي من "{of}" بحرف واحد لا بأكثر.'],
+        'place_filling_changes_the_number' => ['What fills the rest of "{of}" would be read as part of the number. Put the number on the right with noughts before it, or fill the rest with spaces.', 'ما يملأ الباقي من "{of}" سيُقرأ جزءاً من الرقم. اجعل الرقم في اليمين تسبقه الأصفار، أو املأ الباقي بمسافات.'],
         'namespace_prefix_not_readable' => ['"{of}" cannot be the prefix of a namespace.', 'لا يصلح "{of}" بادئةً لمساحة أسماء.'],
         'namespace_named_twice' => ['The prefix "{of}" stands for two namespaces.', 'تدل البادئة "{of}" على مساحتي أسماء.'],
         'namespace_without_an_address' => ['Write the address of the namespace with the prefix "{of}", without spaces.', 'اكتب عنوان مساحة الأسماء ذات البادئة "{of}" بلا مسافات.'],
@@ -158,6 +159,7 @@ final class FilingWords
         // A filing put into such a layout.
         'layout_needs' => ['The layout asks for "{of}", and there is nothing to write there.', 'يطلب التنسيق "{of}"، ولا يوجد ما يُكتب فيه.'],
         'layout_has_no_room' => ['What belongs in "{of}" is longer than the layout allows.', 'ما يخص "{of}" أطول مما يسمح به التنسيق.'],
+        'layout_filling_changes_the_number' => ['The layout fills the rest of "{of}" in a way that would change the number. A new version of the layout has to put this right.', 'يملأ التنسيق الباقي من "{of}" بما يغيّر الرقم. يلزم إصدار جديد من التنسيق يصحّح ذلك.'],
         'layout_would_round' => ['The amount for "{of}" has more decimals than the layout writes, and the layout does not say how to round it.', 'في مبلغ "{of}" منازل عشرية أكثر مما يكتبه التنسيق، ولا يبيّن التنسيق طريقة تقريبه.'],
         'layout_takes_no_minus' => ['The amount for "{of}" is below nought, and the layout takes none there.', 'مبلغ "{of}" سالب، والتنسيق لا يقبل ذلك في هذا الموضع.'],
         'layout_lacks_a_character' => ['What belongs in "{of}" has a character the file cannot hold.', 'فيما يخص "{of}" حرف لا يتسع له ترميز الملف.'],
