@@ -133,7 +133,7 @@ const below = computed(() => [
         <template v-if="priced.length > 0">
           <DataTable :columns="columns" :rows="priced" row-key="key">
             <template #cell-name="{ row }">
-              <router-link v-if="row.what === 'document'" :to="`/legal/cross-border/documents/${row.id}`" class="name"><bdi>{{ row.name }}</bdi></router-link>
+              <router-link v-if="row.what === 'document'" :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="name"><bdi>{{ row.name }}</bdi></router-link>
               <bdi v-else>{{ row.name ?? t(`legal.crossBorder.flow.${row.flow}`) }}</bdi>
             </template>
             <template #cell-on="{ row }">{{ formatDate(row.on, locale) }}</template>

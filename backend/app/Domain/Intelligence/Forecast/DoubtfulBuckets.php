@@ -47,7 +47,7 @@ final class DoubtfulBuckets
                 .'may have been counted in them than was sold. A line through them would carry that on into '
                 .'periods that have not happened. A reconciliation of the invoice lines settles it, not an '
                 .'incremental synchronisation.',
-            ($holding === $all ? 'كل الفترات الـ'.$all.' التي' : $holding.' من أصل '.$all.' فترة')
+            ($holding === $all ? 'كل الفترات الـ'.$all.' التي' : $holding.' من أصل '.Figures::periods($all))
                 .' كان الإسقاط سيُبنى عليها قد تضمّ تكلفة البيع إلى جانب البيع نفسه، فقد يزيد ما عُدّ فيها '
                 .'على ما بيع. والخطّ الممدود عبرها يحمل ذلك إلى فترات لم تأتِ بعد. ومطابقة سطور الفواتير '
                 .'تحسم ذلك، لا المزامنة التزايدية.',
@@ -108,7 +108,7 @@ final class DoubtfulBuckets
                     .$last['en'],
                 'ar' => ($count === $all
                     ? ($all === 1 ? 'الفترة الوحيدة في هذا التاريخ تقدير لا رقم مقاس' : 'كل الفترات الـ'.$all.' في هذا التاريخ تقديرات لا أرقام مقاسة')
-                    : 'في هذا التاريخ '.$count.' من أصل '.$all.' فترة تقدير لا رقم مقاس').'.'
+                    : 'في هذا التاريخ '.$count.' من أصل '.Figures::periods($all).' تقدير لا رقم مقاس').'.'
                     .($projection->available ? ' وما يُسقَط من هذا التاريخ ليس أوثق منها.' : '')
                     .($this->holdingCosts() === [] || $this->baselineUnknown() ? '' : ' والفترة التي قد تضمّ تكلفة البيع لا تُعلَّم غير معتادة.')
                     .$last['ar'],

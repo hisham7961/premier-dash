@@ -15,6 +15,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
+use App\Domain\Support\PeriodName;
 use App\Models\BooksAuditFinding;
 use App\Models\ComplianceRecord;
 use App\Models\Jurisdiction;
@@ -154,8 +155,8 @@ final class RecordNames
     private static function withPeriod(array $called, ?string $period): array
     {
         return [
-            $period === null ? $called['en'] : $called['en'].', '.$period,
-            $period === null ? $called['ar'] : $called['ar'].'، '.$period,
+            $period === null ? $called['en'] : $called['en'].', '.PeriodName::dayOrWords($period, 'en'),
+            $period === null ? $called['ar'] : $called['ar'].'، '.PeriodName::dayOrWords($period, 'ar'),
         ];
     }
 

@@ -65,6 +65,11 @@ const emit = defineEmits(['sort', 'retry']);
 
 const { t } = useI18n();
 
+/** A row that opens at a press opens by a key as well. Where a cell holds a link of its own, that link is the way in. */
+function withinReach(row) {
+    if (props.rowTo && row && !row.querySelector('a, button, input')) row.setAttribute('tabindex', '0');
+}
+
 /*
  * On a phone this table is not a table: each row is a card, and one column is the card's
  * heading rather than another label-and-value line. The page may say which with
@@ -142,8 +147,10 @@ function ariaSort(column) {
                 <tr
                     v-for="row in rows"
                     :key="row[rowKey]"
+                    :ref="withinReach"
                     :class="{ 'tr--link': rowTo, 'tr--total': addsUp?.(row) }"
                     @click="rowTo ? $router.push(rowTo(row)) : null"
+                    @keydown.enter.self="rowTo ? $router.push(rowTo(row)) : null"
                 >
                     <td
                         v-for="column in columns"
@@ -282,6 +289,10 @@ function ariaSort(column) {
 }
 .tr--link:hover td {
     background: var(--surface-sunken);
+}
+/* Drawn inside the row: the frame round the table cuts off what stands out of it. */
+.tr--link:focus-visible {
+    outline-offset: -2px;
 }
 .align-start { text-align: start; }
 .align-end { text-align: end; }
