@@ -82,6 +82,11 @@ Future<void> openSubject(BuildContext context, Desk desk, Object? id, {Object? v
       PackScreen(desk: desk, id: idOf(id), version: version == null ? null : idOf(version)),
     );
 
+/// The way to a subject, or null for an adviser from outside: its page is about how the law of the
+/// subject is prepared, and they read the rules themselves.
+VoidCallback? intoSubject(BuildContext context, Desk desk, Object? id, {Object? version}) =>
+    desk.fromOutside ? null : () => openSubject(context, desk, id, version: version);
+
 Future<void> openRule(BuildContext context, Desk desk, Object? version) =>
     openPage<void>(context, RuleVersionScreen(desk: desk, id: idOf(version)));
 
@@ -150,6 +155,8 @@ class PathCard extends StatelessWidget {
           ),
       ],
       foot: next == null
+          ? null
+          : desk.fromOutside
           ? null
           : next['step'] == 'approved'
           ? LinkText(

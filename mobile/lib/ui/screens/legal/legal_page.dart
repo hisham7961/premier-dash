@@ -60,6 +60,7 @@ class LegalPage extends StatefulWidget {
     this.entity = false,
     this.period = false,
     this.follows = const {},
+    this.area,
     this.now,
     this.actions = const [],
     this.floatingAction,
@@ -82,6 +83,10 @@ class LegalPage extends StatefulWidget {
 
   /// The parts of the center's view its answer can be narrowed by. The page offers no others.
   final Set<ViewPart> follows;
+
+  /// The part an engagement has to open before an adviser from outside may read this page, for a page
+  /// that is read in another part of the center than the one it is listed under.
+  final String? area;
 
   /// The day the periods on offer are counted back from. Stated by a test; today otherwise.
   final DateTime? now;
@@ -132,12 +137,13 @@ class _LegalPageState extends State<LegalPage> {
   bool get _permitted {
     final reader = widget.auth.user;
 
-    return reader != null && widget.module.opensTo(reader.can, reader.engagedFor);
+    return reader != null &&
+        widget.module.opensTo(reader.can, reader.engagedFor, area: widget.area);
   }
 
   /// An adviser from outside reads for the one business that engaged them: they choose among no
   /// companies, and what the center needs from its own staff is not theirs to put right.
-  bool get _fromOutside => widget.auth.user?.fromOutside ?? false;
+  bool get _fromOutside => widget.auth.fromOutside;
 
   /// The one thing they can do about it is to ask whoever engaged them.
   bool get _notPart => _fromOutside && !_permitted;

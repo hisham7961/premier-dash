@@ -233,7 +233,7 @@ class _Balance extends StatelessWidget {
         AmountLine(said('paid'), one.paid, instead: said('nonePaid')),
         AmountLine(said('outstanding'), one.outstanding, strong: one.owes),
         ...remarksOf(context, _remarks(context, one)),
-        if (one.filing case final filing?)
+        if (one.filing case final filing? when desk.desk.opens('filings'))
           LinkText(
             said('openFiling'),
             onTap: () =>
@@ -316,8 +316,10 @@ class _Payment extends StatelessWidget {
         if (paper != null && paper['withheld'] != true)
           LinkText(
             titleOf(strings, paper) ?? '',
-            onTap: () =>
-                openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
+            onTap: desk.desk.into(
+              'documents',
+              () => openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
+            ),
           ),
         if (desk.mayRecord)
           ActRow([
