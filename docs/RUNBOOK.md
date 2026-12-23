@@ -635,11 +635,14 @@ numbers show what kind of thing to expect and not how often:
 | Arabic with the digits 0 to 9, the same | 97 in 100 | 15 of 17 given and right, one given wrong |
 | Both languages side by side | 98 in 100 | 19 of 20 given and right, one given wrong |
 | Photographs with a telephone, of the same three | 82 to 92 in 100 | 11 to 14 of 17 to 20 given and right, up to four given wrong |
-| Arabic with the digits ٠ to ٩, six pages | 50 to 84 in 100 | None given and right, and on two of the pages one given wrong. The program reads nearly all of them wrong, however sure it is |
+| Arabic with the digits ٠ to ٩, six pages | 50 to 84 in 100 | None given, right or wrong. What the program knows of Arabic holds two of these ten signs |
+| Both kinds of digits on one page, two pages | 87 and 88 in 100 | The 10 written 0 to 9 given and right, none of the 10 written ٠ to ٩ given |
 
 - **A figure it is not sure of is never given.** `[?]` stands in its place, and the page of the file says how
-  many there are and where. On a page with ٠ to ٩ that is nearly every one of them. Such a page needs a
-  person.
+  many there are and where.
+- **A figure written ٠ to ٩ is never given either.** The program takes such a figure for others or for
+  letters, however sure it is. On the six pages `[?]` stood 64 times for 114 figures, so many were missing
+  without a mark. The page of the file says this too. Such a page needs a person.
 - **A figure that is given can still be wrong.** Most often a decimal point was lost: `120.500` became `120500`.
   So whatever is taken from such a paper is a proposal, never surer than its page was, until somebody has
   compared it with the paper.

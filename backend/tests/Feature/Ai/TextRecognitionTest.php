@@ -61,12 +61,16 @@ final class TextRecognitionTest extends TestCase
         ));
 
         self::assertSame("Licence 20417\nFee [?] KWD\nPaid [?]", $page->text, 'half a number is a number nobody wrote');
-        self::assertSame(2, $page->leftOut);
+        self::assertSame([2, false], [$page->leftOut, $page->arabicDigits]);
 
-        // Beside Arabic-Indic digits, which are read wrong however sure the engine is, more is asked of the others.
-        $page = TesseractPage::read(self::table([['الرخصة', 92], ['20417', 89]], [['تنتهي', 91], ['٢٠٢٧', 99]], [['رقم', 90], ['8120', 90]]));
+        // The engine takes most Arabic-Indic digits for something else, however sure it is. So where some are on the
+        // page nothing beside an Arabic word is given, and elsewhere only what it was surest of.
+        $page = TesseractPage::read(self::table(
+            [['تنتهي', 91], ['٢٠٢٧', 99]], [['رقم', 90], ['7', 96]], [['Licence', 92], ['20417', 89]], [['Fee', 90], ['8120', 90], ['KWD', 90], ['رسوم', 91]],
+        ));
 
-        self::assertSame("الرخصة [?]\nتنتهي [?]\nرقم 8120", $page->text);
+        self::assertSame("تنتهي [?]\nرقم [?]\nLicence [?]\nFee 8120 KWD رسوم", $page->text);
+        self::assertTrue($page->arabicDigits, 'others may be missing without a mark');
 
         // Out of a page nobody could read come letters all the same. None of them is given.
         $page = TesseractPage::read(self::table([['lqqe', 52], ['ıııı', 38], ['7', 61]]));
@@ -173,7 +177,7 @@ final class TextRecognitionTest extends TestCase
             'id' => 41, 'original_name' => 'lease.pdf', 'extension' => 'pdf', 'state' => AiAttachment::EXTRACTED, 'pages' => 4,
             'text' => "Rent is due monthly.\fThe rent is [?] a year.\f\fSigned",
             'summary' => ['format' => 'pdf', 'recognition' => ['available' => true, 'engine' => 'an engine', 'version' => '1', 'whole' => false, 'pages' => [
-                ['page' => 2, 'words' => true, 'confidence' => 71, 'left_out' => 1, 'finished' => true],
+                ['page' => 2, 'words' => true, 'confidence' => 71, 'left_out' => 1, 'finished' => true, 'arabic_digits' => true],
                 ['page' => 3, 'words' => false, 'confidence' => null, 'left_out' => 0, 'finished' => false],
             ]]],
         ]);
@@ -184,6 +188,7 @@ final class TextRecognitionTest extends TestCase
 
         self::assertStringContainsString('The words on page 2 were recognised from a picture by an engine', $said);
         self::assertStringContainsString('Never guess it', $said);
+        self::assertStringContainsString('do not say of any figure that the file does not give it', $said);
         self::assertStringContainsString('Hard to read: page 2.', $said);
         self::assertStringContainsString('on page 3 was not read', $said);
         self::assertStringContainsString('-----PREMIER ATTACHMENT BEGIN-----', $said, 'and all of it is a quotation');
