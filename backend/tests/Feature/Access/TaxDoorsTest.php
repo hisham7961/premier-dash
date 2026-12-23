@@ -118,6 +118,7 @@ final class TaxDoorsTest extends TestCase
         'legal.filings.index' => 'names each return by its form, its days and where it stands',
         'legal.filings.submission.gate' => 'says whether anything can be sent at all',
         'legal.filing-forms.' => 'the form of an authority, which is the same for everybody',
+        'legal.filing-layouts.' => 'how an authority wants a form\'s file laid out, which is the same for everybody',
         'legal.taxonomies.' => 'the taxonomy of an authority, which is the same for everybody',
         'legal.filing-connections.' => 'where an authority would be reached',
     ];

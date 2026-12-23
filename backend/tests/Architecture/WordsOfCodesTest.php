@@ -31,6 +31,8 @@ use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FormField;
+use App\Domain\Legal\Filings\LayoutPlace;
+use App\Domain\Legal\Filings\LayoutSettings;
 use App\Domain\Legal\Governance\ActReferences;
 use App\Domain\Legal\Governance\BankOpenings;
 use App\Domain\Legal\Governance\GovernanceActKind;
@@ -46,6 +48,7 @@ use App\Domain\Legal\Modules\Records\PaperReading;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\DutyTransactions;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Domain\Legal\Products\ProductRequirements;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
@@ -73,6 +76,7 @@ use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Reporting\AuditFindingsView;
+use App\Domain\Support\CharacterSet;
 use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
@@ -88,6 +92,7 @@ use App\Models\LegalDocumentLink;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormLayout;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGuardrailRelease;
@@ -221,6 +226,7 @@ final class WordsOfCodesTest extends TestCase
 
             // Duties and what becomes of them
             'legal.duty.applicability' => ApplicabilityMatrix::ANSWERS,
+            'legal.duty.evidence.entryKind' => DutyTransactions::WHAT,
             'legal.duty.evidenceKind' => LegalObligationEvidence::KINDS,
             'legal.duty.evidenceShows' => LegalObligationEvidence::SHOWS,
             'legal.duty.history.cause' => LegalObligationEvaluation::CAUSES,
@@ -282,6 +288,13 @@ final class WordsOfCodesTest extends TestCase
             'legal.filing.documents.in' => ['ar', 'en'],
             'legal.filing.forms.sources' => FormField::SOURCES,
             'legal.filing.forms.types' => FormField::TYPES,
+            'legal.filing.layouts.characterSets' => CharacterSet::ALL,
+            'legal.filing.layouts.kinds' => LegalFormLayout::KINDS,
+            'legal.filing.layouts.lineEnds' => array_keys(LayoutSettings::LINE_ENDS),
+            'legal.filing.layouts.named' => LegalFormLayout::KINDS,
+            'legal.filing.layouts.separators' => array_keys(LayoutSettings::SEPARATORS),
+            'legal.filing.layouts.sheetFiles' => LayoutSettings::SHEETS,
+            'legal.filing.layouts.sources' => LayoutPlace::SOURCES,
             'legal.filing.needs' => [...FilingReadiness::BEFORE_REVIEW, FilingReadiness::CLOSES],
             'legal.filing.signing.by' => Approval::DECIDED,
             'legal.filing.signing.status' => Approval::STATUSES,

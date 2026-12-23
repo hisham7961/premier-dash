@@ -122,6 +122,17 @@ final class BoundedExportTest extends TestCase
         self::assertStringContainsString('Queued Product', (string) $export->file()?->contents());
     }
 
+    /** Nothing was sold that month. That is an answer, so it is a file, with its headings and no row. */
+    #[Test]
+    public function a_report_of_a_month_in_which_nothing_happened_is_a_file_all_the_same(): void
+    {
+        $id = $this->actingAs($this->exporter())->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv', 'from' => '2020-01-01', 'to' => '2020-01-31',
+        ])->assertCreated()->assertJsonPath('data.row_count', 0)->json('data.id');
+
+        self::assertStringContainsString('Revenue (orders)', (string) ReportExport::query()->findOrFail($id)->file()?->contents());
+    }
+
     #[Test]
     public function a_report_cancelled_before_a_worker_sees_it_is_never_built(): void
     {

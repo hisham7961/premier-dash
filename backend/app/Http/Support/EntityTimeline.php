@@ -30,7 +30,12 @@ use App\Models\User;
  */
 final readonly class EntityTimeline
 {
-    private function __construct(private bool $mayReadParties, private EntityActs $acts, private RegistrationDisclosure $taxes) {}
+    private function __construct(
+        private bool $mayReadParties,
+        private EntityActs $acts,
+        private RegistrationDisclosure $taxes,
+        private EntityRecords $records,
+    ) {}
 
     public static function for(?User $reader): self
     {
@@ -38,6 +43,7 @@ final readonly class EntityTimeline
             $reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true,
             EntityActs::for($reader),
             RegistrationDisclosure::visibleTo($reader),
+            EntityRecords::for($reader),
         );
     }
 
@@ -75,18 +81,24 @@ final readonly class EntityTimeline
             ->where('legal_entity_id', $entity->id)
             ->where('subject', LegalEntityChange::IDENTITY)
             ->where('action', LegalEntityChange::CHANGED)
-            ->orderBy('id')->get();
+            ->orderBy('id')->get()
+            // Forming and dissolving have entries of their own.
+            ->reject(static fn (LegalEntityChange $change): bool => isset($change->after['kind']) || ($change->after['status'] ?? null) === 'dissolved')
+            ->values();
+        // What each particular said before, who changed it and on what, in the words of the list of changes.
+        // One that moved nothing this reader may see is a tax number, and is left out with the other taxes.
+        $told = array_filter(array_column($this->records->changes($changed), null, 'id'), static fn (array $change): bool => $change['said'] !== []);
 
         return [
             ...($entity->formation_date === null ? [] : [$this->event('formed', $entity->formation_date->toDateString(), 'entity', (int) $entity->id, title: $entity->name, titleAr: $entity->name_ar)]),
             ...($entity->dissolution_date === null ? [] : [$this->event('dissolved', $entity->dissolution_date->toDateString(), 'entity', (int) $entity->id, title: $entity->name, titleAr: $entity->name_ar, order: 9)]),
-            ...$changed->toBase()
-                // Forming and dissolving have entries of their own.
-                ->reject(static fn (LegalEntityChange $change): bool => isset($change->after['kind']) || ($change->after['status'] ?? null) === 'dissolved')
-                ->map(fn (LegalEntityChange $change): array => $this->event(
-                    'particulars_changed', $change->effective_on?->toDateString(), 'change', (int) $change->id, order: 6,
-                    more: ['fields' => array_map(static fn (string $field): array => ['key' => $field, ...Words::name('legal_entities.particulars.'.$field)], array_keys($change->after ?? []))],
-                ))->all(),
+            ...array_map(fn (array $change): array => $this->event(
+                'particulars_changed', $change['effective_on'], 'change', $change['id'], order: 6,
+                more: [
+                    'fields' => array_map(static fn (array $line): array => ['key' => $line['key'], 'name' => $line['label']['en'], 'name_ar' => $line['label']['ar']], $change['said']),
+                    'change' => $change,
+                ],
+            ), array_values($told)),
         ];
     }
 

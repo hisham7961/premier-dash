@@ -15,6 +15,9 @@
  *
  * Only one metric is plotted. A chart with two units on one axis is a trick, so the rest of
  * the figures stay in the table beside it, which is where exact values belong.
+ *
+ * An estimate is drawn hollow and named as one wherever its figure is read. Drawn like the measured
+ * figures beside it, the difference between the two looks like something the business did.
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import * as echarts from 'echarts/core';
@@ -22,10 +25,12 @@ import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { formatDecimal, formatPercent } from '../lib/money.js';
-import { formatBucket, formatDate } from '../lib/format.js';
+import { formatBucket, formatDate, quantityDecimals } from '../lib/format.js';
 import { decimalsFor, metricKind, rowLabel } from '../lib/analysis.js';
+import { isAvailable, isEstimate } from '../lib/metric.js';
 import { OTHER, isAdditive, shapeSeries } from '../lib/series.js';
 import { chrome, seriesArea, seriesColour, seriesDash, seriesMarker } from '../lib/chartPalette.js';
+import EstimateMark from './EstimateMark.vue';
 import Sparkline from './Sparkline.vue';
 import { figure, isolate } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
@@ -192,9 +197,25 @@ function printed(amount) {
     if (kindOfMetric.value === 'percent') {
         return isolate(formatPercent(String(amount), { locale: locale.value }));
     }
-    const decimal = formatDecimal(String(amount), { decimals: decimals.value, locale: locale.value });
+    // A quantity has decimals of its own. To three places first, because a sum of several is a float by now.
+    const places = kindOfMetric.value === 'quantity' ? quantityDecimals(Number(amount).toFixed(3)) : decimals.value;
+    const decimal = formatDecimal(String(amount), { decimals: places, locale: locale.value });
     return figure(decimal, kindOfMetric.value === 'money' ? props.currency : null);
 }
+
+const withMark = (words, estimate) => (estimate ? `${words} (${t('metric.estimate')})` : words);
+
+/** One drawn figure in words: what it is, that it is an estimate, or that there is none. */
+function said(one, index) {
+    const metric = one.raw[index];
+    if (metric && !isAvailable(metric)) return t('metric.unavailable');
+
+    return withMark(printed(one.data[index]), isEstimate(metric));
+}
+
+/** A ring has no hollow mark to draw, so there the word stands beside the name. */
+const isRing = computed(() => props.kind === 'donut' && !multi.value);
+const hasHollow = computed(() => !isRing.value && shaped.value.series.some((one) => one.raw.some((metric) => isEstimate(metric))));
 
 /*
  * Each series on its own, beside the stack — the pairing a mix chart needs.
@@ -213,18 +234,19 @@ const multiples = computed(() => {
     if (!multi.value || series.length < 3 || categories.length < 3) return [];
 
     return series.map((one, position) => {
-        const measured = one.data.filter((value) => value !== null);
+        // The last bucket's own figure and never an earlier one's: the strip says which bucket it ends in.
+        const latest = one.raw.at(-1) ?? null;
 
         return {
             id: one.id,
             label: one.label,
             colour: seriesColour(position, ui.resolvedTheme === 'dark', one.id === OTHER),
             values: one.data,
-            latest: measured.length ? measured[measured.length - 1] : null,
+            latest,
             // Abbreviated on purpose: the strip is constrained space and the exact figure is
             // in the table under it. A full "290,623.839 KWD" here squeezes the name to
             // "Cons…", which is the one part of the row a reader cannot do without.
-            compact: measured.length ? compacted(measured[measured.length - 1]) : '—',
+            compact: latest && !isAvailable(latest) ? t('metric.unavailable') : compacted(one.data.at(-1)),
         };
     });
 });
@@ -254,7 +276,7 @@ function buildOption() {
 
     // A donut divides one whole, so it can only draw a single run of parts. A split answer
     // has a time axis as well, which a ring cannot show at all; it falls through to bars.
-    if (props.kind === 'donut' && !multi.value) {
+    if (isRing.value) {
         const only = series[0];
 
         return {
@@ -276,7 +298,7 @@ function buildOption() {
                     // nought, so it is left off the ring and counted in the note below it.
                     data: categories
                         .map((category, index) => ({
-                            name: category.label,
+                            name: withMark(category.label, isEstimate(only.raw[index])),
                             value: only.data[index],
                         }))
                         .filter((slice) => slice.value !== null && slice.value !== undefined),
@@ -355,26 +377,29 @@ function buildOption() {
                 const index = params[0]?.dataIndex ?? 0;
                 const head = `<strong>${categories[index]?.full ?? ''}</strong>`;
 
-                if (!multi.value) return `${head}<br>${printed(series[0].data[index])}`;
+                if (!multi.value) return `${head}<br>${said(series[0], index)}`;
 
                 const lines = series
                     .map((one, position) => {
-                        const amount = one.data[index];
-                        if (amount === null) return null;
+                        // A group that is not there traded nothing. One that is withheld is named, with that.
+                        if (!one.raw[index]) return null;
                         const swatch = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${colourOf(position, one.id)}"></span>`;
-                        return `${swatch} ${one.label}: ${printed(amount)}`;
+                        return `${swatch} ${one.label}: ${said(one, index)}`;
                     })
                     .filter(Boolean);
 
                 // Only a stack has a total: the bar's height is a figure that exists. A group
-                // of ratios has no total, and printing one would be inventing it.
-                if (mode === 'stacked') {
+                // of ratios has no total, and printing one would be inventing it. Nor has a stack
+                // one of whose parts is withheld: its height is what is known, and that is less.
+                const parts = series.map((one) => one.raw[index]).filter(Boolean);
+
+                if (mode === 'stacked' && parts.every(isAvailable)) {
                     const total = series.reduce(
                         (sum, one) => (one.data[index] === null ? sum : sum + one.data[index]),
                         null,
                     );
                     if (total !== null) {
-                        lines.push(`<strong>${t('explorer.total')}: ${printed(total)}</strong>`);
+                        lines.push(`<strong>${t('explorer.total')}: ${withMark(printed(total), parts.some(isEstimate))}</strong>`);
                     }
                 }
 
@@ -386,6 +411,7 @@ function buildOption() {
         yAxis: horizontal ? { ...categoryAxis, inverse: true } : valueAxis,
         series: series.map((one, position) => {
             const colour = colourOf(position, one.id);
+            const crowded = categories.length > 40;
 
             return {
                 name: one.label ?? props.label,
@@ -395,8 +421,9 @@ function buildOption() {
                 // No smoothing: a curve between two measured points draws values nobody recorded.
                 smooth: false,
                 symbol: multi.value ? seriesMarker(position) : 'circle',
-                symbolSize: 5,
-                showSymbol: categories.length <= 40,
+                // Too many points for a mark on each, and an estimate among them still has its own.
+                symbolSize: crowded && hasHollow.value ? 0 : 5,
+                showSymbol: !crowded || hasHollow.value,
                 connectNulls: false,
                 // A couple of periods across a wide card leaves a pair of pencils floating in
                 // whitespace; a column has to be wide enough to read its own segments.
@@ -410,23 +437,24 @@ function buildOption() {
                     props.kind === 'area' && !multi.value
                         ? { color: seriesArea(position, dark, 0.24, 0.02) }
                         : undefined,
-                data: one.data.map((value, index) =>
-                    // A short bucket is drawn weaker and outlined, so it is visibly not
-                    // comparable with the whole ones beside it. The note under the chart says
-                    // which, because opacity alone is not a statement.
-                    partial.value.has(index)
-                        ? {
-                              value,
-                              itemStyle: {
-                                  color: colour,
-                                  opacity: 0.5,
-                                  borderColor: colour,
-                                  borderWidth: 1,
-                                  borderType: 'dashed',
-                              },
-                          }
-                        : value,
-                ),
+                data: one.data.map((value, index) => {
+                    const short = partial.value.has(index);
+                    const hollow = value !== null && isEstimate(one.raw[index]);
+                    if (!short && !hollow) return value;
+
+                    return {
+                        value,
+                        ...(hollow && asLines ? { symbolSize: 7 } : {}),
+                        itemStyle: {
+                            borderColor: colour,
+                            // A short bucket is drawn weaker and outlined, so it is visibly not
+                            // comparable with the whole ones beside it. The note under the chart says
+                            // which, because opacity alone is not a statement.
+                            ...(short ? { color: colour, opacity: 0.5, borderWidth: 1, borderType: 'dashed' } : {}),
+                            ...(hollow ? { color: asLines ? markerRing : 'transparent', borderWidth: asLines ? 2 : 1.5 } : {}),
+                        },
+                    };
+                }),
             };
         }),
     };
@@ -488,6 +516,9 @@ watch(
              beside it, and a reader must be told so in words rather than by a shade. -->
         <p v-if="hasPartial && hasAnyValue" class="chart__note">{{ t('chart.partialBucket') }}</p>
 
+        <!-- What a hollow mark means; the figures and their reasons are named by the view around it. -->
+        <p v-if="hasHollow && hasAnyValue" class="chart__note">{{ t('chart.hollow') }}</p>
+
         <!-- A ring divides one whole. A category with no figure is not a share of it, so it is
              not drawn — and the reader is told how many, rather than left to read a circle
              that is missing parts it does not mention. -->
@@ -509,7 +540,7 @@ watch(
                     :height="22"
                     :label="t('chart.eachSeries', { bucket: latestBucket })"
                 />
-                <span class="multiples__figure">{{ one.compact }}</span>
+                <span class="multiples__figure">{{ one.compact }} <EstimateMark :metric="one.latest" /></span>
             </li>
         </ul>
 
@@ -529,7 +560,7 @@ watch(
                 <tbody>
                     <tr v-for="(category, index) in shaped.categories" :key="category.key">
                         <th scope="row">{{ category.full }}</th>
-                        <td v-for="one in shaped.series" :key="one.id">{{ printed(one.data[index]) }}</td>
+                        <td v-for="one in shaped.series" :key="one.id">{{ said(one, index) }}</td>
                     </tr>
                 </tbody>
             </table>

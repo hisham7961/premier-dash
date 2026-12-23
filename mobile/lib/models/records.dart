@@ -980,13 +980,24 @@ class SearchSkip {
       SearchSkip(type: '${row['type'] ?? ''}', reason: '${row['reason'] ?? ''}');
 }
 
+/// A page that only the server has a name for: where it is, what it is called and what it stands under.
+typedef PageHit = ({String to, String title, String? within});
+
 /// A whole answer: what was found, and what was not looked at.
 ///
 /// [skipped] carries the kinds this reader has no permission to open. They were never
 /// queried, and naming them is the difference between "you may not see customers" and the
 /// silent gap that reads as "there is no customer by that name".
 class SearchAnswer {
-  const SearchAnswer({required this.groups, required this.searched, required this.skipped});
+  const SearchAnswer({
+    required this.groups,
+    required this.searched,
+    required this.skipped,
+    this.pages = const [],
+  });
+
+  /// The pages called by the words, which come before the records.
+  final List<PageHit> pages;
 
   final List<SearchGroup> groups;
   final List<String> searched;
@@ -999,6 +1010,10 @@ class SearchAnswer {
     final meta = mapOf(body['meta']);
 
     return SearchAnswer(
+      pages: [
+        for (final page in ((data['pages'] as List?) ?? const []).whereType<Map>())
+          (to: '${page['to']}', title: '${page['title']}', within: page['within'] as String?),
+      ],
       groups: ((data['groups'] as List?) ?? const [])
           .whereType<Map>()
           .map((group) => SearchGroup.from(group.cast<String, dynamic>()))

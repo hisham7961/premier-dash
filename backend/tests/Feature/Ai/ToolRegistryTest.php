@@ -20,6 +20,8 @@ use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\QueryEngine;
+use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
@@ -933,6 +935,45 @@ final class ToolRegistryTest extends TestCase
         $this->assertSame('current', $result->data['state']);
         $this->assertNull($result->note);
         $this->assertArrayNotHasKey('note', $result->payload());
+    }
+
+    /** The newest reading of any account said for all would let an answer about another pass for current. */
+    #[Test]
+    public function over_two_accounts_the_age_is_the_older_ones_and_the_answer_says_whose_figures_they_are(): void
+    {
+        $second = OdooConnection::query()->findOrFail($this->connectionId)->replicate()
+            ->fill(['name' => 'Second account', 'base_url' => 'https://second-account.odoo.example']);
+        $second->save();
+        $company = Company::query()->findOrFail($this->companyId)->replicate()
+            ->fill(['odoo_connection_id' => $second->id, 'name' => 'Company of the second account']);
+        $company->save();
+
+        foreach ([$this->connectionId => now()->subMinutes(10), $second->id => now()->subHours(30)] as $account => $readAt) {
+            SyncCheckpoint::query()->create([
+                'odoo_connection_id' => $account,
+                'model' => 'sale.order',
+                'step_key' => 'sale.order',
+                'last_success_at' => $readAt,
+            ]);
+        }
+
+        $reader = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->companyId, $company->id]);
+        $asked = fn (array $companies): ToolResult => $this->registry()->invoke('data_freshness', [], $this->context($reader, $companies));
+
+        $both = $asked([$this->companyId, $company->id]);
+        $this->assertSame('stale', $both->data['state']);
+        $this->assertGreaterThanOrEqual(29, $both->data['hours_ago']);
+        $this->assertSame(
+            [[['First Company'], 'current'], [['Company of the second account'], 'stale']],
+            array_map(static fn (array $one): array => [$one['companies'], $one['state']], $both->data['accounts']),
+        );
+        $this->assertStringContainsString('Company of the second account', (string) $both->note['en']);
+        $this->assertStringNotContainsString('First Company', (string) $both->note['en']);
+        // The names leave for a model only as the minimiser hands them over, and it knows them by these.
+        $this->assertEqualsCanonicalizing([$this->companyId, $company->id], array_column($both->entities, 'id'));
+
+        $this->assertSame('current', $asked([$this->companyId])->data['state']);
+        $this->assertSame('stale', $asked([$company->id])->data['state']);
     }
 
     // ─── The schemas themselves ───────────────────────────────────────────────────────────

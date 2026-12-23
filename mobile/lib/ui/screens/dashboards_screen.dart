@@ -14,6 +14,8 @@
 ///   server against this reader's own companies and permissions, on every render.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -38,6 +40,9 @@ import 'outlook_screen.dart';
 import 'reorder_screen.dart';
 import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
+
+/// How many rows of a ranking one widget draws.
+const _rowsShown = 8;
 
 /// What the screen needs before it can draw anything.
 typedef _Opening = ({
@@ -797,6 +802,7 @@ class WidgetCard extends StatelessWidget {
 
     final answer = built.answer;
     if (answer == null) return const SizedBox.shrink();
+    final line = answer.isSeries && !answer.hasSeveralLines;
 
     // A row of figures is the one place a grid earns its keep on a phone: four of them side
     // by side is one glance, and stacked it is most of a screen of scrolling.
@@ -819,14 +825,18 @@ class WidgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (answer.isSeries)
+          if (line)
             AnalysisSeries(result: answer, filled: built.kind == 'area_chart')
           else if (answer.isSingleFigure)
             AnalysisTotals(result: answer)
           else
-            AnalysisRanking(result: answer, maxRows: 8),
+            AnalysisRanking(result: answer, maxRows: _rowsShown),
           const SizedBox(height: 6),
-          AnalysisConditionsNote(result: answer),
+          AnalysisConditionsNote(
+            result: answer,
+            shown: line ? null : math.min(_rowsShown, answer.rows.length),
+            plotted: line ? answer.metrics.firstOrNull : null,
+          ),
         ],
       ),
     );

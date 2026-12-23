@@ -23,6 +23,12 @@ export 'supposed_figures.dart';
 /// What a metric counts, which decides how it is written.
 enum MetricKind { money, count, percent }
 
+/// A count or a quantity in digits, with the fraction it has: two and a half kilograms are no whole
+/// number, and read as one they became none at all. A dash where there is no figure.
+String quantityText(Metric metric, Formats formats) => metric.count != null
+    ? formats.count(metric.count)
+    : formats.decimal(metric.decimal, places: metric.displayDecimals ?? 0);
+
 /// One metric as a figure: a list row's, a pair's, or the one a page leads with.
 ///
 /// An estimate carries its mark, a figure known only between two bounds shows both, and one there
@@ -82,7 +88,7 @@ class MetricText extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: switch (kind) {
           MetricKind.count => Text(
-            Formats(strings.locale.languageCode).count(metric.count),
+            quantityText(metric, Formats(strings.locale.languageCode)),
             style: type?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
           MetricKind.percent => MoneyText(

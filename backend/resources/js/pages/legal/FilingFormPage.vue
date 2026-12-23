@@ -1,7 +1,8 @@
 <script setup>
-/* One version of an authority's form: whether filings may use it, and what fills each field. */
+/* One version of an authority's form: whether filings may use it, what fills each field, and how its file is laid out where the authority says. */
 import { computed } from 'vue';
 import FormDescription from '../../components/legal/filings/FormDescription.vue';
+import FormLayouts from '../../components/legal/filings/FormLayouts.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
@@ -39,6 +40,7 @@ const notes = computed(() => {
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="forms" :one="one" :dialog="dialog" :notes="notes" />
       <FormDescription :one="one" :vocabulary="record.data.value.data.vocabulary" :dialog="dialog" />
+      <FormLayouts :form="one" :dialog="dialog" />
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </LegalPage>

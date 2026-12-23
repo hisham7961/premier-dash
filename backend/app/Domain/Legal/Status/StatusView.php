@@ -10,6 +10,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * One obligation's status as a reader is owed it: the word, why, since when, and on what.
@@ -23,7 +24,9 @@ final class StatusView
 
     /** Relations {@see self::evidence()} reads. */
     public const EVIDENCE_LOADS = [
-        'evidence.acceptedRuleVersion', 'evidence.file.attachment', 'evidence.document:id,legal_entity_id', 'evidence.recorder:id,name',
+        'evidence.acceptedRuleVersion', 'evidence.file.attachment',
+        'evidence.document:id,legal_entity_id,ai_attachment_id,classification,classification_method,title,title_ar,version,state',
+        'evidence.recorder:id,name',
         'evidence.reviewer:id,name', 'evidence.holder:id,name', 'evidence.sourceVersion:id,legal_source_id,version_label,status',
     ];
 
@@ -83,15 +86,16 @@ final class StatusView
     /**
      * Every piece of evidence, with whether it still proves anything today.
      *
+     * @param  Closure(LegalObligationEvidence): array<string, mixed>  $opens  what the piece leads to, as this reader may be told
      * @return list<array<string, mixed>>
      */
-    public static function evidence(LegalObligation $obligation, string $today): array
+    public static function evidence(LegalObligation $obligation, string $today, Closure $opens): array
     {
         return $obligation->evidence
             ->sortByDesc(static fn (LegalObligationEvidence $record): array => [
                 $record->occurred_on?->toDateString() ?? $record->recorded_at?->toDateString(), $record->id,
             ])
-            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + [
+            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + $opens($record) + [
                 'reference' => $record->reference,
                 'description' => $record->description,
                 'recorded_at' => $record->recorded_at?->toJSON(),

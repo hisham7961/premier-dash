@@ -82,7 +82,8 @@ export function refusedFields(error, shown, locale) {
     for (const [key, sentence] of said) {
         const box = boxOf(key);
         if (!box) rest.add(sentence);
-        else fields[box] = fields[box] ? `${fields[box]} ${sentence}` : sentence;
+        // The same reason can come twice, under the problem and under the field.
+        else if (!fields[box]?.includes(sentence)) fields[box] = fields[box] ? `${fields[box]} ${sentence}` : sentence;
     }
 
     return { fields, rest: [...rest] };

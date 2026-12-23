@@ -30,6 +30,16 @@ final readonly class Book
         return new self(null, $entity instanceof LegalEntity ? (int) $entity->id : $entity);
     }
 
+    /** Those of whoever is named. A number on its own is a company's, as it always was. */
+    public static function of(self|Company|LegalEntity|int $whose): self
+    {
+        return match (true) {
+            $whose instanceof self => $whose,
+            $whose instanceof LegalEntity => self::ofEntity($whose),
+            default => self::ofCompany($whose),
+        };
+    }
+
     /** The books a row is of: its company's where it names one, else those of its entity. */
     public static function on(Model $row): self
     {
@@ -82,6 +92,18 @@ final readonly class Book
         return $this->companyId !== null
             ? $query->where($query->qualifyColumn('company_id'), '=', $this->companyId)
             : $query->whereNull($query->qualifyColumn('company_id'))->where($query->qualifyColumn('legal_entity_id'), '=', $this->entityId);
+    }
+
+    /** @return list<int> the company they are of, or none: never a company of no number */
+    public function companyIds(): array
+    {
+        return $this->companyId === null ? [] : [$this->companyId];
+    }
+
+    /** @return list<int> the entity they are of, where they are its own */
+    public function entityIds(): array
+    {
+        return $this->entityId === null ? [] : [$this->entityId];
     }
 
     /** Whether the reader of this request holds them. */

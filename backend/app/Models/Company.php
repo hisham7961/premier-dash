@@ -58,7 +58,8 @@ class Company extends Model
      * What the UI shows: a local override if the owner set one, otherwise the Odoo name.
      * The override is presentation only and is never written back to Odoo.
      */
-    public function displayName(): string
+    /** One name in both languages: Odoo gives a company no other. */
+    public function displayName(string $locale = 'en'): string
     {
         return $this->display_name_override ?: $this->name;
     }

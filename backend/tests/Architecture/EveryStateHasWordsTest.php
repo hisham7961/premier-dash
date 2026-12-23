@@ -42,6 +42,7 @@ final class EveryStateHasWordsTest extends TestCase
         'legal_audit_remediation_requests.state' => 'It follows its task, and the task is what is shown.',
         'legal_audit_runs.state' => 'The page says in a sentence how far it came and when it stopped.',
         'legal_form_definitions.status' => '`ReferencePresenter` sends its words with it.',
+        'legal_form_layouts.status' => '`ReferencePresenter` sends its words with it.',
         'legal_obligation_evidence.review_state' => 'What it is worth is said by `EvidenceStanding`, which begins at the review.',
         'legal_source_checks.outcome' => 'Each that failed has a sentence under `monitoring.why_asked`. One that was read needs none.',
         'legal_sources.monitoring_state' => 'What is known of a source is said by `SourceHealth`.',

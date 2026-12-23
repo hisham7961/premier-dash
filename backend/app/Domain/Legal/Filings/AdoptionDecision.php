@@ -8,11 +8,12 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\DecisionRule;
 use App\Models\Approval;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalTaxonomy;
 use App\Models\User;
 
 /**
- * Taking a described form or taxonomy into use, once somebody has approved the whole of it.
+ * Taking a described form, taxonomy or layout into use, once somebody has approved the whole of it.
  *
  * Somebody who neither asked for it nor wrote in it. The gate knows who asked, and only this knows
  * who wrote: a colleague who asks on the writer's behalf does not make the writer a second reader.
@@ -69,11 +70,12 @@ final class AdoptionDecision implements DecisionRule
         ], actor: $by);
     }
 
-    private static function subject(Approval $request): LegalFormDefinition|LegalTaxonomy|null
+    private static function subject(Approval $request): LegalFormDefinition|LegalFormLayout|LegalTaxonomy|null
     {
         return match ($request->subject_type) {
             LegalFormDefinition::class => LegalFormDefinition::query()->find($request->subject_id),
             LegalTaxonomy::class => LegalTaxonomy::query()->find($request->subject_id),
+            LegalFormLayout::class => LegalFormLayout::query()->find($request->subject_id),
             default => null,
         };
     }

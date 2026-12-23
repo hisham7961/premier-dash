@@ -243,7 +243,8 @@ class _FindingState extends State<_Finding> with Acts {
         AuditFact(
           strings('legal.audit.finding.record'),
           child: RecordLink(
-            books: widget.books,
+            auth: widget.books.auth,
+            filters: widget.books.filters,
             reference: name,
             link: mapOrNull(_finding['link']),
             companyId: countOf(company['id']),

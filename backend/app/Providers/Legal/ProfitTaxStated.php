@@ -8,6 +8,7 @@ use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\CreditsApplied;
@@ -57,9 +58,14 @@ final readonly class ProfitTaxStated implements TaxOnProfit
             return self::saying($row, TaxDisclosure::withheld($missing, $reader));
         }
 
-        $book = $verified === [] ? null : $this->books->one($entity, $verified[0]);
+        $book = $this->books->chosen($entity, $verified[0] ?? null);
 
-        return $book instanceof Company ? $this->worked($row, $entity, $book, $from, $to) : $row;
+        return match (true) {
+            $book === null => $row,
+            // Not on Odoo, and no entry of its own was ever brought in: there is no profit to begin from.
+            $book instanceof LegalEntity && ! OwnBooks::areKept($book) => self::saying($row, EntityBooks::whyThereAreNone()),
+            default => $this->worked($row, $entity, $book, $from, $to),
+        };
     }
 
     public function charged(LegalEntity $entity, string $from, string $to, User $reader): array
@@ -78,7 +84,7 @@ final readonly class ProfitTaxStated implements TaxOnProfit
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
-    private function worked(array $row, LegalEntity $entity, Company $book, string $from, string $to): array
+    private function worked(array $row, LegalEntity $entity, Company|LegalEntity $book, string $from, string $to): array
     {
         $working = $this->workings->of(CorporateTaxComputation::KIND, $book, $from, $to);
         $places = ProfitTaxPlaces::of($entity, $to);

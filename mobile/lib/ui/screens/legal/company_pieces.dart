@@ -345,13 +345,17 @@ class LackLines extends StatelessWidget {
 
 /// How much of a company its recorded owners account for, class by class, said and then drawn.
 class HoldingsPanel extends StatelessWidget {
-  const HoldingsPanel(this.register, {super.key, this.rows = const []});
+  const HoldingsPanel(this.register, {super.key, this.rows = const [], this.title, this.unknown});
 
   /// The answer of `/legal/entities/{id}/ownership`.
   final Json register;
 
   /// Under the bars: the owners by name, where the page has no list of them of its own.
   final List<Widget> rows;
+
+  /// What it is called, and what it says where nobody recorded an owner, on a page of an earlier day.
+  final String? title;
+  final String? unknown;
 
   @override
   Widget build(BuildContext context) {
@@ -360,11 +364,11 @@ class HoldingsPanel extends StatelessWidget {
     final instead = register['withheld'] == true
         ? strings('legal.owners.withheld')
         : register['state'] == 'unknown' || classes.isEmpty
-        ? strings('legal.owners.unknown')
+        ? unknown ?? strings('legal.owners.unknown')
         : null;
 
     return Panel(
-      title: strings('legal.owners.title'),
+      title: title ?? strings('legal.owners.title'),
       rows: [
         if (instead != null)
           SaidInstead(instead)
