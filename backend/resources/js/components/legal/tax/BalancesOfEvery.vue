@@ -21,6 +21,7 @@ import { KIND_TONES } from './balanceRemarks.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList } from '../../../lib/format.js';
+import { bookKey } from '../../../lib/legalEntities.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { decimalSign } from '../../../lib/money.js';
 import { useFilterStore } from '../../../stores/filters.js';
@@ -90,7 +91,7 @@ const notes = computed(() => [
         </template>
         <template #cell-name="{ row }">
           <span class="tax">
-            <router-link :to="only(row)" class="tax__name" @click="filters.setBooksCompany(row.company.id)">{{ row.name }}</router-link>
+            <router-link :to="only(row)" class="tax__name" @click="filters.setBooksCompany(bookKey(row.company.id))">{{ row.name }}</router-link>
             <StatusChip v-if="row.kind" :tone="KIND_TONES[row.kind.key]" :label="inLocale(row.kind, 'label', locale)" />
           </span>
         </template>

@@ -24,6 +24,7 @@ import { useEntityResource, useFilingPeriod } from '../../composables/useLegalSc
 import { inLocale } from '../../lib/bilingual.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
+import { bookKey } from '../../lib/legalEntities.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -54,7 +55,9 @@ const reasons = ({ recorded, restated, modelled }) => figureNotes(
 
 const books = computed(() => found.value.books.map((book) => ({
     ...book,
-    id: book.company.id,
+    id: bookKey(book.company.id),
+    // An entry of a company's own books says nothing of tax: one reason, and no table that repeats it.
+    says: book.company.id !== null,
     net: book.measures.find(({ key }) => key === 'net'),
     columns: columns(book),
     rows: book.measures.map((measure) => ({ ...measure, id: measure.key, name: named(measure), about: inLocale(measure, 'note', locale.value), reasons: reasons(measure) })),
@@ -82,9 +85,9 @@ const accountColumns = computed(() => [
     <ResourceState :resource="compared" :rows="6">
       <NothingYet v-if="books.length === 0" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-for="book in books" :key="book.id">
-        <LeadFigure :label="word('lead')" :metric="book.net.difference"><FactList :facts="book.facts" /></LeadFigure>
+        <LeadFigure :label="word('lead')" :metric="book.says ? book.net.difference : book.measures[0].recorded"><FactList :facts="book.facts" /></LeadFigure>
 
-        <PageSection :title="word('title')" :subtitle="locale === 'ar' ? found.what_this_is.ar : found.what_this_is.en" framed>
+        <PageSection v-if="book.says" :title="word('title')" :subtitle="locale === 'ar' ? found.what_this_is.ar : found.what_this_is.en" framed>
           <template #actions><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
           <DataTable class="measures" :columns="book.columns" :rows="book.rows">
             <template #cell-label="{ row }">

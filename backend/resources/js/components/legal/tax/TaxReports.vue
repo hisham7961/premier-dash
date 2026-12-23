@@ -1,7 +1,8 @@
 <script setup>
 /*
  * The tax reports of the report centre, each opened over these books and this period. They are run
- * there and nowhere else: this is the way to them.
+ * there and nowhere else: this is the way to them. All of them read the tax lines of Odoo, so there
+ * are none for a company that is not there.
  */
 import { computed } from 'vue';
 import BookPicker from '../filings/BookPicker.vue';
@@ -18,7 +19,7 @@ const { books, book, choose, readInReports } = useEntityBooks();
 const { period } = useFilingPeriod();
 
 const catalogue = useEntityResource(async (entity, signal) => {
-    if (book.value === null) return { data: [] };
+    if (!book.value?.id) return { data: [] };
     const { data } = await api.catalogue({ range: 'custom', start: period.value.from, end: period.value.to, companies: [book.value.id] }, signal);
 
     return { data: data.filter(({ id }) => id === 'tax').flatMap(({ reports }) => reports) };
