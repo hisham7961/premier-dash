@@ -130,7 +130,7 @@ final class LegalViewTest extends TestCase
     #[Test]
     public function an_entity_nobody_let_the_reader_into_marks_no_place_as_theirs(): void
     {
-        [$other] = $this->seedCompanies();
+        [, $other] = $this->seedCompanies();
         $this->legalEntity($other, ['jurisdiction_id' => $this->kuwait->id]);
 
         $own = array_column($this->actingAs($this->reader())->getJson('/api/v1/legal/choices/view')->assertOk()->json('data.places'), 'is_yours', 'name');

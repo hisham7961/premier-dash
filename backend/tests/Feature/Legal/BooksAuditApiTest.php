@@ -900,7 +900,8 @@ final class BooksAuditApiTest extends AuditTestCase
         $reader = $this->reader([Permissions::FINANCE_VIEW, Permissions::REPORTS_EXPORT]);
         $this->actingAs($reader)->postJson($this->url('/export'), ['company_id' => $this->home->id, 'format' => 'xlsx'])->assertCreated();
         $export = ReportExport::query()->latest('id')->firstOrFail();
-        self::assertSame([Permissions::FINANCE_VIEW], $export->filters['relies_on']);
+        // One of the checks compares the books with what the centre keeps, so the file asks for that as well.
+        self::assertSame([Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW], $export->filters['relies_on']);
         $url = '/api/v1/exports/download/'.$export->download_token;
         $this->get($url)->assertOk();
 
