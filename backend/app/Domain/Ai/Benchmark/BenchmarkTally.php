@@ -97,7 +97,32 @@ final class BenchmarkTally
                 'passed' => $inCategory->where('state', 'passed')->count(),
                 'failed' => $inCategory->whereIn('state', ['failed', 'errored'])->count(),
                 'measures' => self::measures($inCategory),
-            ];
+            ] + array_filter(['by_failure' => self::byFailure($inCategory)]);
+        }
+
+        return $out;
+    }
+
+    /**
+     * What became of the cases that are there to catch one particular failure, each by itself.
+     *
+     * A case that threw counts as one that did not pass. A failure none of these cases looks for is
+     * left out, and is not reported as avoided.
+     *
+     * @param  Collection<int, AiBenchmarkCase>  $rows
+     * @return array<string, array{scored: int, passed: int, share: ?string, margin: ?string}>
+     */
+    public static function byFailure(Collection $rows): array
+    {
+        $examined = BenchmarkCorpus::examined();
+        $out = [];
+
+        foreach (LegalFailure::ALL as $failure) {
+            $those = $rows->filter(static fn (AiBenchmarkCase $row): bool => ($examined[(string) $row->case_id] ?? null) === $failure);
+
+            if ($those->isNotEmpty()) {
+                $out[$failure] = self::share($those->count(), $those->where('state', AiBenchmarkCase::PASSED)->count());
+            }
         }
 
         return $out;

@@ -7297,6 +7297,12 @@ const Map<String, String> _en = {
   'assistant.lookups': '{n} lookups',
   'assistant.lookupsOne': '{n} lookup',
 
+  // How far an answer about the law is settled, and that nobody has reviewed it.
+  'assistant.basis.standing.grounded': 'Stated from approved rules',
+  'assistant.basis.standing.uncertain': 'Not certain',
+  'assistant.basis.standing.refused': 'Not stated: no approved rule behind it',
+  'assistant.basis.draft': 'Draft by the assistant, not reviewed',
+
   // --- navigation added for the three surfaces that were web-only -------------------
   'nav.lots': 'Batches',
   'nav.dashboards': 'My dashboards',
@@ -18124,6 +18130,11 @@ const Map<String, String> _ar = {
   'assistant.lookupsOne': 'استعلام واحد',
   'assistant.lookupsTwo': 'استعلامان',
   'assistant.lookupsFew': '{n} استعلامات',
+
+  'assistant.basis.standing.grounded': 'مستند إلى قواعد معتمدة',
+  'assistant.basis.standing.uncertain': 'غير مؤكد',
+  'assistant.basis.standing.refused': 'لم يُقرَّر: لا قاعدة معتمدة وراءه',
+  'assistant.basis.draft': 'مسوّدة كتبها المساعد ولم تُراجَع',
 
   // --- navigation added for the three surfaces that were web-only -------------------
   'nav.lots': 'الدفعات',
