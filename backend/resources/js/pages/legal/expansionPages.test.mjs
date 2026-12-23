@@ -305,7 +305,7 @@ test('what follows is worked out by the rules of the day chosen, as the comparis
     });
 });
 
-test('what is said of the company\'s own file names the facts it rests on, and never what they hold', async () => {
+test('what is said of the file of the company names the facts it rests on, and never what they hold', async () => {
     const company = one({ is_about_a_prospect: false, legal_entity_id: 1, legal_entity: 'First Trading' });
     const claimed = { key: 'verify_a_claimed_activity', statement: 'An activity is claimed and nobody has checked it.', statement_ar: 'نشاط مُدّعى لم يتحقق منه أحد.', rests_on: [{ legal_entity_fact_id: 8, fact_key: 'actual_activity', provenance: 'asserted', is_sensitive: false }] };
     const about = { data: { ...suggestions.data, state: 'derived', reason: null, reason_ar: null, recommendations: [claimed] }, meta: suggestions.meta };
