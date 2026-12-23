@@ -20,7 +20,7 @@ every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATR
 6. Companies and Odoo connections stay strictly apart; figures are added up across connections only in the approved consolidation (§36), and no accounting policy is invented for it.
 7. No bypass of password confirmation, MFA, approvals, the host allowlist or the SSRF protection. No raw sensitive evidence in traces, answers, logs, exports or anything an AI model reads.
 8. Tests are never weakened, skipped or deleted to get on, and never reported as passed when they were not run.
-9. Several engineers at once, each in a worktree of its own, who write code and not reports; the lead merges, keeps the contracts and the documents.
+9. Several engineers at once, each in a worktree of its own, who write code and not reports; the lead merges, keeps the contracts and the documents. Five to eight at most, as the owner wrote, and three or four once only small pieces are left: on 23 December sixteen worked at once and the owner found the use of tokens very high.
 10. Never divide a quantity to make it fit, never call a connection healthy before an authenticated read has worked.
 
 ## The pieces
@@ -123,6 +123,8 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half reads tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites, and there is no third.
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
+
+What is begun after the engineers of the table have handed in, and no more than that, three or four at a time: `lawphone` with the open points of the phone in `handoff/LOOSE_ENDS.md`; `pages` with the open points of the web, what `q3` found and the notice of point 2; `w1`, the documents. The three parts of the review that are left (who may open what came last; tax, closing and liabilities; the figures behind a rule) go one after the other.
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.

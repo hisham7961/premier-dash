@@ -160,7 +160,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
             const found = SIGNS.find(([kind, sign]) => sign.test(text) && !(['dictionary', 'code'].includes(kind) && A_NAME.test(text)) && !(kind === 'style' && drawn));
             if (found) {
                 // What looks like a key and came with an answer is the server's code, and no word that is missing here.
-                const [kind, , what] = found[0] === 'dictionary' && isSaid(text, texts) ? ['code', null, 'a code where a person reads'] : found;
+                const [kind, , what] = found[0] === 'dictionary' && isSaid(found[1].exec(text)[0], texts) ? ['code', null, 'a code where a person reads'] : found;
                 note(kind, `${what}: "${text.length > 110 ? `${text.slice(0, 110)}…` : text}"`, { file: where, at });
             }
             for (const [run] of text.matchAll(LETTERS[language].foreign)) {

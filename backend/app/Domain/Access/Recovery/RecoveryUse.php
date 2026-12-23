@@ -140,10 +140,13 @@ final class RecoveryUse
                 'two_factor_recovery_codes' => $codes['hashed'],
                 'failed_login_count' => 0,
                 'locked_until' => null,
-                ...($recovery->new_password === null ? [] : [
-                    'password' => $recovery->new_password, 'password_changed_at' => $now, 'must_change_password' => false,
-                ]),
-            ])->save();
+            ]);
+
+            if ($recovery->new_password !== null) {
+                $held->givePassword($recovery->new_password, $held);
+            }
+
+            $held->save();
 
             // None can have begun while the door was shut. This is what makes sure of it.
             $held->tokens()->delete();

@@ -43,6 +43,7 @@ final class Reviews
         private readonly TaskBoard $board,
         private readonly TaskTrail $tasks,
         private readonly Standings $standings,
+        private readonly WhatMayBeAsked $asked,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -117,14 +118,10 @@ final class Reviews
     public function answer(User $adviser, LegalAdviceReview $review, string $verdict, ?string $remarks, string $seen): array
     {
         return DB::transaction(function () use ($adviser, $review, $verdict, $remarks, $seen): array {
-            /** @var LegalAdviceReview $held */
-            $held = LegalAdviceReview::query()
-                ->where('legal_entity_id', $review->legal_entity_id)
-                ->lockForUpdate()
-                ->findOrFail($review->id);
+            $held = self::held($review);
             $remarks = filled($remarks) ? trim((string) $remarks) : null;
             $seen = strtolower($seen);
-            $subject = AdviceSubject::find((string) $held->subject_kind, (int) $held->subject_id, (int) $held->legal_entity_id);
+            $subject = AdviceSubject::of($held);
 
             $problems = $this->problemsAnswering($held, $subject, $verdict, $remarks, $seen);
             $standing = null;
@@ -158,36 +155,65 @@ final class Reviews
         });
     }
 
-    /** @return list<string> */
-    public function withdraw(User $by, LegalAdviceReview $review): array
+    /**
+     * Ask no longer.
+     *
+     * @param  ?User  $by  nobody where the engagement ran out by itself
+     * @param  ?string  $because  why, where it was the engagement and not a person that ended the question
+     * @return list<string>
+     */
+    public function withdraw(?User $by, LegalAdviceReview $review, ?string $because = null): array
     {
-        if (! $review->isOpen()) {
-            return ['review_is_settled'];
-        }
+        return DB::transaction(function () use ($by, $review, $because): array {
+            // The adviser may be answering it at this moment, and the first of the two counts.
+            if (! self::held($review)->isOpen()) {
+                return ['review_is_settled'];
+            }
 
-        DB::transaction(function () use ($by, $review): void {
-            $review->update(['state' => LegalAdviceReview::WITHDRAWN, 'withdrawn_at' => now(), 'withdrawn_by' => $by->id]);
+            $review->update([
+                'state' => LegalAdviceReview::WITHDRAWN,
+                'withdrawn_at' => now(),
+                'withdrawn_by' => $by?->id,
+                'withdrawn_because' => $because,
+            ]);
             $this->settleTask($review, Task::CANCELLED, $by);
 
             if ($review->approval_id !== null) {
                 $this->gate->supersede((int) $review->approval_id, $by);
             }
 
-            $this->audit->log(self::WITHDRAWN, $review, [], self::said($review), $by);
-        });
+            $this->audit->log(self::WITHDRAWN, $review, [], self::said($review) + array_filter(['because' => $because]), $by);
 
-        return [];
+            return [];
+        });
     }
 
-    /** Everything still asked under an engagement that has ended is asked no longer. */
-    public function withdrawAllUnder(UserLegalEntityAccess $engagement, User $by): void
+    /**
+     * Put every question this adviser has open here where it belongs now: under the engagement that stands,
+     * where that one opens the record. The others are asked no longer, and say why. Inside the caller's
+     * transaction.
+     */
+    public function settleWith(User $adviser, int $legalEntityId, ?UserLegalEntityAccess $now, ?User $by): void
     {
         LegalAdviceReview::query()
-            ->where('legal_entity_id', $engagement->legal_entity_id)
-            ->where('engagement_id', $engagement->id)
+            ->where('legal_entity_id', $legalEntityId)
+            ->where('reviewer_id', $adviser->id)
             ->where('state', LegalAdviceReview::OPEN)
+            ->orderBy('id')
+            ->lockForUpdate()
             ->get()
-            ->each(fn (LegalAdviceReview $review) => $this->withdraw($by, $review));
+            ->each(function (LegalAdviceReview $review) use ($now, $by): void {
+                $subject = AdviceSubject::of($review);
+                $isShut = $now !== null && $subject !== null && $this->asked->under($now, $subject) !== [];
+                $isHere = $now !== null && (int) $review->engagement_id === (int) $now->id;
+
+                match (true) {
+                    $isHere && ! $isShut => null,
+                    $isShut => $this->withdraw($by, $review, LegalAdviceReview::NOT_OPENED),
+                    $now === null || $subject === null || self::isAsked($now, $subject) => $this->withdraw($by, $review, LegalAdviceReview::ENGAGEMENT_ENDED),
+                    default => $review->update(['engagement_id' => $now->id]),
+                };
+            });
     }
 
     /**
@@ -259,21 +285,37 @@ final class Reviews
             return ['engagement_not_standing'];
         }
 
-        return [...WorkHolder::problems($engagement->user, (int) $engagement->legal_entity_id, kind: Task::ADVISER_REVIEW), ...array_keys(array_filter([
-            'area_not_opened:'.$subject->area() => ! in_array($subject->area(), $engagement->areas ?? [], true),
-            'needs_copies' => $subject->kind === AdviceSubject::REPORT && ! $engagement->may_take_copies,
-            'not_your_report' => ! $subject->mayBeAskedAboutBy($by),
-            'wanted_by_has_passed' => $wantedBy !== null && $wantedBy < EngagementTerms::today(),
-            'wanted_after_the_end' => $wantedBy !== null && $engagement->expires_at !== null
-                && $wantedBy > $engagement->expires_at->setTimezone(EngagementTerms::zone())->toDateString(),
-            'already_asked_this' => LegalAdviceReview::query()
-                ->where('legal_entity_id', $engagement->legal_entity_id)
-                ->where('engagement_id', $engagement->id)
-                ->where('subject_kind', $subject->kind)
-                ->where('subject_id', $subject->record->getKey())
-                ->where('state', LegalAdviceReview::OPEN)
-                ->exists(),
-        ]))];
+        return [
+            ...WorkHolder::problems($engagement->user, (int) $engagement->legal_entity_id, kind: Task::ADVISER_REVIEW),
+            ...$this->asked->under($engagement, $subject),
+            ...array_keys(array_filter([
+                'not_your_report' => ! $subject->mayBeAskedAboutBy($by),
+                'wanted_by_has_passed' => $wantedBy !== null && $wantedBy < EngagementTerms::today(),
+                'wanted_after_the_end' => $wantedBy !== null && $engagement->expires_at !== null
+                    && $wantedBy > $engagement->expires_at->setTimezone(EngagementTerms::zone())->toDateString(),
+                'already_asked_this' => self::isAsked($engagement, $subject),
+            ])),
+        ];
+    }
+
+    private static function isAsked(UserLegalEntityAccess $engagement, AdviceSubject $subject): bool
+    {
+        return LegalAdviceReview::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)
+            ->where('engagement_id', $engagement->id)
+            ->where('subject_kind', $subject->kind)
+            ->where('subject_id', $subject->record->getKey())
+            ->where('state', LegalAdviceReview::OPEN)
+            ->exists();
+    }
+
+    /** The question as it is at this moment, and nobody else's until this is done with it. */
+    private static function held(LegalAdviceReview $review): LegalAdviceReview
+    {
+        return LegalAdviceReview::query()
+            ->where('legal_entity_id', $review->legal_entity_id)
+            ->lockForUpdate()
+            ->findOrFail($review->id);
     }
 
     /** @return list<string> */
@@ -281,6 +323,12 @@ final class Reviews
     {
         if (! $review->isOpen()) {
             return ['review_is_settled'];
+        }
+
+        $ended = $this->asked->now($review, $subject);
+
+        if ($ended !== []) {
+            return $ended;
         }
 
         return array_keys(array_filter([
@@ -292,7 +340,7 @@ final class Reviews
         ]));
     }
 
-    private function settleTask(LegalAdviceReview $review, string $state, User $by): void
+    private function settleTask(LegalAdviceReview $review, string $state, ?User $by): void
     {
         $task = Task::query()->forSubject($review)->where('kind', Task::ADVISER_REVIEW)->whereIn('state', Task::LIVE)->first();
 

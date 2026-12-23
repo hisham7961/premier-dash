@@ -351,6 +351,7 @@ final class CapabilityRegister
             new Capability(self::ADVISORS, true,
                 addresses: ['advisors', 'engagements', 'portal'],
                 ofAnEntity: ['engagements'],
+                work: ['legal-adviser-questions'],
                 notices: ['legal_adviser_request'],
                 waitsFor: [Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],

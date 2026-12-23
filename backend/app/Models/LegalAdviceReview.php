@@ -37,6 +37,12 @@ class LegalAdviceReview extends Model
     /** @var list<string> */
     public const VERDICTS = [self::REVIEWED, self::QUERIED, self::ACCEPTED];
 
+    /** Taken back with the engagement it was put under. One a person took back names them and no reason. */
+    public const ENGAGEMENT_ENDED = 'engagement_ended';
+
+    /** Taken back because the engagement that stands now does not open what it is about. */
+    public const NOT_OPENED = 'not_opened';
+
     protected $guarded = ['id'];
 
     protected function casts(): array

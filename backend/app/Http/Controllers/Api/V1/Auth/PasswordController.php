@@ -61,11 +61,7 @@ class PasswordController extends Controller
         $current = $user->currentAccessToken();
         $currentId = $current instanceof PersonalAccessToken ? $current->getKey() : null;
 
-        $user->forceFill([
-            'password' => Hash::make($data['password']),
-            'must_change_password' => false,
-            'password_changed_at' => now(),
-        ])->save();
+        $user->givePassword(Hash::make($data['password']), $user)->save();
 
         $revoked = $user->tokens()->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))->count();
         $user->tokens()->when($currentId !== null, fn ($q) => $q->whereKeyNot($currentId))->delete();

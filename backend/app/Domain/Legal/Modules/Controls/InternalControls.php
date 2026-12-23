@@ -148,19 +148,19 @@ final readonly class InternalControls
 
         if ($incomplete !== []) {
             $gaps[] = sprintf(
-                '%d control(s) are missing part of their definition and are counted as neither '
-                .'effective nor ineffective',
+                'controls missing part of their definition, counted as neither effective nor '
+                .'ineffective: %d',
                 count($incomplete),
             );
             $gapsAr[] = sprintf(
-                '%d ضابطاً ينقص تعريفه ولا يُحتسب فعّالاً ولا غير فعّال',
+                'ضوابط ينقص تعريفها ولا تُحتسب فعّالة ولا غير فعّالة، وعددها %d',
                 count($incomplete),
             );
         }
 
         if ($untested > 0) {
-            $gaps[] = sprintf('%d have not been tested inside the window at all', $untested);
-            $gapsAr[] = sprintf('ولم يُختبر %d منها داخل النافذة إطلاقاً', $untested);
+            $gaps[] = sprintf('controls not tested inside the window at all: %d', $untested);
+            $gapsAr[] = sprintf('ضوابط لم تُختبر داخل النافذة إطلاقاً، وعددها %d', $untested);
         }
 
         return Metric::estimated(
