@@ -79,6 +79,17 @@ final class RouteGroupPermissionTest extends TestCase
         'api.v1.legal.closing.packages.store' => 'Each kind of package names its own authority, and whoever makes one is asked for it.',
         'api.v1.legal.inbox.tasks.progress' => 'Whoever holds a task says how far along it is. Nobody else may.',
         'api.v1.legal.obligations.escalations.answer' => 'Only the person asked to step in answers, and they need not manage obligations.',
+        'api.v1.legal.entities.executive-reviews.store' => 'Starts a reading of what is on record. Each step of it is authorised again for whoever opens it.',
+
+        // An adviser's own pages. They answer nobody without an engagement that stands, and nobody inside has one.
+        'api.v1.legal.portal.reviews.verdict' => 'An adviser says what they think of what they were asked to read.',
+        'api.v1.legal.portal.reviews.sign-rule' => 'An adviser signs the text of a rule they were asked about. The route asks for the password.',
+        'api.v1.legal.portal.reviews.approve-report' => 'An adviser approves a report they were asked about. The route asks for the password.',
+        'api.v1.legal.portal.notes.store' => 'An adviser writes a note under their own name.',
+        'api.v1.legal.portal.notes.mark' => 'An adviser says whether a note of theirs is privileged.',
+        'api.v1.legal.portal.requests.store' => 'An adviser asks for work or for a paper that is missing.',
+        'api.v1.legal.portal.requests.close' => 'An adviser closes what they asked for.',
+        'api.v1.legal.portal.documents.store' => 'An adviser hands in a paper of theirs.',
     ];
 
     /**
@@ -161,6 +172,10 @@ final class RouteGroupPermissionTest extends TestCase
 
             if ($costs === []) {
                 $open[] = (string) $route->getName();
+
+                if (str_contains($uri, '/portal/')) {
+                    self::assertContains($this->actingAs($reader)->json($verb, $uri)->status(), [403, 404], $verb.' '.$uri.' answers somebody who works here');
+                }
 
                 continue;
             }

@@ -32,7 +32,7 @@ final readonly class TriedVersion
         return self::of($policy, new LegalGuardrailPolicyVersion([
             'version_number' => 0,
             'mode' => $content['mode'] ?? LegalGuardrailPolicyVersion::ADVISORY,
-            'advice' => $content['advice'] ?? GuardrailMode::OBSERVE,
+            'advice' => $content['advice'] ?? GuardrailMode::DEFAULT_ADVICE,
             'trigger' => $content['trigger'] ?? LegalGuardrailPolicyVersion::ON_FINDING,
             'title' => (string) ($content['title'] ?? ''),
             'title_ar' => (string) ($content['title_ar'] ?? ''),

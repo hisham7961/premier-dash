@@ -49,6 +49,16 @@ test('the owner holds everything, from the account rather than from a role', () 
     assert.equal(summarise([r]).held, 1);
 });
 
+test('what an engagement opens for an adviser is held, though no role grants it', () => {
+    const opened = row({ key: 'legal.view', source: 'engagement', effective: true });
+    const not = row({ key: 'tax.view_exposure', source: 'none' });
+
+    assert.equal(wouldHold(opened), true);
+    assert.equal(wouldHold(not), false);
+    assert.equal(summarise([opened, not]).held, 1);
+    assert.equal(conflicts(opened, DENY), false, 'there is no role to differ from');
+});
+
 test('an unsaved edit is counted, not the state it is replacing', () => {
     const rows = [
         row({ key: 'sales.view', sensitive: false, from_role: true, effective: true, source: 'role' }),

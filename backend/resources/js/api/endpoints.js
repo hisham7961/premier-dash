@@ -799,6 +799,8 @@ export const legalChoices = {
 export const productFiles = {
     vocabulary: (signal) => api.get('/legal/product-vocabulary', { signal }),
     summary: (params, signal) => api.get('/legal/product-summary', { params, signal }),
+    // Those whose missing registration or licence matters first, an answer for each Odoo account.
+    priorities: (params, signal) => api.get('/legal/product-priorities', { params, signal }),
     products: (params, signal) => api.get('/legal/products', { params, signal }),
     product: (product, signal) => api.get(`/legal/products/${product}`, { signal }),
     batches: (product, signal) => api.get(`/legal/products/${product}/batches`, { signal }),
@@ -1109,6 +1111,8 @@ export const legalSources = {
     askedFor: (params, signal) => api.get('/legal/sources/requests', { params, signal }),
     /** How far each place is supported, and who signed for it. */
     places: (params, signal) => api.get('/legal/sources/coverage', { params, signal }),
+    /** Texts behind rules in force that nobody has compared with the original, each with those rules. */
+    uncompared: (params, signal) => api.get('/legal/sources/uncompared', { params, signal }),
     add: (body) => api.post('/legal/sources', body),
     correct: (source, body) => api.patch(`/legal/sources/${source}`, body),
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
@@ -1125,6 +1129,8 @@ export const legalSources = {
     recordText: (source, body) => api.post(`/legal/sources/${source}/versions`, body),
     /** `act` is accept, reject or withdraw. */
     decideText: (source, version, act, body) => api.post(`/legal/sources/${source}/versions/${version}/${act}`, body),
+    /** How a text came out beside the original. */
+    compare: (source, version, body) => api.post(`/legal/sources/${source}/versions/${version}/comparisons`, body),
     askToSign: (place, body) => api.post(`/legal/sources/coverage/${place}/certification`, body),
     sign: (place, body) => api.post(`/legal/sources/coverage/${place}/certify`, body),
 };

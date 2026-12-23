@@ -187,6 +187,7 @@ class LegalObligationController extends Controller
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'dueByVersion.rule:id,key,title,title_ar',
                 'owner:id,name',
+                'assigner:id,name',
                 'recorder:id,name',
                 'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
@@ -233,6 +234,9 @@ class LegalObligationController extends Controller
                 'next_dates' => $row->legalEntity === null ? [] : $this->ahead->of($row, $row->legalEntity),
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
+                // Who gave it to whoever has it, and when. Null where they took it on themselves.
+                'given_by' => $row->assigner?->name,
+                'given_at' => $row->assigned_at?->toIso8601String(),
                 'missing' => MissingFacts::of($row),
                 'evidence' => StatusView::evidence($row, $this->clock->dayFor($row)),
                 'overrides' => $row->overrides->map(StatusView::override(...))->all(),

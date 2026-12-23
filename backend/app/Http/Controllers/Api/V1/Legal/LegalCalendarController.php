@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\CalendarView;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
@@ -76,6 +77,7 @@ final class LegalCalendarController extends Controller
             $request->boolean('with_settled'),
             $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
+            RegistrationDisclosure::visibleTo($request->user()),
         );
 
         if ($theirs !== null) {

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tower;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
+use App\Models\LegalEntity;
 use Closure;
 
 /**
@@ -33,7 +34,7 @@ final class WantsAttention
         $changes = $figures['regulatory_changes'];
         $suspected = array_column($figures['critical_legal_risks']->meta['suspected_by_company'] ?? [], 'count', 'id');
         $at = static fn (string $page): Closure => static fn (array $company): string => (string) RecordPage::of($page, $company['id']);
-        $licencesAt = static fn (array $company): string => (string) RecordPage::of('/legal/entities/'.$company['id'].'/activities', $company['id']);
+        $licencesAt = static fn (array $company): string => (string) RecordPage::of(RecordPage::PAGES[LegalEntity::class].$company['id'].'/activities', $company['id']);
         $waiting = $changes->isAvailable() ? (int) $changes->value : 0;
 
         $found = [

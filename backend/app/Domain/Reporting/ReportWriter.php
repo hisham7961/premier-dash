@@ -1042,6 +1042,7 @@ final class ReportWriter
             [self::said($meta, 'Currency', 'العملة'), $meta['currency'] ?? null],
             [self::said($meta, 'Rules used', 'القواعد المستخدمة'), $meta['rules'] ?? null],
             [self::said($meta, 'Taxonomy', 'التصنيف'), $meta['taxonomy'] ?? null],
+            [self::said($meta, 'Made on a schedule', 'أُعد وفق جدولة'), $meta['scheduled'] ?? null],
             [self::said($meta, 'Generated', 'تاريخ الإصدار'), $meta['generated'] ?? null],
             [self::said($meta, 'Data synced', 'آخر مزامنة'), $meta['synced'] ?? null],
         ] as [$name, $value]) {

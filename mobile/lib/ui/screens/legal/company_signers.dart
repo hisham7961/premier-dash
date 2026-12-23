@@ -9,18 +9,27 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'decision_acts.dart' show writeAndOpen;
+import 'decision_forms.dart' show revocation;
+import 'decision_screen.dart';
+import 'paper_pieces.dart';
 
 class SignersPanel extends StatelessWidget {
-  const SignersPanel(this.desk, {super.key});
+  const SignersPanel(this.forms, {super.key, required this.onWritten});
 
-  final CompanyDesk desk;
+  final RecordForms forms;
+
+  /// Asks the page around it again, once a decision was written or taken further.
+  final Future<void> Function() onWritten;
 
   static const _marks = <String, Mark>{'in_force': Mark.good, 'not_yet': Mark.info};
 
   static RecordRow _row(Strings strings, Json one) {
-    final over = !_marks.containsKey(one['state']);
+    final over = !isRunning(one);
     final limit = mapOrNull(one['limit']);
 
     return RecordRow(
@@ -57,6 +66,7 @@ class SignersPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final desk = forms.desk;
 
     return AsyncSection<List<Json>>(
       load: desk.record.authorities,
@@ -65,13 +75,46 @@ class SignersPanel extends StatelessWidget {
         note: strings('legal.decision.whoSignsBody'),
         rows: [
           for (final one in rows)
-            if (_marks.containsKey(one['state'])) _row(strings, one),
+            if (isRunning(one)) _row(strings, one),
         ],
         earlier: [
           for (final one in rows)
-            if (!_marks.containsKey(one['state'])) _row(strings, one),
+            if (!isRunning(one)) _row(strings, one),
         ],
         empty: strings('legal.decision.nobodySigns'),
+        onWritten: onWritten,
+        // An authority is given and taken back by a decision, so each of these leads to one.
+        acts: (row) => [
+          RecordAct(strings('legal.decision.open'), () async {
+            await openPage<void>(
+              context,
+              DecisionScreen(desk: desk, id: idOf(row.record['act_id']), onWritten: onWritten),
+            );
+
+            return null;
+          }),
+          if (desk.mayWrite)
+            RecordAct(
+              strings('legal.decision.endAuthority'),
+              () => writeAndOpen(
+                context,
+                forms,
+                kinds: const [revocation],
+                held: {'supersedes_act_id': row.record['act_id']},
+              ),
+              quiet: true,
+            ),
+        ],
+        foot: desk.mayWrite
+            ? RecordAct(
+                strings('legal.decision.write'),
+                () => writeAndOpen(
+                  context,
+                  forms,
+                  kinds: const ['signatory_authority', 'delegation_of_authority', revocation],
+                ),
+              )
+            : null,
       ),
     );
   }

@@ -173,6 +173,7 @@ const routes = {
   // After the line above, not before it: Playwright gives a request to the LAST pattern that
   // matches, so the narrower route has to be registered second or it never sees anything.
   '**/api/v1/admin/users/*/permissions*': () => fixture('user-permissions.json'),
+  '**/api/v1/admin/users/*/company-permissions': () => fixture('user-company-permissions.json'),
   '**/api/v1/admin/roles': () => fixture('admin-roles.json'),
   '**/api/v1/admin/companies': () => fixture('admin-companies.json'),
   // The Integration Centre's own list. `odoo/*` does not match a bare `odoo`, so without

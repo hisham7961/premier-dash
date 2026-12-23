@@ -1,0 +1,2921 @@
+{
+ "_about": "What the owner's text asks for and the product lacked when eight readers held it against the code of commit 8d131f7d on 23 December 2026. Reading only: nothing was run and no page was drawn. The number before the point is the first section of the group (S6 is sections 6 to 10; P1 and P2 are the owner's own names). `tools/v4/gaps.py` prints and records them.",
+ "read": {
+  "S1": {
+   "sections": "1-5",
+   "held": 140,
+   "notLookedAt": [
+    "No screen was drawn and nothing was run (no server, test or database allowed): layout, themes, right-to-left and whether the written tests pass were not looked at. Every gap rests on reading the code.",
+    "OCR and the shared document pipeline, the evaluations and the benchmark of the assistant (the table of section 2) were read only through their rows; their own sections belong to other groups.",
+    "Decision 10 of section 2, integration with every existing section: only cash flow, what-if, budgets, data quality, dashboards, reports, financial statements and the assistant were looked at. The rest is section 31.",
+    "The centre's settings page being only on the web was not counted: it is in the parity document and in R35.21, which is in hand.",
+    "itemsChecked is a tally by section (about 12, 22, 37, 34 and 37 things in sections 1 to 5), rounded, and not a numbered list."
+   ]
+  },
+  "S6": {
+   "sections": "6-10",
+   "held": 215,
+   "notLookedAt": [
+    "No test was run and no page was opened in a browser or on a phone. Everything was read in the code.",
+    "Whether approved rules, official texts and rates exist for the seven first places: they need the owner and outside sources.",
+    "R6.6 and R7.16 to R7.18 were left out, because the task names them as known and in hand.",
+    "The simulator, the filings, the cross-border register and the audit were read only where sections 6 to 10 rest on them. The phone's page of dealings by country was compared with the web only by the calls it makes. These belong to other groups.",
+    "Left out as doubtful: the owner asks that taxes be linked to forecasts of profit. They stand in the cash forecast, and in the simulator as what is left after tax. The ordinary forecast knows only gross profit, and the English text asks only for cash flow and scenarios."
+   ]
+  },
+  "S11": {
+   "sections": "11-15",
+   "held": 122,
+   "notLookedAt": [
+    "Nothing was run: no test, no server, no database. Every statement is from reading the code, the rows and the words of both clients.",
+    "The 39 audit checks were matched to the owner's list by subject and by the parts named above. Their bodies were not each read line by line, so an error inside one check's query would not have been seen.",
+    "Section 39 (delegation of closing) was left out as told. The web already has exceptions, approved versions, history, the second approver and the page of who closes the books, and the phone has none of these words or acts yet (188 of 401 closing texts). Its screen for opening a period again still works as before the two-approver rule.",
+    "Whether the tax arithmetic behind the returns is right was not checked here: that is section 10. Only which figures reach a filing was.",
+    "Real bank statements and attachments of a real Odoo, real rates, treaties, forms, taxonomies, a maintained validator, benchmarks for transfer pricing and connections to authorities come from outside and were not counted as gaps.",
+    "Setting up filing (forms, taxonomies, connections) and settling whether two rules are one were found on the web only. The parity document names both, so they are not reported.",
+    "How the pages look (themes, right to left, phone width) was not judged."
+   ]
+  },
+  "S16": {
+   "sections": "16-21",
+   "held": 169,
+   "notLookedAt": [
+    "No test was run, no running application was opened and no phone was used. Everything here rests on reading the code of the server, the web client and the phone client, as the task asked.",
+    "Whether the content of rules, rates and official sources is right was not judged. It is external.",
+    "The rows and the phone's acts on a company that were named as known and in hand were not examined.",
+    "In section 20 these were taken from the evidence of their rows and not read line by line: the stored runs and their record, the scenario library, the guard against evasion, the penalties and rates of a scenario and the pinned versions; on the phone the comparison screen, the scenario words, the second half of the scenario forms, and scenario_tables.dart, which was only searched.",
+    "R16.17, where a batch went before, is still open by its own row's 'remains' and the page says so. It is not listed again.",
+    "Three smaller things were seen and left out to stay within twenty: a study asks about premises and warehouses and no answer uses them; the other ways the server can lay out the risk heatmap are offered by neither client; the duty and tax lines of a scenario name their rule but do not open it."
+   ]
+  },
+  "S22": {
+   "sections": "22-26+29",
+   "held": 205,
+   "notLookedAt": [
+    "Nothing was run: no test, server, database or phone. Every finding comes from reading the code of the frozen copy, so a failure that only shows while running would not have been seen.",
+    "How the pages look in both languages, in light and dark and on a small screen was not looked at.",
+    "Real e-mail, WhatsApp, a company's mailbox, official sanctions lists, payroll, insurers and invoice networks lie outside. Only that the product says they are not connected was read.",
+    "Whether the control tower's percentages for each company always show a confirmed breach beside them (section 4 meets section 26 there) was not traced.",
+    "That the money-laundering module applies only where a reviewed rule says so was taken from its row and the registry's words and not followed line by line.",
+    "Not every field the server sends was followed to a screen one by one, only those that neither client names anywhere."
+   ]
+  },
+  "S31": {
+   "sections": "31+32+35",
+   "held": 125,
+   "notLookedAt": [
+    "Screens were read and not opened or drawn: themes, right-to-left and narrow widths are R35.19, which is in hand.",
+    "Section 32 was read in the code (scope, search, notices, audit trail and its seals, encryption, retention, restore, exports, what is kept in the cache, and the jobs that act for a person). Key rotation and the isolation suite were taken from the evidence of their rows, and no test was run.",
+    "There are no webhooks and no embeddings or vector store in the code, so there was nothing to hold apart; whether one is asked for belongs to sections 7 and 27.",
+    "Odoo versions, editions and hosting were followed only through row R31.26 and its document.",
+    "In hand and not looked at: the AI benchmark, product ranking, demand and reorder, the shared workflow of older decisions, and where the assistant's workspace stands.",
+    "Seen in passing and left to the readers of those sections: a rule can read turnover and purchases but not the number of sales (section 10, backend/app/Domain/Legal/Derived/DerivedFigure.php), and the phone cannot ask an authority's connection again about a submission (section 13)."
+   ]
+  },
+  "P1": {
+   "sections": "P1",
+   "held": 70,
+   "notLookedAt": [
+    "Nothing was run or opened in a browser or on a phone. Everything was read from the code of the frozen copy at 8d131f7d.",
+    "What production holds cannot be seen from here: the share of lines of unknown kind, the version of Odoo, whether cost is posted on the invoice, archived companies, stored answers. How often an estimated quantity will be met is therefore not known.",
+    "The new upgrade instructions the engineer \"ops\" is writing are not in this copy. The third gap is measured against the old ones.",
+    "Which versions of Odoo carry is_downpayment on the invoice line was not checked against an Odoo. The gap about the quality page holds wherever that answer is missing while the kind of line is known.",
+    "That Odoo writes a down payment on an order with ordered quantity 0 and invoiced quantity 1 is general knowledge and was not checked against an instance.",
+    "P1 has no requirement rows, so there was no state or evidence in rows.py to hold against the code.",
+    "Held and found without a gap: Customer 360 products (web and phone mark, withhold and explain), ABC rankings, inventory recommendations and stock (nothing rests on invoice lines), insights, alerts, financial audit, budgets, targets, saved analyses (they run again), caches and expiry of files. No division by three or correction factor exists, and Odoo is only read."
+   ]
+  },
+  "P2": {
+   "sections": "P2",
+   "held": 74,
+   "notLookedAt": [
+    "No live Odoo of any release, edition or hosting was asked. What is said of 14.0 to 20.1 comes from this product's code held against Odoo's published source (branches 14.0 to 20.0 and saas-20.1, read on 2026-12-23; nothing about the owner or the project was sent).",
+    "Only the names of fields were compared across releases, not changes of meaning or of allowed values (for example the states of a payment). The fields of Odoo's enterprise subscription module are not in the published source and were not compared.",
+    "Pages and screens were not rendered and no test was run, as asked; what they show was read from their code.",
+    "Which release the owner's production runs and which hosts its environment lists is unknown from here. The gap about the existing working account holds for every account whose host stands only in ODOO_ALLOWED_HOSTS; whether that is the owner's cannot be told.",
+    "CompletenessVerifier was not read line by line, and the Arabic words of the Odoo page were read only in part.",
+    "The phone has no page for synchronisation at all. It is left out as a gap of its own because the older parity paper calls it web-only administration and the phone does show each account's blocking step and causes of failure; docs/v4/LEGAL_NAVIGATION_AND_PARITY.md does not name it.",
+    "Refusals said in English only were seen in the account controllers and left out, because point 2 of docs/v4/handoff/briefs/mend.md already has them. Point 1 of the same brief asks for more places that read a freshness across accounts; the gaps on the main screens' age, the assistant and the alert are of that kind, and no report or other branch shows them mended.",
+    "Checked and found sound, so not listed: the three protocol adapters, the per-account breaker, queue lane, checkpoints, key and concurrency, the five kinds of HTTP 303 with advice in both languages, database-name handling, manual version and protocol settings, exchange rates per account, and that nothing claims the owner's second account has synchronised.",
+    "No result of an earlier attempt was found. This step only reads, so nothing could be done twice. No fact here came from the user's memory notes."
+   ]
+  }
+ },
+ "gaps": {
+  "S1.1": {
+   "piece": "papers",
+   "section": "3 (R3.1, R3.9, R1.7)",
+   "rows": [
+    "R1.7",
+    "R3.1",
+    "R3.9"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "إعداد مسودات العقود والمراسلات",
+   "missing": "Nobody can have a contract drafted. The officer drafts answers to letters only, the assistant has no tool for a contract, and a contract is in the product only after somebody wrote it elsewhere and filed it to be signed. The officer's own list of what it may do says 'Draft letters and replies', so half of the sentence is missing on the server and on both clients.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Officer/Steps/Letters.php",
+    "backend/app/Domain/Legal/Documents/Correspondence/ReplyDrafts.php (the only drafting of a text to somebody)",
+    "backend/app/Domain/Legal/Workspace/Acts/ActsWanted.php (reads contracts already on record)",
+    "backend/app/Domain/Ai/Agents/AgentRegistry.php (the legal agent's tools)",
+    "backend/lang/en/officer.php (draft_texts, sign_a_contract)",
+    "search for every class with Draft in its name, for draft + contract and for 'مسودة عقد' in backend/app, backend/lang, backend/resources/js and mobile/lib: nothing",
+    "row R22.22, its own 'remains': 'Nothing in the platform drafts a contract'"
+   ],
+   "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents, then the documents pages of both clients",
+   "state": "open"
+  },
+  "S1.2": {
+   "piece": "own",
+   "section": "1 and 5 (R1.9, R5.1, R5.7)",
+   "rows": [
+    "R1.9",
+    "R5.1",
+    "R5.7"
+   ],
+   "kind": "wrong",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "Standalone legal entities and Planned Company records (without requiring Odoo). Keep the same access framework for all entities",
+   "missing": "Somebody who may open only a company that is not on Odoo (a US LLC, a planned company) sees it in the tower and in the registers, but the assistant refuses every question with 'No company is in scope for you, so there is nothing to ask about', a legal report is refused with 'You have not been granted access to any company', and a scheduled legal report is skipped with 'This account has no company access'. These doors count Odoo companies only, although the legal tools and reports behind them read legal entities.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/AiChatController.php:187-195, :328 and scope() at :511",
+    "backend/app/Domain/Ai/Answer/Answerer.php:166",
+    "backend/app/Domain/Ai/Tools/ToolRegistry.php:270",
+    "backend/app/Http/Controllers/Api/V1/ExportController.php:165",
+    "backend/app/Jobs/RunReportExport.php:134",
+    "backend/app/Console/Commands/DeliverScheduledReports.php:186",
+    "backend/app/Http/Guardrails/GuardedExport.php:89",
+    "backend/app/Providers/Legal/RegisterRows.php (answers from legal entities, so a report would have rows)",
+    "no test of the assistant or of an export for a reader who holds only a standalone company was found"
+   ],
+   "where": "The same files: AiChatController.php, Answerer.php, ToolRegistry.php, ExportController.php, RunReportExport.php, DeliverScheduledReports.php, GuardedExport.php under backend/app",
+   "state": "open"
+  },
+  "S1.3": {
+   "piece": "own",
+   "section": "5 (R5.22), also 1",
+   "rows": [
+    "R5.22"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "مصادر البيانات المحاسبية",
+   "missing": "The books of a company that is not on Odoo lead nowhere. Its entries can be taken in from a file, but they appear only as income and expenses in its twin: no rule, registration threshold, tax estimate or tower amount reads them, because computed figures are read from verified Odoo companies only. Every rule on turnover therefore stays 'unknown' for such a company, and its remedy is to link a company, which it does not have. Turnover cannot be recorded by hand either (no such fact), and an entry typed one at a time has no form although the row names manual entry.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Derived/DerivedFigures.php:138-146 (gap no_company_is_linked_to_this_entity_with_a_verified_link)",
+    "backend/app/Domain/Legal/EntityBooks.php (verifiedCompanies)",
+    "backend/app/Domain/Legal/Derived/OwnBooks.php",
+    "grep LegalAccountingEntry over backend/app: only the file intake, OwnBooks, EntityBooksController and EntityTwin read it",
+    "backend/app/Http/Support/EntityTwin.php:252-289",
+    "backend/app/Domain/Legal/Obligations/FactEvidence.php:258",
+    "backend/app/Domain/Legal/Status/MissingFacts.php:106",
+    "backend/app/Domain/Legal/LegalFactKey.php (no turnover among the facts)",
+    "backend/resources/js/components/legal/entity/BooksSection.vue",
+    "row R5.22: accept says 'an entity with no ERP still has an evidenced financial basis'; its 'remains' says entries typed one at a time have no form"
+   ],
+   "where": "backend/app/Domain/Legal/Derived/DerivedFigures.php and backend/app/Domain/Legal/Books; the entry form in backend/resources/js/components/legal/entity/BooksSection.vue",
+   "state": "open"
+  },
+  "S1.4": {
+   "piece": "papers",
+   "section": "4 (R4.23)",
+   "rows": [
+    "R4.23"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "ثم الالتزام والمستند والمعاملة المالية",
+   "missing": "From a duty nobody can open the paper that proves it. Both clients print the evidence's reference ('Document 17, version 2') as plain text; the server sends legal_document_id with every piece and neither client uses it. The form that records evidence has no field for a paper on either client although the server accepts one, so a paper becomes evidence only from its own page. Evidence of the kind 'transaction' is free text and leads to no transaction.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Status/StatusView.php:104",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalObligationController.php:428",
+    "backend/app/Domain/Legal/Documents/DocumentLinks.php",
+    "backend/resources/js/components/legal/duty/DutyEvidence.vue",
+    "mobile/lib/ui/screens/legal/duty_evidence.dart",
+    "grep legal_document_id over the duty files of both clients: nothing"
+   ],
+   "where": "backend/resources/js/components/legal/duty/DutyEvidence.vue and mobile/lib/ui/screens/legal/duty_evidence.dart",
+   "state": "open"
+  },
+  "S1.5": {
+   "piece": "center",
+   "section": "4 (R4.23, R4.24)",
+   "rows": [
+    "R4.23",
+    "R4.24"
+   ],
+   "kind": "server only",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "Link every indicator to the jurisdiction, obligation, evidence, relevant transaction and rule version",
+   "missing": "The tower's amounts (tax estimated and recorded, penalties, costs) lead only to the company's record page, which shows the same sums with no link. A reader cannot go on to the duties, evidence, transactions or rule versions behind a figure: the server sends them in 'references' and neither client reads that field. The server's own comment says the lines are read in the tax ledger 'which the figure leads to', and no link goes there. Rows for papers to renew and changes in the law do lead to their paper and official text.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Tower/References.php",
+    "backend/app/Domain/Legal/Tower/TaxInScope.php:185",
+    "backend/app/Domain/Legal/Tower/StandingOfEach.php:59",
+    "backend/resources/js/components/legal/tower/AmountRows.vue:57 (to: company.link)",
+    "backend/resources/js/components/legal/tower/WorkRows.vue:61-62 (the rows that do link)",
+    "backend/resources/js/components/legal/entity/StandingPart.vue",
+    "mobile/lib/ui/screens/legal/tower_parts.dart",
+    "mobile/lib/models/tower.dart",
+    "grep 'references' over the tower files of both clients: nothing"
+   ],
+   "where": "backend/resources/js/components/legal/tower/AmountRows.vue and mobile/lib/ui/screens/legal/tower_parts.dart",
+   "state": "open"
+  },
+  "S1.6": {
+   "piece": "law",
+   "section": "3 (R3.1)",
+   "rows": [
+    "R3.1"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "يستطيع النظام تلقائياً: البحث عن القوانين",
+   "missing": "The officer never looks for the law by itself. Its step only says which places have approved law and that a person asks for the rest on the place's page. Drafting rules from law starts only when a person presses it there and reads only official texts already on file; the schedule re-checks sources already entered. Nothing finds a law or a text that nobody has entered. That a search provider needs the owner is known; that the officer does not even start the reading of texts on file is the part missing here.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Officer/Steps/LawCoverage.php",
+    "backend/app/Domain/Legal/Packs/Research/PlaceResearch.php ('It reads those texts and nothing else: no search')",
+    "backend/app/Domain/Legal/Monitoring/Watch/PaidResearch.php",
+    "backend/app/Domain/Legal/Fetch",
+    "backend/routes/console.php (premier:check-legal-sources only)",
+    "backend/lang/en/officer.php",
+    "row R7.14: 'there is no on-demand research adapter the engine can call'"
+   ],
+   "where": "backend/app/Domain/Legal/Officer/Steps/LawCoverage.php and backend/app/Domain/Legal/Packs/Research/PlaceResearch.php",
+   "state": "open"
+  },
+  "S1.7": {
+   "piece": "company",
+   "section": "5 (R5.8, R5.4)",
+   "rows": [
+    "R5.4",
+    "R5.8"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Validate changes with effective dates, evidence and version history",
+   "missing": "Nobody can see what a company's name, form, number, place or registration said before it was changed, nor who changed it, why and on which paper. The server keeps this and serves it (before, after, day, note, evidence, who), but no client asks for it: both print only 'Its particulars changed' and the day. The twin cannot be read for an earlier day either, although the server takes that day. Only dated facts show their earlier rows.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/EntityChangeController.php (GET legal/entities/{entity}/changes)",
+    "backend/app/Http/Controllers/Api/V1/Legal/EntityRegistrationController.php:86 (history of one registration)",
+    "EntityProfileController::onADay (as_of), sent by neither client",
+    "backend/resources/js/api/endpoints.js (entityRecord has no such call)",
+    "backend/resources/js/components/legal/entity/TimelineSection.vue",
+    "mobile/lib/data/company_repository.dart",
+    "mobile/lib/ui/screens/legal/company_life_screen.dart",
+    "grep '/changes' over both clients: only /legal/changes, the changes of official sources"
+   ],
+   "where": "backend/resources/js/components/legal/entity/TimelineSection.vue and mobile/lib/ui/screens/legal/company_life_screen.dart",
+   "state": "open"
+  },
+  "S1.8": {
+   "piece": "company",
+   "section": "5 (R5.4, R5.28)",
+   "rows": [
+    "R5.4",
+    "R5.28"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Use explicit verified linking/unlinking with audit history",
+   "missing": "On the phone an Odoo company cannot be linked to a legal entity and a link cannot be undone; a proposed link can only be confirmed. The web does all three. The parity document names 'entering a company' and not this, so it may or may not be meant by the known omission.",
+   "lookedAt": [
+    "backend/resources/js/api/endpoints.js:1293-1295 (linkCompany, confirmCompany, unlinkCompany)",
+    "backend/resources/js/components/legal/entity/CompaniesSection.vue",
+    "mobile/lib/data/company_repository.dart:88 (confirm only)",
+    "mobile/lib/ui/screens/legal/company_part_screen.dart:237-262",
+    "grep unlink and linkCompany over mobile/lib: nothing",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md"
+   ],
+   "where": "mobile/lib/ui/screens/legal/company_part_screen.dart and mobile/lib/data/company_repository.dart",
+   "state": "open"
+  },
+  "S1.9": {
+   "piece": "wide",
+   "section": "1 (R1.11)",
+   "rows": [
+    "R1.11"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "باختلاف دولها وأنشطتها وهياكلها القانونية",
+   "missing": "Duties and companies cannot be narrowed by legal form (LLC, branch, free-zone company) on either client; both offer only place, activity and day. The server narrows the list of duties by legal form, but the list of choices it sends has no forms, so the filter can be reached only by typing the address.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalObligationController.php:113",
+    "backend/app/Models/LegalEntity.php:122 (scopeOfForm)",
+    "LegalChoiceController::view (GET legal/choices/view): places and activities only",
+    "backend/resources/js/components/legal/ViewChoices.vue",
+    "backend/resources/js/pages/legal/StatusPage.vue",
+    "backend/resources/js/pages/legal/EntitiesPage.vue",
+    "grep legal_form over backend/resources/js and mobile/lib: nothing"
+   ],
+   "where": "backend/resources/js/components/legal/ViewChoices.vue, the legal_view.dart of the phone, and LegalChoiceController on the server",
+   "state": "open"
+  },
+  "S1.10": {
+   "piece": "center",
+   "section": "2 (R2.31)",
+   "rows": [
+    "R2.31"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "Cash Flow Forecast, What-if, budgets: tax/legal liabilities, timing, estimated compliance costs",
+   "missing": "No budget can be set for legal or compliance costs, and their forecast stands beside no budget. The budget page offers only registered figures, and no legal cost is one of them (recorded taxes are). The cash flow forecast and what-if parts of the sentence are there on both clients; the row names the budget engine in its text and leaves it out of what it says is done.",
+   "lookedAt": [
+    "backend/app/Domain/Budgeting/BudgetMeasure.php",
+    "backend/app/Domain/Intelligence/MetricRegistry.php",
+    "grep 'budget' over the legal domain, its providers and controllers and the legal pages of both clients: nothing about business budgets",
+    "docs/v4/ARCHITECTURE_AND_REUSE.md:2162-2164 (planned it and says a metric is needed first)",
+    "row R2.31"
+   ],
+   "where": "backend/app/Domain/Intelligence/MetricRegistry.php and backend/app/Domain/Budgeting",
+   "state": "open"
+  },
+  "S6.1": {
+   "piece": "taxes",
+   "section": "10 (R10.20, R10.5, R10.15)",
+   "rows": [
+    "R10.5",
+    "R10.15",
+    "R10.20"
+   ],
+   "kind": "wrong",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "Corporate Income Tax ... «دعم حساب تقديري للضرائب»",
+   "missing": "A tax on profit with bands (nought up to an amount, a percentage above it) is charged by its bands only in the simulator. In the tax center the same two approved rules give 'two approved rules cover this entity and state different percentages' and no figure. With only the upper band approved, its percentage is charged on the whole profit, so the estimate and everything that reads it is too high, and nothing says so.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Simulation/ChargeBasis.php band() (its own example is taxable_profit:0-375000:AED)",
+    "backend/app/Domain/Legal/Simulation/ProfitTax.php:70",
+    "backend/app/Domain/Legal/Tax/CorporateTaxComputation.php:330-375 charge()",
+    "backend/app/Domain/Legal/Rules/RatesForEntity.php rate() and about()",
+    "backend/app/Domain/Legal/Tax/RateBasis.php of()",
+    "backend/app/Providers/Legal/ProfitTaxStated.php, RuleWorkings.php, BooksFilingFigures.php, TaxAlternatives.php",
+    "search 'taxable_profit:' in backend/tests: only ScenarioMoneyTest and ScenarioRunsTest",
+    "search band, bracket, slice in docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md: nothing"
+   ],
+   "where": "backend/app/Domain/Legal/Tax/CorporateTaxComputation.php and backend/app/Domain/Legal/Rules/RatesForEntity.php",
+   "state": "open"
+  },
+  "S6.2": {
+   "piece": "ask",
+   "section": "9 and 10 (R9.2, R9.4, R9.9, R10.26)",
+   "rows": [
+    "R9.2",
+    "R9.4",
+    "R9.9",
+    "R10.26"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "«دولة الشركة وتصنيفها القانوني والضريبي» ... «وفق التصنيف الفعلي لكل شركة»",
+   "missing": "How a company is classified for tax, and how many people it employs, is recorded for one country, and several such records stand side by side. A rule reads the one recorded last, whatever country it was recorded for and whatever country the rule belongs to. A US rule on Form 5472 or a pro forma 1120 can be answered with the classification recorded for the Emirates. The duty or the form then applies, or does not, wrongly and with no doubt shown.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Obligations/FactEvidence.php:410-515 (takes the first fact) and 694-705 (ordered by effective_from and id only)",
+    "backend/app/Domain/Legal/LegalFactKey.php:256-283 ONE_STATE_FOR_EACH (one per jurisdiction_code)",
+    "backend/app/Domain/Legal/Obligations/ObligationEngine.php consider(): gather() is given no place",
+    "backend/app/Domain/Legal/Obligations/EntityVerdict.php",
+    "backend/app/Domain/Legal/Tax/FormsAskedFor.php",
+    "backend/app/Domain/Legal/Tax/UsClassification.php:76-87 and CrossBorder/Payment.php:139-143, which do choose by country",
+    "FactEvidenceTest.php:273-294 (two classifications, no country)"
+   ],
+   "where": "backend/app/Domain/Legal/Obligations/FactEvidence.php",
+   "state": "open"
+  },
+  "S6.3": {
+   "piece": "taxes",
+   "section": "10 (R10.19, R10.1)",
+   "rows": [
+    "R10.1",
+    "R10.19"
+   ],
+   "kind": "claimed but not so",
+   "size": "large",
+   "sure": "certain",
+   "owner": "Sales Tax. VAT. GST. Withholding Tax ... «حسب انطباق القواعد»",
+   "missing": "A company registered for VAT or GST in a second country can record that registration and gets the duty to file there, but no estimate, return figure, balance or cash figure for it. Tax on value added, withholding and sales tax are worked out for the company's own country only. The other country's form says that no approved rule works the tax out from these books, even where that country's rules are approved. Row R10.19 says 'per jurisdiction'.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Tax/RatesInForce.php:44-46 over()",
+    "backend/app/Domain/Legal/Tax/VatReturn.php:66 and 192",
+    "backend/app/Domain/Legal/Tax/WithholdingRates.php:57",
+    "backend/app/Domain/Legal/Tax/SalesTaxByPlace.php:56",
+    "backend/app/Domain/Legal/Tax/TaxPosition.php:616",
+    "backend/app/Providers/Legal/TaxBalances.php charged() ('Both are the entity's own country's')",
+    "backend/app/Providers/Legal/BooksFilingFigures.php inPlace()",
+    "backend/app/Providers/Legal/RuleWorkings.php",
+    "search foreign_vat: read only by TaxRegistrations.php and Domain/Tax/TaxConsistency.php"
+   ],
+   "where": "backend/app/Domain/Legal/Tax and backend/app/Providers/Legal",
+   "state": "open"
+  },
+  "S6.4": {
+   "piece": "taxes",
+   "section": "8, step 4 of a change (R8.23)",
+   "rows": [
+    "R8.23"
+   ],
+   "kind": "wrong",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«تحليل الأثر المالي والقانوني»",
+   "missing": "When a change of law or a new version of the rules moves a percentage of profit tax, withholding, digital services or sales tax, the page of the change and the page of the version state an estimated cost of nought. Only sales placed under the VAT or GST rule are added up, so for any other tax the sum starts and ends at nought and is called complete. A changed limit, penalty, relief or ended rule has no money figure at all.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Monitoring/ImpactFigure.php ofRates() (shapes matched by rule_version_id) and ratesProposed()",
+    "backend/app/Domain/Legal/Packs/PackImpact.php:80 and 215-231 ratesThatMove() (any tax)",
+    "backend/app/Domain/Legal/Tax/TaxPosition.php",
+    "backend/resources/js/components/legal/source/WhomItConcerns.vue",
+    "backend/resources/js/components/legal/law/PackEffect.vue",
+    "mobile/lib/ui/screens/legal/change_screen.dart and pack_screen.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Monitoring/ImpactFigure.php and backend/app/Domain/Legal/Packs/PackImpact.php",
+   "state": "open"
+  },
+  "S6.5": {
+   "piece": "when",
+   "section": "10 and 9 (R10.12, R10.13)",
+   "rows": [
+    "R10.12",
+    "R10.13"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«مراقبة حدود التسجيل، والتنبؤ بموعد الوصول إليها»",
+   "missing": "How near a company is to a registration limit, the warning before it and the forecast of the day are given for its home place only. The limit of a country or state where it has a branch, another registration or only customers is on no page and in no warning. Where it only has customers, the rule is not asked at all unless somebody recorded that country as a market, a shipment or a presence, and a rule that reads nothing but the sales into the country is left out even then.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Derived/ThresholdPosition.php:144-156",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalThresholdController.php",
+    "backend/app/Domain/Legal/Monitoring/Watch/LimitWatcher.php",
+    "backend/app/Domain/Legal/Obligations/ObligationEngine.php:950-959 reaches()",
+    "backend/app/Domain/Legal/EntityJurisdictions.php dealtWith()",
+    "backend/app/Domain/Legal/CrossBorder/RecordedDealings.php reach()",
+    "backend/resources/js/pages/legal/ThresholdsPage.vue",
+    "mobile/lib/ui/screens/legal/thresholds_screen.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Derived/ThresholdPosition.php and backend/app/Domain/Legal/Obligations/ObligationEngine.php",
+   "state": "open"
+  },
+  "S6.6": {
+   "piece": "ask",
+   "section": "10 and 9 (R9.8, R10.25)",
+   "rows": [
+    "R9.8",
+    "R10.25"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "Economic Nexus ... «الدول التي يوجد فيها العملاء» ... «مع دعم الولايات»",
+   "missing": "No rule can ask how much was sold into one state of a country, or how many sales were made there. The figures a rule may read are cut by country only, although the customer's state is mirrored and already used for sales tax. The nexus and registration limits of US states (so much sold, or so many sales, into that state) therefore cannot be answered from the books. A limit can be compared only with four figures of the whole company, not even with the sales into one country.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Derived/DealingFigure.php catalogue()",
+    "backend/app/Domain/Legal/Rules/RuleInputs.php:370-388 (a two-letter country only)",
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php:300 and 593 ('measures')",
+    "backend/app/Domain/Legal/Derived/DerivedFigure.php",
+    "backend/app/Providers/Legal/BooksOfDealings.php",
+    "backend/app/Domain/Legal/Tax/SalesTaxByPlace.php:42-44 and backend/app/Providers/Legal/LinesOfTrade.php:183 (state_name is there)",
+    "backend/app/Domain/Legal/Tax/TaxStanding.php aboutAPlace()"
+   ],
+   "where": "backend/app/Domain/Legal/Derived/DealingFigure.php and backend/app/Providers/Legal/BooksOfDealings.php",
+   "state": "open"
+  },
+  "S6.7": {
+   "piece": "ask",
+   "section": "9 (R9.2, R9.9, R9.13, R9.14, R9.26)",
+   "rows": [
+    "R9.2",
+    "R9.9",
+    "R9.13",
+    "R9.14",
+    "R9.26"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«تصنيفها القانوني» ... «المستودعات والفروع» ... «التسجيلات والتراخيص القائمة»",
+   "missing": "A rule cannot ask for the legal form of a company, the day it was formed, whether it is registered, or whether it has a branch or a warehouse on its own register. 'A joint-stock company must...' or 'whoever is registered files a VAT return' cannot be written, so a return falls on every company of the place. A warehouse on the company's register leaves a rule about warehouses unanswered until it is typed in again as a presence, and a branch is no kind of presence. The field 'Starts with the first period after registration' is offered when a rule is written and read by nothing.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Rules/RuleInputs.php SOURCES",
+    "backend/app/Domain/Legal/LegalFactKey.php",
+    "backend/app/Domain/Legal/Rules/RecordAttribute.php catalogue()",
+    "backend/app/Domain/Legal/Derived/DerivedFigure.php and OwnershipFigure.php",
+    "backend/app/Domain/Legal/CrossBorder/RecordedDealings.php presences() (cross_border_presences only)",
+    "backend/app/Domain/Legal/Obligations/FactEvidence.php:249-255",
+    "backend/app/Domain/Legal/Tower/CoverageByKind.php ('No rule can read the kind itself off a record')",
+    "search first_period_after_registration: only RuleOutcome.php:409 and the dictionaries"
+   ],
+   "where": "backend/app/Domain/Legal/Rules/RuleInputs.php and backend/app/Domain/Legal/Obligations/FactEvidence.php",
+   "state": "open"
+  },
+  "S6.8": {
+   "piece": "when",
+   "section": "10 and 9 (R10.6, R9.13, R9.18)",
+   "rows": [
+    "R9.13",
+    "R9.18",
+    "R10.6"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«دعم الفترات المتحركة والفترات المالية المختلفة»",
+   "missing": "The number of days between returns that an authority gave a company is asked with each registration on both clients and only shown back. No duty, return or due date reads it. A quarter is always January to March and so on, and a rule cannot say 'a quarter of the company's own financial year'. A company whose authority gave it other quarters (February to April) or monthly returns gets the wrong periods and the wrong due dates.",
+   "lookedAt": [
+    "search filing_period_days: TaxRegistrations.php:92, EntityRecords.php:229, useRecordActs.js:161, entityWords.js:229, company_forms.dart:1002, company_words.dart:365 (asked and shown only)",
+    "backend/app/Domain/Legal/Obligations/ObligationPeriod.php containing()",
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php PERIODS",
+    "backend/app/Domain/Legal/Derived/DerivedFigures.php:536",
+    "backend/app/Domain/Legal/Profile/FiscalCalendar.php (its quarters are used only by the closing)"
+   ],
+   "where": "backend/app/Domain/Legal/Obligations/ObligationPeriod.php and ObligationEngine.php",
+   "state": "open"
+  },
+  "S6.9": {
+   "piece": "when",
+   "section": "9 (R9.18, R9.22)",
+   "rows": [
+    "R9.18",
+    "R9.22"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«لا أريد الاعتماد فقط على إدخال الالتزامات يدوياً»",
+   "missing": "Duties are placed only for the period that contains today. A company entered in January, or a country whose rules are approved in the middle of a year, gets no duty for last quarter's or last year's return that is still to be filed or already late, and nothing says that one is missing. Somebody has to add it by hand, or run a console command for an earlier day.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Obligations/ObligationPeriod.php ('Only the period containing the date asked about')",
+    "backend/app/Domain/Legal/Obligations/ObligationEngine.php consider()",
+    "backend/app/Jobs/EvaluateLegalObligations.php:117, ReevaluateLegalEntity.php:83, ReevaluateAfterChange.php:120 (no earlier day)",
+    "backend/app/Domain/Legal/Officer/Steps/Duties.php:46",
+    "backend/app/Console/Commands/EvaluateObligations.php (--as-of)",
+    "backend/app/Domain/Legal/Obligations/DutiesByHand.php (earlier periods, by hand only)",
+    "backend/app/Domain/Legal/Audit/FindingType.php (no finding of a missing return)"
+   ],
+   "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php and backend/app/Jobs",
+   "state": "open"
+  },
+  "S6.10": {
+   "piece": "when",
+   "section": "10 and 9 (R9.19, R10.12)",
+   "rows": [
+    "R9.19",
+    "R10.12"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«المشروطة بحدود مالية أو أحداث معينة»",
+   "missing": "When a registration limit was really passed, no page, duty, warning or calendar says on which day, nor by when the company must register. A limit can name the rule that sets the last day, but only the simulator reads it. The real duty says that this kind of duty does not fall due on a date. Row R9.19 asks for the day to be recorded.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Obligations/ObligationEngine.php:379-386",
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php:304-307 (dated_by of a limit)",
+    "backend/app/Domain/Legal/Obligations/DeadlineResolver.php:110 and 265",
+    "backend/app/Domain/Legal/Simulation/ScenarioThresholds.php:273-325",
+    "backend/app/Domain/Legal/Rules/DutyEvent.php (no event for a passed limit)",
+    "backend/app/Domain/Legal/Derived/ThresholdPosition.php",
+    "search register_by in both clients: only scenarioTables.js and scenario_tables.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Derived/ThresholdPosition.php and the limits page of both clients",
+   "state": "open"
+  },
+  "S6.11": {
+   "piece": "law",
+   "section": "7 and 6 (R7.14, R6.19)",
+   "rows": [
+    "R6.19",
+    "R7.14"
+   ],
+   "kind": "not built",
+   "size": "large",
+   "sure": "certain",
+   "owner": "Live Regulatory Research ... «يستطيع الذكاء الاصطناعي البحث عن»",
+   "missing": "Nothing looks for laws, authorities or sources. A model reads only texts that somebody already brought in and accepted, one place and one subject at a time, and drafts only rules: not the authorities of a place, and not where its law is published. The internet is read only by the hourly look at sources already on the register, and nobody can ask for one to be read now. The product's list of what it is missing names no research service, so a reader is not told that this part is absent.",
+   "lookedAt": [
+    "backend/app/Domain/Ai/Research (ChangeExplainer, RuleDrafter, RulesInBrief only)",
+    "backend/app/Domain/Ai/Tools/Definitions (26 tools, none searches)",
+    "backend/app/Domain/Legal/Packs/Research",
+    "backend/app/Domain/Legal/Fetch/SourceFetcher.php (called only by Jobs/CheckLegalSource.php)",
+    "backend/routes/api.php, the sources block (no address to read one now)",
+    "backend/app/Domain/Legal/Capabilities/Prerequisite.php",
+    "search web_search, live research, discover source in app, config and dictionaries: only Odoo's web_search_read"
+   ],
+   "where": "backend/app/Domain/Ai/Research and backend/app/Domain/Legal/Fetch",
+   "state": "open"
+  },
+  "S6.12": {
+   "piece": "run",
+   "section": "10 and 7 (tax settings, no row of its own)",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Human Review & Approval",
+   "missing": "A change of a company's tax settings waits until a second person agrees, and the server answers that nothing has changed yet. The page says 'Saved', goes back to the old values, and shows neither the waiting change nor whose agreement it needs. Agreeing, refusing and taking it back have addresses that no page calls, although the notice about it sends the person to exactly this page. Only somebody who may also open the center's approvals page can decide it.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/TaxController.php:110-146, 213 and 280 (202, waits, waiting, may, withheld)",
+    "backend/routes/api.php:1148-1168 (tax/changes)",
+    "backend/app/Http/Controllers/Api/V1/TaxChangeController.php",
+    "backend/resources/js/pages/legal/TaxPage.vue:118-138",
+    "backend/resources/js/components/legal/LegalDialog.vue:22",
+    "backend/app/Domain/Legal/Work/RequestedRecords.php READ_ON",
+    "search tax/changes in backend/resources/js and mobile/lib: nothing"
+   ],
+   "where": "backend/resources/js/pages/legal/TaxPage.vue",
+   "state": "open"
+  },
+  "S6.13": {
+   "piece": "law",
+   "section": "7 and 6 (R7.13)",
+   "rows": [
+    "R7.13"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Legal Source Verification; only real authoritative sources may activate real packs",
+   "missing": "A rule goes into force on any accepted text, also on one still marked 'unverified' and on one from a source marked as supplied by a user or as secondary. The row says that a rule may not become active without a verified, authoritative source. Nothing in the server or the database refuses it.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/LegalRuleRegistry.php:698-757 activationProblemsWith() (asks only for an accepted text)",
+    "backend/app/Domain/Legal/SourceRegistry.php:708-732 acceptanceProblemsWith()",
+    "migration 2026_12_30_100000, trigger premier_rule_version_cites_its_source",
+    "backend/app/Models/LegalSource.php:74 AUTHORITATIVE_TIERS, read only in Packs/Research/PlaceResearch.php:86"
+   ],
+   "where": "backend/app/Domain/Legal/LegalRuleRegistry.php",
+   "state": "open"
+  },
+  "S6.14": {
+   "piece": "taxes",
+   "section": "10 and 9 (R10.11, R10.5, R10.12)",
+   "rows": [
+    "R10.5",
+    "R10.11",
+    "R10.12"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«والعملات والإعفاءات والاستثناءات حسب القاعدة المعتمدة»",
+   "missing": "Two things a law says about currency can be written into a rule and never worked out. A rule that asks for the exchange rates the authority itself publishes leaves every sale in another currency without a figure, because those rates can be recorded nowhere: rates come from Odoo only. And a registration limit in another currency than the books is never compared, because a limit has no field that says at which day's rate, so it stays unknown for good.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Tax/TaxCurrency.php:114-140 refusal()",
+    "backend/app/Domain/Legal/Tax/RateTerms.php (authority_published is offered)",
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php (conversion_basis for a rate, none for a limit)",
+    "backend/app/Domain/Legal/Derived/ThresholdPosition.php stand()",
+    "search currency_rates: written only by Sync/Mappers/CurrencyRateMapper.php, no address in routes/api.php",
+    "TaxWorkingTest.php:180-197 (the refusal)"
+   ],
+   "where": "backend/app/Domain/Legal/Tax/TaxCurrency.php and backend/app/Domain/Legal/Derived/ThresholdPosition.php",
+   "state": "open"
+  },
+  "S6.15": {
+   "piece": "ask",
+   "section": "6 (R6.12, R6.17)",
+   "rows": [
+    "R6.12",
+    "R6.17"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "«النسب والإعفاءات»",
+   "missing": "What a percentage is a share of has to be typed as a code word (input_tax, expense_added_back, income_left_out, customs_value, customs_value_plus_duty, employer_salary, employee_salary, employer_per_person, employee_per_person, taxable_profit:from-to:CUR) in a free text field called 'Taken on'. No page, hint or message lists these words, and the model that drafts rules is not told them. Any other words are read as a rate on the tax itself: 'half of the tax on purchases may be recovered' becomes a second rate of 50% on sales.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php (RATE, basis is text)",
+    "backend/app/Domain/Legal/Rules/RuleGrammar.php kind() and lists() (no list, no hint)",
+    "backend/app/Domain/Legal/Tax/RateBasis.php",
+    "backend/app/Domain/Legal/Simulation/ChargeBasis.php",
+    "backend/app/Domain/Legal/Tax/RatesInForce.php:115-126",
+    "backend/lang/en/legal_rules.php:241 and 299-307",
+    "backend/resources/js/pages/legal/WriteRulePage.vue",
+    "backend/app/Domain/Ai/Research/RulesInBrief.php",
+    "the words are listed only in docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md"
+   ],
+   "where": "backend/app/Domain/Legal/Rules/RuleOutcome.php and RuleGrammar.php",
+   "state": "open"
+  },
+  "S6.16": {
+   "piece": "lawphone",
+   "section": "6, 7 and 10 (R6.5, R6.23)",
+   "rows": [
+    "R6.5",
+    "R6.23"
+   ],
+   "kind": "web only",
+   "size": "large",
+   "sure": "certain",
+   "owner": "«إضافة أي دولة أو ولاية أو منطقة حرة أو نطاق قانوني من لوحة الإدارة»",
+   "missing": "On the phone nobody can add or correct a place, an authority, a weekend or a year's holidays; begin, try out, send for approval, publish or withdraw a version of a place's rules; take one in from a file or hand one out; write a rule, name its text, set its cases or put it in force; answer a rule that a model drafted; settle whether two rules are one; or see and change a company's tax settings. The parity document lists these under 'Only on the web', though they are neither sources nor credentials.",
+   "lookedAt": [
+    "mobile/lib/data/rules_repository.dart ('This app reads them. They are written, approved and published at a computer.')",
+    "mobile/lib/data/tax_repository.dart",
+    "backend/resources/js/api/endpoints.js (places, packs, rules, tax settings)",
+    "mobile/lib/ui/screens/legal/jurisdiction_screen.dart, pack_screen.dart, rule_version_screen.dart, rules_screen.dart",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'Only on the web': 'writing the law' and 'tax settings'"
+   ],
+   "where": "mobile/lib/data/rules_repository.dart and mobile/lib/ui/screens/legal",
+   "state": "open"
+  },
+  "S6.17": {
+   "piece": "ask",
+   "section": "9 (R9.10, R9.7)",
+   "rows": [
+    "R9.7",
+    "R9.10"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«المنتجات والخدمات والاشتراكات» ... «المشتريات والمصروفات»",
+   "missing": "A rule that finds duties cannot ask what a company sells: a question about a sale is refused for a duty. Subscriptions are mirrored, but the legal side reads them only to check invoices. A digital supply is known only where a person classified the product or described the shipment. Nor can a rule ask for imports, or for purchases on which the buyer owes the tax (reverse charge): the only figures of purchases are the whole and the taxed part. Both rows say so under what remains.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Obligations/FactEvidence.php:239-247",
+    "backend/app/Domain/Legal/Tax/SaleAttribute.php",
+    "backend/app/Domain/Legal/Derived/DerivedFigure.php",
+    "backend/app/Domain/Legal/Rules/RecordAttribute.php SUPPLY_KIND and CrossBorder/Crossings.php recordedWithin() (described or classified supplies only)",
+    "backend/app/Domain/Legal/Monitoring/Watch/InvoiceWatcher.php",
+    "search REVERSE_CHARGE in backend/app/Domain/Legal: only VatReturn and PostedTax"
+   ],
+   "where": "backend/app/Domain/Legal/Derived and backend/app/Domain/Legal/Rules/RuleInputs.php",
+   "state": "open"
+  },
+  "S6.18": {
+   "piece": "taxes",
+   "section": "10 (R10.20)",
+   "rows": [
+    "R10.20"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "State Tax ... «مع دعم الولايات والاختلافات الفيدرالية والمحلية»",
+   "missing": "The profit tax of a company taxable in two states is refused because no approved rule says how its profit is divided between them, but there is no kind of rule and no field in which anybody could write that. Profit earned in another country has nowhere to be recorded either.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Tax/ProfitTaxPlaces.php shareOf()",
+    "backend/app/Domain/Legal/Rules/RuleOutcome.php KINDS and FIELDS",
+    "docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md:189",
+    "row R10.20, 'remains'"
+   ],
+   "where": "backend/app/Domain/Legal/Tax/ProfitTaxPlaces.php and backend/app/Domain/Legal/Rules/RuleOutcome.php",
+   "state": "open"
+  },
+  "S6.19": {
+   "piece": "law",
+   "section": "8 and 7 (R8.9, R8.10, R8.14, R7.4)",
+   "rows": [
+    "R7.4",
+    "R8.9",
+    "R8.10",
+    "R8.14"
+   ],
+   "kind": "server only",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "«الترجمة والتفسير» ... «تاريخ النشر» ... «شروط الانطباق والاستثناءات» ... «درجة الثقة»",
+   "missing": "With every legal text the server can keep a translation and its language, conditions and exceptions, and a degree of confidence. Neither client has a field for them, and neither shows them on the text. (The word search would show a piece of a translation, but nobody can enter one.) The day of publication is asked and then shown nowhere, and an interpretation can be read only where the original words are not kept. On the phone the page of a rule does not say how far the texts behind it were checked, which the web page does.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalSourceController.php:340-361 storeVersion() and 755-790 presentVersion()",
+    "backend/resources/js/lib/legalSources.js:96-109 textFields",
+    "backend/resources/js/components/legal/source/TextsOnRecord.vue",
+    "mobile/lib/ui/screens/legal/source_pieces.dart (textAsks) and source_screen.dart:195-330",
+    "backend/resources/js/components/legal/compliance/panels/KnowledgePanel.vue and mobile/lib/ui/screens/legal/compliance_panels.dart:777",
+    "backend/resources/js/components/legal/law/TextsBehind.vue:75 against rule_version_screen.dart _texts()",
+    "search applicability_note, exceptions_note, translation_language, published_on in both clients"
+   ],
+   "where": "backend/resources/js/lib/legalSources.js, backend/resources/js/components/legal/source and mobile/lib/ui/screens/legal/source_pieces.dart",
+   "state": "open"
+  },
+  "S6.20": {
+   "piece": "law",
+   "section": "8 and 6 (R8.16, R6.3, R6.5, R6.8, R6.14)",
+   "rows": [
+    "R6.3",
+    "R6.5",
+    "R6.8",
+    "R6.14",
+    "R8.16"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "«تحديد الشركات والأنشطة المتأثرة» ... «إظهار حالة تغطية كل دولة وقواعدها»",
+   "missing": "Things the server holds and no page offers. The activities a change of law affects are answered and not shown. The authority a source belongs to is shown and never asked. A version or a rule cannot be marked researched, verified, unavailable or unsupported: the pages send only 'reviewed'. A place cannot be switched off, and if it is, through the address, its rules go on bringing duties. The start of a place's financial year can be set only through the address, and nothing reads it.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/SourceChangeController.php:190-194 against WhomItConcerns.vue, ChangePage.vue and change_screen.dart (no activity in any)",
+    "LegalSourceController.php:181 and 224 (authority_id) against sourceFields in legalSources.js and source_pieces.dart",
+    "backend/resources/js/pages/legal/PackPage.vue:109 and RuleVersionPage.vue:97",
+    "backend/app/Http/Controllers/Api/V1/Legal/JurisdictionController.php:73, 168 and 214 (is_active)",
+    "backend/app/Domain/Legal/Rules/RulesInForce.php and LawOfAPlace.php (is_active is not read)",
+    "backend/app/Domain/Legal/JurisdictionRegistry.php:435-463 (fiscal_year_start_month and day)"
+   ],
+   "where": "backend/resources/js/components/legal/source, backend/resources/js/pages/legal, mobile/lib/ui/screens/legal and backend/app/Domain/Legal/Rules/RulesInForce.php",
+   "state": "open"
+  },
+  "S11.1": {
+   "piece": "when",
+   "section": "11 (R11.20, R11.21)",
+   "rows": [
+    "R11.20",
+    "R11.21"
+   ],
+   "kind": "not built",
+   "size": "large",
+   "sure": "likely",
+   "owner": "دعم Historical Compliance Audit بأثر رجعي منذ تأسيس الشركة حسب توفر البيانات والقوانين السارية وقت كل معاملة",
+   "missing": "Looking back from the day a company was formed does two things: it runs the checks on the books, and it compares the tax recorded on SALES with the rate in force on each sale's date. Nobody can ask which returns, licence renewals, registrations or registration limits the law of an earlier year required and were missed, nor whether purchase tax, withholding or profit tax of that year was right under its rules. A duty is worked out only for the period that holds today, an event more than twelve months back is only counted and the count is shown nowhere, limits are judged as at today, and a past date can be given to the duty engine only on the server's command line.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Audit/HistoricalAudit.php and FindingType.php (five kinds of finding, all about recorded sales tax)",
+    "backend/app/Domain/Legal/Obligations/ObligationPeriod.php ('It does not enumerate a history')",
+    "backend/app/Domain/Legal/Obligations/ObligationEngine.php:464 (too_long_ago is counted and read nowhere), Happenings::LOOKED_AT_FOR_MONTHS = 12",
+    "backend/app/Console/Commands/EvaluateObligations.php --as-of (console only)",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalThresholdController.php (as at today only), WhatAppliesController (takes no date)",
+    "backend/app/Domain/Legal/Tax/FiledTax.php, TaxesOnRecord.php (only periods something is on record about)",
+    "words legal.audit.law.* and legal.audit.years.* in backend/resources/js/i18n/en.js",
+    "grep past period|backfill|from formation|crossed_on in Domain/Legal and Providers"
+   ],
+   "where": "backend/app/Domain/Legal/Audit/ with backend/app/Domain/Legal/Obligations/ObligationEngine.php, then AuditPage.vue / AuditComparisonPage.vue and audit_screen.dart / audit_comparison_screen.dart",
+   "state": "open"
+  },
+  "S11.2": {
+   "piece": "file",
+   "section": "13 (R13.18, R13.19)",
+   "rows": [
+    "R13.18",
+    "R13.19"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "يجب تأسيس XBRL/iXBRL بطريقة صحيحة تدعم Taxonomies وMapping؛ Annual Reports",
+   "missing": "Annual accounts filed as XBRL or iXBRL, or on an authority's form, can carry eight totals only: assets, liabilities, equity, and five lines of profit and loss. No cash flow figure, no single line of a statement (cash, inventories, receivables, although the platform's own balance sheet works them out), no figure of the year before and no breakdown by dimension can be given a concept. An amount somebody types cannot be given a money concept either, and it stops the document. Real annual accounts can therefore not be tagged, whatever taxonomy is loaded.",
+   "lookedAt": [
+    "backend/app/Providers/Legal/BooksFilingFigures.php (FIGURES: 3 of the balance sheet, 5 of profit and loss, no cash flow)",
+    "backend/app/Domain/Legal/Filings/InstanceFacts.php (every fact takes the filing's own from and to; no dimension)",
+    "backend/app/Domain/Legal/Filings/TaxonomyLibrary.php::map (concept_of_another_kind for a typed amount)",
+    "backend/app/Domain/Reporting/Statements/BalanceSheet.php (has every line)",
+    "docs/v4/FILING_VALIDATION_MATRIX.md line 39"
+   ],
+   "where": "backend/app/Providers/Legal/BooksFilingFigures.php, backend/app/Domain/Legal/Filings/InstanceFacts.php, backend/app/Domain/Legal/Filings/TaxonomyLibrary.php",
+   "state": "open"
+  },
+  "S11.3": {
+   "piece": "work",
+   "section": "12 (R12.5)",
+   "rows": [
+    "R12.5"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "Bank Reconciliation",
+   "missing": "The closing page shows each bank account's balance in the books and what is not matched yet, and never the bank statement beside it, although statements entered in Odoo are now copied here and the financial audit compares them. A person can tick the step that bank and cash are reconciled, and the period can be approved, while the audit holds an open finding that bank and books are apart in that very month. The closing page neither shows that finding nor links to it; it only says that the audit does the comparing. The row still says that no bank statement is mirrored, which is no longer so.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/Statements/LiquidityJournals.php (statement_balance_compared is always unavailable)",
+    "backend/app/Domain/Intelligence/Audit/BooksAudit.php FOR_A_CLOSE and runForTheBooks (BankStatementAgreement left out on purpose)",
+    "backend/app/Providers/Legal/BooksLedgerReview.php",
+    "backend/app/Domain/Sync/MapperRegistry.php, BankStatementLineMapper.php; backend/app/Domain/Intelligence/Audit/BankBalances.php (used by the audit check only)",
+    "backend/app/Domain/Legal/Closing/ChecklistRegistry.php:58 (bank_and_cash_reconciled is a person's tick)",
+    "backend/resources/js/components/legal/closing/ClosingFigures.vue, mobile/lib/ui/screens/legal/closing_figures.dart",
+    "rows.py 12: R12.5 'remains'"
+   ],
+   "where": "backend/app/Domain/Reporting/Statements/LiquidityJournals.php, backend/app/Providers/Legal/BooksLedgerReview.php, ClosingFigures.vue, closing_figures.dart",
+   "state": "open"
+  },
+  "S11.4": {
+   "piece": "law",
+   "section": "15 (R15.2, R15.16, R15.17)",
+   "rows": [
+    "R15.2",
+    "R15.16",
+    "R15.17"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "دعم ملفات امتثال تختلف باختلاف النشاط، وليس فقط الدولة",
+   "missing": "What the law usually asks about for each activity (sector rules, licensing, customs, data protection and so on) is declared for every activity and sent by the server with each one, and neither client shows it. The legal pages an activity is said to open are read by nobody. Until a rule is approved, a cosmetics importer and a software house see the same sentence, 'No approved rule brings it a requirement', and nothing of what is worth researching for their own trade. The acceptance words of R15.16 (verified) ask for the activities with their obligation families.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalIndustryController.php:93-97 ('topics' per activity)",
+    "backend/app/Domain/Business/Profiles/ActivityRegistry.php and BusinessActivity.php (obligationFamilies, legalSections)",
+    "grep topics|obligation_families|legal_sections in IndustriesPage.vue, components/legal/industries/, lib/legalIndustries.js, industries_screen.dart, activity_screen.dart, models/legal_industries.dart: no reader",
+    "legal.industries.* in both dictionaries: no word for it"
+   ],
+   "where": "backend/resources/js/components/legal/industries/ActivityRows.vue and mobile/lib/ui/screens/legal/activity_screen.dart",
+   "state": "open"
+  },
+  "S11.5": {
+   "piece": "ask",
+   "section": "14 (R14.2)",
+   "rows": [
+    "R14.2"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "B2B وB2C",
+   "missing": "Nobody can see how much was sold in a period to businesses and how much to individuals, by country, nor how many sales went to a customer whose character is not known. The page by country has one line per country and no such cut, and the analysis pages have no such grouping. It is said only for one document at a time, or where an approved rate happens to ask for it. The row is marked tested, and its acceptance words ask for exactly this split per period with a named count of the unknown.",
+   "lookedAt": [
+    "backend/app/Providers/Legal/BooksOfDealings.php and backend/app/Domain/Legal/Derived/DealingsShown.php (cut by country, document type and own entity)",
+    "backend/resources/js/pages/legal/DealingsPage.vue, mobile/lib/ui/screens/legal/dealings_screen.dart",
+    "backend/app/Domain/Intelligence/DimensionRegistry.php",
+    "backend/app/Providers/Legal/LinesOfTrade.php::by (could already cut by CUSTOMER_IS_A_BUSINESS; asked only by a rate decision)",
+    "grep b2b|b2c|consumer|customer_is_a_business|is_company over server and both clients: CrossingPage.vue and crossing_screen.dart only"
+   ],
+   "where": "backend/app/Providers/Legal/BooksOfDealings.php, backend/app/Domain/Legal/Derived/DealingsShown.php, DealingsPage.vue, dealings_screen.dart",
+   "state": "open"
+  },
+  "S11.6": {
+   "piece": "company",
+   "section": "14 (R14.23)",
+   "rows": [
+    "R14.23"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "مع متابعة العقود والفواتير والمستندات والتسويات بين الشركات",
+   "missing": "The calendar page says 'Every date on record', and two kinds of date between companies are not in it: the last day of an agreement (loan, shared cost, management fee, royalty) and the day a declared dividend is payable. No notice knows them either. A loan between two companies can run out with nobody told, unless its paper was also filed as a document with an end date of its own.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Calendar/LegalCalendar.php and Calendar/Dates/ (fourteen readers, none for agreements)",
+    "backend/app/Providers/Legal/DatedNotices.php TOLD",
+    "grep IntercompanyArrangement over backend/app: no calendar, notice or monitoring file among the readers",
+    "backend/app/Domain/Legal/CrossBorder/Arrangements.php (effective_to, payable_on are kept)",
+    "legal.calendar.subtitle in both dictionaries"
+   ],
+   "where": "backend/app/Domain/Legal/Calendar/Dates/ and backend/app/Providers/Legal/DatedNotices.php",
+   "state": "open"
+  },
+  "S11.7": {
+   "piece": "run",
+   "section": "11 (R11.11, R11.12, R11.15)",
+   "rows": [
+    "R11.11",
+    "R11.12",
+    "R11.15"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "likely",
+   "owner": "تحويلات المالك والشركاء. القروض وتوزيعات الأرباح. الإيرادات المؤجلة.",
+   "missing": "Five checks (owner movements, loans and dividends, deferred revenue, stock against the books, fixed assets) answer 'not checked' until somebody says which accounts are which. On the phone nobody can say it: the audit screen only writes that it is recorded on the web, under account categories. The V4 parity document does not name this among what stays on the web.",
+   "lookedAt": [
+    "backend/resources/js/components/AccountRoleSheet.vue, pages/admin/AccountCategoriesPage.vue, admin/account-roles in endpoints.js:1474",
+    "mobile/lib/ui/screens/legal/audit_pieces.dart:761-770 (legal.audit.classifyOnTheWeb)",
+    "grep account-roles|accountRoles over mobile/lib: nothing",
+    "readers of AccountRoles: OwnerMovements, LoansAndDistributions, DeferredRevenue, StockAgainstBooks, FixedAssets",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md 'Only on the web': not there (docs/v3/FEATURE_PARITY_MATRIX.md:177 keeps account classification on the web as administration)"
+   ],
+   "where": "mobile/lib/ui/screens/legal/ (a sheet opened from audit_pieces.dart) and mobile/lib/data/audit_repository.dart, or a named entry in the V4 parity document",
+   "state": "open"
+  },
+  "S11.8": {
+   "piece": "taxes",
+   "section": "14 (R14.18)",
+   "rows": [
+    "R14.18"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "Double Taxation",
+   "missing": "The answer about a payment ends with the tax withheld where it is paid from. What the recipient's own country gives back is named (credit or exemption, with the article) and never worked out, and for a profit taxed in two countries nothing is worked out at all. Tax withheld abroad on money the company received does not reach its own profit tax: somebody has to type it into the register of credits. The row is marked verified and asks for 'credit or exemption relief' on a payment or a profit; its own note admits the second half is missing.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/CrossBorder/Withholding.php:155-160 ('No amount: that depends on the tax due there, which nobody here has worked out')",
+    "backend/app/Domain/Legal/Tax/TaxCredits.php, CreditsApplied.php, CreditLines.php, CorporateTaxComputation.php, backend/app/Models/LegalTaxCredit.php (only typed credits count)",
+    "WithholdingAnswer.vue:45, agreement_screen.dart:436 (method and article only)",
+    "grep foreign_tax|double tax|paid abroad over backend/app"
+   ],
+   "where": "backend/app/Domain/Legal/CrossBorder/Withholding.php and backend/app/Domain/Legal/Tax/CorporateTaxComputation.php",
+   "state": "open"
+  },
+  "S11.9": {
+   "piece": "work",
+   "section": "12 (R12.7)",
+   "rows": [
+    "R12.7"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "تحديد البيانات الناقصة التي يحتاجها المحاسب القانوني قبل الموعد النهائي",
+   "missing": "'Information asked for' on a closing takes the name of whoever has it as free text. The person named gets no task, no notice and no way to answer; somebody else types the answer in. The day it is needed by is not on the calendar. An outside accountant's own request for missing data in the adviser portal does become a task, but it cannot be tied to the closing it is for and does not hold it.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/ClosingController.php::raiseMissingData (requested_from: string)",
+    "backend/app/Domain/Legal/Closing/ClosingWorkspace.php::raise (writes the row and the trail only)",
+    "every reader of ClosingBlocker, among them PaperWatcher.php and ClosingDeadlineDetector.php (a count, to whoever runs the closing)",
+    "backend/app/Domain/Legal/Calendar/Dates/ClosingDates.php (the period's last day only)",
+    "backend/app/Domain/Legal/Advisers/AdviceRequests.php and AdviceSubject.php (duties, filings, rules, reports; no closing)",
+    "ClosingMissing.vue, closing_acts.dart:201, closing_work.dart:221"
+   ],
+   "where": "backend/app/Domain/Legal/Closing/ClosingWorkspace.php (open a task through TaskBoard), ClosingMissing.vue, closing_acts.dart",
+   "state": "open"
+  },
+  "S11.10": {
+   "piece": "file",
+   "section": "13 (R13.14)",
+   "rows": [
+    "R13.14"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Custom Government Reports؛ دعم صيغ: XML. JSON.",
+   "missing": "A report somebody puts together for an authority can be saved as PDF, Excel or CSV only. XML and JSON, which every built-in statement and return offers, are not among its formats on the server or in the form of either client.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/CustomReport.php (FORMATS = TABLE_FORMATS: csv, xlsx, pdf)",
+    "backend/app/Domain/Reporting/Definition/ReportDefinition.php:60-72",
+    "backend/resources/js/components/legal/filings/CustomReportForm.vue:73, mobile/lib/ui/screens/legal/custom_report_screen.dart:367"
+   ],
+   "where": "backend/app/Domain/Reporting/CustomReport.php, CustomReportForm.vue, custom_report_screen.dart",
+   "state": "open"
+  },
+  "S11.11": {
+   "piece": "file",
+   "section": "13 (R13.25, R13.29)",
+   "rows": [
+    "R13.25",
+    "R13.29"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "سجل الإقرارات والتقديمات والتعديلات وإيصالات الاستلام وحالة القبول أو الرفض",
+   "missing": "Once a filing was sent from the platform, nobody can ask the authority's system what became of it. The server has the address for it; neither client has a button, and no job asks by itself. The page would go on saying that it was handed in until a person records an answer found elsewhere. It starts to matter with the first connection to an authority; today there is none.",
+   "lookedAt": [
+    "backend/routes/api.php:3752 (POST filings/submissions/{submission}/check), FilingSubmissionController::check",
+    "backend/resources/js/api/endpoints.js filings.check: no caller in pages/legal or components/legal/filings",
+    "mobile/lib/data/filings_repository.dart: no such call",
+    "backend/routes/console.php: premier:recheck-filings looks at figures and not at the authority"
+   ],
+   "where": "backend/resources/js/components/legal/filings/FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart, backend/routes/console.php",
+   "state": "open"
+  },
+  "S11.12": {
+   "piece": "file",
+   "section": "13 (R13.13)",
+   "rows": [
+    "R13.13"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "doubtful",
+   "owner": "إصدارات التصنيفات والنماذج المختلفة حسب الجهة والدولة",
+   "missing": "An authority's form can be described field by field, and its file always comes out in this platform's own layout. An authority that takes its own XML schema, a fixed-width file or its own upload sheet cannot be served without new code, even once its layout is at hand. The real layouts are the outside part; the place to describe one is what is missing here.",
+   "lookedAt": [
+    "docs/v4/FILING_VALIDATION_MATRIX.md line 40 ('A layout of an authority's own … cannot be built')",
+    "backend/app/Models/LegalFormDefinition.php, backend/app/Domain/Legal/Filings/FormField.php and PublishedLibrary.php (a list of fields, no layout)",
+    "FormSheet.vue, FormDescription.vue"
+   ],
+   "where": "backend/app/Domain/Legal/Filings/ and backend/app/Domain/Reporting/Files/",
+   "state": "open"
+  },
+  "S11.13": {
+   "piece": "when",
+   "section": "15 (R15.13)",
+   "rows": [
+    "R15.13"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "doubtful",
+   "owner": "دعم أكثر من نشاط للشركة الواحدة، ودمج الالتزامات الناتجة عنها دون تكرار",
+   "missing": "The server answers in one grid which duties apply by company, country and activity, and no page of either client asks for it. The same counts can be had on 'What applies' one activity at a time, and for one company on its activities page, so this is a missing overview rather than a missing answer.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Obligations/ApplicabilityMatrix.php, LegalObligationController::matrix (GET legal/obligations/matrix)",
+    "grep obligations/matrix over backend/resources/js and mobile/lib: no caller",
+    "WhatApplies.php, WhatAppliesPage.vue, DiscoveryPage.vue, what_applies_screen.dart, discovery_screen.dart"
+   ],
+   "where": "backend/resources/js/pages/legal/DiscoveryPage.vue and mobile/lib/ui/screens/legal/discovery_screen.dart, or take the address away",
+   "state": "open"
+  },
+  "S16.1": {
+   "piece": "risk",
+   "section": "21, R21.1 and R21.11",
+   "rows": [
+    "R21.1",
+    "R21.11"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "درجة الخطورة، المهلة القانونية، الإجراءات التصحيحية، المسؤول",
+   "missing": "A risk already on the register can never be corrected or completed. On neither client, and through no address, can anybody name or change the responsible person, the severity, the likelihood, the confidence, the legal deadline, the description, the remediation plan or the papers needed to close it. A risk taken over from the officer's suggestion starts with no responsible person, no deadline and no plan, and can never be given one. Only the rule it breaks, its evidence, its corrective tasks and its state can still move.",
+   "lookedAt": [
+    "backend/routes/api.php l.1850-1884: store, evidence, rule, promotion, remediation, closure, penalty-estimates and actions; no PATCH on a risk",
+    "backend/app/Domain/Legal/Risk/RiskRegister.php: these fields are written only by record(), there is no revise()",
+    "backend/app/Domain/Legal/Officer/OfficerProposals.php l.225-243: asARisk() passes no person, deadline or plan",
+    "search responsible_user_id and legal_deadline over backend/app: no other writer",
+    "backend/resources/js/api/endpoints.js (risks) and the risk acts of the phone: no such call"
+   ],
+   "where": "backend/app/Domain/Legal/Risk/RiskRegister.php, then backend/resources/js/pages/legal/RiskPage.vue and mobile/lib/ui/screens/legal/risk_screen.dart",
+   "state": "open"
+  },
+  "S16.2": {
+   "piece": "risk",
+   "section": "21, R21.18",
+   "rows": [
+    "R21.18"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "certain",
+   "owner": "إدارة الحالات القانونية والنزاعات والمطالبات والاعتراضات والاستئنافات",
+   "missing": "The dates of a case that has left the draft stage cannot be changed except by moving it to a later stage. An adjourned hearing cannot be given its new day (moving from hearing set to hearing set is refused), a case waiting for its decision cannot be given a new last day to act, and a wrong date, responsible person, counterparty or authority stays wrong. The old day keeps standing in the calendar, the list of what is due and the control tower.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Cases/CaseFile.php: reviseDraft() refuses everything but a draft; moveStage() is the only other writer of hearing_on and action_deadline",
+    "backend/app/Domain/Legal/Cases/CaseVocabulary.php l.189-208: mayMoveTo() is false when the stage stays the same, and never goes back",
+    "backend/routes/api.php l.1833-1848",
+    "backend/resources/js/lib/legalCase.js stageAsks(), backend/resources/js/components/legal/case/CaseMove.vue, mobile/lib/ui/screens/legal/case_acts.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Cases/CaseFile.php, then backend/resources/js/pages/legal/CasePage.vue and mobile/lib/ui/screens/legal/case_screen.dart",
+   "state": "open"
+  },
+  "S16.3": {
+   "piece": "sim",
+   "section": "20, R20.12 and R20.16",
+   "rows": [
+    "R20.12",
+    "R20.16"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "توزيع الأرباح ... إظهار الأثر المالي",
+   "missing": "A scenario of distributing profits, laid on the cash-flow statement, takes only the tax withheld out of the balance. The money that goes to the owners is neither counted nor named, while the statement says that what the scenario would have the business pay is in the balances with assumptions. That closing balance is therefore too high by the whole net distribution. The salaries of a hiring scenario are not named there either, and employer contributions and yearly fees never have a day, so they reach no balance.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php: charges() gives only 'withholding' for dividends; the comment says the distribution and the salaries are left out",
+    "backend/app/Http/Support/ScenarioCash.php",
+    "backend/app/Domain/Intelligence/CashFlow/SupposedCashSchedule.php",
+    "backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php l.244-273: the sentence shown to the reader",
+    "backend/resources/js/i18n/en.js l.11278-11292 (cashFlow.supposed): no word that says the distribution is left out",
+    "backend/resources/js/components/legal/scenario/ScenarioPayments.vue, mobile/lib/ui/screens/legal/scenario_payments.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php",
+   "state": "open"
+  },
+  "S16.4": {
+   "piece": "sim",
+   "section": "19, R19.19",
+   "rows": [
+    "R19.19"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "ربط التوصيات ببيانات المستخدم والشركة والنشاط، مع توثيق المصادر القانونية",
+   "missing": "The advisor recommends nothing about the places it compares. Its recommendations are four remarks about the company's own file: check a claimed activity, record a market, compare the headcount, review proposals. None says what follows for the places compared or what to do next, and none names a law or a source. A study about a company not yet formed gets none at all, which is the main case of this section. Neither client shows which facts a remark rests on, although the row says each is cited. The remark about markets also disappears as soon as any market is on file, whichever one it is.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Expansion/StudyRecommendations.php (read in full)",
+    "backend/resources/js/pages/legal/ExpansionStudyPage.vue l.178-182: only the statement is printed",
+    "mobile/lib/ui/screens/legal/expansion_study_screen.dart",
+    "search rests_on and facts_considered for a study in both clients: not used"
+   ],
+   "where": "backend/app/Domain/Legal/Expansion/StudyRecommendations.php and the two study pages",
+   "state": "open"
+  },
+  "S16.5": {
+   "piece": "risk",
+   "section": "21, R21.7, R21.8 and R21.16",
+   "rows": [
+    "R21.7",
+    "R21.8",
+    "R21.16"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "certain",
+   "owner": "الغرامة المؤكدة أو المحتملة",
+   "missing": "When an authority decides a fine, its amount cannot be put on the risk that is already on the register. Confirming the risk takes only the name of the decision paper, working out a penalty writes only an estimate, and a case has no field for the amount of its decision. So a fine that was really imposed goes on being shown as an estimate, is counted as potential, and is missing from what has been imposed in the exposure, the control tower and the forecast. The only way round is to record the same risk a second time.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Risk/RiskRegister.php: promote() takes a determination and a document; priceFrom() always writes estimated_from_a_rule",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php promote()",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalPenaltyEstimateController.php",
+    "backend/app/Domain/Legal/Cases/CaseFile.php moveStage(): a decision has a day, words and a document, no amount",
+    "backend/resources/js/pages/legal/RiskPage.vue l.126-130, mobile/lib/ui/screens/legal/risk_acts.dart l.224-239"
+   ],
+   "where": "backend/app/Domain/Legal/Risk/RiskRegister.php and the confirm forms of both clients",
+   "state": "open"
+  },
+  "S16.6": {
+   "piece": "sim",
+   "section": "20, R20.4, R20.5 and R20.13",
+   "rows": [
+    "R20.4",
+    "R20.5",
+    "R20.13"
+   ],
+   "kind": "not built",
+   "size": "large",
+   "sure": "certain",
+   "owner": "إظهار الأثر المالي والقانوني والضريبي والمخاطر والتكاليف",
+   "missing": "Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group. Only a rise in sales and a move of sales are set against the books. Forming a company, opening a branch and changing the structure give no amount of tax even when a turnover was typed in, and the page then says it depends on 'profits and sales this scenario does not state'. Set side by side, scenarios are compared on tax, cost and duties, never on profit or on what is left. The row on forming a company names 'the group-level financial effect'.",
+   "lookedAt": [
+    "backend/app/Http/Support/LegalSimulation.php l.160-170: a financial part only for SALES_GROWTH and RELOCATION",
+    "backend/app/Domain/Legal/Simulation/LegalScenarioType.php: twelve kinds",
+    "backend/app/Domain/Legal/Simulation/EstablishmentScenario.php l.200 and l.378-387",
+    "ScenariosSideBySide.php (its rows: tax, researched cost, limits crossed, duties, risks, not settled, unknown)",
+    "backend/resources/js/i18n/en.js l.9412, backend/resources/js/lib/scenarioTables.js, mobile/lib/ui/screens/legal/scenario_tables.dart (searched)"
+   ],
+   "where": "backend/app/Http/Support/LegalSimulation.php and backend/app/Domain/Legal/Simulation/EstablishmentScenario.php",
+   "state": "open"
+  },
+  "S16.7": {
+   "piece": "sim",
+   "section": "20, R20.6, R20.7 and R20.8",
+   "rows": [
+    "R20.6",
+    "R20.7",
+    "R20.8"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "إضافة نشاط، دخول سوق جديد، نقل نشاط أو إيرادات بين الشركات ... والتكاليف",
+   "missing": "Moving revenue between two companies says nothing about tax: neither side's rate nor an amount is shown, and the server's own sentence on why it cannot say is shown by neither client. Adding an activity or entering a market shows no cost and does not say that the cost is unknown: the fee of the licence, its renewal and the cost of entry are asked for nowhere, and the section on costs is simply absent. The rows name 'the tax effect in each jurisdiction', 'the cost of the licence and its renewal' and the cost of entering a market.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Simulation/RelocationScenario.php l.62-65: no base, no rates",
+    "backend/app/Domain/Legal/Simulation/ScenarioCosts.php: BEARS_ON only for a new company, a branch and a change of structure; the rest gets an empty list",
+    "backend/app/Domain/Legal/Simulation/ScenarioDuties.php: a tax rate is not among the kinds it lists",
+    "backend/resources/js/components/legal/scenario/CostsAndDates.vue and mobile/lib/ui/screens/legal/scenario_screen.dart: the section is drawn only when there are outflows",
+    "search liability in both clients: the reason is not printed for a move"
+   ],
+   "where": "backend/app/Domain/Legal/Simulation/ScenarioCosts.php and RelocationScenario.php beside it, then the scenario pages of both clients",
+   "state": "open"
+  },
+  "S16.8": {
+   "piece": "risk",
+   "section": "21, R21.1",
+   "rows": [
+    "R21.1"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "الأثر المالي",
+   "missing": "The financial impact of a risk cannot be entered on either client. The server takes it with its currency and both pages have a place that shows it, but neither form asks for it. The forms also do not ask which duty the risk belongs to, or for a lowest and a highest amount of the penalty.",
+   "lookedAt": [
+    "backend/resources/js/components/legal/risk/RiskForm.vue l.41-42: only penalty_basis and penalty_amount",
+    "mobile/lib/ui/screens/legal/risk_acts.dart l.89-140: the same two",
+    "backend/resources/js/pages/legal/RiskPage.vue l.199 and mobile/lib/ui/screens/legal/risk_screen.dart l.235: shown where present",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php (what store accepts)"
+   ],
+   "where": "backend/resources/js/components/legal/risk/RiskForm.vue and mobile/lib/ui/screens/legal/risk_acts.dart",
+   "state": "open"
+  },
+  "S16.9": {
+   "piece": "risk",
+   "section": "21, R21.6",
+   "rows": [
+    "R21.6"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "البيانات والأدلة",
+   "missing": "Evidence of a risk is only a reference somebody types. Neither client lets a reader pick the document from the archive or open it from the risk, so the hash of the evidence and the figures it affects always stay empty, although the row says each item carries its hash. A document tied to a risk from the document's own page does not appear on the page of the risk.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Risk/RiskRegister.php attachEvidence(): the hash comes only from the caller",
+    "search content_digest over backend/resources/js and mobile/lib: no use; affects: no use on the risk pages",
+    "backend/app/Models/LegalDocumentLink.php l.22-31: a document can be tied to a risk",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalRiskController.php show(): gives evidence rows, no tied documents"
+   ],
+   "where": "backend/resources/js/pages/legal/RiskPage.vue (evidence form) and mobile/lib/ui/screens/legal/risk_acts.dart",
+   "state": "open"
+  },
+  "S16.10": {
+   "piece": "product",
+   "section": "16, R16.14",
+   "rows": [
+    "R16.14"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "Adverse Event Reporting",
+   "missing": "A report of harm from a product is recorded and nothing follows from it. The product does not say which authority it has to go to or by which day, no rule can attach such a duty to it or to a recall, there is no draft for the regulator, no note that it was handed in, no task about it, and no alert when a serious report comes in or a recall is opened.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Products/ProductSafety.php: reportHarm() and moveReport() only",
+    "backend/app/Domain/Legal/Rules/DutyEvent.php l.37-40: neither a report of harm nor a recall may start a duty",
+    "backend/app/Domain/Legal/Work/TaskBoard.php scopeOf(): a recall may carry a task, a report may not",
+    "backend/app/Domain/Notifications/Detectors/ProductPaperExpiryDetector.php and a search for ProductAdverseEvent and ProductRecall over backend/app: no alert reads them",
+    "backend/resources/js/pages/legal/ProductReportPage.vue, mobile/lib/ui/screens/legal/product_cases_screen.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Products/ProductSafety.php and backend/app/Domain/Legal/Rules/DutyEvent.php",
+   "state": "open"
+  },
+  "S16.11": {
+   "piece": "product",
+   "section": "16, R16.12",
+   "rows": [
+    "R16.12"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "تواريخ انتهاء التسجيل",
+   "missing": "No date of a product is in the legal calendar, while the page says it holds 'Every date on record'. A product registration, health licence, conformity or site certificate that ends, a safety review that falls due and an appointment that runs out never appear there on either client. The control tower's list of licences running out does not count product registrations either. The alerts for these dates do exist.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Calendar/LegalCalendar.php l.38-43 and the 14 classes in backend/app/Domain/Legal/Calendar/Dates: none reads a product",
+    "backend/app/Domain/Legal/Tower/LicencesInScope.php and backend/app/Domain/Legal/Obligations/LicencesOnRecord.php: company licences, certificates and registrations only",
+    "ComplianceModuleRegistry: no module for product files, so they do not arrive through ModuleDates",
+    "backend/app/Providers/Legal/DatedNotices.php",
+    "backend/resources/js/i18n/en.js l.6187"
+   ],
+   "where": "backend/app/Domain/Legal/Calendar/Dates",
+   "state": "open"
+  },
+  "S16.12": {
+   "piece": "product",
+   "section": "16, R16.19",
+   "rows": [
+    "R16.19"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "ربط المنتجات والمخزون والمبيعات في Odoo مع ملفات الامتثال الخاصة بكل سوق",
+   "missing": "Sales and stock are not set beside the file of each market; there is only a link back to the product's own page. A product that is being sold into a country where it has no file, or where its registration has lapsed, is flagged nowhere: not on the product, not in the list of markets, not in the audit of the books. The books do hold the customer's country, and another part of the platform already reads it.",
+   "lookedAt": [
+    "ProductFileView.php and backend/app/Domain/Legal/Products/ProductMarketMatrix.php markets(): files, home market and recorded markets only, no sales or stock",
+    "backend/resources/js/pages/legal/ProductMarketsPage.vue, backend/resources/js/pages/ProductDetailPage.vue, mobile/lib/ui/screens/legal/product_markets_card.dart",
+    "search ProductComplianceProfile over the checks in backend/app/Domain/Intelligence/Audit/Checks: none reads it",
+    "backend/app/Domain/Legal/Obligations/Happenings.php l.342: sales by customer country are readable"
+   ],
+   "where": "backend/app/Domain/Legal/Products, then the product pages of both clients",
+   "state": "open"
+  },
+  "S16.13": {
+   "piece": "sim",
+   "section": "19, R19.4 and R19.5",
+   "rows": [
+    "R19.4",
+    "R19.5"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Use explicit cost date, currency, range, source and assumptions",
+   "missing": "Whoever writes down a finding about a country cannot say what it assumes, nor choose the official source on file it was read from. Both forms offer one typed line for the source, and neither page opens the source or says whether it was accepted. Correcting a finding on either client also erases the assumptions and the link to the source it had.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Expansion/PlaceResearch.php read(): takes assumptions and a source version",
+    "backend/resources/js/components/legal/expansion/FindingForm.vue",
+    "mobile/lib/ui/screens/legal/expansion_forms.dart findingSheet",
+    "backend/resources/js/components/legal/expansion/PlaceAnswer.vue l.88, mobile/lib/ui/screens/legal/expansion_subject_screen.dart l.419"
+   ],
+   "where": "backend/resources/js/components/legal/expansion/FindingForm.vue and mobile/lib/ui/screens/legal/expansion_forms.dart",
+   "state": "open"
+  },
+  "S16.14": {
+   "piece": "company",
+   "section": "18, R18.1, R18.7, R18.10 and R18.13 to R18.15",
+   "rows": [
+    "R18.1",
+    "R18.7",
+    "R18.10",
+    "R18.13",
+    "R18.15"
+   ],
+   "kind": "server only",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "حفظ تاريخ التعديلات والقرارات والملكية والمستندات",
+   "missing": "The history is kept but cannot be asked. Nobody can see how a company stood on a past day: who owned it, who could sign, what its capital, places and registrations were. The server answers for any day, and neither client ever sends one. Nor can anybody read what a changed particular said before, who changed it and on which paper: the timeline says only 'Its particulars changed', and even the names of the changed particulars, which the server sends with that line, are shown by neither client.",
+   "lookedAt": [
+    "search as_of over both clients: sent only for jurisdictions and for the expansion comparison, never for a company's record",
+    "backend/resources/js/components/legal/entity/OwnershipPart.vue l.31 and backend/resources/js/components/legal/governance/AuthorityRows.vue l.24: called with nothing",
+    "mobile/lib/data/company_repository.dart",
+    "backend/app/Http/Controllers/Api/V1/Legal/EntityChangeController.php: /legal/entities/{id}/changes is called by neither client",
+    "backend/app/Http/Support/EntityTimeline.php l.72-90 ('fields'), backend/resources/js/components/legal/entity/TimelineSection.vue, mobile/lib/ui/screens/legal/company_life_screen.dart l.247-345"
+   ],
+   "where": "backend/resources/js/components/legal/entity/TimelineSection.vue, the ownership and governance pages, mobile/lib/ui/screens/legal/company_life_screen.dart and governance_screen.dart",
+   "state": "open"
+  },
+  "S16.15": {
+   "piece": "company",
+   "section": "18, R18.5",
+   "rows": [
+    "R18.5"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "فتح الحسابات البنكية",
+   "missing": "On the phone a request to a bank is only a line in the timeline: asked, opened or refused, with the bank and the day. That it is still being looked at, what the bank asked to see, which papers were sent, what the account is for and why it was refused can be read on the web only. This is about reading; the acts on the phone are already in hand.",
+   "lookedAt": [
+    "search bank_openings over mobile/lib: no use, though the phone already fetches the answer that holds it (/lifecycle)",
+    "backend/resources/js/components/legal/entity/BankRequests.vue",
+    "mobile/lib/ui/screens/legal/company_life_screen.dart"
+   ],
+   "where": "mobile/lib/ui/screens/legal/company_life_screen.dart",
+   "state": "open"
+  },
+  "S16.16": {
+   "piece": "company",
+   "section": "18, R18.22",
+   "rows": [
+    "R18.22"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "توزيعات الأرباح",
+   "missing": "A dividend is only a decision with one total. Nobody can see what each owner is due on the record day, what tax is held back from each, or whether and when it was paid. The day of payment is in no calendar, and the audit's check of distributions in the books is not held against the decision that allowed them.",
+   "lookedAt": [
+    "backend/resources/js/components/legal/entity/OwnershipPart.vue: the dividends part lists decisions only",
+    "backend/app/Domain/Legal/Calendar/Dates/ActDates.php: only the day a decision takes effect",
+    "backend/app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php",
+    "the decision forms of both clients"
+   ],
+   "where": "backend/app/Domain/Legal/Governance and backend/app/Domain/Legal/Calendar/Dates/ActDates.php",
+   "state": "open"
+  },
+  "S16.17": {
+   "piece": "product",
+   "section": "16, R16.21",
+   "rows": [
+    "R16.21"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Support corrective tasks and local alerts",
+   "missing": "A corrective task cannot be started from the file of a product in a market, for example to renew a registration or to correct a label. Only a recall can carry one; for a product file the server has no rule at all and would refuse it.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Work/TaskBoard.php scopeOf(): ProductRecall is there, a product file is not",
+    "backend/resources/js/components/legal/products/useFileActs.js",
+    "mobile/lib/ui/screens/legal/product_file_acts.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Work/TaskBoard.php, then the product file page of both clients",
+   "state": "open"
+  },
+  "S16.18": {
+   "piece": "product",
+   "section": "17, R17.19",
+   "rows": [
+    "R17.19"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Data Breach Management",
+   "missing": "A run of remediation steps with owners cannot be started about an incident. The server accepts the incident or the requirement it is about; the start form of both clients offers only a duty.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/ComplianceWorkflowController.php l.94-95: compliance_record_id and compliance_requirement_id",
+    "backend/resources/js/lib/complianceForms.js l.308-312: duty and day only",
+    "mobile/lib/models/compliance_forms.dart (the same start form)",
+    "search for the two names in both clients' forms and compliance pages: no use"
+   ],
+   "where": "backend/resources/js/lib/complianceForms.js and mobile/lib/models/compliance_forms.dart",
+   "state": "open"
+  },
+  "S16.19": {
+   "piece": "company",
+   "section": "18, R18.7 and R18.9",
+   "rows": [
+    "R18.7",
+    "R18.9"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "المساهمون والملكية. UBO.",
+   "missing": "Who stands behind an owner that is itself a company is shown on the web only. The phone fetches the same answer and shows the direct owners, but not the people at the end of the chain, their share, or that the chain leads nowhere, in a circle or out of the reader's view. The words for it are already in the phone's dictionary and unused.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/EntityFactController.php l.146-170: chain",
+    "backend/resources/js/components/legal/entity/OwnershipPart.vue: the part 'through'",
+    "mobile/lib/ui/screens/legal/governance_screen.dart l.48-52 and l.156-190, mobile/lib/ui/screens/legal/company_part_screen.dart l.105, company_pieces.dart l.328: chain is read nowhere",
+    "mobile/lib/l10n/strings.dart l.4332-4341"
+   ],
+   "where": "mobile/lib/ui/screens/legal/company_part_screen.dart",
+   "state": "open"
+  },
+  "S16.20": {
+   "piece": "product",
+   "section": "16, R16.7",
+   "rows": [
+    "R16.7"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "تصنيف المنتجات",
+   "missing": "A product file holds one classification and no dates for it, although the row says it holds its dates. A customs code and a device class cannot both be kept for the same market, and a new classification overwrites the old one, so nobody can see what the product was classed as before or since when.",
+   "lookedAt": [
+    "backend/database/migrations/2027_01_26_090000_a_product_registered_in_one_market_is_unresearched_in_the_next.php l.132-134: scheme, code and source only, on the file itself",
+    "backend/app/Domain/Legal/Products/ProductFiles.php l.172-191",
+    "ProductFileView.php (classification: scheme, code, source)"
+   ],
+   "where": "backend/app/Domain/Legal/Products/ProductFiles.php",
+   "state": "open"
+  },
+  "S22.1": {
+   "piece": "work",
+   "section": "25 and 24, R25.12 (the dates of R24.13 to R24.19 and R24.28)",
+   "rows": [
+    "R24.13",
+    "R24.19",
+    "R24.28",
+    "R25.12"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "دعم تنبيهات داخل النظام ... والمتابعة حتى إغلاق الالتزام",
+   "missing": "A registered company that has no confirmed Odoo company is never told that a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step is near or past. The dates are worked out for it and then dropped. They stand only on the calendar and the list, while the same company's duties, risks, cases, letters and documents are announced without any Odoo company.",
+   "lookedAt": [
+    "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php: detect() skips when $company is null; its docblock says 'An entity with none raises nothing'",
+    "backend/app/Domain/Legal/Modules/Due/DueNotices.php: worthSaying() works the dates out for every registered, live entity",
+    "backend/app/Providers/Legal/DatedNotices.php: TOLD has no register kind, and passes a null company for the kinds it does tell",
+    "NotificationDispatcher::mayHear() needs no company for a legal notice",
+    "backend/tests/Feature/Legal/Modules/DueAlertsTest.php: a_renewed_permit_and_a_link_nobody_verified_raise_nothing holds the present behaviour, so it has to change too"
+   ],
+   "where": "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php",
+   "state": "open"
+  },
+  "S22.2": {
+   "piece": "work",
+   "section": "25, R25.13",
+   "rows": [
+    "R25.13"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "دعم Reminder Escalation",
+   "missing": "A notice about a permit, visa, trademark, insurance policy, contract notice day, breach clock, control test or workflow step shows 'Take it on' like every other deadline. When nobody answers, it is never raised to anybody else. The hourly run takes every one of them for settled, because what they carry does not say what they are about in the form it asks for.",
+   "lookedAt": [
+    "backend/app/Providers/Legal/CentreNotices.php: stillStands() returns false when the data has neither 'kind' nor 'run_id'",
+    "backend/app/Domain/Legal/Modules/Due/DueNotice.php: data() sends legal_entity_id, subject, subject_id, module, due_on and days_remaining, and neither of the two",
+    "backend/app/Domain/Notifications/NoticeEscalation.php: run() counts what does not stand as settled and goes on",
+    "NotificationTypes: legal_deadline_approaching has escalates_to; NoticeRows sets needs_answer from it; NoticeRow.vue and notice_pieces.dart draw the button",
+    "Tests: DueAlertsTest and LegalNoticesTest never raise a register's notice a second time"
+   ],
+   "where": "backend/app/Providers/Legal/CentreNotices.php, with backend/app/Domain/Legal/Modules/Due/DueNotice.php",
+   "state": "open"
+  },
+  "S22.3": {
+   "piece": "papers",
+   "section": "24, R24.11 (and R24.10)",
+   "rows": [
+    "R24.10",
+    "R24.11"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Sanctions Screening; potential matches and human adjudication",
+   "missing": "Once somebody has decided on a likeness, no page on the web or the phone shows the listed name, the decision, who took it, when or why. A party confirmed to be the listed one leaves the page exactly like one that was set aside: the waiting count falls, and the history only says 'compared' and how many names were similar. Nothing follows from a confirmation either: no notice, no risk and no mark on the party.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/SanctionsController.php sends adjudication, decided_by, decided_at and reason for each match",
+    "backend/resources/js/components/legal/compliance/panels/ScreeningPanel.vue lists only matches with adjudication 'pending'; the history columns are name, outcome, number similar and when",
+    "mobile/lib/ui/screens/legal/compliance_checks.dart does the same",
+    "legal.compliance.screening in both dictionaries has no word for a decided likeness",
+    "Search for adjudicat and SanctionsPotentialMatch across backend/app: outside the module only a count of what is pending (ModuleStanding.php)"
+   ],
+   "where": "backend/resources/js/components/legal/compliance/panels/ScreeningPanel.vue and mobile/lib/ui/screens/legal/compliance_checks.dart",
+   "state": "open"
+  },
+  "S22.4": {
+   "piece": "engines",
+   "section": "22 and 23, R22.5 and R23.4",
+   "rows": [
+    "R22.5",
+    "R23.4"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "دعم OCR; قراءة وتحليل المستندات",
+   "missing": "No photograph and no scanned PDF is read. A scanned licence, contract or official notice is stored, and its kind, dates, numbers, clauses, deadline and demand all have to be typed by a person. Only a contract for an engine exists, with nothing behind it. Both clients say so honestly and the rows call it externally blocked. It is listed because an engine can be a package installed in the image, as chromium already is for PDF files, and not an account with somebody outside. If you count the engine as a provider, leave this one out.",
+   "lookedAt": [
+    "backend/app/Providers/AppServiceProvider.php line 162 binds TextRecognition to NoTextRecognition, the only implementation outside the tests",
+    "backend/app/Domain/Ai/Attachments/Recognition/NoTextRecognition.php: available() is false, pages() is empty",
+    "Search for tesseract and ocr in backend/app, backend/config and infrastructure: nothing",
+    "infrastructure/Dockerfile installs chromium and fonts and no recognition engine"
+   ],
+   "where": "backend/app/Domain/Ai/Attachments/Recognition and infrastructure/Dockerfile",
+   "state": "open"
+  },
+  "S22.5": {
+   "piece": "papers",
+   "section": "22, R22.21 and R22.6",
+   "rows": [
+    "R22.6",
+    "R22.21"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "وتواريخ انتهاء المستندات",
+   "missing": "The form asks for an end date on every kind of document, and then refuses it for a contract, a bank paper, an incorporation or shareholder paper and the rest: 'This kind of document has no end date.' An end date read from such a paper and confirmed by a person never reaches the register, the 'ending' and 'ended' marks, the calendar or the notices.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Documents/DocumentCategory.php line 82: EXPIRABLE holds only commercial licence, tax certificate, product certificate and regulatory approval",
+    "backend/app/Domain/Legal/Documents/DocumentRegister.php line 635: not_expirable:classification",
+    "backend/app/Domain/Legal/Documents/DocumentReadings.php: proposeExpiry() and fillInTheRegister() pass over the other kinds; DocumentExpiry.php filters on the same list",
+    "backend/resources/js/components/legal/documents/DocumentFields.vue line 70 and mobile/lib/ui/screens/legal/document_acts.dart line 38 ask for the date whatever the kind"
+   ],
+   "where": "backend/app/Domain/Legal/Documents/DocumentCategory.php",
+   "state": "open"
+  },
+  "S22.6": {
+   "piece": "papers",
+   "section": "24, R24.19",
+   "rows": [
+    "R24.19"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Contract Management; flag obligations with source passages",
+   "missing": "For an obligation of a contract both clients ask for 'The passage it was read from'. Whatever somebody types there is thrown away without a word, on saving, on changing and on writing a new version.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Modules/Records/ComplianceRecords.php line 99 keeps the citation only when provenance is 'extracted'; line 230 sets it to null on a new version",
+    "backend/app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php: update() and supersede() validate sharedRules(), which has no citation",
+    "backend/resources/js/lib/complianceForms.js lines 10, 33 and 48 and mobile/lib/models/compliance_forms.dart lines 217, 252 and 272 ask for it and send it; neither client ever sends provenance"
+   ],
+   "where": "backend/app/Domain/Legal/Modules/Records/ComplianceRecords.php and ComplianceRegisterController::sharedRules()",
+   "state": "open"
+  },
+  "S22.7": {
+   "piece": "papers",
+   "section": "24 and 22, R24.19",
+   "rows": [
+    "R24.19"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "تحليل العقود واكتشاف ... الالتزامات والتجديد التلقائي; Contract Management",
+   "missing": "Nothing carries what was read from a contract's paper into the contract's entry: its duties, notice, renewal and end are typed again by hand. The row says a duty read out of a contract by a machine carries its passage and waits for a person to confirm it. Only a caller of the bare API can make such a duty, so nobody using the web or the phone will ever see one.",
+   "lookedAt": [
+    "Search for contract_obligation and RecordVocabulary::EXTRACTED across backend/app: it is read in three places and written in none except from the request's own provenance field",
+    "Search for provenance in complianceForms.js, components/legal/compliance and the phone's compliance screens: no hit",
+    "Only the tests create one: RegistersTest.php lines 430 to 435 and ModuleCalendarTest.php line 99",
+    "backend/app/Domain/Legal/Documents/DocumentDuties.php turns a confirmed clause into a legal duty and never into the contract's entry"
+   ],
+   "where": "backend/app/Domain/Legal/Documents/DocumentDuties.php with backend/app/Domain/Legal/Modules/Records",
+   "state": "open"
+  },
+  "S22.8": {
+   "piece": "papers",
+   "section": "22 (with 3), R22.22; also R3.1 and R3.9",
+   "rows": [
+    "R3.1",
+    "R3.9",
+    "R22.22"
+   ],
+   "kind": "not built",
+   "size": "large",
+   "sure": "certain",
+   "owner": "إعداد مسودات العقود والمراسلات; Draft contracts and correspondence require authorized review",
+   "missing": "No contract is ever drafted: not by the legal officer, not by the assistant and not from a form. Only letters, replies and filings have drafts with a review and an approval.",
+   "lookedAt": [
+    "R22.22 itself: 'remains: Nothing in the platform drafts a contract, so the state is held for correspondence only'",
+    "backend/app/Domain/Legal/Officer/Steps: no contract step; DRAFT_TEXTS reads 'Draft letters and replies'",
+    "Search in English and Arabic for a contract draft across backend/app, lang, config, routes, resources/js and mobile: nothing"
+   ],
+   "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents",
+   "state": "open"
+  },
+  "S22.9": {
+   "piece": "work",
+   "section": "25 and 24, R25.14 and R24.4",
+   "rows": [
+    "R24.4",
+    "R25.14"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "دعم ... إعادة الإسناد والمتابعة حتى إغلاق الالتزام",
+   "missing": "Work somebody else holds can be given to another person only when it is about a duty. The handling of a letter, the review of a register entry or requirement, a risk's corrective step, a recall's task and recurring work can be handed on only by the holder from 'My work', and only if the holder may manage obligations. When the holder is away or may only read, nobody can do it on the web or the phone, although the server accepts it. The person who runs the work gets the second notice and sees the work on the control tower, with no way to reassign it. After a review was asked for on a register entry or requirement, that page does not say who was asked, by when, or whether it was done.",
+   "lookedAt": [
+    "backend/routes/api.php: GET /legal/tasks (everybody's work) is called by no page of either client; POST /legal/tasks/{task}/assignment is called only from HandOver.vue and hand_over.dart",
+    "HandOver.vue is used only by DutyWork.vue and InboxPage.vue; hand_over.dart only by duty_work.dart and inbox_screen.dart",
+    "backend/app/Domain/Legal/Work/Inbox.php lists only assignedTo(reader); WorkHolder::mayHandOn() asks for legal.manage_obligations",
+    "LetterTasks.vue and letter_parts.dart offer giving and finishing only; LegalRiskController::presentAction() shows the holder and no act",
+    "Search for task in backend/app/Domain/Legal/Modules: no answer of a register entry or requirement carries the review that was asked for"
+   ],
+   "where": "backend/resources/js/components/legal/work/HandOver.vue and mobile/lib/ui/screens/legal/hand_over.dart, used from the letter, register, risk and recall pages or from the tower's list of work",
+   "state": "open"
+  },
+  "S22.10": {
+   "piece": "run",
+   "section": "29, R29.5",
+   "rows": [
+    "R29.5"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Advisory Mode — الوضع الافتراضي: اكتشاف المخاطر وإرسال التنبيهات والتوصيات",
+   "missing": "As the platform ships, an operation that goes ahead over a confirmed breach is only written down. The person acting sees nothing, and nobody gets an alert or a recommendation until somebody writes a policy that warns. The owner's default is the mode that alerts and advises. The one that runs by default watches in silence.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Guardrails/GuardrailMode.php line 47: DEFAULT_POSTURE = OBSERVE; EffectiveMode.php line 45 uses it where no policy is written",
+    "backend/app/Providers/Legal/GuardrailDetector.php tells only of WARNED, HELD and BLOCKED: 'An operation that simply went ahead under a policy that watches is nobody's news'",
+    "backend/resources/js/i18n/en.js line 4198: 'No policy has been written. Every operation is watched and never stopped.'",
+    "R29.5's evidence was seen only with a policy set to warn"
+   ],
+   "where": "backend/app/Domain/Legal/Guardrails/GuardrailMode.php and EffectiveMode.php, with backend/app/Providers/Legal/GuardrailDetector.php",
+   "state": "open"
+  },
+  "S22.11": {
+   "piece": "run",
+   "section": "29, R29.25",
+   "rows": [
+    "R29.25"
+   ],
+   "kind": "web only",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "يجب أن تكون المستويات قابلة للتخصيص حسب الشركة والدولة ونوع العملية ...",
+   "missing": "On the phone a guardrail policy cannot be written, changed, tried while it is being written, put in force, taken back to an earlier version or ended. It can only be read, tried as saved, and its decisions answered. The parity document names this under 'Only on the web', but it is neither a source nor a credential.",
+   "lookedAt": [
+    "mobile/lib/data/guardrail_repository.dart: 'A policy is written, put in force and ended on the web. Nothing here asks for any of the three.'",
+    "backend/routes/api.php lines 3505 to 3520: policy-form, dry-run, rollback, ending and activation have no caller in mobile/lib",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'writing a policy'"
+   ],
+   "where": "mobile/lib/data/guardrail_repository.dart and mobile/lib/ui/screens/legal/guardrail_policy_screen.dart",
+   "state": "open"
+  },
+  "S22.12": {
+   "piece": "run",
+   "section": "25, R25.5",
+   "rows": [
+    "R25.5"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "مهام دورية قابلة للتخصيص; Owner-configurable schedule defaults",
+   "missing": "How often each subject is watched can be changed only on the web, and so can whether paid research may run, how many people a decision needs and which parts of the center are on. The phone shows the rhythm and has no way to change it.",
+   "lookedAt": [
+    "backend/routes/api.php lines 2423 to 2425: GET and PATCH /legal/settings; backend/resources/js/api/endpoints.js lines 1076 to 1078 call them",
+    "Search for legal/settings across mobile/lib: no hit; monitoring_screen.dart only prints the rhythm",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'how the center is run', which is neither a source nor a credential"
+   ],
+   "where": "mobile/lib/ui/screens/legal (there is no settings screen)",
+   "state": "open"
+  },
+  "S22.13": {
+   "piece": "work",
+   "section": "25, R25.13 and R25.14",
+   "rows": [
+    "R25.13",
+    "R25.14"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Reminder Escalation ... والمتابعة حتى إغلاق الالتزام",
+   "missing": "Following a duty stops before it is closed. After one notice that the day has passed and one more to the next level 48 hours later, nothing asks again while the duty stays open, and as soon as one person presses 'Take it on' nothing asks at all. Somebody who is given a duty, or asked by hand to step in on one, gets no notice on any channel. They find it only as a row in 'My work'.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Calendar/LeadTime.php and backend/app/Providers/Legal/DatedNotices.php: one 'passed' step, then left to the calendar",
+    "backend/app/Domain/Notifications/NoticeEscalation.php: 'there is no third level to climb to'; any answer ends it",
+    "backend/app/Domain/Legal/Obligations/ObligationDesk.php: assign() and escalate() write the row and the audit entry and tell nobody; no detector reads LegalObligationEscalation",
+    "DutyWatcher tells only of what is new since the last look; by contrast DueNotices repeats a late register date weekly for four weeks"
+   ],
+   "where": "backend/app/Domain/Notifications/NoticeEscalation.php and backend/app/Providers/Legal/DatedNotices.php",
+   "state": "open"
+  },
+  "S22.14": {
+   "piece": "papers",
+   "section": "23 and 25, R23.8 and R25.16",
+   "rows": [
+    "R23.8",
+    "R25.16"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "استخراج المهلة القانونية; مراعاة ... العطل الرسمية",
+   "missing": "A letter that gives a period in working days never gets its day, so it has no place on the calendar and no notice, even where that place's weekend and that year's holidays are on record. The code says the platform does not hold them, which is no longer true.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php: fromPeriod() answers 'not counted' for working days, 'which this platform does not hold'",
+    "backend/app/Domain/Legal/Calendar/WorkingDays.php finds the next and the previous working day from the recorded weekend and holidays; only DutyDates, DayOff, CalendarView and DeadlineResolver use it",
+    "R23.8 says a period in working days is never counted"
+   ],
+   "where": "backend/app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php",
+   "state": "open"
+  },
+  "S22.15": {
+   "piece": "wide",
+   "section": "22, R22.14",
+   "rows": [
+    "R22.14"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "likely",
+   "owner": "دعم ... البحث",
+   "missing": "Papers and letters can be searched by their words only inside one company at a time. The search over every company the reader may see is on the server and no page of either client asks for it, so somebody who does not know whose paper it is has to open each company in turn.",
+   "lookedAt": [
+    "backend/routes/api.php about lines 1400 to 1405: GET /legal/documents and GET /legal/correspondence, 'this is where somebody looks who does not know which'",
+    "backend/resources/js/api/endpoints.js and mobile/lib/data: only the two vocabulary addresses and the lists of one entity are called",
+    "PapersRepository on the phone builds every address from /legal/entities/{id}"
+   ],
+   "where": "backend/resources/js/pages/legal/DocumentsPage.vue and CorrespondencePage.vue; mobile/lib/ui/screens/legal/documents_screen.dart and correspondence_screen.dart",
+   "state": "open"
+  },
+  "S22.16": {
+   "piece": "engines",
+   "section": "P1 22, R22.12",
+   "rows": [
+    "R22.12"
+   ],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "malware quarantine",
+   "missing": "No uploaded file is ever scanned, so none is ever set aside. The place between the disk and the reader exists with nothing behind it. Both clients say that the files were not scanned, and the row calls it externally blocked. It is listed for the same reason as text recognition: a scanner can run as a container of this installation. If you count it as a provider, leave it out.",
+   "lookedAt": [
+    "backend/app/Domain/Ai/Attachments/Scanning holds FileScanner, NoFileScanner and ScanVerdict only",
+    "Search for clamav and clamd across the repository: nothing",
+    "infrastructure/docker-compose.prod.yml has no scanner service",
+    "docs/V4_THREAT_MODEL.md line 115: 'nothing scans them for malware'"
+   ],
+   "where": "backend/app/Domain/Ai/Attachments/Scanning and infrastructure/docker-compose.prod.yml",
+   "state": "open"
+  },
+  "S22.17": {
+   "piece": "lawphone",
+   "section": "25, R25.16",
+   "rows": [
+    "R25.16"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "doubtful",
+   "owner": "مراعاة ... العطل الرسمية",
+   "missing": "A place's weekend and a year's official holidays can be recorded only on the web. The phone marks them on the calendar and cannot enter them. The parity document files this under 'writing the law'. Whether it counts depends on whether a holiday list is a source.",
+   "lookedAt": [
+    "backend/resources/js/components/legal/calendar/WorkingDays.vue with recordHolidays and recordWeekend in endpoints.js",
+    "Search for holidays and weekend across mobile/lib/data: no write",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'writing the law'"
+   ],
+   "where": "mobile/lib/ui/screens/legal/calendar_screen.dart",
+   "state": "open"
+  },
+  "S22.18": {
+   "piece": "papers",
+   "section": "22 and 23, R22.6 and R23.10",
+   "rows": [
+    "R22.6",
+    "R23.10"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "doubtful",
+   "owner": "استخراج البيانات ... والأرقام; تحديد درجة الخطورة",
+   "missing": "An amount of money is never read from a paper or a letter. A penalty or assessment letter that states its amount is graded as if no amount were recorded until somebody types it in, and the page says that no amount is recorded from it.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Documents/Reading/ValueReader.php proposes numbers of identity, names, dates and end dates; no word or pattern for money anywhere in that folder",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalCorrespondenceController.php line 343: stated_amount comes only from the request",
+    "backend/app/Domain/Legal/Documents/Correspondence/SeverityGrade.php adds a point for a stated amount"
+   ],
+   "where": "backend/app/Domain/Legal/Documents/Reading/ValueReader.php and backend/app/Domain/Legal/Documents/Correspondence/NoticeReading.php",
+   "state": "open"
+  },
+  "S31.1": {
+   "piece": "center",
+   "section": "35 (R35.11)",
+   "rows": [
+    "R35.11"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "بحث موحد داخل المركز القانوني",
+   "missing": "The search of the center, and the app-wide one built on the same definitions, finds nine kinds of record only: companies, places, duties, filings, documents, governance acts, letters, cases and risks. For everything else both clients answer 'Nothing matching', although the records exist: a rule or rule pack, an official source, an entry of a compliance register (contract, KYC, IP, insurance, privacy), a product file, recall or report, a related party, an intercompany agreement, a transfer-pricing file, a treaty, an expansion study, a scenario, an adviser, an engagement, a data room, a tax registration, an audit finding, a closing, a guardrail policy, a task. A duty added by hand is not found by its name either, because duties are searched by the title of their rule. The row says 'and the others that have a page'.",
+   "lookedAt": [
+    "backend/app/Domain/Legal/Workspace/LegalSearch.php: nine kinds, duties by whereIn('legal_rule_id', rulesCalled())",
+    "backend/app/Models/LegalObligation.php:365, 467-475: a hand-added duty goes by manual_title",
+    "backend/app/Domain/Legal/RecordPage.php PAGES: the records that have a page",
+    "backend/app/Providers/LegalServiceProvider.php:140: the app-wide box uses the same definitions",
+    "backend/resources/js/components/SearchBox.vue, backend/resources/js/i18n/en.js search.nothing",
+    "mobile/lib/ui/screens/search_screen.dart, mobile/lib/ui/screens/legal/legal_nav.dart"
+   ],
+   "where": "backend/app/Domain/Legal/Workspace/LegalSearch.php",
+   "state": "open"
+  },
+  "S31.2": {
+   "piece": "own",
+   "section": "31 (R31.11, felt in 10, 12 and 13)",
+   "rows": [
+    "R31.11"
+   ],
+   "kind": "not built",
+   "size": "large",
+   "sure": "likely",
+   "owner": "واستيراد Excel وCSV والمستندات للشركات غير المرتبطة مع Odoo",
+   "missing": "A company without Odoo can have its ledger taken in from a file, but the entries are used only to print the year's income, expenses and difference on its page. No tax position, return, tax ledger, closing, statement, check of the books or readiness reads them, and none of these can be entered by hand for it: opening a filing answers that no company's books are confirmed as this entity's, and a closing or a tax payment asks for the number of an Odoo company. For such a company the tax, filing, audit and closing pages stay empty whatever was brought in.",
+   "lookedAt": [
+    "grep LegalAccountingEntry|OwnBooks over backend/app: only the import, EntityBooksController.php and Http/Support/EntityTwin.php:256-290",
+    "backend/app/Domain/Legal/Filings/FilingRegister.php bookOf(): entity_has_no_books",
+    "backend/app/Http/Controllers/Api/V1/Legal/ClosingController.php store(): company_id required",
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalTaxSettlementController.php:55-62, 183",
+    "backend/app/Domain/Legal/EntityBooks.php whyNothingCanBeAdded(); Tax/TaxPosition.php:125, 301",
+    "backend/app/Domain/Legal/Tower/ReadinessForAudit.php:105, Officer/Steps/TheBooks.php:52, Officer/Steps/Filings.php:77",
+    "backend/resources/js/i18n/en.js: the 'no books' sentences of the tax, filing, closing and audit pages",
+    "docs/v4/handoff/left: not named as in hand"
+   ],
+   "where": "backend/app/Domain/Legal/Derived/OwnBooks.php, backend/app/Domain/Legal/EntityBooks.php, backend/app/Providers/Legal",
+   "state": "open"
+  },
+  "S31.3": {
+   "piece": "engines",
+   "section": "32 (R32.13; English 29)",
+   "rows": [
+    "R32.13"
+   ],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "دعم Encryption at Rest & in Transit … وحماية المستندات الحساسة",
+   "missing": "Only the originals somebody uploads as a record are encrypted before they reach the disk. Everything the center makes itself is written as it is to storage/app/private/exports: tax returns with their figures, signed closing packages, evidence packages, audit exports, transfer-pricing files and legal reports. What a filing or a signed close rests on stays there for good, and a paper attached to a question to the assistant is not encrypted either. Whoever reads the disk reads them, unless the server encrypts the disk itself. The row says 'Stored files … are encrypted by the application' and its 'remains' speaks of the database alone; the runbook does not say that these files are not encrypted.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/ReportRunner.php write() (disk path, writer writes plainly) and hold() (no end date)",
+    "backend/app/Providers/Legal/FilingDocuments.php:253, ClosingPackages.php:134: held",
+    "backend/app/Http/Controllers/Concerns/SendsExportedFiles.php: sent straight from the disk",
+    "backend/app/Domain/Platform/EncryptedAtRest.php: FILES is ai_attachments alone",
+    "backend/app/Domain/Ai/Attachments/Attachments.php:305: sealed only when asRecord",
+    "docs/RUNBOOK.md section 8",
+    "grep encrypt|seal|Crypt over Domain/Reporting and Providers/Legal: nothing"
+   ],
+   "where": "backend/app/Domain/Reporting/ReportRunner.php",
+   "state": "open"
+  },
+  "S31.4": {
+   "piece": "wide",
+   "section": "35 (R35.6)",
+   "rows": [
+    "R35.6"
+   ],
+   "kind": "server only",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "Company Selector موحد لاختيار شركة معينة أو جميع الشركات المصرح بها",
+   "missing": "With all authorised companies chosen, documents, letters, filings, cases, risks, duties, tax registrations, tax ledger, compliance registers, agreements, engagements and rooms are still shown for one legal entity at a time, and the chooser of the legal entity has no 'all' on either client. The server answers documents, letters, filings, duties and the duty matrix over every company the reader may open and nobody asks it that way; cases and risks have no such address. Only the tower, calendar, inbox, companies, products, coverage, rules and sources look over all of them, besides the comparison of entities under Cross-border and a report over the compliance registers.",
+   "lookedAt": [
+    "backend/resources/js/components/legal/EntityPicker.vue: options are the entities alone",
+    "backend/resources/js/composables/useLegalList.js: always asks for one entity",
+    "mobile/lib/ui/screens/legal/legal_page.dart:348 _chooseEntity",
+    "backend/routes/api.php:1402, 1405, 2636-2643, 3712: the addresses over all companies",
+    "backend/resources/js/api/endpoints.js:700, 1538 and mobile/lib/data/repositories.dart:1810: always with legal_entity_id",
+    "backend/resources/js/pages/legal/GroupComparisonPage.vue and compliance/panels/ReportsPanel.vue: the two places that take several"
+   ],
+   "where": "backend/resources/js/composables/useLegalList.js, backend/resources/js/components/legal/EntityPicker.vue, mobile/lib/ui/screens/legal/legal_page.dart",
+   "state": "open"
+  },
+  "S31.5": {
+   "piece": "own",
+   "section": "31 and 32 (R31.11, R32.3; English 2 and 29)",
+   "rows": [
+    "R31.11",
+    "R32.3"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "للشركات غير المرتبطة مع Odoo; 'extend for non-Odoo legal companies'",
+   "missing": "Somebody let into a company without Odoo by name, and holding no Odoo company, is shut out of outputs that are about that very company. The five legal reports open on the screen, but asking for the file is refused with 'You have not been granted access to any company', a scheduled one is skipped with 'This account has no company access', and a queued one fails. The assistant refuses every question, also from the legal assistant and from that company's own page, with 'No company is in scope for you, so there is nothing to ask about'. The users page itself describes this kind of person as supported.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/ExportController.php:165-172",
+    "backend/app/Jobs/RunReportExport.php: companies->isEmpty() fails the file",
+    "backend/app/Console/Commands/DeliverScheduledReports.php:186",
+    "backend/app/Http/Controllers/Api/V1/AiChatController.php:187, 328 and backend/app/Domain/Ai/Answer/Answerer.php:166: asked before the subject of the question is looked at",
+    "backend/app/Domain/Reporting/ReportExecutor.php run() and Definition/RecordSource.php:116-126: no such guard on the screen",
+    "backend/app/Domain/Access/LegalEntityContext.php defaultScopeWithin(), LegalEntityAccessDesk.php: access by name alone",
+    "backend/resources/js/i18n/en.js:11937 noCompanyHint",
+    "grep over docs/v4/handoff and backend/tests: not named as known"
+   ],
+   "where": "backend/app/Http/Controllers/Api/V1/ExportController.php, backend/app/Jobs/RunReportExport.php, backend/app/Console/Commands/DeliverScheduledReports.php, backend/app/Http/Controllers/Api/V1/AiChatController.php, backend/app/Domain/Ai/Answer/Answerer.php",
+   "state": "open"
+  },
+  "S31.6": {
+   "piece": "run",
+   "section": "35 (R35.14)",
+   "rows": [
+    "R35.14"
+   ],
+   "kind": "web only",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "إعدادات قانونية وضريبية خاصة بالقسم",
+   "missing": "On the phone nobody can read or change the settings of the center (how many people a decision needs, how often each subject is looked at, paid research, which parts are on) or the tax settings (each company's tax registration as declared, which Odoo taxes count and how each is read). The parity document keeps both on the web, and neither is a source or a credential.",
+   "lookedAt": [
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md 'Only on the web': tax settings, how the center is run",
+    "mobile/lib/ui/screens/legal/legal_modules.dart legalWebOnly: 'tax', 'settings'",
+    "backend/resources/js/pages/legal/SettingsPage.vue, TaxPage.vue",
+    "grep legal/settings|admin/tax|tax/settings over mobile/lib: nothing; /legal/modules is only read"
+   ],
+   "where": "mobile/lib/ui/screens/legal",
+   "state": "open"
+  },
+  "S31.7": {
+   "piece": "lawphone",
+   "section": "English 3 (owner 6 and 7, R35.5)",
+   "rows": [
+    "R35.5"
+   ],
+   "kind": "web only",
+   "size": "large",
+   "sure": "likely",
+   "owner": "do not omit end-user legal capabilities on mobile",
+   "missing": "On the phone the law can be read and tried but not written: no country, place or authority can be added, no weekend or holidays set, no rule written, sent for approval or published, no subject taken in from a file, and two rules cannot be settled to be one. The parity document gives it an exception that is neither a source nor a credential.",
+   "lookedAt": [
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md 'writing the law'",
+    "mobile/lib/data/rules_repository.dart: only asks for drafts and tries a rule",
+    "mobile/lib/data/sources_repository.dart:119: conflicts are read",
+    "grep for writes to /legal/jurisdictions, /legal/packs, /legal/rules over mobile/lib/data: only a research note (planning_repository.dart:46)"
+   ],
+   "where": "mobile/lib/ui/screens/legal (rules_screen.dart, pack_screen.dart, jurisdiction_screen.dart)",
+   "state": "open"
+  },
+  "S31.8": {
+   "piece": "run",
+   "section": "English 3 (owner 29)",
+   "rows": [],
+   "kind": "web only",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "do not omit end-user legal capabilities on mobile",
+   "missing": "A guardrail policy cannot be written, put in force, ended or taken back to an earlier version on the phone. There it can only be read, tried on past days and excepted from.",
+   "lookedAt": [
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md 'writing a policy'",
+    "mobile/lib/data/guardrail_repository.dart:52-63: override, correction, emergency release, escalation, revocation",
+    "backend/resources/js/pages/legal/GuardrailPolicyForm.vue"
+   ],
+   "where": "mobile/lib/ui/screens/legal/guardrails_screen.dart",
+   "state": "open"
+  },
+  "S31.9": {
+   "piece": "wide",
+   "section": "35 (R35.7, R35.8)",
+   "rows": [
+    "R35.7",
+    "R35.8"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Country & Jurisdiction Filter",
+   "missing": "The registers under Controls & registers and Digital & technology, and what is asked there, cannot be narrowed by country or activity on either client, nor by the choices of a register (its kinds and states). The country chosen for the center is ignored there without a word. The server takes all of it.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/ComplianceRegisterController.php:60-81: filter, jurisdiction_id, activity_code",
+    "backend/app/Http/Controllers/Api/V1/Legal/ComplianceRequirementController.php:52-64, 107",
+    "backend/resources/js/components/legal/compliance/RegisterSection.vue: sends kind, search, include_ended, page, per_page",
+    "backend/resources/js/pages/legal/ComplianceModulePage.vue:70, ComplianceWorkspacePage.vue:34: send none",
+    "grep 'filter[' over both clients: nothing; no compliance screen among the phone's follows"
+   ],
+   "where": "backend/resources/js/components/legal/compliance/RegisterSection.vue, backend/resources/js/pages/legal/ComplianceModulePage.vue and ComplianceWorkspacePage.vue; mobile/lib/ui/screens/legal/compliance_area_screen.dart, compliance_lists.dart",
+   "state": "open"
+  },
+  "S31.10": {
+   "piece": "work",
+   "section": "35 (R35.12)",
+   "rows": [
+    "R35.12"
+   ],
+   "kind": "server only",
+   "size": "small",
+   "sure": "likely",
+   "owner": "مركز تنبيهات ومهام وموافقات قانونية موحد",
+   "missing": "The inbox holds the reader's own work only. Nobody can list everybody's legal tasks by person, by kind, by state or those with nobody on them; the tower shows the first fifty open ones without a filter. The server has the list with all these choices and neither client asks for it.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/LegalTaskController.php index(): state, live_only, kind, assigned_to, unassigned, legal_entity_id, jurisdiction_id",
+    "backend/resources/js/api/endpoints.js:615 tasks: no caller",
+    "grep /legal/tasks over mobile/lib: finish, assign and people only",
+    "backend/app/Domain/Legal/Tower/WorkInScope.php, References::CAP (50)"
+   ],
+   "where": "backend/resources/js/pages/legal/InboxPage.vue, mobile/lib/ui/screens/legal/inbox_screen.dart",
+   "state": "open"
+  },
+  "S31.11": {
+   "piece": "center",
+   "section": "English 32 (R35.4)",
+   "rows": [
+    "R35.4"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Provide searchable internal navigation",
+   "missing": "The center has 39 pages in thirteen groups and none can be found by typing its name: the box above the list answers with records alone. On a wide window the pages of the other groups are not listed until their group is opened, so somebody looking for registration limits or guardrails has to guess the group.",
+   "lookedAt": [
+    "backend/resources/js/lib/legalModules.js: 39 pages, 13 groups",
+    "backend/resources/js/components/legal/LegalNav.vue: its SearchBox asks for records",
+    "backend/resources/js/components/legal/LegalNavSheet.vue, mobile/lib/ui/screens/legal/legal_nav.dart",
+    "backend/app/Domain/Legal/Workspace/LegalSearch.php: no pages among its kinds"
+   ],
+   "where": "backend/resources/js/components/legal/LegalNav.vue, LegalNavSheet.vue, mobile/lib/ui/screens/legal/legal_nav.dart",
+   "state": "open"
+  },
+  "S31.12": {
+   "piece": "center",
+   "section": "35 (R35.15; English 3)",
+   "rows": [
+    "R35.15"
+   ],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Make the center the canonical destination for tax-compliance workflows and reports",
+   "missing": "The five legal reports (duties and where they stand, licences and registrations, filings and what became of them, open cases, rules the duties rest on) stand only in the Reports Center of the main menu. No page of the center leads to them on either client; the ways that exist lead to the tax reports and to those an authority takes.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/Definition/ReportCatalogue.php:1414-1553",
+    "backend/resources/js/pages/legal/FilingReportsPage.vue: only reports with xml among their formats, these have csv, xlsx, pdf",
+    "backend/resources/js/components/legal/tax/TaxReports.vue and mobile/lib/ui/screens/legal/tax_position_pieces.dart: category 'tax' only",
+    "grep for the ids of the five reports over both clients: nothing"
+   ],
+   "where": "backend/resources/js/pages/legal (StatusPage.vue, FilingsPage.vue, CasesPage.vue), mobile/lib/ui/screens/legal",
+   "state": "open"
+  },
+  "S31.13": {
+   "piece": "wide",
+   "section": "35 (R35.8)",
+   "rows": [
+    "R35.8"
+   ],
+   "kind": "web only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Country & Jurisdiction Filter",
+   "missing": "The phone has no list of the companies. The page opens on one, with a card saying how many there are and a sheet of names to change to another. Where each is registered, its number, whose books it has and its standing side by side, the search by name or number and the filter by country are on the web alone, and nothing on the phone says so.",
+   "lookedAt": [
+    "mobile/lib/ui/screens/legal/entities_screen.dart: opens on one entity, no follows, _Everyone card of counts",
+    "mobile/lib/ui/screens/legal/legal_page.dart:348 _chooseEntity: names only, no search",
+    "backend/resources/js/pages/legal/EntitiesPage.vue",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md: not among the exceptions"
+   ],
+   "where": "mobile/lib/ui/screens/legal/entities_screen.dart",
+   "state": "open"
+  },
+  "S31.14": {
+   "piece": "taxes",
+   "section": "English 2 (R2.30, owner 31)",
+   "rows": [
+    "R2.30"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Missing evidence, source coverage, reconciliation and legal readiness diagnostics",
+   "missing": "The Data Quality Center has three legal checks: evidence for duties, approved rules for the places, and what a company's record or its last close still lacks. None says that the tax in the books, the tax worked out and the tax ledger do not agree; that is told only on the reconciliation page of the tax position and in a closing. The row names reconciliation differences among what is diagnosed.",
+   "lookedAt": [
+    "backend/app/Domain/Quality/Checks: LegalEvidenceCoverage, LegalSourceCoverage, LegalRecordsReady",
+    "backend/app/Providers/Legal/WhatRecordsLack.php: nothing about tax",
+    "backend/app/Domain/Quality/Checks/UnavailableTaxData.php, OdooReconciliationDiscrepancies.php: imported data only",
+    "grep TaxReconciliation over backend/app: the tax position page and Providers/Legal/BooksSnapshot.php (closing)"
+   ],
+   "where": "backend/app/Domain/Quality/QualityRegistry.php",
+   "state": "open"
+  },
+  "S31.15": {
+   "piece": "center",
+   "section": "English 2 (R2.31, owner 31)",
+   "rows": [
+    "R2.31"
+   ],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "likely",
+   "owner": "Cash Flow Forecast, What-if, budgets",
+   "missing": "Nobody can set a budget for legal or compliance costs and see what was spent against it: a budget is set on registered money metrics (revenue, expenses, booked tax), none of which is a legal cost, and expenses know no category for it beyond 'administrative'. The cash forecast and what-if do carry legal costs. The row names the budget engine and its evidence names the other two.",
+   "lookedAt": [
+    "backend/app/Domain/Budgeting/BudgetMeasure.php: money metrics of MetricRegistry that add up; BudgetScope.php: six scopes",
+    "backend/app/Domain/Business/ExpenseCategory.php: twelve categories, none legal",
+    "grep -i budget over Domain/Legal, Providers/Legal and the legal controllers: only the assistants' own budget",
+    "backend/app/Providers/Legal/LegalCostsInCash.php: read by the cash forecast"
+   ],
+   "where": "backend/app/Domain/Budgeting/BudgetMeasure.php, backend/app/Domain/Intelligence/MetricRegistry.php",
+   "state": "open"
+  },
+  "S31.16": {
+   "piece": "center",
+   "section": "31 (R31.25) and 35 (R35.15)",
+   "rows": [
+    "R31.25",
+    "R35.15"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "migrate navigation/deep links with compatibility redirects rather than removing existing tax functionality",
+   "missing": "Somebody who holds admin.manage_settings and admin.view without legal.view no longer has any way in the menu to the tax settings they had: the item left the admin group and the one entry of the center asks for legal.view. Only the old address /admin/tax still leads there. As shipped only the owner holds these keys, so it concerns people given keys one by one.",
+   "lookedAt": [
+    "backend/resources/js/components/SideNav.vue:58 and the admin group",
+    "SideNav.vue at commit 6818316, line 92: /admin/tax with admin.manage_settings",
+    "backend/resources/js/lib/legalModules.js: /legal/tax with admin.view and admin.manage_settings",
+    "backend/resources/js/router.js: redirect from /admin/tax"
+   ],
+   "where": "backend/resources/js/components/SideNav.vue",
+   "state": "open"
+  },
+  "S31.17": {
+   "piece": "center",
+   "section": "35 (R35.1)",
+   "rows": [
+    "R35.1"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "قسم رئيسي واحد ومستقل في القائمة الرئيسية للنظام باسم: Legal & Compliance Center",
+   "missing": "The main menu calls it 'Legal & Compliance' and 'القانون والامتثال' on both clients. The owner gave the name of the entry in bold, and the page behind it is called 'Legal & Compliance Center' and 'مركز الشؤون القانونية والامتثال'.",
+   "lookedAt": [
+    "backend/resources/js/i18n/en.js:151, 160",
+    "backend/resources/js/i18n/ar.js:155, 164",
+    "mobile/lib/l10n/strings.dart:240, 1294, 11536, 12703",
+    "rows R35.1 and R35.2: say nothing of the name"
+   ],
+   "where": "backend/resources/js/i18n/en.js and ar.js, mobile/lib/l10n/strings.dart (nav.legal)",
+   "state": "open"
+  },
+  "P1.1": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "financial reports ... cannot present inflated quantities as verified facts",
+   "missing": "Where at least half of the invoice lines behind a quantity have a known kind, the server calls the credit-noted or invoiced quantity an estimate, because the other lines may be the cost of a sale with the same quantity. That state is reached during the refresh (after the first pass, until somebody allows the removal) and for periods around the deployment. The CSV, Excel and PDF of \"Returns and credit notes\", taken by hand, through the assistant's offer or delivered on a schedule, print it as a plain number. Neither the cell, the notes nor the head of the file says it is an estimate or why, so whoever opens the file reads an inflated quantity as verified. In an Arabic file the reason for a withheld quantity also ends in English, because the Arabic detail is not passed on.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/ReportFile.php l.473-480 (value written, state not looked at) and notes() from l.498",
+    "backend/app/Domain/Reporting/AdHocView.php l.313-324 and notes() l.334-397 (same omission)",
+    "backend/app/Domain/Reporting/ReportWriter.php provenance() l.1000-1015",
+    "backend/app/Console/Commands/DeliverScheduledReports.php (goes through ReportRunner and ReportFile; the notice says only that the file is ready)",
+    "backend/app/Domain/Reporting/Definition/ReportCatalogue.php l.513-533 (returns_and_credits carries returned_qty)",
+    "backend/app/Domain/Analytics/Support/Unavailable.php l.543-551 (English detail appended where no Arabic one is given)",
+    "grep estimated|isEstimated|تقديري in backend/app/Domain/Reporting: nothing for analysis files"
+   ],
+   "where": "backend/app/Domain/Reporting/ReportFile.php and AdHocView.php",
+   "state": "open"
+  },
+  "P1.2": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "forecasts ... cannot present inflated quantities as verified facts",
+   "missing": "The outlook offers the invoiced and the credit-noted quantity on the web and on the phone. Months the engine marked as estimates (they may hold the cost lines of sales) go into the fit, the search for outliers and the drawn history exactly like measured months. Only months with no figure at all are counted and told. Neither client says anything about it, and the assistant's forecast table writes \"measured\" beside each such month. A fall in the figure after the refresh therefore reads as falling demand and is carried into the projection.",
+   "lookedAt": [
+    "backend/app/Domain/Intelligence/Forecast/Outlook.php l.71-107 (isAvailable() is true for an estimate; history keeps bucket and value only)",
+    "backend/app/Domain/Ai/Tools/Definitions/ForecastTool.php rows() (basis 'measured'/'مقاس', state 'ok') and caveat()",
+    "backend/resources/js/pages/OutlookPage.vue l.68, l.290 (every additive figure is offered; no word of an estimate)",
+    "mobile/lib/ui/screens/outlook_screen.dart l.154-160 (same)"
+   ],
+   "where": "backend/app/Domain/Intelligence/Forecast/Outlook.php, ForecastTool.php, OutlookPage.vue, outlook_screen.dart",
+   "state": "open"
+  },
+  "P1.3": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "not built",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Verify that the production upgrade instructions include the required historical invoice-line synchronization and reconciliation",
+   "missing": "docs/UPGRADE.md says nothing about the invoice lines. It lacks: that quantities from invoices are withheld or estimates until each account's lines were read again; how to see where an account stands (odoo:invoice-lines, or the synchronisation page); the command (odoo:sync --connection=<id> --step=invoice_items --mode=reconcile) and that neither an ordinary synchronisation nor a historical import does it; that the first pass marks nothing where more than a quarter of the lines would go, and how that is then allowed (--allow-large-removal --at-most=<n>); how many requests and how long; how to see that it is complete and how a pass is put back (odoo:mirror-repair); that lines of archived companies are taken for gone; that an Odoo before 16 never says the kind of line; that nothing is written to Odoo, deleted or divided. premier:upgrade does not name it under \"Left for a person\", the status command points to a paper that does not exist, and the integrity report still says every figure is right from the moment of deployment (sections 5 and 6).",
+   "lookedAt": [
+    "docs/UPGRADE.md (whole file)",
+    "grep invoice line|سطور الفواتير|mode=reconcile|mirror-repair|allow-large in docs/UPGRADE.md, docs/RUNBOOK.md, docs/RELEASE.md, docs/ODOO_INTEGRATION.md, DEPLOYMENT.md, README.md: only two unrelated lines in ODOO_INTEGRATION.md",
+    "backend/app/Console/Commands/UpgradeInstallation.php left() l.235-275",
+    "backend/app/Console/Commands/OdooInvoiceLines.php l.16 (names docs/v4/DEPLOYMENT_AND_ROLLBACK.md; no such file in this copy)",
+    "docs/v4/DATA_INTEGRITY_REPORT_AR.md sections 3, 5, 6 and 10",
+    "backend/app/Domain/Sync/InvoiceLineRefresh.php"
+   ],
+   "where": "docs/UPGRADE.md (and UpgradeInstallation.php, docs/v4/DATA_INTEGRITY_REPORT_AR.md)",
+   "state": "open"
+  },
+  "P1.4": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "corrected historical unclassified invoice lines ... Preserve these corrections",
+   "missing": "Until the refresh is done, the page of an invoice on the web and on the phone still shows one sale as three lines with the same product and quantity (the sale and the two halves of its cost), because lines of unknown kind are taken for lines of the document. No line is marked as of unknown kind and nothing on the page says so. A down payment also stands there with quantity 1, which every quantity from invoices leaves out, and nothing explains the difference (the integrity report leaves this open in section 7).",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/InvoiceController.php show() l.202-277 (commercialLines() keeps null; the line carries neither its kind nor whether it counts as goods)",
+    "backend/resources/js/pages/InvoiceDetailPage.vue l.187-215",
+    "mobile/lib/ui/screens/record_detail_screens.dart (_invoice, _Line)",
+    "backend/app/Models/InvoiceItem.php scopeCommercialLines()",
+    "docs/v4/DATA_INTEGRITY_REPORT_AR.md section 7, last item"
+   ],
+   "where": "backend/app/Http/Controllers/Api/V1/InvoiceController.php, InvoiceDetailPage.vue, record_detail_screens.dart",
+   "state": "open"
+  },
+  "P1.5": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "financial reports ... cannot present inflated quantities as verified facts (custom reports)",
+   "missing": "A custom report for an authority can be put together with the invoiced or the credit-noted quantity, because the form offers every figure its reader may see. The server answers with cells as bare text without their state, and leaves out the notes. The web page, the phone screen and the file therefore print an estimated quantity exactly like a verified one. The only remarks are \"first rows\" and \"draft\".",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php run() l.100-145 and l.182-202",
+    "backend/app/Domain/Reporting/AdHocView.php cell() l.313-324",
+    "backend/resources/js/pages/legal/CustomReportPage.vue l.56-76, l.117-128",
+    "mobile/lib/ui/screens/legal/custom_report_screen.dart _Rows._printed l.165-177 and the notes at l.201-208"
+   ],
+   "where": "backend/app/Http/Controllers/Api/V1/Legal/CustomReportController.php, CustomReportPage.vue, custom_report_screen.dart",
+   "state": "open"
+  },
+  "P1.6": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Product 360 ... cannot present inflated quantities as verified facts",
+   "missing": "On a product's page the sentence about returns (\"{qty} returned, worth {value}, {rate} of revenue\") prints the credit-noted quantity with no mark when it is an estimate, on both clients. When the quantity is withheld because its lines are of unknown kind, the phone prints \"0 returned, worth ...\", and it does the same for a quantity with a fraction such as 2.5 kg. The web prints a dash. Neither gives the reason the server sent.",
+   "lookedAt": [
+    "mobile/lib/ui/widgets/performance.dart _returns() l.514-539 (quantity.count ?? 0)",
+    "mobile/lib/models/metric.dart l.239-244 (count is int.tryParse)",
+    "backend/resources/js/pages/ProductDetailPage.vue l.245-260",
+    "backend/app/Domain/Intelligence/Catalogue/ProductStanding.php l.52-64 (returned_qty is sent with its state and basis)",
+    "products.returnedLine in both dictionaries (en.js l.10796, ar.js l.11338, strings.dart l.6806 and l.18456)"
+   ],
+   "where": "mobile/lib/ui/widgets/performance.dart and backend/resources/js/pages/ProductDetailPage.vue",
+   "state": "open"
+  },
+  "P1.7": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "sales analytics ... cannot present inflated quantities as verified facts (dashboards)",
+   "missing": "A figure or scorecard widget on a dashboard somebody built prints an estimated quantity on the web as a plain number. The tile marks an estimate only where it draws money, and the widget passes it no note. The phone draws the same widget with the word \"estimate\" and the reason.",
+   "lookedAt": [
+    "backend/resources/js/components/MetricTile.vue (template: MoneyText for money, a bare span for everything else)",
+    "backend/resources/js/components/DashboardWidget.vue l.188-201 (no note passed)",
+    "mobile/lib/ui/widgets/metrics.dart l.262-276 (chip and basis)",
+    "grep 'estimated'|metric.estimate in backend/resources/js: marks exist only in MoneyText, FigureValue, CustomerProductsPanel and the note of analysis.js"
+   ],
+   "where": "backend/resources/js/components/MetricTile.vue",
+   "state": "open"
+  },
+  "P1.8": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "sales analytics ... cannot present inflated quantities as verified facts (comparisons)",
+   "missing": "A change against an earlier period is always published as measured, even where one of the two quantities is an estimate that may hold cost lines. A dashboard figure with a comparison, on the web and on the phone, then shows a large fall that never happened once the lines are refreshed, coloured as good or bad news. The assistant gives the same percentage. In the same engine a ratio or a difference of two figures does carry the doubt over; the change does not.",
+   "lookedAt": [
+    "backend/app/Domain/Intelligence/Delta.php between() l.69-190 and like() (always Metric::ok)",
+    "backend/app/Domain/Intelligence/ComparisonEngine.php pair() (no mention of an estimate)",
+    "backend/app/Domain/Intelligence/QueryEngine.php l.1030 and l.1112 (ratio and difference carry it over)",
+    "backend/app/Domain/Dashboards/DashboardRenderer.php l.198-206",
+    "backend/app/Domain/Ai/Answer/Answerer.php cell() (\"% vs. compared period\")",
+    "ChangeBadge.vue and ChangeBadge in mobile/lib/ui/widgets/primitives.dart l.243"
+   ],
+   "where": "backend/app/Domain/Intelligence/Delta.php",
+   "state": "open"
+  },
+  "P1.9": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "AI tools cannot present inflated quantities as verified facts",
+   "missing": "The assistant receives the state and the reason of an estimated quantity with the figure, but nothing tells it to say so: its standing rules, the specialists' instructions and the tool's own remark speak only of unavailable and stale figures. Its sentence may give the number as a fact. The check of its figures counts the number as measured and stays silent. The table beneath writes \"(estimated)\" without the reason, which is that some of the lines may be the cost of a sale.",
+   "lookedAt": [
+    "backend/app/Domain/Ai/Answer/Answerer.php SYSTEM l.91-113 and cell() l.1030-1080",
+    "backend/app/Domain/Ai/Tools/Definitions/AnalyticsQueryTool.php run() and result() (notes on snapshots and on companies only)",
+    "backend/app/Domain/Ai/Tools/Definitions/ReportTool.php analysis() (same rows, no remark)",
+    "backend/app/Domain/Ai/Answer/FigureCheck.php",
+    "grep estimat|تقدير in Answer/, Agents/AgentRegistry.php and Tools/EngineReading.php; grep estimated|unclassified|invoice line in backend/resources/ai/evaluation-corpus.json: no case for it"
+   ],
+   "where": "backend/app/Domain/Ai/Answer/Answerer.php and Tools/Definitions/AnalyticsQueryTool.php",
+   "state": "open"
+  },
+  "P1.10": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "AI tools cannot present inflated quantities as verified facts (saved answers)",
+   "missing": "Answers of the assistant are stored as they were drawn and opened again word for word. One given before the correction still states the inflated quantity as a fact, on the web and on the phone. The server sends the time of each turn and neither client shows it. Nothing marks such an answer or says that quantities from invoices have been corrected since, although the stored evidence names the figures each answer used.",
+   "lookedAt": [
+    "backend/app/Domain/Ai/Chat/Conversations.php readable() l.254-272 (withheld only for scope or permission)",
+    "backend/app/Http/Controllers/Api/V1/AiChatController.php l.645 (created_at is sent)",
+    "backend/resources/js/components/AnswerTurn.vue and pages/AssistantPage.vue (grep created_at|last_message_at: nothing)",
+    "mobile/lib/ui/screens/assistant_screen.dart and models/assistant.dart (lastMessageAt is read and never shown)",
+    "migrations, jobs and console commands: nothing that marks stored answers"
+   ],
+   "where": "backend/resources/js/components/AnswerTurn.vue, assistant_screen.dart, AiChatController.php",
+   "state": "open"
+  },
+  "P1.11": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "cannot present inflated quantities as verified facts (down payments on invoices)",
+   "missing": "The data quality page tells the owner in both languages that quantities resting on invoice lines for which Odoo gave no answer about a down payment are \"reported as unverified rather than as correct\". They are not. Whether a quantity is an estimate is decided on the kind of line alone. Where the kind is known and that answer is missing, down payments are counted as goods and the quantity is published as measured in Customer 360, Product 360, reports, dashboards, forecasts and to the assistant. odoo:invoice-lines then even says \"Quantities can be counted\".",
+   "lookedAt": [
+    "backend/app/Domain/Quality/Checks/DownPaymentInvoiceLines.php remediation() l.78-101 and unanswered() l.203-220",
+    "backend/app/Domain/Analytics/Support/CommercialBasis.php columns() and decide() (display_type only)",
+    "backend/app/Domain/Intelligence/MetricRegistry.php l.370-390 and l.985-1032",
+    "backend/app/Domain/Analytics/Kpi/CustomerProducts.php quantityOf() l.417-428",
+    "backend/app/Models/InvoiceItem.php l.156-159 (a missing answer counts)",
+    "backend/app/Domain/Sync/InvoiceLineRefresh.php (\"done\" looks at display_type only)",
+    "grep is_downpayment in backend/app: no reader turns a missing answer into doubt"
+   ],
+   "where": "backend/app/Domain/Analytics/Support/CommercialBasis.php (or the words of DownPaymentInvoiceLines.php)",
+   "state": "open"
+  },
+  "P1.12": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "financial reports ... cannot present inflated quantities as verified facts (lists and counts of sales)",
+   "missing": "Until the refresh is done, cost lines of unknown kind are still listed and counted as sales in three places, and nothing says so. The report \"Sales with no tax recorded\" lists each of them as a sale nobody taxed, because a cost line carries no tax; its methodology names only two kinds of row. The number of \"Lines\" per kind of sale on the tax position page of the web and the phone includes them. So do the number and the appendix list of \"Sales lines\" in a kept tax working paper. The amounts are right, because the two halves of a cost posting cancel out.",
+   "lookedAt": [
+    "backend/app/Domain/Reporting/Definition/RecordSource.php untaxedSales() l.530-572",
+    "backend/app/Domain/Reporting/Definition/ReportCatalogue.php l.1111-1137",
+    "backend/app/Providers/Legal/LinesOfTrade.php l.79 and l.151",
+    "backend/app/Domain/Legal/Tax/RateDecision.php l.339-342 and l.573",
+    "backend/app/Providers/Legal/TaxWorkpapers.php l.50 and records() l.367",
+    "backend/resources/js/pages/legal/TaxPositionPage.vue l.126 and mobile/lib/ui/screens/legal/tax_position_screen.dart l.350"
+   ],
+   "where": "backend/app/Domain/Reporting/Definition/RecordSource.php, ReportCatalogue.php, RateDecision.php, TaxWorkpapers.php",
+   "state": "open"
+  },
+  "P1.13": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "sales analytics ... cannot present inflated quantities as verified facts (tables on the web)",
+   "missing": "In the tables of the explorer, the reports, the statistics and the dashboards on the web, an estimated quantity stands in its cell with no mark, and a chart draws it like a measured one. One sentence under the table gives the reason without naming the column or the row. Where the total is withheld, it is the sentence of the first such row only. The code's own comment says each cell carries its reason on hover, which holds for money and not for quantities. The phone marks every cell.",
+   "lookedAt": [
+    "backend/resources/js/components/AnalysisView.vue l.204-211 and l.255-281",
+    "backend/resources/js/lib/analysis.js estimateNotes() l.197-223",
+    "mobile/lib/ui/widgets/analysis.dart l.93-99 (mark on each figure)",
+    "backend/app/Domain/Intelligence/StatisticsRegistry.php l.256 (the returns panel carries returned_qty)"
+   ],
+   "where": "backend/resources/js/components/AnalysisView.vue and lib/analysis.js",
+   "state": "open"
+  },
+  "P1.14": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "likely",
+   "owner": "cannot present inflated quantities as verified facts (down payments on orders)",
+   "missing": "Down payments on sales orders are still counted like goods. Odoo is not asked whether an order line is one, there is no column for it and no quality check says so. The invoiced quantity on orders and the number of order lines hold one unit or line of a service product for each, in the explorer, the dashboards, the reports and the assistant. The ordered and delivered quantities do too, wherever Odoo holds a number there. The integrity report leaves this open in section 7.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/ModelRegistry.php l.218-233 (sale.order.line: is_downpayment is not requested)",
+    "backend/app/Domain/Sync/Mappers/SalesOrderLineMapper.php and the migrations of sales_order_items (grep downpayment: nothing)",
+    "backend/app/Domain/Intelligence/MetricRegistry.php l.620-712 (qty_ordered, qty_delivered, qty_invoiced, qty_undelivered, line_count)",
+    "backend/app/Domain/Quality/Checks/DownPaymentInvoiceLines.php (reads invoice_items only)",
+    "docs/v4/DATA_INTEGRITY_REPORT_AR.md section 7"
+   ],
+   "where": "backend/app/Domain/Odoo/ModelRegistry.php, SalesOrderLineMapper.php, MetricRegistry.php",
+   "state": "open"
+  },
+  "P1.15": {
+   "piece": "p1",
+   "section": "P1",
+   "rows": [],
+   "kind": "web only",
+   "size": "medium",
+   "sure": "doubtful",
+   "owner": "historical invoice-line synchronization and reconciliation",
+   "missing": "Where the refresh of the invoice lines stands, and its two acts (read them again, allow the removal), exist only on the web. The phone's quality screen tells the reader to reconcile the invoice lines \"on the synchronisation page\", which the app does not have. docs/v4/LEGAL_NAVIGATION_AND_PARITY.md does not name it under \"Only on the web\". It may count as administration of sources, in which case the paper only has to say so.",
+   "lookedAt": [
+    "backend/routes/api.php l.4345-4368 (sync/run, sync/invoice-lines)",
+    "backend/resources/js/components/odoo/InvoiceLines.vue on pages/admin/SyncPage.vue",
+    "grep reconcile|allow_large_removal|sync/run|invoice-lines|admin/sync in mobile/lib: nothing",
+    "mobile/lib/ui/screens/data_quality_screen.dart l.617-650 (prints the remedy as text)",
+    "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md l.279-300"
+   ],
+   "where": "mobile/lib/ui/screens (or a line in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md)",
+   "state": "open"
+  },
+  "P2.1": {
+   "piece": "accounts",
+   "section": "P2 (also R31.14)",
+   "rows": [
+    "R31.14"
+   ],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "independent multi-account synchronization",
+   "missing": "One account whose first complete reading has not ended silences every business and legal alert of every company of every account. The engine asks whether ANY active account is unfinished, and then runs only five health types. A second account that goes live and is left to the scheduler never ends that reading: only the modes initial and backfill mark a dataset complete, the scheduler runs incremental and reconcile, and going live starts nothing. One dataset that keeps failing holds it open too. Neither client says that alerts are waiting; only a console line does. The daily audit of the books leaves out that account's companies for the same reason.",
+   "lookedAt": [
+    "backend/app/Domain/Notifications/NotificationEngine.php:50-56, 82-87, 199-214 (shouldWaitForTheFirstSync: any active account)",
+    "backend/app/Domain/Sync/SyncRunner.php:1182 and 1203-1237 (latchInitialSyncCompletion)",
+    "backend/routes/console.php (odoo-sync-cycle = incremental, odoo-nightly-reconcile = reconcile)",
+    "backend/app/Jobs/RunOdooSyncCycle.php:271-277, 385-396 (initial only for a retry somebody asks for)",
+    "backend/app/Http/Controllers/Api/V1/Admin/OdooConnectionController.php: going live dispatches nothing",
+    "backend/app/Console/Commands/AuditBooks.php:70-78",
+    "search waiting_for_initial_sync in backend/resources/js and mobile/lib: nothing",
+    "backend/tests/Feature/Notifications/EnginePassTest.php: one account only"
+   ],
+   "where": "backend/app/Domain/Notifications/NotificationEngine.php and backend/app/Domain/Sync/SyncRunner.php",
+   "state": "open"
+  },
+  "P2.2": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "independent multi-account synchronization",
+   "missing": "Overview, Sales, Finance and Inventory, on the web and on the phone, say how old the figures are, and whether the account fails, is demo or was never read, from the FIRST active account alone. Somebody looking at a company of the second account reads 'updated 2 minutes ago' while that account has stood still for weeks, or a warning about a fault that is not theirs. Files do it right (ProvenanceLine takes the oldest of the accounts in scope). The docblock of DashboardFreshnessTest admits the better answer was not built.",
+   "lookedAt": [
+    "backend/app/Domain/Analytics/KpiService.php:298 (Freshness::overall of the injected account)",
+    "backend/app/Providers/OdooServiceProvider.php (when KpiService needs OdooConnection give OdooConnection::active())",
+    "backend/app/Domain/Analytics/Support/ProvenanceLine.php (the right way)",
+    "backend/resources/js/pages/DashboardPage.vue:53,179,201; SalesPage.vue:105,113; FinancePage.vue:126,134; InventoryPage.vue:125,133",
+    "mobile/lib/ui/screens/dashboard_screen.dart:134,387; analytics_screens.dart:93",
+    "backend/tests: DashboardFreshnessTest, one account only"
+   ],
+   "where": "backend/app/Domain/Analytics/KpiService.php",
+   "state": "open"
+  },
+  "P2.3": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "Preserve the existing working account",
+   "missing": "An installation set up through the server's ODOO_ALLOWED_HOSTS stops synchronising its working account after the upgrade until somebody acts. The check before a synchronisation accepts only hosts authorised by name on the page; the table for them starts empty, and the address of an existing account is not carried over (its per-account approval was). The migration's own text says such a deployment keeps working as it did. The page gives an untrue reason ('This installation has not been told it may reach that address') for a host the same page lists as set on the server. One console line of premier:upgrade is the only notice.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/OdooSetupGuide.php:335-352 (only AuthorizedHosts::all() counts)",
+    "backend/database/migrations/2026_12_20_140000 (creates odoo_authorized_hosts, writes no row for existing accounts)",
+    "search for other writers of odoo_authorized_hosts: only OdooConnectionController::authorizeHost",
+    "backend/app/Jobs/RunOdooSyncCycle.php:195-216 (blocked, only logged)",
+    "backend/app/Console/Commands/UpgradeInstallation.php:258-266",
+    "backend/tests/Feature/Odoo/AuthorizedHostTest.php::the_environment_list_keeps_working_exactly_as_it_did (tests HostGuard alone)"
+   ],
+   "where": "backend/database/migrations and backend/app/Domain/Odoo/OdooSetupGuide.php",
+   "state": "open"
+  },
+  "P2.4": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "secure host authorization",
+   "missing": "Workers that are already running do not learn of a change to the authorised hosts. The list is read once per process and kept; only the web process that made the change forgets it, and the synchronisation workers have no age or job limit. So (1) a revoked host goes on being read, although the page promises 'The next request to it is refused'; (2) an active account that was blocked for its host stays blocked after the owner authorises it: the page shows the step done, the request is accepted, and the worker fails the run with 'the host is not on this installation's list' until the workers are restarted. Nobody is told to restart them.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/Support/AuthorizedHosts.php (private static $memo, forget())",
+    "search AuthorizedHosts::forget: OdooConnectionController.php:1436,1491 and tests only",
+    "search Queue::before / JobProcessing / Looping in app and bootstrap: nothing clears it",
+    "backend/config/horizon.php:230-238 (supervisor-sync minProcesses 1, maxTime 0, maxJobs 0)",
+    "backend/app/Domain/Odoo/Support/HostGuard.php:139-148 and OdooSetupGuide.php:339 (both read it in the worker)",
+    "backend/resources/js/i18n/en.js:12015",
+    "backend/tests/Feature/Odoo/AuthorizedHostTest.php (one process)"
+   ],
+   "where": "backend/app/Domain/Odoo/Support/AuthorizedHosts.php",
+   "state": "open"
+  },
+  "P2.5": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "not built",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "version-aware field discovery; compatibility with different supported Odoo releases",
+   "missing": "Odoo 14.0, 15.0 and 16.0 can be chosen and go live after a warning that nobody tested them, but four things are asked for only under names those releases lack. account.account.account_type is required and exists since 16.0, so on 14 and 15 the chart of accounts is never copied and ledger lines arrive without their kind of account. stock.lot has another name on 14 and 15, so batches are reported as not installed. account.tax.group.company_id is required and exists since 17.0, so tax groups fail for good on 14 to 16. stock.move.quantity exists since 17.0 (before: quantity_done) and is stored as 0: every delivery line shows 'moved 0' on both clients and returned goods count 0. Because a dataset can never finish, such an account also silences all alerts for good (first gap). Nothing says any of this beforehand.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/OdooProtocol.php:101-114 (series offered; the owner asked for 14 through 20.1)",
+    "backend/app/Domain/Odoo/ModelRegistry.php (account.account, account.tax.group, stock.lot, stock.move)",
+    "backend/app/Domain/Odoo/CapabilityDiscovery.php:173-190 (assertQueryable), SyncRunner.php:351",
+    "backend/app/Domain/Sync/Mappers/StockMoveMapper.php (quantity => OdooValue::decimal(null) = '0')",
+    "backend/app/Http/Controllers/Api/V1/DeliveryController.php:287; DeliveryDetailPage.vue:100-109; mobile record_detail_screens.dart:1093; MetricRegistry returned_goods_qty",
+    "search user_type_id, stock.production.lot, quantity_done, internal_type in backend/app, tests, config, docs: none is read",
+    "Odoo's published source, branches 14.0 to 17.0: account_account.py, account_tax.py, stock_production_lot.py, stock_move.py",
+    "docs/LEGAL_CAPABILITIES.md sections 4 and 5, docs/v3/ODOO_COMPATIBILITY_MATRIX.md: only 'not tried'"
+   ],
+   "where": "backend/app/Domain/Odoo/ModelRegistry.php and backend/app/Domain/Sync/Mappers",
+   "state": "open"
+  },
+  "P2.6": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "HTTP 303 and authentication diagnostics",
+   "missing": "An account goes on being called 'Healthy' after Odoo refuses its key. The health of an account is written only by a test, by its creation and by a change of key, address or protocol; no synchronisation touches it. A revoked key or a switched-off Odoo user leaves the green chip on the accounts page, the synchronisation page and the phone. The protective stop after repeated failures is kept only in the cache: the account always says 'closed', so the phone's 'Paused after repeated failures' and 'failures in a row' can never appear, and the web, diagnostics and odoo:status never show it.",
+   "lookedAt": [
+    "search health_state, circuit_state, consecutive_failures, last_error over backend/app: writers are AccountCheck.php:48-61, OdooConnectionController.php:171-173, 590, 742, 756, 830, ConnectionRetention.php:436; circuit_state is written once, as 'closed'",
+    "backend/app/Domain/Sync/SyncRunner.php (no write to the account's health)",
+    "backend/app/Domain/Odoo/CircuitBreaker.php (cache only)",
+    "backend/resources/js/components/odoo/ConnectionList.vue:83-84; OdooPage.vue:832; SyncPage.vue:449",
+    "mobile/lib/ui/screens/odoo_accounts_screen.dart:684-720",
+    "backend/app/Console/Commands/OdooSyncStatus.php:55-57"
+   ],
+   "where": "backend/app/Domain/Sync/SyncRunner.php and OdooConnectionController::present()",
+   "state": "open"
+  },
+  "P2.7": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "claimed but not so",
+   "size": "small",
+   "sure": "certain",
+   "owner": "automatic Odoo version discovery",
+   "missing": "For an account set up as the product asks, the version is never discovered. It is asked only from ir.module.module, which Odoo gives to the Settings group alone, and a user of that group may change records and is stopped at the read-only check. So the version stays unread, and what is said about versions rests on what the owner typed. Odoo names its version without signing in (/web/webclient/version_info, and version on the common service), and nothing calls either; the comment in ProtocolProbe knows of the second. Also, 20.1 calls itself 'saas~20.1': version() keeps the first four characters ('saas') and readSeries() wants digits first, so that release stays unknown even where the version can be read. The test's 'saas build' is a form Odoo does not send.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/Providers/LiveOdooProvider.php:92-112 (version())",
+    "backend/app/Domain/Odoo/ServerIdentity.php:104-117, 258-263",
+    "search web/version, version_info, server_version, 'saas~' in backend/app: no other source, no handling",
+    "backend/app/Domain/Odoo/ProtocolProbe.php:78-85",
+    "backend/tests/Feature/Odoo/ServerIdentityTest.php:55 ('17.4-20260101')",
+    "Odoo's published source: ir.model.access.csv (17.0-19.0), web/controllers/webclient.py (17.0-20.0), odoo/release.py and modules/module.py (saas-20.1)"
+   ],
+   "where": "backend/app/Domain/Odoo/Providers/LiveOdooProvider.php and backend/app/Domain/Odoo/ServerIdentity.php",
+   "state": "open"
+  },
+  "P2.8": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "version-aware field discovery",
+   "missing": "Odoo 20.0 and 20.1 name the unit of a purchase line and of a stock movement uom_id; the product asks only for product_uom and product_uom_id. On such an account quantities ordered, received, awaited and returned are added up as they stand instead of being converted (3 dozen and 5 pieces read as 8). The mark the server sets for this (units_unknown) is read by neither client.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/ModelRegistry.php (purchase.order.line, stock.move)",
+    "backend/app/Domain/Sync/Mappers/PurchaseOrderLineMapper.php:101-104; StockMoveMapper.php unitOf()",
+    "backend/app/Domain/Analytics/Support/UnitBasis.php:140-146",
+    "search units_unknown in backend/resources/js and mobile/lib: nothing",
+    "backend/app/Domain/Intelligence/MetricRegistry.php:1918-1975, 2331-2348",
+    "Odoo's published source, branches 20.0 and saas-20.1: purchase_order_line.py:49, stock_move.py:68"
+   ],
+   "where": "backend/app/Domain/Odoo/ModelRegistry.php and the two mappers",
+   "state": "open"
+  },
+  "P2.9": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "guided account setup; capability detection",
+   "missing": "An account without a key that is tested is answered by the demonstration data, and that answer is written to the account as 'healthy'. Both clients then show the green 'Healthy' beside 'Fixtures (no live connection)', though no server was asked and nobody signed in.",
+   "lookedAt": [
+    "backend/app/Domain/Sync/AccountCheck.php:44-61 (health_state is written without looking at $demo; only keep() and record() are held back)",
+    "backend/resources/js/components/odoo/ConnectionList.vue:83; OdooPage.vue:832",
+    "mobile/lib/ui/screens/odoo_accounts_screen.dart (_HealthCard)",
+    "backend/tests/Feature/Odoo/AccountSetupJourneyTest.php::the_demo_data_answers_for_no_server (does not look at health_state)"
+   ],
+   "where": "backend/app/Domain/Sync/AccountCheck.php",
+   "state": "open"
+  },
+  "P2.10": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "independent multi-account synchronization",
+   "missing": "The alert 'Data has stopped arriving from Odoo' does not say which account. It opens /admin/sync without the account, which shows the first active one, so somebody warned about the second account lands on a healthy page. It also counts accounts that were switched off on purpose: their old datasets raise this alert every day, and it is the one alert nobody can switch off. The key reminders do name the account and open it. The insight about old data has the same bare link.",
+   "lookedAt": [
+    "backend/app/Domain/Notifications/Detectors/SyncFailingDetector.php:44 (no is_active), 101-125 (title, body, deepLink)",
+    "backend/app/Http/Controllers/Api/V1/Admin/SyncController.php:779; backend/resources/js/pages/admin/SyncPage.vue:49-53",
+    "backend/app/Domain/Intelligence/Insights/Detectors/StaleData.php:92, 181",
+    "backend/app/Providers/Legal/WorkWatch.php:90 (counts every account, switched-off ones too)",
+    "OdooKeyReminders.php:151 (?connection={id})",
+    "backend/tests/Feature/Notifications/DetectorTest.php:252-284 (one account)"
+   ],
+   "where": "backend/app/Domain/Notifications/Detectors/SyncFailingDetector.php",
+   "state": "open"
+  },
+  "P2.11": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "synchronization prerequisites",
+   "missing": "On the synchronisation page an account that may not start is not told why. The server's refusal names the step, the reason and the next act, and the page shows only 'This account is not ready to synchronise yet.' The banner for a blocked start needs a run on record, which neither this refusal nor a blocked scheduled cycle writes, and the status answer carries no blocking step. An account that stands still every minute therefore shows nothing there. (The accounts page and the phone's account screen do say it.)",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Admin/SyncController.php:357-368 (blocked_by_step, reason, action, setup); status() has no 'blocking'",
+    "backend/resources/js/pages/admin/SyncPage.vue:252-256, 403-406 (start() toasts cause.message; banner only from run.blocked_by_step)",
+    "backend/app/Jobs/RunOdooSyncCycle.php:195-216 (scheduled block is only logged)"
+   ],
+   "where": "backend/resources/js/pages/admin/SyncPage.vue and SyncController::status()",
+   "state": "open"
+  },
+  "P2.12": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "claimed but not so",
+   "size": "medium",
+   "sure": "certain",
+   "owner": "JSON-RPC; XML-RPC; manual version and protocol settings",
+   "missing": "The page says the protocol is 'Detected automatically unless you pin it', but automatic detection cannot find the two older ones. They need the user's login, and in automatic mode the page has no field for it: it appears only when JSON-RPC or XML-RPC is the chosen protocol, and that choice is disabled in automatic. So 'Ask the server' never finds an Odoo 18 or older unless the protocol was first set by hand. When no protocol answers, the page says 'Saved', and the reason per protocol that the server sends is shown nowhere.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/ProtocolProbe.php:61-137",
+    "backend/app/Domain/Odoo/OdooProtocol.php:124-137 (requires database and login)",
+    "backend/resources/js/pages/admin/OdooPage.vue:188, 953-1008, 353-392",
+    "search detection.answers in backend/resources/js and mobile/lib: only detection.switched and detected are read",
+    "backend/resources/js/i18n/en.js:12056"
+   ],
+   "where": "backend/app/Domain/Odoo/ProtocolProbe.php and backend/resources/js/pages/admin/OdooPage.vue",
+   "state": "open"
+  },
+  "P2.13": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "server only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "independent multi-account synchronization",
+   "missing": "A second account cannot be compared with its Odoo from any page. The server takes an account for 'Source reconciliation' (start, read, file), but the page never sends one, so the first active account is always the one compared. The page does not name the account either. Somebody whose chosen company belongs to the second account reads 'none of its comparisons fall inside the companies you may see', which is not the reason. There is no command for it and no phone screen.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Admin/ReconciliationController.php:293-300 (connection_id, else the first active account)",
+    "backend/resources/js/pages/admin/ReconciliationPage.vue:41, 199-226 (latest({}), run({}), exportCsv({run_id}))",
+    "backend/resources/js/api/endpoints.js:1459-1463",
+    "backend/resources/js/i18n/en.js:13643-13660",
+    "search ReconcileOdooFinancials and FinancialReconciler::plan: only this controller and tests; search reconciliation in mobile/lib/data: nothing"
+   ],
+   "where": "backend/resources/js/pages/admin/ReconciliationPage.vue",
+   "state": "open"
+  },
+  "P2.14": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "independent multi-account synchronization",
+   "missing": "Asked how old the data is, the assistant takes the newest reading of any account in scope. With two accounts in scope, one that reads every ten minutes makes the answer 'current' while the other has stood still for weeks, and the model is told to rely on this before it speaks of recent days. ProvenanceLine names exactly this mistake as the one it was written against. Both clients use the assistant.",
+   "lookedAt": [
+    "backend/app/Domain/Ai/Tools/Definitions/SyncStatusTool.php:67-140 ($checkpoints->max('last_success_at'))",
+    "Answerer.php:98 (told to call it first)",
+    "backend/app/Domain/Analytics/Support/ProvenanceLine.php:15-30",
+    "ProvenanceSourceTest (its search does not catch this form)",
+    "backend/app/Domain/Quality/MirrorCheck.php:182-195 (same newest-of-all for the date of a check)"
+   ],
+   "where": "backend/app/Domain/Ai/Tools/Definitions/SyncStatusTool.php",
+   "state": "open"
+  },
+  "P2.15": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "connection-specific credentials; different supported Odoo releases",
+   "missing": "A key cannot be installed without an end date of at most three months, whatever the release, with the hint 'Odoo 19 keys last at most three months.' Keys of Odoo 17 and older have no end date. Their owner has to invent one, and after the invented day the synchronisation of an account with a good key is stopped with 'the installed key has expired'.",
+   "lookedAt": [
+    "backend/app/Http/Controllers/Api/V1/Admin/OdooConnectionController.php:448, 460-470",
+    "backend/resources/js/pages/admin/OdooPage.vue:240, 1174-1179; en.js:12145",
+    "backend/app/Domain/Odoo/OdooSetupGuide.php:343-345, 368-371 (the_installed_key_has_expired blocks)",
+    "Odoo's published source, res_users.py: expiration_date and api_key_duration are in 18.0 and 19.0, not in 17.0"
+   ],
+   "where": "OdooConnectionController::installKey() and the key form in backend/resources/js/pages/admin/OdooPage.vue",
+   "state": "open"
+  },
+  "P2.16": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "likely",
+   "owner": "JSON-RPC; XML-RPC",
+   "missing": "Over JSON-RPC or XML-RPC an Odoo 20.0 or 20.1 account can never pass the read-only check, so it never synchronises. The question has_access is sent without the list of records Odoo expects first over these protocols, and the older question used as a fallback (check_access_rights) no longer exists in 20. The page then says only that Odoo did not say what the user may do. (14 to 19 pass through the fallback; over JSON-2 all is well.)",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/Wire/JsonRpcWire.php:252-280 (split(): has_access falls to default, no positional arguments; XML-RPC uses the same)",
+    "backend/app/Domain/Odoo/Providers/LiveOdooProvider.php:313-348",
+    "backend/app/Domain/Odoo/ReadOnlyRights.php:79, 137-170",
+    "backend/tests/Feature/Odoo/AccessCheckFallbackTest.php, ProtocolAdapterTest.php (has_access is tried over JSON-2 only)",
+    "Odoo's published source: service/model.py call_kw (19.0, 20.0) and orm/models.py (19.0 has check_access_rights, 20.0 and saas-20.1 do not)"
+   ],
+   "where": "backend/app/Domain/Odoo/Wire/JsonRpcWire.php",
+   "state": "open"
+  },
+  "P2.17": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "automatic Odoo version discovery",
+   "missing": "The phone always says of the detected version 'Not asked yet', also where a test has read it. The screen looks for it in the diagnosis, which has no such part; the server sends it with the account itself, and the phone's model does not read it. The web shows it.",
+   "lookedAt": [
+    "mobile/lib/ui/screens/odoo_accounts_screen.dart:767-790 (diagnosis?['server'])",
+    "mobile/lib/models/odoo_admin.dart (OdooAccount.from reads no 'server')",
+    "backend/app/Http/Controllers/Api/V1/Admin/OdooConnectionController.php:1611 (present() sends it), 970-1110 (diagnostics does not)"
+   ],
+   "where": "mobile/lib/models/odoo_admin.dart and mobile/lib/ui/screens/odoo_accounts_screen.dart",
+   "state": "open"
+  },
+  "P2.18": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "wrong",
+   "size": "small",
+   "sure": "certain",
+   "owner": "capability detection",
+   "missing": "The web says of a stored test 'Every required capability was verified by a call, just now.', in both languages, however old the test is. The date is loaded and never shown. The phone shows 'Tested' with the date.",
+   "lookedAt": [
+    "backend/resources/js/pages/admin/OdooPage.vue:1116; ladderCheckedAt only at 108, 311, 421, 688, never in the template",
+    "backend/resources/js/i18n/en.js:12124, ar.js:12752"
+   ],
+   "where": "backend/resources/js/pages/admin/OdooPage.vue",
+   "state": "open"
+  },
+  "P2.19": {
+   "piece": "accounts",
+   "section": "P2",
+   "rows": [],
+   "kind": "web only",
+   "size": "small",
+   "sure": "certain",
+   "owner": "connection-specific credentials",
+   "missing": "On the phone the reminder that an account's key is about to end, and the alert that data has stopped, cannot be opened: their links draw no tap target, so the reader has to find the account by hand. The account screen can open on a given account and says the key reminder is the case this exists for, but nothing passes it one. On the web the reminder opens its account.",
+   "lookedAt": [
+    "mobile/lib/ui/screens/notice_pieces.dart:28-54 (only orders, invoices, products, recoveries and legal links)",
+    "search requestedAccountId in mobile/lib: shell_screen.dart:491 and settings_screen.dart:267 open the screen without it; only a test passes one",
+    "OdooKeyReminders.php:151 (/admin/odoo?connection={id})"
+   ],
+   "where": "mobile/lib/ui/screens/notice_pieces.dart",
+   "state": "open"
+  },
+  "P2.20": {
+   "piece": "versions",
+   "section": "P2",
+   "rows": [],
+   "kind": "not built",
+   "size": "small",
+   "sure": "likely",
+   "owner": "hosting environments; secure host authorization",
+   "missing": "An Odoo on a server of one's own that answers on another port than 443 cannot be allowed from the page. The host is accepted without a word about its port, and saving the account then says 'Odoo port 8443 is not allowed.' with no next step. Only the server variable ODOO_ALLOWED_PORTS changes it, and no page or guide names it. The list of allowed ports is sent to the page and not shown. The owner asked for this to be done from the page without editing server variables.",
+   "lookedAt": [
+    "backend/app/Domain/Odoo/Support/HostGuard.php:191-195",
+    "backend/app/Domain/Odoo/Support/AuthorizedHosts.php normalize() (drops the port)",
+    "backend/app/Http/Controllers/Api/V1/Admin/OdooConnectionController.php:1349 (meta.ports), 1414-1421",
+    "backend/resources/js/components/odoo/AuthorizedHosts.vue: no mention of ports",
+    "search ODOO_ALLOWED_PORTS: config/odoo.php and .env.example only"
+   ],
+   "where": "backend/app/Domain/Odoo/Support/HostGuard.php and backend/resources/js/components/odoo/AuthorizedHosts.vue",
+   "state": "open"
+  }
+ }
+}

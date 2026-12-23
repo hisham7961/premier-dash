@@ -12,7 +12,7 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'approval_sheet.dart' show WaitingChanges;
+import 'bank_requests.dart';
 import 'company_books.dart';
 import 'company_footprint.dart';
 import 'company_forms.dart';
@@ -22,6 +22,8 @@ import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
+import 'share_transfer.dart';
+import 'waiting_changes.dart';
 
 /// What the records of one part are drawn from.
 typedef PartRead = ({
@@ -90,24 +92,26 @@ class CompanyPartScreen extends StatelessWidget {
     load: _load,
     regions: (context, answer) {
       final (section, read) = answer;
+      Future<void> written() => Future.wait([SectionedPage.refresh(context), onWritten()]);
       final records = PartRecords(
         context,
         desk: desk,
         part: part,
         section: section,
         read: read,
-        onWritten: () => Future.wait([SectionedPage.refresh(context), onWritten()]),
+        onWritten: written,
       );
 
       return [
         _Stands(section),
         ...switch (part) {
           'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
-          'people' => [...records.panels(), SignersPanel(desk)],
+          'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
-          'money' when BooksPanel.isFor(desk.auth) => [
+          'money' => [
             ...records.panels(),
-            BooksPanel(desk, onWritten: records.onWritten),
+            BankRequests(records.forms, onWritten: written),
+            if (BooksPanel.isFor(desk.auth)) BooksPanel(desk, onWritten: written),
           ],
           _ => records.panels(),
         },
@@ -186,6 +190,17 @@ class PartRecords {
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))
           : null,
+      // Whoever moves somebody's shares has to be able to see whose they are.
+      more: [
+        if (_mayWrite &&
+            kind['key'] == 'shareholder' &&
+            desk.may('legal.view_sensitive_parties') &&
+            holdersNow(read.facts).isNotEmpty)
+          RecordAct(
+            strings('legal.owners.transfer.title'),
+            () => forms.transferShare(context, read.facts),
+          ),
+      ],
     );
   }
 
@@ -401,7 +416,11 @@ class PartRecords {
 
     return changes.isEmpty
         ? null
-        : WaitingChanges(changes, auth: desk.auth, filters: desk.filters, onDecided: onWritten);
+        : WaitingChanges(
+            changes,
+            desk: Desk(auth: desk.auth, filters: desk.filters, entity: desk.company),
+            onDecided: onWritten,
+          );
   }
 }
 

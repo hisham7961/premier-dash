@@ -12,6 +12,7 @@ import RefusalNote from '../legal/RefusalNote.vue';
 import UiButton from '../UiButton.vue';
 import { historyOf } from '../../lib/legalRequests.js';
 import { isolateFigures } from '../figureText.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { useAct } from '../../composables/useAct.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -19,36 +20,63 @@ import { useUiStore } from '../../stores/ui.js';
 const props = defineProps({
     /** The request as the server sends it beside the thing. */
     waiting: { type: Object, required: true },
-    /** `(answer, note) => Promise`, where the answer is `approved`, `refused` or `withdrawn`. */
+    /**
+     * `(answer, said) => Promise`, where the answer is `approved`, `refused` or `withdrawn`, and `said` is
+     * the note with the fingerprint of what was read, as the server takes them.
+     */
     send: { type: Function, required: true },
     /** The one form of the page (`useDialog`), for the reason of a refusal. */
     dialog: { type: Object, required: true },
 });
-const emit = defineEmits(['answered']);
+/** It was answered, or it may no longer be as the page has it. */
+const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
-const { busy, refusals, run } = useAct();
+const { busy, refusals, error, run } = useAct();
 
 /** Which of the buttons was pressed, so that only that one shows it is working. */
 const doing = ref(null);
 const lines = computed(() => historyOf(props.waiting, { t, locale: locale.value }));
-const whyNot = computed(() => (props.waiting.may_decide ? null : t(props.waiting.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours')));
+const whyNot = computed(() => (props.waiting.may_decide ? null : saidIn(props.waiting.why_not_yours, locale.value)
+    ?? t(props.waiting.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours')));
+
+/**
+ * Refused, it may be that somebody else was quicker or that what was asked has moved. The page is read
+ * again, and the reason stays beside what stands now.
+ */
+async function send(how, seen, note) {
+    try {
+        return await props.send(how, { note, seen_digest: seen });
+    } catch (cause) {
+        if ([404, 409, 422].includes(cause?.status)) emit('changed');
+        throw cause;
+    }
+}
 
 async function answer(how) {
     doing.value = how;
-    if (!await run(() => props.send(how))) return;
 
-    useUiStore().toast(t(`planning.${how}`), 'success');
-    emit('answered');
+    if (await run(() => send(how, how === 'withdrawn' ? undefined : props.waiting.payload_digest))) {
+        useUiStore().toast(t(`planning.${how}`), 'success');
+        emit('changed');
+    } else if (error.value?.status === 404) {
+        // It leaves the page, and would take the reason with it.
+        useUiStore().toast(refusals.value[0], 'danger');
+    }
 }
 
-const refuse = () => props.dialog.ask({
-    title: t('planning.refuse'),
-    action: t('legal.approval.reject'),
-    fields: [{ key: 'note', type: 'long', label: t('planning.why') }],
-    send: ({ note }) => props.send('refused', note),
-    said: t('planning.refused'),
-});
+function refuse() {
+    // What is refused is what was read when the form was opened, whatever is on the page beneath it by then.
+    const seen = props.waiting.payload_digest;
+
+    props.dialog.ask({
+        title: t('planning.refuse'),
+        action: t('legal.approval.reject'),
+        fields: [{ key: 'note', type: 'long', label: t('planning.why') }],
+        send: ({ note }) => send('refused', seen, note),
+        said: t('planning.refused'),
+    });
+}
 </script>
 
 <template>

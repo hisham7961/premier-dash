@@ -20,6 +20,7 @@ import SourceTable from '../../components/legal/source/SourceTable.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TextsAskedFor from '../../components/legal/source/TextsAskedFor.vue';
 import UiButton from '../../components/UiButton.vue';
+import UncomparedTexts from '../../components/legal/source/UncomparedTexts.vue';
 import { legalSources as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalDuty.js';
@@ -87,6 +88,7 @@ function changed() {
       <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
       <!-- Texts still to be found, and what a new one reaches back to, are the business's own work. -->
       <TextsAskedFor v-if="!auth.isFromOutside" :within="view" :may-bring="mayKeep" @changed="changed" />
+      <UncomparedTexts v-if="!auth.isFromOutside" :within="view" />
       <DisagreeingRules :within="view" />
       <SettledEarlier v-if="!auth.isFromOutside" :within="view" :may-answer="auth.can('legal.approve_actions')" />
     </template>

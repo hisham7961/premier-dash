@@ -35,6 +35,8 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
     private const THE_SAME_FOR_EVERYBODY = [
         'Domain/Access/FederatedToken.php' => 'the public keys of an outside sign-in',
         'Domain/Access/LoginChallenge.php' => 'half of a sign-in, under the hash of a token only that browser has',
+        'Domain/Access/StrongReauthentication.php' => 'that a code of a second factor was used, for as long as the code lives, and no answer',
+        'Domain/Access/TimingDigest.php' => 'a made-up password hash, so that an unknown name takes as long as a known one',
         'Domain/Ai/Gateway/AiSettings.php' => 'forgets a platform setting it has changed',
         'Domain/Ai/Gateway/Breaker.php' => 'how often the assistant has failed lately',
         'Domain/Analytics/KpiCacheVersion.php' => 'a number that moves when new figures arrive',
@@ -47,15 +49,19 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Platform/PlatformState.php' => 'whether the platform is set up',
         'Domain/Platform/Restore/KeptInRedis.php' => 'keeps nothing: it empties the cache after a restore',
         'Domain/Reporting/Definition/ReportAvailability.php' => 'whether the books hold what a report needs, and never a figure',
+        'Domain/Sync/AccountCheck.php' => 'that an account carried over was asked how it is doing within the quarter hour, and no answer',
         'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
-        'Http/Controllers/Api/V1/Auth/LoginController.php' => 'a made-up password hash, so that an unknown name takes as long as a known one',
         'Http/Middleware/KeepAdvisersToTheirEngagement.php' => 'that a page an adviser opened was already written down this hour, and no answer',
+        'Http/Middleware/RecordRefusedRecoveries.php' => 'that somebody met the limit of a recovery was already written down this hour, and no answer',
         'Models/AppSetting.php' => 'platform settings',
         'Models/Currency.php' => 'which currencies are in use',
     ];
 
-    /** Of the centre, and keeps only that something was done: a mark that says yes, with no answer in it. */
-    private const ONLY_A_MARK = ['Domain/Legal/DataRooms/RoomGuests.php', 'Http/Middleware/KeepAdvisersToTheirEngagement.php'];
+    /** Keeps only that something was done: a mark that says yes, with no answer in it. */
+    private const ONLY_A_MARK = [
+        'Domain/Access/StrongReauthentication.php', 'Domain/Legal/DataRooms/RoomGuests.php',
+        'Http/Middleware/KeepAdvisersToTheirEngagement.php', 'Http/Middleware/RecordRefusedRecoveries.php',
+    ];
 
     /** Of the centre, and keeps switches: tables with nothing in them but a part, a number and whether it is on. */
     private const ONLY_SWITCHES = ['Domain/Legal/Capabilities/CapabilityStates.php'];

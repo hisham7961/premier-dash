@@ -6,11 +6,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NoticeRows;
+use App\Models\LegalObligationEscalation;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -32,6 +35,8 @@ final class NotificationController extends Controller
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly AuditLogger $audit,
+        private readonly LegalEntityContext $entities,
+        private readonly ObligationDesk $desk,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -155,6 +160,7 @@ final class NotificationController extends Controller
             );
         }
 
+        $this->answerTheRequest($notice, $user);
         $notice->refresh()->load('acknowledger:id,name');
 
         return response()->json(['data' => [
@@ -165,6 +171,29 @@ final class NotificationController extends Controller
             // Which of this person's own notices it answers, for a list that already shows them.
             'notices' => $same->where('user_id', $user->id)->orderBy('id')->pluck('id')->all(),
         ]]);
+    }
+
+    /**
+     * Whoever was asked to step in on a duty, and takes the notice of it on, has answered the request.
+     *
+     * Only they can. Anybody else who takes it on says that they have the matter, and the request goes on
+     * waiting for the person it was put to.
+     */
+    private function answerTheRequest(Notification $notice, User $user): void
+    {
+        $asked = (int) ($notice->data['escalation_id'] ?? 0);
+
+        if ($asked === 0 || $notice->legal_entity_id === null) {
+            return;
+        }
+
+        // The notice is this reader's and so is its entity, which need not be the one they are looking at.
+        $this->entities->resolve($user, [(int) $notice->legal_entity_id]);
+        $request = LegalObligationEscalation::query()->find($asked);
+
+        if ($request instanceof LegalObligationEscalation && (int) $request->raised_to === (int) $user->id) {
+            $this->desk->answer($request, $user);
+        }
     }
 
     /**

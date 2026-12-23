@@ -138,7 +138,7 @@ void main() {
     expect(page.says('Operations waiting for a person'), isTrue);
   });
 
-  testWidgets('where no policy covers anything the page says that everything is watched', (
+  testWidgets('where no policy covers anything the page says that the platform only advises', (
     tester,
   ) async {
     final page = await _page(
@@ -152,7 +152,7 @@ void main() {
     );
 
     expect(page.reads(['Operations waiting for a person', '0']), isTrue);
-    expect(page.says('An operation no policy covers is watched and never stopped.'), isTrue);
+    expect(page.says('Where no policy is written the platform only advises.'), isTrue);
     expect(page.says('If each operation were tried now'), isFalse);
     expect(page.says('Waiting for an answer'), isFalse);
     expect(page.says('Nothing has been recorded for this entity yet.'), isTrue);

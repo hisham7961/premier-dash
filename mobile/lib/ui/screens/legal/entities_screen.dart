@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/entering_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/ask_about.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -221,15 +222,13 @@ class _Overview extends StatelessWidget {
 
   void _openPart(BuildContext context, String part, String title) => openPage<void>(
     context,
-    CompanyPartScreen(
-      desk: desk,
-      part: part,
-      title: title,
-      onWritten: () async {
-        if (context.mounted) await SectionedPage.refresh(context);
-      },
-    ),
+    CompanyPartScreen(desk: desk, part: part, title: title, onWritten: () => _again(context)),
   );
+
+  /// Something was written on a page opened from here.
+  Future<void> _again(BuildContext context) async {
+    if (context.mounted) await SectionedPage.refresh(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -286,12 +285,22 @@ class _Overview extends StatelessWidget {
         row(
           strings('legal.parts.decisions'),
           strings('legal.governance.subtitle'),
-          () => openPage<void>(context, GovernanceScreen(auth: desk.auth, filters: desk.filters)),
+          () => openPage<void>(
+            context,
+            GovernanceScreen(
+              auth: desk.auth,
+              filters: desk.filters,
+              onWritten: () => _again(context),
+            ),
+          ),
         ),
         row(
           strings('legal.parts.lifecycle'),
           strings('legal.timeline.title'),
-          () => openPage<void>(context, CompanyLifeScreen(desk: desk)),
+          () => openPage<void>(
+            context,
+            CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
+          ),
         ),
       ],
     );
@@ -308,12 +317,18 @@ class _Overview extends StatelessWidget {
     final toConfirm = ((position['companies_to_confirm'] as num?) ?? 0).toInt();
     final waiting = toConfirm == 0 ? null : strings.plural('legal.twin.toConfirm', toConfirm);
     String? span(Json said) => formats.range('${said['from']}', '${said['to']}');
+    // A company that is not on Odoo is read from the entries of its own books.
+    final read = mapOf(position['books']);
+    final fromOwn = read['read_from'] == 'own_entries';
+    final saidOfBooks = (strings.isArabic ? read['said_ar'] : null) ?? read['said'];
 
     return [
-      if (((position['companies_counted'] as num?) ?? 0) > 0)
+      if (fromOwn || ((position['companies_counted'] as num?) ?? 0) > 0)
         FigureStrip(
-          title: strings('legal.twin.books'),
-          subtitle: waiting,
+          title: strings(fromOwn ? 'legal.twin.booksOwn' : 'legal.twin.books'),
+          subtitle: waiting == null && saidOfBooks == null
+              ? null
+              : [?waiting, ?saidOfBooks].join(' '),
           figures: [
             for (final figure in rowsOf(position['figures']))
               Figure(
@@ -549,6 +564,11 @@ class _Kinds extends StatelessWidget {
         strings(
           row['stands_for'] == null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace',
         ),
+      ),
+      // That there is one is said, and which one only to whoever may see them.
+      'tax_registration' when row['withheld_because'] != null => (
+        strings('legal.shared.withheld'),
+        saidOf(strings, row['withheld_because']),
       ),
       'tax_registration' => (
         called('registration_kinds', row['kind']),

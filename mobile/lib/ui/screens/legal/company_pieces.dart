@@ -51,13 +51,14 @@ class CompanyDesk {
   late final record = CompanyRepository(auth.api, id);
 
   bool get isPlanned => company['kind'] == 'planned';
-  bool get mayWrite => auth.user?.can('legal.manage_entities') ?? false;
+  bool may(String permission) => auth.user?.can(permission) ?? false;
+  bool get mayWrite => may('legal.manage_entities');
 
   String name(Strings strings) => legalEntityName(strings, company);
 
   /// Its standing with a tax authority is kept by whoever manages tax registrations: those for a
   /// tax, and the tax number the company itself carries.
-  bool get keepsTaxes => auth.user?.can('tax.manage_registrations') ?? false;
+  bool get keepsTaxes => may('tax.manage_registrations');
 
   /// What another company on this platform is called, or that it is not among this reader's.
   String nameOfCompany(Strings strings, Object? id) =>
@@ -168,6 +169,7 @@ class RecordPanel extends StatelessWidget {
     this.note,
     this.acts,
     this.foot,
+    this.more = const [],
     this.onWritten,
   });
 
@@ -184,19 +186,22 @@ class RecordPanel extends StatelessWidget {
 
   /// What this reader may add.
   final RecordAct? foot;
+
+  /// What this reader may do with the records that stand, taken together.
+  final List<RecordAct?> more;
   final Future<void> Function()? onWritten;
 
   @override
   Widget build(BuildContext context) {
     // The button says no more than "Add", so whoever does not see the card is told whose it is.
-    final add = switch (foot) {
-      final act? => Semantics(
-        container: true,
-        label: title,
-        child: ActRow([act], done: (_) async => onWritten?.call()),
-      ),
-      null => null,
-    };
+    final offered = [foot, if (rows.isNotEmpty) ...more].nonNulls.toList();
+    final add = offered.isEmpty
+        ? null
+        : Semantics(
+            container: true,
+            label: title,
+            child: ActRow(offered, done: (_) async => onWritten?.call()),
+          );
 
     return Panel(
       title: title,
@@ -263,6 +268,20 @@ class RecordFold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final name = FigureRow(
+      start: Text(isolated(row.name), style: theme.textTheme.titleSmall),
+      end: switch (row.aside) {
+        final words? => Text(isolated(words), style: theme.textTheme.titleSmall),
+        null => const SizedBox.shrink(),
+      },
+    );
+    final about = FigureRow(
+      start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
+      end: StandingChip(row.standing),
+    );
+
+    // There is no more to it for this reader, so it offers nothing to open.
+    if (row.lines.isEmpty && acts.isEmpty) return PanelRow(children: [name, about]);
 
     return ExpansionTile(
       shape: const Border(),
@@ -270,20 +289,8 @@ class RecordFold extends StatelessWidget {
       tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: FigureRow(
-        start: Text(isolated(row.name), style: theme.textTheme.titleSmall),
-        end: switch (row.aside) {
-          final words? => Text(isolated(words), style: theme.textTheme.titleSmall),
-          null => const SizedBox.shrink(),
-        },
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: FigureRow(
-          start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
-          end: StandingChip(row.standing),
-        ),
-      ),
+      title: name,
+      subtitle: Padding(padding: const EdgeInsets.only(top: 3), child: about),
       children: [
         for (final line in row.lines)
           if (line.value case final value? when value.isNotEmpty) Fact(line.label, isolated(value)),

@@ -6,18 +6,25 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Packs\NextVersion;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Models\Company;
+use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -235,6 +242,97 @@ final class EntityFiguresReadersTest extends TestCase
 
         self::assertSame([['yes', LegalFactKey::MASK]], array_values(array_unique($answers, SORT_REGULAR)));
         self::assertStringNotContainsString('74715', DB::table('legal_obligations')->get()->toJson().DB::table('legal_obligation_contributions')->get()->toJson());
+    }
+
+    /** @return array<string, array{0: array<string, mixed>, 1: string, 2: string, 3: string, 4: string|null}> what is asked, how, what is so, what is not, and what the reader lacks */
+    public static function whatADraftMayAsk(): array
+    {
+        $sold = ['type' => 'decimal', 'source' => 'derived', 'derived_key' => DerivedFigure::TURNOVER, 'period' => 'rolling_12_months', 'unit' => 'currency:KWD'];
+
+        return [
+            'what both companies sold, by somebody who holds one' => [$sold, '>=', '74715', '74716', null],
+            'what they sold, by somebody who may not see finance' => [$sold, '>=', '74715', '74716', Permissions::FINANCE_VIEW],
+            'who holds the entity' => [['type' => 'string', 'source' => 'fact', 'fact_key' => LegalFactKey::SHAREHOLDER], '=', 'Invented Holder', 'Another Holder', Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
+            'how much is held from abroad' => [[
+                'type' => 'decimal', 'source' => 'derived', 'derived_key' => OwnershipFigure::HELD_ABROAD, 'unit' => OwnershipFigure::UNIT,
+            ], '>=', '100', '101', Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
+        ];
+    }
+
+    /**
+     * Whoever writes a draft writes its limit, and may ask what it would change as often as they like.
+     *
+     * If the answer turned with the limit, a few questions would spell out what the closed company
+     * sold, and a list of names would find a holder.
+     *
+     * @param  array<string, mixed>  $asks
+     */
+    #[Test]
+    #[DataProvider('whatADraftMayAsk')]
+    public function a_draft_reworded_until_its_answer_turns_tells_nobody_what_they_may_not_read(array $asks, string $op, string $is, string $isNot, ?string $lacks): void
+    {
+        LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'fact_key' => LegalFactKey::SHAREHOLDER, 'value' => ['name' => 'Invented Holder', 'percentage' => '100', 'country' => 'AE'],
+            'provenance' => LegalFactKey::OBSERVED, 'effective_from' => '2026-01-01', 'recorded_at' => now(),
+        ]);
+        $reader = $lacks === null ? $this->reader(true) : $this->userWith(
+            DB::table('permissions')->where('key', '!=', $lacks)->pluck('key')->all(), [(int) $this->withheld->id, (int) $this->held->id],
+        );
+        $asking = static fn (string $value): array => ['compare' => ['input' => 'asked', 'op' => $op, 'value' => $value]];
+        $draft = $this->approvedRule(
+            $this->place, RuleOutcome::FILING_REQUIREMENT, ['form' => 'F-1', 'frequency' => 'year'], key: 'a.draft', packCode: 'KW.corporate_tax',
+            topic: 'corporate_tax', expression: $asking($is), inputs: ['asked' => $asks], activate: false, publish: false,
+        );
+        $told = [];
+
+        foreach (['so' => $is, 'not so' => $isNot] as $which => $value) {
+            [, $problems] = $this->app->make(LegalRuleRegistry::class)->reviseVersion($draft->fresh(), ['expression' => $asking($value)]);
+            self::assertSame([], $problems);
+
+            foreach (['owner' => $this->owner, 'reader' => $reader] as $who => $person) {
+                $told[$who][$which] = $this->whatWouldChange($draft, $person);
+            }
+        }
+
+        self::assertSame(['begins'], array_column(array_column($told['owner']['so'], 'move'), 'code'));
+        self::assertSame([], $told['owner']['not so'], 'the two wordings are meant to differ for whoever may read what they ask');
+
+        self::assertSame($told['reader']['so'], $told['reader']['not so']);
+        self::assertSame(['withheld'], array_column(array_column($told['reader']['so'], 'move'), 'code'));
+        self::assertCount(1, $told['reader']['so'][0]['withheld']);
+        // It is on record, so nobody is told that it is not.
+        self::assertSame([], $told['reader']['so'][0]['missing']);
+    }
+
+    /** The duties say already how the rule in force is answered, and nobody chose its question. */
+    #[Test]
+    public function a_draft_that_asks_what_the_rule_in_force_asks_is_answered_as_that_one_is(): void
+    {
+        $live = $this->pack($this->place, 'corporate_tax', ['report.of.large.businesses' => [
+            RuleOutcome::FILING_REQUIREMENT, ['form' => 'F-1', 'frequency' => 'year'],
+            ['compare' => ['input' => 'sold', 'op' => '>=', 'value' => '70000']],
+            ['sold' => ['type' => 'decimal', 'source' => 'derived', 'derived_key' => DerivedFigure::TURNOVER, 'period' => 'rolling_12_months', 'unit' => 'currency:KWD']],
+        ]])['report.of.large.businesses'];
+        [$next, $problems] = $this->app->make(NextVersion::class)->from($live->packVersion, ['version_label' => '2027.01', 'effective_from' => '2027-01-01'], $this->ruleCurator());
+        self::assertSame([], $problems);
+        $draft = $next->ruleVersions()->sole();
+
+        self::assertSame([], $this->whatWouldChange($draft, $this->reader(true)));
+
+        [, $problems] = $this->app->make(LegalRuleRegistry::class)->reviseVersion($draft, ['outcome' => ['form' => 'F-2', 'frequency' => 'year']]);
+        self::assertSame([], $problems);
+        self::assertSame(['on_other_terms'], array_column(array_column($this->whatWouldChange($draft, $this->reader(true)), 'move'), 'code'));
+    }
+
+    /** @return list<array<string, mixed>> the duties of this entity a draft would move, as one person is told */
+    private function whatWouldChange(LegalRuleVersion $draft, User $asking): array
+    {
+        $this->startOver();
+        $pack = CountryPackVersion::query()->findOrFail($draft->country_pack_version_id);
+
+        return $this->actingAs($asking)
+            ->getJson('/api/v1/legal/packs/'.$pack->country_pack_id.'/versions/'.$pack->id.'/impact?companies=all&entities='.$this->entity->id)
+            ->assertOk()->assertJsonPath('data.looked_at', 1)->json('data.moved.0.duties') ?? [];
     }
 
     /** The answers are kept with a run, so taking a company away has to reach what was kept. */

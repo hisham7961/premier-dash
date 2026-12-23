@@ -513,7 +513,7 @@ final class WhatIfScenarioTest extends TestCase
         $export = ReportExport::query()->latest('id')->firstOrFail();
         self::assertSame('completed', $export->status, (string) $export->error);
 
-        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
 
         // Measured and simulated, both, because a file carrying only the supposition is a number
         // with no argument behind it.
@@ -573,9 +573,7 @@ final class WhatIfScenarioTest extends TestCase
             ->postJson($this->url().'/export', ['format' => 'csv', 'ids' => [$id]])
             ->assertCreated();
 
-        $file = (string) Storage::disk('local')->get(
-            (string) ReportExport::query()->latest('id')->firstOrFail()->file_path,
-        );
+        $file = (string) ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
 
         [$headers, $only] = $this->table($file);
         $row = array_combine($headers, $only);

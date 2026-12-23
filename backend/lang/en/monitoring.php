@@ -15,6 +15,9 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // Said each time somebody is asked again about a day that has passed.
+    'still_open' => 'It is still open.',
+
     // The day a deadline is counted from.
     'anchor' => [
         'period_end' => 'The end of the period',
@@ -98,6 +101,20 @@ return [
         'named' => ':entity: :title. Date: :on.',
         'unnamed' => ':entity, date: :on.',
     ],
+    // Somebody was given something. Read by them, and by those who give work out when they do not answer.
+    'given' => [
+        'duty' => 'A duty to take on',
+        'task' => 'A task to take on',
+        'risk' => 'A risk to take on',
+        'case' => 'A case to take on',
+        'step_in' => 'A request to step in on a duty',
+        'given_by' => 'Given by :by on :on.',
+        'given_on' => 'Given on :on.',
+        'asked_by' => 'Asked for by :by on :on.',
+        'asked_on' => 'Asked for on :on.',
+        'falls_due' => 'Due date: :on.',
+        'aimed_for' => 'Target date: :on.',
+    ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [
@@ -169,6 +186,7 @@ return [
     'gap' => [
         'nobody_recorded_it' => 'Nobody has recorded this for the entity.',
         'recorded_but_not_verified' => 'It is recorded and nobody has verified it, so no rule may rely on it.',
+        'it_is_recorded_only_for_another_place' => 'It is recorded for another place only, and nobody has said it for the place this rule belongs to.',
         'the_recorded_fact_does_not_answer_this_input' => 'It is recorded without the detail this rule reads.',
         'the_recorded_figure_is_not_exact' => 'The recorded figure is a range or an estimate, and this rule compares an exact one.',
         'the_entity_has_several_and_the_rule_reads_one' => 'The entity has several of these and the rule was written to read only one.',
@@ -188,13 +206,16 @@ return [
         'nobody_answered_it' => 'The rule asks this about what happened, and nobody has answered yet.',
         'what_was_read_does_not_fit_the_rule' => 'What was read is not in the form the rule expects.',
         'the_stored_rule_could_not_be_evaluated' => 'The approved rule could not be run as it is written.',
-        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this entity with a verified link, so its books cannot be read.',
+        'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company on Odoo is linked to this entity with a verified link and no entries of its own books were brought in, so there are no books to read.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the entity, and you do not hold all of them.',
         'the_books_of_this_entity_are_in_several_odoo_accounts' => 'The entity keeps its books in more than one Odoo account, and amounts from different accounts are not added together.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'The entity states no currency and its companies use different ones, so their figures cannot be added.',
         'the_figures_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the figures cannot be stated in one currency.',
         'part_of_the_window_has_not_been_read' => 'The rule looks back over days Odoo has not been read for yet.',
         'no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
+        'some_months_have_no_entry_in_its_own_books' => 'The entity is not on Odoo, and the entries of its own books say nothing of some of the months this rule looks back over.',
+        'its_own_entries_are_in_several_currencies' => 'The entries of the entity\'s own books are in more than one currency and it states none of its own, so they cannot be added.',
+        'an_entry_of_its_own_books_does_not_say_this' => 'The entity is not on Odoo, and the entries of its own books do not say what this rule asks.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
         'no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this entity.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
@@ -234,7 +255,7 @@ return [
         'record_it' => 'Record it on the entity, with where it came from.',
         'verify_it' => 'Somebody who can vouch for it has to verify the record.',
         'complete_it' => 'Complete the record with the exact detail the rule reads.',
-        'link_a_company' => 'Link the entity to its company and have the link verified.',
+        'link_a_company' => 'Link the entity to its company and have the link verified. For a company that is not on Odoo, bring in the entries of its own books instead.',
         'state_the_currency' => 'State the entity\'s own currency.',
         'add_the_rate' => 'Add the missing exchange rate for the period.',
         'correct_the_rule' => 'The rule has to be corrected and approved again. Nothing recorded on the entity will answer it.',
@@ -249,6 +270,8 @@ return [
         'complete_it_in_odoo' => 'Add the missing country to these customers in Odoo.',
         'check_the_bank' => 'Check it against the bank\'s own statement.',
         'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
+        'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
+        'ask_who_keeps_its_books' => 'Ask whoever keeps the entity\'s books, or a tax adviser, and add the duty by hand where it applies.',
     ],
 
     // How far a source can still be relied on.
@@ -334,6 +357,7 @@ return [
     'verification' => [
         'human_verified' => 'A person compared it with the official text.',
         'machine_checked' => 'A machine compared it. No person has.',
+        'no_official_place' => 'A person compared it, without saying which official text it was compared with.',
         'unverified' => 'Nobody has compared it with the official text.',
         'unknown' => 'Nothing is recorded about where it came from or whether anybody checked it.',
         'disputed' => 'Somebody disputes that this is what the official text says.',
@@ -504,6 +528,7 @@ return [
     'finding' => [
         'a_rule_came_into_force' => 'Rules that came into force',
         'a_text_it_is_under_has_changed' => 'Changed official texts waiting for a decision',
+        'a_rule_rests_on_a_text_nobody_compared' => 'Rules in force with a text nobody has compared with the original',
         'sales_rose_sharply' => 'Confirmed orders rose sharply',
         'sales_fell_sharply' => 'Confirmed orders fell sharply',
         'a_limit_was_passed' => 'Limits passed',
@@ -634,6 +659,7 @@ return [
         'its_text_no_longer_stands' => 'The official text behind it no longer stands: it ran out, or its acceptance was taken back.',
         'a_rule_somebody_checked' => 'Worked out from an approved rule whose text a person checked.',
         'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
+        'its_text_names_no_official_place' => 'Worked out from a rule whose text was compared, without saying with which official text.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
         'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
         'it_may_move_off_a_day_off' => 'Its rule moves it off a day off, and nobody has recorded the days off there, so it may still move.',
@@ -712,7 +738,7 @@ return [
         'obligation_evidence' => 'Bring evidence',
         'obligation_review' => 'Review an obligation',
         'source_review' => 'Read a changed official text',
-        'rule_review' => 'Review a rule',
+        'rule_review' => 'Compare a text that a rule in force rests on with the original',
         'registration_renewal' => 'Renew a registration',
         'risk_corrective_action' => 'Put a risk right',
         'recall_action' => 'Act on a product recall',
@@ -836,6 +862,13 @@ return [
         'unknown:review_state' => 'A source is accepted, refused or no longer used.',
         'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
         'unknown:verification_state' => 'Say who compared it with the official text.',
+        'unknown:outcome' => 'Say whether the two say the same.',
+        'missing:compared_with' => 'This source is not the authority itself. Name the official text it was compared with.',
+        'missing:what_differs' => 'Say what differs.',
+        'the_day_has_not_come' => 'That day has not come yet.',
+        'the_text_is_no_longer_used' => 'This text was refused or taken back, so there is nothing left to compare it for.',
+        'the_text_is_not_compared_yet' => 'This work ends when the text has been compared with the original and says the same. Open the text and write down there how it came out.',
+        'the_person_may_not_compare_a_text' => 'That person may not keep official texts, so they could not write down how the comparison came out.',
         'unknown:source_text' => 'That copy is not on record.',
         'unknown:supersedes' => 'The text it replaces is not on record.',
         'unknown:supersedes_id' => 'The rule version it replaces is not on record.',

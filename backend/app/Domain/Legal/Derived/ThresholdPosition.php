@@ -120,6 +120,7 @@ final class ThresholdPosition
      *     as_of: string,
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
+     *     books: array{read_from: string, said: ?string, said_ar: ?string, entries_from: ?string, entries_to: ?string},
      *     thresholds: list<array<string, mixed>>,
      *     rules_ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      *     problem: ?string,
@@ -139,6 +140,8 @@ final class ThresholdPosition
             'as_of' => $asOf->toDateString(),
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
+            // Which books the figures come from, and what is left out of them.
+            'books' => OwnBooks::standing($entity, $mayReadFigures),
         ];
 
         if ($entity->jurisdiction_id === null) {
@@ -163,6 +166,7 @@ final class ThresholdPosition
 
             if (! $mayReadFigures) {
                 $row['figure'] = self::withheld();
+                $row['at_least'] = false;
                 $row['crossed'] = null;
                 $row['position'] = null;
                 $row['headroom'] = null;
@@ -232,6 +236,8 @@ final class ThresholdPosition
             'window_from' => null,
             'window_to' => $asOf->toDateString(),
             'figure' => null,
+            // Whether the figure is what is certain, and there may be more.
+            'at_least' => false,
             'position' => self::UNKNOWN,
             'crossed' => null,
             'headroom' => null,
@@ -265,8 +271,11 @@ final class ThresholdPosition
         $row['figure'] = $metric;
 
         if (! $metric->isAvailable()) {
-            // The two that say what to do about it in their own words.
-            return in_array($metric->reason, [Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS], true)
+            // Those that say what to do about it in their own words.
+            return in_array($metric->reason, [
+                Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS,
+                Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+            ], true)
                 ? $this->undecided($row, (string) $metric->detail, (string) $metric->detailAr)
                 : $this->undecided(
                     $row,
@@ -299,6 +308,18 @@ final class ThresholdPosition
 
         $limit = BigDecimal::of($row['amount']);
         $figure = BigDecimal::of($metric->decimal());
+
+        // What is certain may be past the limit already, and then whatever is missing changes nothing.
+        // Short of it, nobody knows, and that is not the same as being below.
+        $row['at_least'] = ! ($computed['known']->isExact ?? true);
+
+        if ($row['at_least'] && $figure->isLessThan($limit)) {
+            $row['share_used'] = self::shareOf($figure, $limit);
+
+            return $this->undecided(
+                $row, (string) __('legal.threshold_known_in_part', [], 'en'), (string) __('legal.threshold_known_in_part', [], 'ar'),
+            );
+        }
 
         $row['crossed'] = $figure->isGreaterThanOrEqualTo($limit);
 

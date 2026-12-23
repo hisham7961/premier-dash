@@ -33,6 +33,8 @@ use Carbon\CarbonImmutable;
  * - **The trailing bucket is usually a part-figure.** A month that has not finished reads as a
  *   fall, and a method fitted on it projects the fall forward. Incomplete buckets come off the
  *   end and the answer says how many.
+ *
+ * And a bucket the engine gave as an estimate stays one: {@see DoubtfulBuckets}.
  */
 final class Outlook
 {
@@ -45,7 +47,7 @@ final class Outlook
 
     /**
      * @return array{
-     *     history: list<array{bucket: string, value: string}>,
+     *     history: list<array{bucket: string, value: string, state?: string, basis?: ?string, basis_ar?: ?string}>,
      *     projection: Projection,
      *     anomalies: list<Anomaly>,
      *     stockouts: StockoutScan,
@@ -64,6 +66,8 @@ final class Outlook
 
         $metric = $query->metrics[0];
         $measured = [];
+        $estimates = [];
+        $missing = [];
         $gaps = 0;
 
         $ordered = array_reverse(is_array($result->rows) ? $result->rows : iterator_to_array($result->rows));
@@ -74,10 +78,18 @@ final class Outlook
             if ($row->bucket === null || $value === null || ! $value->isAvailable() || $value->decimal() === null) {
                 $gaps++;
 
+                if ($row->bucket !== null && $value !== null && ! $value->isAvailable()) {
+                    $missing[$row->bucket] = $value;
+                }
+
                 continue;
             }
 
             $measured[$row->bucket] = $value->decimal();
+
+            if ($value->isEstimated()) {
+                $estimates[$row->bucket] = $value;
+            }
         }
 
         $complete = CarbonImmutable::now(BusinessTime::zone());
@@ -92,21 +104,22 @@ final class Outlook
                 break;
             }
 
-            unset($measured[$last]);
+            unset($measured[$last], $estimates[$last]);
             $incomplete++;
         }
 
         $series = Series::of($measured);
-        $projection = $this->forecasts->project($series, $grain, $horizon, $method);
+        $doubtful = new DoubtfulBuckets($estimates, $missing, array_map(strval(...), array_keys($measured)));
+        $projection = $doubtful->judge($this->forecasts->project($series, $grain, $horizon, $method));
 
         return [
             'history' => array_map(
-                static fn (string $bucket, string $value): array => ['bucket' => $bucket, 'value' => $value],
+                static fn (string $bucket, string $value): array => ['bucket' => $bucket, 'value' => $value, ...$doubtful->stateOf($bucket)],
                 array_keys($measured),
                 array_values($measured),
             ),
             'projection' => $projection,
-            'anomalies' => $this->anomalies->scan($series, $grain, $threshold),
+            'anomalies' => $doubtful->sureEnough($this->anomalies->scan($series, $grain, $threshold)),
             /*
              * §33's flag, beside the projection rather than inside it.
              *
@@ -134,6 +147,8 @@ final class Outlook
                 // Said out loud rather than hidden: a window where some buckets could not be
                 // measured is a window the projection has holes in, and the reader is owed that.
                 'buckets_not_measured' => $gaps,
+                // And buckets that have a figure nobody measured. They stay in, and are said to be estimates.
+                'buckets_estimated' => count($estimates),
                 // Trailing buckets still filling up, left out of both the fit and the chart.
                 'buckets_incomplete' => $incomplete,
                 /*
@@ -166,7 +181,9 @@ final class Outlook
                 'anomalies_unavailable' => $series->count() >= AnomalyDetector::FLOOR
                     && ! $this->anomalies->hasBaseline($series, $grain)
                         ? Unavailable::noBaseline(Grain::noun($grain), Grain::noun($grain, 'ar'))
-                        : null,
+                        : $doubtful->noBaseline(),
+                // Whole sentences about the history itself, for whoever shows it or answers from it.
+                'notes' => $doubtful->notes($projection),
                 'methods' => array_map(
                     static fn (string $id): array => [
                         'id' => $id,

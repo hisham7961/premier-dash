@@ -205,6 +205,19 @@ final class LegalNoticesTest extends TestCase
         self::assertSame('A duty passed its due date with no filing on record', $this->toldTo($this->owner)[2] ?? null);
     }
 
+    /** One notice goes to everybody who may read the legal centre, and which tax it is takes more than that. */
+    #[Test]
+    public function a_notice_says_that_a_tax_registration_ends_and_not_for_which_tax(): void
+    {
+        $this->registration($this->entity, '2026-12-27', ['kind' => 'vat', 'number' => 'VAT-555000']);
+        $this->tell('2026-12-20');
+
+        $told = Notification::query()->where('user_id', $this->owner->id)->sole();
+        self::assertStringContainsString('Tax registration', $told->body);
+        self::assertStringContainsString('تسجيل ضريبي', $told->body_ar);
+        self::assertStringNotContainsString('VAT', (string) json_encode($told->getAttributes()));
+    }
+
     #[Test]
     public function a_title_that_can_name_somebody_is_in_no_notice(): void
     {
@@ -253,9 +266,12 @@ final class LegalNoticesTest extends TestCase
 
         $this->tell('2026-12-20');
 
-        $said = Notification::query()->where('user_id', $holder->id)->orderBy('id')->get()
-            ->map(static fn (Notification $notice): bool => str_contains((string) json_encode($notice->toArray()), 'Saffron'))->all();
-        self::assertSame([true, false, false, false], $said);
+        // Told that each was given to them, and that its day is near. The words stand only in what can name nobody.
+        $kinds = Task::query()->withoutGlobalScopes()->pluck('kind', 'id');
+        $said = Notification::query()->where('user_id', $holder->id)->orderBy('id')->get();
+        $about = static fn (Notification $notice): string => $kinds[$notice->data['record_id']];
+        self::assertSame([Task::GENERAL], $said->filter(static fn (Notification $notice): bool => str_contains((string) json_encode($notice->toArray()), 'Saffron'))->map($about)->unique()->values()->all());
+        self::assertEqualsCanonicalizing([Task::GENERAL, ...Task::NAMES_PARTIES], $said->where('type', NotificationTypes::LEGAL_DEADLINE_APPROACHING)->map($about)->all());
     }
 
     #[Test]
@@ -304,11 +320,11 @@ final class LegalNoticesTest extends TestCase
         ]);
 
         $this->tell('2026-12-20');
-        self::assertSame(['A task reaches its target date in 7 days'], $this->toldTo($holder));
+        self::assertEqualsCanonicalizing(['A task to take on', 'A task reaches its target date in 7 days'], $this->toldTo($holder));
         self::assertSame([], $this->toldTo($manager));
 
         $this->tell('2026-12-28');
-        self::assertSame('A task has passed its target date', $this->toldTo($holder)[1]);
+        self::assertSame('A task has passed its target date', $this->toldTo($holder)[2]);
         $this->travelTo(CarbonImmutable::parse('2026-12-30 08:00:00', 'Asia/Kuwait'));
         $this->artisan('notifications:escalate')->assertSuccessful();
 
@@ -385,6 +401,47 @@ final class LegalNoticesTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2027-01-06 08:00:00', 'Asia/Kuwait'));
         $this->artisan('notifications:escalate')->assertSuccessful();
         self::assertSame(2, Notification::query()->where('level', 2)->count());
+    }
+
+    /** Taking it on is a promise and not the end of it: the question comes back until the duty is closed. */
+    #[Test]
+    public function what_is_still_open_is_asked_about_again_first_of_whoever_has_it_until_it_is_closed(): void
+    {
+        $holder = $this->reader();
+        $duty = $this->duty($this->entity, $this->place, $this->dated(), '2026-12-19', ['owner_id' => $holder->id]);
+        $overdue = NotificationTypes::LEGAL_OBLIGATION_OVERDUE;
+        $asked = static fn (User $person): array => Notification::query()->where('user_id', $person->id)->where('level', 1)
+            ->orderBy('id')->get()->map(static fn (Notification $n): int => -$n->data['days_remaining'])->all();
+
+        $this->tell('2026-12-20', $overdue);
+        $mine = Notification::query()->where('user_id', $holder->id)->sole();
+        $this->actingAs($holder)->postJson("/api/v1/notifications/{$mine->id}/acknowledge")->assertOk();
+
+        for ($day = CarbonImmutable::parse('2026-12-21'); $day->lessThanOrEqualTo('2027-02-20'); $day = $day->addDay()) {
+            $this->tell($day->toDateString(), $overdue);
+        }
+
+        // The morning after, once a week for a month, then every thirty days. Everybody only the first time.
+        self::assertSame([1, 8, 15, 22, 29, 59], $asked($holder));
+        self::assertSame([1], $asked($this->owner));
+        $last = Notification::query()->where('user_id', $holder->id)->orderByDesc('id')->firstOrFail();
+        self::assertSame([true, null], [$last->data['asked_first'], $last->acknowledged_at]);
+        self::assertStringEndsWith('It is still open.', (string) $last->body);
+
+        // Not answered this time, so it goes to those who can act on it.
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertContains($this->owner->id, Notification::query()->where('level', 2)->pluck('user_id')->all());
+
+        // Whoever turned it off is not told, and then it is everybody's question again.
+        NotificationRule::query()->create(['user_id' => $holder->id, 'type' => $overdue, 'enabled' => false]);
+        $this->tell('2027-03-19', $overdue);
+        self::assertSame([1, 90], $asked($this->owner));
+
+        $duty->forceFill(['lifecycle_state' => LegalObligation::CLOSED, 'closure_reason' => 'Fixture.'])->save();
+        $before = Notification::query()->count();
+        $this->tell('2027-04-18', $overdue);
+        self::assertSame($before, Notification::query()->count());
     }
 
     // ── what a look found ─────────────────────────────────────────────────────────────────────

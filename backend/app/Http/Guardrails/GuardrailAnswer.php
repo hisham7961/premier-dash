@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Guardrails;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Guardrails\FindingKind;
 use App\Domain\Legal\Guardrails\GuardrailOutcome;
 use App\Models\Approval;
 use App\Models\LegalGuardrailDecision;
@@ -89,11 +90,29 @@ final class GuardrailAnswer
         if ($outcome->warned() && $decision !== null && ! ($reader?->isFromOutside() ?? false)) {
             $response->headers->set(self::HEADER_EFFECT, (string) $decision->effect);
             $response->headers->set(self::HEADER_DECISION, (string) $decision->id);
-            $response->headers->set(self::HEADER_MESSAGE, rawurlencode(
-                (string) (app()->getLocale() === 'ar' ? $decision->reason_ar : $decision->reason_en),
-            ));
+            $response->headers->set(self::HEADER_MESSAGE, rawurlencode(self::advice($decision, $reader)));
         }
 
         return $response;
+    }
+
+    /**
+     * What was found and what to do about it, in the reader's language.
+     *
+     * Whoever may not open the registers can put nothing right in them, so they are told who can say
+     * more and not to do something they have no page for.
+     */
+    private static function advice(LegalGuardrailDecision $decision, ?User $reader): string
+    {
+        $locale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+        $said = (string) ($locale === 'ar' ? $decision->reason_ar : $decision->reason_en);
+
+        if (! in_array($decision->finding, FindingKind::ACTIONABLE, true)) {
+            return $said;
+        }
+
+        return $said.' '.__(($reader?->hasPermission(Permissions::LEGAL_VIEW) ?? false)
+            ? 'guardrails.word.what_to_do.'.$decision->finding
+            : 'guardrails.who_can_say_more', [], $locale);
     }
 }

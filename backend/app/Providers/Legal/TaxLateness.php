@@ -92,6 +92,7 @@ final readonly class TaxLateness
                 'duty' => $row['duty'],
                 'due' => $row['due'],
                 'basis' => $row['basis'],
+                'kind' => $row['kind'],
                 'delays' => array_map(static fn (Lateness $delay): array => self::told($delay, $found['rules'][$delay->breach] ?? [], $paid->isNotEmpty()), $delays),
                 'charged_by_an_authority' => $this->alreadyCharged($row['duty']['id'] ?? null, $reader),
             ];

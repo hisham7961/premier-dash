@@ -144,6 +144,22 @@ final class SyncFailure
     ];
 
     /**
+     * What is wrong with the account and not with one of its datasets: until it is gone, nothing at
+     * all is read. Everything else in the table was answered to somebody who had been let in.
+     *
+     * @var list<string>
+     */
+    private const OF_THE_ACCOUNT = [
+        'not_configured', 'unsafe_host', 'host_not_approved', 'address_not_public', 'circuit_open',
+        'dns_failure', 'tls_failure', 'connection_refused', 'timeout', 'network_failure',
+        'auth', 'database_unknown', 'company_scope',
+        'rate_limit', 'server_busy', 'server_unavailable', 'unavailable',
+        'redirect_to_login', 'redirect_to_database_selector', 'redirect_to_another_host',
+        'redirect_elsewhere', 'redirect_without_a_destination', 'redirected',
+        'jsonrpc_envelope', 'not_a_jsonrpc_reply', 'not_an_xmlrpc_reply', 'endpoint_missing',
+    ];
+
+    /**
      * The categories that mean *the account is not set up*, in the order an owner meets them.
      *
      * Separated because they have a remedy the others do not: the guided setup. A failure in this
@@ -176,6 +192,12 @@ final class SyncFailure
     {
         return $category !== null
             && (self::CATEGORIES[$category][0] ?? self::TRANSIENT) === self::PERMANENT;
+    }
+
+    /** Whether this says something about the whole account, and not only about the dataset it was met on. */
+    public static function isOfTheAccount(?string $category): bool
+    {
+        return in_array($category, self::OF_THE_ACCOUNT, true);
     }
 
     /** The setup step that answers this failure, where the guided setup has one. */

@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalChoices, legalEntities } from '../../testing/legal.mjs';
+import { legalChoices, legalEntities, productPriorities } from '../../testing/legal.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const KUWAIT = { code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -50,7 +50,7 @@ const scope = (over = {}) => ({
     meta: { as_of: '2026-12-22', activities: LISTED, kinds: [], note: 'A country with none has not been researched.', note_ar: 'البلد الذي لا قواعد له لم يُبحث بعد.' },
 });
 
-const read = (answer, options, look, more = {}) => visit('/legal/industries', { '/legal/entities/1/activities': answer, ...more }, options, look);
+const read = (answer, options, look, more = {}) => visit('/legal/industries', { '/legal/entities/1/activities': answer, '/legal/product-priorities': productPriorities(), ...more }, options, look);
 
 /* ── One business ─────────────────────────────────────────────────────────────────────── */
 
@@ -176,6 +176,20 @@ test('one activity is read across every country', async () => {
     });
 });
 
+test('the products to see to first are those of the chosen business, whatever activity is looked at', async () => {
+    await read(scope(), {}, async (page) => {
+        await page.narrow({ jurisdiction: 1, activity: 'cosmetics' });
+
+        const { query } = page.asked.filter(({ path }) => path === '/legal/product-priorities').at(-1);
+        assert.deepEqual(['legal_entity_id', 'jurisdiction_id', 'activity_code'].map((name) => query.get(name)), ['1', '1', null]);
+        assert.match(page.text(), /What to see to first/);
+    });
+
+    // Where products are turned off for it, this page says nothing of them.
+    const off = () => new Response(JSON.stringify({ error: 'not_turned_on', message: 'Products are turned off.' }), { status: 403 });
+    assert.doesNotMatch(await read(scope(), {}, () => {}, { '/legal/product-priorities': off }), /What to see to first|turned off/);
+});
+
 test('both pages read in Arabic, with their figures where they were written', async () => {
     const drifting = [];
     const watch = (page) => { drifting.push(...page.driftingFigures()); };
@@ -191,7 +205,7 @@ test('both pages read in Arabic, with their figures where they were written', as
 });
 
 test('a business the reader may not see is not shown as one that does nothing', async () => {
-    const text = await visit('/legal/industries', { '/legal/entities': legalEntities(), '/legal/entities/1/activities': () => new Response(JSON.stringify({ message: 'x' }), { status: 404 }) });
+    const text = await visit('/legal/industries', { '/legal/entities': legalEntities(), '/legal/product-priorities': productPriorities(), '/legal/entities/1/activities': () => new Response(JSON.stringify({ message: 'x' }), { status: 404 }) });
 
     assert.doesNotMatch(text, /No activity is recorded/);
 });

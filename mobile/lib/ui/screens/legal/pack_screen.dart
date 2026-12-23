@@ -480,7 +480,7 @@ class _EffectState extends State<_Effect> with Acts {
             end: StatusChip(
               saidOf(strings, duty['move']) ?? '',
               tone: switch (mapOf(duty['move'])['code']) {
-                'begins' || 'becomes_unknown' => PremierColors.of(context).warning,
+                'begins' || 'becomes_unknown' || 'withheld' => PremierColors.of(context).warning,
                 'date_moves' || 'on_other_terms' => PremierColors.of(context).info,
                 _ => null,
               },
@@ -494,12 +494,14 @@ class _EffectState extends State<_Effect> with Acts {
               }),
               style: small,
             ),
-          if ([for (final what in rowsOf(duty['missing'])) named(saidOf(strings, what))]
-              case final missing when missing.isNotEmpty)
-            ProseText(
-              strings('legal.law.missing', {'what': formatsOf(context).list(missing)}),
-              style: small,
-            ),
+          // What nobody recorded, and what is on record and not for this reader to see.
+          for (final (words, part) in [
+            ('legal.law.missing', duty['missing']),
+            ('legal.law.withheld', duty['withheld']),
+          ])
+            if ([for (final what in rowsOf(part)) named(saidOf(strings, what))] case final things
+                when things.isNotEmpty)
+              ProseText(strings(words, {'what': formatsOf(context).list(things)}), style: small),
         ],
         // What the new rate would have come to on this company's own sales, and on nobody else's.
         if (mapOrNull(one['figure']) case final figure?)

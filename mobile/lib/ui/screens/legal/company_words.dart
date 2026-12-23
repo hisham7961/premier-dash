@@ -12,6 +12,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/figure_text.dart';
@@ -237,12 +238,7 @@ List<RecordLine> behind(Strings strings, Json record) {
           ? strings('legal.record.noteWithheld')
           : record['source_note'] as String?,
     ),
-    (
-      label: strings('legal.record.paper'),
-      value: paper?['title_masked'] == true
-          ? strings('legal.record.paperWithheld')
-          : inLanguage(strings, paper?['title'], paper?['title_ar']),
-    ),
+    (label: strings('legal.record.paper'), value: paperName(strings, paper)),
     (
       label: strings('legal.record.whyOver'),
       value: record['closing_note_masked'] == true
@@ -266,6 +262,7 @@ const _beside = <String, List<String>>{
   'related_party': ['relationship'],
   'share_capital': ['class'],
   'shareholder': ['percentage'],
+  'tax_classification': ['jurisdiction_code'],
   'ultimate_beneficial_owner': ['percentage'],
 };
 
@@ -360,13 +357,11 @@ const _registered = <String, Mark>{
 RecordRow registrationRow(Strings strings, Json registration) {
   // One for a tax, and which one is not for this reader. That it is there is said, and why no more is.
   if (registration['masked'] == true) {
-    final withheld = strings('legal.shared.withheld');
-
     return RecordRow(
       record: registration,
-      name: nameOf(strings, registration['kind_name']) ?? withheld,
-      standing: (label: withheld, mark: Mark.none),
-      lines: [(label: withheld, value: labelOf(strings, registration['withheld_because'], ''))],
+      name: nameOf(strings, registration['kind_name']) ?? strings('legal.shared.withheld'),
+      standing: (label: strings('legal.shared.withheld'), mark: Mark.none),
+      about: saidOf(strings, registration['withheld_because']),
     );
   }
 
@@ -410,6 +405,41 @@ RecordRow registrationRow(Strings strings, Json registration) {
     ],
   );
 }
+
+/// What a document on file is called, or that its title is withheld.
+String? paperName(Strings strings, Json? paper) => paper?['title_masked'] == true
+    ? strings('legal.record.paperWithheld')
+    : inLanguage(strings, paper?['title'], paper?['title_ar']);
+
+/// A registration in a few words: what it is and its number, or that more is not for this reader.
+String registrationName(Strings strings, Json registration) => together(strings, [
+  nameOf(strings, registration['kind_name']),
+  registration['masked'] == true
+      ? strings('legal.shared.withheld')
+      : registration['number'] as String?,
+]);
+
+/// Somebody who holds a share: the number of the holding, their name, and how much it is.
+typedef Holder = (int id, String name, String? share);
+
+/// Who holds shares in the company today, as far as this reader may know their names.
+List<Holder> holdersNow(List<Json> facts) => [
+  for (final fact in facts)
+    if (fact['fact_key'] == 'shareholder' && fact['state'] == 'in_force' && fact['masked'] != true)
+      if (mapOf(fact['value']) case final value)
+        (
+          idOf(fact['id']),
+          '${value['name']}',
+          isWithheld(value['percentage']) ? null : shareText(value['percentage']),
+        ),
+];
+
+/// Whether an authority to sign or to act runs today, or is about to.
+bool isRunning(Json authority) => const {'in_force', 'not_yet'}.contains(authority['state']);
+
+/// The bank a request went to, or that its name is withheld.
+String bankName(Strings strings, Json request) =>
+    request['masked'] == true ? strings('legal.bank.nameWithheld') : '${request['bank_name']}';
 
 /// Whether a registration no longer holds on [today].
 bool registrationIsOver(Json registration, String today) =>
@@ -459,11 +489,12 @@ List<RecordLine> particulars(Strings strings, Json company) {
     ),
     line('entity_form', company['entity_form']),
     line('registration_number', company['registration_number']),
-    line('tax_identification_number', switch (company['tax_number_withheld_because']) {
-      // Withheld is not the same as nobody having recorded one.
-      final Object why => labelOf(strings, why, strings('legal.shared.withheld')),
-      null => company['tax_identification_number'],
-    }),
+    // Withheld is not the same as nobody having recorded one.
+    line(
+      'tax_identification_number',
+      saidOf(strings, company['tax_number_withheld_because']) ??
+          company['tax_identification_number'],
+    ),
     line('formation_date', dayIn(strings, company['formation_date'])),
     if (company['dissolution_date'] != null)
       line('dissolution_date', dayIn(strings, company['dissolution_date'])),

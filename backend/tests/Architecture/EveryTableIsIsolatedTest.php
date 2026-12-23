@@ -40,7 +40,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What the law says, which is public and belongs to nobody' => [
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
-            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts',
+            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts', 'legal_text_comparisons',
             'sanctions_list_versions', 'sanctions_list_entries', 'legal_holiday_years', 'legal_holidays',
             'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',
@@ -348,7 +348,6 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
-        'app/Domain/Legal/Closing/ClosingGuard.php::legal_closing_periods' => 'Adds one person to those who prepared a period the caller already holds. The statement names that period and its company, in SQL of its own because the list grows where it stands, and nothing comes out.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
         'app/Providers/Legal/LegalCostsInCash.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
         'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses on engagements the caller already read: an adviser\'s own, so that one that has ended is still named to them, or those of businesses whoever engages people reaches themselves.',

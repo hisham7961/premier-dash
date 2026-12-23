@@ -9,8 +9,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/filing_pieces.dart' show versionName;
 import 'package:premier_dashboard/ui/screens/legal/filing_reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
@@ -20,7 +22,12 @@ import 'legal_filings.dart';
 import 'legal_papers.dart' show Reading, fileHere, handsOver;
 import 'legal_screen.dart';
 
-const _worksOnThem = ['legal.view', 'legal.manage_obligations', 'legal.manage_documents'];
+const _worksOnThem = ['legal.view', 'tax.prepare_returns', 'legal.manage_documents'];
+
+const _needsAmounts = {
+  'en': 'It needs the permission “View amounts of tax”.',
+  'ar': 'يحتاج إلى صلاحية «عرض المبالغ الضريبية».',
+};
 
 Future<LegalScreen> _register(
   WidgetTester tester,
@@ -332,6 +339,24 @@ void main() {
       ]);
     });
 
+    test('a version that was made up says so with its name, wherever it is chosen', () {
+      const version = {'title': 'Example return', 'title_ar': 'إقرار مثال', 'version': '2026.1'};
+      String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': true})),
+        'Example return, version 2026.1, invented for trying the software',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('ar')), {...version, 'test_only': true})),
+        'إقرار مثال، الإصدار 2026.1، مخترع لتجربة البرنامج',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': false})),
+        'Example return, version 2026.1',
+      );
+    });
+
     testWidgets('every document says what it is and what its checks found', (tester) async {
       final page = await _filing(
         tester,
@@ -365,6 +390,7 @@ void main() {
                 'format': 'csv',
                 'is_current': false,
                 'withheld': true,
+                'withheld_because': _needsAmounts,
                 'download_url': null,
               }),
               filingDocument(6, {'format': 'xlsx', 'is_current': false, 'download_url': null}),
@@ -387,6 +413,7 @@ void main() {
         'The parts do not add up to the total.',
         'CSV',
         'It holds figures your role does not open',
+        'View amounts of tax',
         'XLSX',
         'The file is no longer kept',
       ]);
@@ -450,6 +477,23 @@ void main() {
       expect(page.says('Waiting for the review'), isTrue);
       expect(page.says('Record the review'), isFalse);
       expect(page.says('Send it back'), isFalse);
+    });
+
+    testWidgets('is not given by whoever prepared it, who is told so', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'in_review',
+          over: {
+            'waiting': {...waiting, 'may_decide': false, 'you_prepared_it': true},
+            'documents': [filingDocument(9)],
+          },
+        ),
+      );
+
+      expect(page.says('You prepared this, so somebody else has to decide it.'), isTrue);
+      expect(page.says('Record the review'), isFalse);
     });
 
     testWidgets('a review can be asked for while the books are open, an approval says it waits', (
@@ -625,6 +669,59 @@ void main() {
       expect(recorded['submission_reference'], 'EX-77');
       expect(recorded['receipt_document_id'], 90);
       expect(recorded.containsKey('document_id'), isFalse, reason: 'there is one it can be');
+    });
+
+    testWidgets('whoever has neither a number nor a receipt says so before it is recorded', (
+      tester,
+    ) async {
+      const neither = 'I have neither a number from the authority nor its receipt';
+      final page = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          ...papers(),
+          'POST $filingsPath/1/submissions': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+      );
+
+      await page.tap('Record that it was handed in');
+      expect(page.says(neither), isTrue);
+      await page.send('Record that it was handed in');
+      expect(_sent(page), isEmpty, reason: 'a day alone shows nothing');
+      expect(page.says('This is needed first.'), isTrue);
+
+      await page.enter('Reference', 'EX-77');
+      expect(page.says(neither), isFalse, reason: 'the number is enough');
+      await page.enter('Reference', '');
+      await page.tap(neither);
+      await page.send('Record that it was handed in');
+
+      final recorded = _sent(page).single.last! as Map;
+      expect(recorded['nothing_to_show'], isTrue);
+      expect(recorded.containsKey('submission_reference'), isFalse);
+    });
+
+    testWidgets('what was recorded on somebody’s word says so, once', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'submitted',
+          readiness: {'state': 'handed_in'},
+          over: {
+            'lines_are': 'as_filed',
+            'submissions': [
+              handedIn({'reference': null, 'nothing_to_show': true}),
+            ],
+          },
+        ),
+        view: 'authority',
+      );
+
+      expect(page.says('they had neither a number nor a receipt'), isTrue);
+      expect(page.says('No receipt is recorded'), isFalse);
+      expect(page.says('No reference is recorded'), isFalse);
     });
 
     testWidgets('a rejection needs the reason, and the paper unless somebody was only told', (
@@ -813,7 +910,8 @@ void main() {
     testWidgets('sending asks once more before it goes, and needs an approval of its own', (
       tester,
     ) async {
-      const sends = [..._worksOnThem, 'legal.approve_actions'];
+      const approves = [..._worksOnThem, 'tax.approve_returns'];
+      const sends = [...approves, 'legal.approve_actions'];
       final asks = await _filing(
         tester,
         approvedFiling(),
@@ -824,15 +922,28 @@ void main() {
           ]),
           'POST $filingsPath/1/external-approval': (Asked _) => (201, {'data': <String, Object>{}}),
         },
-        permissions: sends,
+        permissions: approves,
       );
       await asks.tap('Ask for approval to send it');
       expect(_sent(asks).map((one) => one.first), ['POST $filingsPath/1/external-approval']);
 
       final open = {'$filingsPath/1/submission': gate(const [])};
-      final reader = await _filing(tester, approvedFiling(), view: 'authority', more: open);
-      expect(reader.says('Everything sending needs is in place.'), isTrue);
-      expect(reader.says('Send it to the authority'), isFalse);
+      // It leaves this platform, which takes more than the permission to approve returns.
+      for (final short in [
+        _worksOnThem,
+        approves,
+        [..._worksOnThem, 'legal.approve_actions'],
+      ]) {
+        final reader = await _filing(
+          tester,
+          approvedFiling(),
+          view: 'authority',
+          more: open,
+          permissions: short,
+        );
+        expect(reader.says('Everything sending needs is in place.'), isTrue);
+        expect(reader.says('Send it to the authority'), isFalse, reason: '$short');
+      }
 
       final page = await _filing(
         tester,
@@ -930,7 +1041,12 @@ void main() {
             customPath: {'data': <Object>[]},
           },
           page: screen,
-          permissions: const ['legal.view', 'legal.view_financial_exposure', 'reports.view'],
+          permissions: const [
+            'legal.view',
+            'legal.view_financial_exposure',
+            'tax.view_exposure',
+            'reports.view',
+          ],
           locale: locale,
         );
 
@@ -955,7 +1071,8 @@ void main() {
       List<String> permissions = const [
         'legal.view',
         'legal.view_financial_exposure',
-        'legal.manage_obligations',
+        'tax.view_exposure',
+        'tax.prepare_calculations',
       ],
       String locale = 'en',
       double textScale = 1,
@@ -1189,6 +1306,28 @@ void main() {
       }
     });
 
+    testWidgets('one that holds tax is taken as a file only by whoever may export tax', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        own: [customReport()],
+        more: {
+          '$customPath/4/run': customRun({
+            'file_needs': {
+              'en': 'It needs the permission “Export tax information”.',
+              'ar': 'يحتاج إلى صلاحية «تصدير المعلومات الضريبية».',
+            },
+          }),
+        },
+      );
+      await page.tap('Tax by company');
+
+      expect(page.says('1,250.500 KWD'), isTrue, reason: 'it is still read here');
+      expect(page.says('Save it as XLSX'), isFalse);
+      expect(page.says('You cannot take this in a file. It needs the permission'), isTrue);
+    });
+
     testWidgets('what one can be split by follows from the figures chosen for it', (tester) async {
       final page = await open(
         tester,
@@ -1277,7 +1416,12 @@ void main() {
         filingRow(1, 'draft'),
         filingRow(2, 'approved', {'version': 2}),
       ]),
-      permissions: const [..._worksOnThem, 'reports.view', 'legal.view_financial_exposure'],
+      permissions: const [
+        ..._worksOnThem,
+        'reports.view',
+        'legal.view_financial_exposure',
+        'tax.view_exposure',
+      ],
       locale: 'ar',
       textScale: 1.5,
     );

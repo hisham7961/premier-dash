@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Filings\FilingConnectors;
+use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Support\ArtifactClass;
@@ -182,6 +183,38 @@ final class FilingSubmissionTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('problems', ['receipt_already_recorded']);
 
         $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems.0', 'already_filed');
+    }
+
+    /** Somebody's word is taken for it, and only where they say that it is their word and nothing else. */
+    #[Test]
+    public function without_a_number_and_without_a_receipt_somebody_says_that_they_have_neither(): void
+    {
+        $id = $this->approvedFiling();
+        $bare = ['submission_reference' => ' '];
+        $this->handedIn($id, $bare)->assertUnprocessable()->assertJsonPath('problems', ['nothing_to_show_for_it']);
+        $this->handedIn($id, $bare + ['nothing_to_show' => false])->assertUnprocessable()->assertJsonPath('problems', ['nothing_to_show_for_it']);
+        self::assertSame('approved', $this->statusOf($id), 'nothing was recorded');
+
+        $seen = $this->handedIn($id, $bare + ['nothing_to_show' => true])->assertCreated()->json('data.submissions.0');
+        self::assertSame([null, null, true], [$seen['reference'], $seen['receipt'], $seen['nothing_to_show']]);
+        self::assertTrue(AuditLog::query()->where('action', FilingSubmissions::RECORDED)->sole()->changes['said_nothing_to_show'] ?? null);
+
+        // What comes later stands beside what was said that day.
+        $receipt = $this->paper($this->entity);
+        $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$seen['id'].'/receipt', ['receipt_document_id' => $receipt->id])
+            ->assertOk()->assertJsonPath('data.submissions.0.receipt.id', (int) $receipt->id)->assertJsonPath('data.submissions.0.nothing_to_show', true);
+    }
+
+    /** What stands in for the authority's number and its receipt is not kept where one of them is there. */
+    #[Test]
+    public function a_number_or_a_receipt_is_worth_more_than_saying_there_is_none(): void
+    {
+        $id = $this->approvedFiling();
+
+        $seen = $this->handedIn($id, ['submission_reference' => null, 'receipt_document_id' => $this->paper($this->entity)->id, 'nothing_to_show' => true])
+            ->assertCreated()->json('data.submissions.0');
+
+        self::assertFalse($seen['nothing_to_show']);
     }
 
     /** Somebody who writes down only the day means the day where the business is. */

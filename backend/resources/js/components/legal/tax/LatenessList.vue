@@ -9,12 +9,14 @@ import { computed } from 'vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import FigureValue from '../../FigureValue.vue';
 import RowList from '../RowList.vue';
+import StatusChip from '../../StatusChip.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isAvailable, isRange, unavailableText } from '../../../lib/metric.js';
 import { termsInWords } from '../../../lib/penaltyTerms.js';
 import { sayFiguresAreSupposed } from '../../../composables/useEstimates.js';
 import { useI18n } from '../../../i18n/index.js';
+import { KIND_TONES } from './balanceRemarks.js';
 
 const props = defineProps({
     /** The whole answer of `/tax-lateness`. */
@@ -67,6 +69,8 @@ const imposed = (charge) => ({
 const taxes = computed(() => props.answer.data.late.map((row) => ({
     key: `${row.place.id} ${row.tax} ${row.period.from}`,
     name: [inLocale(row, 'label', locale.value), inLocale(row.place, 'name', locale.value)].join(locale.value === 'ar' ? '، ' : ', '),
+    // Of the tax that is late, and not of what a rule could charge for it.
+    kind: row.kind,
     rows: [
         ...row.charged_by_an_authority.map(imposed),
         ...row.delays.flatMap((delay) => (delay.charges.length > 0 ? delay.charges.map((rule, at) => charged(delay, rule, at)) : [none(delay)])),
@@ -82,7 +86,7 @@ const notes = computed(() => [
 <template>
   <div class="late">
     <section v-for="tax in taxes" :key="tax.key" class="late__tax">
-      <h3 class="late__name">{{ tax.name }}</h3>
+      <h3 class="late__name">{{ tax.name }} <StatusChip v-if="tax.kind" :tone="KIND_TONES[tax.kind.key]" :label="inLocale(tax.kind, 'label', locale)" /></h3>
       <RowList :rows="tax.rows">
         <template #aside="{ row }"><FigureValue v-if="row.figure && known(row.figure)" class="late__figure" :metric="row.figure" /></template>
       </RowList>
@@ -93,6 +97,6 @@ const notes = computed(() => [
 
 <style scoped>
 .late { display: grid; gap: 16px; }
-.late__name { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.late__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
 .late__figure { font-size: 14px; font-weight: 600; color: var(--text); }
 </style>

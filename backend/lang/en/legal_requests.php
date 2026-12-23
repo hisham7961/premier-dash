@@ -126,7 +126,8 @@ return [
         'copies' => 'Copies',
         'form' => 'Form',
         'taxonomy' => 'Reporting taxonomy',
-        'published_on' => 'Published on',
+        'published_at' => 'Where it is published',
+        'made_for' => 'What it is for',
         'filing' => 'Return',
         'format' => 'File',
         'sent_through' => 'Sent through',
@@ -263,6 +264,9 @@ return [
     ],
 
     'word' => [
+        'made_for' => [
+            'trying' => 'It is invented, for trying the software. It never counts as law, or as an authority’s own.',
+        ],
         'registration_state' => [
             'registered' => 'Registered',
             'not_registered' => 'Not registered',

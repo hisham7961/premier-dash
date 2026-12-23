@@ -52,8 +52,8 @@ class CompanyRepository {
   /// Being formed, being closed, and what a bank was asked.
   Future<Json> lifecycle() => _api.get('$_company/lifecycle');
 
-  Future<List<Json>> successions() async =>
-      rowsOf((await _api.get('$_company/successions'))['data']);
+  /// Whose business passed to whom, and in `meta` the ways in which it can.
+  Future<Json> successions() => _api.get('$_company/successions');
 
   /// Everything that happened to it, newest first.
   Future<Json> timeline() => _api.get('$_company/timeline');
@@ -167,4 +167,62 @@ class CompanyRepository {
   Future<Json> changeRegistration(int id, Json said) =>
       _api.patch('$_company/registrations/$id', body: said);
   Future<Json> checkRegistration(int id) => _api.post('$_company/registrations/$id/verify');
+
+  // ─── Forming it, closing it, and who has it ───
+
+  Future<Json> openCase(Json said) => _api.post('$_company/lifecycle/cases', body: said);
+  Future<Json> giveUpCase(int id, Json said) =>
+      _api.post('$_company/lifecycle/cases/$id/give-up', body: said);
+  Future<Json> assignStep(int id, Json said) =>
+      _api.patch('$_company/lifecycle/stages/$id', body: said);
+  Future<Json> settleStep(int id, Json said) =>
+      _api.post('$_company/lifecycle/stages/$id/outcome', body: said);
+
+  /// Enters a planned company as one that exists.
+  Future<Json> promote(Json said) => _api.post('$_company/promotion', body: said);
+
+  Future<Json> askBank(Json said) => _api.post('$_company/bank-openings', body: said);
+  Future<Json> changeBankRequest(int id, Json said) =>
+      _api.patch('$_company/bank-openings/$id', body: said);
+  Future<Json> bankAnswered(int id, Json said) =>
+      _api.post('$_company/bank-openings/$id/answer', body: said);
+
+  Future<Json> transferShare(Json said) => _api.post('$_company/ownership/transfers', body: said);
+  Future<Json> succeed(Json said) => _api.post('$_company/successions', body: said);
+  Future<Json> takeBackSuccession(int id, Json said) =>
+      _api.post('$_company/successions/$id/withdraw', body: said);
+
+  // ─── What its bodies decide ───
+
+  String _act(int id, [String what = '']) => '$_company/governance-acts/$id$what';
+
+  /// The kinds of decision with the details each asks for, and the words a form chooses from.
+  Future<Json> decisionKinds() => _api.get('/legal/governance-act-kinds');
+
+  Future<Json> draftDecision(Json said) =>
+      _data(_api.post('$_company/governance-acts', body: said));
+  Future<Json> reviseDecision(int id, Json said) => _api.patch(_act(id), body: said);
+  Future<Json> discardDecision(int id) => _api.delete(_act(id));
+
+  /// Each of these needs a second person: the first request asks for it, and the second does it with
+  /// the number of what they agreed to.
+  Future<Json> askToRecord(int id) => _api.post(_act(id, '/recording'));
+  Future<Json> recordDecision(int id, int approval) =>
+      _api.post(_act(id, '/record'), body: {'approval_id': approval});
+  Future<Json> askToWithdraw(int id, Json said) => _api.post(_act(id, '/withdrawal'), body: said);
+  Future<Json> withdrawDecision(int id, int approval) =>
+      _api.post(_act(id, '/withdraw'), body: {'approval_id': approval});
+  Future<Json> askToAttest(int id, Json said) =>
+      _api.post(_act(id, '/registrations/attestation'), body: said);
+  Future<Json> attest(int id, int approval) =>
+      _api.post(_act(id, '/registrations/attest'), body: {'approval_id': approval});
+  Future<Json> askToWithdrawProof(int id, int proof, Json said) =>
+      _api.post(_act(id, '/registrations/$proof/withdrawal'), body: said);
+  Future<Json> withdrawProof(int id, int proof, int approval) =>
+      _api.post(_act(id, '/registrations/$proof/withdraw'), body: {'approval_id': approval});
+
+  /// Says that [successor] stands in the place of this one.
+  Future<Json> markReplaced(int id, int successor, Json said) =>
+      _api.post(_act(id, '/supersession'), body: {'successor_act_id': successor, ...said});
+  Future<Json> ledTo(int id, Json said) => _api.post(_act(id, '/outcome'), body: said);
 }
