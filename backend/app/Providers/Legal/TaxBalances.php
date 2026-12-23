@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Filings\FilingFigures;
@@ -26,6 +25,7 @@ use App\Domain\Legal\Tax\TaxOnRecord;
 use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -266,10 +266,10 @@ final readonly class TaxBalances implements OutstandingTax
         };
 
         // A tax with no figure of its own here is read off an assessment, and costs what every recorded tax does.
-        if ($reader !== null && ! ($names === []
-            ? $stated === null || $reader->hasPermission(Permissions::FINANCE_VIEW_TAX)
-            : $this->figures->mayRead($reader, $names))) {
-            return [TaxDisclosure::withheld(Permissions::FINANCE_VIEW_TAX), $basis];
+        if ($reader !== null && ($names === []
+            ? $stated !== null && ! TaxDisclosure::opens($reader, TaxDisclosure::RECORDED)
+            : ! $this->figures->mayRead($reader, $names))) {
+            return [$this->withheld($reader, $names), $basis];
         }
 
         if ($stated !== null) {
@@ -278,8 +278,10 @@ final readonly class TaxBalances implements OutstandingTax
 
         $due = match (true) {
             $names !== [] => $this->figures->of([$names[0]], $book, $row->from, $row->to, $place)['figures'][$names[0]],
-            $row->tax === TaxType::DIGITAL_SERVICES => $this->suppliedOnline($entity, $book, $row, $place),
-            default => self::notWorkedOut($row->tax),
+            $row->tax !== TaxType::DIGITAL_SERVICES => self::notWorkedOut($row->tax),
+            // No report shows this one, so nothing above has asked whether its reader may see it.
+            $reader !== null && ! ($may = TaxDisclosure::visibleTo($reader))->modelled => $may->withheldFromTheEstimate(),
+            default => $this->suppliedOnline($entity, $book, $row, $place),
         };
 
         return [$due, $due->isAvailable() ? self::WORKED_OUT : self::NOT_KNOWN];
@@ -303,6 +305,18 @@ final readonly class TaxBalances implements OutstandingTax
         return Metric::unavailable(
             Unavailable::NOTHING_TO_COMPARE, 'Nothing was supplied online there in this period.', [], 'لم تُقدَّم خدمات عبر الإنترنت هناك في هذه الفترة.',
         );
+    }
+
+    /** @param list<string> $names */
+    private function withheld(User $reader, array $names): Metric
+    {
+        foreach ($this->figures->reportsBehind($names) as $report) {
+            if (($missing = ReportCatalogue::get($report)->whatIsMissing($reader)) !== null) {
+                return TaxDisclosure::withheld($missing, $reader);
+            }
+        }
+
+        return TaxDisclosure::visibleTo($reader)->withheldFromTheRecord();
     }
 
     /**

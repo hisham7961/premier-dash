@@ -11406,6 +11406,8 @@ export default {
                     user_password_set: 'Password set by an administrator',
                     user_updated: 'User changed',
                     company_access_changed: 'Access to companies changed',
+                    company_authority_given: 'Permission given for one company',
+                    company_authority_taken_back: 'Permission for one company taken back',
                     permissions_changed: 'Extra permissions changed',
                     company_selected: 'Company added to the dashboard',
                     company_deselected: 'Company taken off the dashboard',

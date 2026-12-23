@@ -105,6 +105,11 @@ final class Roles
                     // `finance.view_tax`, which is what §27's "view tax reports" names, so the
                     // role that held `finance.view` keeps the reports it had.
                     Permissions::FINANCE_VIEW_TAX,
+                    // The tax screen and those reports were later held behind permissions of their
+                    // own as well. They are what this role could already see and take away in a file.
+                    Permissions::TAX_VIEW_REGISTRATIONS,
+                    Permissions::TAX_VIEW_EXPOSURE,
+                    Permissions::TAX_EXPORT,
                 ],
             ],
 
@@ -152,6 +157,9 @@ final class Roles
                     Permissions::DASHBOARD_VIEW_FORECASTS,
                     Permissions::FINANCE_VIEW_SIMULATIONS,
                     Permissions::FINANCE_VIEW_TAX,
+                    Permissions::TAX_VIEW_REGISTRATIONS,
+                    Permissions::TAX_VIEW_EXPOSURE,
+                    Permissions::TAX_EXPORT,
                 ],
             ],
 

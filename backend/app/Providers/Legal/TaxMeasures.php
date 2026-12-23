@@ -87,10 +87,10 @@ final readonly class TaxMeasures
         $measures = [];
 
         foreach (self::said() as $key => [$label, $labelAr, $note, $noteAr]) {
-            $asRecorded = $may->recorded ? $recorded[$key] : TaxDisclosure::withheld('finance.view_tax');
+            $asRecorded = $may->recorded ? $recorded[$key] : $may->withheldFromTheRecord();
             $asWorked = match (true) {
                 ! array_key_exists($key, $modelled) => null,
-                ! $may->modelled => TaxDisclosure::withheld('legal.view_financial_exposure'),
+                ! $may->modelled => $may->withheldFromTheEstimate(),
                 default => $modelled[$key],
             };
 

@@ -182,18 +182,18 @@ final class OtherTaxPosition
         if (! $disclosure->recorded) {
             // Whoever may not see what was bought may not see it through the estimate's own working
             // either, nor through the part that was left out of it.
-            $base = TaxDisclosure::withheld('finance.view_tax');
+            $base = $disclosure->withheldFromTheRecord();
             $estimated = isset($estimated->meta['parts'])
                 ? $estimated->withMeta(['parts' => array_map(
                     static fn (array $part): array => array_diff_key($part, ['base' => true]),
                     $estimated->meta['parts'],
                 )])
                 : $estimated;
-            $excluded = $excluded === null ? null : [...$excluded, 'amount' => TaxDisclosure::withheld('finance.view_tax')];
+            $excluded = $excluded === null ? null : [...$excluded, 'amount' => $disclosure->withheldFromTheRecord()];
         }
 
         if (! $disclosure->modelled) {
-            $estimated = TaxDisclosure::withheld('legal.view_financial_exposure');
+            $estimated = $disclosure->withheldFromTheEstimate();
         }
 
         return [
@@ -217,7 +217,7 @@ final class OtherTaxPosition
         $read = (new DigitalServices($this->rules))->of($entity, $companies, $from, $to, $currency);
         [$base, $estimated, $places] = [$read['base'], $read['estimated'], $read['places']];
         $credits = $this->credits->against($entity, TaxType::DIGITAL_SERVICES, $from, $to, $estimated, $currency, $disclosure);
-        [$sales, $modelled] = [TaxDisclosure::withheld('finance.view_tax'), TaxDisclosure::withheld('legal.view_financial_exposure')];
+        [$sales, $modelled] = [$disclosure->withheldFromTheRecord(), $disclosure->withheldFromTheEstimate()];
 
         foreach ($places as $at => $place) {
             $places[$at]['base'] = $disclosure->recorded ? $place['base'] : $sales;

@@ -53,10 +53,8 @@ final readonly class ImpactFigure
             'rules' => $rules,
         ];
 
-        foreach (['finance.view_tax' => $may->recorded, 'legal.view_financial_exposure' => $may->modelled] as $permission => $held) {
-            if (! $held) {
-                return $answer(TaxDisclosure::withheld($permission));
-            }
+        if (! $may->recorded || ! $may->modelled) {
+            return $answer($may->recorded ? $may->withheldFromTheEstimate() : $may->withheldFromTheRecord());
         }
 
         if ($rates === []) {

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tower;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\EntitiesSideBySide;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\OtherTaxPosition;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\CurrencyConverter;
@@ -42,7 +40,7 @@ final readonly class TaxInScope
         $from = $scope->now->startOfQuarter();
         $to = $scope->now->endOfQuarter();
         $period = ['key' => $from->year.'-Q'.$from->quarter, 'from' => $from->toDateString(), 'to' => $to->toDateString()];
-        $disclosure = new TaxDisclosure($scope->may(Permissions::FINANCE_VIEW_TAX), $scope->seesExposure);
+        $disclosure = $scope->tax();
         $companies = [];
 
         foreach ($scope->entities as $id => $entity) {
@@ -71,7 +69,7 @@ final readonly class TaxInScope
                 $scope, $records, AmountState::RECORDED, $on, mayLeaveOut: [],
                 meta: ['period' => $period, 'references' => References::of([
                     References::JURISDICTIONS => array_keys($scope->places()),
-                    References::TRANSACTIONS => $scope->may(Permissions::FINANCE_VIEW_TAX) ? [] : null,
+                    References::TRANSACTIONS => $disclosure->recorded ? [] : null,
                 ])],
             ),
             'companies' => $companies,
@@ -179,11 +177,13 @@ final readonly class TaxInScope
      */
     private static function references(TowerScope $scope, array $estimates): array
     {
+        $may = $scope->tax();
+
         return References::of([
             References::JURISDICTIONS => array_keys($scope->places()),
-            References::RULE_VERSIONS => $scope->seesExposure ? self::rulesOf($estimates)['rule_version_ids'] : null,
+            References::RULE_VERSIONS => $may->modelled ? self::rulesOf($estimates)['rule_version_ids'] : null,
             // The lines themselves are read in the tax ledger, which the figure leads to.
-            References::TRANSACTIONS => $scope->may(Permissions::FINANCE_VIEW_TAX) && $scope->seesExposure
+            References::TRANSACTIONS => $may->recorded && $may->modelled
                 ? ['count' => array_sum(array_map(static fn (Metric $one): int => (int) ($one->meta['lines'] ?? 0), $estimates)), 'ids' => []]
                 : null,
         ]);

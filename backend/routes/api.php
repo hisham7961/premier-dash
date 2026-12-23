@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
+use App\Http\Controllers\Api\V1\Admin\CompanyAuthorityController;
 use App\Http\Controllers\Api\V1\Admin\DataQualityController;
 use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
@@ -3933,6 +3934,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{user}/permissions', [UserAdminController::class, 'permissions'])
                             ->whereNumber('user')->name('permissions');
 
+                        // What one person may do for named companies only, beside their role.
+                        Route::get('{user}/company-permissions', [CompanyAuthorityController::class, 'index'])
+                            ->whereNumber('user')->name('company-permissions.index');
+
                         Route::middleware('reauth')->group(function (): void {
                             Route::post('/', [UserAdminController::class, 'store'])->name('store');
                             Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
@@ -3946,6 +3951,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             // because it hands over an account.
                             Route::put('{user}/password', [UserAdminController::class, 'setPassword'])
                                 ->whereNumber('user')->name('password.set');
+
+                            Route::post('{user}/company-permissions', [CompanyAuthorityController::class, 'store'])
+                                ->whereNumber('user')->name('company-permissions.store');
+                            Route::post('{user}/company-permissions/{grant}/revocation', [CompanyAuthorityController::class, 'revoke'])
+                                ->whereNumber('user')->whereNumber('grant')->name('company-permissions.revoke');
                         });
                     });
 
