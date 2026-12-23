@@ -15,8 +15,10 @@ class WorkRepository {
       _api.get('/legal/inbox', query: filters);
 
   /// Who has each piece of work and by when, and what nobody has, a page at a time.
-  Future<Json> everybodys([Map<String, String> filters = const {}, int page = 1]) =>
-      _api.get('/legal/inbox/everybody', query: {...filters, if (page > 1) 'page': '$page'});
+  Future<Json> everybodys([Map<String, String> filters = const {}, int page = 1]) => _api.get(
+    '/legal/inbox/everybody',
+    query: {...filters, 'per_page': '12', if (page > 1) 'page': '$page'},
+  );
 
   /// How far along a piece of work is, said by whoever holds it.
   Future<void> say(int task, String state, {String? reason}) =>

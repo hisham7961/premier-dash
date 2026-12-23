@@ -21,7 +21,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'audit_pieces.dart' show Following;
-import 'compliance_pieces.dart' show Folded, StateChip;
+import 'compliance_pieces.dart' show FirstFew, Folded, StateChip;
 import 'duty_pieces.dart' show linkerOf;
 import 'market_pieces.dart' show StandingLead;
 import 'officer_pieces.dart' show FootNote;
@@ -238,7 +238,19 @@ class _Step extends StatelessWidget {
           ProseText(line, style: text.bodySmall),
         if (why != null) ProseText(why, style: text.bodyMedium),
         if (isReached) ...[
-          for (final one in rowsOf(step['findings'])) _Finding(one, desk: desk),
+          if (rowsOf(step['findings']) case final found when found.isNotEmpty)
+            FirstFew(
+              count: found.length,
+              most: 6,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  for (final one in found.take(shown)) _Finding(one, desk: desk),
+                  ...more,
+                ],
+              ),
+            ),
           if (more > 0)
             ProseText(
               strings.plural('legal.workspace.review.foundMore', more),
@@ -438,31 +450,41 @@ class _Made extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(said('made'), style: text.titleSmall),
-          for (final one in made)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  LinkText(
-                    isolated(saidOf(strings, one['title']) ?? ''),
-                    onTap: link('${one['href'] ?? ''}'),
+          FirstFew(
+            count: made.length,
+            most: 4,
+            builder: (context, shown, more) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final one in made.take(shown))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        LinkText(
+                          isolated(saidOf(strings, one['title']) ?? ''),
+                          onTap: link('${one['href'] ?? ''}'),
+                        ),
+                        for (final line in [
+                          saidOf(strings, one['kind']),
+                          if (one['due_on'] case final String day)
+                            said('due', {'date': isolated(formats.date(day))}),
+                          if (rules[one['rule_version_id']] case final rule?)
+                            said('forVersion', {'rule': isolated(rule)}),
+                          said(one['new'] == true ? 'fresh' : 'held'),
+                        ].nonNulls)
+                          ProseText(line, style: text.bodySmall),
+                        if (saidOf(strings, one['state']) case final state?)
+                          StateChip(state, Signal.info),
+                      ],
+                    ),
                   ),
-                  for (final line in [
-                    saidOf(strings, one['kind']),
-                    if (one['due_on'] case final String day)
-                      said('due', {'date': isolated(formats.date(day))}),
-                    if (rules[one['rule_version_id']] case final rule?)
-                      said('forVersion', {'rule': isolated(rule)}),
-                    said(one['new'] == true ? 'fresh' : 'held'),
-                  ].nonNulls)
-                    ProseText(line, style: text.bodySmall),
-                  if (saidOf(strings, one['state']) case final state?)
-                    StateChip(state, Signal.info),
-                ],
-              ),
+                ...more,
+              ],
             ),
+          ),
         ],
       ),
     );
