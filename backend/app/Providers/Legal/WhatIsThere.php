@@ -62,7 +62,7 @@ final class WhatIsThere implements TellsWhatIsThere
                     ->whereIn('country_pack_id', CountryPack::query()->real()->select('id'))
                     ->whereIn('country_pack_id', CountryPackVersion::query()->where('status', CountryPackVersion::ACTIVE)->select('country_pack_id')))
                 ->exists(),
-            Prerequisite::OFFICIAL_FORMS => LegalFormDefinition::query()->approved()->exists() || LegalTaxonomy::query()->approved()->exists(),
+            Prerequisite::OFFICIAL_FORMS => LegalFormDefinition::query()->real()->approved()->exists() || LegalTaxonomy::query()->real()->approved()->exists(),
             Prerequisite::PERMISSION_TO_READ => LegalSource::query()->where('fetch_allowed', true)->exists(),
             Prerequisite::AUTHORITY_CONNECTION => LegalFilingEndpoint::query()->where('environment', LegalFilingEndpoint::LIVE)->get()
                 ->contains(fn (LegalFilingEndpoint $endpoint): bool => $this->connectors->stateOf($endpoint) === FilingConnectors::CONNECTED),

@@ -126,7 +126,8 @@ return [
         'copies' => 'النسخ',
         'form' => 'النموذج',
         'taxonomy' => 'تصنيف التقارير',
-        'published_on' => 'تاريخ النشر',
+        'published_at' => 'مكان النشر',
+        'made_for' => 'الغرض منه',
         'filing' => 'الإقرار',
         'format' => 'الملف',
         'sent_through' => 'يُرسل عبر',
@@ -263,6 +264,9 @@ return [
     ],
 
     'word' => [
+        'made_for' => [
+            'trying' => 'مخترع لتجربة البرنامج، ولا يُعدّ قانوناً ولا صادراً عن جهة.',
+        ],
         'registration_state' => [
             'registered' => 'مسجَّلة',
             'not_registered' => 'غير مسجَّلة',

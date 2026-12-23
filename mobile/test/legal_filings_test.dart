@@ -9,8 +9,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/filing_pieces.dart' show versionName;
 import 'package:premier_dashboard/ui/screens/legal/filing_reports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
@@ -335,6 +337,24 @@ void main() {
           {'format': 'xbrl', 'taxonomy_id': 2},
         ],
       ]);
+    });
+
+    test('a version that was made up says so with its name, wherever it is chosen', () {
+      const version = {'title': 'Example return', 'title_ar': 'إقرار مثال', 'version': '2026.1'};
+      String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': true})),
+        'Example return, version 2026.1, invented for trying the software',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('ar')), {...version, 'test_only': true})),
+        'إقرار مثال، الإصدار 2026.1، مخترع لتجربة البرنامج',
+      );
+      expect(
+        plain(versionName(const Strings(Locale('en')), {...version, 'test_only': false})),
+        'Example return, version 2026.1',
+      );
     });
 
     testWidgets('every document says what it is and what its checks found', (tester) async {

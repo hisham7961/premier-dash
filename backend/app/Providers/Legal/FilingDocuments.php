@@ -266,9 +266,13 @@ final class FilingDocuments
                 'taxonomy_id' => $taxonomy?->id,
                 'figures_digest' => $content->digest(),
                 'content_sha256' => $export->content_sha256,
-                'validation' => $taxonomy === null
-                    ? FilingChecks::ofFields($content)
-                    : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator),
+                'validation' => [
+                    ...($taxonomy === null
+                        ? FilingChecks::ofFields($content)
+                        : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator)),
+                    // Whether it was held against something of the authority's own, or something made up to try the software.
+                    'invented' => $taxonomy?->isInvented() === true || $filing->form?->isInvented() === true,
+                ],
                 'made_from' => [
                     'kind' => $content->kind,
                     'form' => $filing->form === null ? null : ['id' => (int) $filing->form->id, 'code' => $filing->form->code, 'version' => $filing->form->version],

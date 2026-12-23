@@ -47,6 +47,7 @@ final class SubmissionGate
     {
         return array_values(array_filter([
             ...$this->unmetByTheConnection($filing, $by),
+            ...self::whyNotTheAuthoritysOwn($filing),
             ...$this->submissions->whyNotFinal($filing),
             $this->approvalOf($filing) === null ? 'sending_not_approved' : null,
         ]));
@@ -59,7 +60,11 @@ final class SubmissionGate
      */
     public function requestApproval(LegalFiling $filing, User $by): array
     {
-        $problems = [...$this->unmetByTheConnection($filing, $by), ...$this->submissions->whyNotFinal($filing)];
+        $problems = [
+            ...$this->unmetByTheConnection($filing, $by),
+            ...self::whyNotTheAuthoritysOwn($filing),
+            ...$this->submissions->whyNotFinal($filing),
+        ];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -212,6 +217,14 @@ final class SubmissionGate
             $endpoint !== null && ! FilingEndpoints::isPublic((string) $endpoint->url) ? 'address_not_public' : null,
             $endpoint === null || ! $this->connectors->has((string) $endpoint->connector) ? 'no_connector' : null,
         ]));
+    }
+
+    /** Nothing written on what was invented for trying the software goes to an authority. @return list<string> */
+    private static function whyNotTheAuthoritysOwn(LegalFiling $filing): array
+    {
+        $invented = $filing->form?->isInvented() === true || FilingApproval::documentOf($filing)?->taxonomy?->isInvented() === true;
+
+        return $invented ? ['invented_is_not_sent'] : [];
     }
 
     private function approvalOf(LegalFiling $filing): ?Approval

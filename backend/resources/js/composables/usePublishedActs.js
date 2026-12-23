@@ -56,13 +56,15 @@ export function usePublishedActs(kind, one = () => null) {
                     { key: 'code', type: 'text', label: t('legal.filing.published.code'), hint: word('codeHint'), required: true },
                     version(),
                     ...about(),
+                    // Asked once. It is part of what a version is and never changes.
+                    { key: 'test_only', type: 'yes_no', wide: true, label: t('legal.filing.published.isInvented'), hint: t('legal.filing.published.isInventedHint'), start: 'no', required: true },
                 ],
                 send: ({ authority_id: authority, ...body }) => api.describe({ ...body, authority_id: Number(authority) }),
                 after: open,
             };
         },
 
-        /** What the authority changed, beside the version it changed. A form keeps its fields to start from. */
+        /** What the authority changed, beside the version it changed. A form keeps its fields to start from, and what follows an invented version is invented. */
         another() {
             const before = one();
 
@@ -73,7 +75,11 @@ export function usePublishedActs(kind, one = () => null) {
                 size: 'lg',
                 fields: [version(), ...about()],
                 held: { title: before.title, title_ar: before.title_ar },
-                send: (body) => api.describe({ ...body, authority_id: before.authority_id, code: before.code, ...(kind === 'forms' ? { fields: before.fields } : {}) }),
+                send: (body) => api.describe({
+                    ...body, authority_id: before.authority_id, code: before.code,
+                    ...(before.test_only ? { test_only: true } : {}),
+                    ...(kind === 'forms' ? { fields: before.fields } : {}),
+                }),
                 after: open,
             };
         },
