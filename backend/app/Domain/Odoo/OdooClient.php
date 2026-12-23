@@ -103,7 +103,7 @@ final class OdooClient
 
         if ($apiKey === null || $apiKey === '') {
             throw new OdooNotConfiguredException(
-                'No Odoo API key is configured. Add one in Administration → Odoo connection.'
+                'No Odoo API key is configured. Add one on the Odoo connection page of Administration.'
             );
         }
 
@@ -375,7 +375,7 @@ final class OdooClient
             throw new OdooPermissionException(
                 $diagnosis['category'] === 'company_scope'
                     ? "Odoo refused this read because of which COMPANIES the integration user may see, not because of {$model} (403). "
-                        .'In Odoo, open Settings → Users & Companies → Users, select the integration user, and make sure every '
+                        .'In Odoo, open Settings, then Users & Companies, then Users, select the integration user, and make sure every '
                         .'company this platform mirrors is in its Allowed Companies.'
                     : "The Odoo integration user is not allowed to read {$model} (403). "
                         .'Grant read access to that model, or disable the module in Administration.',
@@ -408,7 +408,7 @@ final class OdooClient
             if ($diagnosis['odoo_exception'] === null) {
                 throw new OdooUnavailableException(
                     "Odoo did not answer at the address configured for this connection (404 on {$model}.{$method}). "
-                    .'Check the server URL and the database name in Administration → Odoo connection. '
+                    .'Check the server URL and the database name on the Odoo connection page of Administration. '
                     .'This says nothing about whether the model is installed.',
                     [...$diagnosis, 'category' => 'endpoint_missing', 'retry' => OdooErrorDiagnostics::TRANSIENT],
                 );
