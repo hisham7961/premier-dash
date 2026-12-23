@@ -10,11 +10,13 @@ use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligationEscalation;
+use App\Models\LegalRuleVersion;
 use App\Models\Notification;
 use App\Models\Task;
 use App\Models\User;
@@ -22,6 +24,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\LinksALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
@@ -29,6 +32,7 @@ use Tests\TestCase;
 /** Whoever is given a duty, a piece of work, a risk or a case, or is asked to step in, is told of it, and nobody else is. */
 final class GivenWorkNoticesTest extends TestCase
 {
+    use BuildsAnApprovedRule;
     use LinksALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -62,6 +66,12 @@ final class GivenWorkNoticesTest extends TestCase
         Queue::fake();
     }
 
+    /** A duty has a day only because a rule gives it one. */
+    private function dated(): LegalRuleVersion
+    {
+        return $this->approvedRule($this->place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_months' => 2], key: 'vat.due', packCode: 'KW.vat');
+    }
+
     private function tell(): void
     {
         $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_WORK_GIVEN)->assertSuccessful();
@@ -78,7 +88,7 @@ final class GivenWorkNoticesTest extends TestCase
     public function whoever_is_given_a_duty_is_told_once_and_silence_climbs_only_where_no_day_will_ask_again(): void
     {
         $undated = $this->duty($this->entity, $this->place, null, null);
-        $dated = $this->duty($this->entity, $this->place, null, '2027-05-31');
+        $dated = $this->duty($this->entity, $this->place, $this->dated(), '2027-05-31');
         $own = $this->duty($this->entity, $this->place, null, null);
 
         foreach ([[$undated, $this->holder], [$dated, $this->holder], [$own, $this->manager]] as [$duty, $to]) {
@@ -103,7 +113,7 @@ final class GivenWorkNoticesTest extends TestCase
     #[Test]
     public function whoever_is_asked_to_step_in_is_told_and_answers_by_taking_the_notice_on(): void
     {
-        $duty = $this->duty($this->entity, $this->place, null, '2027-01-31');
+        $duty = $this->duty($this->entity, $this->place, $this->dated(), '2027-01-31');
         $this->actingAs($this->manager)->postJson(self::DUTIES.$duty->id.'/escalate', ['raised_to' => $this->holder->id, 'reason' => 'Saffron has not answered.'])->assertOk();
         $this->tell();
 

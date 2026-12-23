@@ -4550,8 +4550,7 @@ const Map<String, String> _en = {
       '{n} Odoo companies are waiting to be confirmed, so their figures are not here.',
   'legal.twin.toConfirmOne':
       'One Odoo company is waiting to be confirmed, so its figures are not here.',
-  'legal.twin.noBooks':
-      'No confirmed Odoo company holds its books and no entries of its own were brought in, so there are no figures to read.',
+  'legal.twin.noBooks': 'No confirmed Odoo company holds its books and no entries of its own were brought in, so there are no figures to read.',
   'legal.twin.window.fiscal_year': 'this year',
   'legal.twin.window.rolling_12_months': 'last 12 months',
   'legal.twin.tax.collected': 'Tax charged on sales',
@@ -4887,8 +4886,7 @@ const Map<String, String> _en = {
   'legal.decision.resolution': 'Write a decision taken at it',
   'legal.form.lookAgain': 'Look again at: {fields}.',
   'legal.governance.licences': 'Licences and certificates',
-  'legal.twin.own.body':
-      'From the entries brought in under “Bank accounts and books”. Never added to figures from Odoo.',
+  'legal.twin.own.body': 'From the entries brought in under “Bank accounts and books”. Never added to figures from Odoo.',
   'legal.threshold.title': 'Registration limits',
   'legal.threshold.none': 'No registration limit on record',
   'legal.threshold.limit': 'Limit',
@@ -6707,10 +6705,8 @@ const Map<String, String> _en = {
   'metric.reason.taxes_not_sorted':
       'Some taxes have not been placed on a line of the return, so what they are is not known.',
   'metric.reason.books_in_several_accounts': 'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
-  'metric.reason.not_said_by_own_entries':
-      'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
-  'metric.reason.months_without_entries':
-      'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',
+  'metric.reason.not_said_by_own_entries': 'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
+  'metric.reason.months_without_entries': 'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
