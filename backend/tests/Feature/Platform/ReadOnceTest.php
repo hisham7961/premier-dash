@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Platform;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Support\ReadOnce;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -70,5 +72,21 @@ final class ReadOnceTest extends TestCase
         $ask = fn (): int => ReadOnce::of('the rate', fn (): int => ++$this->read);
 
         self::assertSame([1, 1, 1], ReadOnce::during(static fn (): array => [$ask(), ReadOnce::during($ask), $ask()]));
+    }
+
+    #[Test]
+    public function what_was_read_for_one_view_is_never_told_in_another(): void
+    {
+        $inView = app(LegalEntityContext::class);
+        $companies = app(CompanyContext::class);
+        $ask = fn (): int => $inView->once('the books', fn (): int => ++$this->read);
+
+        ReadOnce::during(function () use ($inView, $companies, $ask): void {
+            self::assertSame([1, 1], $inView->runOnly(1, static fn (): array => [$ask(), $ask()]));
+            self::assertSame(2, $inView->runOnly(2, $ask), 'another entity is in view');
+            self::assertSame(3, $inView->runUnscoped($ask), 'every entity is in view');
+            self::assertSame(4, $companies->runUnscoped(static fn (): mixed => $inView->runOnly(1, $ask)), 'every company is in view');
+            self::assertSame(1, $inView->runOnly(1, $ask), 'the first view again');
+        });
     }
 }

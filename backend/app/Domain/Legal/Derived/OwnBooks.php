@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -69,7 +70,8 @@ final class OwnBooks
     /** Whether anything counts: an entry, or somebody's word that a month had none. */
     public static function areKept(LegalEntity $entity): bool
     {
-        return LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->counts()->exists();
+        return app(LegalEntityContext::class)->once('whether '.$entity->id.' has books of its own', static fn (): bool => LegalAccountingImport::query()
+            ->where('legal_entity_id', $entity->id)->counts()->exists());
     }
 
     /** Whether they are what every figure about this entity is read from. */
@@ -85,7 +87,8 @@ final class OwnBooks
             return strtoupper($entity->functional_currency);
         }
 
-        $found = self::counted($entity)->distinct()->limit(2)->pluck('currency');
+        $found = app(LegalEntityContext::class)->once('currencies of the own books of '.$entity->id,
+            static fn (): Collection => self::counted($entity)->distinct()->limit(2)->pluck('currency'));
 
         return $found->count() === 1 ? strtoupper((string) $found->first()) : null;
     }

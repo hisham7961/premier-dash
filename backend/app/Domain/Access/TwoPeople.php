@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Whether two accounts are two people, where one of them asks and the other has to agree.
@@ -52,10 +54,12 @@ final class TwoPeople
         }
 
         // Read here, because whoever is asked about may be a list's or an hour's old copy.
-        $people = User::query()->withTrashed()->with('role:id,key')->whereKey([...$others, (int) $answers->id])
-            ->get(['id', 'is_owner', 'role_id', 'created_by', 'password_set_by'])->keyBy('id');
-        $answers = $people->pull((int) $answers->id);
-        $found = $people->flatMap(static fn (User $other): array => self::between($answers, $other))->all();
+        $asked = [...$others, (int) $answers->id];
+        $people = ReadOnce::of('whose accounts these are: '.implode(',', $asked), static fn (): Collection => User::query()->withTrashed()
+            ->with('role:id,key')->whereKey($asked)
+            ->get(['id', 'is_owner', 'role_id', 'created_by', 'password_set_by'])->keyBy('id'));
+        $answers = $people->get((int) $answers->id);
+        $found = $people->except((int) $answers->id)->flatMap(static fn (User $other): array => self::between($answers, $other))->all();
 
         return array_values(array_intersect(self::REASONS, $found))[0] ?? null;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
@@ -351,15 +352,17 @@ final class CreditsApplied
      */
     private function creditsOn(LegalEntity $entity, string $tax, string $from, string $to): Collection
     {
-        return LegalTaxCredit::query()
+        // Read for all taxes and periods at once: a page asks for each of them, and most entities have none.
+        return app(LegalEntityContext::class)->once('credits of '.$entity->id, static fn (): Collection => LegalTaxCredit::query()
             ->where('legal_entity_id', $entity->id)
-            ->where('tax_type', $tax)
             ->current()
-            ->overlapping($from, $to)
             ->with('taxedIn')
             ->orderBy('period_from')
             ->orderBy('id')
-            ->get();
+            ->get())
+            ->filter(static fn (LegalTaxCredit $credit): bool => $credit->tax_type === $tax
+                && $credit->period_from->toDateString() <= $to && $credit->period_to->toDateString() >= $from)
+            ->values();
     }
 
     /**

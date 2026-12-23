@@ -568,6 +568,14 @@ final class ApprovalGate
      */
     public function whyNotTheirs(User $actor, Approval $request): ?string
     {
+        // A page that lists what waits asks it for its button, its count and its order.
+        return $request->exists
+            ? $this->entities->once('what keeps '.$actor->id.' from the request '.$request->id, fn (): ?string => $this->whatKeeps($actor, $request))
+            : $this->whatKeeps($actor, $request);
+    }
+
+    private function whatKeeps(User $actor, Approval $request): ?string
+    {
         $rule = $this->rules->for($request->operation);
 
         return match (true) {

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Support\ReadOnce;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Where this platform has nothing approved to say, by place, by subject and by time.
@@ -184,14 +186,14 @@ final class UncoveredRegister
     {
         $windows = [];
 
-        $versions = CountryPackVersion::query()
+        $versions = ReadOnce::of('days of the packs of '.implode(',', $jurisdictionIds), static fn (): Collection => CountryPackVersion::query()
             ->whereIn('status', CountryPackVersion::READABLE)
             ->whereNull('withdrawn_at')
             ->whereNotNull('effective_from')
             ->whereHas('pack', fn ($q) => $q->real()->whereIn('jurisdiction_id', $jurisdictionIds))
             ->with('pack:id,jurisdiction_id,topic')
             ->orderBy('effective_from')
-            ->get(['id', 'country_pack_id', 'effective_from', 'effective_to']);
+            ->get(['id', 'country_pack_id', 'effective_from', 'effective_to']));
 
         foreach ($versions as $version) {
             $windows[(int) $version->pack->jurisdiction_id][(string) $version->pack->topic][] = [
