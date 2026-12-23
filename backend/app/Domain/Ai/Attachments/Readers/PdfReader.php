@@ -8,8 +8,7 @@ use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Ai\Attachments\Kinds;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Reader;
-use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
-use App\Domain\Ai\Attachments\Recognition\TextRecognition;
+use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
 use App\Models\AiAttachment;
 use Throwable;
 
@@ -17,15 +16,16 @@ use Throwable;
  * PDFs, read where there is something to read and refused by name where there is not.
  *
  * This reader exists to keep one promise: *"Do not claim scanned documents were processed
- * successfully when no suitable extraction capability is available."* Premier has no optical
- * character recognition. A PDF produced by accounting software carries its text as text and
- * can be read; a PDF produced by a scanner carries photographs of paper and cannot. The two
- * are indistinguishable on screen and completely different here, so this reader distinguishes
- * them and says which it found:
+ * successfully when no suitable extraction capability is available."* A PDF produced by
+ * accounting software carries its text as text and can be read here; a PDF produced by a
+ * scanner carries photographs of paper and cannot. The two are indistinguishable on screen
+ * and completely different here, so this reader distinguishes them and says which it found:
  *
- *  - text operators found and the result reads like words → `extracted`;
- *  - no text operators anywhere, or only image XObjects → `no_text_layer`, and the reader is
- *    told plainly that Premier cannot read a scan;
+ *  - text operators found and the result reads like words → `extracted`, with the pages named
+ *    that gave hardly any in a file that has pictures;
+ *  - no text operators anywhere, or only image XObjects → `no_text_layer`. Whether text
+ *    recognition then looks at the pages is {@see PicturesOfPages}'s affair, and what it reads
+ *    is recorded as recognised and never as the file's own text;
  *  - text operators found but the result is glyph codes with no character map → the honest
  *    answer is `unreadable_text`, not a page of mojibake passed off as content;
  *  - `/Encrypt` present → `encrypted`, because a password-protected file is not one this
@@ -48,6 +48,12 @@ final class PdfReader implements Reader
     /** Characters per page below which a page carrying images is a scan, not a document. */
     private const MIN_CHARACTERS_PER_PAGE = 8;
 
+    /** Fewer than this on one page, in a file with a picture as large as a page, and the page may be that picture. */
+    private const BARE_PAGE_CHARACTERS = 80;
+
+    /** Dots to a side. A page is seldom scanned with fewer, and a logo seldom has as many both ways. */
+    private const PAGE_DOTS = 800;
+
     /** Keys whose presence is reported to the reader and acted on by nothing. */
     private const ACTIVE_KEYS = [
         'embedded_script' => '/\/(JavaScript|JS)\b/',
@@ -56,8 +62,6 @@ final class PdfReader implements Reader
         'embedded_file' => '/\/EmbeddedFiles?\b/',
         'rich_media' => '/\/RichMedia\b/',
     ];
-
-    public function __construct(private readonly TextRecognition $recognition = new NoTextRecognition) {}
 
     public function kind(): string
     {
@@ -68,7 +72,8 @@ final class PdfReader implements Reader
     {
         // 2: pages come out in reading order with a form feed between them, where the file says
         // which stream belongs to which page.
-        return '2';
+        // 3: names the pages that are pictures in a file that otherwise has text.
+        return '3';
     }
 
     public function read(string $path, string $extension): Extraction
@@ -94,7 +99,7 @@ final class PdfReader implements Reader
 
         try {
             $maps = $this->characterMaps($raw);
-            [$text, $streams, $images, $paged] = $this->text($raw, $maps);
+            [$text, $streams, $images, $paged, $pictured] = $this->text($raw, $maps);
         } catch (Throwable $e) {
             return Extraction::unread(AiAttachment::FAILED, 'parse_failed', [
                 ...$summary,
@@ -111,17 +116,15 @@ final class PdfReader implements Reader
         $trimmed = trim($text, " \n\r\t\v\0\f") === '' ? '' : trim($text);
 
         if ($trimmed === '') {
-            // Nothing came out. Either the pages are pictures, which text recognition can read if
-            // an engine is connected, or the text is in a form this reader does not handle. Where
-            // neither yields a word the reader is told which is more likely, rather than being
-            // handed an empty attachment that looks like an empty document.
-            return ImageReader::recognise($this->recognition, $path, $extension, $summary, $pages)
-                ?? Extraction::unread(
-                    AiAttachment::NO_TEXT_LAYER,
-                    $images > 0 ? 'scanned_pages' : 'no_text_operators',
-                    [...$summary, 'recognition' => ImageReader::identity($this->recognition)],
-                    pages: $pages,
-                );
+            // Nothing came out. Either the pages are pictures or the text is in a form this reader
+            // does not handle. It says which is more likely, rather than handing on an empty
+            // attachment that looks like an empty document.
+            return Extraction::unread(
+                AiAttachment::NO_TEXT_LAYER,
+                $images > 0 ? 'scanned_pages' : 'no_text_operators',
+                $summary,
+                pages: $pages,
+            );
         }
 
         if (! Text::looksLikeText($trimmed) || ! $this->readsLikeProse($trimmed, $pages, $images)) {
@@ -132,6 +135,13 @@ final class PdfReader implements Reader
         }
 
         [$kept, $truncated] = Text::cap(Text::normalise($trimmed), Limits::storedCharacters());
+
+        // A page of a contract that was scanned in gives nothing, among others that do, or only the
+        // line an office stamped on it. Without a picture as large as a page it is simply an empty one.
+        if ($paged && $pictured) {
+            $bare = array_filter(explode("\f", $text), static fn (string $page): bool => mb_strlen(trim($page)) < self::BARE_PAGE_CHARACTERS);
+            $summary[PicturesOfPages::BARE] = array_map(static fn (int $at): int => $at + 1, array_keys($bare));
+        }
 
         return Extraction::read(
             text: $kept,
@@ -400,8 +410,9 @@ final class PdfReader implements Reader
      * page is claimed for anything.
      *
      * @param  array<string, array<int, string>>  $maps
-     * @return array{0: string, 1: int, 2: int, 3: bool} the text, how many content streams, how
-     *                                                   many images, and whether pages are known
+     * @return array{0: string, 1: int, 2: int, 3: bool, 4: bool} the text, how many content streams, how
+     *                                                            many images, whether pages are known, and
+     *                                                            whether an image is as large as a page
      */
     private function text(string $raw, array $maps): array
     {
@@ -409,13 +420,21 @@ final class PdfReader implements Reader
         $found = [];
         $streams = 0;
         $length = 0;
+        $pictured = false;
 
         if (preg_match_all('/(\d+)\s+\d+\s+obj\b(.*?)stream\r?\n(.*?)endstream/s', $raw, $objects, PREG_SET_ORDER) === false) {
-            return ['', 0, (int) $images, false];
+            return ['', 0, (int) $images, false, false];
         }
 
         foreach ($objects as [, $number, $dictionary, $stream]) {
             [$number, $dictionary] = self::nearestObject((int) $number, $dictionary);
+
+            if (preg_match('/\/Subtype\s*\/Image\b/', $dictionary) === 1) {
+                $pictured = $pictured || self::isAsLargeAsAPage($dictionary);
+
+                continue;
+            }
+
             $content = $this->decode($dictionary, $stream);
 
             if ($content === null || ! str_contains($content, 'BT')) {
@@ -445,7 +464,7 @@ final class PdfReader implements Reader
         }
 
         if (! $known) {
-            return [implode("\n", array_column($found, 1)), $streams, (int) $images, false];
+            return [implode("\n", array_column($found, 1)), $streams, (int) $images, false, $pictured];
         }
 
         $byPage = array_fill(1, max($pages), []);
@@ -459,7 +478,14 @@ final class PdfReader implements Reader
             $streams,
             (int) $images,
             true,
+            $pictured,
         ];
+    }
+
+    private static function isAsLargeAsAPage(string $picture): bool
+    {
+        return preg_match('/\/Width\s+(\d+)/', $picture, $width) === 1 && (int) $width[1] >= self::PAGE_DOTS
+            && preg_match('/\/Height\s+(\d+)/', $picture, $height) === 1 && (int) $height[1] >= self::PAGE_DOTS;
     }
 
     /**

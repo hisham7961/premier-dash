@@ -303,6 +303,18 @@ return [
                 'seconds' => (int) env('CLAMAV_SECONDS', 30),
             ],
 
+            // Words read off photographs and scanned pages by Tesseract, on this server. It works where
+            // the programs and both languages are installed, as they are in the production image; where
+            // they are not, or this is false, every screen says that a picture is kept and not read.
+            'recognition' => [
+                'enabled' => (bool) env('TEXT_RECOGNITION', true),
+                // Of one file. What lies beyond is said to be unread.
+                'max_pages' => (int) env('TEXT_RECOGNITION_MAX_PAGES', 50),
+                'page_seconds' => (int) env('TEXT_RECOGNITION_PAGE_SECONDS', 60),
+                // For one file in all. No more than 840 count, so that the job reading it ends by itself.
+                'seconds' => (int) env('TEXT_RECOGNITION_SECONDS', 600),
+            ],
+
             'max_bytes' => (int) env('AI_ATTACHMENT_MAX_BYTES', 10 * 1024 * 1024),
             'max_per_conversation' => (int) env('AI_ATTACHMENT_MAX_PER_CONVERSATION', 20),
             'max_per_question' => (int) env('AI_ATTACHMENT_MAX_PER_QUESTION', 4),
