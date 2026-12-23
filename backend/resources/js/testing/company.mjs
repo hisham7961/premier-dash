@@ -188,6 +188,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         [`${at}/changes`]: { data: [], meta: { total: 0, current_page: 1, per_page: 25, last_page: 1, subjects: [] } },
         [`${at}/twin`]: twin(),
         [`${at}/books`]: { data: [], meta: { source: null, columns: [], account_types: [], note: null } },
+        [`${at}/books/months`]: { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, quiet: [], accounts: [], accounts_in_all: 0, account_types: [] } },
         [`${at}/footprint`]: { data: { from: '2025-12-23', to: '2026-12-22', books: { linked: 0, to_confirm: 0, out_of_reach: 0 }, sides: [] } },
         [`${at}/documents`]: none,
         '/legal/jurisdictions': { data: [{ id: 1, code: 'KW', level: 'country', country_code: 'KW', name: 'Kuwait', name_ar: 'الكويت', parent: null }] },

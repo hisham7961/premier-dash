@@ -46,6 +46,7 @@ test('the late answer of the entity just left is dropped', async () => {
             '/legal/entities': legalEntities({ name: 'Harbour Trading' }, { name: 'Saltmarsh Trading' }),
             '/legal/entities/1/tax-position': late.answer,
             '/legal/entities/2/tax-position': position('222.222'),
+            '/reports': { data: [], meta: {} },
         },
     });
     const asked = (entity) => page.asked.filter((request) => request.path === `/legal/entities/${entity}/tax-position`).length;

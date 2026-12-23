@@ -45,6 +45,7 @@ async function visit(rows, { answers = {}, permissions = READS, locale = 'en' } 
         '/legal/entities': legalEntities(), '/legal/jurisdictions/1': place, '/legal/jurisdictions/1/coverage': law,
         '/legal/rules/in-force': { data: { governing: [], ambiguous: [] } }, '/legal/jurisdictions/1/forms-of-company': { data: { forms: [], unsettled: [] } },
         '/legal/jurisdictions/1/rule-research': { data: [], meta: { may_ask: false, no_model: null, texts: [], subjects: [] } },
+        '/legal/jurisdictions/1/source-searches': { data: [], meta: { may_ask: false, missing: [], needs: null, total: 0, page: 1, per_page: 10, pages: 1 } },
         [RATES]: Array.isArray(rows) ? lists(rows) : rows, ...answers,
     } });
     try {

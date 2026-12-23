@@ -40,7 +40,9 @@ test('the template never reads the raw ladder ref', () => {
 
     assert.ok(template.includes('v-if="shownLadder"'), 'the panel is drawn through the guard');
     assert.ok(template.includes('in shownLadder"'), 'and so are its rungs');
-    assert.ok(template.includes('shownLadderVerified'), 'and so is the verdict above them');
+    assert.ok(template.includes(':subtitle="ladderSays"'), 'the verdict stands above them');
+    assert.match(page, /const ladderSays = computed\(\(\) => \{[^}]*shownLadderVerified\.value \?/, 'and is read through the guard as well');
+    assert.ok(!template.includes('ladderVerified'), 'the template does not read the raw one');
 });
 
 test('the guard compares the ladder owner with the selected account', () => {

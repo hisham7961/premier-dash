@@ -38,10 +38,13 @@ function donutSlices(categories, values) {
 
     const expression = tail.slice('data: '.length, end).replace(/,\s*$/, '');
 
+    // The mark of an estimate is written behind a name by two helpers of the component.
     // eslint-disable-next-line no-new-func
-    return new Function('categories', 'only', `return (${expression});`)(
+    return new Function('categories', 'only', 'withMark', 'isEstimate', `return (${expression});`)(
         categories,
-        { data: values },
+        { data: values, raw: values.map((value) => ({ value })) },
+        (words, estimate) => (estimate ? `${words} (estimate)` : words),
+        (metric) => metric?.estimate === true,
     );
 }
 

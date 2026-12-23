@@ -38,6 +38,7 @@ const report = (group, row) => ({
         },
         meta: {},
     },
+    '/kpis/definitions': { data: [], meta: {} },
 });
 
 test('each of the amounts is named, and the finding opens the page that shows both', async () => {
