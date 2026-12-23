@@ -46,7 +46,7 @@ class CustomReportTest extends TestCase
     {
         $id = $this->saved(['shared' => true]);
         $colleague = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE,
         ], [$this->second->id]);
 
         $mine = $this->actingAs($this->author)->getJson($this->acrossCompanies("/api/v1/legal/custom-reports/{$id}/run"))->assertOk();

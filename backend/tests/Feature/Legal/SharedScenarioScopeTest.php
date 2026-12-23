@@ -112,7 +112,7 @@ final class SharedScenarioScopeTest extends TestCase
 
     private function planner(): User
     {
-        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS], []);
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS], []);
     }
 
     private function entityNamed(string $name): LegalEntity

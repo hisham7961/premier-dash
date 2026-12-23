@@ -32,9 +32,11 @@ final class DiscrepancyReport
 
     /**
      * @param  list<int>  $companyIds
+     * @param  string|null  $withheldTax  why this reader may not take amounts of tax away, said on their
+     *                                    rows in place of the amounts
      * @return iterable<list<string>> the header row, then one row per comparison
      */
-    public static function rows(ReconciliationRun $run, array $companyIds): iterable
+    public static function rows(ReconciliationRun $run, array $companyIds, ?string $withheldTax = null): iterable
     {
         yield self::COLUMNS;
 
@@ -62,6 +64,9 @@ final class DiscrepancyReport
             ->cursor();
 
         foreach ($rows as $row) {
+            $withheld = $row->measure === FinancialMeasure::TAXES ? $withheldTax : null;
+            $amount = static fn (mixed $value): string => $withheld !== null || $value === null ? '' : (string) $value;
+
             yield [
                 (string) $row->measure,
                 (string) ($measures[$row->measure]['label'] ?? $row->measure),
@@ -71,13 +76,13 @@ final class DiscrepancyReport
                 (string) $row->period_start,
                 (string) $row->period_end,
                 (string) $row->status,
-                $row->source_value === null ? '' : (string) $row->source_value,
-                $row->local_value === null ? '' : (string) $row->local_value,
-                $row->difference === null ? '' : (string) $row->difference,
+                $amount($row->source_value),
+                $amount($row->local_value),
+                $amount($row->difference),
                 $row->tolerance === null ? '' : (string) $row->tolerance,
                 $row->source_records === null ? '' : (string) $row->source_records,
                 $row->local_records === null ? '' : (string) $row->local_records,
-                (string) ($row->note ?? ''),
+                $withheld ?? (string) ($row->note ?? ''),
             ];
         }
     }

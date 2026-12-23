@@ -65,6 +65,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         self::assertSame(self::PERIOD, $body['data']['period']);
@@ -89,6 +90,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         foreach ([TaxType::PAYROLL, TaxType::CUSTOMS] as $tax) {
@@ -129,6 +131,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
         $row = $body['data']['taxes'][TaxType::WITHHOLDING];
@@ -163,6 +166,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::LEGAL_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]))
             ->getJson('/api/v1/legal/entities/'.$entity->id.'/other-taxes')
             ->assertStatus(422)
@@ -193,6 +197,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::LEGAL_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
         ], [(int) $this->company->id]))
             ->getJson($this->url($entity))
             ->assertNotFound();

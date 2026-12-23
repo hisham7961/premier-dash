@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
@@ -16,13 +17,14 @@ use App\Models\User;
  *
  * That there is one is told to whoever reads the company's file, because duties hang from it and a list
  * without it would look complete. Which tax it is, its number, its state and its days take the
- * permission to see tax registrations at the legal entity they are of. A licence, a chamber's
- * membership and an employer's number are nobody's tax and take nothing more.
+ * permission to see tax registrations at the legal entity they are of, and in a file the one to take tax
+ * away as well. A licence, a chamber's membership and an employer's number are nobody's tax and take
+ * nothing more.
  */
 final class RegistrationDisclosure
 {
-    /** @var array<int, bool> by legal entity */
-    private array $opens = [];
+    /** @var array<int, string|null> the first permission that is missing, by legal entity */
+    private array $lacks = [];
 
     private function __construct(private readonly ?User $reader) {}
 
@@ -40,20 +42,42 @@ final class RegistrationDisclosure
     /** Whether the tax numbers of this legal entity may be read, whichever others are on the page. */
     public function opensAt(int $legalEntityId): bool
     {
-        return $this->opens[$legalEntityId] ??= match (true) {
+        return $this->lacksAt($legalEntityId) === null;
+    }
+
+    private function lacksAt(int $legalEntityId): ?string
+    {
+        if (! array_key_exists($legalEntityId, $this->lacks)) {
+            $authority = app(AuthorityInView::class);
+            $lacks = collect(Permissions::figuresNeed(Permissions::TAX_VIEW_REGISTRATIONS, $authority->isForAFile()))
+                ->first(fn (string $needed): bool => ! $this->holds($needed, $legalEntityId));
+
+            if ($lacks === Permissions::TAX_EXPORT) {
+                $authority->leaveOut($lacks, 'tax_numbers_left_out');
+            }
+
+            $this->lacks[$legalEntityId] = $lacks;
+        }
+
+        return $this->lacks[$legalEntityId];
+    }
+
+    private function holds(string $permission, int $legalEntityId): bool
+    {
+        return match (true) {
             $this->reader === null => false,
             (bool) $this->reader->is_owner => true,
-            $this->reader->isFromOutside() => CompanyAuthority::holdsForEntity($this->reader, Permissions::TAX_VIEW_REGISTRATIONS, $legalEntityId),
+            $this->reader->isFromOutside() => CompanyAuthority::holdsForEntity($this->reader, $permission, $legalEntityId),
             // The page has found the entity within this reader's scope already.
-            in_array(Permissions::TAX_VIEW_REGISTRATIONS, $this->reader->grantedPermissionKeys(), true) => true,
-            default => CompanyAuthority::coversEntity($this->reader, Permissions::TAX_VIEW_REGISTRATIONS, $legalEntityId),
+            in_array($permission, $this->reader->grantedPermissionKeys(), true) => true,
+            default => CompanyAuthority::coversEntity($this->reader, $permission, $legalEntityId),
         };
     }
 
     /** @return array{en: string, ar: string}|null why one is kept back, and nothing where it is not */
     public function why(int $legalEntityId): ?array
     {
-        return $this->opensAt($legalEntityId) ? null : MissingPermission::field(Permissions::TAX_VIEW_REGISTRATIONS, $this->reader);
+        return MissingPermission::field($this->lacksAt($legalEntityId), $this->reader);
     }
 
     /**

@@ -194,6 +194,7 @@ final readonly class PaperDesk
 
             return match (true) {
                 $now === null => [null, ['unknown:paper']],
+                $now->group->archived_at !== null => [null, ['group_is_put_away']],
                 self::standingOf($now) === ConsolidationStructure::WAITING => [null, ['it_is_waiting']],
                 self::standingOf($now) !== ConsolidationStructure::DRAFT => [null, ['it_is_decided']],
                 default => $do($this->papers->of($now), $now),

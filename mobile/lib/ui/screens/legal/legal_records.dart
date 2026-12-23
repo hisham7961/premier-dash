@@ -29,6 +29,8 @@ import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'engagement_screen.dart';
 import 'entity_access_screen.dart';
+import 'executive_review_screen.dart';
+import 'executive_reviews_screen.dart';
 import 'expansion_study_screen.dart';
 import 'filing_screen.dart';
 import 'guardrail_decision_screen.dart';
@@ -36,6 +38,7 @@ import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
 import 'jurisdiction_screen.dart';
+import 'legal_history_screen.dart';
 import 'legal_modules.dart';
 import 'letter_screen.dart';
 import 'monitoring_screen.dart';
@@ -65,6 +68,7 @@ import 'tax_working_screen.dart';
 import 'tax_workings_screen.dart';
 import 'treaty_screen.dart';
 import 'what_applies_screen.dart';
+import 'workspace_screen.dart';
 
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
@@ -136,6 +140,17 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       attempt: asked('attempt'),
       outcome: asked('outcome'),
     );
+  }
+
+  final workspace = LegalModule.workspace.address;
+  if (asked('conversation') case final conversation? when address.path == workspace) {
+    return WorkspaceScreen(auth: auth, filters: filters, conversation: conversation);
+  }
+  if (address.path == '$workspace/reviews') {
+    return ExecutiveReviewsScreen(auth: auth, filters: filters);
+  }
+  if (address.path == '$workspace/history') {
+    return LegalHistoryScreen(auth: auth, filters: filters);
   }
 
   // What was looked at belongs to one entity, so without its number there is only the list.
@@ -230,6 +245,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),
         run: id,
       ),
+    ),
+    '/legal/workspace/reviews' => inTheName(
+      LegalModule.workspace,
+      (desk) => ExecutiveReviewScreen(desk: desk, id: id),
     ),
     '/legal/officer/runs' => OfficerRunScreen(auth: auth, filters: filters, id: id),
     '/legal/products' => ProductMarketsScreen(auth: auth, filters: filters, id: id),

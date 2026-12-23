@@ -36,7 +36,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `d4` liabilities kept, closing delegated | §39, §40 | being built |
 | `j2` advisers and rooms of papers on the web | R28.28 | being built |
 | `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | being built |
-| `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | being built |
+| `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | **joined** |
 | `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | **joined** |
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | being built |
 | `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | being built |

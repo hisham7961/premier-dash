@@ -42,6 +42,7 @@ import 'tax_ledger_screen.dart';
 import 'tax_position_screen.dart';
 import 'tax_registrations_screen.dart';
 import 'thresholds_screen.dart';
+import 'workspace_screen.dart';
 
 /// §3's groups, in the order the center draws them. A group with nothing to open is not drawn.
 enum LegalGroup {
@@ -111,6 +112,7 @@ enum LegalModule {
   advisors(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
   dataRoom(LegalGroup.advisors, ['legal.view', 'legal.manage_advisors']),
 
+  workspace(LegalGroup.assistant, ['legal.view']),
   officer(LegalGroup.assistant, ['legal.view']),
 
   guardrails(LegalGroup.settings, ['legal.view']);
@@ -188,6 +190,7 @@ enum LegalModule {
     monitoring => MonitoringScreen(auth: auth, filters: filters),
     advisors => AdvisersScreen(auth: auth, filters: filters),
     dataRoom => DataRoomsScreen(auth: auth, filters: filters),
+    workspace => WorkspaceScreen(auth: auth, filters: filters),
     officer => OfficerScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };

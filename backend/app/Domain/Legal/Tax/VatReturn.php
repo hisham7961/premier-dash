@@ -16,7 +16,6 @@ use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
-use App\Models\Invoice;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
@@ -198,7 +197,7 @@ final class VatReturn
         foreach ($stretches as ['from' => $first, 'to' => $last]) {
             [$during, $duringAr] = self::during($first, $last, count($stretches) > 1);
             $parts = PostedTax::onPurchases([(int) $book->id], $first, $last, $naming)->groupBy('part');
-            $short = PostedTax::whyIncomplete([(int) $book->id], $first, $last, Invoice::SUPPLIER_TYPES);
+            $short = PostedTax::whyIncomplete([(int) $book->id], $first, $last, onSales: false);
             $of = static fn (string ...$named): Collection => $parts->only($named)->flatten(1)->sortBy('date')->values();
             $come = fn (Collection $rows, string $side = 'tax'): Metric => $short ?? $this->added($rows, $side, $in);
 

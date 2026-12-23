@@ -1657,3 +1657,49 @@ export const taxAdjustments = {
     record: (entity, body) => api.post(`/legal/entities/${entity}/tax-adjustments`, body),
     remove: (adjustment, reason) => api.delete(`/legal/tax-adjustments/${adjustment}`, { body: { reason } }),
 };
+
+/*
+ * Several companies of a group added up: what it rests on, the dealings between its companies, and
+ * the reports worked out from them. A kind of paper is `structures`, `policies`, `charts` or `entries`.
+ */
+const ofGroup = (group, rest = '') => `/finance/consolidation/groups/${group}${rest}`;
+
+export const consolidation = {
+    options: (signal) => api.get('/finance/consolidation/options', { signal }),
+    groups: (params, signal) => api.get('/finance/consolidation/groups', { params, signal }),
+    open: (body) => api.post('/finance/consolidation/groups', body),
+    group: (group, signal) => api.get(ofGroup(group), { signal }),
+    rename: (group, body) => api.put(ofGroup(group), body),
+    putAway: (group) => api.post(ofGroup(group, '/archive')),
+    addCompany: (group, company) => api.post(ofGroup(group, '/companies'), { company_id: company }),
+    removeCompany: (group, company) => api.delete(ofGroup(group, `/companies/${company}`)),
+
+    papers: (group, kind, params, signal) => api.get(ofGroup(group, `/${kind}`), { params, signal }),
+    paper: (group, kind, paper, signal) => api.get(ofGroup(group, `/${kind}/${paper}`), { signal }),
+    draft: (group, kind, body) => api.post(ofGroup(group, `/${kind}`), body),
+    change: (group, kind, paper, body) => api.put(ofGroup(group, `/${kind}/${paper}`), body),
+    drop: (group, kind, paper) => api.delete(ofGroup(group, `/${kind}/${paper}`)),
+    /** `step` is put-up, take-back, approve or refuse. The last two send back the digest of what was read. */
+    step: (group, kind, paper, step, body = {}) => api.post(ofGroup(group, `/${kind}/${paper}/${step}`), body),
+    /** The accounts of one company, each with the account of the group it stands on. */
+    accounts: (group, chart, params, signal) => api.get(ofGroup(group, `/charts/${chart}/accounts`), { params, signal }),
+    place: (group, chart, placings) => api.put(ofGroup(group, `/charts/${chart}/placings`), { placings }),
+    reverse: (group, entry, body) => api.post(ofGroup(group, `/entries/${entry}/reverse`), body),
+
+    matches: (group, params, signal) => api.get(ofGroup(group, '/matches'), { params, signal }),
+    /** Documents between two companies of the group that stand beside nothing. */
+    alone: (group, params, signal) => api.get(ofGroup(group, '/matches/alone'), { params, signal }),
+    findMatches: (group, body) => api.post(ofGroup(group, '/matches/find'), body),
+    match: (group, match, signal) => api.get(ofGroup(group, `/matches/${match}`), { signal }),
+    /** Two documents put together by hand: `{ sold_id, bought_id }`. */
+    pair: (group, body) => api.post(ofGroup(group, '/matches'), body),
+    decideMatch: (group, match, body) => api.post(ofGroup(group, `/matches/${match}/decision`), body),
+    decideMatches: (group, body) => api.post(ofGroup(group, '/matches/decisions'), body),
+
+    reports: (group, params, signal) => api.get(ofGroup(group, '/reports'), { params, signal }),
+    ask: (group, body) => api.post(ofGroup(group, '/reports'), body),
+    report: (group, report, signal) => api.get(ofGroup(group, `/reports/${report}`), { signal }),
+    parts: (group, report, line, params, signal) => api.get(ofGroup(group, `/reports/${report}/lines/${line}/parts`), { params, signal }),
+    entries: (group, report, part, params, signal) => api.get(ofGroup(group, `/reports/${report}/parts/${part}/entries`), { params, signal }),
+    export: (group, report, format) => api.post(ofGroup(group, `/reports/${report}/export`), { format }),
+};

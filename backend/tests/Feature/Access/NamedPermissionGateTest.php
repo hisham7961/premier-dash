@@ -144,14 +144,33 @@ final class NamedPermissionGateTest extends TestCase
             'tax settings' => [
                 '/api/v1/tax/settings',
                 'getJson',
-                [Permissions::FINANCE_VIEW],
+                [Permissions::FINANCE_VIEW, Permissions::TAX_VIEW_REGISTRATIONS],
                 Permissions::FINANCE_VIEW_TAX,
             ],
             'tax consistency' => [
                 '/api/v1/tax/consistency',
                 'getJson',
-                [Permissions::FINANCE_VIEW],
+                [Permissions::FINANCE_VIEW, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE],
                 Permissions::FINANCE_VIEW_TAX,
+            ],
+            // The registrations and the amounts are two keys of their own, and each opens only its own.
+            'tax settings are registrations' => [
+                '/api/v1/tax/settings',
+                'getJson',
+                [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE],
+                Permissions::TAX_VIEW_REGISTRATIONS,
+            ],
+            'tax consistency repeats registrations' => [
+                '/api/v1/tax/consistency',
+                'getJson',
+                [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE],
+                Permissions::TAX_VIEW_REGISTRATIONS,
+            ],
+            'tax consistency counts recorded tax' => [
+                '/api/v1/tax/consistency',
+                'getJson',
+                [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_REGISTRATIONS],
+                Permissions::TAX_VIEW_EXPOSURE,
             ],
         ];
     }

@@ -8,6 +8,7 @@ use App\Models\CompanyTaxSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\TestCase;
 
 /**
@@ -39,6 +40,7 @@ use Tests\TestCase;
  */
 final class TaxScreenFixtureTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
 
     private const SETTINGS = 'tools/screens/fixtures/tax-settings.json';
@@ -56,7 +58,7 @@ final class TaxScreenFixtureTest extends TestCase
         // defect — and the capture photographed a one-company screen while the fixture's own
         // comment said it was photographing two.
         $user = $this->userWith(
-            ['finance.view', 'finance.view_tax', 'admin.manage_settings', 'reports.view_combined'],
+            [...self::KEEPS_THE_TAX_SETTINGS, 'reports.view_combined'],
             [$first->id, $second->id],
         );
 
@@ -66,25 +68,25 @@ final class TaxScreenFixtureTest extends TestCase
         $this->tax((int) $first->id, 'VAT 0% (Export)', '0.000', 'zero_or_exempt');
         $this->tax((int) $second->id, 'VAT 5%', '5.000', 'rated');
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$first->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$first->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => '2024-01-01',
             'registration_number' => '300123456789003',
             'reports_visible' => true,
             'note' => 'Registered from the start of 2024. Figures are presented net of tax.',
-        ])->assertOk();
+        ]);
 
-        $this->actingAs($user)->putJson("/api/v1/tax/taxes/{$standard}/category", [
+        $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$standard}/category", [
             'category' => 'standard',
-        ])->assertOk();
+        ]);
 
         // A tax posted for the second company, which has been left unregistered — the
         // disagreement the consistency panel exists to print.
         $this->taxLine((int) $second->id, '12.500');
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$second->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$second->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $settings = $this->actingAs($user)->getJson('/api/v1/tax/settings')->assertOk()->json();
         /*

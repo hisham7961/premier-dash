@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RecordQuestion;
+use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Simulation\SuppositionName;
@@ -50,7 +51,9 @@ final readonly class FormsAskedFor
                     'form' => (string) ($version->outcome['form'] ?? ''),
                     'frequency' => (string) ($version->outcome['frequency'] ?? ''),
                     'applies' => $verdict->answer,
-                    'needs' => $verdict->isUnknown() ? self::needed($version, array_intersect_key($gaps, array_flip($verdict->missing))) : [],
+                    // Not only what is missing: a sum may be there and leave the rule open all the same,
+                    // where a sale nobody could place would take it over the line.
+                    'needs' => $verdict->isUnknown() ? self::needed($version, array_intersect_key($gaps, array_flip(RuleExpression::inputsRead($version->expression)))) : [],
                     'rule_key' => (string) $rule->key,
                     'rule_version_id' => (int) $version->id,
                     'title' => (string) $rule->title,

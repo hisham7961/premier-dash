@@ -180,17 +180,17 @@ final class EntityTwinTest extends TestCase
         $this->assertSame('not_permitted', $books['tax']['collected']['reason']);
 
         // The tax permission narrows the finance one. By itself it opens nothing.
-        $alone = $this->twin($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX], $this->company), 'as_of=2026-06-30')['position'];
+        $alone = $this->twin($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], $this->company), 'as_of=2026-06-30')['position'];
         $this->assertSame('not_permitted', $alone['tax']['collected']['reason']);
 
-        $tax = $this->twin($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], $this->company), 'as_of=2026-06-30')['position'];
+        $tax = $this->twin($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], $this->company), 'as_of=2026-06-30')['position'];
         $this->assertSame(['5.000', '0.000', '5.000'], [$tax['tax']['collected']['value'], $tax['tax']['paid']['value'], $tax['tax']['net']['value']]);
     }
 
     #[Test]
     public function without_a_recorded_year_the_year_to_date_is_unavailable_and_says_why(): void
     {
-        $user = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], $this->company);
+        $user = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], $this->company);
         $position = $this->twin($user)['position'];
 
         $this->assertSame('unavailable', $position['tax']['collected']['state']);

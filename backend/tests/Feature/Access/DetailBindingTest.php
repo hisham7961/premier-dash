@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Partner;
@@ -219,20 +220,26 @@ final class DetailBindingTest extends TestCase
         // Granted both, with the selector on the first — which is what a reader who has not
         // touched the company switcher is in.
         $reader = $this->userWith(
-            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::ADMIN_MANAGE_SETTINGS],
+            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_MANAGE_SETTINGS],
             [$this->companyId, $this->otherCompanyId],
         );
 
         $this->actingAs($reader)
             ->putJson('/api/v1/tax/taxes/'.$granted.'/category', ['category' => 'standard'])
-            ->assertOk();
+            ->assertAccepted();
 
         $this->app['auth']->forgetGuards();
 
         // The second company is granted and not selected. This is the half that failed.
         $this->actingAs($reader)
             ->putJson('/api/v1/tax/taxes/'.$alsoGranted.'/category', ['category' => 'standard'])
-            ->assertOk();
+            ->assertAccepted();
+
+        // Both were taken in, each for its own company, and wait for somebody else to agree.
+        self::assertSame(
+            [$this->companyId, $this->otherCompanyId],
+            Approval::query()->withoutGlobalScopes()->pending()->orderBy('id')->pluck('company_id')->map(static fn ($id): int => (int) $id)->all(),
+        );
 
         $this->app['auth']->forgetGuards();
 
