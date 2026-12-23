@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\LegalFiling;
+use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,7 +77,7 @@ final class TheWayOfAFilingTest extends TestCase
             ->assertJsonPath('data.status', LegalFiling::DRAFT)->json('data.id');
         $this->assertDatabaseHas('legal_filings', [
             'id' => $id, 'legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id, 'legal_obligation_id' => $this->duty->id,
-            'status' => LegalFiling::DRAFT, 'prepared_by' => $this->preparer->id,
+            'status' => LegalFiling::DRAFT, 'prepared_by' => json_encode([$this->preparer->id]),
         ]);
 
         $this->on($id, 'answers', ['answers' => ['C1' => 'Fixture Accountant']], method: 'PUT')->assertOk();
@@ -195,7 +196,12 @@ final class TheWayOfAFilingTest extends TestCase
         $entry = AuditLog::query()->where('action', FilingRegister::RETURNED)->sole();
         self::assertSame([null, 'held_by_closes'], [$entry->user_id, $entry->changes['because']]);
         self::assertSame(LegalFiling::DRAFT, $this->filingSeenBy($this->reader, $id)['status']);
-        $this->on($id, 'submissions', self::RECEIPT)->assertUnprocessable()->assertJsonPath('problems', ['not_approved']);
+
+        // What was approved may have been handed in before anybody looked, and is written down as that. What says something else is not.
+        $this->on($id, 'answers', ['answers' => ['C1' => 'Another Accountant']], method: 'PUT')->assertOk();
+        $this->on($id, 'documents', ['format' => 'csv'])->assertCreated();
+        $made = (int) LegalFilingArtifact::query()->withoutGlobalScopes()->where('legal_filing_id', $id)->max('id');
+        $this->on($id, 'submissions', ['document_id' => $made] + self::RECEIPT)->assertUnprocessable()->assertJsonPath('problems', ['not_approved']);
     }
 
     private function opened(?User $by = null): TestResponse

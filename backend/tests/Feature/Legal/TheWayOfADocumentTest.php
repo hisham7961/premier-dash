@@ -155,10 +155,10 @@ final class TheWayOfADocumentTest extends TestCase
 
         $this->on($filed['id'], 'readings')->assertAccepted()
             ->assertJsonPath('data.id', $filed['id'])->assertJsonPath('data.status', 'queued')->assertJsonStructure(['meta' => ['note', 'note_ar']]);
-        self::assertSame(['ReadLegalDocument'], $this->waitingWork());
+        self::assertSame(['ReadLegalDocument'], $this->waitingWork('reading'));
         $this->seen($filed['id'])->assertJsonPath('data.extraction_state', 'no_text_layer');
 
-        $this->aWorkerComes();
+        $this->aWorkerComes('reading');
 
         $seen = $this->seen($filed['id'])->assertJsonPath('data.extraction_state', 'extracted')
             ->assertJsonPath('data.expires_on', '2027-06-30')->assertJsonPath('data.expiry_provenance', 'ai_proposed')->json('data');

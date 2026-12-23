@@ -39,7 +39,7 @@ final class TheDayWhereTheEntityIsTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-12-22 20:30:00', 'UTC'));
         $this->seedPermissions();
-        [$first, $second] = $this->seedCompanies();
+        [, $first, $second] = $this->seedCompanies();
         $place = static fn (string $code, string $country, string $zone): int => (int) Jurisdiction::query()->create([
             'code' => $code, 'level' => 'country', 'country_code' => $country, 'name' => "Example {$code}", 'name_ar' => "مثال {$code}",
             'timezone' => $zone, 'coverage_status' => 'active',

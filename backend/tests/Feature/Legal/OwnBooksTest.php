@@ -214,6 +214,18 @@ final class OwnBooksTest extends TestCase
         $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/'.$import))->assertNotFound();
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/'.$import.'/close'), ['reason' => 'x'])->assertNotFound();
         $this->actingAs($this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->second))->getJson($this->entityUrl($this->entity, 'books'))->assertNotFound();
+
+        // Nor is an entry written for one company out of the file of another.
+        $row = (array) DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $import)->orderBy('id')->first();
+
+        try {
+            DB::transaction(fn () => DB::table('legal_accounting_entries')->insert(
+                ['legal_entity_id' => $this->second->id, 'line' => 9_999, 'digest' => hash('sha256', 'a line of its own')] + array_diff_key($row, ['id' => true]),
+            ));
+            $this->fail('an entry of one company came out of the file of another');
+        } catch (QueryException $refusal) {
+            $this->assertStringContainsString('legal_accounting_entries_import_foreign', $refusal->getMessage());
+        }
     }
 
     #[Test]

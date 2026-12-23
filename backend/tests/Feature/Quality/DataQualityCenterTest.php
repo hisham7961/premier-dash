@@ -563,7 +563,7 @@ final class DataQualityCenterTest extends TestCase
         self::assertSame(Finding::NONE, $findings[0]->severity);
         self::assertSame(1, $findings[0]->evidence['lines']);
         self::assertSame(0, $findings[0]->evidence['lines_carrying_a_kind']);
-        self::assertStringContainsString('older than 16.0', $findings[0]->detail['en']);
+        self::assertStringContainsString('this Odoo does not say it', $findings[0]->detail['en']);
         self::assertNotSame('', trim($findings[0]->detail['ar']));
     }
 

@@ -87,7 +87,7 @@ final class EvidenceOfADutyTest extends TestCase
     public function a_payment_is_named_only_from_the_books_of_the_dutys_own_companies_and_by_whoever_may_open_it(): void
     {
         $paid = $this->payment($this->cedarBooks);
-        $elsewhere = $this->payment($this->harbourBooks);
+        $elsewhere = $this->payment($this->harbourBooks, 9002);
         $books = $this->bookkeeper();
         $books->companies()->syncWithoutDetaching([$this->harbourBooks->id]);
 

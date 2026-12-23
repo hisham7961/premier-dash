@@ -148,7 +148,7 @@ final class LegalWorkHealthTest extends TestCase
     {
         $this->callAs($this->userWith([Permissions::LEGAL_VIEW]), 'GET', '/api/v1/admin/legal-work')->assertForbidden();
 
-        $seen = $this->callAs($this->userWith([Permissions::ADMIN_VIEW_ERRORS]), 'GET', '/api/v1/admin/legal-work')->assertOk()->assertJsonCount(11, 'data');
+        $seen = $this->callAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_ERRORS]), 'GET', '/api/v1/admin/legal-work')->assertOk()->assertJsonCount(11, 'data');
 
         // What belongs to legal entities is not counted for somebody who may not open the legal centre.
         foreach ($seen->json('data') as $subject) {
