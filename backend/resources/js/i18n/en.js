@@ -13771,7 +13771,10 @@ export default {
             accent: 'Accent colour',
             sequence: 'Order',
             active: 'Active',
-            readOnlyNote: 'Companies come from Odoo. Only how they appear here can be changed — nothing is written back.',
+            readOnlyNote: 'Companies come from Odoo, and nothing is written back to it. What can be changed here is how each one appears, and whether it appears at all.',
+            shown: 'Shown in Premier',
+            shownHint: 'A company that is taken out leaves every page, report, file and notice, for everybody. Nothing of it is deleted. It goes on being read as long as the Odoo user of its account may see it.',
+            takeOutConfirm: 'Take {name} out of Premier? It leaves every page, report and notice at once, for everybody. Nothing is deleted, and you can bring it back here.',
             accountUnknown: 'No Odoo account',
             inAccount: {
                 few: '{n} companies',
