@@ -42,6 +42,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
     // is wired here, where both exist.
     _auth.onSessionEnded = _filters.reset;
     _auth.companiesInScope = () => _filters.companyIds;
+    _auth.companiesOnShow = () => _filters.companiesOnShow;
     _start();
   }
 

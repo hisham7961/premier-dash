@@ -106,7 +106,9 @@ class AuthRepository {
     await _api.delete('/auth/federated/$provider');
   }
 
-  Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
+  /// Whoever is signed in. [onShow] is as in [SessionUser.onShow].
+  Future<SessionUser> me({List<Set<int>> Function()? onShow}) async =>
+      SessionUser.from(await _api.get('/auth/me'), onShow: onShow);
 
   /// Proves, mid-session, that the person holding this token still holds the credentials.
   ///

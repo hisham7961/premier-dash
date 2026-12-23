@@ -85,9 +85,11 @@ Map<String, dynamic> engagement([Map<String, dynamic> over = const {}]) => {
 };
 
 /// `GET /auth/me`: somebody who works here, or an adviser from outside with what they were engaged for.
+/// [given] is what somebody who works here was given for named companies only.
 Map<String, dynamic> signedIn({
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
+  Map<String, List<int>> given = const {},
   List<Map<String, dynamic>> companies = const [],
   List<Map<String, dynamic>>? engagements,
 }) => {
@@ -97,6 +99,7 @@ Map<String, dynamic> signedIn({
     'email': 'reader@example.test',
     'locale': locale,
     'permissions': permissions,
+    'company_permissions': given,
     'companies': companies,
     if (engagements != null) ...{'from_outside': true, 'engagements': engagements},
   },
@@ -166,6 +169,7 @@ Future<LegalScreen> openLegalScreen(
   Widget Function(AuthController auth, FiltersController filters)? page,
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
+  Map<String, List<int>> given = const {},
   List<Map<String, dynamic>>? engagements,
   List<Map<String, dynamic>> companies = const [],
   Map<String, dynamic>? entities,
@@ -186,6 +190,7 @@ Future<LegalScreen> openLegalScreen(
     '/auth/me': signedIn(
       locale: locale,
       permissions: permissions,
+      given: given,
       companies: companies,
       engagements: engagements,
     ),
@@ -197,6 +202,7 @@ Future<LegalScreen> openLegalScreen(
   });
   final auth = AuthController(store: _Store(), httpClient: server);
   final filters = FiltersController();
+  auth.companiesOnShow = () => filters.companiesOnShow;
   await auth.bootstrap(biometricRequired: false);
   server.asked.clear();
 

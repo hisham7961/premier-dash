@@ -6911,6 +6911,15 @@ const Map<String, String> _en = {
   'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
+  'state.forbiddenNeedsOne':
+      'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
+  'state.forbiddenNeeds':
+      'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+  // The permissions a page here can be missing, as the owner reads them where they are given.
+  'permissions.named.legal.view': 'Open the Legal & Compliance Center',
+  'permissions.named.legal.view_financial_exposure': 'View estimated liability and exposure',
+  'permissions.named.tax.view_registrations': 'View tax registrations and settings',
+  'permissions.named.tax.view_exposure': 'View amounts of tax',
   // Drawn over figures that are real and are the previous answer: the refresh did not
   // happen, so what is on the screen is not the scope on the label.
   'state.notRefreshed': 'These figures were not refreshed',
@@ -18768,6 +18777,14 @@ const Map<String, String> _ar = {
   'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
+  'state.forbiddenNeedsOne':
+      'تحتاج هذه الصفحة إلى صلاحية ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'state.forbiddenNeeds':
+      'تحتاج هذه الصفحة إلى صلاحيات ليست لديك: {names}. اطلبها من المالك إذا كنت بحاجة إليها.',
+  'permissions.named.legal.view': 'فتح مركز الشؤون القانونية والامتثال',
+  'permissions.named.legal.view_financial_exposure': 'عرض الالتزام المقدَّر والتعرُّض',
+  'permissions.named.tax.view_registrations': 'عرض التسجيلات والإعدادات الضريبية',
+  'permissions.named.tax.view_exposure': 'عرض المبالغ الضريبية',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
   'state.notRefreshedError': 'لم يكتمل الطلب الأخير. هذه هي الإجابة السابقة.',
   'state.notRefreshedOffline': 'لا يوجد اتصال. هذه هي الإجابة السابقة.',
