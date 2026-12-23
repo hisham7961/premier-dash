@@ -125,6 +125,17 @@ final class TaxBalancesTest extends TestCase
         self::assertSame([$filing, true, 'recorded_liability'], [$this->balance()['filing']['id'], $this->balance()['turned_down'], $this->balance()['kind']['key']]);
     }
 
+    /** A return that asks money back is settled by nothing: the money is on its way until it is on record as received. */
+    #[Test]
+    public function what_a_return_asks_back_is_told_apart_from_what_is_settled(): void
+    {
+        $this->document($this->company, '2026-11-20', '2500.000', '125.000', 'in_invoice');
+        $this->handedIn($this->approvedFiling())->assertCreated();
+
+        $row = $this->balance();
+        self::assertSame(['filed', '-11.000', 'owed_back', 'مستحق استرداده ولم يُستلم'], [$row['basis'], $row['outstanding']['value'], $row['kind']['key'], $row['kind']['label_ar']]);
+    }
+
     /** The duty says when. Where the return names its tax, a period nobody touched has a due day too. */
     #[Test]
     public function the_day_it_is_due_is_the_duty_s_own(): void

@@ -17,7 +17,6 @@ use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxComputationLine;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
-use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Money\CurrencyConverter;
@@ -288,7 +287,7 @@ final readonly class TaxMeasures
      */
     private static function owed(array $periods): array
     {
-        $owed = array_values(array_filter($periods, static fn (array $row): bool => $row['kind']['key'] !== TaxRecordKind::OWED_BACK));
+        $owed = array_values(array_filter($periods, static fn (array $row): bool => $row['outstanding']->money()?->isNegative() !== true));
 
         return $owed === [] ? $periods : $owed;
     }
