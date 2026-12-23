@@ -80,8 +80,10 @@ final class BooksFilingFigures implements FilingFigures
         ],
         CorporateTaxComputation::KIND => [
             CorporateTaxComputation::ACCOUNTING_PROFIT => ['Accounting profit', 'الربح المحاسبي'],
+            CorporateTaxComputation::LOSSES => ['Losses of earlier periods set against it', 'خسائر فترات سابقة مخصومة منه'],
             CorporateTaxComputation::TAXABLE_PROFIT => ['Taxable profit', 'الربح الخاضع للضريبة'],
             CorporateTaxComputation::CHARGE => ['Tax on profit', 'الضريبة على الأرباح'],
+            CorporateTaxComputation::CREDITS => ['Credits counted', 'الائتمانات المحتسبة'],
             CorporateTaxComputation::DUE => ['Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات'],
         ],
         WithholdingReturn::KIND => [
