@@ -432,7 +432,7 @@ class LegalApprovalController extends Controller
     {
         return $user !== null
             && ! in_array((int) $row->id, $this->withheld, true)
-            && ($this->gate->mayDecide($user, (string) $row->operation)
+            && ($this->gate->holdsItsPermission($user, $row)
                 || $this->gate->mayDecideThis($user, $row)
                 || (int) $row->requested_by === (int) $user->id);
     }

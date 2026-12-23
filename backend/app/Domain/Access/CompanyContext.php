@@ -218,6 +218,16 @@ final class CompanyContext
     }
 
     /**
+     * The companies one named person can open, without touching this request's own scope.
+     *
+     * @return list<int>
+     */
+    public static function openTo(User $user): array
+    {
+        return array_map(intval(...), (new self)->allowedIdsFor($user));
+    }
+
+    /**
      * Those of these companies whose names this reader may be shown, by id.
      *
      * @param  list<int>  $companyIds

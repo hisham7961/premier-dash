@@ -11956,6 +11956,8 @@ export default {
                     user_password_set: 'كلمة السر عُيِّنت من مسؤول',
                     user_updated: 'تعديل مستخدم',
                     company_access_changed: 'تعديل الوصول إلى الشركات',
+                    company_authority_given: 'مُنحت صلاحية على شركة واحدة',
+                    company_authority_taken_back: 'سُحبت صلاحية على شركة واحدة',
                     permissions_changed: 'تعديل الصلاحيات الإضافية',
                     company_selected: 'إضافة شركة إلى اللوحة',
                     company_deselected: 'إخراج شركة من اللوحة',

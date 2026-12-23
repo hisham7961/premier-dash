@@ -97,9 +97,7 @@ final class EngagementInForce
      */
     public function entityIds(User $user): array
     {
-        $rows = $this->isHeld($user) ? array_filter([$this->current($user)]) : $this->standing($user)->all();
-
-        return array_values(array_unique(array_map(static fn (UserLegalEntityAccess $row): int => (int) $row->legal_entity_id, $rows)));
+        return array_values(array_unique(array_map(static fn (UserLegalEntityAccess $row): int => (int) $row->legal_entity_id, $this->actedUnder($user))));
     }
 
     /**
@@ -112,13 +110,13 @@ final class EngagementInForce
      */
     public function keysOf(User $user): array
     {
-        $rows = $this->isHeld($user) ? array_filter([$this->current($user)]) : $this->standing($user)->all();
+        $rows = $this->actedUnder($user);
 
         if ($rows === []) {
             return [];
         }
 
-        $opened = array_map(Engagement::keysOf(...), array_values($rows));
+        $opened = array_map(Engagement::keysOf(...), $rows);
         $common = count($opened) === 1 ? $opened[0] : array_values(array_intersect(...$opened));
 
         return array_values(array_diff($common, $this->takenAway($user)));
@@ -135,10 +133,55 @@ final class EngagementInForce
      */
     public function companyIds(User $user): array
     {
-        $rows = $this->isHeld($user) ? array_filter([$this->current($user)]) : $this->standing($user)->all();
+        return $this->companiesOpenedBy($this->actedUnder($user));
+    }
+
+    /**
+     * The same companies, of the engagements alone that open this permission as well.
+     *
+     * @return list<int>
+     */
+    public function companyIdsWith(User $user, string $permission): array
+    {
+        return $this->companiesOpenedBy($this->opening($user, $permission));
+    }
+
+    /** Whether an engagement opens this permission at one legal entity. */
+    public function opensAt(User $user, string $permission, int $legalEntityId): bool
+    {
+        foreach ($this->opening($user, $permission) as $row) {
+            if ((int) $row->legal_entity_id === $legalEntityId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<UserLegalEntityAccess> what this person acts under now that opens one permission */
+    private function opening(User $user, string $permission): array
+    {
+        return in_array($permission, $this->takenAway($user), true) ? [] : array_values(array_filter(
+            $this->actedUnder($user),
+            static fn (UserLegalEntityAccess $row): bool => in_array($permission, Engagement::keysOf($row), true),
+        ));
+    }
+
+    /** @return list<UserLegalEntityAccess> the engagement the request is held to, or every one that stands */
+    private function actedUnder(User $user): array
+    {
+        return array_values($this->isHeld($user) ? array_filter([$this->current($user)]) : $this->standing($user)->all());
+    }
+
+    /**
+     * @param  list<UserLegalEntityAccess>  $engagements
+     * @return list<int>
+     */
+    private function companiesOpenedBy(array $engagements): array
+    {
         $entities = [];
 
-        foreach ($rows as $row) {
+        foreach ($engagements as $row) {
             if ($row->opens_accounting) {
                 $entities[] = (int) $row->legal_entity_id;
             }

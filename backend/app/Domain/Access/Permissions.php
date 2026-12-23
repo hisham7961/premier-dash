@@ -560,7 +560,64 @@ final class Permissions
     /** The key this one refines, or null when it stands on its own. */
     public static function refines(string $key): ?string
     {
-        return self::refinements()[$key] ?? null;
+        return self::parentsOf($key)[0] ?? null;
+    }
+
+    /**
+     * The keys of which one at least has to be open for this one to open anything.
+     *
+     * @return list<string> empty for a permission that stands on its own
+     */
+    public static function parentsOf(string $key): array
+    {
+        $parent = self::refinements()[$key] ?? null;
+
+        return $parent === null ? [] : [$parent];
+    }
+
+    /**
+     * Whether a key opens something beside these others: it stands on its own, or one it refines is
+     * open as well.
+     *
+     * @param  array<string, mixed>  $held  by key
+     */
+    public static function opensWith(string $key, array $held): bool
+    {
+        $parents = self::parentsOf($key);
+
+        foreach ($parents as $parent) {
+            if (array_key_exists($parent, $held) && self::opensWith($parent, $held)) {
+                return true;
+            }
+        }
+
+        return $parents === [];
+    }
+
+    /**
+     * The permissions that can be given to one person for named companies, beside what a role gives
+     * for every company its holder reaches.
+     *
+     * A closed list. Each of these is asked where the company is known, and one given for a single
+     * company opens nothing at another. Any other permission is asked without naming a company, so
+     * giving it for one would open it for all of them.
+     *
+     * @return list<string>
+     */
+    public static function givenByCompany(): array
+    {
+        return [self::LEGAL_APPROVE_CLOSING];
+    }
+
+    /**
+     * The ones among them that only an owner hands out. They decide, and whoever was trusted with a
+     * decision does not pass it on.
+     *
+     * @return list<string>
+     */
+    public static function givenByAnOwnerOnly(): array
+    {
+        return [self::LEGAL_APPROVE_CLOSING];
     }
 
     public static function catalogue(): array

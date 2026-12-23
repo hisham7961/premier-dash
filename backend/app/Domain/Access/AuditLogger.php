@@ -57,6 +57,8 @@ class AuditLogger
         'admin.user_password_set',
         'admin.permissions_changed',
         'admin.company_access_changed',
+        'admin.company_authority_given',
+        'admin.company_authority_taken_back',
         // A role is the authority of everybody who holds it.
         'admin.role_created',
         'admin.role_updated',
