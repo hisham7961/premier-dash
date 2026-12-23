@@ -6054,7 +6054,7 @@
         "/api/v1/ai/conversations/attachments": {
             "post": {
                 "operationId": "aiConversationsAttachmentsStore",
-                "summary": "Attach a file to a conversation, starting one when none is named. Multipart; the field is `file`. The extension is checked against the accepted list and then the first bytes are sniffed, so a file that is not what it is named is refused for what it is. Macro-enabled formats, legacy binary formats, archives and images are refused with a sentence saying why — there is no text recognition, so an image would contribute nothing. What was read is reported honestly: a scan with no text layer comes back as a file nothing could be read from rather than as an empty one. Nothing here writes to any business table.",
+                "summary": "Attach a file to a conversation, starting one when none is named. Multipart; the field is `file`. The extension is checked against the accepted list and then the first bytes are sniffed, so a file that is not what it is named is refused for what it is. Macro-enabled formats, legacy binary formats and archives are refused with a sentence saying why, and so are images where no text recognition is installed (`attachments.text_recognition` in the capabilities). Where it is, a photograph or a scan comes back as `waiting` and is read in the background, so ask for the conversation again. What was read is reported honestly: a scan nothing could be read from says so rather than looking like an empty file, and `recognition` gives how sure the reading was of each page. Nothing here writes to any business table.",
                 "tags": [
                     "Analytics"
                 ],
@@ -32330,6 +32330,66 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/cost-budget": {
+            "get": {
+                "operationId": "legalEntitiesCostBudgetShow",
+                "summary": "The budget one legal entity has for its legal and compliance costs in a year, for each set of its books this reader may open. `spent` is what the books say of the accounts an owner gave to that kind of expense, and while `has_accounts` is false it is missing and never nought. `expected` is what is still to be paid by the end of the year according to the legal register, once for the whole entity, with what was left out of it counted and named; it needs `legal.view_financial_exposure` and is never added to what was spent. `subject` is what such a budget is set on, and it is set under `/budgets` like every other. Each budget says in `set` what was written down and where it is changed: one amount for the year under `/budgets`, or a plan that wrote its months under `/budgets/plans`. Without `year` it answers for this one.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "targets.view",
+                    "finance.view_expenses"
+                ],
+                "description": "Requires: legal.view, targets.view, finance.view_expenses. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/crossings": {
             "get": {
                 "operationId": "legalEntitiesCrossingsIndex",
@@ -34134,7 +34194,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesDocumentsStore",
-                "summary": "Record a document, with its file or without one. A file goes through the platform's one uploader: checked against the list of accepted types, scanned where a scanner is connected, encrypted before it is stored, and read for text, dates, numbers and clauses. Only the file is required: the category is then suggested, with how it was reached, and is a suggestion until a person says. A file identical to one already held answers 409 and names it, unless allow_duplicate is sent. supersedes_id makes this the next version of a document, and the earlier version keeps its file.",
+                "summary": "Record a document, with its file or without one. A file goes through the platform's one uploader: checked against the list of accepted types, scanned where a scanner is connected, encrypted before it is stored, and read for text, dates, numbers and clauses. A photograph or a scan is read in the background where text recognition is installed, and until then `extraction_state` is `waiting`. Only the file is required: the category is then suggested, with how it was reached, and is a suggestion until a person says. A file identical to one already held answers 409 and names it, unless allow_duplicate is sent. supersedes_id makes this the next version of a document, and the earlier version keeps its file.",
                 "tags": [
                     "Analytics"
                 ],
@@ -34258,7 +34318,7 @@
         "/api/v1/legal/entities/{entity}/documents/{document}": {
             "get": {
                 "operationId": "legalEntitiesDocumentsShow",
-                "summary": "One document: its file and whether it was scanned and read, every reading of it, the values and clauses found with the page and line of each, the records it is linked to, what rests on any of its versions (`relied_on_for`: the duties it is evidence of and what it proves in a compliance area, each with the version relied on and the page it is read on; `withheld` counts what stands in an area the reader may not open), its versions, and who opened or changed it. A value read by machine is a proposal until a person confirms it, and says so. The words of the document are in no answer: they are read by downloading the original. Text in the file that tries to give instructions is flagged.",
+                "summary": "One document: its file and whether it was scanned and read, every reading of it, the values and clauses found with the page and line of each, the records it is linked to, what rests on any of its versions (`relied_on_for`: the duties it is evidence of and what it proves in a compliance area, each with the version relied on and the page it is read on; `withheld` counts what stands in an area the reader may not open), its versions, and who opened or changed it. A value read by machine is a proposal until a person confirms it, and says so. The words of the document are in no answer: they are read by downloading the original. Where words were recognised from a picture, `file.recognition` gives how sure the reading was of each page, and `[?]` in a quoted passage stands for a figure that could not be read. `file.unread` names what nobody has read, `file.remarks` what to compare with the file, and `file.warnings` text that tries to give instructions.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49838,7 +49898,7 @@
         "/api/v1/legal/filings/submissions/{submission}/check": {
             "post": {
                 "operationId": "legalFilingsSubmissionsCheck",
-                "summary": "Ask the authority's system what became of a filing that was handed over from here. An answer that is neither an acceptance nor a rejection changes nothing. Refused while sending is off. tax.approve_returns.",
+                "summary": "Ask the authority's system, at the address the filing was sent to, what became of it. An acceptance or a rejection with its day is recorded as the authority's. Any other answer is kept as it came with the submission and decides nothing: 422 with answer_not_understood or with what a decision lacks. asked_and_not_answered says that no answer came, and that is recorded too. While it has not decided, the filing comes back as it was, and this platform asks again by itself with growing pauses. Refused while sending is off, where the filing was not sent from here, and once an outcome is on record. tax.approve_returns and legal.approve_actions.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50024,7 +50084,7 @@
         "/api/v1/legal/filings/{filing}": {
             "get": {
                 "operationId": "legalFilingsShow",
-                "summary": "One filing in full: where it stands and each thing that holds it, every field of the form with its figure or the reason there is none, the documents made for it with what checked them, who asked for and gave each review and approval, the submissions somebody recorded with their receipts and outcomes, its amendments, and what this reader may do. Figures the reader may not see are withheld and named as withheld. Once handed in, the lines are the ones that were filed, and figures_moved says whether the books have said something else since. legal.view.",
+                "summary": "One filing in full: where it stands and each thing that holds it, every field of the form with its figure or the reason there is none, the documents made for it with what checked them, who asked for and gave each review and approval, the submissions somebody recorded with their receipts and outcomes, its amendments, and what this reader may do. A submission that was sent from here and has no outcome carries asking: when its authority's system was asked about it last and by whom, asked_by being null where this platform asked by itself, what came of it, when it is asked again and, as heard, an answer that could not be taken for a decision with the reasons. asking is null where there is no connection to ask through and nothing was heard. Figures the reader may not see are withheld and named as withheld. Once handed in, the lines are the ones that were filed, and figures_moved says whether the books have said something else since. legal.view.",
                 "tags": [
                     "Analytics"
                 ],

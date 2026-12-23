@@ -30,11 +30,6 @@ function unitFields(key, { label, offers, required, start, when = () => true }, 
 const NUMBERS = ['decimal', 'integer', 'years', 'period_days', 'day'];
 const WHOLE = ['integer', 'years', 'period_days', 'day', 'month'];
 
-const months = (locale) => Array.from({ length: 12 }, (_, at) => ({
-    value: String(at + 1),
-    label: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
-}));
-
 /* What a percentage is a share of is asked for once. The answer says which field of the rule it is kept
    in, and what it asks for beside it stands in braces: `taxable_profit:{from}-{to}:{currency}`. */
 
