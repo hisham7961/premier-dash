@@ -10,7 +10,7 @@ One command makes everything the V4 page shows, from an empty database to its ta
 databases it made:
 
 ```bash
-bash tools/bench/all.sh                                   # small: a quarter of an hour
+bash tools/bench/all.sh                                   # small: a quarter of an hour, twice that on a busy machine
 BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size V3 was measured at: some hours
 ```
 
@@ -230,7 +230,8 @@ the machine makes a processor slower and never faster. A request that waits behi
 longer and works no longer. **So compare `work` between two releases on a machine that others use**, where
 the times say as much about them. It does not say how long the disk was waited for, a query that the database
 divides among several processes is counted in part, and there is none where the database runs on another
-machine.
+machine. The browser that prints a PDF is counted in part as well: of the 6 to 7 seconds that 104 pages of a
+package of evidence took it, 1.4 stand in the figure.
 
 ---
 
