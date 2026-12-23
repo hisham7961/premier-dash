@@ -516,11 +516,10 @@ final class AdviserPortalController extends Controller
                 static fn (string $kind): array => ['key' => $kind] + Words::name(self::WORDS.'.request_kind.'.$kind),
                 LegalAdviceRequest::KINDS,
             ),
+            // What there is to open, so that a page can say what stays closed beside what is open.
+            'choices' => EngagementView::choices(),
             'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
             'max_bytes' => Limits::bytes(),
-            // What an engagement can open, by name: so that the page says what it opened to them and
-            // what it left shut.
-            'choices' => array_intersect_key(EngagementView::choices(), ['areas' => true, 'categories' => true]),
         ];
     }
 }
