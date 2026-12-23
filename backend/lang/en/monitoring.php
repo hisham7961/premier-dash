@@ -169,6 +169,7 @@ return [
     'gap' => [
         'nobody_recorded_it' => 'Nobody has recorded this for the entity.',
         'recorded_but_not_verified' => 'It is recorded and nobody has verified it, so no rule may rely on it.',
+        'it_is_recorded_only_for_another_place' => 'It is recorded for another place only, and nobody has said it for the place this rule belongs to.',
         'the_recorded_fact_does_not_answer_this_input' => 'It is recorded without the detail this rule reads.',
         'the_recorded_figure_is_not_exact' => 'The recorded figure is a range or an estimate, and this rule compares an exact one.',
         'the_entity_has_several_and_the_rule_reads_one' => 'The entity has several of these and the rule was written to read only one.',

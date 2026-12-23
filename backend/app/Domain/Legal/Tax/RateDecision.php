@@ -209,7 +209,7 @@ final class RateDecision
             ];
         }
 
-        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to);
+        $known = self::whatIsKnownOf($entity, [...$rates, ...array_map(get_object_vars(...), $reliefs)], $to, array_column($rules, 1));
 
         foreach ($sales as $group) {
             $answer['groups'][] = $noRate === null
@@ -268,14 +268,16 @@ final class RateDecision
      * established. That is the same for every sale of the stretch, so it is read once.
      *
      * @param  list<array<string, mixed>>  $rules
+     * @param  list<LegalRuleVersion>  $versions  the same rules as they are kept, for the place each is of
      * @return array<int, array<string, mixed>>
      */
-    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on): array
+    private static function whatIsKnownOf(?LegalEntity $entity, array $rules, string $on, array $versions): array
     {
         $known = [];
+        $askedBy = collect($versions)->keyBy('id');
 
         foreach ($entity === null ? [] : $rules as $rule) {
-            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on))[0];
+            $known[$rule['versionId']] = FactEvidence::gather($entity, $rule['inputs'], CarbonImmutable::parse($on), place: $askedBy->get($rule['versionId']))[0];
         }
 
         return $known;

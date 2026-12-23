@@ -319,7 +319,7 @@ final class RiskConditions
             }
         }
 
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, $supplied);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, $supplied, place: $version);
 
         try {
             return [RuleEvaluator::evaluate($version->expression, $declared, $evidence), $gaps];

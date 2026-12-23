@@ -162,6 +162,7 @@ return [
     'gap' => [
         'nobody_recorded_it' => 'لم يسجّل أحد هذه المعلومة للكيان.',
         'recorded_but_not_verified' => 'المعلومة مسجَّلة ولم يوثّقها أحد، فلا يجوز لأي قاعدة أن تعتمد عليها.',
+        'it_is_recorded_only_for_another_place' => 'المعلومة مسجَّلة لمكان آخر فقط، ولم يذكرها أحد للمكان الذي تتبعه هذه القاعدة.',
         'the_recorded_fact_does_not_answer_this_input' => 'المعلومة مسجَّلة دون التفصيل الذي تقرؤه هذه القاعدة.',
         'the_recorded_figure_is_not_exact' => 'الرقم المسجَّل نطاق أو تقدير، وهذه القاعدة تقارن رقمًا محدَّدًا.',
         'the_entity_has_several_and_the_rule_reads_one' => 'للكيان أكثر من قيمة من هذا النوع، والقاعدة كُتبت لتقرأ قيمة واحدة.',

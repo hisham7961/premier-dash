@@ -34,6 +34,7 @@ final class EntityVerdict
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
             CarbonImmutable::parse($on),
+            place: $version,
         );
 
         try {
