@@ -1,0 +1,14 @@
+# `know`: who we are
+Migrations `2027_06_05_*`. Paragraphs §6, §10, §29 (import), Appendix A3. Sheets `arch`, `fin`, `tax` (activities, legal identity). Document: S32.3.
+
+- **First from the books, then from people, then from outside.** `FactsFromTheBooks` proposes, with evidence, what the mirror and V4 know: activities, brands, product families, packs and units, best sellers, price bands, services and subscription plans, countries and channels of customers, business or consumer, suppliers and their share, stock and lead times, registrations and places. These stand as
+  `verified_internal`; what is worked out from them (positioning, segments) is `inferred` with its method. A person is asked only for what nobody knows, in an order that matters for the use at hand, and can stop and come back.
+- Facts are only added to: a new one supersedes, a refused one stays refused and is not proposed again without new evidence. A public statement or a model's reading never replaces what the books say; the two stand side by side as `conflicting` until somebody decides. A version of the profile is made when a person confirms, never changed after, and `HearsOfAChange` is told what moved.
+- Brands: one brand of the installation (`product_brands`) can stand in several companies with a role each (owner, agent, exclusive distributor, distributor, reseller, licensee, own label), places, days and the paper that proves it. No role is concluded from sales. The proof of a right to a brand is a document or a registration of V4, linked.
+- Offers: products and families by link to the mirror (account and number), services, plans (period, features, limits, price as published by us), apps. What we publish as price is a statement of its own beside what was realized.
+- Assets: sites, stores, product pages, channels, marketplaces, app stores, names, words. An address is made canonical and checked for form; "is ours" is the owner's statement until evidence confirms it (a link from a confirmed site of ours, the same identifier in structured data, a registration on record). Candidates come from `PageReader` over confirmed sites. An account of somebody else is never
+  called ours by itself. No password, no token, no right to post is asked for anywhere.
+- Import of evidence (CSV, XLSX): preview, mapping, checks, origin, nothing twice, by the document pipeline that exists.
+- Every fact can be marked "may be used in public searches". Off by default for figures, customers, suppliers, plans and limits; proposed for brand names, product names and public addresses.
+- Pages: onboarding, business identity and knowledge (with completeness, freshness, conflicts, what waits, history of versions), digital assets, brands and markets, one brand.
+- Tests: conflict, correction, two companies with the same brand and SKU, a planned company, a refused candidate, an import twice, and that a changed profile makes a new version which others are told of.

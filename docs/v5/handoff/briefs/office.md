@@ -1,0 +1,8 @@
+# `office`: control tower, briefs, morning meeting, search
+Migrations `2027_06_15_*`. Paragraphs §26, §27 (tower), §1, Appendix A5, A6. Sheets `ai` §1, §9, §10, `arch` §4, §6. Skills `premier-ui-excellence`, `dataviz`.
+
+- The tower is the start page: what §27 names, from `TellsTheTower` of the pieces, in the order of what matters today, with its answer to the four questions of §1 (inside, outside, next, what to do). Each card opens the place it came from; a part without data says what is missing. For a group with attribution. Fast: from kept summaries that carry rights, version and day.
+- Briefs: daily, weekly strategy review, monthly report, quarterly review, annual review, critical event. Built from `SpeaksInABrief`, kept as unchangeable snapshots with coverage, evidence and links; "nothing changed" and "we do not know" are two sentences. Own time, days, order and language of each person; escalation when a critical one is not acknowledged; channels that are not set up say so. PDF through the shared reports.
+- Morning meeting: the officer and voices over the brief of the day, in text and by voice with what V4 has (speech to text; no speech out is there, and the page does not pretend). The five questions of §26 come first; one can ask on, open a draft task or decision, attach a real report. The conversation is one of the assistant's, with the company as its subject.
+- Search of the center: `IsFoundBySearch` of all pieces, grouped, by right; the main search of the product shows hits of the center with their link.
+- Pages: control tower, executive briefing (today), briefings (archive, one brief), AI executive office (meeting, own settings). Widgets of the center for the owner's dashboards.

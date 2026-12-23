@@ -1,0 +1,10 @@
+# `cso`: the AI Chief Strategy Officer
+Migrations `2027_06_16_*`. Paragraphs §3, §2 (D01), §26 (workspace), Appendix A2. Skill `claude-api` before anything about models. Sheets `ai` (all), `arch` §5. Document: S32.9 (evaluation).
+
+- One profile `strategy_officer` in the registry, one role in the map of executives, tools over the read services of the pieces (profile, research and changes, competitors, markets, opportunities, autopilot, plans, decisions, portfolio, costs), each under the guards of the sheet: permission, names, sources, no writing. A draft it proposes is an offer the person follows.
+- The runtime: `TakesATurn` of the pieces in an order by due day, weight and budget; runs and steps on record with what was done, found, not possible and why; resumable; one at a time for a company. States are only what happened. It goes on watching while an approval waits.
+- Mandate of a company, approved by who may (`strategy.officer.mandate`): what it does alone, what it prepares, what it never does; limits; quiet hours; who hears. The page shows the three lists of §3 in plain words, with pause and stop that act at once, also on what waits in the queue. Material things of §3 are a closed list in code with a test.
+- The workspace is the assistant with the strategic subject and the scope in view: one conversation system. The main assistant sends questions of strategy there; no second history.
+- Evaluation: a set of questions in both languages over an invented world, with answers worked out apart from the product: figures, refusals, missing data, orders hidden in pages, scope, dissent. The runner and its report show sample, quality, time, cost, failures as they are. Without a provider it runs on what works without a model and says that the rest was not run.
+- Ready for a later version without building it: lasting keys, declared tools, scoped memory, owned tasks, real states (rows X32.1).
+- Pages: AI strategic workspace, the officer (runs, steps, mandate), settings of the center together with `web`.
