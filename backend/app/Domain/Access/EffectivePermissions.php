@@ -61,9 +61,12 @@ final class EffectivePermissions
     /**
      * Every permission in the catalogue, with where this person's answer comes from.
      *
+     * `$reader` is told the names of the companies they hold themselves. Where nobody else is asking, it
+     * is the person's own page.
+     *
      * @return list<array<string, mixed>>
      */
-    public static function for(User $user, User $reader): array
+    public static function for(User $user, ?User $reader = null): array
     {
         $catalogue = Permissions::catalogue();
 
@@ -119,7 +122,7 @@ final class EffectivePermissions
              */
             $inert = $stored && ! $effective ? Permissions::refines($key) : null;
             $companies = $effective ? [] : ($named[$key] ?? []);
-            $shown = CompanyContext::heldBy($reader, $companies);
+            $shown = CompanyContext::heldBy($reader ?? $user, $companies);
 
             $rows[] = [
                 'key' => $key,

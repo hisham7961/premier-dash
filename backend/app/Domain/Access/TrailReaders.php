@@ -26,8 +26,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  */
 final class TrailReaders
 {
-    /** Where an entry names the companies it covers. Some name how many there were, which tells nobody whose. */
-    private const COMPANIES = ["context->'filters'->'companies'", "case when jsonb_typeof(context->'companies') = 'array' then context->'companies' end"];
+    /** Where an entry about figures names the companies they are of. */
+    private const COMPANIES = ["context->'filters'->'companies'"];
 
     private const ENTITIES = ["context->'filters'->'legal_entity_ids'", "context->'filters'->'legal_entity_id'", "context->'legal_entity_ids'"];
 
@@ -57,6 +57,13 @@ final class TrailReaders
                 $entries->whereRaw(self::within($place), [self::list($held)]);
             }
         }
+
+        // A file. What else names several companies, a group of them for one, tells no figure and is read
+        // under the company it is filed under.
+        $entries->where(static fn (Builder $file) => $file
+            ->whereNull('subject_type')
+            ->orWhere('subject_type', '!=', ReportExport::class)
+            ->orWhereRaw(self::within("context->'companies'"), [self::list($companies)]));
 
         foreach (self::OF_A_COMPANY as $class => $table) {
             $entries->whereNotExists(static fn (QueryBuilder $record) => self::subject($record, $class, $table)

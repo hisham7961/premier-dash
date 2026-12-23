@@ -254,6 +254,8 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `backend/app/Domain/Access/CompanyAuthorityDesk.php` does the same for a permission given for named companies.
 - `backend/app/Http/Middleware/EnsureRecentAuthentication.php` asks for the password again before a serious act.
 - `backend/app/Domain/Approvals/ApprovalOperation.php` says which acts take a second person, the owner included.
+- `backend/app/Domain/Access/Escalation.php` treats a company as authority: whoever changes somebody's companies decides about those they hold themselves, and what the page could not show them stays as it was.
+- `backend/app/Domain/Approvals/ApprovalGate.php` asks at every use whether whoever said yes could still say it: the account open, the company held, the permission theirs.
 - `backend/app/Domain/Access/TwoPeople.php` says when two accounts are not two people: one of the two made the other, or set the password it is signed in to with.
 - `backend/app/Domain/Approvals/NamesWhoPrepared.php` keeps whoever prepared a calculation or a return from agreeing to it, whoever asked.
 - `backend/app/Domain/Access/SecondFactorCheck.php` counts a wrong code as a wrong password, and takes a right one once, whichever door it is given at.
@@ -266,6 +268,9 @@ Somebody gives themselves, or a friend, an authority nobody gave them.
 - `EscalationTest::an_administrator_cannot_grant_a_permission_they_do_not_hold`
 - `EscalationTest::an_administrator_cannot_change_their_own_role_or_permissions`
 - `EscalationTest::the_pages_offer_only_what_the_reader_may_give_and_name_who_holds_the_rest`
+- `NobodyHandsOnACompanyTheyDoNotHoldTest::they_do_not_open_it_to_a_colleague_and_an_unknown_number_is_answered_in_the_same_words`
+- `NobodyHandsOnACompanyTheyDoNotHoldTest::a_company_the_administrator_cannot_see_is_kept_counted_and_not_named`
+- `AYesCountsWhileItCouldBeGivenTest::it_ends_when_the_permission_to_give_it_is_taken_away`
 - `LegalEntityAccessTest::nobody_hands_on_more_than_they_have`
 - `CompanyAuthorityTest::nobody_gives_what_they_may_not_hand_on`
 - `ApprovalGateTest::dual_control_does_not_exempt_the_owner`

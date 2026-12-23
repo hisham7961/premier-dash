@@ -125,7 +125,8 @@ final readonly class ComplianceNotices
 
         $before = self::stateOf($notice);
 
-        if (in_array($before, [Words::AWAITING_APPROVAL, Words::APPROVED], true)) {
+        // Approved by somebody who may not any more, it cannot be sent on that and is asked about again.
+        if ($before === Words::AWAITING_APPROVAL || ($before === Words::APPROVED && $notice->approval !== null && $this->approvals->stillGivenBy($notice->approval))) {
             return [$notice, []];
         }
 
@@ -270,7 +271,7 @@ final readonly class ComplianceNotices
 
         return match (true) {
             $approval->isPending() => Words::AWAITING_APPROVAL,
-            $approval->isUsable() && app(ApprovalGate::class)->stillGivenBy($approval) => Words::APPROVED,
+            $approval->isUsable() => Words::APPROVED,
             $approval->status === Approval::REJECTED => Words::REFUSED,
             default => Words::DRAFT,
         };
