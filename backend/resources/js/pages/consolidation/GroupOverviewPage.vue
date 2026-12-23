@@ -105,7 +105,6 @@ const waiting = computed(() => {
 /* ── The companies ── */
 const companies = computed(() => group.value.companies.map((company) => ({
     key: company.id,
-    id: company.id,
     name: company.name,
     about: [formatList([company.currency, company.connection ? asWritten(company.connection.name) : null], locale.value)],
     state: company.id === group.value.head?.id ? word('head') : null,
@@ -196,7 +195,7 @@ const lacks = computed(() => formatList((may.value.lacks ?? []).map((one) => asW
     </PageSection>
 
     <footer class="foot">
-      <p>{{ isolateFigures(word('openedBy', { name: asWritten(group.opened_by), on: formatDate(group.opened_at, locale) })) }}</p>
+      <p v-if="group.opened_by">{{ isolateFigures(word('openedBy', { name: asWritten(group.opened_by), on: formatDate(group.opened_at, locale) })) }}</p>
       <template v-if="prepares">
         <UiButton size="sm" variant="ghost" @click="rename">{{ word('rename') }}</UiButton>
         <UiButton size="sm" variant="ghost" @click="putAway">{{ word('putAway') }}</UiButton>

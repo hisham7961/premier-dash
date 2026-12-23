@@ -134,7 +134,7 @@ const rule = (ruling) => dialog.ask(async () => {
         fields: [
             ...(isNew ? [
                 { key: 'company_id', type: 'choice', label: word('oneCompany'), required: true, options: all },
-                { key: 'other_company_id', type: 'choice', label: word('otherCompany'), required: true, options: all },
+                { key: 'other_company_id', type: 'choice', label: word('otherCompany'), required: true, options: ({ company_id: one }) => all.filter(({ value }) => String(value) !== one) },
             ] : []),
             { key: 'verdict', type: 'choice', label: word('verdict'), required: true, wide: true, options: choicesOf(options.verdicts, locale.value) },
             { key: 'counts_company_id', type: 'choice', label: word('whichCounts'), hint: word('whichCountsHint'), required: true, wide: true, options: chosen, when: ({ verdict }) => verdict === 'same' },
