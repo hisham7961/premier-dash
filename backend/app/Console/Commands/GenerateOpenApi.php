@@ -222,9 +222,9 @@ final class GenerateOpenApi extends Command
             $operation['description'] = ($operation['description'] ?? '')
                 .' Under the guardrails. A policy may hold this until somebody releases it (409'
                 .' `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and'
-                .' `guardrail` names the policy and the rule. Where a policy only advises, the answer is the'
-                .' ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded'
-                .' `X-Guardrail-Message`.';
+                .' `guardrail` names the policy and the rule. Where a policy only advises, or nobody wrote one'
+                .' and an established breach is on record, the answer is the ordinary one and carries'
+                .' `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.';
         }
 
         if ($throttle !== null) {
