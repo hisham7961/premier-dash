@@ -109,6 +109,12 @@ void main() {
     }
   });
 
+  test('a contract is asked about by its number alone', () {
+    const contract = AskSubject(kind: AskSubject.agreement, id: '7', label: 'Supply agreement');
+
+    expect(askContext(contract, _filters()), {'kind': 'agreement', 'id': '7'});
+  });
+
   test('a currency sitting on its default is left out rather than guessed', () {
     final filters = _filters()..currency = null;
 

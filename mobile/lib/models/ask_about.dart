@@ -54,6 +54,9 @@ class AskSubject {
 
 /// The `context` object for `POST /ai/conversations/ask`.
 Map<String, dynamic> askContext(AskSubject subject, FiltersController filters) {
+  // What is in a contract does not depend on the period or the currency of the page behind.
+  if (subject.kind == AskSubject.agreement) return {'kind': subject.kind, 'id': subject.id};
+
   final custom = filters.preset == 'custom';
 
   return {
