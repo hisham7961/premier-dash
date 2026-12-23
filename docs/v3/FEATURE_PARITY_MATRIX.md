@@ -27,14 +27,15 @@ learned the other.
 |---|---|---|
 | Primary navigation | Side rail, six groups | Four bottom tabs + a "More" sheet |
 | Content destinations | 32 | 34 |
-| Administration destinations | 16 | 5, and 11 on the web alone: see §4 |
+| Administration destinations | 16 | 7, and 9 on the web alone: see §4 |
 | Search | A box in the top bar | A destination of its own |
 | Settings | `/settings` | A destination of its own |
 
 The handset's two extra content destinations are **Search** and **Settings**, which the web
-carries in its chrome rather than as pages in the rail. Five of the web's administration pages are
-on the handset as well: **Brands**, **Data quality**, **Errors** and **Odoo accounts** stand in the
-sheet beside the screens they belong with, and **Users** is reached from Settings.
+carries in its chrome rather than as pages in the rail. Seven of the web's administration pages are
+on the handset as well: **Brands**, **Data quality**, **Synchronisation**, **Source reconciliation**,
+**Errors** and **Odoo accounts** stand in the sheet beside the screens they belong with, and **Users**
+is reached from Settings.
 
 ---
 
@@ -132,6 +133,8 @@ Reached with `admin.view` and the permission named here.
 | Users | `admin.manage_users` | yes | yes, from Settings |
 | Brands | `products.manage_brands` | yes | yes (Records) |
 | Data quality | `admin.view_sync_health` | yes | yes (Tools) |
+| Synchronisation | `admin.view_sync_health` | yes | reads it, and fetches what Odoo changed (Tools, and from an account) |
+| Source reconciliation | `admin.view_sync_health` | yes | yes (Tools, and from an account) |
 | Errors | `admin.view_errors` | yes | yes (Tools, and from Settings) |
 | Odoo accounts | `admin.manage_odoo` | yes | reads them (Tools, and from Settings) |
 
@@ -160,9 +163,10 @@ worse than none.
 
 ## 4. Web-only, and why
 
-§46 permits sensitive administration to stay on the web. **Twelve** rows are web-only: eleven screens,
-and the writing half of a twelfth, the Odoo connections, which the handset reads. Users moved to the
-handset in V4 and is recorded below the table. Each of them asks for `admin.view` as well.
+§46 permits sensitive administration to stay on the web. **Eleven** rows are web-only: nine screens,
+the writing half of the Odoo connections, which the handset reads, and the heavier readings of an
+account, which the handset watches. Users moved to the handset in V4 and is recorded below the table.
+Each of them asks for `admin.view` as well.
 
 | Screen | Permission | Why web-only |
 |---|---|---|
@@ -170,10 +174,9 @@ handset in V4 and is recorded below the table. Each of them asks for `admin.view
 | Roles | `admin.manage_roles` | Editing what a role carries. |
 | Companies | `admin.manage_companies` | Which companies exist and who may reach them. |
 | Odoo connections, changing them | `admin.manage_odoo` | **Credential management.** The URL, database and API key of a live ERP. This is the screen §46 names explicitly. |
-| Sync health | `admin.view_sync_health` | Running and watching a sync. |
+| Reading an account's whole history again, how often it is read, and its checks | `admin.run_sync` | Hours of work on somebody's accounting server, and decided beside its schedule. The handset shows how each account's reading goes and why it stands still, and fetches what Odoo changed since the last one. |
 | AI Core | `ai.manage` | Approving a provider decides what leaves the building. |
 | AI benchmarks | `ai.manage` | Starts paid model runs; see §40's authorisation rule. |
-| Reconciliation | `admin.view_sync_health` | Compares the mirror against Odoo, record by record. |
 | Account classification | `admin.manage_settings` | Mapping a chart of accounts into expenses and revenues. Which account is an owner's, a lender's, next year's income or the warehouse's is said on the handset too, from the checks of the books that wait for it. |
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
 | Integrations | `admin.manage_integrations` | **Credential management.** Connecting an outside service, and deciding what may be sent to it. |
@@ -226,9 +229,9 @@ was the missing mechanism, which no longer holds. The first stands on its own an
 §46 names: a handset in a pocket is not where a live ERP's API key is first installed. The
 screen reads; it does not write.
 
-Eleven of the twelve are administration in the sense §46 means, and are intentionally
+Ten of the eleven are administration in the sense §46 means, and are intentionally
 web-only: each is a sit-down task on a wide screen, several are destructive, and two of them
-hold credentials. **None of the twelve is named in §46's improve list** — which is
+hold credentials. **None of the eleven is named in §46's improve list** — which is
 the test this section failed for one release, and the reason the sentence now says so. §46's
 exception is for sensitive administration; it is not a licence to classify a screen the section
 names by name as administration because it is filed under `/admin` on the web.

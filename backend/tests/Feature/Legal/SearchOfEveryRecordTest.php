@@ -118,6 +118,22 @@ final class SearchOfEveryRecordTest extends TestCase
         }
     }
 
+    /** An area is a page, found by its name before any record, and one with a permission of its own by whoever holds it. */
+    #[Test]
+    public function an_area_is_found_by_either_of_its_names_by_whoever_may_open_it(): void
+    {
+        $named = fn (User $reader, string $words): array => array_column($this->look($reader, $words)['data']['pages'], 'to');
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$this->first->id]);
+        $permits = '/legal/controls/licences_permits';
+        $screening = '/legal/controls/sanctions_screening';
+
+        self::assertContains($permits, $named($reader, 'licences and'));
+        self::assertContains($permits, $named($reader, 'الرخص'));
+        self::assertSame([], $named($reader, 'sanctions scr'));
+        self::assertSame([$screening], $named($this->userWithEverything([$this->first->id]), 'sanctions scr'));
+        self::assertSame([], $named($this->userWith([Permissions::SALES_VIEW], [$this->first->id]), 'licences and'), 'somebody without the legal centre');
+    }
+
     /** Within a kind that is open, the words that cost more are left out of the hits and of the count. */
     #[Test]
     public function words_that_cost_more_are_not_found_within_a_kind_that_is_open(): void

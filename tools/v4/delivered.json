@@ -394,8 +394,14 @@
   "landed": "M9"
  },
  "R2.20": {
-  "state": "tested",
-  "evidence": "Five additive migrations; no existing table altered or dropped; the only change to an existing table is eleven inserted permission rows. migrate, migrate:rollback --step=N and migrate again were all executed."
+  "state": "implemented",
+  "evidence": "Every migration of V4 adds, and the ones that change something that was there say so at their head. The whole chain runs in order on an empty database at each joining (tools/v4/lead/fresh.sh); the first five were also taken back and run again.",
+  "remaining": "At the end of V4 the chain is taken back to the release before and run again once, and the guards of the schema are run.",
+  "tests": [
+   "every_legal_scoped_model_has_the_column_its_scope_filters_on",
+   "every_column_is_named_outside_the_migrations",
+   "every_removed_at_index_is_partial"
+  ]
  },
  "R2.21": {
   "state": "tested",
@@ -1331,7 +1337,11 @@
  },
  "R6.2": {
   "state": "tested",
-  "evidence": "jurisdictions.level ∈ country|state|province|emirate|free_zone|municipality|other, held by the CHECK constraint jurisdictions_level_known and by Jurisdiction::LEVELS."
+  "evidence": "jurisdictions.level ∈ country|state|province|emirate|free_zone|municipality|other, held by the CHECK constraint jurisdictions_level_known and by Jurisdiction::LEVELS.",
+  "tests": [
+   "a_rate_covers_its_tax_and_the_level_that_charges_it",
+   "the_list_filters_by_country_level_and_parent"
+  ]
  },
  "R6.3": {
   "state": "partial",
@@ -3035,7 +3045,7 @@
   "evidence": "app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.",
   "tests": [
    "bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say",
-   "each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared",
+   "each_bank_journal_states_the_ledgers_balance_and_the_banks_statement_stands_apart_from_it",
    "the balances are called the ledger\\'s own, and tax recorded stands apart from what the rules give"
   ],
   "remaining": "[S11.3] The closing page shows each bank account's balance in the books and what is not matched yet, and never the bank statement beside it, although statements entered in Odoo are now copied here and the financial audit compares them."
@@ -4815,17 +4825,17 @@
   "landed": "M4"
  },
  "R18.23": {
-  "state": "verified",
-  "evidence": "mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. Writing a decision stays at a desk, and the screen says so. Drawn from the running application in both languages and both themes, and no figure turns round in Arabic.",
+  "state": "implemented",
+  "evidence": "mobile/lib/ui/screens/legal/governance_screen.dart shows a company's standing, its owners, its licences with the day each ends and who may sign, and mobile/lib/ui/screens/legal/decision_screen.dart any decision with its proof. A decision is written, changed, put on record and taken back there as well now, by whoever may do it.",
   "tests": [
    "one on record here is not called registered",
    "each owner carries a per-cent sign, and what is not known is said",
    "a licence says the day it ends, and one that is over is not listed",
-   "nothing is written from here, whatever its reader may do",
    "in Arabic no figure is turned round and no English is left",
-   "a dark page says the same as a light one"
+   "a dark page says the same as a light one",
+   "what may be done is offered only to whoever may do it"
   ],
-  "remaining": "The parity matrix needs this line, which is the lead's to add. No real iOS or Android device was used.",
+  "remaining": "What the phone writes was added after its tests last ran, so they are run again at the end. No real iOS or Android device was used.",
   "landed": "M4"
  },
  "R19.1": {
@@ -6460,7 +6470,7 @@
   "evidence": "Permits are a register with authority, number, what each covers, its last day and the day to renew by, beside the entity's own registrations and what each country asks for. A last day that passed makes the entry expired and is announced. Seen on the running application: a fire safety certificate fifteen days past, a trade licence with 41 days left and its renewal in eleven. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the licence was seen on the day to renew it and on its last day, and the expired certificate among what has passed.",
   "tests": [
    "what_has_to_be_held_is_set_against_what_is_held_and_an_unresearched_country_is_not_known",
-   "a_renewed_permit_and_a_link_nobody_verified_raise_nothing",
+   "a_renewed_permit_raises_nothing",
    "it_is_said_as_each_step_is_reached_and_not_every_day",
    "what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page",
    "a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so"
@@ -8300,7 +8310,12 @@
  },
  "R31.10": {
   "state": "tested",
-  "evidence": "An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed."
+  "evidence": "An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed.",
+  "tests": [
+   "a_person_cannot_record_a_fact_as_the_ai",
+   "recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it",
+   "the_note_beside_a_masked_fact_is_masked_with_it"
+  ]
  },
  "R31.11": {
   "state": "partial",
@@ -9331,7 +9346,7 @@
    "work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown",
    "what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again",
    "a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere",
-   "only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open",
+   "only_what_is_about_the_reader_is_read_over_all_they_may_open",
    "every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page",
    "the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own"
   ],
@@ -9477,7 +9492,7 @@
    "every_address_asks_for_the_permissions_it_asked_for",
    "a_tax_report_opens_for_whoever_could_open_it",
    "every row of the menu is there, for the same readers, and opens the same screen",
-   "the four tabs are the same, in the same order"
+   "the four tabs are the same, for the same readers, in the same order"
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"
@@ -9496,7 +9511,7 @@
  },
  "R36.2": {
   "state": "implemented",
-  "evidence": "The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/RunView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).",
+  "evidence": "The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/GroupReportView.php). On the phone the currency is chosen in the policy (mobile/lib/ui/screens/consolidation/drafting.dart) and a report names the version of the policy that set it (mobile/lib/ui/screens/consolidation/report_screen.dart).",
   "tests": [
    "a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing",
    "income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was"
@@ -9548,7 +9563,7 @@
  },
  "R36.7": {
   "state": "implemented",
-  "evidence": "app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/Dealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).",
+  "evidence": "app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/IntercompanyDealings.php). On the phone every line and every total of a report says what the companies come to, what was taken out and what the group entered, and one that nobody can say is said to be missing (mobile/lib/models/consolidation.dart, mobile/lib/ui/screens/consolidation/report_views.dart).",
   "tests": [
    "a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays",
    "a_verified_pair_stops_counting_once_one_of_its_documents_changes",

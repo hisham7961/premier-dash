@@ -48109,7 +48109,7 @@
         "/api/v1/legal/filing-forms/{form}": {
             "get": {
                 "operationId": "legalFilingFormsShow",
-                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. layouts lists the versions of the authority’s own layouts for its file. legal.view.",
                 "tags": [
                     "Analytics"
                 ],

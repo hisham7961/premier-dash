@@ -2,7 +2,8 @@
 /*
  * Who may sign for a company and who acts for it, from the decisions that gave them that.
  *
- * It is a record of what was decided. It opens nothing in this platform to anybody.
+ * It is a record of what was decided. It opens nothing in this platform to anybody. Read for a day that
+ * is past it holds who could sign then, and offers nothing to do about it.
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
@@ -16,16 +17,21 @@ import { REVOCATION, useDecisionActs } from '../../../composables/useDecisionAct
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
+const props = defineProps({
+    /** A day that is past, as the server writes one. Without it the list is of now. */
+    day: { type: String, default: null },
+});
+
 const { t, locale } = useI18n();
 const record = useEntityRecord();
 const { entityId, may } = record;
 const { draft } = useDecisionActs(record);
 
-const authorities = useAbout((entity, signal) => api.authorities(entity, {}, signal));
+const authorities = useAbout((entity, signal) => api.authorities(entity, { as_of: props.day }, signal), () => props.day);
 
 const TONES = { in_force: 'positive', not_yet: 'info' };
 
-const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
+const rows = computed(() => (authorities.data.value?.data ?? []).filter(({ state }) => props.day === null || state === 'in_force').map((one) => {
     const over = !['in_force', 'not_yet'].includes(one.state);
     const from = one.from ? formatDate(one.from, locale.value) : null;
     const to = one.to ? formatDate(one.to, locale.value) : null;
@@ -59,10 +65,10 @@ const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
       <FactList :facts="row.facts" />
       <div class="authority__acts">
         <router-link class="authority__act" :to="{ name: 'legal.decision', params: { act: row.act }, query: { entity: entityId } }">{{ t('legal.decision.open') }}</router-link>
-        <UiButton v-if="may.write && !row.over" size="sm" @click="draft([REVOCATION], { supersedes_act_id: String(row.act) })">{{ t('legal.decision.endAuthority') }}</UiButton>
+        <UiButton v-if="may.write && !row.over && day === null" size="sm" @click="draft([REVOCATION], { supersedes_act_id: String(row.act) })">{{ t('legal.decision.endAuthority') }}</UiButton>
       </div>
     </OpeningRows>
-    <p v-else class="authority__none">{{ t('legal.decision.nobodySigns') }}</p>
+    <p v-else class="authority__none">{{ t(day === null ? 'legal.decision.nobodySigns' : 'legal.onADay.nobodySigned') }}</p>
   </ResourceState>
 </template>
 

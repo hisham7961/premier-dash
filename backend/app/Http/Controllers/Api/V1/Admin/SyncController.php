@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Notifications\WaitingAlerts;
 use App\Domain\Odoo\CapabilityDiscovery;
