@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
 use Tests\Support\KeepsBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\OpensPackages;
 use Tests\TestCase;
 
@@ -501,6 +502,7 @@ final class ClosingPackageTest extends TestCase
             'odoo_connection_id' => $this->company->odoo_connection_id, 'link_state' => LegalEntityCompany::VERIFIED,
             'verified_by' => $this->owner->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         foreach ([
             [LegalFactKey::FISCAL_PERIOD, ['start_month' => 1, 'start_day' => 1], LegalFactKey::ASSERTED],

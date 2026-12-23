@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
 use Tests\Support\KeepsBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -532,6 +533,7 @@ final class DerivedFiguresTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     private function secondCompany(string $currency = 'KWD'): int

@@ -10,6 +10,7 @@ use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\IntercompanyRelationship;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalEntityCompany;
 use App\Models\RelatedParty;
 use App\Models\User;
@@ -20,6 +21,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClassConstant;
 use Tests\Support\HoldsTwoEntities;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -239,6 +241,7 @@ final class IntercompanyLedgersTest extends TestCase
             'legal_entity_id' => $this->sister->id, 'company_id' => $third->id, 'odoo_connection_id' => $elsewhere->id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->both->id, 'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->sister->id);
         $some = $this->holderOf([$this->company, $this->otherCompany]);
         $this->both->companies()->sync([$this->company->id, $this->otherCompany->id, $third->id]);
         $oursThere = $this->party('KW', 'Trading there', of: $third);
@@ -281,6 +284,7 @@ final class IntercompanyLedgersTest extends TestCase
         LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->sister->id)->update([
             'link_state' => 'unlinked', 'unlinked_by' => $this->both->id, 'unlinked_at' => now(), 'reason' => 'Sold.',
         ]);
+        LegalAccountingImport::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->sister->id)->delete();
         UserLegalEntityAccess::query()->create(['user_id' => $this->both->id, 'legal_entity_id' => $this->sister->id]);
         self::assertSame(['theirs_has_no_books'], $this->ledgers($party)->json('data.not_known.*.key'));
     }

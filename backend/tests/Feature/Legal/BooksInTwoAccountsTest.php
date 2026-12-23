@@ -24,6 +24,7 @@ use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuditPeriod;
@@ -33,6 +34,7 @@ use App\Models\User;
 use App\Providers\Legal\ProfitTaxStated;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
@@ -136,6 +138,9 @@ final class BooksInTwoAccountsTest extends TestCase
             self::assertNotSame(Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, $figure->reason, $name);
         }
 
+        // While the other company is still proposed for it nobody can say how its months ran.
+        self::assertSame(WindowOfBooks::NOT_CONFIRMED, $this->months()['because']);
+        DB::table('legal_entity_companies')->where('legal_entity_id', $this->entity->id)->where('company_id', $this->there->id)->delete();
         self::assertNull($this->months()['unavailable_reason']);
     }
 

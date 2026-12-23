@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -246,6 +247,7 @@ final class ThresholdApiTest extends TestCase
             'verified_by' => $this->userWith([], [], true)->id,
             'verified_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

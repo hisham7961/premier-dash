@@ -83,6 +83,7 @@ trait GuardrailWorld
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

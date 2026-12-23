@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
@@ -22,6 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\MirroredBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -100,7 +102,7 @@ final class OwnExchangeRatesTest extends TestCase
             $answer = app(DerivedFigures::class)->for($this->entity, $figure, 'quarter', CarbonImmutable::parse(self::TO));
             self::assertSame('122.000', $answer['metric']->money()?->toResponseString(), $figure.' '.$answer['metric']->detail);
 
-            $series = app(DerivedFigures::class)->seriesFor($this->entity, $figure, CarbonImmutable::parse(self::FROM), CarbonImmutable::parse(self::TO));
+            $series = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, fn (): array => app(DerivedFigures::class)->seriesFor($this->entity, $figure, CarbonImmutable::parse(self::FROM), CarbonImmutable::parse(self::TO)));
             self::assertNull($series['unavailable_reason'], $figure);
             self::assertSame(['2026-02' => '122.000000'], array_filter($series['buckets'], static fn (string $value): bool => ! BigDecimal::of($value)->isZero()), $figure);
         }
@@ -154,6 +156,7 @@ final class OwnExchangeRatesTest extends TestCase
                 'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'odoo_connection_id' => $company->odoo_connection_id,
                 'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
             ]);
+            NothingSoldBefore::of((int) $entity->id);
         }
 
         return $entity;

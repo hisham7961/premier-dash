@@ -9,6 +9,18 @@ return [
     'what_this_is' => 'Entries from this company\'s own books, as its files gave them. They are kept apart from everything read from Odoo and are never added to it.',
 
     // Which books an entity's figures come from, and what is left out of them.
+    // What the books on Odoo do not hold of some days, with the day or the number it names.
+    'lack' => [
+        'the_lines_of_these_documents_were_never_read' => 'The lines of these documents have never been read from Odoo, so what they came to may be more.',
+        'some_documents_have_no_lines_here' => 'Documents of this period with an amount and none of their lines here: :count. There may be more than this.',
+        'a_credit_note_has_no_lines_here' => 'Credit notes of this period with none of their lines here: :count. What the documents come to is not known without them.',
+        'the_books_begin_after_the_company' => 'The books on Odoo begin on :day, after the company was formed. Until somebody records that nothing was sold in the months before, there may be more than this.',
+        'the_books_begin_and_no_formation_date_is_recorded' => 'The books on Odoo begin on :day and no formation date is recorded for the company, so it may have sold something before that day.',
+        'nothing_was_ever_posted_in_the_books' => 'The books on Odoo were read and nothing was ever posted in them, and nobody has said that nothing was sold.',
+        'a_company_proposed_for_it_is_not_confirmed' => 'Companies proposed as this entity\'s and not confirmed yet: :count. What they sold and bought is left out, so there may be more than this.',
+        'the_books_were_not_read_to_the_end_of_it' => 'The books on Odoo were last read on :day. What was posted after that day is not here, so there may be more than this.',
+    ],
+
     'read_from' => [
         'odoo_and_not_own' => 'Every figure about this company is read from Odoo. The entries of its own books are left out, so that nothing is counted twice.',
         'own_entries' => 'This company is not on Odoo. Its figures are read from the entries of its own books, as far as an entry says anything.',

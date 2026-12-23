@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Obligations\FactEvidence;
@@ -206,7 +207,7 @@ final class SalesByPlaceAndCustomerTest extends TestCase
         ]];
         self::assertSame([], RuleInputs::problemsWith($inputs));
 
-        [$evidence, $gaps] = FactEvidence::gather($this->entity, $inputs, CarbonImmutable::parse('2026-12-22'));
+        [$evidence, $gaps] = app(LegalEntityContext::class)->runOnly((int) $this->entity->id, fn (): array => FactEvidence::gather($this->entity, $inputs, CarbonImmutable::parse('2026-12-22')));
 
         return [
             'answer' => RuleEvaluator::evaluate(['compare' => ['input' => 'amount', 'op' => $operator, 'value' => $value]], $inputs, $evidence)->answer,

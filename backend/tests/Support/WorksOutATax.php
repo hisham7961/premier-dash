@@ -62,6 +62,7 @@ trait WorksOutATax
             'link_state' => 'verified', 'verified_by' => $this->userWithEverything()->id, 'verified_at' => now(),
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
     }
 
     /** A posted sale of something in a category, with the tax Odoo charged on it where it charged any. */

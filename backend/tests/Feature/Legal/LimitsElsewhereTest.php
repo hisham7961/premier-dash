@@ -19,6 +19,7 @@ use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
@@ -164,6 +165,7 @@ final class LimitsElsewhereTest extends TestCase
         $this->limit($this->there, DealingFigure::SALES_TO_COUNTRY);
         $this->sold('AE', '1200');
         LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->delete();
+        LegalAccountingImport::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->delete();
 
         $page = $this->inScope(fn (): array => app(ThresholdPosition::class)->for($this->entity, CarbonImmutable::parse('2026-12-22')));
         self::assertSame([[], 'no_company_is_linked_to_this_entity_with_a_verified_link'], [$page['thresholds'], $page['may_miss']['code']]);

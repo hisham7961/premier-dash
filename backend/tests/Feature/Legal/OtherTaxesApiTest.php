@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -245,6 +246,7 @@ final class OtherTaxesApiTest extends TestCase
                 : null,
             'verified_at' => $linkState === LegalEntityCompany::VERIFIED ? now() : null,
         ]);
+        NothingSoldBefore::of((int) $entity->id);
 
         return $entity;
     }

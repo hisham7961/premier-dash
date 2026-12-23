@@ -385,7 +385,8 @@ final class OwnBooks
         $days = self::areKept($entity)
             ? self::counted($entity)->toBase()->selectRaw('min(entry_date) as first_on, max(entry_date) as last_on')->first()
             : null;
-        $kept = $days !== null;
+        // Somebody's word that nothing was sold before the books on Odoo begin is no second set of books.
+        $kept = $days !== null && (! $onOdoo || $days->first_on !== null);
 
         $said = match (true) {
             $onOdoo && $kept => 'odoo_and_not_own',

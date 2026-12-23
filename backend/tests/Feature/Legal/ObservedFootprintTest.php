@@ -15,6 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -183,6 +184,7 @@ final class ObservedFootprintTest extends TestCase
             'link_state' => $state,
             ...($state === LegalEntityCompany::VERIFIED ? ['verified_by' => $this->someone()->id, 'verified_at' => now()] : []),
         ]);
+        NothingSoldBefore::of((int) $this->entity->id);
     }
 
     private function partner(Company $of, int $id, ?string $country): void

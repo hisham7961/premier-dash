@@ -52,6 +52,7 @@ trait LinksALegalEntity
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+        NothingSoldBefore::of((int) $entity->id);
     }
 
     private function unlinkCompany(LegalEntity $entity, Company $company): void

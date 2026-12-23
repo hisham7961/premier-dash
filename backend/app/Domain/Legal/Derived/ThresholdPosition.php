@@ -18,6 +18,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
@@ -411,6 +412,7 @@ final class ThresholdPosition
                     // Which rate is missing is what somebody has to know to bring it.
                     ...($in === null ? [] : [Unavailable::MISSING_EXCHANGE_RATE]),
                 ], true) => [(string) $metric->detail, (string) $metric->detailAr],
+                in_array($computed['gap'], WindowOfBooks::CODES, true) => [(string) $metric->detail, (string) $metric->detailAr],
                 DealingFigure::exists($measures) => self::said('rule_gap_'.$computed['gap']),
                 default => [
                     'The figure this threshold is measured on could not be worked out, so it is not compared.',
@@ -455,7 +457,11 @@ final class ThresholdPosition
 
         if ($row['at_least']) {
             $row['up_to'] = $known?->most();
-            [$row['because'], $row['because_ar']] = self::said('rule_gap_'.$computed['gap']);
+            $lacks = $computed['lacks'] ?? [];
+            // Every reason there may be more, each with the day or the number it names.
+            [$row['because'], $row['because_ar']] = $lacks === []
+                ? self::said('rule_gap_'.$computed['gap'])
+                : [implode(' ', array_column($lacks, 'en')), implode(' ', array_column($lacks, 'ar'))];
         }
 
         // The most it can be, or null where nobody can say. What is certain may be past the limit
@@ -468,9 +474,11 @@ final class ThresholdPosition
         };
 
         if ($figure->isLessThan($limit) && ($most === null || $most->isGreaterThanOrEqualTo($limit))) {
-            return $this->undecided($row, ...self::said(
-                DealingFigure::exists($measures) ? 'threshold_known_apart_from_some_sales' : 'threshold_known_in_part',
-            ));
+            return $this->undecided($row, ...self::said(match (true) {
+                isset($computed['lacks']) => 'threshold_known_apart_from_what_is_missing',
+                DealingFigure::exists($measures) => 'threshold_known_apart_from_some_sales',
+                default => 'threshold_known_in_part',
+            }));
         }
 
         $row['crossed'] = $figure->isGreaterThanOrEqualTo($limit);

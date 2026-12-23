@@ -13,6 +13,7 @@ use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Legal\WindowOfBooks;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRun;
@@ -521,6 +522,14 @@ final class HistoricalAudit
                 'en' => 'This period ends before the earliest document the mirror holds for these companies, so there is nothing in it to examine. It is not reported as clean.',
                 'ar' => 'تنتهي هذه الفترة قبل أقدم مستند تحتفظ به النسخة المرآة لهذه الشركات، فلا شيء فيها يُفحَص. ولا تُذكر بوصفها سليمة.',
             ]];
+        }
+
+        // Where these books hold less of the period than happened in it, finding nothing in them would read
+        // as nothing to find.
+        $short = $isOfDocuments ? WindowOfBooks::why(WindowOfBooks::of($entity, $companies)->lacking($period->start->toDateString(), $period->end->toDateString())) : null;
+
+        if ($short !== null) {
+            return [(string) $short->reason, ['en' => (string) $short->detail, 'ar' => (string) $short->detailAr]];
         }
 
         if ($isOfTheBooks && $entity->jurisdiction_id === null) {

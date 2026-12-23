@@ -19,6 +19,7 @@ use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalDocument;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\KeepsBooks;
 use Tests\Support\LooksForAFigure;
+use Tests\Support\NothingSoldBefore;
 use Tests\Support\RecordsALegalEntity;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SignsInAfresh;
@@ -141,6 +143,35 @@ final class AuditOfEarlierYearsTest extends TestCase
         self::assertSame(array_sum($whole['periods'][1]['compared']['counts']) - 1, array_sum($seen['periods'][1]['compared']['counts']));
         // The day it was passed and the day of the registration stand in nothing that is sent.
         self::assertStringNotContainsString('2025-01-10', (string) json_encode($seen));
+    }
+
+    /** The company is ten years old and on Odoo since May 2025. What it sold from January to April is in the books it kept before. */
+    #[Test]
+    public function a_year_its_books_begin_in_is_settled_by_neither_a_limit_nor_a_tax_until_somebody_speaks_for_its_first_months(): void
+    {
+        $this->formedOn('2015-01-01');
+        LegalAccountingImport::query()->withoutLegalEntityScope()->delete();
+        $this->lawOnDuties();
+        $this->pack('FIX.profit', 'corporate_tax');
+        $this->rule(RuleOutcome::RATE, ['rate' => '9', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME], 'profit.standard', 'FIX.profit', 'corporate_tax', isLast: true);
+        $this->sold('2025-05-10', '10000.000');
+        $this->journalEntry($this->company, '2025-06-30', [['5000', '3000', '0'], ['1200', '0', '3000']]);
+        $limit = function (): ?string {
+            $rules = array_column($this->audited(AuditSubject::DUTIES, '2025')['opened']['rules'], null, 'kind');
+
+            return $rules[RuleOutcome::REGISTRATION_THRESHOLD]['duties'][0]['stands'] ?? null;
+        };
+        $profit = fn (): array => array_column($this->audited(AuditSubject::PROFIT_TAX)['periods'], null, 'key')['FY2025'];
+
+        self::assertSame(ComparedLine::NOT_SETTLED, $limit());
+        self::assertSame('not_checked', $profit()['state']);
+        self::assertStringContainsString('10 May 2025', (string) json_encode($profit()['reason']));
+
+        // Under the limit, and that is now an answer: nothing was to be registered for.
+        NothingSoldBefore::of((int) $this->entity->id);
+        self::assertSame(ComparedLine::NOT_REACHED, $limit());
+        // The books no longer hold the tax up. What is asked next is what the year before came to.
+        self::assertSame('taxable_result_not_recorded', $profit()['unavailable_reason']);
     }
 
     /** Beside a limit, and beside a registration that ended, stands the day the company registered. */
