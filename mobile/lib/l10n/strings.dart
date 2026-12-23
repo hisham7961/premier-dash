@@ -6702,19 +6702,24 @@ const Map<String, String> _en = {
       '{n} data sets have never been synchronised. Figures that rest on them are blank '
       'rather than zero, because nothing has been measured.',
   'freshness.neverSyncedOfBodyOne':
-      'One data set of this account has never been synchronised. What rests on it is missing from the figures here, which is not the same as zero.',
+      'One data set of this account has never been synchronised. What rests on it is missing '
+      'from the figures here, which is not the same as zero.',
   'freshness.neverSyncedOfBody':
-      '{n} data sets of this account have never been synchronised. What rests on them is missing from the figures here, which is not the same as zero.',
+      '{n} data sets of this account have never been synchronised. What rests on them is '
+      'missing from the figures here, which is not the same as zero.',
   'freshness.neverSyncedOfBodyAll':
-      'Nothing has been read from this account yet. What it holds is missing from the figures here, which is not the same as zero.',
+      'Nothing has been read from this account yet. What it holds is missing from the figures '
+      'here, which is not the same as zero.',
   'freshness.ofAccount': '{what}: {account}',
   'freshness.oldestOf': 'the oldest of {n} accounts',
   'freshness.demoOfBody':
       'What comes from this account is generated for demonstration and is not your business data.',
-  'freshness.staleOfBody': 'This account was last refreshed {age}. What comes from it is from then, not from now.',
+  'freshness.staleOfBody':
+      'This account was last refreshed {age}. What comes from it is from then, not from now.',
   'freshness.switchedOffTitle': 'Account switched off',
   'freshness.switchedOffBody':
-      'It was last read {age}, and its figures are from then. Nothing is read from it until somebody switches it on again.',
+      'It was last read {age}, and its figures are from then. Nothing is read from it until '
+      'somebody switches it on again.',
   'freshness.neverSyncedBodyAll':
       'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
 
@@ -7853,6 +7858,8 @@ const Map<String, String> _en = {
       'An account is added from the dashboard on a computer, because adding one installs a '
       'key. This screen reads what is connected.',
   'odoo.account': 'Account',
+  'odoo.which': 'Odoo account',
+  'odoo.switchedOff': '{name} (switched off)',
   'odoo.reading': 'Reading',
   'odoo.disabled': 'Disabled',
   'odoo.demo': 'Fixtures, not your server',
@@ -7907,14 +7914,19 @@ const Map<String, String> _en = {
   'odoo.capabilityState.passed': 'Verified',
   'odoo.capabilityState.failed': 'Failed',
   'odoo.capabilityState.not_attempted': 'Not tested',
-  'odoo.healthUnchecked': 'Never checked',
-  'odoo.healthCheckedAt': 'Checked {date}',
-  'odoo.healthFailures': 'Failures in a row',
-  'odoo.circuitOpen': 'Paused after repeated failures',
+  'odoo.healthUnchecked': 'Never read or tested',
+  'odoo.lastAsked': 'Last read or tested {when}',
+  'odoo.inARow': '{n} failures in a row',
+  'odoo.inARowOne': 'one failure',
+  'odoo.pausedUntil':
+      'Paused after repeated failures, so that a server in trouble is left alone. It is asked '
+      'again from {when}.',
+  'odoo.pausedTrying':
+      'Paused after repeated failures. The next request decides whether it goes on.',
   'odoo.states.healthy': 'Healthy',
   'odoo.states.degraded': 'Degraded',
   'odoo.states.failing': 'Failing',
-  'odoo.states.unknown': 'Not known',
+  'odoo.states.unknown': 'Not checked yet',
 
   'odoo.companies': 'Companies in this account',
   'odoo.companiesNone': 'This account holds no company yet.',
@@ -7928,11 +7940,12 @@ const Map<String, String> _en = {
   'odoo.nErrors': '{n} unresolved synchronisation errors',
   'odoo.nErrorsOne': '1 unresolved synchronisation error',
   'odoo.noErrors': 'No unresolved synchronisation errors.',
-  'odoo.diagnosis.blocked': 'This account is not ready to synchronise',
+  'odoo.diagnosis.blocked': 'This account is not synchronised for now',
   'odoo.diagnosis.nextStep': 'Next step',
   'odoo.diagnosis.whatToDo': 'What to do',
   'odoo.diagnosis.threw': 'What threw',
   'odoo.diagnosis.stage': 'Where in the step',
+  'odoo.diagnosis.said': 'What it said',
   'odoo.diagnosis.nDatasets': '{n} data sets are failing on this',
   'odoo.diagnosis.nDatasetsOne': '1 data set is failing on this',
 
@@ -7972,6 +7985,115 @@ const Map<String, String> _en = {
   'odoo.removalNotHere':
       'Nothing is added, changed or removed from this phone. The dashboard on a computer is '
       'where an account is edited.',
+
+  // The reading of one account, in the words of the web's own page about it.
+  'accountSync.open': 'Open its synchronisation',
+  'accountSync.compare': 'Compare it with its Odoo',
+  'accountSync.openAccount': 'Open the account',
+  'accountSync.setupOnTheWeb': 'The setup is continued on the web.',
+  'accountSync.lastSync': 'Last successful synchronisation',
+  'accountSync.neverSync': 'Nothing has ever come across from this account.',
+  'accountSync.readNow': 'Incremental sync',
+  'accountSync.readNowHint':
+      'Records Odoo changed since the last run. Does not import older history.',
+  'accountSync.queued': 'Queued. Progress appears below.',
+  'accountSync.first.title': 'First complete reading',
+  'accountSync.first.notBegun':
+      'It has not begun. Until it has ended, the figures of this account are incomplete.',
+  'accountSync.first.underWay':
+      '{arrived} of {datasets} data sets have arrived. Until it has ended, the figures of this '
+      'account are incomplete.',
+  'accountSync.first.endedWithout': 'It ended on {date}. {n} data sets did not arrive.',
+  'accountSync.first.endedWithoutOne': 'It ended on {date}. One data set did not arrive.',
+  'accountSync.first.on_its_way': 'Tried again',
+  'accountSync.first.refused': 'Refused',
+  'accountSync.first.keeps_failing': 'Keeps failing',
+  'accountSync.first.toCome': 'Still to come: {names}.',
+  'accountSync.first.waiting': 'Alerts that wait',
+  'accountSync.first.waitingWhy':
+      'With half of the books they would be wrong, or news of years ago. They begin by '
+      'themselves once the reading has ended, and the alerts about companies of other accounts '
+      'do not wait.',
+  'accountSync.first.waitingWithout':
+      'They are worked out from what did not arrive. Everything else is told of as usual.',
+  'accountSync.failing': 'What is failing',
+  'accountSync.permanent': 'Will not fix itself',
+  'accountSync.transient': 'May work on the next attempt',
+  'accountSync.run.now': 'Current run',
+  'accountSync.run.last': 'Last run',
+  'accountSync.run.steps': 'Data sets {done} of {total}',
+  'accountSync.run.failed': '{n} failed',
+  'accountSync.run.current': 'Reading now',
+  'accountSync.mode.incremental': 'Incremental',
+  'accountSync.mode.initial': 'Full historical import',
+  'accountSync.mode.backfill': 'Historical backfill',
+  'accountSync.mode.reconcile': 'Reconciliation',
+  'accountSync.mode.retry': 'Retry failed',
+  'accountSync.mode.discovery': 'Field discovery',
+  'accountSync.mode.verify': 'Verification',
+  'accountSync.runState.queued': 'Queued',
+  'accountSync.runState.running': 'Running',
+  'accountSync.runState.succeeded': 'Finished',
+  'accountSync.runState.partial': 'Finished with failures',
+  'accountSync.runState.failed': 'Failed',
+  'accountSync.runState.abandoned': 'Stopped responding',
+  'accountSync.sets': 'Data sets',
+  'accountSync.lastSuccess': 'Last success {when}',
+  'accountSync.state.fresh': 'Up to date',
+  'accountSync.state.stale': 'Behind',
+  'accountSync.state.failing': 'Failing',
+  'accountSync.state.never_synced': 'Never run',
+
+  'reconciliation.title': 'Source reconciliation',
+  'reconciliation.subtitle':
+      'The same figure asked of Odoo and of the mirror, side by side. Neither is adjusted to '
+      'meet the other.',
+  'reconciliation.headline': 'Comparisons that disagree',
+  'reconciliation.ofComparisons': 'of {n} comparisons',
+  'reconciliation.withheld':
+      'Whether the two sides agree is shown, and how much each says is withheld. {why}',
+  'reconciliation.run': 'Run a comparison',
+  'reconciliation.runConfirm':
+      'Start a read-only comparison of {name} with its Odoo? It aggregates the source in passes '
+      'and saves its place, so an interrupted run resumes rather than restarting. Nothing is '
+      'written to Odoo.',
+  'reconciliation.queued': 'Comparison queued',
+  'reconciliation.export': 'Export discrepancies',
+  'reconciliation.neverTitle': 'Nothing has been compared yet',
+  'reconciliation.needsPermission':
+      'Running a comparison needs the permission for running a synchronisation.',
+  'reconciliation.emptyTitle': 'No comparison rows for your companies',
+  'reconciliation.emptyBody':
+      'The last comparison of this account says nothing about {companies}. It was made before '
+      'they were kept here, or it ended before it reached them.',
+  'reconciliation.emptyNoCompany':
+      'Its comparisons are about companies, and you may see none of the companies kept in this '
+      'account.',
+  'reconciliation.emptySoFar': 'The comparison is running and has not reached them yet.',
+  'reconciliation.differTitle': '{n} disagree',
+  'reconciliation.differBody':
+      'A difference confined to the oldest months is usually import history that does not reach '
+      'that far. A difference in the current month is usually a step behind its schedule.',
+  'reconciliation.progress': '{done} of {total} units compared',
+  'reconciliation.sourceReads': 'Reads against Odoo',
+  'reconciliation.finished': 'Finished',
+  'reconciliation.compared': 'What was compared',
+  'reconciliation.notCompared': 'Not compared',
+  'reconciliation.column.company': 'Company',
+  'reconciliation.column.odoo': 'Odoo',
+  'reconciliation.column.mirror': 'Premier',
+  'reconciliation.column.difference': 'Difference',
+  'reconciliation.column.worst': 'Largest difference',
+  'reconciliation.status.agrees': 'Agrees',
+  'reconciliation.status.differs': 'Differs',
+  'reconciliation.status.source_unavailable': 'Odoo did not answer',
+  'reconciliation.status.access_restricted': 'Not readable',
+  'reconciliation.status.unverifiable': 'Not verifiable',
+  'reconciliation.status.not_attempted': 'Not attempted',
+  'reconciliation.state.running': 'Running',
+  'reconciliation.state.complete': 'Complete',
+  'reconciliation.state.failed': 'Failed',
+  'reconciliation.state.stopped': 'Stopped',
   'update.appTitle': 'Update required',
   'update.appBody':
       'This version of the app is older than the server and would show figures incorrectly. '
@@ -9580,6 +9702,7 @@ const Map<String, String> _en = {
   // rather than left for whoever adds the entry, so that change is one line and an import:
   // `shell_screen.dart` belongs to another cluster. Settings reaches the screen meanwhile.
   'nav.odooAccounts': 'Odoo accounts',
+  'nav.synchronisation': 'Synchronisation',
   'nav.errors': 'Errors',
   // V4-OPS: the Google and Apple accounts that can open this one.
   'settings.federated.title': 'Linked sign-in accounts',
@@ -19592,13 +19715,15 @@ const Map<String, String> _ar = {
   'freshness.neverSyncedOfBodyTwo': 'مجموعتا بيانات من هذا الحساب لم تُزامَنا قط. وما يُبنى عليهما غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.neverSyncedOfBodyFew': '{n} مجموعات بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.neverSyncedOfBody': '{n} مجموعة بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
-  'freshness.neverSyncedOfBodyAll': 'لم يُقرأ شيء من هذا الحساب بعد. وما فيه غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBodyAll':
+      'لم يُقرأ شيء من هذا الحساب بعد. وما فيه غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.ofAccount': '{what}: {account}',
   'freshness.oldestOfTwo': 'الأقدم بين حسابين',
   'freshness.oldestOfFew': 'الأقدم بين {n} حسابات',
   'freshness.oldestOf': 'الأقدم بين {n} حساباً',
   'freshness.demoOfBody': 'ما يأتي من هذا الحساب مولّد للعرض، وليس بيانات شركتك.',
-  'freshness.staleOfBody': 'آخر تحديث لهذا الحساب كان {age}. وما يأتي منه من تلك اللحظة وليس من الآن.',
+  'freshness.staleOfBody':
+      'آخر تحديث لهذا الحساب كان {age}. وما يأتي منه من تلك اللحظة وليس من الآن.',
   'freshness.switchedOffTitle': 'حساب مُوقف',
   'freshness.switchedOffBody': 'آخر قراءة له كانت {age}، وأرقامه من تلك اللحظة. ولا يُقرأ منه شيء إلى أن يشغّله أحدهم من جديد.',
   'freshness.neverSyncedBodyAll': 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
@@ -20741,6 +20866,8 @@ const Map<String, String> _ar = {
       'يُضاف الحساب من اللوحة على الحاسوب، لأن إضافته تعني تثبيت مفتاح. وهذه الشاشة تقرأ ما '
       'هو متصل.',
   'odoo.account': 'الحساب',
+  'odoo.which': 'حساب أودو',
+  'odoo.switchedOff': '{name} (مُوقف)',
   'odoo.reading': 'يقرأ',
   'odoo.disabled': 'معطَّل',
   'odoo.demo': 'بيانات تجريبية لا خادمك',
@@ -20793,14 +20920,20 @@ const Map<String, String> _ar = {
   'odoo.capabilityState.passed': 'متحقِّقة',
   'odoo.capabilityState.failed': 'أخفقت',
   'odoo.capabilityState.not_attempted': 'لم تُختبَر',
-  'odoo.healthUnchecked': 'لم يُفحص بعد',
-  'odoo.healthCheckedAt': 'فُحص في {date}',
-  'odoo.healthFailures': 'إخفاقات متتالية',
-  'odoo.circuitOpen': 'موقوف مؤقتاً بعد إخفاقات متتالية',
+  'odoo.healthUnchecked': 'لم يُقرأ ولم يُختبر بعد',
+  'odoo.lastAsked': 'آخر قراءة أو اختبار {when}',
+  'odoo.inARow': '{n} إخفاقاً متتالياً',
+  'odoo.inARowOne': 'إخفاق واحد',
+  'odoo.inARowTwo': 'إخفاقان متتاليان',
+  'odoo.inARowFew': '{n} إخفاقات متتالية',
+  'odoo.pausedUntil':
+      'متوقف مؤقتاً بعد إخفاقات متكررة، كي يُترك الخادم المتعثر وشأنه. ويُسأل من جديد ابتداءً '
+      'من {when}.',
+  'odoo.pausedTrying': 'متوقف مؤقتاً بعد إخفاقات متكررة. والطلب التالي يقرر إن كان يستمر.',
   'odoo.states.healthy': 'سليم',
-  'odoo.states.degraded': 'متراجع',
-  'odoo.states.failing': 'متعثّر',
-  'odoo.states.unknown': 'غير معروف',
+  'odoo.states.degraded': 'متذبذب',
+  'odoo.states.failing': 'متعثر',
+  'odoo.states.unknown': 'لم يُفحص بعد',
 
   'odoo.companies': 'شركات هذا الحساب',
   'odoo.companiesNone': 'لا يحمل هذا الحساب أي شركة بعد.',
@@ -20816,11 +20949,12 @@ const Map<String, String> _ar = {
   'odoo.nErrorsTwo': 'خطآ مزامنة غير معالَجين',
   'odoo.nErrorsFew': '{n} أخطاء مزامنة غير معالَجة',
   'odoo.noErrors': 'لا أخطاء مزامنة غير معالَجة.',
-  'odoo.diagnosis.blocked': 'هذا الحساب غير جاهز للمزامنة',
+  'odoo.diagnosis.blocked': 'هذا الحساب لا يُزامَن حالياً',
   'odoo.diagnosis.nextStep': 'الخطوة التالية',
   'odoo.diagnosis.whatToDo': 'ما العمل',
   'odoo.diagnosis.threw': 'ما الذي أُلقي',
   'odoo.diagnosis.stage': 'أين من الخطوة',
+  'odoo.diagnosis.said': 'ما قاله',
   'odoo.diagnosis.nDatasets': '{n} مجموعات بيانات تُخفق على هذا',
   'odoo.diagnosis.nDatasetsOne': 'مجموعة بيانات واحدة تُخفق على هذا',
   'odoo.diagnosis.nDatasetsTwo': 'مجموعتا بيانات تُخفقان على هذا',
@@ -20858,6 +20992,109 @@ const Map<String, String> _ar = {
   'odoo.removalNotHere':
       'لا شيء يُضاف أو يُعدَّل أو يُزال من هذا الهاتف. اللوحة على الحاسوب هي مكان تعديل '
       'الحساب.',
+
+  'accountSync.open': 'افتح مزامنته',
+  'accountSync.compare': 'قارنه بأودو الخاص به',
+  'accountSync.openAccount': 'افتح الحساب',
+  'accountSync.setupOnTheWeb': 'يُستكمل الإعداد من الويب.',
+  'accountSync.lastSync': 'آخر مزامنة ناجحة',
+  'accountSync.neverSync': 'لم يأتِ شيء من هذا الحساب قط.',
+  'accountSync.readNow': 'مزامنة تزايدية',
+  'accountSync.readNowHint':
+      'السجلات التي غيّرها أودو منذ آخر تشغيل. لا تستورد السجل التاريخي الأقدم.',
+  'accountSync.queued': 'أُضيف إلى قائمة الانتظار. يظهر التقدم أدناه.',
+  'accountSync.first.title': 'القراءة الكاملة الأولى',
+  'accountSync.first.notBegun': 'لم تبدأ بعد. وإلى أن تنتهي تبقى أرقام هذا الحساب ناقصة.',
+  'accountSync.first.underWay':
+      'وصلت {arrived} من {datasets} مجموعة بيانات. وإلى أن تنتهي القراءة تبقى أرقام هذا الحساب '
+      'ناقصة.',
+  'accountSync.first.endedWithout': 'انتهت في {date}. ولم تصل {n} مجموعة بيانات.',
+  'accountSync.first.endedWithoutOne': 'انتهت في {date}. ولم تصل مجموعة بيانات واحدة.',
+  'accountSync.first.endedWithoutTwo': 'انتهت في {date}. ولم تصل مجموعتا بيانات.',
+  'accountSync.first.endedWithoutFew': 'انتهت في {date}. ولم تصل {n} مجموعات بيانات.',
+  'accountSync.first.on_its_way': 'تُعاد المحاولة',
+  'accountSync.first.refused': 'رُفضت',
+  'accountSync.first.keeps_failing': 'تُخفق كل مرة',
+  'accountSync.first.toCome': 'ما زالت في الطريق: {names}.',
+  'accountSync.first.waiting': 'تنبيهات تنتظر',
+  'accountSync.first.waitingWhy':
+      'مع نصف الدفاتر تكون خاطئة، أو أخباراً من سنين مضت. وتبدأ من تلقاء نفسها متى انتهت '
+      'القراءة، ولا تنتظر التنبيهات عن شركات الحسابات الأخرى.',
+  'accountSync.first.waitingWithout': 'تُحتسب مما لم يصل. وما عداها يُبلَّغ به كالمعتاد.',
+  'accountSync.failing': 'ما الذي يُخفق',
+  'accountSync.permanent': 'لن يُصلح نفسه',
+  'accountSync.transient': 'قد ينجح في المحاولة التالية',
+  'accountSync.run.now': 'التشغيل الحالي',
+  'accountSync.run.last': 'آخر تشغيل',
+  'accountSync.run.steps': 'مجموعات البيانات {done} من {total}',
+  'accountSync.run.failed': 'أخفق منها {n}',
+  'accountSync.run.current': 'يُقرأ الآن',
+  'accountSync.mode.incremental': 'تزايدية',
+  'accountSync.mode.initial': 'استيراد تاريخي كامل',
+  'accountSync.mode.backfill': 'استكمال السجل التاريخي',
+  'accountSync.mode.reconcile': 'مطابقة',
+  'accountSync.mode.retry': 'إعادة المحاولة للفاشلة',
+  'accountSync.mode.discovery': 'اكتشاف الحقول',
+  'accountSync.mode.verify': 'تحقق',
+  'accountSync.runState.queued': 'في الانتظار',
+  'accountSync.runState.running': 'قيد التشغيل',
+  'accountSync.runState.succeeded': 'انتهى',
+  'accountSync.runState.partial': 'انتهى مع إخفاقات',
+  'accountSync.runState.failed': 'فشل',
+  'accountSync.runState.abandoned': 'توقف عن الاستجابة',
+  'accountSync.sets': 'مجموعات البيانات',
+  'accountSync.lastSuccess': 'آخر نجاح {when}',
+  'accountSync.state.fresh': 'محدّث',
+  'accountSync.state.stale': 'متأخر',
+  'accountSync.state.failing': 'متعثر',
+  'accountSync.state.never_synced': 'لم تُشغَّل بعد',
+
+  'reconciliation.title': 'مطابقة المصدر',
+  'reconciliation.subtitle':
+      'الرقم نفسه مسؤولاً عنه أودو والمرآة، جنباً إلى جنب. ولا يُعدَّل أيٌّ منهما ليوافق الآخر.',
+  'reconciliation.headline': 'مقارنات غير متطابقة',
+  'reconciliation.ofComparisons': 'من {n} مقارنة',
+  'reconciliation.withheld':
+      'يظهر هنا هل يتطابق الجانبان، ويُحجب ما يذكره كل منهما من مبالغ. {why}',
+  'reconciliation.run': 'شغّل مقارنة',
+  'reconciliation.runConfirm':
+      'هل تبدأ مقارنة للقراءة فقط بين {name} وأودو الخاص به؟ تُجمّع المصدر على دفعات وتحفظ '
+      'موضعها، فتستأنف المقارنة المتوقفة ولا تبدأ من جديد. ولا يُكتب شيء إلى أودو.',
+  'reconciliation.queued': 'أُدرجت المقارنة في الطابور',
+  'reconciliation.export': 'صدّر الفروق',
+  'reconciliation.neverTitle': 'لم تجرِ أي مقارنة بعد',
+  'reconciliation.needsPermission': 'تشغيل المقارنة يحتاج صلاحية تشغيل المزامنة.',
+  'reconciliation.emptyTitle': 'لا توجد صفوف مقارنة لشركاتك',
+  'reconciliation.emptyBody':
+      'آخر مقارنة لهذا الحساب لا تذكر شيئاً عن {companies}. فقد جرت قبل أن تُحفظ هنا، أو انتهت '
+      'قبل أن تبلغها.',
+  'reconciliation.emptyNoCompany':
+      'مقارناته عن شركات، ولا يحق لك رؤية أي من الشركات المحفوظة في هذا الحساب.',
+  'reconciliation.emptySoFar': 'المقارنة جارية ولم تبلغها بعد.',
+  'reconciliation.differTitle': '{n} غير متطابقة',
+  'reconciliation.differBody':
+      'الفرق المحصور في أقدم الأشهر هو غالباً تاريخ استيراد لا يمتد إلى هناك. والفرق في الشهر '
+      'الجاري هو غالباً خطوة متأخرة عن جدولها.',
+  'reconciliation.progress': 'قورنت {done} من {total} وحدة',
+  'reconciliation.sourceReads': 'قراءات من أودو',
+  'reconciliation.finished': 'انتهت',
+  'reconciliation.compared': 'ما قورن',
+  'reconciliation.notCompared': 'لم تُقارن',
+  'reconciliation.column.company': 'الشركة',
+  'reconciliation.column.odoo': 'أودو',
+  'reconciliation.column.mirror': 'بريمير',
+  'reconciliation.column.difference': 'الفرق',
+  'reconciliation.column.worst': 'أكبر فرق',
+  'reconciliation.status.agrees': 'متطابق',
+  'reconciliation.status.differs': 'مختلف',
+  'reconciliation.status.source_unavailable': 'لم يُجب أودو',
+  'reconciliation.status.access_restricted': 'غير قابل للقراءة',
+  'reconciliation.status.unverifiable': 'غير قابل للتحقق',
+  'reconciliation.status.not_attempted': 'لم تُحاوَل',
+  'reconciliation.state.running': 'جارية',
+  'reconciliation.state.complete': 'مكتملة',
+  'reconciliation.state.failed': 'فشلت',
+  'reconciliation.state.stopped': 'أُوقفت',
   'update.appTitle': 'مطلوب تحديث',
   'update.appBody':
       'هذه النسخة من التطبيق أقدم من الخادم وستعرض الأرقام بشكل غير صحيح. '
@@ -22532,6 +22769,7 @@ const Map<String, String> _ar = {
   // جودة البيانات — البند ٣٠، على الهاتف.
   'nav.dataQuality': 'جودة البيانات',
   'nav.odooAccounts': 'حسابات أودو',
+  'nav.synchronisation': 'المزامنة',
   'nav.errors': 'الأعطال',
   // V4-OPS: حسابات جوجل وآبل التي يمكنها فتح هذا الحساب.
   'settings.federated.title': 'حسابات الدخول المربوطة',
