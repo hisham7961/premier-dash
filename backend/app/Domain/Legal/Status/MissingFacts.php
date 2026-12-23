@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -131,7 +132,11 @@ final class MissingFacts
         // Whom it dealt with. Some of these stand beside a figure that may be more than what is certain.
         'the_reader_may_not_see_this_part_of_the_books' => self::ASK_FOR_ACCESS,
         'the_rule_does_not_say_which_country' => self::CORRECT_RULE,
+        'the_rule_does_not_say_which_state' => self::CORRECT_RULE,
+        'the_state_is_not_on_the_register_of_places' => self::CORRECT_RULE,
         'some_customers_have_no_country_on_record' => self::COMPLETE_IN_ODOO,
+        'some_customers_have_no_state_on_record' => self::COMPLETE_IN_ODOO,
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => self::COMPLETE_IN_ODOO,
         'only_payments_recorded_in_odoo_are_counted' => self::CHECK_THE_BANK,
         'odoo_does_not_say_which_payments_are_transfers' => self::CHECK_THE_BANK,
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => self::CHECK_THE_BANK,
@@ -154,6 +159,7 @@ final class MissingFacts
         'no_registration_in_this_jurisdiction_states_a_date' => self::RECORD,
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
         self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
+        FilingCycles::NO_FIRST_DAY => self::RECORD,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -247,7 +253,7 @@ final class MissingFacts
 
             foreach ($missing as $piece) {
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
-                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? '', $piece['why']['code']]);
+                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -292,6 +298,7 @@ final class MissingFacts
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
             // Sales to one country and sales to another are two figures, and two things to find.
             'country' => $source === RuleInputs::FROM_DERIVED ? ($declared['country'] ?? null) : null,
+            'state' => $source === RuleInputs::FROM_DERIVED ? ($declared['state'] ?? null) : null,
             'called' => self::called($declared)
                 // What a person is asked has no page of its own whose words could be used instead.
                 ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),

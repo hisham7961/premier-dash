@@ -12,7 +12,6 @@ use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
-use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -162,11 +161,10 @@ final class EntityEntriesController extends EntityRecordController
     /** @return array<string, mixed> */
     private function present(LegalAccountingImport $entry, EntityRecords $records): array
     {
-        $line = static fn (string $side): ?LegalAccountingEntry => $entry->entries->first(static fn (LegalAccountingEntry $one): bool => ! BigDecimal::of((string) $one->{$side})->isZero());
         $account = static fn (?LegalAccountingEntry $one): ?array => $one === null ? null : [
             'code' => $one->account_code, 'name' => $one->account_name, 'type' => ['key' => $one->account_type, ...Words::name('legal_books.types.'.$one->account_type)],
         ];
-        $debit = $line('debit');
+        $debit = $entry->lineOn('debit');
 
         return [
             'id' => (int) $entry->id,
@@ -174,7 +172,7 @@ final class EntityEntriesController extends EntityRecordController
             'amount' => $debit?->debit,
             'currency' => $debit?->currency,
             'debit' => $account($debit),
-            'credit' => $account($line('credit')),
+            'credit' => $account($entry->lineOn('credit')),
             'description' => $debit?->description,
             'reference' => $debit?->reference,
             'source_note' => $entry->source_note,

@@ -48,6 +48,15 @@ return [
         'awaits_its_pack' => 'Approved, its pack is not published',
     ],
 
+    // What a person may say of a version by hand.
+    'mark' => [
+        'researched' => 'Being looked into',
+        'draft' => 'Being written',
+        'verified' => 'Checked against its text',
+        'unavailable' => 'Looked for and not available',
+        'unsupported' => 'Cannot be held here',
+    ],
+
     // How far a subject, a rule or a pack has come.
     'standing' => [
         'in_force' => 'In force',
@@ -271,6 +280,8 @@ return [
         'form_code' => 'Short code',
         'frequency' => 'How often',
         'channel' => 'Where it is done',
+        'authority' => 'Authority it goes to',
+        'abroad_too' => 'Also asks about what happened in other countries',
         'first_period_after_registration' => 'Starts with the first period after registration',
         'years' => 'Years',
         'months' => 'Months',
@@ -305,6 +316,8 @@ return [
         'called' => 'As a reader should see it.',
         'dated_by' => 'The key of a rule in this same pack.',
         'names' => 'As the text writes it. Leave it out where the text speaks of all of them.',
+        'authority' => 'As the text names it. Leave it out where the text names none.',
+        'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
     ],
@@ -320,6 +333,8 @@ return [
         'year' => 'A year',
         'calendar_year' => 'The calendar year',
         'fiscal_year' => 'The financial year',
+        'fiscal_half_year' => 'Half of the financial year',
+        'fiscal_quarter' => 'A quarter of the financial year',
         'since_inception' => 'All the time since it began',
         'per_transaction' => 'Each transaction',
         'rolling' => '{1} The last month|[2,*] The last :count months',
@@ -332,6 +347,8 @@ return [
         'year' => ':what in a year',
         'calendar_year' => ':what in the calendar year',
         'fiscal_year' => ':what in the financial year',
+        'fiscal_half_year' => ':what in half of the financial year',
+        'fiscal_quarter' => ':what in a quarter of the financial year',
         'since_inception' => ':what since it began',
         'per_transaction' => ':what in each transaction',
         'rolling' => '{1} :what over the last month|[2,*] :what over the last :count months',
@@ -344,6 +361,8 @@ return [
         'year' => 'Every year',
         'calendar_year' => 'Every calendar year',
         'fiscal_year' => 'Every financial year',
+        'fiscal_half_year' => 'Every half of the financial year',
+        'fiscal_quarter' => 'Every quarter of the financial year',
         'since_inception' => 'Once',
         'per_transaction' => 'For each transaction',
         'rolling' => '{1} Every month|[2,*] Every :count months',
@@ -450,6 +469,10 @@ return [
         'first_sale_into_a_market' => 'It first sells to a customer in a country',
         'share_transfer' => 'Shares change hands',
         'first_dealing_within_the_group' => 'It first deals with another entity of the same owner',
+        'product_report' => 'A report reaches it that a product harmed somebody',
+        'serious_product_report' => 'A report reaches it that a product seriously harmed somebody',
+        'product_recall' => 'It opens a case to take a product back',
+        'product_correction' => 'It opens a case to put a product right where it is',
     ],
     // What a duty follows from, and why nobody can say that it was the first.
     'happened' => [
@@ -462,10 +485,16 @@ return [
         'first_sale_into_a_market' => 'It follows from the first sale the books hold to a customer in :country, on :day.',
         'share_transfer' => 'It follows from shares changing hands on :day.',
         'first_dealing_within_the_group' => 'It follows from the first dealing the books hold with another entity of the same owner, on :day.',
+        'product_report' => 'It follows from a report of :day that a product harmed somebody.',
+        'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
+        'product_recall' => 'It follows from a case of :day to take a product back.',
+        'product_correction' => 'It follows from a case of :day to put a product right where it is.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
         'a_sale_says_no_country' => 'An earlier sale names no country, and it may have been to this one.',
+        'the_case_names_no_market' => 'The case names no country, so nobody can say whether it happened here.',
+        'nobody_has_said_how_serious_it_was' => 'Nobody has recorded how serious the harm was, so this may not be such a report.',
     ],
     // What a pass over an entity could not work out, for whoever reads what the night came to.
     'not_worked_out' => [
@@ -473,6 +502,7 @@ return [
         'two_versions_of_the_rule_claim_the_date' => 'Two approved versions of “:rule” cover the same day, so nothing was worked out from either.',
         'the_rule_states_no_period' => '“:rule” does not say how often it comes round, so no duty was made from it.',
         'no_period_could_be_placed' => '“:rule” runs on a period that could not be placed on the calendar. The financial year of the entity may not be on record.',
+        'nobody_recorded_when_its_periods_begin' => 'The authority gave the registration behind “:rule” periods of its own. Nobody has recorded a day one of them begins, so no return could be placed.',
         'obligation_key_too_long' => 'The name “:rule” is kept under is too long, so no duty was made from it.',
         'the_exemption_names_no_obligation' => 'The relief “:rule” does not say which duty it takes away, so it was not applied.',
         'the_exemption_states_no_scope' => 'The relief “:rule” does not say how far it reaches, so it was not applied.',
@@ -480,6 +510,7 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'other' => 'Something kept “:rule” from being worked out.',
     ],
     'renewable' => [
@@ -726,6 +757,8 @@ return [
         'not_a_url' => 'Give a full web address that starts with https.',
         'not_a_language_code' => 'Give the language by its two letters, such as ar.',
         'too_long' => 'One of the answers is too long.',
+        'missing:switched_off_because' => 'Say why the place is switched off. Every company there stops being given new duties from its rules.',
+        'too_long:switched_off_because' => 'The reason can have up to 500 letters.',
         'jurisdiction_is_in_use' => 'Records rest on this place, so it cannot be removed.',
         'authority_is_in_use' => 'Records rest on this authority, so it cannot be removed.',
         'always_is_only_true' => 'A rule with no condition holds for everybody. It cannot be written to hold for nobody.',
@@ -809,6 +842,8 @@ return [
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
+        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'a_set_is_not_read_from_a_sensitive_kind' => 'This record is protected, so a rule cannot read all of its values at once.',
         'a_set_is_not_recorded_for_this_kind' => 'This record keeps one state at a time, so there is no list to read.',
         'float_is_not_exact' => 'Write figures exactly, as they are in the text.',

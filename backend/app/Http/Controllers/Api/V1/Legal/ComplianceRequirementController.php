@@ -13,8 +13,10 @@ use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ListAcross;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
@@ -42,6 +44,24 @@ class ComplianceRequirementController extends Controller
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
+        return response()->json($this->list($request, $entity));
+    }
+
+    /** What is asked of every company that was asked about, the law first and what falls due soonest first in it. */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity),
+            static fn (array $row): array => [array_search($row['source_class'], Words::SOURCE_CLASSES, true), $row['due_on'] ?? '9999-12-31', $row['id']],
+            counts: ['total', 'by_status', 'names_no_place', 'names_no_activity'],
+            same: ['words'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity): array
+    {
         $data = $request->validate([
             'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
             'workspace' => ['sometimes', 'string', 'in:'.implode(',', ComplianceModule::WORKSPACES)],
@@ -50,19 +70,23 @@ class ComplianceRequirementController extends Controller
             'record_id' => ['sometimes', 'integer'],
             'include_retired' => ['sometimes', 'boolean'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $reader = $this->reader($request);
         $disclosure = RequirementDisclosure::visibleTo($reader);
+        [$place, $activity] = [$data['jurisdiction_id'] ?? null, $data['activity_code'] ?? null];
 
-        $scope = ComplianceRequirement::query()
+        $asked = ComplianceRequirement::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('module_key', $this->readableModules($reader))
             ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
             ->when($data['workspace'] ?? null, fn (Builder $q, string $workspace) => $q->whereIn('module_key', array_keys(ComplianceModuleRegistry::in($workspace))))
             ->when($data['record_id'] ?? null, fn (Builder $q, int $id) => $q->where('compliance_record_id', $id))
-            ->when($data['jurisdiction_id'] ?? null, fn (Builder $q, int|string $id) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id)))
             ->when(! $request->boolean('include_retired'), fn (Builder $q) => $q->whereNull('retired_at'));
+        $scope = (clone $asked)
+            ->when($place, fn (Builder $q, int|string $id) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id)))
+            ->when($activity, fn (Builder $q, string $code) => $q->whereJsonContains('activity_codes', $code));
 
         $rows = (clone $scope)
             ->when($data['source_class'] ?? null, fn (Builder $q, string $class) => $q->where('source_class', $class))
@@ -78,7 +102,7 @@ class ComplianceRequirementController extends Controller
         // Counted before the class and status are chosen, so the counts beside the choices stand still.
         $all = (clone $scope)->whereNull('retired_at')->get(['id', 'source_class', 'status']);
 
-        return response()->json([
+        return [
             'data' => $rows->map(fn (ComplianceRequirement $row): array => $disclosure->line($row))->values()->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
@@ -86,9 +110,12 @@ class ComplianceRequirementController extends Controller
                 'total' => $all->count(),
                 'by_source' => RequirementSummary::bySource($all),
                 'by_status' => RequirementSummary::counts($all),
+                // Left out by a country or an activity because they name none, and so not ruled out by it.
+                'names_no_place' => $place === null ? 0 : (clone $asked)->whereNull('jurisdiction_id')->count(),
+                'names_no_activity' => $activity === null ? 0 : (clone $asked)->whereJsonLength('activity_codes', 0)->count(),
                 'words' => self::requirementWords(),
             ],
-        ]);
+        ];
     }
 
     public function show(Request $request, LegalEntity $entity, ComplianceRequirement $requirement): JsonResponse
@@ -249,9 +276,11 @@ class ComplianceRequirementController extends Controller
     private function answer(Request $request, ComplianceRequirement $requirement, int $status = 200): JsonResponse
     {
         $requirement->load(RequirementDisclosure::WITH);
+        $reader = $this->reader($request);
 
         $body = [
-            'data' => RequirementDisclosure::visibleTo($this->reader($request))->full($requirement),
+            // Who was asked to review it, by when, and whether they did.
+            'data' => RequirementDisclosure::visibleTo($reader)->full($requirement) + ['work' => WorkAbout::of($requirement, $reader)],
             'meta' => ['legal_entity_id' => (int) $requirement->legal_entity_id, 'words' => self::requirementWords()],
         ];
 

@@ -352,6 +352,10 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }().whenComplete(() => _renewing = null);
 
+  /// Which parts of the center are on comes with who is signed in, as an adviser's engagements do, and
+  /// is asked again once somebody turned one on or off.
+  Future<void> renewParts() => renewEngagements();
+
   /// Reading them can be refused too, and must not wait for its own end: no page would ever be told.
   Future<void> _hearOfARefusal(String path) async {
     if (!fromOutside || path == '/auth/me') return;

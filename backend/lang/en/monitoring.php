@@ -15,6 +15,9 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // Said each time somebody is asked again about a day that has passed.
+    'still_open' => 'It is still open.',
+
     // The day a deadline is counted from.
     'anchor' => [
         'period_end' => 'The end of the period',
@@ -59,10 +62,16 @@ return [
             'ahead' => 'A duty falls due :when',
             'passed' => 'A duty passed its due date with no filing on record',
         ]],
-        'risk' => ['act_by' => [
-            'ahead' => 'A compliance deadline falls :when',
-            'passed' => 'A compliance deadline has passed',
-        ]],
+        'risk' => [
+            'act_by' => [
+                'ahead' => 'A compliance deadline falls :when',
+                'passed' => 'A compliance deadline has passed',
+            ],
+            'pay_by' => [
+                'ahead' => 'The last day to pay a fine falls :when',
+                'passed' => 'The last day to pay a fine has passed',
+            ],
+        ],
         'case' => [
             'act_by' => [
                 'ahead' => 'The last day to act in a case falls :when',
@@ -97,6 +106,20 @@ return [
     'notice_about' => [
         'named' => ':entity: :title. Date: :on.',
         'unnamed' => ':entity, date: :on.',
+    ],
+    // Somebody was given something. Read by them, and by those who give work out when they do not answer.
+    'given' => [
+        'duty' => 'A duty to take on',
+        'task' => 'A task to take on',
+        'risk' => 'A risk to take on',
+        'case' => 'A case to take on',
+        'step_in' => 'A request to step in on a duty',
+        'given_by' => 'Given by :by on :on.',
+        'given_on' => 'Given on :on.',
+        'asked_by' => 'Asked for by :by on :on.',
+        'asked_on' => 'Asked for on :on.',
+        'falls_due' => 'Due date: :on.',
+        'aimed_for' => 'Target date: :on.',
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
@@ -208,7 +231,11 @@ return [
         'the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
         'the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
         'the_rule_does_not_say_which_country' => 'The rule compares a figure of one country and does not say which.',
+        'the_rule_does_not_say_which_state' => 'The rule compares a figure of one state and does not say which.',
+        'the_state_is_not_on_the_register_of_places' => 'The state this rule names is not among the places on record, so no customer can be found in it.',
         'some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+        'some_customers_have_no_state_on_record' => 'Some of the customers in that country have no state in Odoo, so part of these sales may have been there.',
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'Of some of the customers Odoo does not say enough to tell a business from an individual, so part of these sales may belong here.',
         'only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted, so there may be more. The bank account itself was not examined.',
         'odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
@@ -231,6 +258,7 @@ return [
         'no_registration_in_this_jurisdiction_states_a_date' => 'The rule counts from the registration date, and no registration here states exactly one.',
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
         'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
+        'nobody_recorded_when_its_periods_begin' => 'The authority gave this registration periods of its own, and nobody has recorded a day one of them begins.',
     ],
 
     // Whose move it is.
@@ -250,7 +278,7 @@ return [
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
         'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',
-        'complete_it_in_odoo' => 'Add the missing country to these customers in Odoo.',
+        'complete_it_in_odoo' => 'Complete the address of these customers in Odoo, and whether each of them is a company.',
         'check_the_bank' => 'Check it against the bank\'s own statement.',
         'name_the_party' => 'Name the entity among the related parties, and choose its contact in Odoo.',
         'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
@@ -334,6 +362,12 @@ return [
         'same' => 'It says what is on record.',
         'changed' => 'It says something other than what is on record.',
         'not_compared' => 'It was read, and there is no accepted text to compare it with.',
+    ],
+
+    // How it stands with a reading somebody asked for.
+    'reading_asked' => [
+        'under_way' => 'Its reading was asked for. What comes of it shows here as soon as it is done.',
+        'not_taken_up' => 'Its reading was asked for and never happened. The server may not be doing its background work.',
     ],
 
     // How far a text or a rule was checked.
@@ -610,6 +644,7 @@ return [
     'calendar_moment' => [
         'falls_due' => 'Due',
         'act_by' => 'Act by',
+        'pay_by' => 'Pay by',
         'hearing' => 'Hearing',
         'decision' => 'Decision',
         'answer_by' => 'Answer by',
@@ -725,6 +760,8 @@ return [
         'registration_renewal' => 'Renew a registration',
         'risk_corrective_action' => 'Put a risk right',
         'recall_action' => 'Act on a product recall',
+        'report_action' => 'Act on a report of harm',
+        'product_file_action' => 'Act on the papers of a product',
         'correspondence_action' => 'Act on a letter from an authority',
         'audit_remediation' => 'Put right what an audit found',
         'audit_review' => 'Look at what an audit found',
@@ -842,6 +879,7 @@ return [
         'unknown:trust_tier' => 'Choose how much a citation from it weighs.',
         'unknown:jurisdiction' => 'That country or place is not on record.',
         'unknown:authority' => 'That authority is not on record.',
+        'authority_of_another_place' => 'That authority belongs to another country than this source.',
         'unknown:review_state' => 'A source is accepted, refused or no longer used.',
         'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
         'unknown:verification_state' => 'Say who compared it with the official text.',
@@ -889,6 +927,10 @@ return [
         'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
         'needs_credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so it cannot be read automatically.',
         'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
+        'nobody_allowed_its_reading' => 'Nobody has allowed this platform to read this source.',
+        'the_server_may_not_reach_it' => 'Its address is not among those this server may read. Whoever runs the server adds it.',
+        'it_is_being_read' => 'Its reading was asked for already, and it is read when its turn comes.',
+        'it_was_just_read' => 'It was read a moment ago. Ask again in two minutes.',
         'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
         'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',
         'another_version_is_already_in_force_from_that_date' => 'Another accepted version starts on the same day. Say which one it replaces.',

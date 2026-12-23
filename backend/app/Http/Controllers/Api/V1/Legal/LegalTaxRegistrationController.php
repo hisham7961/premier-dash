@@ -20,6 +20,7 @@ use App\Domain\Legal\Tax\TaxStanding;
 use App\Domain\Legal\Tax\UsClassification;
 use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ListAcross;
 use App\Http\Support\Refusal;
 use App\Models\Company;
 use App\Models\CrossBorderDetermination;
@@ -94,6 +95,36 @@ final class LegalTaxRegistrationController extends Controller
                 'standing_note_ar' => __('legal.tax_standing_is_for_a_person_to_conclude', locale: 'ar'),
             ],
         ]);
+    }
+
+    /**
+     * Where each company that was asked about is registered for which tax. How far each matter is covered
+     * and what somebody has to conclude is about one company, and stays on its own page.
+     */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
+        $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
+
+        return $lists->answer(
+            $request,
+            function (LegalEntity $entity) use ($data, $within): array {
+                $on = $this->clock->asked($entity, $data['as_of'] ?? null);
+                $rows = array_values(array_filter(
+                    $this->registrations->of($entity, $on),
+                    static fn (array $row): bool => $within === null || in_array($row['jurisdiction']['id'] ?? null, $within, true),
+                ));
+
+                return ['data' => $rows, 'meta' => [
+                    'as_of' => $on->toDateString(),
+                    'count' => count($rows),
+                    'standing' => count(array_filter($rows, static fn (array $row): bool => $row['stands'] === TaxRegistrations::IN_FORCE)),
+                    'unverified' => count(array_filter($rows, static fn (array $row): bool => ! $row['verified'])),
+                ]];
+            },
+            static fn (array $row): array => [mb_strtolower($row['legal_entity']), $row['legal_entity_id'], (string) ($row['jurisdiction']['name'] ?? ''), $row['domain'], $row['id']],
+            counts: ['as_of', 'count', 'standing', 'unverified'],
+        );
     }
 
     /**

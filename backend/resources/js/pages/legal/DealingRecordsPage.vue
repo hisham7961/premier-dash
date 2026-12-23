@@ -18,13 +18,13 @@ import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { titleOf } from '../../lib/dealings.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatList } from '../../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
 const { period } = useFilingPeriod();
 const { query, params, setPage, setPerPage } = useListQuery({
-    defaults: { of: 'sales', side: null, country: null, other: null, company: null },
+    defaults: { of: 'sales', side: null, country: null, state: null, customer: null, other: null, company: null },
     onChange: () => records.load(),
 });
 const records = useEntityResource(
@@ -46,6 +46,9 @@ const columns = computed(() => [
     { key: 'amount', label: t(`legal.crossBorder.dealing.${query.of === 'payments' ? 'amount' : 'beforeTax'}`), numeric: true, nowrap: true },
 ]);
 
+/** The state and the country of the other party, without whichever the page is titled by. */
+const whereOf = (row) => formatList([query.state ? null : row.state, row.country && !query.country ? inLocale(row.country, 'en', locale.value) : null], locale.value);
+
 const notes = computed(() => [
     meta.value?.books_are_whole === false ? t('legal.crossBorder.supply.booksPartial') : null,
     meta.value?.names_withheld && query.of !== 'own_entities' ? t('legal.shared.namesWithheld') : null,
@@ -66,7 +69,8 @@ const notes = computed(() => [
           <template #cell-on="{ row }">{{ formatDate(row.on, locale) }}</template>
           <template #cell-party="{ row }">
             <bdi>{{ row.party ?? t('legal.shared.notRecorded') }}</bdi>
-            <span v-if="row.country && !query.country" class="under">{{ inLocale(row.country, 'en', locale) }}</span>
+            <span v-if="whereOf(row)" class="under">{{ whereOf(row) }}</span>
+            <span v-if="row.customer && !query.customer" class="under">{{ t(`legal.crossBorder.dealing.customer.${row.customer}`) }}</span>
           </template>
           <template #cell-company="{ row }"><bdi>{{ row.company.name }}</bdi></template>
           <template #cell-amount="{ row }"><MoneyText :metric="row.amount" /></template>

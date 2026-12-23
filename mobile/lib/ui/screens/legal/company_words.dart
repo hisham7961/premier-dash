@@ -394,9 +394,15 @@ RecordRow registrationRow(Strings strings, Json registration) {
       (
         label: strings('legal.record.registration.cycle'),
         // Never "yearly": a cycle nobody looked up, and one that follows an event, are unknown here.
-        value: days == null
-            ? strings('legal.record.registration.cycleUnknown')
-            : strings.plural('legal.record.registration.everyDays', days.toInt()),
+        value:
+            nameOf(strings, registration['filing_frequency_name']) ??
+            (days == null
+                ? strings('legal.record.registration.cycleUnknown')
+                : strings.plural('legal.record.registration.everyDays', days.toInt())),
+      ),
+      (
+        label: strings('legal.record.registration.cycleFrom'),
+        value: dayIn(strings, registration['filing_periods_from']),
       ),
       if (registration['group_registration'] == true)
         (label: strings('legal.record.registration.group'), value: strings('app.yes')),

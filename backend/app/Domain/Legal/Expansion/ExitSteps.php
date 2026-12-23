@@ -67,14 +67,12 @@ final class ExitSteps
             );
         }
 
-        $told = [
-            'As read on '.PeriodName::day($on, 'en').'.',
-            ['unit' => 'days', 'as_of' => $on],
-            'كما قُرئ في '.PeriodName::day($on, 'ar').'.',
-        ];
+        $en = 'As read on '.PeriodName::day($on, 'en').'.';
+        $ar = 'كما قُرئ في '.PeriodName::day($on, 'ar').'.';
+        $meta = ['unit' => 'days', 'as_of' => $on];
 
         return $fact->days_low === $fact->days_high
-            ? Metric::estimated($fact->days_low, ...$told)
-            : Metric::range($fact->days_low, $fact->days_high, ...$told);
+            ? Metric::estimated($fact->days_low, $en, $meta, $ar)
+            : Metric::range($fact->days_low, $fact->days_high, $en, $meta, $ar);
     }
 }

@@ -9,6 +9,7 @@ use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\FilingCycle;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -707,6 +708,7 @@ final class LegalEntityApiTest extends TestCase
             'establishment_kinds' => LegalEntityEstablishment::KINDS,
             'registration_kinds' => LegalRegistrationKind::KNOWN,
             'registration_statuses' => LegalEntityRegistration::STATUSES,
+            'filing_frequencies' => array_keys(FilingCycle::MONTHS),
         ] as $list => $known) {
             $this->assertSame($known, array_column($body['meta'][$list], 'key'));
 

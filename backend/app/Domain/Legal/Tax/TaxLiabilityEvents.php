@@ -11,6 +11,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Risk\RiskFines;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\MissingExchangeRateException;
@@ -19,6 +20,7 @@ use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalRiskFine;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -36,6 +38,8 @@ use LogicException;
  * A row that sets or lowers what is owed names its paper and waits for a second person. One that took
  * something off can be taken back by one person, because the liability is only owed again. One that
  * added to it cannot: saying it was a mistake lowers what is owed, and waits as the others do.
+ *
+ * A penalty can be the fine of a risk. Whatever becomes of it here, the risk follows.
  */
 final readonly class TaxLiabilityEvents
 {
@@ -59,6 +63,7 @@ final readonly class TaxLiabilityEvents
         private ReadableBooks $books,
         private ApprovalGate $approvals,
         private OutstandingTax $owed,
+        private RiskFines $fines,
         private EntityClock $clock = new EntityClock,
     ) {}
 
@@ -66,11 +71,15 @@ final readonly class TaxLiabilityEvents
      * Write down what happened. A penalty counts at once. The rest is asked of somebody else.
      *
      * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, kind: string, amount: string, currency: string, happened_on: string, due_on?: ?string, reference?: ?string, reason: string, document_id?: ?int, correspondence_id?: ?int}  $input
+     * @param  LegalRiskFine|null  $for  the fine of a risk, where that is what is put here
      * @return array{0: ?LegalTaxLiabilityEvent, 1: list<string>}
      */
-    public function record(LegalEntity $entity, array $input, User $by): array
+    public function record(LegalEntity $entity, array $input, User $by, ?LegalRiskFine $for = null): array
     {
-        $problems = $this->about($entity, $input);
+        $problems = [
+            ...$this->about($entity, $input),
+            ...($for === null && $input['kind'] === LegalTaxLiabilityEvent::PENALTY && $this->fines->isOwedOnARisk((int) $entity->id, $input) ? ['a_risk_has_this_fine'] : []),
+        ];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -79,7 +88,7 @@ final readonly class TaxLiabilityEvents
         $company = (int) $input['company_id'];
         $kind = (string) $input['kind'];
 
-        return $this->books->opened([$company], fn (): array => DB::transaction(function () use ($entity, $input, $company, $kind, $by): array {
+        return $this->books->opened([$company], fn (): array => DB::transaction(function () use ($entity, $input, $company, $kind, $by, $for): array {
             // Two people taking one liability off at once are judged one after the other.
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first(['id']);
 
@@ -107,7 +116,7 @@ final readonly class TaxLiabilityEvents
 
             $problems = [
                 ...($this->isThereAlready($row) ? ['already_recorded:event'] : []),
-                ...$this->aboutWhatIsLeft($entity, $row, $by, waitingToo: true),
+                ...$this->aboutWhatIsLeft($entity, $row, $by, waitingToo: true, ofAFine: $for !== null),
             ];
 
             if ($problems !== []) {
@@ -138,6 +147,10 @@ final readonly class TaxLiabilityEvents
 
             if ($held === null || ! in_array($held->state, [LegalTaxLiabilityEvent::WAITING, LegalTaxLiabilityEvent::STANDS], true)) {
                 return [null, ['already_over']];
+            }
+
+            if ($this->fines->restsOn($held)) {
+                return [null, ['a_later_decision_rests_on_it']];
             }
 
             if ($held->state === LegalTaxLiabilityEvent::STANDS && $held->addsToWhatIsOwed()) {
@@ -173,10 +186,11 @@ final readonly class TaxLiabilityEvents
         $entity = LegalEntity::query()->findOrFail($event->legal_entity_id);
 
         return match (true) {
+            self::asksToTakeBack($request) && $this->fines->restsOn($event) => ['a_later_decision_rests_on_it'],
             self::asksToTakeBack($request) => $event->state === LegalTaxLiabilityEvent::STANDS && (int) $event->take_back_approval_id === (int) $request->id
                 ? [] : ['already_over'],
             $event->state !== LegalTaxLiabilityEvent::WAITING => ['already_over'],
-            default => $this->aboutWhatIsLeft($entity, $event, $by, waitingToo: false),
+            default => $this->aboutWhatIsLeft($entity, $event, $by, waitingToo: false, ofAFine: $this->fines->areAbout($event)),
         };
     }
 
@@ -201,6 +215,18 @@ final readonly class TaxLiabilityEvents
             'state' => $decision->isApproved() ? LegalTaxLiabilityEvent::STANDS : LegalTaxLiabilityEvent::REFUSED, 'decided_at' => now(),
         ])->save();
         $this->say($decision->isApproved() ? self::APPROVED : self::REFUSED, $event, $by);
+        $this->fines->follow($event, $by);
+    }
+
+    /**
+     * Whoever asked took the request back on the page of approvals, so what it would have recorded goes with
+     * it. One that was replaced is being taken back here already.
+     */
+    public function dropped(LegalTaxLiabilityEvent $event, Approval $request, User $by): void
+    {
+        if ($request->status === Approval::WITHDRAWN && ! self::asksToTakeBack($request) && $event->state === LegalTaxLiabilityEvent::WAITING) {
+            $this->off($event, 'The request to approve it was taken back. / سُحب طلب اعتماده.', $by);
+        }
     }
 
     private static function asksToTakeBack(Approval $request): bool
@@ -214,6 +240,7 @@ final readonly class TaxLiabilityEvents
             'state' => LegalTaxLiabilityEvent::TAKEN_BACK, 'withdrawn_at' => now(), 'withdrawn_by' => $by->id, 'withdrawal_reason' => $reason,
         ])->save();
         $this->say(self::TAKEN_BACK, $event, $by);
+        $this->fines->follow($event, $by);
     }
 
     /** The event a request is about, for a reader who reaches the company it is in. */
@@ -292,9 +319,12 @@ final readonly class TaxLiabilityEvents
      * nor more of one than is left. Whoever may not see how much that is takes nothing off it, and
      * agrees to nothing being taken off.
      *
+     * The fine of a risk is on record by itself. It can be lowered while the rest of the tax is not known,
+     * as the fine for a return nobody handed in is, and never by more than it comes to.
+     *
      * @return list<string>
      */
-    private function aboutWhatIsLeft(LegalEntity $entity, LegalTaxLiabilityEvent $row, User $by, bool $waitingToo): array
+    private function aboutWhatIsLeft(LegalEntity $entity, LegalTaxLiabilityEvent $row, User $by, bool $waitingToo, bool $ofAFine): array
     {
         if (! in_array($row->kind, LegalTaxLiabilityEvent::EXITS, true)) {
             return [];
@@ -311,7 +341,7 @@ final readonly class TaxLiabilityEvents
         $taken = self::in($left, $row);
 
         if ($taken === null) {
-            return ['nothing_known_to_be_owed'];
+            return $ofAFine ? [] : ['nothing_known_to_be_owed'];
         }
 
         // What somebody else asked to take off and nobody has decided is spoken for already.

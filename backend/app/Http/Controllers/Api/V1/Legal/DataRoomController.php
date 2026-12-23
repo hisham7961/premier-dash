@@ -11,6 +11,7 @@ use App\Domain\Legal\DataRooms\RoomReleases;
 use App\Domain\Legal\DataRooms\RoomTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
+use App\Http\Support\ListAcross;
 use App\Http\Support\Refusal;
 use App\Http\Support\RoomProof;
 use App\Http\Support\RoomView;
@@ -22,6 +23,7 @@ use App\Models\LegalDataRoomLink;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -61,31 +63,16 @@ final class DataRoomController extends Controller
     {
         $asked = $request->validate(['document' => ['sometimes', 'integer', 'min:1']]);
 
-        $rooms = LegalDataRoom::query()
-            ->where('legal_entity_id', $entity->id)
+        $rooms = self::roomsOf($entity)
             ->when(isset($asked['document']), static fn ($query) => $query->whereHas('documents', static fn ($kept) => $kept
                 ->kept()->whereHas('document')->where('legal_document_id', $asked['document'])))
-            ->with(RoomView::SHOWN_WITH)
-            ->withCount([
-                // As many as this reader would find in it.
-                'documents as papers' => static fn ($kept) => $kept->kept()->whereHas('document'),
-                'links as links_standing' => static fn ($link) => $link->whereNull('revoked_at')->where('expires_at', '>', now()),
-            ])
-            // Those that are over come after every one that something can still be done about.
-            ->orderByRaw('(ended_at IS NOT NULL OR closes_at <= ?)', [now()])
-            ->orderByDesc('id')
             ->paginate(min(100, max(1, $request->integer('per_page', 50))));
-        $waiting = RoomReleases::waitingAmong(array_map(static fn (LegalDataRoom $room): int => (int) $room->id, $rooms->items()));
 
         /** @var User $reader */
         $reader = $request->user();
 
         return response()->json([
-            'data' => collect($rooms->items())->map(fn (LegalDataRoom $room): array => $this->view->row($room) + [
-                'papers' => (int) $room->getAttribute('papers'),
-                'links_standing' => $room->isOver() ? 0 : (int) $room->getAttribute('links_standing'),
-                'waits_for_approval' => in_array((int) $room->id, $waiting, true),
-            ])->all(),
+            'data' => $this->lines($rooms->items()),
             'meta' => [
                 'total' => $rooms->total(),
                 'per_page' => $rooms->perPage(),
@@ -93,6 +80,57 @@ final class DataRoomController extends Controller
                 'last_page' => $rooms->lastPage(),
             ] + $this->view->meta($entity, $reader),
         ]);
+    }
+
+    /** Every room of the companies that were asked about. Those that are over come last. */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        return $lists->answer(
+            $request,
+            function (LegalEntity $entity): array {
+                $rooms = $this->lines(self::roomsOf($entity)->get()->all());
+                $in = static fn (string ...$states): int => count(array_filter($rooms, static fn (array $room): bool => in_array($room['state'], $states, true)));
+
+                return ['data' => $rooms, 'meta' => [
+                    'count' => count($rooms),
+                    'open' => $in(LegalDataRoom::OPEN),
+                    'preparing' => $in(LegalDataRoom::PREPARING, LegalDataRoom::NOT_BEGUN),
+                    'waiting' => count(array_filter($rooms, static fn (array $room): bool => $room['waits_for_approval'])),
+                ]];
+            },
+            static fn (array $room): array => [in_array($room['state'], [LegalDataRoom::OVER, LegalDataRoom::ENDED], true), -$room['id']],
+            counts: ['count', 'open', 'preparing', 'waiting'],
+        );
+    }
+
+    /** @return Builder<LegalDataRoom> those that are over after every one that something can still be done about */
+    private static function roomsOf(LegalEntity $entity): Builder
+    {
+        return LegalDataRoom::query()
+            ->where('legal_entity_id', $entity->id)
+            ->with(RoomView::SHOWN_WITH)
+            ->withCount([
+                // As many as this reader would find in it.
+                'documents as papers' => static fn ($kept) => $kept->kept()->whereHas('document'),
+                'links as links_standing' => static fn ($link) => $link->whereNull('revoked_at')->where('expires_at', '>', now()),
+            ])
+            ->orderByRaw('(ended_at IS NOT NULL OR closes_at <= ?)', [now()])
+            ->orderByDesc('id');
+    }
+
+    /**
+     * @param  array<int, LegalDataRoom>  $rooms
+     * @return list<array<string, mixed>>
+     */
+    private function lines(array $rooms): array
+    {
+        $waiting = RoomReleases::waitingAmong(array_map(static fn (LegalDataRoom $room): int => (int) $room->id, $rooms));
+
+        return array_values(array_map(fn (LegalDataRoom $room): array => $this->view->row($room) + [
+            'papers' => (int) $room->getAttribute('papers'),
+            'links_standing' => $room->isOver() ? 0 : (int) $room->getAttribute('links_standing'),
+            'waits_for_approval' => in_array((int) $room->id, $waiting, true),
+        ], $rooms));
     }
 
     public function show(Request $request, LegalEntity $entity, LegalDataRoom $dataRoom): JsonResponse

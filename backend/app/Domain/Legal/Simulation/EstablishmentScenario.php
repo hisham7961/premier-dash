@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Money\Money;
 use App\Domain\Support\Figures;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -42,14 +45,55 @@ final class EstablishmentScenario implements ScenarioBlocks
         };
     }
 
+    /**
+     * The business as each side of the question supposes it.
+     *
+     * Put to the rules here, and again where the profit it would make is taxed, so that what is
+     * taxed is the business whose duties are listed.
+     *
+     * @return array<string, Supposition>
+     */
+    public static function shapes(ScenarioRun $run): array
+    {
+        $definition = $run->definition;
+        $business = self::business($run);
+        $as = static fn (string $kind): Supposition => $business->with(new Supposition(named: [SuppositionName::ESTABLISHMENT_KIND => $kind]));
+
+        if ($definition->type === LegalScenarioType::NEW_BRANCH) {
+            return ['branch' => $as(SuppositionName::BRANCH), 'company' => $as(SuppositionName::SUBSIDIARY)];
+        }
+
+        if ($definition->type === LegalScenarioType::NEW_ENTITY) {
+            $form = $definition->text('entity_form');
+
+            return ['company' => $as(SuppositionName::SUBSIDIARY)->with(new Supposition(named: $form === null ? [] : [SuppositionName::ENTITY_FORM => $form]))];
+        }
+
+        if ($definition->type !== LegalScenarioType::STRUCTURE_CHANGE) {
+            return [];
+        }
+
+        $shape = static fn (string $form, ?bool $group, ?bool $holding): Supposition => $business->with(new Supposition(named: [
+            SuppositionName::ENTITY_FORM => $form,
+            ...($group === null ? [] : [SuppositionName::IS_IN_A_TAX_GROUP => $group]),
+            ...($holding === null ? [] : [SuppositionName::HAS_A_HOLDING_COMPANY => $holding]),
+        ]));
+
+        // Joining a group is what the scenario supposes, so the business as it is today is outside
+        // one. Where the author said nothing about a group, neither side claims anything.
+        $group = $definition->boolean('joins_a_tax_group');
+        $holding = $definition->boolean('adds_a_holding_company');
+
+        return [
+            'before' => $shape((string) $definition->text('from_form'), $group === true ? false : null, $holding === true ? false : null),
+            'after' => $shape((string) $definition->text('to_form'), $group, $holding),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function company(ScenarioRun $run): array
     {
-        $form = $run->definition->text('entity_form');
-        $supposed = $this->business($run)->with(new Supposition(named: [
-            SuppositionName::ESTABLISHMENT_KIND => SuppositionName::SUBSIDIARY,
-            ...($form === null ? [] : [SuppositionName::ENTITY_FORM => $form]),
-        ]));
+        ['company' => $supposed] = self::shapes($run);
 
         $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
         $rates = [];
@@ -75,9 +119,7 @@ final class EstablishmentScenario implements ScenarioBlocks
     /** @return array<string, mixed> */
     private function branch(ScenarioRun $run): array
     {
-        $business = $this->business($run);
-        $branch = $business->with(new Supposition(named: [SuppositionName::ESTABLISHMENT_KIND => SuppositionName::BRANCH]));
-        $company = $business->with(new Supposition(named: [SuppositionName::ESTABLISHMENT_KIND => SuppositionName::SUBSIDIARY]));
+        ['branch' => $branch, 'company' => $company] = self::shapes($run);
 
         $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
         $asBranch = [];
@@ -132,7 +174,7 @@ final class EstablishmentScenario implements ScenarioBlocks
             // One activity at a time as well as together: a rule reading a single activity is asked
             // about each of them, and a rule reading the list sees all of them.
             foreach ($codes as $code) {
-                $supposed = $this->doing($codes, $code);
+                $supposed = self::doing($codes, $code);
                 $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency(), about: self::turnsOnTheActivity(...));
 
                 foreach ($found['asked'] as $index => $entry) {
@@ -192,7 +234,7 @@ final class EstablishmentScenario implements ScenarioBlocks
 
             $answer['legal_impact'] = [...$answer['legal_impact'], ...$applying];
             $answer['ruled_out'] = [...$answer['ruled_out'], ...array_values(array_filter($here, static fn (array $e): bool => $e['applies'] === 'no'))];
-            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $this->doing($codes, $codes[0] ?? ''), $applying)];
+            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, self::doing($codes, $codes[0] ?? ''), $applying)];
         }
 
         return [
@@ -215,20 +257,7 @@ final class EstablishmentScenario implements ScenarioBlocks
     private function structure(ScenarioRun $run): array
     {
         $definition = $run->definition;
-        $business = $this->business($run);
-        $shape = static fn (string $form, ?bool $group, ?bool $holding): Supposition => new Supposition(named: [
-            SuppositionName::ENTITY_FORM => $form,
-            ...($group === null ? [] : [SuppositionName::IS_IN_A_TAX_GROUP => $group]),
-            ...($holding === null ? [] : [SuppositionName::HAS_A_HOLDING_COMPANY => $holding]),
-        ]);
-
-        // Joining a group is what the scenario supposes, so the business as it is today is outside
-        // one. Where the author said nothing about a group, neither side claims anything.
-        $group = $definition->boolean('joins_a_tax_group');
-        $holding = $definition->boolean('adds_a_holding_company');
-
-        $today = $business->with($shape((string) $definition->text('from_form'), $group === true ? false : null, $holding === true ? false : null));
-        $then = $business->with($shape((string) $definition->text('to_form'), $group, $holding));
+        ['before' => $today, 'after' => $then] = self::shapes($run);
 
         $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
         $before = [];
@@ -289,7 +318,7 @@ final class EstablishmentScenario implements ScenarioBlocks
     }
 
     /** What the author said about the business, whatever its shape. */
-    private function business(ScenarioRun $run): Supposition
+    private static function business(ScenarioRun $run): Supposition
     {
         $definition = $run->definition;
         $codes = $definition->codes('activity_codes');
@@ -300,7 +329,7 @@ final class EstablishmentScenario implements ScenarioBlocks
         $supposed = new Supposition(named: [SuppositionName::IS_ESTABLISHED_HERE => true]);
 
         if ($codes !== []) {
-            $supposed = $supposed->with($this->doing($codes, count($codes) === 1 ? $codes[0] : null));
+            $supposed = $supposed->with(self::doing($codes, count($codes) === 1 ? $codes[0] : null));
         }
 
         if ($turnover !== null && $currency !== null) {
@@ -322,7 +351,7 @@ final class EstablishmentScenario implements ScenarioBlocks
      *
      * @param  list<string>  $codes
      */
-    private function doing(array $codes, ?string $code): Supposition
+    public static function doing(array $codes, ?string $code): Supposition
     {
         return new Supposition(
             named: [
@@ -352,10 +381,28 @@ final class EstablishmentScenario implements ScenarioBlocks
      */
     private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null, bool $asks = true): array
     {
-        return array_map(
-            static fn (RuleReading $r): array => ScenarioRates::entry($r, RuleOutcome::RATE),
-            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: $asks, about: self::isAboutTheBusiness(...)),
-        );
+        $readings = $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: $asks, about: self::isAboutTheBusiness(...));
+        $onSales = ScenarioRates::decide(array_values(array_filter(
+            ScenarioRates::ofTax($readings, ...TaxType::ON_SALES),
+            static fn (RuleReading $r): bool => ! ChargeBasis::isAtTheBorder($r->outcome()['basis'] ?? null),
+        )));
+
+        return array_map(static fn (RuleReading $r): array => [
+            ...ScenarioRates::entry($r, RuleOutcome::RATE),
+            'comes_to' => $r === $onSales['reading'] ? self::onWhatItSells($run, (string) $onSales['rate']) : null,
+        ], $readings);
+    }
+
+    /** What a tax on sales comes to on the turnover supposed, or null where none is. */
+    private static function onWhatItSells(ScenarioRun $run, string $rate): ?Metric
+    {
+        $sold = $run->definition->decimal('supposed_turnover');
+        $currency = $run->definition->currency();
+
+        return $sold === null || $currency === null ? null : $run->disclosure->tax(SimulatedBasis::estimated(
+            Money::of(ScenarioRates::percentOf($sold, $rate), $currency),
+            ['base' => $sold, 'rate_percent' => $rate, ...TradeScenario::PAID_ON],
+        ));
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Http\Support\OfficerView;
 use App\Http\Support\Refusal;
 use App\Models\LegalEntity;
 use App\Models\LegalOfficerProposal;
+use App\Models\LegalRiskEvidence;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,7 @@ final class OfficerSuggestionController extends Controller
             'meta' => ListQuery::meta($page, $request, self::SORTS, 'found_at') + [
                 'severities' => RiskVocabulary::SEVERITIES,
                 'likelihoods' => RiskVocabulary::LIKELIHOODS,
+                'evidence_kinds' => LegalRiskEvidence::KINDS,
             ],
         ]);
     }
@@ -63,6 +65,13 @@ final class OfficerSuggestionController extends Controller
             'likelihood' => ['sometimes', 'nullable', 'string', 'max:16'],
             'assigned_to' => ['sometimes', 'nullable', 'integer'],
             'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            // The rest is of a risk: how sure somebody is, the day the law gives, what is to be done and
+            // which papers are needed before it is closed.
+            'confidence' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
+            'statutory_deadline' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'remediation_plan' => ['sometimes', 'nullable', 'string'],
+            'required_closure_documents' => ['sometimes', 'array'],
+            'required_closure_documents.*' => ['string', Rule::in(LegalRiskEvidence::KINDS)],
         ]);
 
         $holder = ($asked['assigned_to'] ?? null) === null ? null : User::query()->find((int) $asked['assigned_to']);

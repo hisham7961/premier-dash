@@ -89,6 +89,7 @@ class InventoryMetrics
             return Metric::unavailable(
                 Unavailable::VALUATION_NOT_AVAILABLE,
                 'Odoo is not reporting a value on stock quantities for these companies.',
+                detailAr: 'لا يذكر أودو قيمةً لكميات المخزون في هذه الشركات.',
             );
         }
 
@@ -194,6 +195,7 @@ class InventoryMetrics
                     'products_without_cost' => $withoutCost,
                     'products_without_currency' => $withoutCurrency,
                 ],
+                'لا تكلفة مسجّلة لأي من المنتجات المتاحة في المخزون.',
             );
         }
 

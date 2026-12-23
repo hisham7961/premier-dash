@@ -8,6 +8,7 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\VatReturn;
@@ -51,16 +52,22 @@ final readonly class TaxWorkingRecords
 
     public function __construct(private RuleWorkings $workings, private CalculationArtifacts $artifacts, private ReadableBooks $books) {}
 
-    public function keep(string $kind, LegalEntity $entity, Company $book, string $from, string $to, ?User $by): CalculationArtifact
+    /** @param  ?RegisteredPlace  $place  a registration abroad, or null for the entity's own country */
+    public function keep(string $kind, LegalEntity $entity, Company $book, string $from, string $to, ?User $by, ?RegisteredPlace $place = null): CalculationArtifact
     {
-        $worked = $this->workings->of($kind, $book, $from, $to, naming: true);
+        $worked = $place === null
+            ? $this->workings->of($kind, $book, $from, $to, naming: true)
+            : $this->workings->in($place, $kind, $book, $from, $to, naming: true);
         $rules = PackVersions::behind($worked->ruleVersionIds());
-        $asked = ['kind' => $kind, 'legal_entity_id' => (int) $entity->id, 'company_id' => (int) $book->id, 'from' => $from, 'to' => $to];
+        $asked = [
+            'kind' => $kind, 'legal_entity_id' => (int) $entity->id, 'company_id' => (int) $book->id, 'from' => $from, 'to' => $to,
+            ...($place === null ? [] : ['place' => $place->told()]),
+        ];
 
         return $this->books->opened([(int) $book->id], fn (): CalculationArtifact => $this->artifacts->keep(
             kind: self::KIND,
             book: (int) $book->id,
-            subject: self::subjectOf($entity).$kind.':'.$from.':'.$to,
+            subject: self::subjectOf($entity).$kind.':'.$from.':'.$to.($place === null ? '' : ':'.$place->id()),
             metricIds: self::READS[$kind],
             scope: CanonicalJson::digest($asked),
             engineVersion: self::ENGINE.'.'.MetricRegistry::version(),

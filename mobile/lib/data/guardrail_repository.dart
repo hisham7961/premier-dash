@@ -1,6 +1,7 @@
-/// What the guardrails hold back, and what a person answers to it.
+/// What the guardrails hold back, what a person answers to it, and the policies that say so.
 ///
-/// A policy is written, put in force and ended on the web. Nothing here asks for any of the three.
+/// Writing one changes nothing: it is agreed to, and then put in force. Each of the three asks for the
+/// password again.
 library;
 
 import '../core/api_client.dart';
@@ -42,6 +43,28 @@ class GuardrailRepository {
   /// What a version would have done over the last so many days. It writes nothing anywhere.
   Future<Json> tryVersion(int version, int days) =>
       _api.get('$_at/versions/$version/dry-run', query: {'days': days});
+
+  /// What a policy can be about, for whoever writes one.
+  Future<Json> form() => _api.get('$_at/policy-form');
+
+  /// The same for words nobody has proposed yet.
+  Future<Json> tryWords(Json words) => _api.post('$_at/dry-run', body: words);
+
+  Future<Json> write(Json words) => _api.post('$_at/policies', body: words);
+
+  /// Proposes the next words of a policy there is.
+  Future<Json> revise(int id, Json words) => _api.post('$_at/policies/$id/versions', body: words);
+
+  /// Proposes what an earlier version said.
+  Future<Json> goBack(int id, {required Object? version, String? note}) =>
+      _api.post('$_at/policies/$id/rollback', body: {'version_number': version, 'note': ?note});
+
+  /// Proposes that it stops applying.
+  Future<Json> end(int id, {required String reason}) =>
+      _api.post('$_at/policies/$id/ending', body: {'reason': reason});
+
+  /// Puts words somebody agreed to in force, or takes the policy out of it where they say so.
+  Future<Json> putInForce(int version) => _api.post('$_at/versions/$version/activation');
 
   Future<Json> decisions(int entityId, {Map<String, String> filters = const {}, int page = 1}) =>
       _api.get('$_at/decisions', query: {...filters, 'entity': entityId, 'page': page});

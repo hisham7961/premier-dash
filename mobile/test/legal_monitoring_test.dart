@@ -452,12 +452,13 @@ void main() {
     expect(failed.lines, contains('Try again'));
   });
 
-  testWidgets('where the rhythm is changed is said only to whoever may change it', (tester) async {
+  testWidgets('the way to where the rhythm is changed is offered only to whoever may change it', (
+    tester,
+  ) async {
     for (final may in const [true, false]) {
       final page = await _open(tester, _watched([_row('sales')], {'may_change': may}));
-      await page.tap('How a look works');
 
-      expect(page.says('How often each of them is looked at is changed on the web.'), may);
+      expect(page.says('Change how often'), may);
     }
   });
 

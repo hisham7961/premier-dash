@@ -74,8 +74,8 @@ use Illuminate\Support\Collection;
  *
  * ## Money is never added by looping
  *
- * {@see MoneySum} converts each contribution at the risk's own detection date and records, rather
- * than throws on, every amount it could not price. An incomplete sum is
+ * {@see MoneySum} converts each contribution at the risk's own detection date, or at the day an
+ * authority decided it where one has, and records, rather than throws on, every amount it could not price. An incomplete sum is
  * `Metric::unavailable(MISSING_EXCHANGE_RATE)` carrying the summary — never a partial total, which
  * is a figure missing an unknown number of rows and looks exactly like a complete one.
  *
@@ -364,7 +364,8 @@ final class PenaltyExposure
      * `LegalEntityScope` is on the model, so this adds the period and the optional jurisdiction and
      * nothing else: a second scope clause written here is a second place for the scope to be
      * forgotten. Dated on `detected_on` — when somebody noticed — because a period is a question
-     * about what was found in it, not about when the law was written.
+     * about what was found in it, not about when the law was written. One an authority decided a fine
+     * on is dated on the day of that decision, because it is owed from that day.
      *
      * @return Collection<int, LegalRisk>
      */
@@ -372,7 +373,7 @@ final class PenaltyExposure
     {
         return LegalRisk::query()
             ->where('legal_entity_id', $entity->id)
-            ->whereBetween('detected_on', [$from, $to])
+            ->whereRaw('coalesce(penalty_imposed_on, detected_on) between ? and ?', [$from, $to])
             ->when($jurisdictionId !== null, fn ($q) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin($jurisdictionId)))
             ->with(['jurisdiction:id,name,name_ar', 'ruleVersion:id,legal_rule_id,version_label'])
             ->orderBy('id')
@@ -592,7 +593,7 @@ final class PenaltyExposure
             'low' => $bounds[0],
             'high' => $bounds[1],
             'currency' => strtoupper($risk->penalty_currency),
-            'date' => $risk->detected_on?->toDateString() ?? CarbonImmutable::now()->toDateString(),
+            'date' => $risk->countedOn()?->toDateString() ?? CarbonImmutable::now()->toDateString(),
             'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
             'jurisdiction' => $risk->jurisdiction?->name,
             'jurisdiction_ar' => $risk->jurisdiction?->name_ar,
@@ -634,7 +635,7 @@ final class PenaltyExposure
                     $bounds[1],
                     strtoupper($risk->penalty_currency),
                     $currency,
-                    $risk->detected_on ?? CarbonImmutable::now(),
+                    $risk->countedOn() ?? CarbonImmutable::now(),
                     $this->ratesOf,
                 );
             } catch (\Throwable) {

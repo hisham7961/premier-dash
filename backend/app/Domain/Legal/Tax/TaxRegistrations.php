@@ -90,6 +90,8 @@ final readonly class TaxRegistrations
                 'effective_from' => $row->effective_from?->toDateString(),
                 'effective_to' => $row->effective_to?->toDateString(),
                 'filing_period_days' => $row->filing_period_days,
+                'filing_frequency' => $row->filing_frequency,
+                'filing_periods_from' => $row->filing_periods_from?->toDateString(),
                 'verified' => $row->provenance === LegalFactKey::VERIFIED,
                 'files_as_a_group' => (bool) $row->group_registration,
                 'evidence' => self::evidence($row, $companies, $held),

@@ -263,10 +263,15 @@ final class Conversations
     {
         $out = [];
         $previous = null;
+        $messages = $conversation->messages()->with('sources', 'model', 'attachments')->get();
+        $permitted = $messages->filter($scope->permits(...))->keyBy('id');
+        // Of an answer that is withheld nothing is said, least of all that it was about quantities.
+        $remarks = QuantitiesSince::remarks($permitted);
 
-        foreach ($conversation->messages()->with('sources', 'model', 'attachments')->get() as $message) {
+        foreach ($messages as $message) {
             $companies = $message->companyIds();
-            $row = $scope->permits($message) ? $message : $this->withhold($message, $arabic);
+            $row = $permitted->has($message->id) ? $message : $this->withhold($message, $arabic);
+            $row->remark = isset($remarks[$row->id]) ? Block::note($remarks[$row->id][$arabic ? 'ar' : 'en'], 'warning') : null;
 
             // Set on the copy that goes out, never saved: it is a property of the sequence
             // being read, and the sequence changes as turns are withheld.
@@ -365,9 +370,11 @@ final class Conversations
             ->reverse()
             ->values();
 
+        $remarks = QuantitiesSince::remarks($turns);
+
         return $turns->map(static fn (AiMessage $message): array => [
             'role' => $message->role,
-            'content' => (string) $message->content,
+            'content' => $message->content.QuantitiesSince::toTheModel($message, $remarks[$message->id] ?? null),
             // Who this turn was about, so a minimised request can tokenise the names in it
             // instead of replaying them. Taken from the citations the application itself built
             // out of the records a tool returned, never from the model's prose, and narrowed

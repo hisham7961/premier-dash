@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\RatesInForce;
+use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxComputationLine;
@@ -82,7 +83,12 @@ final readonly class TaxMeasures
         $periods = $may->modelled ? $this->balances->of($entity, $book, $from, $to, $reader, $tax) : [];
         $modelled = $this->modelled($worked);
         $restated = $worked->currency === $books['currency'] || $books['currency'] === null ? [] : $this->restated($worked);
-        $modelled[self::OUTSTANDING] = $this->outstanding($periods, $from, $to);
+        // What is owed in a place abroad stands in the list with its own authority. The measures are of
+        // the tax of the entity's own country, and so is what is left of it.
+        $abroad = RegisteredPlaces::idsAbroad($entity, $tax, $from, $to);
+        $modelled[self::OUTSTANDING] = $this->outstanding(array_values(array_filter(
+            $periods, static fn (array $row): bool => ! in_array($row['place']['id'], $abroad, true),
+        )), $from, $to);
 
         $measures = [];
 

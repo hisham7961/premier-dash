@@ -67,7 +67,7 @@ final class OverdueInvoiceDetector implements Detector
             // it left nothing at all, and `canAccessCompany()` downstream checks the grant
             // and `is_active`, never `is_selected`, so a deselected company's orders still
             // reached a phone.
-            ->whereIn('company_id', $this->activeCompanyIds())
+            ->whereIn('company_id', $this->activeCompanyIds($window))
             ->where('move_type', 'out_invoice')
             ->where('state', 'posted')
             ->where('amount_residual', '>', 0)

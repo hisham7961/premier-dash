@@ -83,7 +83,7 @@ final class TargetDetector implements Detector
             app(ScopeSelection::class)->resolve($user, null),
         );
 
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() || $window->restsOnHalfReadBooks($companies->ids())) {
             return;
         }
 
@@ -131,6 +131,7 @@ final class TargetDetector implements Detector
                 onlyForUserId: (int) $user->id,
                 ageExempt: true,
                 announceOnFirstRun: true,
+                readFrom: $companies->ids(),
             );
 
             return;
@@ -180,6 +181,7 @@ final class TargetDetector implements Detector
             onlyForUserId: (int) $user->id,
             ageExempt: true,
             announceOnFirstRun: true,
+            readFrom: $companies->ids(),
         );
     }
 }

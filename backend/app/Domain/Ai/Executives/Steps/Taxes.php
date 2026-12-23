@@ -10,6 +10,7 @@ use App\Domain\Ai\Executives\ExecutiveStep;
 use App\Domain\Ai\Executives\StepAt;
 use App\Domain\Ai\Executives\StepTold;
 use App\Domain\Ai\Tools\TaxesOwed;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -70,7 +71,7 @@ final readonly class Taxes implements ExecutiveStep
             $this->owed($at, $told, $tax);
         }
 
-        return $told;
+        return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
     }
 
     private function position(StepAt $at, StepTold $told, Company $book): void
@@ -130,7 +131,12 @@ final readonly class Taxes implements ExecutiveStep
         $told->figure('tax_owed', $tax['outstanding'], $tax['kind'] === TaxRecordKind::ESTIMATED_OBLIGATION ? LegalExecutiveStep::ESTIMATED : LegalExecutiveStep::MEASURED, $id, $with, 'tax_balances', MetricRegistry::version());
 
         if (! $tax['outstanding']->isAvailable()) {
-            $told->found('tax_not_known', $with, StepTold::UNKNOWN, $about, $id)->doubt('figure:tax_owed', ['figure' => 'tax_owed']);
+            $told->doubt('figure:tax_owed', ['figure' => 'tax_owed']);
+
+            // What this person may not see is no tax that nobody knows, and the figure says which it is.
+            if ($tax['outstanding']->reason !== Unavailable::NOT_PERMITTED) {
+                $told->found('tax_not_known', $with, StepTold::UNKNOWN, $about, $id);
+            }
         } elseif ($tax['outstanding']->money()?->isPositive() === true) {
             $told->found($tax['due_on'] !== null && $tax['due_on'] < $at->today->toDateString() ? 'tax_overdue' : 'tax_owed', $with, StepTold::OPEN, $about, $id);
         }

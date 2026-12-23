@@ -9,6 +9,7 @@ use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
@@ -45,6 +46,8 @@ final class RuleGrammar
             // A sum of money is counted in a currency, which is typed beside it.
             'units' => RuleWords::offered('unit', RuleInputs::UNITS),
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
+            // The states, emirates and governorates on record, for a figure that is of one of them.
+            'states' => StateInTheBooks::offered(),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),
                 RuleInputs::FROM_DERIVED => self::figures(),
@@ -157,16 +160,19 @@ final class RuleGrammar
         return $offered;
     }
 
-    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, and whether it is of one country */
+    /** @return list<array<string, mixed>> what the platform works out, whether it is over a window, and whether it is of one country or state */
     private static function figures(): array
     {
         $one = static fn (string $key, bool $over, ?string $unit): array => [
             'code' => $key, ...(array) FigureName::of($key), 'type' => RuleInputs::DECIMAL,
-            'over' => $over, 'unit' => $unit, 'country' => DealingFigure::namesACountry($key),
+            'over' => $over, 'unit' => $unit, 'country' => DealingFigure::namesACountry($key), 'state' => DealingFigure::namesAState($key),
         ];
 
         return [
-            ...array_map(static fn (string $key): array => $one($key, true, null), [...DerivedFigure::all(), ...array_keys(DealingFigure::catalogue())]),
+            ...array_map(
+                static fn (string $key): array => $one($key, true, DealingFigure::isANumber($key) ? 'count' : null),
+                [...DerivedFigure::all(), ...array_keys(DealingFigure::catalogue())],
+            ),
             ...array_map(static fn (string $key): array => $one($key, false, OwnershipFigure::UNIT), array_keys(OwnershipFigure::catalogue())),
         ];
     }

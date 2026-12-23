@@ -42,7 +42,7 @@ function patternOf(passage) {
     const text = folded(passage).text.trim();
     if (text.length < SHORTEST) return null;
 
-    return new RegExp(text.split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&')).join('\\s*'), 'giu');
+    return new RegExp(text.split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('\\s*'), 'giu');
 }
 
 /**

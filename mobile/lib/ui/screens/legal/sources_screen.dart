@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -21,6 +22,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'change_screen.dart';
 import 'duty_pieces.dart';
+import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
@@ -106,15 +108,24 @@ class _Registry extends StatelessWidget {
         ? null
         : RecordAct.asking(
             strings('legal.source.add'),
-            () => FormSheet(
-              title: strings('legal.source.add'),
-              action: strings('legal.source.add'),
-              asks: (_) => sourceAsks(strings, worded, known),
-              send: (answers) async {
-                final names = sourceAsks(strings, worded, known).map((ask) => ask.name);
-                await desk.law.add(sourceBody(filledIn(names, answers), known));
+            () => LoadedSheet<List<Json>>(
+              load: PlacesRepository(desk.auth.api).authorities,
+              builder: (context, authorities) {
+                List<FormAsk> asks(Json answers) =>
+                    sourceAsks(strings, worded, known, authorities, answers);
 
-                return strings('legal.source.added');
+                return FormSheet(
+                  title: strings('legal.source.add'),
+                  action: strings('legal.source.add'),
+                  asks: asks,
+                  settle: settleSource,
+                  send: (answers) async {
+                    final names = asks(answers).map((ask) => ask.name);
+                    await desk.law.add(sourceBody(filledIn(names, answers), known));
+
+                    return strings('legal.source.added');
+                  },
+                );
               },
             ),
           );
@@ -144,7 +155,7 @@ class _Registry extends StatelessWidget {
             children: [
               _Feed(desk: desk, view: view, places: known),
               // What has to be brought or settled is for whoever works here.
-              if (!desk.fromOutside) _asked(strings),
+              if (!desk.fromOutside) ...[_asked(strings), _uncompared(strings)],
               _disagreeing(strings),
               if (!desk.fromOutside) _settledEarlier(strings),
             ],
@@ -228,6 +239,50 @@ class _Registry extends StatelessWidget {
       ],
     );
   }
+
+  /// Rules that are in force on a text nobody has held beside the original. Nothing switches them
+  /// off, and the page of each text's source is where the comparison is written down.
+  Widget _uncompared(Strings strings) => OptionalPart(
+    title: strings('legal.source.uncompared'),
+    note: strings('legal.source.uncomparedIntro'),
+    load: () => desk.law.uncompared(view),
+    rows: (context, answer) {
+      final theme = Theme.of(context).textTheme;
+
+      return [
+        for (final text in rowsOf(answer['data'])) ...[
+          PanelRow(
+            onTap: () =>
+                _open(context, SourceScreen(desk: desk, id: idOf(mapOf(text['source'])['id']))),
+            children: [
+              Text(isolated(nameOf(strings, text['source']) ?? ''), style: theme.titleMedium),
+              ProseText(
+                together(strings, [
+                  named(text['version_label']),
+                  if (nameOf(strings, text['place']) case final place?) named(place),
+                  ?saidOf(strings, text['trust_tier']),
+                ]),
+                style: theme.bodySmall,
+              ),
+              ProseText(saidOf(strings, text['verification']) ?? '', style: theme.bodyMedium),
+            ],
+          ),
+          UnderRow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final rule in rowsOf(text['rules']))
+                  LinkText(
+                    isolated(titleIn(strings, rule) ?? ''),
+                    onTap: () => openRule(context, desk, rule['version_id']),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ];
+    },
+  );
 
   /// Approved rules that answer one question differently. Both are shown, and neither is chosen.
   Widget _disagreeing(Strings strings) => OptionalPart(
@@ -666,6 +721,8 @@ class _Places extends StatelessWidget {
                     'total': formats.count(kept),
                   }),
           ),
+          if (count(row['rules_on_uncompared_texts']) case final rest when rest > 0)
+            ProseText(strings.plural('legal.source.rulesUncompared', rest), style: small),
         ],
         if (signed != null)
           ProseText(

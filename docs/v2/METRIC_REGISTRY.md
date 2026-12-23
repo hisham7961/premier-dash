@@ -23,13 +23,13 @@ asked.
 
 > بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`sales_orders`** — Confirmed sales orders (state Sale or Done), measured on the order date.
 
 > طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، مقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`invoice_lines`** — Lines of posted customer invoices and credit notes, measured on the invoice date.
 
@@ -41,7 +41,7 @@ Can be cut by: `company`, `connection`, `product`, `brand`, `product_type`, `cus
 
 > فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `connection`, `customer`, `country`, `currency`, `payment_status`, `document_type`
+Can be cut by: `company`, `connection`, `customer`, `country`, `customer_state`, `customer_kind`, `currency`, `payment_status`, `document_type`
 
 **`payments`** — Settled inbound customer payments, excluding internal transfers, measured on the payment date.
 
@@ -65,7 +65,7 @@ Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product
 
 > طلبات البيع المؤكدة التي يصنّفها أودو اشتراكات، كما سجَّلتها آخر مزامنة. لا تُرشَّح بفترة التقرير: تحتفظ النسخة المحلية بالحالة الحالية لكل اشتراك دون تاريخها، لذلك تصف هذه الأرقام الوضع القائم ولا يمكن سؤالها عن فترة ماضية.
 
-Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
 
 **`purchase_lines`** — Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.
 
@@ -516,6 +516,8 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
 | `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `customer_state` — Customer state | ولاية العميل أو محافظته | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
+| `customer_kind` — Business or individual | منشأة أو فرد | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
 | `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
@@ -553,4 +555,4 @@ filter that silently returns nothing.
 
 ---
 
-94 metrics across 11 groups, 38 dimensions, 15 record sets, 4 aggregation classes.
+94 metrics across 11 groups, 40 dimensions, 15 record sets, 4 aggregation classes.

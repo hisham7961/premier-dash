@@ -56,7 +56,6 @@ final class AuthorizedHostTest extends TestCase
         // The deployment's own list, and no DNS: every test here is about the name clause, and
         // `HostGuardIpRangeTest` is where the address check is exercised.
         config(['odoo.allowed_hosts' => [self::FROM_ENV], 'odoo.resolve_dns' => false]);
-        AuthorizedHosts::forget();
     }
 
     // ── The gate ──────────────────────────────────────────────────────────────────────
@@ -89,8 +88,6 @@ final class AuthorizedHostTest extends TestCase
             ->assertJsonPath('data.host', self::AUTHORIZED)
             ->assertJsonPath('data.live', true);
 
-        AuthorizedHosts::forget();
-
         // The assertion is that this does not throw. `assertSafe` returns void, so the fact of
         // reaching the next line is the result.
         HostGuard::fromConfig()->assertSafe('https://'.self::AUTHORIZED.'/');
@@ -105,8 +102,6 @@ final class AuthorizedHostTest extends TestCase
     {
         $this->actingAs($this->admin());
         $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
-
-        AuthorizedHosts::forget();
 
         // Unioned, not replaced: a deployment that lists its hosts in the environment is not
         // broken by the first row anybody writes in the table.
@@ -125,7 +120,6 @@ final class AuthorizedHostTest extends TestCase
         $this->actingAs($this->admin());
         $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
 
-        AuthorizedHosts::forget();
         HostGuard::fromConfig()->assertSafe('https://'.self::AUTHORIZED.'/');
 
         $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])
@@ -134,6 +128,68 @@ final class AuthorizedHostTest extends TestCase
 
         $this->expectException(UnsafeOdooHostException::class);
         HostGuard::fromConfig()->assertSafe('https://'.self::AUTHORIZED.'/');
+    }
+
+    /** A synchronisation worker makes one guard and holds it for a whole dataset, and lives for weeks. */
+    #[Test]
+    public function a_guard_that_is_already_in_use_learns_of_a_host_given_and_taken_back(): void
+    {
+        $this->actingAs($this->admin());
+        $inTheWorker = HostGuard::fromConfig();
+        $passes = static function () use ($inTheWorker): bool {
+            try {
+                $inTheWorker->assertSafe('https://'.self::AUTHORIZED.'/');
+
+                return true;
+            } catch (UnsafeOdooHostException) {
+                return false;
+            }
+        };
+
+        self::assertFalse($passes());
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
+        self::assertTrue($passes(), 'authorised, and the next request still refused');
+        $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertOk();
+        self::assertFalse($passes(), 'withdrawn, and the next request still sent');
+    }
+
+    /** Where the permission of an account that was already here comes from is on record, and that is all. */
+    #[Test]
+    public function a_host_carried_over_from_the_server_is_a_record_and_no_permission_of_its_own(): void
+    {
+        OdooAuthorizedHost::query()->create(['host' => self::FROM_ENV, 'origin' => OdooAuthorizedHost::BY_THE_SERVER, 'authorized_at' => now()]);
+        $this->actingAs($this->admin());
+
+        HostGuard::fromConfig()->assertSafe('https://'.self::FROM_ENV.'/');
+        $this->getJson('/api/v1/admin/odoo/hosts')->assertOk()
+            ->assertJsonPath('data.0.origin', 'server')
+            ->assertJsonPath('data.0.authorized_by', null)
+            ->assertJsonPath('data.0.reachable', true);
+        $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::FROM_ENV])->assertStatus(422)->assertJsonPath('error', 'host_is_set_on_the_server');
+
+        // Taken out on the server, it is closed, whatever the record says.
+        config(['odoo.allowed_hosts' => []]);
+        self::assertNull(AuthorizedHosts::saidBy(self::FROM_ENV));
+        $this->getJson('/api/v1/admin/odoo/hosts')->assertOk()->assertJsonPath('data.0.reachable', false);
+        $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::FROM_ENV])->assertStatus(422)->assertJsonPath('error', 'host_not_authorized');
+
+        // Until somebody answers for it by name.
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::FROM_ENV])->assertOk();
+        self::assertSame(OdooAuthorizedHost::BY_A_PERSON, AuthorizedHosts::saidBy(self::FROM_ENV));
+    }
+
+    /** A success that changed nothing would be believed. */
+    #[Test]
+    public function taking_back_a_host_that_the_server_allows_as_well_says_that_it_stays_open(): void
+    {
+        config(['odoo.allowed_hosts' => ['*.odoo.test']]);
+        $this->actingAs($this->admin());
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
+
+        $answer = $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertOk()->assertJsonPath('data.reachable', true);
+        self::assertNotSame('', trim((string) $answer->json('meta.note')));
+        self::assertNotSame('', trim((string) $answer->json('meta.note_ar')));
+        self::assertSame(OdooAuthorizedHost::BY_THE_SERVER, AuthorizedHosts::saidBy(self::AUTHORIZED));
     }
 
     #[Test]
@@ -177,7 +233,6 @@ final class AuthorizedHostTest extends TestCase
     {
         $this->actingAs($this->admin());
         $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
-        AuthorizedHosts::forget();
 
         $this->expectException(UnsafeOdooHostException::class);
         $this->expectExceptionMessage('must use https');
@@ -190,7 +245,6 @@ final class AuthorizedHostTest extends TestCase
     {
         $this->actingAs($this->admin());
         $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
-        AuthorizedHosts::forget();
 
         $this->expectException(UnsafeOdooHostException::class);
         $this->expectExceptionMessage('is not allowed');
@@ -203,7 +257,6 @@ final class AuthorizedHostTest extends TestCase
     {
         $this->actingAs($this->admin());
         $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertCreated();
-        AuthorizedHosts::forget();
 
         $this->expectException(UnsafeOdooHostException::class);
         $this->expectExceptionMessage('must not embed credentials');
@@ -295,7 +348,6 @@ final class AuthorizedHostTest extends TestCase
 
         // And it keeps working, because reporting a success that changed nothing would be worse
         // than refusing.
-        AuthorizedHosts::forget();
         HostGuard::fromConfig()->assertSafe('https://'.self::FROM_ENV.'/');
     }
 

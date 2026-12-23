@@ -63,6 +63,16 @@ final class RiskMoney
         };
     }
 
+    /**
+     * What a risk said of its penalty before a decision took over from it: an estimate is one still.
+     *
+     * @param  array<string, mixed>  $was  as {@see RiskRegister::priced()} kept it
+     */
+    public static function before(array $was): Metric
+    {
+        return self::penalty((new LegalRisk)->forceFill(RiskRegister::pricedAs($was)));
+    }
+
     /** What the matter may cost beyond the penalty: always somebody's estimate. */
     public static function impact(LegalRisk $risk): ?Metric
     {

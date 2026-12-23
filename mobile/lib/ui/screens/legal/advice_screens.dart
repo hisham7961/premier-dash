@@ -19,6 +19,7 @@ import 'filing_screen.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'rule_version_screen.dart';
+import 'work_pieces.dart';
 
 /// The one of [rows] with this number, as if it had been asked for by itself.
 Json _oneOf(Object? rows, int id, {Object? meta}) {
@@ -322,6 +323,8 @@ class RequestScreen extends StatelessWidget {
           lines: [nameOf(strings, request['kind_label'])],
         ),
         _asked(context, request),
+        // Who has to answer it. Whoever asked is told of the answer, and not of the work.
+        if (mapOrNull(request['work']) case final work?) WorkOn([work], auth: desk.auth),
         _said(context, request),
       ],
     );

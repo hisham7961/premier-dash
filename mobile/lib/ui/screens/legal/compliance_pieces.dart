@@ -85,7 +85,11 @@ class ComplianceDesk {
       QuestionSheet(
         title: title,
         repository: repository,
-        questions: questions,
+        // What this reader would be refused for answering is not asked of them.
+        questions: [
+          for (final question in questions)
+            if (question.permission == null || can(question.permission!)) question,
+        ],
         held: held,
         save: save,
         note: note,
@@ -213,9 +217,12 @@ Future<PageAct?> _chosenOf(BuildContext context, List<PageAct> acts) async {
 /// What may be done about one thing: the likeliest as a button and the rest behind one word, so
 /// that a page is not a wall of buttons.
 class ActBar extends StatefulWidget {
-  const ActBar(this.desk, {super.key, this.first, this.others = const []});
+  const ActBar(this.desk, {super.key, this.first, this.others = const [], this.firm = true});
 
   final ComplianceDesk desk;
+
+  /// It speaks for the page. One of many like it, a row's own, is quieter.
+  final bool firm;
 
   /// The one the page is waiting for. Null where nothing is.
   final PageAct? first;
@@ -257,15 +264,28 @@ class _ActBarState extends State<ActBar> with Acts {
           runSpacing: 8,
           children: [
             if (widget.first case final one?)
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
-                onPressed: busy ? null : () => _do(one),
-                child: Text(one.label, textAlign: TextAlign.center),
-              ),
+              if (widget.firm)
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
+                  onPressed: busy ? null : () => _do(one),
+                  child: Text(one.label, textAlign: TextAlign.center),
+                )
+              else
+                OutlinedButton(
+                  style: outlined,
+                  onPressed: busy ? null : () => _do(one),
+                  child: Text(one.label, textAlign: TextAlign.center),
+                ),
             // One more is as short as the word it would be hidden behind.
-            if (others.length == 1)
+            if (others.length == 1 && widget.firm)
               OutlinedButton(
                 style: outlined,
+                onPressed: busy ? null : () => _do(others.single),
+                child: Text(others.single.label, textAlign: TextAlign.center),
+              )
+            else if (others.length == 1)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
                 onPressed: busy ? null : () => _do(others.single),
                 child: Text(others.single.label, textAlign: TextAlign.center),
               )

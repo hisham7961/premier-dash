@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\ReadOnce;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
@@ -108,10 +109,7 @@ final class RulesInForce
      */
     public function ofRule(LegalRule $rule, string $date): array
     {
-        return $this->settledOn(
-            $this->read(CountryPack::query()->whereKey($rule->country_pack_id), LegalRule::query()->whereKey($rule->id)),
-            $date,
-        );
+        return $this->settledOn($this->historyOfRule($rule), $date);
     }
 
     /**
@@ -150,7 +148,7 @@ final class RulesInForce
             return $version->effective_to?->toDateString();
         }
 
-        $history = $this->read(CountryPack::query()->whereKey($rule->country_pack_id), LegalRule::query()->whereKey($rule->id));
+        $history = $this->historyOfRule($rule);
 
         foreach (self::edgesWithin($history, $date, '9999-12-31') as $edge) {
             $governing = array_map(static fn (array $pair): int => (int) $pair[1]->id, $this->settledOn($history, $edge)['governing']);
@@ -267,11 +265,35 @@ final class RulesInForce
      */
     private function historyOf(int|array $jurisdiction, array $kinds, ?CarbonInterface $knownAt = null): array
     {
-        return $this->read(
+        $read = fn (): array => $this->read(
             CountryPack::query()->whereIn('jurisdiction_id', (array) $jurisdiction),
             LegalRule::query()->whereIn('kind', $kinds),
             $knownAt,
         );
+
+        // What was known on an earlier day is asked for one answer at a time.
+        return $knownAt === null
+            ? ReadOnce::of('rules of '.implode(',', (array) $jurisdiction).': '.implode(',', $kinds), $read)
+            : $read();
+    }
+
+    /**
+     * The same for one rule, whatever its kind.
+     *
+     * @return array{
+     *     packs: array<int, CountryPackVersion>,
+     *     pack_replaced_by: array<int, ?int>,
+     *     withdrawn: array<int, bool>,
+     *     rules: list<LegalRuleVersion>,
+     *     replaced_by: array<int, ?int>,
+     * }
+     */
+    private function historyOfRule(LegalRule $rule): array
+    {
+        return ReadOnce::of('rule '.$rule->country_pack_id.': '.$rule->id, fn (): array => $this->read(
+            CountryPack::query()->whereKey($rule->country_pack_id),
+            LegalRule::query()->whereKey($rule->id),
+        ));
     }
 
     /**

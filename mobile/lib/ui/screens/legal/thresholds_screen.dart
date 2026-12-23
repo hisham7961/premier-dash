@@ -240,8 +240,7 @@ class _Nearest extends StatelessWidget {
         : _outlook(strings, limit);
     final window = Formats(strings.locale.languageCode).range(limit.windowFrom, limit.windowTo);
     // The server words one refusal for the figure and for the limit; the figure has said it already.
-    final saidByFigure =
-        !limit.atLeast && figureNotes([('', limit.figure)], strings).isNotEmpty;
+    final saidByFigure = !limit.atLeast && figureNotes([('', limit.figure)], strings).isNotEmpty;
     final said = switch (limit.state) {
       LimitState.crossed => notes['crossing_note'] as String?,
       LimitState.near => notes['near_note'] as String?,
@@ -264,10 +263,13 @@ class _Nearest extends StatelessWidget {
             children: [
               ProgressBar(percent: share, tone: limit.over ? colors.warning : null),
               ProseText(
-                strings(limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed', {
-                  'share':
-                      '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
-                }),
+                strings(
+                  limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed',
+                  {
+                    'share':
+                        '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
+                  },
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
               ),
             ],
