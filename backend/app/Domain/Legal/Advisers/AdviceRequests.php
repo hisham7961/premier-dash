@@ -152,7 +152,7 @@ final class AdviceRequests
         }
 
         DB::transaction(function () use ($by, $request, $answer, $paper, $closing): void {
-            $moved = $closing === null ? [] : $this->closings->worked($closing, $by);
+            $worked = $closing === null ? [] : $this->closings->worked($closing, $by);
 
             $this->settle($by, $request, [
                 'state' => LegalAdviceRequest::ANSWERED,
@@ -160,7 +160,7 @@ final class AdviceRequests
                 'answer_document_id' => $paper?->id,
                 'answered_by' => $by->id,
                 'answered_at' => now(),
-            ], Task::DONE, self::ANSWERED, $moved);
+            ], Task::DONE, self::ANSWERED, $worked);
         });
 
         return [];
@@ -226,11 +226,11 @@ final class AdviceRequests
 
     /**
      * @param  array<string, mixed>  $columns
-     * @param  array<string, mixed>  $moved  what it did to the closing that waited for it
+     * @param  array<string, mixed>  $worked  what it did to the closing that waited for it
      */
-    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act, array $moved = []): void
+    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act, array $worked = []): void
     {
-        DB::transaction(function () use ($by, $request, $columns, $taskState, $act, $moved): void {
+        DB::transaction(function () use ($by, $request, $columns, $taskState, $act, $worked): void {
             $request->update($columns);
             $task = $taskState === null ? null : Task::query()->forSubject($request)->where('kind', Task::ADVISER_REQUEST)->whereIn('state', Task::LIVE)->first();
 
@@ -243,7 +243,7 @@ final class AdviceRequests
                 }
             }
 
-            $this->audit->log($act, $request, $moved, self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
+            $this->audit->log($act, $request, $worked, self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
         });
     }
 

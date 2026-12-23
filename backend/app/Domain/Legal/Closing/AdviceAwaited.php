@@ -35,9 +35,6 @@ final class AdviceAwaited
 
     public const UNTIED = 'legal.closing_adviser_request_untied';
 
-    /** How many periods an adviser chooses among, the latest first. */
-    private const OFFERED = 60;
-
     private const PEOPLE = ['askedBy:id,name,deleted_at', 'answeredBy:id,name,deleted_at'];
 
     /**
@@ -129,8 +126,8 @@ final class AdviceAwaited
     }
 
     /**
-     * The periods an adviser may say they are asking for. Which periods are being closed is part of the
-     * accounts, so there are none for one whose engagement does not open those.
+     * The periods an adviser may say they are asking for, the latest first. Which periods are being closed
+     * is part of the accounts, so there are none for one whose engagement does not open those.
      *
      * @return Rows<int, ClosingPeriod>
      */
@@ -144,7 +141,6 @@ final class AdviceAwaited
             ->with(['company', 'legalEntity'])
             ->orderByDesc('period_end')
             ->orderBy('id')
-            ->limit(self::OFFERED)
             ->get();
     }
 
