@@ -37,12 +37,8 @@ const balance = computed(() => ['assets', 'liabilities', 'net_worth', 'differenc
     key, label: word(`balance.${key}`), metric: found.value.balance[key], ...(key === 'difference' ? { tone: 'danger' } : {}),
 })));
 
-/** Why something cannot be checked, each reason once. */
-const unknown = computed(() => {
-    const reasons = [...found.value.measures, found.value.balance].flatMap((one) => one.reasons);
-
-    return [...new Map(reasons.map((reason) => [reason.en, reason])).values()];
-});
+/** Why something cannot be checked. */
+const unknown = computed(() => [...found.value.measures, found.value.balance].flatMap((one) => one.reasons));
 
 const bookColumns = computed(() => [
     { key: 'company', label: word('company'), primary: true },
