@@ -44,7 +44,8 @@ use Illuminate\Support\Facades\DB;
  *   not recoverable by trying again, and for every figure of tax and every return. Everything else
  *   accepts one authorised human, because §4 asks for "an authorized human approval" in the
  *   singular. It is held against whoever asked and, where the module that owns the record says who
- *   prepared it ({@see NamesWhoPrepared}), against them as well.
+ *   prepared it ({@see NamesWhoPrepared}) or who gave an earlier step of it
+ *   ({@see KeepsStepsApart}), against them as well.
  *
  * ## What this class deliberately does not do
  *
@@ -65,6 +66,7 @@ final class ApprovalGate
         ApprovalEvent::SUPERSEDED => 'legal.approval.superseded',
         ApprovalEvent::CONSUMED => 'legal.approval.used',
         ApprovalEvent::REFUSED => 'legal.approval.decision_refused',
+        ApprovalEvent::TAKEN_BACK => 'legal.approval.taken_back',
     ];
 
     public function __construct(
@@ -284,6 +286,69 @@ final class ApprovalGate
     }
 
     /**
+     * Take back an approval that was given, with effect at once.
+     *
+     * A new record beside the old one and not a change to it: what somebody approved, and on what,
+     * stays readable as it was. Only where the module that owns the record says that its approvals
+     * hold no longer than somebody stands behind them ({@see MayBeTakenBack}). By whoever gave it
+     * while they could still give it, or by an owner.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function takeBack(int $id, User $by, string $reason): array
+    {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        $rule = $this->rules->for($row->operation);
+
+        $problems = match (true) {
+            ! $row->isApproved() => ['not_approved'],
+            $row->wasTakenBack() => ['already_taken_back'],
+            ! $rule instanceof MayBeTakenBack, $row->wasConsumed() => ['stays_as_it_was_given'],
+            ! $this->mayTakeBack($by, $row) => ['not_yours_to_take_back'],
+            default => $rule->mustStay($row),
+        };
+
+        if (trim($reason) === '') {
+            $problems[] = 'missing:reason';
+        }
+
+        if ($problems !== []) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, ApprovalEvent::TAKEN_BACK, null, $by, implode(' ', $problems));
+
+            return [null, $problems];
+        }
+
+        return DB::transaction(function () use ($row, $by, $reason, $rule): array {
+            // Two people taking the same one back meet here, and what follows from it follows once.
+            Approval::query()->whereKey($row->id)->lockForUpdate()->first();
+
+            if ($row->takenBack()->exists()) {
+                return [null, ['already_taken_back']];
+            }
+
+            $this->note($row, ApprovalEvent::TAKEN_BACK, $row->status, $row->status, $row->payload_digest, $by, trim($reason));
+
+            if ($rule instanceof MayBeTakenBack) {
+                $rule->takenBack($row, $by, trim($reason));
+            }
+
+            return [$row->fresh(), []];
+        });
+    }
+
+    /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
+    public function mayTakeBack(User $actor, Approval $given): bool
+    {
+        return $given->isApproved() && ($actor->is_owner
+            || ((int) $given->decided_by === (int) $actor->id && $this->mayDecideThis($actor, $given)));
+    }
+
+    /**
      * Spend an approval on the act it authorises.
      *
      * `$payload` is what is actually about to be done — not what was requested, what is *about to
@@ -324,6 +389,10 @@ final class ApprovalGate
 
         if ($row->wasConsumed()) {
             $problems[] = 'already_consumed';
+        }
+
+        if ($row->wasTakenBack()) {
+            $problems[] = 'taken_back';
         }
 
         if (! hash_equals($row->payload_digest, $digest)) {
@@ -436,8 +505,23 @@ final class ApprovalGate
     {
         return $request->isPending()
             && $this->mayDecideThis($actor, $request)
-            && ! (ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id)
-            && ! $this->prepared($actor, $request);
+            && $this->whyNotTheirs($actor, $request) === null;
+    }
+
+    /**
+     * What keeps this person from a yes to this request, whatever they hold: they did the work, they
+     * gave another step of it, or they are the one who asked. By the key of the sentence that says so.
+     */
+    public function whyNotTheirs(User $actor, Approval $request): ?string
+    {
+        $rule = $this->rules->for($request->operation);
+
+        return match (true) {
+            $this->prepared($actor, $request) => 'you_prepared_it',
+            $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($request, $actor)) !== null => $other,
+            ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id => 'needs_a_second_person',
+            default => null,
+        };
     }
 
     /** Whether the module that owns the record names this person among those who did the work. */
@@ -511,6 +595,10 @@ final class ApprovalGate
             $problems[] = 'you_prepared_it';
         }
 
+        if ($status === Approval::APPROVED && $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($row, $by)) !== null) {
+            $problems[] = $other;
+        }
+
         if ($status === Approval::APPROVED
             && ApprovalOperation::needsAQualifiedReviewer($row->operation)
             && ($qualification === null || trim($qualification) === '')) {
@@ -561,8 +649,12 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
+            $rule = $this->rules->for($row->operation);
+
             if (in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
-                $this->rules->for($row->operation)?->decided($row, $by);
+                $rule?->decided($row, $by);
+            } elseif ($rule instanceof HearsWhenDropped) {
+                $rule->dropped($row, $by);
             }
 
             return $row;

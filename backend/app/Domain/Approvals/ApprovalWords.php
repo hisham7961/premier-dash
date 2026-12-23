@@ -29,5 +29,10 @@ final class ApprovalWords
         'not_approved' => ['This has not been approved.', 'لم يُعتمد هذا الأمر.'],
         'already_consumed' => ['This approval has already been used.', 'استُخدم هذا الاعتماد من قبل.'],
         'expired' => ['This approval has run out.', 'انتهت مدة هذا الاعتماد.'],
+        'taken_back' => ['This approval was taken back.', 'سُحب هذا الاعتماد بعد منحه.'],
+        'already_taken_back' => ['This was taken back already.', 'سبق سحب هذا الاعتماد.'],
+        'not_yours_to_take_back' => ['Only whoever gave this, or an owner, can take it back.', 'لا يسحب هذا إلا من منحه أو مالك المنشأة.'],
+        'stays_as_it_was_given' => ['An approval of this kind is not taken back. What was done on it is corrected by a new act.', 'لا يُسحب اعتماد من هذا النوع، ويُصحَّح ما جرى بناءً عليه بإجراء جديد.'],
+        'missing:reason' => ['Say why.', 'اذكر السبب.'],
     ];
 }

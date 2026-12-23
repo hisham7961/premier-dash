@@ -452,15 +452,24 @@ final class Permissions
     public const LEGAL_APPROVE_ACTIONS = 'legal.approve_actions';
 
     /**
-     * The final word on a financial close: sign off a month, quarter or year an accountant has
-     * already reviewed, and reopen one that was signed.
+     * The three steps of a financial close, a permission each: the work on a period, the review of
+     * what somebody else prepared, and the final word on it, which also opens a signed period again
+     * and accepts that something is missing.
      *
-     * A key of its own, attached to no role, so nobody can sign a close until the owner decides who.
+     * Holding all three still makes one person: whoever prepared a period neither reviews nor
+     * approves it, the owner included. That is asked of the person and the period, in
+     * `Legal\Closing\ClosingDuties`, and no permission lifts it.
+     *
+     * The last is attached to no role, so nobody but an owner signs a close until an owner says who.
      * It is not `legal.approve_actions`: that one lets something leave this platform, and a person
      * who may close the books is not, for that reason, a person who may file them.
      *
-     * Sensitive.
+     * The two that decide are sensitive.
      */
+    public const LEGAL_PREPARE_CLOSING = 'legal.prepare_closing';
+
+    public const LEGAL_REVIEW_CLOSING = 'legal.review_closing';
+
     public const LEGAL_APPROVE_CLOSING = 'legal.approve_closing';
 
     /**
@@ -612,7 +621,9 @@ final class Permissions
             self::TAX_VIEW_EXPOSURE => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW_FINANCIAL_EXPOSURE],
             self::TAX_MANAGE_SETTINGS, self::TAX_MANAGE_REGISTRATIONS, self::TAX_APPROVE_SETTINGS => [self::TAX_VIEW_REGISTRATIONS],
             self::TAX_PREPARE_CALCULATIONS, self::TAX_REVIEW_CALCULATIONS,
-            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS => [self::LEGAL_VIEW],
+            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS,
+            // Every page of a close is one of the legal centre's.
+            self::LEGAL_PREPARE_CLOSING, self::LEGAL_REVIEW_CLOSING, self::LEGAL_APPROVE_CLOSING => [self::LEGAL_VIEW],
             self::TAX_EXPORT => [self::REPORTS_EXPORT],
             default => array_values(array_intersect_key(self::refinements(), [$key => true])),
         };
@@ -695,6 +706,8 @@ final class Permissions
     public static function givenByCompany(): array
     {
         return [
+            self::LEGAL_PREPARE_CLOSING,
+            self::LEGAL_REVIEW_CLOSING,
             self::LEGAL_APPROVE_CLOSING,
             self::TAX_VIEW_REGISTRATIONS,
             self::TAX_VIEW_EXPOSURE,
@@ -718,6 +731,7 @@ final class Permissions
     public static function givenByAnOwnerOnly(): array
     {
         return [
+            self::LEGAL_REVIEW_CLOSING,
             self::LEGAL_APPROVE_CLOSING,
             self::TAX_REVIEW_CALCULATIONS,
             self::TAX_APPROVE_RETURNS,
@@ -795,7 +809,9 @@ final class Permissions
             self::LEGAL_APPROVE_RULES => ['legal', 'Activate reviewed rules', 'تفعيل القواعد المراجَعة', true, 'Put a reviewed rule version into force, supersede it or roll it back. Every statutory calculation downstream is computed from what this decides.', 'وضع نسخة قاعدة مراجَعة موضع التنفيذ أو إحلالها أو التراجع عنها. وكل حساب نظامي لاحق يُحتسب مما يقرره هذا.'],
             self::LEGAL_MANAGE_OBLIGATIONS => ['legal', 'Manage obligations', 'إدارة الالتزامات', false, 'Create, assign, progress and close an obligation and its tasks, and record the evidence that closes one.', 'إنشاء الالتزام ومهامه وإسنادها ومتابعتها وإغلاقها، وتسجيل الدليل الذي يُغلقه.'],
             self::LEGAL_APPROVE_ACTIONS => ['legal', 'Approve external legal actions', 'اعتماد الإجراءات القانونية الخارجية', true, 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it.', 'اعتماد إجراء له أثر خارج هذه المنصة: إقرار أو تقديم أو مراسلة. ولا يخرج شيء بدونها.'],
-            self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Sign off a month, quarter or year that has been reviewed, and reopen one. Nobody holds it until the owner grants it.', 'اعتماد إقفال شهر أو ربع أو سنة بعد مراجعته، وإعادة فتحه. ولا يملكها أحد حتى يمنحها المالك.'],
+            self::LEGAL_PREPARE_CLOSING => ['legal', 'Prepare a financial close', 'إعداد الإقفال المالي', false, 'Open a month, quarter or year, work through its steps, ask for what is missing, and ask for its review and approval. Whoever prepared a period neither reviews nor approves it.', 'فتح شهر أو ربع أو سنة وإنجاز خطوات إقفاله وطلب ما ينقصه، ثم طلب مراجعته واعتماده. ومن أعدّ فترة لا يراجعها ولا يعتمدها.'],
+            self::LEGAL_REVIEW_CLOSING => ['legal', 'Review a financial close', 'مراجعة الإقفال المالي', true, 'Record the review of a period somebody else prepared, or send it back.', 'تسجيل مراجعة فترة أعدّها شخص آخر، أو إعادتها إليه.'],
+            self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Approve a period that was reviewed, accept that something in it is missing, or let an approved one be opened again. A year, an exception and a reopening take two people. Only the owner holds it until the owner gives it.', 'اعتماد فترة رُوجعت، أو قبول نقص فيها، أو الإذن بإعادة فتح فترة معتمدة. وتحتاج السنة والاستثناء وإعادة الفتح إلى شخصين. ولا يملكها إلا المالك حتى يمنحها.'],
             self::LEGAL_MANAGE_DOCUMENTS => ['legal', 'Manage legal documents', 'إدارة المستندات القانونية', false, 'Upload, classify, version and retire legal documents, contracts, licences and obligation evidence.', 'رفع المستندات القانونية والعقود والرخص وأدلة الالتزامات وتصنيفها وإصدارها وإخراجها من الخدمة.'],
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],

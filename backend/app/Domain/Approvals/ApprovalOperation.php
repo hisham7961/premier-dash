@@ -230,15 +230,19 @@ final class ApprovalOperation
     /**
      * §12's two closing stages, which are two operations because they are two claims.
      *
-     * The first says *an accountant has reviewed this close*; the second says *this close is
-     * approved*. §12 asks for them as separate stages with separate authorities, and a single
-     * operation covering both would let whoever may record a review also sign the close off.
+     * The first says *somebody has reviewed this close*; the second says *this close is approved*.
+     * §12 asks for them as separate stages with separate authorities, and a single operation covering
+     * both would let whoever may record a review also sign the close off.
+     *
+     * They are also two people, and neither is one who prepared the period. The owner is not an
+     * exception: one person who did all three would have checked nothing.
      *
      * Both bind to a digest of the period's state, which is what makes §12's hardest sentence
      * testable: reopening the period, or a figure moving inside it, changes the digest, and the
      * approval stops standing without anybody deleting it. Neither is `single_use` — a close is a
      * state inside this platform, applied the moment it is approved, not an act that leaves — and
-     * neither expires on its own, for the reason the `ttl_minutes` note above gives.
+     * neither expires on its own, for the reason the `ttl_minutes` note above gives. Whoever gave one
+     * can take it back.
      *
      * `qualified_reviewer` is true on both. §12's review is a chartered accountant's and §33 keeps
      * qualified human review an external prerequisite: the stated standing is recorded as a claim,
@@ -247,6 +251,27 @@ final class ApprovalOperation
     public const CLOSING_REVIEW = 'legal.closing_period.review';
 
     public const CLOSING_APPROVE = 'legal.closing_period.approve';
+
+    /**
+     * The second signature, where one is not enough: on the close of a year, on opening a period
+     * again and on accepting that something in it is missing.
+     *
+     * Raised by the first signature and never by hand, and given by somebody else than the first.
+     * Two rows and not one with two names, so that each person's yes has its own moment, its own
+     * stated standing and its own way back.
+     */
+    public const CLOSING_COUNTERSIGN = 'legal.closing_period.countersign';
+
+    /** An approved period is opened again. Nothing happens to it before the second signature. */
+    public const CLOSING_REOPEN = 'legal.closing_period.reopen';
+
+    /**
+     * Something that holds a close is accepted as it is, for a reason and until a day.
+     *
+     * It lifts that one thing and no other, and the review that comes after is of a period in which
+     * it is known to be missing.
+     */
+    public const CLOSING_EXCEPTION = 'legal.closing_exception.accept';
 
     /** Accept a verdict on a marketing claim in one market, whoever or whatever put it forward. */
     public const PRODUCT_CLAIM_DECIDE = 'legal.product_claim.decide';
@@ -643,26 +668,49 @@ final class ApprovalOperation
             ],
 
             /*
-             * Recording that an accountant reviewed a close costs the key that already lets
-             * somebody progress and close an obligation on the strength of evidence. A review is
-             * the same kind of act — a named person saying they looked at what is on the record —
-             * and a separate grant for it would be a side door around that one.
-             *
-             * `second_person` is false: a single-owner business must be able to review its own
-             * close, and §12 asks for the review and the approval to be separate *stages*, not for
-             * two people. The stages are enforced by the gate refusing an approval without a
-             * standing review, which is a stronger guarantee than a second login.
+             * Whoever asked does not decide. For a review that is somebody who prepared the period,
+             * for the approval it is whoever sent the period on. Who prepared it and who reviewed it
+             * are kept out as well, by the close itself: `ClosingDecision` names them.
              */
             self::CLOSING_REVIEW => [
-                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'permission' => Permissions::LEGAL_REVIEW_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            // A key of its own, attached to no role: nobody but an owner signs a close until an owner says who.
+            self::CLOSING_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            self::CLOSING_COUNTERSIGN => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Two signatures each, the second by `CLOSING_COUNTERSIGN`. `second_person` is false here
+             * because the two are counted there: an approver who asks for the period to be opened
+             * again may be the first of them, and is never both.
+             */
+            self::CLOSING_REOPEN => [
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
             ],
 
-            // A key of its own, attached to no role: nobody signs a close until the owner says who.
-            self::CLOSING_APPROVE => [
+            self::CLOSING_EXCEPTION => [
                 'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
