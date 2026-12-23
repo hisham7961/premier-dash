@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Work;
 
 use App\Domain\Legal\Closing\ClosingDuties;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Support\HeldRow;
 use App\Models\ClosingBlocker;
 use App\Models\Company;
 use App\Models\ComplianceRecord;
@@ -32,8 +33,10 @@ use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -118,7 +121,7 @@ final class TaskBoard
             return [null, $problems];
         }
 
-        return DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
+        $open = fn (): array => DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
             // `TaskScope` is lifted for this one lookup, and the reason it is safe to lift is the
             // reason `scopeOf()` exists: a task's scope is DERIVED from its subject, never passed in.
             // So every live task on this subject carries this subject's own scope, and a caller
@@ -140,18 +143,8 @@ final class TaskBoard
              * second step of a remediation plan — the caller would read a task back and never learn
              * that what it asked for was not written.
              */
-            if (! in_array($kind, Task::PLURAL_KINDS, true)) {
-                $existing = Task::query()
-                    ->withoutGlobalScope(TaskScope::class)
-                    ->forSubject($subject)
-                    ->where('kind', $kind)
-                    ->whereIn('state', Task::LIVE)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($existing instanceof Task) {
-                    return [$existing, []];
-                }
+            if (! in_array($kind, Task::PLURAL_KINDS, true) && ($existing = self::liveOn($subject, $kind)) !== null) {
+                return [$existing, []];
             }
 
             /** @var Task $task */
@@ -181,6 +174,25 @@ final class TaskBoard
 
             return [$task, []];
         });
+
+        try {
+            return $open();
+        } catch (UniqueConstraintViolationException) {
+            // Opened by somebody else between the look and the writing. The second look finds theirs.
+            return $open();
+        }
+    }
+
+    /** The piece of work of this kind that stands on the subject and is not finished. */
+    private static function liveOn(Model $subject, string $kind): ?Task
+    {
+        return Task::query()
+            ->withoutGlobalScope(TaskScope::class)
+            ->forSubject($subject)
+            ->where('kind', $kind)
+            ->whereIn('state', Task::LIVE)
+            ->lockForUpdate()
+            ->first();
     }
 
     /**
@@ -199,6 +211,12 @@ final class TaskBoard
      * @return array{0: ?Task, 1: list<string>}
      */
     public function assign(Task $task, User $to, User $by): array
+    {
+        return $this->onTheRowAsItIs($task, fn (): array => $this->assignHeld($task, $to, $by));
+    }
+
+    /** @return array{0: ?Task, 1: list<string>} */
+    private function assignHeld(Task $task, User $to, User $by): array
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
@@ -300,6 +318,32 @@ final class TaskBoard
             return [null, ['unknown_state:'.$state]];
         }
 
+        return $this->onTheRowAsItIs($task, fn (): array => $this->moveHeld($task, $state, $by, $reason, $evidence));
+    }
+
+    /**
+     * One change of a task, made on what the task says now and by one person at a time. Finished meanwhile, it
+     * is finished, and whoever still saw it open is told so.
+     *
+     * @param  Closure(): array{0: ?Task, 1: list<string>}  $change
+     * @return array{0: ?Task, 1: list<string>}
+     */
+    private function onTheRowAsItIs(Task $task, Closure $change): array
+    {
+        return DB::transaction(static function () use ($task, $change): array {
+            HeldRow::now($task);
+
+            return $change();
+        });
+    }
+
+    /**
+     * @param  array{note?: ?string, document_id?: ?int}  $evidence
+     * @return array{0: ?Task, 1: list<string>}
+     */
+    private function moveHeld(Task $task, string $state, ?User $by, ?string $reason, array $evidence): array
+    {
+
         if ($task->isSettled()) {
             // Done and cancelled are the end. A reopened task would lose the record of the work that
             // was finished under the rules of the day, which §9 asks be preserved.
@@ -363,10 +407,8 @@ final class TaskBoard
             'progress_percent' => $state === Task::DONE ? 100 : $task->progress_percent,
         ]);
 
-        DB::transaction(function () use ($task): void {
-            $task->save();
-            $this->tellTheRequest($task);
-        });
+        $task->save();
+        $this->tellTheRequest($task);
 
         return [$task, []];
     }
@@ -407,6 +449,12 @@ final class TaskBoard
      */
     public function recordProgress(Task $task, ?int $percent, ?string $note = null): array
     {
+        return $this->onTheRowAsItIs($task, fn (): array => $this->progressHeld($task, $percent, $note));
+    }
+
+    /** @return array{0: ?Task, 1: list<string>} */
+    private function progressHeld(Task $task, ?int $percent, ?string $note): array
+    {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
         }
@@ -434,6 +482,12 @@ final class TaskBoard
      * @return array{0: ?Task, 1: list<string>}
      */
     public function setTarget(Task $task, ?string $targetOn): array
+    {
+        return $this->onTheRowAsItIs($task, fn (): array => $this->targetHeld($task, $targetOn));
+    }
+
+    /** @return array{0: ?Task, 1: list<string>} */
+    private function targetHeld(Task $task, ?string $targetOn): array
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];

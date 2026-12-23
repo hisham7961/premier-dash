@@ -14,6 +14,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Support\HeldRow;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
@@ -685,17 +686,26 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
-        $from = (string) $period->status;
+        return DB::transaction(function () use ($period, $state, $by): array {
+            HeldRow::now($period);
 
-        $period->forceFill(['status' => $state])->save();
-        $this->guard->remember($period, $by);
+            // Signed or moved by somebody else since it was read.
+            if (! ClosingLifecycle::may((string) $period->status, $state)) {
+                return [null, ['cannot_move:'.$period->status.':'.$state]];
+            }
 
-        $this->audit->log(self::STATE_MOVED, $period, [
-            'from' => $from,
-            'to' => $state,
-        ], actor: $by, companyId: $period->book()->companyId);
+            $from = (string) $period->status;
 
-        return [$period->fresh(), []];
+            $period->forceFill(['status' => $state])->save();
+            $this->guard->remember($period, $by);
+
+            $this->audit->log(self::STATE_MOVED, $period, [
+                'from' => $from,
+                'to' => $state,
+            ], actor: $by, companyId: $period->book()->companyId);
+
+            return [$period->fresh(), []];
+        });
     }
 
     /**

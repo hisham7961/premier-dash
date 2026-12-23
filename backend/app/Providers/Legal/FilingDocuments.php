@@ -12,6 +12,7 @@ use App\Domain\Legal\Filings\FilingContent;
 use App\Domain\Legal\Filings\FilingContents;
 use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingFigures;
+use App\Domain\Legal\Filings\FilingHeld;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingRegister;
 use App\Domain\Legal\Filings\FilingSheet;
@@ -195,7 +196,9 @@ final class FilingDocuments
 
         $export = $this->write($filing, $content, $format, $writtenIn, $told, $leftOut, $locale, $by);
 
-        return [$this->keep($filing, $content, $export, $writtenIn, $leftOut, $locale, $by), []];
+        $document = $this->keep($filing, $content, $export, $writtenIn, $leftOut, $locale, $by);
+
+        return $document === null ? [null, FilingWords::say(['already_filed'])] : [$document, []];
     }
 
     public function recordDownload(LegalFilingArtifact $document, User $by): void
@@ -309,18 +312,25 @@ final class FilingDocuments
     }
 
     /**
-     * Record what was made, from what, and what was found when it was checked.
+     * Record what was made, from what, and what was found when it was checked. Null where it has been handed in since.
      *
      * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut
      */
-    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, LegalTaxonomy|LegalFormLayout|null $writtenIn, array $leftOut, string $locale, User $by): LegalFilingArtifact
+    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, LegalTaxonomy|LegalFormLayout|null $writtenIn, array $leftOut, string $locale, User $by): ?LegalFilingArtifact
     {
-        $this->runner->hold($export, ReportExport::HELD_FOR_FILING);
         $bytes = (string) $export->file()?->contents();
         $taxonomy = $writtenIn instanceof LegalTaxonomy ? $writtenIn : null;
         $layout = $writtenIn instanceof LegalFormLayout ? $writtenIn : null;
 
-        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $layout, $leftOut, $locale, $by, $bytes): LegalFilingArtifact {
+        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $layout, $leftOut, $locale, $by, $bytes): ?LegalFilingArtifact {
+            FilingHeld::now($filing);
+
+            // Handed in while the file was being written. What was handed in stays the last word on it.
+            if ($filing->isFiled()) {
+                return null;
+            }
+
+            $this->runner->hold($export, ReportExport::HELD_FOR_FILING);
             $document = LegalFilingArtifact::query()->create([
                 'legal_filing_id' => $filing->id,
                 'legal_entity_id' => $filing->legal_entity_id,
