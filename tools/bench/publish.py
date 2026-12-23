@@ -90,6 +90,12 @@ def over_budget(legal, business):
             for case, m in sorted(over, key=lambda pair: -pair[1]['p95'] / pair[1]['target']):
                 lines.append('| {} | {:,} | {} | {} | {:.1f} | {} |'.format(case, m['target'], ms(m['p50']), ms(m['p95']), m['p95'] / m['target'], ms(m.get('work'))))
             lines.append('')
+            if all(m.get('work') for _, m in over):
+                # On a machine others use the clock says as much about them. The work does not.
+                alone = [case for case, m in over if m['work'] > m['target']]
+                lines += [('For {} of these the work alone takes longer than the budget, so a machine nobody else uses would not bring them '
+                           'inside it: {}.'.format(len(alone), ', '.join(alone)) if alone else
+                           'For none of these does the work alone take longer than the budget.'), '']
         for kind, word in (('empty', 'answered with less than there is, and so were not measured'), ('failed', 'failed')):
             if run[kind]:
                 lines += ['{} {}: {}.'.format(len(run[kind]), word, ', '.join(names(run[kind]))), '']

@@ -15,7 +15,9 @@ BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size V3 was meas
 ```
 
 `BEFORE` asks the release at that commit the same questions on the same data, and `PUBLISH=1` writes
-the tables into the document. Its other switches stand at the top of the script.
+the tables into the document. Most of the hours go into loading. `KEEP=1` leaves the database of a run
+where it is, and `LOADED=premier_bench_all` measures it again without loading. Its other switches stand at
+the top of the script.
 
 The scripts are separate on purpose. One builds a dataset big enough for the question to mean
 anything, one copies it into a second Odoo connection, one puts a legal centre's records over both, and
@@ -230,9 +232,10 @@ the second over the second, `--depth` times inside each, and `--package` times d
 whose package of evidence is timed. How to fill a world stands at the top of that script; `all.sh` does it.
 
 `legal-cases.php` holds the cases and a budget for each, which `api.php --part=legal` asks like any other:
-the control tower, the registers, the calendar, search, what is found of law, rules and papers on a question, the tax
-pages of each account, the files and a large package of evidence. A case that makes a file is timed to the
-answer, and what it wrote is taken back.
+the control tower, the registers, the calendar, products and their markets, search, what is found of law,
+rules and papers on a question, the tax pages and the audit of the books of each account, the files and a
+large package of evidence. A case that makes a file is timed to the answer, and what it wrote is taken
+back.
 
 `every-address.php` asks every address of the centre once, with a record found for each number in it, and
 names those that break, that ask the database more often than `--over`, or that answer with more than

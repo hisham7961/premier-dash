@@ -677,5 +677,6 @@ ceiling:
 On a host they go into `backend/.env`, followed by `php artisan config:cache` and `systemctl restart
 php8.3-fpm premier-horizon`. With Docker they go into `.env.prod`, followed by `compose up -d`. Write only
 the ones you change: a name with nothing behind it does not stand for the number of the table, and for most
-settings it means 0. Until this release a container received none of the ceilings, whatever `.env.prod`
-said.
+settings it means 0. With `main` a container received none of the ceilings of that table, whatever
+`.env.prod` said. So look before the upgrade whether one stands in your file already: from now on it
+counts.
