@@ -497,6 +497,32 @@ test('a pricing file explains what the books hold, and what nobody stated is sai
     inOrder(text, 'Resale price', 'Side tested', 'Not stated', '18% to 26%', '22.5%', 'Conclusion', 'Not stated', 'INV/SYN/51', '3,000.000', 'A file for related prices', 'A file is required');
 });
 
+/* Whoever typed the name of an agreement often named the other side in it. */
+test('an agreement goes by its kind for somebody who may not be told whom it is with, and keeps its name when they correct it', async () => {
+    const nameless = loan({ title: null, title_withheld: true, party: { id: 6, name: null } });
+    const about = { category: 'loan', party: { id: 6, name: null }, arrangement: { id: 12, title: null, title_withheld: true } };
+    const list = { data: [nameless], meta: { to_review: 1, kinds: [], names_withheld: true, amounts_withheld: false, ...note } };
+
+    inOrder(await read('/agreements', { '/legal/entities/1/arrangements': list }), 'Loan', 'A related party', 'Names are withheld.');
+    inOrder(await read('/transfer-pricing', { [FILES]: { data: [file(about)], meta: note } }), 'Loan', 'A related party');
+    inOrder(await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile(about) }), 'Loan with A related party', 'What it is about', 'Loan');
+
+    const answers = {
+        [LOAN]: { data: nameless, meta: note }, [`PATCH ${LOAN}`]: { data: nameless, meta: note },
+        [PARTY]: register([party({ name: null, name_withheld: true, entity: null })]), '/legal/entities/1': { data: { id: 1, facts: [] } },
+    };
+    const text = await read('/agreements/12', answers, {}, async (page) => {
+        await page.click('Correct the terms');
+        assert.doesNotMatch(page.text(), /Name of the agreement/);
+        await page.fill('Rate a year (%)', '6');
+        await page.click('Save');
+
+        const [[address, body]] = written(page);
+        assert.deepEqual([address, body.annual_rate_percent, 'title' in body], [`PATCH ${LOAN}`, '6', false]);
+    });
+    assert.doesNotMatch(text, /null|undefined/);
+});
+
 test('a file whose books have moved, or that no rule asks for, says so before it is approved', async () => {
     const text = await read('/transfer-pricing/21', { [`${FILES}/21`]: wholeFile({ has_drifted: true, rules: [], transactions: [], totals: [], transactions_left_out: 2 }) });
 

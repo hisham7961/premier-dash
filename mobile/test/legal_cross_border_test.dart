@@ -1704,6 +1704,57 @@ void main() {
     ]);
   });
 
+  // Whoever typed the name of an agreement often named the other side in it.
+  testWidgets('an agreement goes by its kind for who may not be told whom it is with', (
+    tester,
+  ) async {
+    final nameless = _loan({
+      'title': null,
+      'title_withheld': true,
+      'party': {'id': 6, 'name': null},
+    });
+    final about = {
+      'category': 'loan',
+      'party': {'id': 6, 'name': null},
+      'arrangement': {'id': 12, 'title': null, 'title_withheld': true},
+    };
+
+    final list = await _open(tester, _agreementsPage, {
+      '/legal/entities/1/arrangements': {
+        'data': [nameless],
+        'meta': {'to_review': 1, 'names_withheld': true, ..._note},
+      },
+    });
+    _inOrder(list, ['Loan', 'A related party', 'Names are withheld.']);
+    expect(list.lines.where((line) => line.contains('null')), isEmpty);
+
+    final files = await _open(tester, _filesPage, {
+      _files: _of([_file(about)]),
+    });
+    _inOrder(files, ['Loan', 'A related party']);
+    final file = await _open(tester, _filePage, {'$_files/21': _wholeFile(about)});
+    _inOrder(file, ['Loan', 'A related party', 'What it is about', 'Loan']);
+
+    // They may correct the rest of it, and its name stays as it is on record.
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(nameless),
+      'PATCH $_agreement': _of(nameless),
+      _parties: _register([
+        _party({'name': null, 'name_withheld': true, 'entity': null}),
+      ]),
+      '/legal/entities/1': _of({'id': 1, 'facts': <Json>[]}),
+    });
+    _inOrder(page, ['Loan', 'What stands behind it']);
+    await page.tap('Correct the terms');
+    expect(page.says('Name of the agreement'), isFalse);
+    await page.enter('Rate a year (%)', '6');
+    await page.tap('Save');
+
+    final [[address, body as Json]] = _written(page);
+    expect(address, 'PATCH $_agreement');
+    expect((body['annual_rate_percent'], body.containsKey('title')), ('6', false));
+  });
+
   testWidgets('a file whose books have moved, or that no rule asks for, says so', (tester) async {
     final page = await _open(tester, _filePage, {
       '$_files/21': _wholeFile({

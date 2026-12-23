@@ -100,7 +100,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
     String said(String key) => strings('legal.crossBorder.agreement.$key');
 
     return [
-      RecordHead(title: '${one['title']}'),
+      RecordHead(title: agreementName(strings, one)),
       StandingLead(
         label: said('standing'),
         standing: strings('legal.crossBorder.agreement.status.${one['status']}'),

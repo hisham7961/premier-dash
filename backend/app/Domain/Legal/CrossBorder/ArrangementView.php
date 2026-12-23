@@ -122,6 +122,7 @@ final readonly class ArrangementView
     private function brief(IntercompanyArrangement $row, ?CrossBorderDetermination $answer, User $reader): array
     {
         $recorded = $reader->hasPermission(Permissions::FINANCE_VIEW);
+        $isTitled = $this->parties->mayTitle($row, $reader);
         $missing = ArrangementEvidence::missing($row, $row->evidence);
         $paper = $row->workpapers->sortByDesc('version')->first();
         $needsAPaper = in_array($row->kind, CrossBorderVocabulary::WORKPAPER_CATEGORIES, true);
@@ -136,7 +137,7 @@ final readonly class ArrangementView
             'id' => (int) $row->id,
             'kind' => $row->kind,
             'our_side' => $row->our_side,
-            'title' => $row->title,
+            'title' => $isTitled ? $row->title : null,
             'covers' => $row->covers,
             'party' => $row->party === null ? null : [
                 'id' => (int) $row->party->id, 'name' => $this->parties->mayName($row->party, $reader) ? $row->party->name : null,
@@ -144,6 +145,7 @@ final readonly class ArrangementView
             'currency' => $row->currency_code,
             'effective_from' => $row->effective_from->toDateString(),
             'effective_to' => $row->effective_to?->toDateString(),
+            'title_withheld' => ! $isTitled,
             'amounts_withheld' => ! $recorded,
             'terms' => self::terms($row, $recorded, $reader),
             // Two things are looked at and no figure is judged: whether the papers are there, and

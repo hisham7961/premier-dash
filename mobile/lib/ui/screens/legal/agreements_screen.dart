@@ -163,12 +163,13 @@ class _Agreements extends StatelessWidget {
     final strings = Strings.of(context);
 
     return RecordRow(
-      title: isolated('${one['title']}'),
+      title: isolated(agreementName(strings, one)),
       company: desk.whose(strings, one),
       end: agreementChip(strings, one),
       lines: [
         together(strings, [
-          strings('legal.crossBorder.agreement.kind.${one['kind']}'),
+          if (one['title_withheld'] != true)
+            strings('legal.crossBorder.agreement.kind.${one['kind']}'),
           agreementParty(strings, one),
         ]),
         [
