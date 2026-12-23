@@ -52,6 +52,20 @@ return [
         ],
     ],
 
+    // When a key ends, by the version of the Odoo that issues it, and where a user makes one there.
+    'key' => [
+        'has_an_end' => 'Odoo :series gives the keys of ordinary users an end date, at most :days days ahead unless an administrator of Odoo allows more. It stands beside the key in Odoo.',
+        'has_no_end' => 'Keys of Odoo :series have no end date, so none is asked for.',
+        'depends_on_the_version' => 'From version 18.0 on, Odoo gives keys an end date, which stands beside the key in Odoo. Older versions give none.',
+        'made' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :button.',
+        'made_reading_pressed' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :reads. Such a key can only read, which is all this platform does.',
+        'made_reading_ticked' => 'The user the key belongs to makes it in Odoo, in their own preferences: under :page, with :button. Tick :reads there. Such a key can only read, which is all this platform does.',
+        'one_of_the_two' => 'Enter the day on which this key ends, as Odoo shows it, or say that Odoo shows none.',
+        'further_ahead_than_usual' => 'That is more than :days days ahead. A key of an ordinary user lasts no longer than that unless an administrator of Odoo allows more. If Odoo shows this day for the key, confirm it.',
+        'has_no_end_by_its_server' => 'This server says it is Odoo :series, and keys of that version have no end date. Leave the date out.',
+        'has_no_end_by_the_version_entered' => 'Version :series is entered for this account, and keys of that version have no end date. Leave the date out, or correct the version.',
+    ],
+
     // What the connection test says beside its answer.
     'test' => [
         'answered_by_the_demo' => 'No API key is installed for this account, so the demo data answered. Your Odoo server was not contacted.',
@@ -66,7 +80,20 @@ return [
         'person_unnamed' => 'This address was authorised for the installation by somebody whose account is gone.',
         'server' => 'The settings of the server itself allow this address (ODOO_ALLOWED_HOSTS). Nobody has authorised it here by name.',
         'nobody' => 'Nobody has authorised this address for the installation. Until somebody does, nothing is sent to it.',
+        'not_this_port' => 'This host is authorised for the installation, but nobody has allowed port :port on it. Until somebody does, nothing is sent to it.',
         'still_the_server' => 'Withdrawn here. The settings of the server still allow this address (ODOO_ALLOWED_HOSTS), so it goes on being read until it is taken out there as well.',
+        'but_not_its_ports' => 'What was allowed with it here is closed: :ports.',
+        'port_still_the_server' => 'Withdrawn here. The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS), so it stays open until it is taken out there as well.',
+    ],
+
+    // Why a port is not put on the list, or not taken off it.
+    'port_refused' => [
+        'said_twice' => 'The address names port :other and the field beside it port :port. Leave out the one that is not meant.',
+        'no_such_port' => 'There is no port :port. A port is a number from 1 to 65535.',
+        'another_service' => 'Port :port belongs to another service, and no browser opens it. Odoo is a website, so it does not answer there. Look at the address with which this Odoo opens in a browser.',
+        'not_encrypted' => 'This address begins with http, so what answers on port :port is not encrypted. The platform reads an Odoo over https only. Whoever runs this Odoo knows its https address.',
+        'set_on_the_server' => 'The settings of the server open port :port for every host (ODOO_ALLOWED_PORTS). It cannot be closed from here.',
+        'not_allowed_here' => 'Port :port is not allowed on this host, so there is nothing to withdraw.',
     ],
 
     'setup' => [
@@ -101,9 +128,10 @@ return [
             'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
             'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
             'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it on the Odoo accounts page. No file on the server needs editing.',
+            'the_port_is_not_allowed_on_this_host' => 'This installation may reach that host, but not the port in this account\'s address. Allow the port with the host on the Odoo accounts page. No file on the server needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
-            'the_installed_key_has_expired' => 'The installed key has expired. Odoo 19 issues keys for at most three months; install a new one.',
+            'the_installed_key_has_expired' => 'The installed key has ended. Its user makes a new one in Odoo, and it is installed here.',
             'this_odoo_signs_in_with_a_login' => 'This version of Odoo is read with the login of the user the key belongs to, and none is on record. Give it under Protocol and version.',
             'a_database_name_is_set' => 'A database name is set and will be sent with each request.',
             'this_odoo_signs_in_with_a_database_name' => 'This version of Odoo is read with the name of its database, and none is on record. Enter it in this account\'s settings.',
@@ -192,7 +220,7 @@ return [
         ],
         'unsafe_host' => [
             'title' => 'The server address is not authorised on this installation',
-            'fix' => 'Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
+            'fix' => 'Authorise that address in the Odoo accounts screen, with its port where it names one. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
         ],
         'host_not_approved' => [
             'title' => 'The address is not approved for this account',

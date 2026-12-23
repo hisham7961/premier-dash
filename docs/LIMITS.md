@@ -108,7 +108,7 @@ works it out, the others wait for it.
 | The same for an account with wide rights | 120 minutes | `RecoveryTerms::LEAST_WAIT_PRIVILEGED` | The same, after a second person agreed |
 | A recovery link, from when it works | 60 minutes | `RecoveryTerms::LINK_MINUTES` | It no longer works. A new one is made |
 | Links for one recovery | 5 | `RecoveryTerms::LINKS_AT_MOST` | A new recovery has to be opened |
-| Wrong passwords or codes on one link | 5 | `RecoveryTerms::WRONG_AT_MOST` | The link is used up. A new one is made |
+| Wrong passwords, wrong six digits or wrong codes on one link | 5 | `RecoveryTerms::WRONG_AT_MOST` | The link is used up. A new one is made |
 | A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
 | Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
 | Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |
@@ -165,9 +165,9 @@ The numbers of an account are chosen on its form. What stands here is where the 
 | Below how many that share is not looked at | 100 | `odoo.max_removal_floor`, `SYNC_MAX_REMOVAL_FLOOR` | Fewer than that are marked whatever their share is |
 | Records compared one by one with Odoo | 50,000 | `CompletenessVerifier::ID_LIMIT` | Above it the two numbers are compared, and the screen says that it was only the numbers |
 | What an account can do is looked up again | 24 hours | `odoo.capability_ttl_hours`, `ODOO_CAPABILITY_TTL_HOURS` | Before the next synchronisation |
-| An API key for which no other day was given | 90 days | `odoo.key_max_lifetime_days` | It is reported as run out, and a notice is sent. Odoo decides whether it still works |
-| Reminders before that | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
-| The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent |
+| How far ahead an API key may end without a question | 90 days | `odoo.key_max_lifetime_days` | Whoever enters it confirms that Odoo shows that day. Keys of Odoo 17 and older have no end, and none is asked for |
+| Reminders before a key ends | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
+| The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent, until somebody allows it together with its host on the Odoo accounts page |
 
 ## 7. How long things are kept
 

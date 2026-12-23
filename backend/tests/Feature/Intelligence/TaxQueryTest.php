@@ -151,6 +151,44 @@ final class TaxQueryTest extends TestCase
         self::assertSame('2200.000', $this->money($result->totals['taxable_base']));
     }
 
+    /**
+     * A tax that goes to two accounts, and one the buyer owes and recovers, are posted in parts, and Odoo
+     * writes the whole base on every one of them.
+     */
+    #[Test]
+    public function a_tax_posted_in_parts_is_charged_on_its_base_once(): void
+    {
+        $group = (int) DB::table('tax_groups')->where('odoo_id', 400)->value('id');
+        $bases = ['taxable_base_collected', 'taxable_base_paid', 'taxable_base', 'tax_paid'];
+        self::assertSame(['1800.000', '400.000', '2200.000', '20.000'], $this->each($bases));
+
+        // Half of it may be recovered. The other half stays with the two expenses, each with its own share.
+        $bill = $this->invoice(9010, 'BILL-2', 'in_invoice', '2026-06-22', 'posted', null);
+        $on = fn (string $base, string $amount, int $part): int => $this->taxLine(
+            $bill, 9010, $this->purchaseTax, $group, 'VAT 5% (Purchases)', $base, $amount, 'in_invoice', 'posted', '2026-06-22', 1, $part,
+        );
+        $first = $on('1000.000000', '25.000000', 71);
+        $on('600.000000', '15.000000', 72);
+        $on('400.000000', '10.000000', 72);
+        self::assertSame(['1800.000', '1400.000', '3200.000', '70.000'], $this->each($bases));
+
+        // The part that counts is every line of it. Without the first, the shares of the second add up to the same.
+        DB::table('invoice_taxes')->where('id', $first)->update(['removed_at' => now()]);
+        self::assertSame(['1800.000', '1400.000', '3200.000', '45.000'], $this->each($bases));
+
+        // Owed and recovered: nothing is paid, on a base that is there once.
+        $abroad = $this->invoice(9011, 'BILL-3', 'in_invoice', '2026-06-23', 'posted', null);
+        $this->taxLine($abroad, 9011, $this->purchaseTax, $group, 'VAT 5% (Purchases)', '300.000000', '15.000000', 'in_invoice', 'posted', '2026-06-23', 1, 81);
+        $this->taxLine($abroad, 9011, $this->purchaseTax, $group, 'VAT 5% (Purchases)', '300.000000', '-15.000000', 'in_invoice', 'posted', '2026-06-23', 1, 82);
+        self::assertSame(['1800.000', '1700.000', '3500.000', '45.000'], $this->each($bases));
+
+        // Two taxes on one document are two, each on a base of its own.
+        $sale = $this->invoice(9012, 'INV-3', 'out_invoice', '2026-06-24', 'posted', null);
+        $this->taxLine($sale, 9012, $this->standardTax, $group, 'VAT 5%', '50.000000', '2.500000', 'out_invoice', 'posted', '2026-06-24', 1, 91);
+        $this->taxLine($sale, 9012, $this->zeroTax, $group, 'VAT 0% (Export)', '50.000000', '0.000000', 'out_invoice', 'posted', '2026-06-24', 1, 92);
+        self::assertSame(['1900.000', '1700.000', '3600.000', '45.000'], $this->each($bases));
+    }
+
     #[Test]
     public function the_net_position_is_collected_less_paid_and_not_a_separate_calculation(): void
     {
@@ -516,6 +554,14 @@ final class TaxQueryTest extends TestCase
         return DateRange::of('2026-06-01', '2026-06-30');
     }
 
+    /** @param list<string> $metrics @return list<string> */
+    private function each(array $metrics): array
+    {
+        $totals = $this->ask($metrics)->totals;
+
+        return array_map(fn (string $metric): string => $this->money($totals[$metric]), $metrics);
+    }
+
     private function money(Metric $metric): string
     {
         self::assertNotNull($metric->money(), 'Expected a money figure, got '.$metric->state.'.');
@@ -719,10 +765,11 @@ final class TaxQueryTest extends TestCase
         string $moveState,
         string $date,
         int $sign,
-    ): void {
+        ?int $part = null,
+    ): int {
         static $odooId = 70000;
 
-        DB::table('invoice_taxes')->insert([
+        return (int) DB::table('invoice_taxes')->insertGetId([
             'odoo_connection_id' => $this->connectionId,
             'odoo_id' => ++$odooId,
             'invoice_id' => $invoiceId,
@@ -730,6 +777,7 @@ final class TaxQueryTest extends TestCase
             'company_id' => $this->companyId,
             'tax_id' => $taxId,
             'tax_odoo_id' => $taxId,
+            'tax_part_odoo_id' => $part,
             'tax_group_id' => $groupId,
             'tax_group_odoo_id' => 400,
             'name' => $name,

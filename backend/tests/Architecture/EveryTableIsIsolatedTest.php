@@ -59,7 +59,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         ],
         'How a check of the books works, in its own words' => ['books_audit_methods'],
         'How this installation is set up' => [
-            'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
+            'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'odoo_authorized_host_ports', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
             'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches', 'legal_module_decisions',
         ],

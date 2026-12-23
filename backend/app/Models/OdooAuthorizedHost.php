@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One host this deployment has been authorised to reach, and who authorised it.
@@ -49,6 +50,31 @@ final class OdooAuthorizedHost extends Model
     public function revoker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
+    }
+
+    /** What may be reached on it besides the ports the server allows for every host. */
+    public function ports(): HasMany
+    {
+        return $this->hasMany(OdooAuthorizedHostPort::class)->orderBy('port');
+    }
+
+    /** Somebody opens a port on this host. One that was closed before is the same record again, as with the host. */
+    public function allowPort(int $port, ?User $by): void
+    {
+        $this->ports()->firstOrNew(['port' => $port])->forceFill([
+            'authorized_by' => $by?->id,
+            'authorized_at' => now(),
+            'revoked_by' => null,
+            'revoked_at' => null,
+        ])->save();
+    }
+
+    /** Closed by somebody: one port, or every one that is open. Answers whether anything was. */
+    public function closePorts(?User $by, ?int $only = null): bool
+    {
+        return $this->ports()->live()
+            ->when($only !== null, static fn (Builder $ports) => $ports->where('port', $only))
+            ->update(['revoked_by' => $by?->id, 'revoked_at' => now()]) > 0;
     }
 
     /** Hosts nobody has withdrawn. */

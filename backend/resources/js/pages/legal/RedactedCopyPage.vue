@@ -24,7 +24,7 @@ import UiTextArea from '../../components/UiTextArea.vue';
 import { formatNumber } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { MARK, pieces, says, SHORTEST, standing } from '../../lib/redaction.js';
+import { isTooShort, MARK, pieces, says, standing } from '../../lib/redaction.js';
 import { redaction as api } from '../../api/endpoints.js';
 import { refusalsOf } from '../../lib/refusals.js';
 import { titleOf } from '../../lib/legalWords.js';
@@ -79,7 +79,7 @@ function add(text) {
     const passage = text.trim();
     problem.value = null;
 
-    if (passage.length < SHORTEST) problem.value = t('legal.redaction.tooShort');
+    if (isTooShort(passage)) problem.value = t('legal.redaction.tooShort');
     else if (standing(words.value, [passage]).found[0] === 0) problem.value = t('legal.redaction.notThere');
     else if (passages.value.length >= meta.value.most_passages) problem.value = t('legal.redaction.most', { n: formatNumber(meta.value.most_passages, { locale: locale.value }) });
     else if (!passages.value.some((one) => one.text === passage)) passages.value = [...passages.value, { text: passage, kind: kind.value }];

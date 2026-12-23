@@ -494,10 +494,11 @@ after it was saved is still refused, plus the cloud-metadata and private-range b
 approval was the clause with nothing behind it.
 
 What was missing is a record that **a person approved this host for this account**. The
-allowlist is one environment variable, `ODOO_ALLOWED_HOSTS`, shared by every connection on the
-platform. To add a second account on its own domain the owner edits that variable — and the
-moment they do, the new host is reachable by every connection, including one whose API key
-belongs to a different company. Nothing recorded who widened it, when, or for which account.
+allowlist is shared by every connection on the platform: `ODOO_ALLOWED_HOSTS` on the server, and
+the hosts an owner authorises on the Odoo accounts page, each with the ports it may be reached on
+besides those of `ODOO_ALLOWED_PORTS`. A host added for a second account is reachable by every
+connection from that moment, including one whose API key belongs to a different company. Nothing
+recorded for which account it was meant.
 
 `odoo_host_approvals` is that record: one row per host per account, with who approved it, when,
 and why in the owner's own words. `HostApprovals::assertApproved()` runs in `OdooClient`

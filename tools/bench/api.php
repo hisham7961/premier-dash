@@ -326,11 +326,14 @@ $connectionIds = array_map(
 // cases ask for both at once, which is the combined scope V3 §7 requires to be explicit.
 $firstCompany = $companyIds[0] ?? 1;
 $otherConnection = null;
+/** @var list<int> $oneAccount  Every company of the first connection. */
+$oneAccount = [];
 
 foreach (DB::select('select id, odoo_connection_id from companies where is_active order by id') as $row) {
-    if ((int) $row->odoo_connection_id !== $connectionIds[0]) {
-        $otherConnection = (int) $row->id;
-        break;
+    if ((int) $row->odoo_connection_id === $connectionIds[0]) {
+        $oneAccount[] = (int) $row->id;
+    } else {
+        $otherConnection ??= (int) $row->id;
     }
 }
 
@@ -355,7 +358,9 @@ $cases = [
     'query: revenue by customer' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=order_count&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
     'query: revenue by product' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=qty_invoiced&dimensions[]=product&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
     'query: margin by brand' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=gross_profit&metrics[]=margin_percent&dimensions[]=brand&sort=revenue&direction=desc&limit=40', 1000, ['rows' => 20]],
-    'query: product × month' => ['GET', '/api/v1/analytics/query?'.$range('quarter').'&metrics[]=revenue&dimensions[]=product&grain=month&sort=revenue&direction=desc&limit=100', 1000, ['rows' => 100]],
+    // Of one account: over two of the published size it has more products in months than one answer holds,
+    // so it is refused in a sentence, and what a refusal costs is not what the question costs.
+    'query: product × month' => ['GET', '/api/v1/analytics/query?'.$range('quarter').'&metrics[]=revenue&dimensions[]=product&grain=month&sort=revenue&direction=desc&limit=100&companies='.implode(',', $oneAccount), 1000, ['rows' => 100]],
     'query: YoY by month' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&grain=month&compare=same_period_last_year', 1000, ['rows' => 12]],
     'query: all history by month' => ['GET', '/api/v1/analytics/query?'.$range('all').'&metrics[]=revenue&metrics[]=order_count&grain=month&limit=100&totals=1', 1000, ['rows' => 50]],
 
@@ -578,7 +583,7 @@ if ($options['part'] !== 'business') {
  * scope this table is published at, and it is the one scope `ScopeSelection::remember()` never
  * stores, so a case asking for it neither inherits a selection nor leaves one.
  *
- * The four cases that deliberately measure a narrower scope say so in their own URL and are left
+ * The cases that deliberately measure a narrower scope say so in their own URL and are left
  * exactly as they are; `$scopeAsked` records what each case asked for so the results JSON can
  * carry it.
  *

@@ -389,7 +389,7 @@ class _KeyAttentionNotice extends StatelessWidget {
   }
 }
 
-/// How long one key has, in words: expired, a count of days, or "not recorded".
+/// How long one key has, in words: expired, a count of days, no end at all, or "not recorded".
 ///
 /// Shared by the notice and the key card so the two cannot disagree. Never a bare number of
 /// days: `days_remaining` is null for a key whose expiry was never recorded, and nought days is
@@ -397,6 +397,7 @@ class _KeyAttentionNotice extends StatelessWidget {
 String _keyWhen(Strings strings, OdooKeyState key) {
   if (!key.installed) return strings('odoo.keyMissing');
   if (key.expired) return strings('odoo.keyExpired');
+  if (key.endless) return strings('odoo.keyNeverEnds');
 
   final days = key.daysRemaining;
   if (days == null) return strings('odoo.keyNoExpiry');
@@ -593,7 +594,7 @@ class _HostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Fact(label: strings('odoo.host.host'), value: host.host ?? '—'),
+          _Fact(label: strings('odoo.host.host'), value: host.address ?? '—', ltr: true),
           const SizedBox(height: 8),
           // The server's own sentence, in the reader's own language. A wording of this app's own
           // would be a second sentence free to drift from the rule it describes.
@@ -649,17 +650,25 @@ class _KeyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Each account's own expiry, from its own block. Odoo caps a key at three months and
-          // every connected account therefore stops reading every quarter unless somebody
-          // replaces its key — with several accounts that is several dates, each belonging to a
-          // named account, which is why nothing here is computed across accounts.
+          // Each account's own expiry, from its own block. With several accounts that is several
+          // dates, each belonging to a named account, which is why nothing here is computed across
+          // accounts.
           if (key.installed)
             _Fact(
               label: strings('odoo.keyExpiry'),
-              value: key.expiresAt == null
-                  ? strings('odoo.keyNoExpiry')
-                  : formats.date(key.expiresAt),
+              value: switch (key.expiresAt) {
+                final on? => formats.date(on),
+                null => strings(key.endless ? 'odoo.keyNeverEnds' : 'odoo.keyNoExpiry'),
+              },
             ),
+          // Whether this version gives its keys an end at all is what makes the line above readable.
+          if (saidBoth(strings, key.says) case final words when words.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ProseText(
+              words,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
           const SizedBox(height: 8),
           // Not decoration. The key is encrypted on the server, hidden from serialisation and
           // decrypted only inside `OdooClient`; nothing in this app has ever been able to read
