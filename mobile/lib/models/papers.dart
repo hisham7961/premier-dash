@@ -36,6 +36,21 @@ String named(Object? name) => name == null || '$name'.isEmpty
     ? ''
     : '${Formats.firstStrongIsolate}$name${Formats.popDirectionalIsolate}';
 
+/// Somebody in a list of people. Where two have one name, the server sends what each signs in with.
+String calledApart(Json person) => person['sign_in'] == null
+    ? named(person['name'])
+    : '${named(person['name'])} (${named(person['sign_in'])})';
+
+/// People as a form offers them, what tells two of one name apart on a line of its own.
+List<(String, String, String?)> peopleChoices(Iterable<Json> people) => [
+  for (final person in people)
+    (
+      '${person['id']}',
+      named(person['name']),
+      person['sign_in'] == null ? null : named(person['sign_in']),
+    ),
+];
+
 String? nameOf(Strings strings, Object? thing) => switch (thing) {
   {'name': final Object? name, 'name_ar': final Object? arabic} => inLanguage(
     strings,

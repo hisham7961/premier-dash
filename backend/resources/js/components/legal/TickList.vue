@@ -2,7 +2,7 @@
 /* Any number of a few choices, each able to say what it does before it is ticked. */
 defineProps({
     legend: { type: String, required: true },
-    /** `{ value, label, body? }` */
+    /** `{ value, label, body?, disabled? }` */
     options: { type: Array, required: true },
     hint: { type: String, default: null },
 });
@@ -16,8 +16,8 @@ const tick = (value, on) => { chosen.value = on ? [...chosen.value, value] : cho
     <legend>{{ legend }}</legend>
     <p v-if="hint" class="ticks__hint">{{ hint }}</p>
     <div :class="{ ticks__short: options.every(({ body }) => !body) }">
-      <label v-for="option in options" :key="option.value" class="tick">
-        <input type="checkbox" :checked="chosen.includes(option.value)" @change="tick(option.value, $event.target.checked)" />
+      <label v-for="option in options" :key="option.value" class="tick" :class="{ 'tick--closed': option.disabled }">
+        <input type="checkbox" :disabled="option.disabled" :checked="chosen.includes(option.value)" @change="tick(option.value, $event.target.checked)" />
         <span>
           <span class="tick__name">{{ option.label }}</span>
           <span v-if="option.body" class="tick__does">{{ option.body }}</span>
@@ -35,5 +35,7 @@ const tick = (value, on) => { chosen.value = on ? [...chosen.value, value] : cho
 .tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding-block: 6px; cursor: pointer; }
 .tick input { width: 16px; height: 16px; margin-block-start: 4px; accent-color: var(--brand-600); }
 .tick__name { display: block; font-size: 14px; line-height: 1.7; color: var(--text); }
+.tick--closed { cursor: default; }
+.tick--closed .tick__name { color: var(--text-muted); }
 .tick__does { display: block; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

@@ -109,7 +109,11 @@ final class RouteGroupPermissionTest extends TestCase
     ];
 
     /** The authorities whose use is worth a password: what is in force, what leaves, who may look. */
-    private const SERIOUS = ['legal.approve_rules', 'legal.approve_actions', 'legal.manage_settings', 'legal.manage_advisors'];
+    private const SERIOUS = [
+        'legal.approve_rules', 'legal.approve_actions', 'legal.manage_settings', 'legal.manage_advisors',
+        // Taken out of the second one when tax was given permissions of its own.
+        'tax.review_calculations', 'tax.approve_returns', 'tax.approve_settings',
+    ];
 
     /**
      * Every legal door, whatever is behind it, with nobody at it and then with somebody who holds

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal\Modules;
 
+use App\Domain\Access\Engagement;
 use App\Domain\Access\Permissions;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
@@ -14,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\OpensAWorkpaper;
 use Tests\Support\WorksWithComplianceModules;
 use Tests\TestCase;
@@ -21,7 +23,7 @@ use Tests\TestCase;
 /** What the registers of one legal person rest on, as one file for whoever comes to check them. */
 final class EvidencePackageTest extends TestCase
 {
-    use OpensAWorkpaper, RefreshDatabase, WorksWithComplianceModules;
+    use EngagesAnAdviser, OpensAWorkpaper, RefreshDatabase, WorksWithComplianceModules;
 
     private const FINGERPRINT = 'fixture evidence';
 
@@ -225,5 +227,19 @@ final class EvidencePackageTest extends TestCase
         $made = ReportExport::query()->sole();
         $made->forceFill(['user_id' => $lesser->id])->save();
         $this->actingAs($lesser)->getJson('/api/v1/exports/download/'.$made->download_token)->assertForbidden();
+    }
+
+    #[Test]
+    public function an_adviser_who_reads_all_of_it_is_offered_no_package(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $everything = array_fill_keys(array_column(Engagement::CATEGORIES, 'column'), true);
+        $this->engage($adviser, $this->entity, $everything + ['areas' => Engagement::AREAS, 'may_take_copies' => true]);
+        $adviser = $adviser->fresh();
+        self::assertNull(EvidencePackages::whatIsMissing($adviser), 'they hold every permission it asks for');
+
+        self::assertFalse($this->actingAs($adviser)->getJson($this->url('compliance-reports'))->assertOk()->json('meta.may_package'));
+        $this->actingAs($adviser)->postJson($this->url('compliance-reports/evidence-package'))->assertForbidden()->assertJsonPath('error', 'outside_engagement');
+        self::assertSame(0, ReportExport::query()->count());
     }
 }

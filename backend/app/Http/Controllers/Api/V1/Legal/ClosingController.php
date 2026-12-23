@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ChecklistRegistry;
@@ -14,7 +16,9 @@ use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingOffers;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\ClosingReopening;
 use App\Domain\Legal\Closing\ClosingScope;
+use App\Domain\Legal\Closing\ClosingVersions;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\EntityBooks;
@@ -27,6 +31,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
+use App\Models\ClosingVersion;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -117,6 +122,7 @@ class ClosingController extends Controller
     /** The periods within this reader's company selection, newest span first. */
     public function index(Request $request): JsonResponse
     {
+        $reader = $this->user($request);
         // What is not finished comes first, so that no number of signed periods can push it off the list.
         $periods = ClosingPeriod::query()
             ->with(['company', 'opener'])
@@ -128,7 +134,8 @@ class ClosingController extends Controller
 
         $deadlines = ClosingDeadlines::nextFor($periods);
         $open = $this->readiness->openWork($periods);
-        $signed = $this->signatures($periods->where('status', ClosingLifecycle::APPROVED)->modelKeys());
+        $versions = $this->versionsOf($periods->modelKeys());
+        $waiting = $this->waitingOn($periods->modelKeys());
 
         return response()->json([
             'data' => [
@@ -136,11 +143,15 @@ class ClosingController extends Controller
                     ...$this->summarise($p),
                     'next_filing' => $deadlines[(int) $p->id] ?? null,
                     'open_work' => $p->status === ClosingLifecycle::APPROVED ? null : $open[(int) $p->id],
-                    'approved' => $signed[(int) $p->id] ?? null,
+                    'waiting' => $waiting[(int) $p->id] ?? null,
+                    'version' => $versions[(int) $p->id]['number'] ?? 1,
+                    'approved' => $versions[(int) $p->id]['approved'] ?? null,
                 ])->all(),
             ],
             'meta' => [
                 'total' => ClosingPeriod::query()->count(),
+                // The companies this reader may open a period of. A permission may be for one of several.
+                'may_open_for' => array_values(array_intersect($this->companies->grantedIds(), CompanyAuthority::companyIdsHolding($reader, Permissions::LEGAL_PREPARE_CLOSING))),
                 'disclaimer' => ClosingReadiness::disclaimer(),
             ],
         ]);
@@ -177,7 +188,7 @@ class ClosingController extends Controller
         );
 
         if ($period === null) {
-            return $this->refused($problems);
+            return $this->refused($problems, $problems === ['not_a_preparer'] ? 403 : 422);
         }
 
         return response()->json(['data' => $this->summarise($period)], 201);
@@ -193,7 +204,9 @@ class ClosingController extends Controller
             'data' => [
                 ...$this->summarise($period),
                 'next_filing' => ClosingDeadlines::nextFor([$period])[(int) $period->id] ?? null,
-                'readiness' => $readiness,
+                'version' => ClosingVersions::current($period),
+                'versions' => ClosingVersions::described($period),
+                'readiness' => ['exceptions' => $offers->exceptions($period, $readiness['exceptions'], $reader)] + $readiness,
                 ...$offers->for($period, $readiness, $reader),
             ],
             'meta' => [
@@ -294,35 +307,27 @@ class ClosingController extends Controller
      */
     public function requestReview(Request $request, ClosingPeriod $period): JsonResponse
     {
-        return $this->stage($request, $period, ClosingApproval::REVIEW, 201);
+        return $this->stage($request, $period, ClosingApproval::REVIEW);
     }
 
     public function requestApproval(Request $request, ClosingPeriod $period): JsonResponse
     {
-        return $this->stage($request, $period, ClosingApproval::APPROVE, 201);
+        return $this->stage($request, $period, ClosingApproval::APPROVE);
     }
 
     /**
-     * Reopen an approved period — R12.13.
+     * Ask for an approved period to be opened again — R12.13.
      *
-     * The approvals that rested on it are kept and marked, never deleted. Costs the approval grant
-     * and a re-typed password: undoing a sign-off costs what making it cost.
+     * Nothing happens to the period until two approvers have agreed. The approvals that rested on it
+     * are then kept and marked, never deleted, and the version they signed stays readable.
      */
-    public function reopen(Request $request, ClosingPeriod $period): JsonResponse
+    public function reopen(Request $request, ClosingPeriod $period, ClosingReopening $reopening): JsonResponse
     {
         $data = $request->validate([
             'reason' => ['required', 'string', 'max:2000'],
         ]);
 
-        [$row, $problems] = $this->workspace->reopen($period, $this->user($request), (string) $data['reason']);
-
-        if ($row === null) {
-            return $this->refused($problems);
-        }
-
-        return response()->json([
-            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->readFor($row, $this->user($request))],
-        ]);
+        return $this->raised($reopening->ask($period, $this->user($request), (string) $data['reason']));
     }
 
     /** Move the lifecycle by hand, within the declared transitions. */
@@ -442,32 +447,66 @@ class ClosingController extends Controller
     }
 
     /**
-     * Who gave each of these its last approval, and when.
+     * Which version each of these is, and who signed the one that stands.
      *
      * @param  list<int>  $periodIds
-     * @return array<int, array{by: string|null, at: string|null}>
+     * @return array<int, array{number: int, approved: array{by: string|null, with: string|null, at: string|null}|null}>
      */
-    private function signatures(array $periodIds): array
+    private function versionsOf(array $periodIds): array
     {
-        return Approval::query()
-            ->where('subject_type', '=', ClosingPeriod::class)
-            ->whereIn('subject_id', $periodIds)
-            ->where('operation', '=', ClosingApproval::APPROVE)
-            ->where('status', '=', Approval::APPROVED)
-            ->with('decider')
-            ->orderBy('id')
+        return ClosingVersion::query()
+            ->whereIn('closing_period_id', $periodIds)
+            ->with(['approval.decider', 'secondApproval.decider'])
+            ->orderBy('number')
             ->get()
-            ->mapWithKeys(static fn (Approval $given): array => [(int) $given->subject_id => [
-                'by' => $given->decider?->name,
-                'at' => $given->decided_at?->toIso8601String(),
+            // The last of each period is the one that counts.
+            ->mapWithKeys(static fn (ClosingVersion $row): array => [(int) $row->closing_period_id => [
+                'number' => $row->isInForce() ? $row->number : $row->number + 1,
+                'approved' => $row->isInForce() ? [
+                    'by' => $row->approval?->decider?->name,
+                    'with' => $row->secondApproval?->decider?->name,
+                    'at' => $row->approved_at->toIso8601String(),
+                ] : null,
             ]])
             ->all();
     }
 
-    /** The success status is the caller's, so each action states what it answers with. */
-    private function stage(Request $request, ClosingPeriod $period, string $operation, int $raised): JsonResponse
+    /**
+     * What waits for somebody's answer in each of these.
+     *
+     * @param  list<int>  $periodIds
+     * @return array<int, array{stage: string, requested_by: string|null, requested_at: string|null}>
+     */
+    private function waitingOn(array $periodIds): array
     {
-        [$approval, $problems] = $this->workspace->requestStage($period, $operation, $this->user($request));
+        return Approval::query()
+            ->where('subject_type', '=', ClosingPeriod::class)
+            ->whereIn('subject_id', $periodIds)
+            ->pending()
+            ->with('requester')
+            ->orderBy('id')
+            ->get()
+            ->mapWithKeys(static fn (Approval $waiting): array => [(int) $waiting->subject_id => [
+                'stage' => ClosingOffers::stageOf($waiting),
+                'requested_by' => $waiting->requester?->name,
+                'requested_at' => $waiting->requested_at?->toIso8601String(),
+            ]])
+            ->all();
+    }
+
+    private function stage(Request $request, ClosingPeriod $period, string $operation): JsonResponse
+    {
+        return $this->raised($this->workspace->requestStage($period, $operation, $this->user($request)));
+    }
+
+    /**
+     * What was asked for, which somebody else now has to answer.
+     *
+     * @param  array{0: Approval|null, 1: list<string>}  $asked
+     */
+    private function raised(array $asked): JsonResponse
+    {
+        [$approval, $problems] = $asked;
 
         if ($approval === null) {
             return $this->refused($problems);
@@ -481,17 +520,19 @@ class ClosingController extends Controller
                 'payload_digest' => (string) $approval->payload_digest,
                 // What the decider has to hold. Published so a screen can say who to ask rather
                 // than only that the reader cannot decide it themselves.
-                'decided_by_permission' => ApprovalOperation::permissionFor($operation),
+                'decided_by_permission' => ApprovalOperation::permissionFor((string) $approval->operation),
             ],
-        ], $raised);
+        ], 201);
     }
 
     /**
      * @param  list<string>  $problems
      */
-    private function refused(array $problems): JsonResponse
+    private function refused(array $problems, int $status = 422): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems, 'details' => ClosingProblems::explain($problems)], 422);
+        return response()->json([
+            'error' => $status === 403 ? 'forbidden' : 'unprocessable', 'problems' => $problems, 'details' => ClosingProblems::explain($problems),
+        ], $status);
     }
 
     private function user(Request $request): User

@@ -266,7 +266,7 @@ final class ApprovalGate
             return [null, ['not_permitted']];
         }
 
-        return [$this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null), []];
+        return $this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null);
     }
 
     /**
@@ -296,7 +296,7 @@ final class ApprovalGate
             return [null, ['not_pending']];
         }
 
-        return [$this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null), []];
+        return $this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null);
     }
 
     /**
@@ -353,6 +353,21 @@ final class ApprovalGate
 
             return [$row->fresh(), []];
         });
+    }
+
+    /**
+     * Whether taking this one back would be let through now. For the page of the one approval: the
+     * module that owns the record may have to read a good deal to say so.
+     */
+    public function letsTakeBack(User $actor, Approval $given): bool
+    {
+        $rule = $this->rules->for($given->operation);
+
+        return $rule instanceof MayBeTakenBack
+            && ! $given->wasTakenBack()
+            && ! $given->wasConsumed()
+            && $this->mayTakeBack($actor, $given)
+            && $rule->mustStay($given) === [];
     }
 
     /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
@@ -626,6 +641,9 @@ final class ApprovalGate
             $problems[] = 'needs_a_stated_qualification';
         }
 
+        // Whoever prepared it may be named by both of the module's answers.
+        $problems = array_values(array_unique($problems));
+
         // Asked last and only of a request that could otherwise be decided: reading the record
         // again can mean reading a month of books.
         if ($problems === []) {
@@ -640,11 +658,16 @@ final class ApprovalGate
 
         $action = $status === Approval::APPROVED ? ApprovalEvent::APPROVED : ApprovalEvent::REJECTED;
 
-        return [$this->settle($row, $status, $action, $by, $note, $qualification), []];
+        return $this->settle($row, $status, $action, $by, $note, $qualification);
     }
 
     /**
      * Move a pending row to a decided status, and write its event, in one transaction.
+     *
+     * Two people answering at the same moment meet here. The first of them answers it, and the other
+     * is told that it waits no longer.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
      */
     private function settle(
         Approval $row,
@@ -653,10 +676,14 @@ final class ApprovalGate
         ?User $by,
         ?string $note,
         ?string $qualification,
-    ): Approval {
+    ): array {
         $ttl = $status === Approval::APPROVED ? ApprovalOperation::ttlMinutes($row->operation) : null;
 
-        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): Approval {
+        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): array {
+            if (Approval::query()->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
+                return [null, ['not_pending']];
+            }
+
             $from = $row->status;
 
             $row->forceFill([
@@ -678,7 +705,7 @@ final class ApprovalGate
                 $rule->dropped($row, $by);
             }
 
-            return $row;
+            return [$row, []];
         });
     }
 

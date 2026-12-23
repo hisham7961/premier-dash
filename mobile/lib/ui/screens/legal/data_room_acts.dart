@@ -173,7 +173,18 @@ Widget releaseSheet(BuildContext page, Desk desk, Json room, {bool longer = fals
       final answer = await roomsOf(desk)
           .release(idOf(room['id']), until: answers['until'] as String?);
       final waits = mapOf(answer['meta'])['waits_for_approval'] == true;
-      if (page.mounted) sayDone(page, t(waits ? 'release.waits' : 'release.done'));
+      final again = room['released_at'] != null;
+      if (page.mounted) {
+        sayDone(
+          page,
+          t(switch (waits) {
+            // One that is open stays open meanwhile, so nothing is said to stay in.
+            true => again ? 'release.stays' : 'release.waits',
+            false when longer => 'extend.said',
+            false => again ? 'release.added' : 'release.done',
+          }),
+        );
+      }
 
       return answer;
     },

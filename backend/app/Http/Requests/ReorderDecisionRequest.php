@@ -20,6 +20,9 @@ use Illuminate\Validation\Rule;
  * than recorded: the owner is approving a number, and if the number has moved since the page loaded
  * they should be shown the new one and asked again. Where it is omitted the server's own figure
  * stands, which is what a client that has just loaded the list is doing anyway.
+ *
+ * `seen_digest` says that they are answering a request somebody else is waiting on, by the fingerprint
+ * of it that was on their screen. The figures are then the ones in the request.
  */
 class ReorderDecisionRequest extends AnalyticsRequest
 {
@@ -35,6 +38,8 @@ class ReorderDecisionRequest extends AnalyticsRequest
             'reference' => ['sometimes', 'nullable', 'string', 'max:64'],
             // A decimal string, not a float: the figure on screen is exact and is compared exactly.
             'against_quantity' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^-?\d{1,20}(\.\d{1,8})?$/'],
+            'seen_digest' => ['sometimes', 'nullable', 'string', 'size:64',
+                Rule::prohibitedIf(fn (): bool => ! in_array($this->input('status'), [ReorderDecision::APPROVED, ReorderDecision::REJECTED], true))],
         ];
     }
 
@@ -85,5 +90,13 @@ class ReorderDecisionRequest extends AnalyticsRequest
         $quantity = $this->input('against_quantity');
 
         return is_string($quantity) && trim($quantity) !== '' ? trim($quantity) : null;
+    }
+
+    /** The fingerprint of the request they are answering, if they are answering one. */
+    public function seenDigest(): ?string
+    {
+        $digest = $this->input('seen_digest');
+
+        return is_string($digest) && $digest !== '' ? $digest : null;
     }
 }

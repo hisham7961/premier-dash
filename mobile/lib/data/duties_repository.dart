@@ -46,8 +46,6 @@ class DutiesRepository {
   Future<Json> again(int id, int evaluation) async =>
       mapOf((await _api.get('${_of(id)}/evaluations/$evaluation/replay'))['data']);
 
-  Future<List<Json>> people(int id) async => rowsOf((await _api.get('${_of(id)}/people'))['data']);
-
   /// [act] is the last part of the address: `evidence`, `evidence/4/accept`, `overrides`, `assign`.
   Future<bool> act(int id, String act, Json body) async {
     await _api.post('${_of(id)}/$act', body: body);

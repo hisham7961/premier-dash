@@ -6,7 +6,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/officer_repository.dart';
-import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/dates.dart';
@@ -446,13 +445,9 @@ class _SuggestionsState extends State<_Suggestions> {
     }
 
     return ReadySheet<List<Json>>(
-      load: () => WorkRepository(widget.desk.auth.api).people(widget.desk.entityId),
+      load: () => widget.desk.holders('general'),
       builder: (context, people) => sheet([
-        pickAsk(
-          'assigned_to',
-          _said('who'),
-          choices: [for (final one in people) ('${one['id']}', '${one['name']}', null)],
-        ),
+        pickAsk('assigned_to', _said('who'), choices: peopleChoices(people)),
         FormAsk.day('target_on', _said('by')),
       ]),
     );

@@ -111,6 +111,37 @@ final class EvidenceTest extends TestCase
         self::assertSame([$policy, $next], ComplianceEvidence::query()->where('legal_document_id', $paper->id)->orderBy('id')->pluck('compliance_record_id')->all());
     }
 
+    /** Whoever replaces a paper has to know what still stands on it, and learns no name that is not theirs. */
+    #[Test]
+    public function the_page_of_a_paper_names_what_rests_on_it_and_only_counts_what_a_reader_may_not_open(): void
+    {
+        $paper = $this->documentOnFile('Trade licence');
+        $entry = $this->record('permit', 'Shop permit', ['permit_type' => 'import_permit'], ['legal_document_id' => $paper->id]);
+        $asked = (int) $this->send('compliance-requirements', [
+            'module_key' => 'banking_kyc', 'source_class' => 'guidance', 'title' => 'Tell the bank who owns it', 'issuer' => 'Fixture body',
+        ])->assertCreated()->json('data.id');
+        $this->send("compliance-requirements/{$asked}/evidence", ['legal_document_id' => $paper->id])->assertCreated();
+
+        $rests = fn (User $reader, int $id): array => $this->actingAs($reader)->getJson($this->url('documents/'.$id))->assertOk()->json('data.relied_on_for');
+
+        $all = $rests($this->manager(), $paper->id);
+        self::assertEqualsCanonicalizing(['Shop permit', 'Tell the bank who owns it'], array_column($all['entries'], 'title'));
+        self::assertSame(0, $all['withheld']);
+
+        $fewer = $rests($this->reader(), $paper->id);
+        self::assertSame(['Shop permit'], array_column($fewer['entries'], 'title'));
+        self::assertStringContainsString("/records/{$entry}", (string) $fewer['entries'][0]['page']);
+        self::assertSame(1, $fewer['withheld']);
+        self::assertStringNotContainsString('bank', (string) json_encode($fewer));
+
+        // What rests on the version before is on the page of the new one, which nothing was judged on yet.
+        $next = $this->documentOnFile('Trade licence, renewed');
+        $next->forceFill(['version' => 2, 'supersedes_id' => $paper->id])->save();
+        $paper->forceFill(['state' => LegalDocument::SUPERSEDED, 'superseded_by_id' => $next->id])->save();
+        self::assertSame([[$paper->id, 1]], array_map(static fn (array $one): array => [$one['document_id'], $one['version']], $rests($this->reader(), $next->id)['entries']));
+        self::assertSame(['entries' => [], 'withheld' => 0], $rests($this->reader(), $this->documentOnFile('Another paper')->id));
+    }
+
     #[Test]
     public function a_page_opens_however_many_papers_are_behind_it(): void
     {

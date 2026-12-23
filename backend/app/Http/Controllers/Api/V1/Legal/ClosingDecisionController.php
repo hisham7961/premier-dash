@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingExceptions;
 use App\Domain\Legal\Closing\ClosingExplanations;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -15,12 +16,14 @@ use App\Http\Support\BothDigests;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * The part of a close that belongs to whoever puts their name to it: naming the reviewer, answering
- * for what the checks found, recording the review and giving or refusing the final approval.
+ * for what the checks found, asking that something be accepted as missing, recording the review and
+ * giving or refusing the final approval.
  *
  * Every decision goes through the shared approval gate with the digest the person was looking at. A
  * period that has moved since answers 409, so the screen can say "this changed" instead of "no".
@@ -82,6 +85,31 @@ class ClosingDecisionController extends Controller
         return $done ? $this->readinessOf($period, $request) : $this->refused($problems);
     }
 
+    /**
+     * Ask two approvers to accept that something is missing. Nothing is lifted until both have.
+     *
+     * It is answered where every other request is, on the shared approval gate.
+     */
+    public function askException(Request $request, ClosingPeriod $period, ClosingExceptions $exceptions): JsonResponse
+    {
+        $data = $request->validate([
+            // What the person was looking at, so that nobody asks about something that has changed.
+            'hold_digest' => ['required', 'string', 'size:64'],
+            'because' => ['required', 'string', 'max:4000'],
+            'until' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        [$row, $problems] = $exceptions->ask(
+            $period,
+            (string) $data['hold_digest'],
+            (string) $data['because'],
+            CarbonImmutable::parse((string) $data['until']),
+            $this->user($request),
+        );
+
+        return $row === null ? $this->refused($problems) : $this->readinessOf($period, $request, 201);
+    }
+
     /** Record the accountant's review: the reviewer named on the period, or whoever may review any. */
     public function decideReview(Request $request, ClosingPeriod $period): JsonResponse
     {
@@ -124,9 +152,9 @@ class ClosingDecisionController extends Controller
             : $this->readinessOf($period, $request);
     }
 
-    private function readinessOf(ClosingPeriod $period, Request $request): JsonResponse
+    private function readinessOf(ClosingPeriod $period, Request $request, int $status = 200): JsonResponse
     {
-        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))], $status);
     }
 
     /**
@@ -143,7 +171,7 @@ class ClosingDecisionController extends Controller
             return response()->json(['error' => 'forbidden', ...$said], 403);
         }
 
-        if (array_intersect($problems, ['digest_mismatch', 'state_moved', 'finding_changed']) !== []) {
+        if (array_intersect($problems, ['digest_mismatch', 'state_moved', 'finding_changed', 'hold_gone']) !== []) {
             return response()->json(['error' => 'conflict', ...$said], 409);
         }
 

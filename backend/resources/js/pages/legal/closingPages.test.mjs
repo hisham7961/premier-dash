@@ -25,16 +25,16 @@ const period = (id, name, name_ar, over = {}) => ({
     period_start: `2026-${String(id).padStart(2, '0')}-01`, period_end: `2026-${String(id).padStart(2, '0')}-28`,
     status: 'in_progress', status_label: 'In progress', status_label_ar: 'قيد العمل',
     opened_by: 'Example accountant', opened_at: '2026-12-11T06:00:00Z', reopened_at: null, reopen_reason: null,
-    next_filing: null, open_work: { steps: 0, missing: 0 }, approved: null, ...over,
+    next_filing: null, open_work: { steps: 0, missing: 0 }, waiting: null, version: 1, approved: null, ...over,
 });
 
 const october = period(10, 'October 2026', 'أكتوبر 2026', { next_filing: filing });
 const november = period(11, 'November 2026', 'نوفمبر 2026', { next_filing: filing, open_work: { steps: 3, missing: 1 } });
 const september = period(9, 'September 2026', 'سبتمبر 2026', {
-    status: 'approved', status_label: 'Approved', status_label_ar: 'معتمدة', open_work: null, approved: { by: 'Example owner', at: '2026-10-12T06:00:00Z' },
+    status: 'approved', status_label: 'Approved', status_label_ar: 'معتمدة', open_work: null, approved: { by: 'Example owner', with: null, at: '2026-10-12T06:00:00Z' },
 });
 
-const list = (periods, meta = {}) => ({ data: { periods }, meta: { total: periods.length, disclaimer: DISCLAIMER, ...meta } });
+const list = (periods, meta = {}) => ({ data: { periods }, meta: { total: periods.length, may_open_for: [1, 2], disclaimer: DISCLAIMER, ...meta } });
 
 /* ── The list ─────────────────────────────────────────────────────────────────────────── */
 
@@ -79,8 +79,11 @@ test('a period is opened from the list by somebody who may, for the books they a
         assert.equal(page.where().path, '/legal/closing/12');
     });
 
-    const reader = await visit('/legal/closing', { '/legal/closing/periods': list([november]) }, { permissions: ['legal.view'] });
+    // The server says for whose books: a permission for one company is no permission of the person.
+    const reader = await visit('/legal/closing', { '/legal/closing/periods': list([november], { may_open_for: [] }) }, { permissions: ['legal.view'] });
     assert.ok(!reader.includes('Open a period'));
+    const elsewhere = await visit('/legal/closing', { '/legal/closing/periods': list([november], { may_open_for: [3] }) }, { permissions: ['legal.view'] });
+    assert.ok(!elsewhere.includes('Open a period'), 'they prepare the books of a company they are not looking at');
 });
 
 test('periods of several companies each say whose they are', async () => {
@@ -112,16 +115,30 @@ const drafts = (over = {}) => ({
 });
 
 const ledger = (over = {}) => ({ clean: true, checks_run: 1, findings: [clean('entries_balance', 'Journal entries balance')], not_checked: [], withheld: [], gaps: [], read_at: '2026-12-22T06:00:00Z', reason: null, reason_ar: null, ...over });
-const signature = (over = {}) => ({
-    id: 3, operation: 'legal.closing_period.review', status: 'approved', requested_by: 'Example accountant', requested_at: '2026-12-13T06:00:00Z', decided_by: 'Example reviewer', decided_at: '2026-12-14T06:00:00Z',
-    qualification: 'Outside accountant', note: null, binds_current_state: true, ...over,
-});
+const NAMED = { review: ['Review', 'المراجعة'], approve: ['Final approval', 'الاعتماد النهائي'] };
+const signature = ({ operation = 'legal.closing_period.review', ...over } = {}) => {
+    const [label, label_ar] = NAMED[operation.split('.').at(-1)];
+
+    return {
+        id: 3, operation, label, label_ar, about: operation, beside: null, approvers: 1, status: 'approved', requested_by: 'Example accountant', requested_at: '2026-12-13T06:00:00Z',
+        decided_by: 'Example reviewer', decided_at: '2026-12-14T06:00:00Z', qualification: 'Outside accountant', note: null, taken_back: null, binds_current_state: true, ...over,
+    };
+};
+
+/** One of the three parts of a period: whose it is, and why this reader may not take it. */
+const part = (name, state, over = {}) => ({ step: name, state, takes: 1, done_by: [], named: null, could: [], why_not: null, ...over });
+const PARTS = [
+    part('prepare', 'now', { done_by: [{ name: 'Example accountant', at: null, qualification: null }], could: ['Example accountant'] }),
+    part('review', 'later', { could: ['Example reviewer'], why_not: { code: 'you_prepared_it', en: 'You prepared this period, so somebody else has to do this.', ar: 'أنت من أعدّ هذه الفترة، فيقوم بهذا شخص غيرك.' } }),
+    part('approve', 'later', { could: ['Example owner'], why_not: { code: 'you_prepared_it', en: 'You prepared this period, so somebody else has to do this.', ar: 'أنت من أعدّ هذه الفترة، فيقوم بهذا شخص غيرك.' } }),
+];
 
 const whole = (one, { readiness = {}, may = {}, waiting = null } = {}) => ({
     data: {
-        ...one, waiting, may: { work: true, steps: ['bank_and_cash_reconciled', 'supplier_documents_entered'], request_review: false, request_approval: false, reopen: false, ...may },
+        ...one, waiting, versions: [], steps: PARTS, next: { act: 'work', who: ['Example accountant'] },
+        may: { work: true, steps: ['bank_and_cash_reconciled', 'supplier_documents_entered'], request_review: false, request_approval: false, ask_exception: false, reopen: false, take_back: [], ...may },
         readiness: {
-            state: 'blocked', holding_the_close: [], noticed_since_approval: [], checklist: { items: [bank, bills], retired: [] }, missing_data: [], reconciliation: ledger(),
+            state: 'blocked', holding_the_close: [], accepted_as_missing: [], exceptions: [], noticed_since_approval: [], checklist: { items: [bank, bills], retired: [] }, missing_data: [], reconciliation: ledger(),
             approval: { standing: null, invalidated: false, chain: [], reviewer: null }, disclaimer: DISCLAIMER, ...readiness,
         },
     },
@@ -188,7 +205,10 @@ test('information is asked for in both languages, and holds the close unless it 
 
 /* ── Signing ──────────────────────────────────────────────────────────────────────────── */
 
-const waiting = (over = {}) => ({ id: 9, stage: 'approval', digest: 'a'.repeat(64), requested_by: 'Example accountant', requested_at: '2026-12-15T06:00:00Z', overtaken: false, may_decide: true, ...over });
+const waiting = (over = {}) => ({
+    id: 9, stage: 'approval', digest: 'a'.repeat(64), requested_by: 'Example accountant', requested_at: '2026-12-15T06:00:00Z', overtaken: false, because: null, first_signed: null,
+    may_decide: true, may_send_back: true, why_not: null, ...over,
+});
 const reviewed = { state: 'review_recorded', approval: { standing: signature(), invalidated: false, chain: [signature()], reviewer: null } };
 
 test('the approval signs what the page showed, and a refusal says why in the reader\'s language', async () => {
@@ -219,8 +239,10 @@ test('a period that moved since it was asked about can be sent back and not sign
         assert.deepEqual(written(page), [[`POST ${at}/approval/decision`, { decision: 'refuse', seen_digest: 'a'.repeat(64), note: 'The rent bill is missing.' }]]);
     });
 
-    const other = await visit('/legal/closing/11', { [at]: whole(november, { readiness: reviewed, waiting: waiting({ may_decide: false }) }) });
+    const why = { code: 'not_an_approver', en: 'Approving this period takes a permission you do not have for this company.', ar: 'اعتماد هذه الفترة يحتاج صلاحية ليست لك في هذه الشركة.' };
+    const other = await visit('/legal/closing/11', { [at]: whole(november, { readiness: reviewed, waiting: waiting({ may_decide: false, may_send_back: false, why_not: why }) }) });
     assert.ok(!other.includes('Send it back'), 'somebody else decides');
+    assert.ok(other.includes(why.en), 'and they are told why it is not theirs');
 });
 
 test('what a later change undid is named: a review, or the approval that came after it', async () => {
@@ -278,11 +300,12 @@ test('the signatures say whether they still cover the period, and a package whet
     };
     const text = await visit('/legal/closing/11?view=signing', answers);
 
-    inOrder(text, 'Reviewer', 'Example reviewer', 'Named by Example accountant', 'What has been signed', 'Final approval', 'Waiting', 'Review', 'Signed by Example reviewer', 'Signed as Outside accountant', 'Covers the period as it stands now',
+    inOrder(text, 'Who does what', 'Preparing', 'Worked on by Example accountant', 'Review', 'Example reviewer was named to review it, by Example accountant on Dec 11, 2026.', 'You prepared this period', 'Approval', 'Who can: Example owner',
+        'What has been signed', 'Final approval', 'Waiting', 'Review', 'Signed by Example reviewer', 'Signed as Outside accountant', 'Covers the period as it stands now',
         'Sent back by Example reviewer', 'The rent bill is missing.', 'Evidence package', 'Audit package', 'English, 2 KB', 'The period was opened again.', 'Overtaken', 'Make the audit package');
     assert.ok(!text.includes('This is a month.'), 'a month is no annual report, and nobody has to be told so');
 
-    inOrder(await visit('/legal/closing/11?view=signing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'المراجِع', 'بتوقيع', 'أُعيد فتح الفترة.', 'إعداد حزمة التدقيق');
+    inOrder(await visit('/legal/closing/11?view=signing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'المراجع المسمّى', 'بتوقيع', 'أُعيد فتح الفترة.', 'إعداد حزمة التدقيق');
 });
 
 test('a reviewer is named from the people who may review, two of one name told apart', async () => {
@@ -293,7 +316,8 @@ test('a reviewer is named from the people who may review, two of one name told a
     };
 
     await visit('/legal/closing/11?view=signing', answers, {}, async (page) => {
-        assert.match(page.text(), /Nobody is named\nUntil somebody is, anybody who may keep the closing may review it\./);
+        // Nobody is named, so it is for whoever holds the permission for this company, by name.
+        inOrder(page.text(), 'Review', 'Who can: Example reviewer');
         await page.click('Name a reviewer');
         assert.match(page.text(), /Example reviewer \(second@example\.test\)/);
         await page.fill('Reviewer', 3);

@@ -97,6 +97,7 @@ final class LegalDocumentsTool implements AiTool
 
     private function list(ToolContext $context): ToolResult
     {
+        LegalGround::oneOrTogether();
         $listed = $this->documents->listed($context->user);
         $labels = DocumentCategory::labels();
 

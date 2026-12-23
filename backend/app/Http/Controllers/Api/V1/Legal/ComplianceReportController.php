@@ -79,7 +79,8 @@ class ComplianceReportController extends Controller
                 'documents' => self::choices(ComplianceReports::documentLabels()),
                 // For whoever may read several together.
                 'entities' => $mayCombine ? $this->reports->others($entity) : [],
-                'may_package' => $lacks === null,
+                // It holds what every register rests on, and no engagement opens it.
+                'may_package' => $lacks === null && ! $reader->isFromOutside(),
                 'package_needs' => MissingPermission::field($lacks, $reader),
             ],
         ]);

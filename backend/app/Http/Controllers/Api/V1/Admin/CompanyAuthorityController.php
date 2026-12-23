@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyAuthorityDesk;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Http\Controllers\Controller;
+use App\Http\Support\CompanyGrantView;
 use App\Http\Support\Refusal;
 use App\Models\Company;
 use App\Models\User;
@@ -42,18 +42,18 @@ final class CompanyAuthorityController extends Controller
         return response()->json([
             'data' => [
                 'user' => ['id' => (int) $user->id, 'name' => $user->name, 'is_owner' => (bool) $user->is_owner, 'from_outside' => $user->isFromOutside()],
-                'grants' => $this->desk->grants($user)->map(fn (UserCompanyPermission $grant): array => self::present($grant, $user))->all(),
+                'grants' => $this->desk->grants($user)->map(fn (UserCompanyPermission $grant): array => CompanyGrantView::of($grant, $user))->all(),
             ],
             'meta' => [
                 'as_of' => CarbonImmutable::now()->toIso8601String(),
                 // Only what this reader may really hand to this person, so nothing is offered that is then refused.
-                'can_give' => array_values(array_map(static fn (string $key): array => self::permission($key) + [
+                'can_give' => array_values(array_map(static fn (string $key): array => CompanyGrantView::permission($key) + [
                     'companies' => array_values(array_map(
                         static fn (int $id): array => ['id' => $id, 'name' => $companies[$id]->displayName()],
                         array_filter($offers[$key], static fn (int $id): bool => isset($companies[$id])),
                     )),
                 ], array_keys($offers))),
-                'by_company' => array_map(self::permission(...), Permissions::givenByCompany()),
+                'by_company' => array_map(CompanyGrantView::permission(...), Permissions::givenByCompany()),
             ],
         ]);
     }
@@ -99,7 +99,7 @@ final class CompanyAuthorityController extends Controller
             ], actor: $by, companyId: (int) $grant->company_id);
         }
 
-        return response()->json(['data' => array_map(fn (UserCompanyPermission $grant): array => self::present($grant->load(CompanyAuthorityDesk::SHOWN_WITH), $user->fresh() ?? $user), $given)], 201);
+        return response()->json(['data' => array_map(fn (UserCompanyPermission $grant): array => CompanyGrantView::of($grant->load(CompanyAuthorityDesk::SHOWN_WITH), $user->fresh() ?? $user), $given)], 201);
     }
 
     public function revoke(Request $request, User $user, int $grant): JsonResponse
@@ -127,50 +127,7 @@ final class CompanyAuthorityController extends Controller
             'permission' => $ended->permission?->key,
         ], actor: $by, companyId: (int) $ended->company_id);
 
-        return response()->json(['data' => self::present($ended, $user->fresh() ?? $user)]);
-    }
-
-    /** @return array<string, mixed> */
-    private static function present(UserCompanyPermission $grant, User $holder): array
-    {
-        $key = (string) $grant->permission?->key;
-        $endedAt = $grant->revoked_at ?? ($grant->expires_at?->isPast() ? $grant->expires_at : null);
-        $code = self::WORDS.'.reasons.'.$grant->revoked_reason;
-        $known = $grant->revoked_reason === UserCompanyPermission::COMPANY_TAKEN_AWAY;
-
-        return [
-            'id' => (int) $grant->id,
-            'permission' => self::permission($key),
-            'company' => ['id' => (int) $grant->company_id, 'name' => $grant->company?->displayName()],
-            'purpose' => $grant->purpose,
-            'given_by' => $grant->grantedBy?->name,
-            'given_at' => $grant->created_at?->toIso8601String(),
-            'from' => $grant->starts_at->toIso8601String(),
-            'until' => $grant->expires_at?->toIso8601String(),
-            'state' => match (true) {
-                $grant->revoked_at !== null => 'taken_back',
-                ! $grant->isOpen() => 'ran_out',
-                $grant->stands() => 'counts',
-                default => 'begins_later',
-            },
-            // It stands and opens nothing: the permission it refines is not held for this company.
-            'needs' => CompanyAuthority::isInert($holder, $grant) ? array_map(self::permission(...), Permissions::parentsOf($key)) : [],
-            'ended' => $endedAt === null ? null : [
-                'at' => $endedAt->toIso8601String(),
-                'by' => $grant->revokedBy?->name,
-                'reason' => $known ? __($code, locale: 'en') : $grant->revoked_reason,
-                'reason_ar' => $known ? __($code, locale: 'ar') : $grant->revoked_reason,
-            ],
-            'replaces' => $grant->replaces_id === null ? null : (int) $grant->replaces_id,
-        ];
-    }
-
-    /** @return array{key: string, label: string, label_ar: string, description: string, description_ar: string} */
-    private static function permission(string $key): array
-    {
-        [, $label, $labelAr, , $description, $descriptionAr] = Permissions::catalogue()[$key];
-
-        return ['key' => $key, 'label' => $label, 'label_ar' => $labelAr, 'description' => $description, 'description_ar' => $descriptionAr];
+        return response()->json(['data' => CompanyGrantView::of($ended, $user->fresh() ?? $user)]);
     }
 
     /** A day is a day here, not in Greenwich. */

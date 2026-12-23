@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Reorder\Decision;
 use App\Domain\Intelligence\Reorder\DecisionLog;
 use App\Domain\Intelligence\Reorder\InventoryPosition;
@@ -24,9 +25,15 @@ use App\Http\Requests\ReorderDecisionRequest;
 use App\Http\Requests\ReorderExportRequest;
 use App\Http\Requests\ReorderHistoryRequest;
 use App\Http\Requests\ReorderRequest;
+use App\Http\Support\GateWords;
+use App\Http\Support\WaitingChanges;
+use App\Http\Support\Words;
+use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ReorderDecision;
+use App\Models\User;
+use App\Providers\Intelligence\BuyingDecisions;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -45,7 +52,8 @@ use Illuminate\Http\JsonResponse;
  * and a refusal naming the permission the quantity needed, rather than a 403 on the whole screen or
  * — worse — a quantity computed as though nothing were selling. Deciding needs
  * `inventory.decide_reorder` on top, because looking at a recommendation and committing somebody's
- * money to it are different acts.
+ * money to it are different acts. A decision passes the gate every approval passes, and where the
+ * business wants two people it waits there until the second has answered.
  */
 class ReorderController extends Controller
 {
@@ -54,6 +62,8 @@ class ReorderController extends Controller
         private readonly PolicyReader $policies,
         private readonly InventoryMetrics $inventory,
         private readonly DecisionLog $decisions,
+        private readonly BuyingDecisions $buying,
+        private readonly WaitingChanges $changes,
     ) {}
 
     public function index(ReorderRequest $request): JsonResponse
@@ -68,11 +78,12 @@ class ReorderController extends Controller
         $kept = $this->filtered($recommendations, $request->risks(), $request->actionableOnly());
         $budgets = $this->policies->budgets($context);
         $standing = $this->decisions->current($products, $context);
+        $waiting = $this->waiting($products, $context, $request->user());
 
         return response()->json([
             'data' => $request->groupBy() === 'supplier'
-                ? $this->bySupplier($kept, $budgets['suppliers'], $standing)
-                : array_map(fn (ReorderRecommendation $r): array => $this->payload($r, $standing), $kept),
+                ? $this->bySupplier($kept, $budgets['suppliers'], $standing, $waiting)
+                : array_map(fn (ReorderRecommendation $r): array => $this->payload($r, $standing, $waiting), $kept),
             'meta' => [
                 'grouped_by' => $request->groupBy(),
                 'companies' => $context->companyIds,
@@ -83,7 +94,8 @@ class ReorderController extends Controller
                     $kept,
                     static fn (ReorderRecommendation $r): bool => $r->actionable(),
                 )),
-                'by_risk' => $this->byRisk($kept),
+                // What choosing a band would show, so it is counted before one is chosen.
+                'by_risk' => $this->byRisk($this->filtered($recommendations, [], $request->actionableOnly())),
                 'estimated_cost' => ReorderRecommendation::totalByCurrency($kept),
                 'company_budgets' => $budgets['companies'],
                 /*
@@ -112,6 +124,8 @@ class ReorderController extends Controller
                 'risks' => ReorderRecommendation::RISKS,
                 'decision_statuses' => ReorderDecision::STATUSES,
                 'can_decide' => $request->user()->hasPermission(Permissions::INVENTORY_DECIDE_REORDER),
+                // One person decides, unless the business has asked for two.
+                'needs_somebody_else' => ApprovalOperation::needsASecondPerson(ApprovalOperation::REORDER_APPROVE),
             ],
         ]);
     }
@@ -127,6 +141,10 @@ class ReorderController extends Controller
      * decision is refused with both numbers rather than recorded against the new one. An owner
      * clicking approve on 200 units has not approved 240, and a screen that files the 240 under
      * their name because it refreshed between the render and the click has forged a decision.
+     *
+     * With `seen_digest` they answer a request somebody else is waiting on, for the figures in that
+     * request. Where the decision takes a second person and this is the first, it waits: 202, with
+     * the request in place of a decision.
      */
     public function decide(ReorderDecisionRequest $request): JsonResponse
     {
@@ -146,8 +164,9 @@ class ReorderController extends Controller
         }
 
         $scoped = $context->withCompanies([$companyId]);
+        $product = Product::query()->find($productId);
 
-        if (! Product::query()->whereKey($productId)->exists()) {
+        if ($product === null) {
             return response()->json([
                 'error' => 'unknown_product',
                 'message' => 'No product with that id is in the data you can see.',
@@ -166,43 +185,52 @@ class ReorderController extends Controller
             ? null
             : ($this->engine->recommend([$productId], $scoped)[$companyId][$productId] ?? null);
 
-        $stale = $this->staleFigure($request->againstQuantity(), $against);
+        $user = $request->user();
+        $seen = $request->seenDigest();
 
-        if ($stale !== null) {
-            return response()->json($stale, 409);
+        // What was approved is ordered on that approval, for the figures it was given for.
+        $answer = $status === ReorderDecision::ORDERED
+            ? $this->buying->order($scoped, $product, $user, self::asShown($request->againstQuantity()), $request->note(), $request->reference())
+            : null;
+
+        if ($answer === null) {
+            // Whoever answers a request answers for its figures, which do not move.
+            $stale = $seen === null ? $this->staleFigure($request->againstQuantity(), $against) : null;
+
+            if ($stale !== null) {
+                return response()->json($stale, 409);
+            }
+
+            $answer = $this->buying->decide($scoped, $product, $status, $user, $against, $request->note(), $request->reference(), $seen);
         }
 
-        $decision = $this->decisions->record(
-            context: $scoped,
-            companyId: $companyId,
-            productId: $productId,
-            status: $status,
-            by: $request->user(),
-            note: $request->note(),
-            reference: $request->reference(),
-            against: $against,
-        );
+        [$decision, $problems, $waits] = $answer;
 
-        if ($decision === null) {
-            return response()->json([
-                'error' => 'not_recorded',
-                'message' => 'That decision could not be recorded.',
-                'message_ar' => 'تعذّر تسجيل ذلك القرار.',
-            ], 422);
+        if ($problems !== []) {
+            return GateWords::refusal($problems, 'planning', $seen, $waits?->payload_digest);
         }
+
+        // Taking back what waited decides nothing: whatever stood before stands.
+        $stands = $decision ?? $this->decisions->current([$productId], $scoped)[$companyId][$productId] ?? null;
 
         return response()->json([
             'data' => [
-                'decision' => $decision->jsonSerialize(),
+                'decision' => $stands?->jsonSerialize(),
                 'recommendation' => $against?->jsonSerialize(),
+                'waiting' => $waits === null ? null : $this->waitingSaid($waits, $user),
             ],
             'meta' => [
+                'waits' => $waits === null ? null : Words::text('planning.buying_waits_for_somebody_else'),
                 'never_creates_purchase_orders' => 'This status is this platform\'s own. No purchase '
                     .'order was raised and nothing was written to Odoo.',
                 'never_creates_purchase_orders_ar' => 'هذه الحالة خاصة بهذه المنصّة. لم يُنشأ طلب شراء '
                     .'ولم يُكتب شيء في أودو.',
             ],
-        ], 201);
+        ], match (true) {
+            $waits !== null => 202,
+            $decision === null => 200,
+            default => 201,
+        });
     }
 
     /**
@@ -372,10 +400,10 @@ class ReorderController extends Controller
             return null;
         }
 
-        $live = $against?->suggestedQuantity?->toScale(Decision::SHOWN, RoundingMode::HalfUp);
-        $claimed = BigDecimal::of($sent)->toScale(Decision::SHOWN, RoundingMode::HalfUp);
+        $live = Decision::figuresOf($against)['quantity'];
+        $claimed = self::asShown($sent);
 
-        if ($live !== null && $live->isEqualTo($claimed)) {
+        if ($live === $claimed) {
             return null;
         }
 
@@ -385,9 +413,50 @@ class ReorderController extends Controller
                 .'not recorded. Look at the figure below and decide again.',
             'message_ar' => 'لم تعد التوصية تطلب تلك الكمية، فلم يُسجَّل القرار. انظر الرقم أدناه '
                 .'وقرّر من جديد.',
-            'you_saw' => (string) $claimed,
-            'it_now_asks' => $live === null ? null : (string) $live,
+            'you_saw' => $claimed,
+            'it_now_asks' => $live,
             'recommendation' => $against?->jsonSerialize(),
+        ];
+    }
+
+    /** A quantity a client sends back, at the places it was shown with. */
+    private static function asShown(?string $sent): ?string
+    {
+        return $sent === null ? null : (string) BigDecimal::of($sent)->toScale(Decision::SHOWN, RoundingMode::HalfUp);
+    }
+
+    /**
+     * What waits for somebody's answer, by company and then by product.
+     *
+     * @param  list<int>  $products
+     * @return array<int, array<int, array<string, mixed>>>
+     */
+    private function waiting(array $products, MetricContext $context, User $reader): array
+    {
+        $out = [];
+
+        foreach ($products === [] ? [] : $this->buying->waitingAt($context->companyIds, $products) as $one) {
+            $out[(int) $one->company_id][(int) $one->subject_id] ??= $this->waitingSaid($one, $reader);
+        }
+
+        return $out;
+    }
+
+    /**
+     * One request that waits. That it waits and who asked is for everybody who sees the product; what
+     * was asked is for whoever asked it or may decide it.
+     *
+     * @return array<string, mixed>
+     */
+    private function waitingSaid(Approval $request, User $reader): array
+    {
+        $said = $this->changes->of([$request], $reader, inWords: false)[0];
+        $may = $said['is_mine'] || $said['may_withdraw'];
+
+        return [
+            ...$said,
+            'request_note' => $may ? $said['request_note'] : null,
+            'asked' => $may ? array_intersect_key((array) $request->payload, ['decision' => 1, 'quantity' => 1, 'unit' => 1, 'reference' => 1]) : null,
         ];
     }
 
@@ -409,9 +478,10 @@ class ReorderController extends Controller
      * it will eventually join them wrongly.
      *
      * @param  array<int, array<int, Decision>>  $standing
+     * @param  array<int, array<int, array<string, mixed>>>  $waiting
      * @return array<string, mixed>
      */
-    private function payload(ReorderRecommendation $recommendation, array $standing): array
+    private function payload(ReorderRecommendation $recommendation, array $standing, array $waiting): array
     {
         $decision = $standing[$recommendation->companyId][$recommendation->productId] ?? null;
 
@@ -420,6 +490,7 @@ class ReorderController extends Controller
             'decision' => $decision?->jsonSerialize(),
             // Null where nothing has moved, which is the common case and reads as silence.
             'decision_moved' => $decision?->movedSince($recommendation->suggestedQuantity),
+            'waiting' => $waiting[$recommendation->companyId][$recommendation->productId] ?? null,
         ];
     }
 
@@ -486,9 +557,10 @@ class ReorderController extends Controller
      * @param  list<ReorderRecommendation>  $kept
      * @param  array<int, string>  $supplierBudgets
      * @param  array<int, array<int, Decision>>  $standing
+     * @param  array<int, array<int, array<string, mixed>>>  $waiting
      * @return list<array<string, mixed>>
      */
-    private function bySupplier(array $kept, array $supplierBudgets, array $standing): array
+    private function bySupplier(array $kept, array $supplierBudgets, array $standing, array $waiting): array
     {
         $groups = [];
 
@@ -499,7 +571,7 @@ class ReorderController extends Controller
             $groups[$key]['supplier_id'] ??= $id;
             $groups[$key]['supplier'] ??= $recommendation->leadTime->supplierName;
             $groups[$key]['company_ids'][$recommendation->companyId] = true;
-            $groups[$key]['items'][] = $this->payload($recommendation, $standing);
+            $groups[$key]['items'][] = $this->payload($recommendation, $standing, $waiting);
             $groups[$key]['recommendations'][] = $recommendation;
         }
 

@@ -29,6 +29,7 @@ class OdooSync extends Command
                             {--pages= : Stop after this many pages per step (for smoke tests)}
                             {--skip-post : Skip the post-sync passes}
                             {--allow-large-removal : Authorise a reconciliation to retire a large share of a table (LOCAL ONLY — never touches Odoo)}
+                            {--at-most= : With --allow-large-removal: the number of records the refused pass named. A pass that would retire clearly more is refused again}
                             {--reset-mirror : Delete this connection\'s mirrored rows first (LOCAL ONLY — never touches Odoo)}';
 
     protected $description = 'Synchronise Odoo data into the local mirror';
@@ -99,14 +100,19 @@ class OdooSync extends Command
             // production without explicit authorisation. A reconciliation that retires most of a
             // table is such a repair whether or not anybody called it one, so it is refused until
             // this flag is typed — by a person, for this run, naming this account.
+            $atMost = $this->option('at-most') !== null ? (int) $this->option('at-most') : null;
+
             $this->warn('Large removals are authorised for this run. A reconciliation may retire '
-                .'any share of a table that Odoo no longer returns. Nothing is deleted and nothing '
+                .($atMost === null ? 'any share' : 'about '.number_format($atMost).' records')
+                .' of a table that Odoo no longer returns. Nothing is deleted and nothing '
                 .'is written to Odoo; `odoo:mirror-repair` can put a pass back.');
-            $runner->allowLargeRemoval();
+            $runner->allowLargeRemoval($atMost);
         }
 
         $rows = [];
+        $reconciled = [];
         $failed = 0;
+        $refused = 0;
 
         foreach ($steps as $stepKey) {
             if (MapperRegistry::step($stepKey) === null) {
@@ -130,9 +136,23 @@ class OdooSync extends Command
             if (in_array($job->status, ['failed'], true)) {
                 $failed++;
             }
+
+            if ($mode === 'reconcile') {
+                $reconciled[] = [$stepKey, number_format($job->records_removed), number_format($job->records_restored), number_format($job->records_removal_refused)];
+                $refused += $job->records_removal_refused;
+            }
         }
 
         $this->table(['Step', 'Status', 'Read', 'Written', 'Skipped', 'Time', 'Error'], $rows);
+
+        if ($reconciled !== []) {
+            $this->table(['Step', 'Marked as gone', 'Found again', 'Refused'], $reconciled);
+        }
+
+        if ($refused > 0) {
+            $this->warn('Refused: Odoo did not return so many records of a table that nothing in it was marked as gone. '
+                .'See whether they are really gone, then run that step again with --allow-large-removal --at-most=<that number>.');
+        }
 
         if (! $this->option('skip-post')) {
             $this->newLine();

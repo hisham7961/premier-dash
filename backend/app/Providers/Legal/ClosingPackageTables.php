@@ -9,7 +9,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\ValueType;
 use App\Domain\Legal\Closing\ChecklistRegistry;
-use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -58,6 +57,8 @@ final readonly class ClosingPackageTables
             $this->checklist(),
             $this->checks(),
             $this->missingData(),
+            // Only where something was: a package of a close without exceptions says nothing about any.
+            ...(($this->answer['accepted_as_missing'] ?? []) === [] ? [] : [$this->acceptedAsMissing()]),
             $this->statement('trial_balance'),
             $this->statement('balance_sheet'),
             $this->statement('profit_and_loss'),
@@ -226,6 +227,26 @@ final readonly class ClosingPackageTables
             'Nothing was recorded as missing. That is what people entered here, not a check that everything arrived.',
             'لم يُسجَّل شيء على أنه ناقص. هذا ما أدخله الأشخاص هنا، وليس فحصاً يثبت أن كل شيء وصل.',
         ));
+    }
+
+    /** What the period was closed without: why, until when, and the two who accepted it. */
+    private function acceptedAsMissing(): BundledTable
+    {
+        return new BundledTable('accepted-as-missing', $this->say('Accepted as missing', 'ما قُبل نقصه'), $this->columns([
+            'what' => ['What is missing', 'ما ينقص', 'text'],
+            'because' => ['Why it was closed without it', 'سبب الإقفال من دونه', 'text'],
+            'until' => ['Accepted until', 'مقبول حتى', 'date'],
+            'asked_by' => ['Asked by', 'طلبه', 'text'],
+            'accepted_by' => ['Accepted by', 'قبله', 'text'],
+            'at' => ['When', 'متى', 'text'],
+        ]), array_map(fn (array $row): array => [
+            'what' => $this->text($row, 'missing'),
+            'because' => $row['because'],
+            'until' => $row['until'],
+            'asked_by' => $row['asked_by'],
+            'accepted_by' => implode($this->say(', ', '، '), array_column($row['accepted_by'], 'name')),
+            'at' => self::moment($row['accepted_at']),
+        ], $this->answer['accepted_as_missing']));
     }
 
     /** A statement as its own report prints it, from the figures that were kept. */
@@ -545,10 +566,6 @@ final readonly class ClosingPackageTables
     /** @param list<array<string, mixed>> $chain */
     private function signatures(array $chain): BundledTable
     {
-        $stages = [
-            ClosingApproval::REVIEW => $this->say('Review', 'مراجعة'),
-            ClosingApproval::APPROVE => $this->say('Final approval', 'اعتماد نهائي'),
-        ];
         $outcomes = [
             Approval::PENDING => $this->say('Waiting', 'بانتظار القرار'),
             Approval::APPROVED => $this->say('Given', 'مُنح'),
@@ -567,15 +584,19 @@ final readonly class ClosingPackageTables
             'qualification' => ['Acting as', 'بصفته', 'text'],
             'note' => ['Note', 'ملاحظة', 'text'],
             'figures' => ['On the stored figures', 'على الأرقام المحفوظة', 'text'],
-        ]), array_map(static fn (array $row): array => [
-            'stage' => $stages[$row['operation']] ?? $row['operation'],
+        ]), array_map(fn (array $row): array => [
+            'stage' => $this->text($row, 'label'),
             'asked_by' => $row['requested_by'],
             'asked_at' => self::moment($row['requested_at']),
-            'outcome' => $outcomes[$row['status']] ?? $row['status'],
+            // It stays in the record as it was given, and what became of it stands beside it.
+            'outcome' => $row['taken_back'] === null ? $outcomes[$row['status']] ?? $row['status'] : $this->say(
+                'Given, then taken back by '.$row['taken_back']['by'],
+                'مُنح ثم سحبه '.$row['taken_back']['by'],
+            ),
             'by' => $row['decided_by'],
             'at' => self::moment($row['decided_at']),
             'qualification' => $row['qualification'],
-            'note' => $row['note'],
+            'note' => $row['taken_back']['why'] ?? $row['note'],
             'figures' => $row['figures_digest'],
         ], $chain), $this->whenEmpty(
             $chain,

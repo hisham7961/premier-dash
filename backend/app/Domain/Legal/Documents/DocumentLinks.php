@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Domain\Legal\RecordPage;
 use App\Models\ComplianceControl;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
@@ -163,9 +164,16 @@ final class DocumentLinks
             ->map(static function (LegalDocumentLink $link) use ($disclosure): ?array {
                 $target = $link->target();
 
-                return $target === null ? null : [
+                if ($target === null) {
+                    return null;
+                }
+
+                $described = self::described($target, $disclosure);
+
+                return [
                     'id' => (int) $link->id,
-                    ...self::described($target, $disclosure),
+                    ...$described,
+                    'page' => $described['masked'] ? null : RecordPage::of(RecordPage::about($target), (int) $link->legal_entity_id),
                     'note' => $disclosure->parties ? $link->note : ($link->note === null ? null : DocumentDisclosure::MASK),
                     'linked_by' => $link->linker?->name,
                     'linked_at' => $link->linked_at?->toIso8601String(),

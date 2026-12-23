@@ -146,6 +146,9 @@ final class LegalLawTool implements AiTool
             missing: $missing,
             rules: $this->rules,
         );
+        // The end the disclosure gives, because a version that was replaced has none written on it.
+        $law = $disclosed->sourceVersion;
+        $ends = $law === null ? [] : array_column([$law, ...($law['also'] ?? [])], 'in_force_to', 'version_id');
 
         return new ToolResult(
             data: [
@@ -165,9 +168,9 @@ final class LegalLawTool implements AiTool
                         'rule' => $arabic ? ($one['rule']->title_ar ?: $one['rule']->title) : (string) $one['rule']->title,
                         'kind' => $one['kind'][$say],
                         'states' => $one['states'][$say] ?? null,
-                        'in_force' => $one['version']->effective_from?->toDateString().($one['version']->effective_to === null
-                            ? ($arabic ? ' وما بعده' : ' onwards')
-                            : ' – '.$one['version']->effective_to->toDateString()),
+                        'in_force' => $one['version']->effective_from?->toDateString().(isset($ends[$one['version']->id])
+                            ? ' – '.$ends[$one['version']->id]
+                            : ($arabic ? ' وما بعده' : ' onwards')),
                         'version' => (string) $one['version']->version_label,
                         'source' => $one['sources'] === [] ? null : implode(', ', array_filter([
                             $arabic ? $one['sources'][0]['name_ar'] : $one['sources'][0]['name'], $one['sources'][0]['article'],
@@ -182,7 +185,7 @@ final class LegalLawTool implements AiTool
                         'topic' => $topics[$one['topic']][$say] ?? $one['topic'],
                         'kind' => (string) $one['rule']->kind,
                         'states' => $one['version']->outcome,
-                        'in_force_to' => $one['version']->effective_to?->toDateString(),
+                        'in_force_to' => $ends[$one['version']->id] ?? null,
                         'sources' => $one['sources'],
                     ], $shown),
                     'on_this_company_s_record' => $this->onRecord($versions, $arabic),

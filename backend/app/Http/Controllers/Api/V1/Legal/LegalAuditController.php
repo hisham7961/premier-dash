@@ -409,9 +409,10 @@ class LegalAuditController extends Controller
     /**
      * Why the figures of a sweep are kept from this reader, or null where they are not.
      *
-     * The permissions for both halves, because a finding puts a figure Odoo posted beside a figure a rule
-     * produced and there is no useful half of that pair. Each one that is missing is named. And every company the sweep read, because neither figure is
-     * of one of them. The finding, its periods, its evidence and its methodology are shown either way.
+     * The permissions for both halves, because a finding puts a figure Odoo posted beside a figure a
+     * rule produced and there is no useful half of that pair. Each one that is missing is named. And
+     * every company the sweep read, because neither figure is of one of them. The finding, its periods,
+     * its evidence and its methodology are shown either way.
      *
      * @return array{needs: string, reason: string, reason_ar: string}|null
      */

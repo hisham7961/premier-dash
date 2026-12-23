@@ -178,10 +178,10 @@ test('work that comes round says when, for whom and what became of its last turn
 });
 
 test('recurring work is given to somebody who may open it, for the entity it is about', async () => {
-    const people = ({ query }) => ({ data: query.get('entity') === '2' ? [{ id: 5, name: 'Second clerk' }] : [{ id: 4, name: 'Example clerk' }] });
+    const people = ({ query }) => (assert.equal(query.get('kind'), 'general'), { data: query.get('entity') === '2' ? [{ id: 5, name: 'Second clerk' }] : [{ id: 4, name: 'Example clerk' }] });
 
     await read(inbox(), {
-        ...MANAGER, answers: { ...TWO, '/legal/standing-tasks/people': people, 'POST /legal/standing-tasks': ({ body }) => ({ data: comesRound(body) }) },
+        ...MANAGER, answers: { ...TWO, '/legal/tasks/people': people, 'POST /legal/standing-tasks': ({ body }) => ({ data: comesRound(body) }) },
         look: async (page) => {
             assert.match(page.text(), /Recurring work\nAdd recurring work\nNo recurring work is set up\./);
             await page.click('Add recurring work');
@@ -209,7 +209,7 @@ test('changing it sends the whole of it and keeps the company it is for, and rem
 
     await read(inbox(), {
         ...MANAGER, answers: {
-            '/legal/standing-tasks': () => (removed ? roundList() : roundList(row)), '/legal/standing-tasks/people': { data: [{ id: 4, name: 'Example clerk' }] },
+            '/legal/standing-tasks': () => (removed ? roundList() : roundList(row)), '/legal/tasks/people': { data: [{ id: 4, name: 'Example clerk' }] },
             'PUT /legal/standing-tasks/1': { data: row }, 'DELETE /legal/standing-tasks/1': () => { removed = true; return { data: { id: 1 } }; },
         },
         look: async (page) => {

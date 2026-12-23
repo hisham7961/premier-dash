@@ -177,7 +177,7 @@ class _PeopleState extends State<_People> {
           StateChip(strings.plural('legal.adviser.waitsForUs', requests), Signal.warning),
       ],
       lines: [
-        together(strings, [nameOf(strings, row['discipline_label']), daysOf(context, row)]),
+        fieldAndDays(context, row),
         isolated('${row['purpose'] ?? ''}'),
         if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
       ],
@@ -192,14 +192,15 @@ class _PeopleState extends State<_People> {
     return RowTile(
       title: isolated('${row['adviser'] ?? ''}'),
       lines: [
-        together(strings, [
-          ...namesAmong(
+        fieldAndDays(
+          context,
+          row,
+          field: namesAmong(
             strings,
             mapOf(mapOf(widget.engagements['meta'])['choices'])['disciplines'],
             [row['discipline']],
-          ),
-          daysOf(context, row),
-        ]),
+          ).firstOrNull,
+        ),
         isolated('${row['purpose'] ?? ''}'),
         strings('legal.adviser.askedBy', {
           'who': named(row['asked_by']),

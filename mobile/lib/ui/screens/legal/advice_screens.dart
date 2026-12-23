@@ -13,7 +13,6 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
-import 'compliance_pieces.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'filing_screen.dart';
@@ -176,8 +175,11 @@ class ReviewScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (wanted != null)
-              ProseText(
-                strings('legal.adviser.wantedBy', {'date': isolated(formats.date('$wanted'))}),
+              wantedBy(
+                context,
+                'legal.adviser.wantedBy',
+                wanted as Object,
+                waits: review['state'] == 'open',
               ),
           ],
         ),
@@ -225,7 +227,6 @@ class ReviewScreen extends StatelessWidget {
   Widget _said(BuildContext context, Json review) {
     final strings = Strings.of(context);
     final meta = mapOf(review['meta']);
-    final verdict = nameOf(strings, review['verdict_label']);
     final cannot = [for (final why in rowsOf(meta['cannot_sign'])) ?saidIn(strings, why)];
     final open = _mine && review['may_answer'] == true;
 
@@ -237,14 +238,17 @@ class ReviewScreen extends StatelessWidget {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: verdict == null
-                  ? stateOf(strings, review, reviewSignals)
-                  : StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none),
+              child: reviewState(strings, review, own: _mine),
             ),
             if (review['remarks'] case final remarks?) QuoteText('$remarks'),
             if (review['signed_as'] case final licence?)
               ProseText(strings('legal.adviser.signedAs', {'as': isolated('$licence')})),
-            if (answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at'])
+            if (answeredBy(
+                  context,
+                  mapOf(review['adviser'])['name'],
+                  review['answered_at'],
+                  own: _mine,
+                )
                 case final line?)
               ProseText(line, style: Theme.of(context).textTheme.bodySmall),
             if (open)
@@ -356,15 +360,27 @@ class RequestScreen extends StatelessWidget {
                 }),
               ),
             if (needed != null)
-              ProseText(
-                strings('legal.adviser.neededOn', {'date': isolated(formats.date('$needed'))}),
+              wantedBy(
+                context,
+                'legal.adviser.neededOn',
+                needed as Object,
+                waits: request['state'] == 'open',
               ),
             ProseText(
-              strings(of == null ? 'legal.adviser.askedBy' : 'legal.adviser.askedOf', {
-                'who': named(request['asked_by']),
-                'date': isolated(formats.date('${request['asked_at'] ?? ''}')),
-                'of': named(of),
-              }),
+              // Whoever asked is not told that it was they.
+              strings(
+                switch ((_mine, of)) {
+                  (true, null) => 'legal.portal.requests.askedOn',
+                  (true, _) => 'legal.portal.requests.askedOf',
+                  (false, null) => 'legal.adviser.askedBy',
+                  (false, _) => 'legal.adviser.askedOf',
+                },
+                {
+                  'who': named(request['asked_by']),
+                  'date': isolated(formats.date('${request['asked_at'] ?? ''}')),
+                  'of': named(of),
+                },
+              ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

@@ -71,7 +71,7 @@ final class ClosingExplanations
             'closing_period_id' => (int) $period->id,
             'check' => $check,
             'finding_digest' => (string) $finding['finding_digest'],
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$row, []];
@@ -101,7 +101,7 @@ final class ClosingExplanations
             'closing_period_id' => (int) $period->id,
             'check' => $check,
             'finding_digest' => (string) $row->finding_digest,
-            ...$this->guard->carry($period),
+            ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
         $row->delete();
@@ -112,7 +112,7 @@ final class ClosingExplanations
     /** @return list<string> */
     private function problems(ClosingPeriod $period, User $by): array
     {
-        $problems = $this->guard->problemsWriting($period);
+        $problems = $this->guard->problemsWriting($period, $by);
 
         // Explaining a finding means reading it, and reading it costs the financial permission.
         if (! $by->hasPermission(Permissions::FINANCE_VIEW)) {

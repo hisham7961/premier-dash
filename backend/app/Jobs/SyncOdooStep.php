@@ -44,6 +44,8 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
          * exactly what the owner's instruction about historical repairs forbids.
          */
         public readonly bool $largeRemovalAuthorised = false,
+        /** How many records that person was shown; see SyncRunner::allowLargeRemoval(). */
+        public readonly ?int $largeRemovalUpTo = null,
     ) {
         // This account's own lane, so a long chain on one account does not hold up another.
         $this->onQueue(SyncLane::forId($this->connectionId));
@@ -114,7 +116,8 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
             $runner = new SyncRunner($connection, $provider);
 
             if ($this->largeRemovalAuthorised) {
-                $runner->allowLargeRemoval();
+                // A job queued by the release before this one carries no number.
+                $runner->allowLargeRemoval($this->largeRemovalUpTo ?? null);
             }
 
             $job = $runner->run($this->stepKey, $this->mode, null, $this->syncRunId);

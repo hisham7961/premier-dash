@@ -272,7 +272,7 @@ test('what takes an authority back names it and replaces nothing, and the author
 
 test('a form opens once what it offers is here, however slowly that comes', async () => {
     const base = recordOf();
-    const slowly = Object.fromEntries(['/legal/jurisdictions', '/legal/governance-act-kinds', '/legal/entities/1/lifecycle/people']
+    const slowly = Object.fromEntries(['/legal/jurisdictions', '/legal/governance-act-kinds', '/legal/tasks/people']
         .map((address) => [address, () => new Promise((resolve) => { setTimeout(() => resolve(base[address]), 5); })]));
 
     await visit('/legal/governance?entity=1', { ...base, ...slowly }, {}, async (page) => {

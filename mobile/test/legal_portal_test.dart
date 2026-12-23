@@ -336,6 +336,102 @@ void main() {
     expect(page.lines, isNot(contains(en('legal.portal.papers.take'))));
   });
 
+  testWidgets('what is theirs to do, or was done by them, is said to them as theirs', (
+    tester,
+  ) async {
+    final answered = review({
+      'id': 6,
+      'state': 'answered',
+      'verdict': 'reviewed',
+      'verdict_label': named('Read, with nothing against it', 'قُرئ ولا مأخذ عليه'),
+      'answered_at': '2026-12-21T08:00:00Z',
+      'may_answer': false,
+    });
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(reviews: [review()]),
+        '$_portal/reviews': {
+          'data': [review(), answered],
+          'meta': {'verdicts': worded(whatAVerdictIs, '')},
+        },
+      },
+    );
+    // The business reads that it waits for the adviser, and the adviser that it waits for them.
+    expect(page.lines, contains(en('legal.portal.reviews.yours')));
+    expect(page.says('Waits for an answer'), isFalse);
+
+    await page.tap(en('legal.portal.tabs.reviews'));
+
+    final sentence = en('legal.portal.reviews.answered', {'date': '|'}).split('|').first;
+    expect(page.lines.where((line) => line.startsWith(sentence)), hasLength(1));
+    expect(page.says('Answered by'), isFalse);
+  });
+
+  testWidgets('a note is laid out in the language it was written in, whatever the page is in', (
+    tester,
+  ) async {
+    const body = 'The customs papers are still missing.\nWe look for them this week.';
+    final page = await _start(
+      tester,
+      locale: 'ar',
+      answers: {
+        '$_portal/notes': {
+          'data': [
+            {
+              'id': 3,
+              'body': body,
+              'by_the_adviser': false,
+              'written_by': 'Reem Example',
+              'written_at': '2026-12-21T08:00:00Z',
+              'privileged': false,
+              'mine': false,
+            },
+          ],
+          'meta': {'may_mark': false},
+        },
+      },
+    );
+    await page.tap(ar('legal.portal.tabs.notes'));
+
+    expect(tester.widget<Text>(find.text(body)).textDirection, TextDirection.ltr);
+    // Whose eyes it is for is said to the adviser, and not about them.
+    expect(page.says(ar('legal.portal.notesBody')), isTrue);
+  });
+
+  testWidgets('every step of theirs has a name in the log', (tester) async {
+    final page = await _start(
+      tester,
+      answers: {
+        '$_portal/activity': {
+          'data': [
+            for (final (at, action) in const [
+              'advisor.request_opened',
+              'legal.task.opened',
+              'legal.document.recorded',
+              'legal.document.downloaded',
+              'legal.guardrail.held',
+            ].indexed)
+              {
+                'id': 90 - at,
+                'action': action,
+                'by': 'Reader',
+                'at': '2026-12-21T08:00:00Z',
+                'area': null,
+                'area_label': null,
+                'why': null,
+              },
+          ],
+          'meta': {'total': 5, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+        },
+      },
+    );
+    await page.tap(en('legal.portal.tabs.log'));
+
+    expect(page.lines, contains(en('admin.audit.actions.legal.task.opened')));
+    expect(page.says(en('legal.adviser.log.other')), isFalse);
+  });
+
   // ─── In both languages, and in large type ───
 
   testWidgets('nothing is cut short in large type, and no figure drifts in Arabic', (tester) async {
