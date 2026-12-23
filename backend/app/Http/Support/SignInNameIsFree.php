@@ -26,13 +26,19 @@ final readonly class SignInNameIsFree implements ValidationRule
             return;
         }
 
-        $holder = User::withTrashed()
-            ->where($attribute, mb_strtolower(trim($value)))
-            ->whereKeyNot($this->besides?->getKey() ?? 0)
-            ->first();
+        $holder = self::holderOf($attribute, $value, $this->besides);
 
         if ($holder !== null) {
             $fail($holder->trashed() ? 'company_authority.people.switched_off_account_has_it' : 'validation.unique')->translate();
         }
+    }
+
+    /** Whose name or address it is, an account that was switched off included. */
+    public static function holderOf(string $attribute, string $value, ?User $besides = null): ?User
+    {
+        return User::withTrashed()
+            ->where($attribute, mb_strtolower(trim($value)))
+            ->whereKeyNot($besides?->getKey() ?? 0)
+            ->first();
     }
 }

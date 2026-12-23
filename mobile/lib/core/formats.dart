@@ -167,6 +167,14 @@ class Formats {
     return arabic ? '$head و${items.last}' : '$head and ${items.last}';
   }
 
+  /// One of them, and nobody knows which: "A, B, or C".
+  String choice(List<String> items) {
+    if (arabic) return items.join(' أو ');
+    if (items.length < 3) return items.join(' or ');
+
+    return '${items.sublist(0, items.length - 1).join(', ')}, or ${items.last}';
+  }
+
   /// Facts of different kinds as one string, a city and its country: a comma and never an "and".
   ///
   /// Each is kept whole, or a Latin code would trade places with the Arabic word beside it.

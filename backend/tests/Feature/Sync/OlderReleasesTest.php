@@ -172,6 +172,30 @@ final class OlderReleasesTest extends TestCase
         self::assertSame([['VAT', $this->company->id]], $this->rows('tax_groups', 'name', 'company_id'));
     }
 
+    /** Up to Odoo 18 it is written the way the document reads, and from Odoo 19 on it is signed as the line is. */
+    #[Test]
+    #[DataProvider('releases')]
+    public function what_a_sale_was_taxed_on_reads_the_same_from_every_release(string $release): void
+    {
+        DB::table('invoices')->insert([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 700, 'company_id' => $this->company->id, 'name' => 'INV/700',
+            'move_type' => 'out_invoice', 'state' => 'posted', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
+            'invoice_date' => '2026-06-10', 'date' => '2026-06-10', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $since19 = version_compare($release, '19.0', '>=');
+
+        $odoo = $this->read($release, 'invoice_taxes', 'account.move.line', [[
+            'id' => 1, 'move_id' => [700, 'INV/700'], 'move_id.move_type' => 'out_invoice', 'company_id' => [1, 'First Company'],
+            'tax_line_id' => [5, 'VAT 5%'], 'tax_repartition_line_id' => [9, 'part'], 'balance' => -50.0, 'amount_currency' => -50.0,
+            'tax_base_amount' => $since19 ? -1000.0 : 1000.0, 'write_date' => '2026-06-10 09:00:00',
+            ...(in_array($release, ['14.0', '15.0'], true) ? ['exclude_from_invoice_tab' => true] : []),
+            ...($since19 || $release === '14.0' ? [] : ['tax_tag_invert' => true]),
+        ]]);
+
+        self::assertContains('tax_repartition_line_id', $odoo->reads[0]['fields']);
+        self::assertSame([['1000.000000', '50.000000', 9]], $this->rows('invoice_taxes', 'base_amount_company', 'tax_amount_company', 'tax_part_odoo_id'));
+    }
+
     #[Test]
     public function the_moved_quantity_and_its_unit_are_read_under_the_name_each_release_has(): void
     {

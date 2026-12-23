@@ -68,7 +68,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `own` companies outside Odoo | 4 | **joined**, all closed |
 | `taxes` the arithmetic of taxes | 7 | being built |
 | `ask` what a rule may ask | 6 | **joined**, all closed |
-| `when` the day a duty falls | 6 | being built |
+| `when` the day a duty falls | 6 | **joined**, all closed |
 | `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |
 | `lawphone` writing the law on the phone | 3 | not begun |
 | `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
@@ -76,7 +76,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `company` the life of a company | 7 | **joined**, all closed |
 | `risk` risks and cases | 5 | **joined**, all closed |
 | `sim` simulator and expansion | 5 | **joined**, all closed |
-| `papers` contracts, letters, registers | 9 | being built |
+| `papers` contracts, letters, registers | 9 | **joined**, all closed |
 | `work` notices, tasks, closing | 7 | **joined**, all closed |
 | `file` what goes to an authority | 4 | **joined**, all closed |
 | `engines` recognition, scanning, sealing | 3 | **joined**, all closed |
@@ -120,7 +120,7 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 
 ## The end of V4
 
-The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half reads tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites, and there is no third.
+The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half has read files (sealing, scanning, recognition, layouts, drafts; what it confirmed is corrected by `fixfiles`) and still reads who may open what came last, tax permissions with closing and liabilities, and the figures behind a rule. What it confirms is corrected before the suites, and there is no third.
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 

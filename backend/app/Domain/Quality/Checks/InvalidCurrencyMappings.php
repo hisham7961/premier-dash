@@ -35,16 +35,16 @@ use Illuminate\Support\Facades\DB;
 final class InvalidCurrencyMappings extends MirrorCheck
 {
     /**
-     * The mirrored tables that carry a currency code with money beside it.
+     * The mirrored tables that carry a currency code with money beside it, and what a reader calls them.
      *
-     * @var array<string, string> table → the figure it carries, for the finding's own sentence
+     * @var array<string, array{en: string, ar: string}>
      */
     private const MONEYED = [
-        'sales_orders' => 'order totals',
-        'invoices' => 'invoice totals',
-        'payments' => 'payments',
-        'inventory_balances' => 'stock value',
-        'product_company_costs' => 'product costs',
+        'sales_orders' => ['en' => 'Sales orders', 'ar' => 'طلبات البيع'],
+        'invoices' => ['en' => 'Invoices and bills', 'ar' => 'الفواتير وفواتير الموردين'],
+        'payments' => ['en' => 'Payments', 'ar' => 'المدفوعات'],
+        'inventory_balances' => ['en' => 'Value of stock', 'ar' => 'قيمة المخزون'],
+        'product_company_costs' => ['en' => 'Product costs', 'ar' => 'تكاليف المنتجات'],
     ];
 
     public function key(): string
@@ -99,7 +99,7 @@ final class InvalidCurrencyMappings extends MirrorCheck
         $findings = [];
         $clean = 0;
 
-        foreach (self::MONEYED as $table => $figure) {
+        foreach (self::MONEYED as $table => $name) {
             $unknown = $scope->table($table)
                 ->leftJoin('currencies as cur', 'cur.code', '=', 't.currency_code')
                 ->whereNotNull('t.currency_code')
@@ -127,16 +127,16 @@ final class InvalidCurrencyMappings extends MirrorCheck
                 $findings[] = $this->confirmed(
                     Finding::HIGH,
                     [
-                        'en' => $table.' holds '.$row->records.' record'.((int) $row->records === 1 ? '' : 's')
+                        'en' => $name['en'].': '.$row->records.' record'.((int) $row->records === 1 ? '' : 's')
                             .' in an unrecognised currency ('.$row->currency_code.')',
-                        'ar' => 'يحوي '.$table.' '.$row->records.' سجلاً بعملة غير معروفة ('
-                            .$row->currency_code.')',
+                        'ar' => $name['ar'].': سجلات بعملة غير معروفة ('.$row->currency_code.')، وعددها '
+                            .$row->records,
                     ],
                     [
-                        'en' => 'No currency row matches this code, so '.$figure.' on those records '
+                        'en' => 'No currency row matches this code, so the amounts on those records '
                             .'cannot be converted or rendered at the right number of decimals. It '
                             .'is usually a currency added in Odoo since the currency step last ran.',
-                        'ar' => 'لا صفّ عملة يطابق هذا الرمز، فلا يمكن تحويل '.$figure.' على تلك '
+                        'ar' => 'لا صفّ عملة يطابق هذا الرمز، فلا يمكن تحويل المبالغ في تلك '
                             .'السجلات ولا عرضها بعدد المنازل العشرية الصحيح. وهي عادةً عملة أُضيفت في '
                             .'أودو بعد آخر تشغيل لخطوة العملات.',
                     ],
@@ -153,18 +153,18 @@ final class InvalidCurrencyMappings extends MirrorCheck
                 $findings[] = $this->confirmed(
                     Finding::CRITICAL,
                     [
-                        'en' => $table.' holds '.$row->records.' record'.((int) $row->records === 1 ? '' : 's')
+                        'en' => $name['en'].': '.$row->records.' record'.((int) $row->records === 1 ? '' : 's')
                             .' with no currency at all',
-                        'ar' => 'يحوي '.$table.' '.$row->records.' سجلاً بلا عملة البتة',
+                        'ar' => $name['ar'].': سجلات بلا أي عملة، وعددها '.$row->records,
                     ],
                     [
                         'en' => 'An amount with no currency is not a sum of money: it cannot be '
                             .'converted, cannot be added to anything, and no rate will rescue it. '
-                            .$figure.' on those records is excluded from every total rather than '
+                            .'The amounts on those records are excluded from every total rather than '
                             .'counted as the reporting currency.',
                         'ar' => 'المبلغ بلا عملة ليس مبلغاً من المال: لا يُحوَّل، ولا يُجمع إلى شيء، '
-                            .'ولن ينقذه أي سعر. و'.$figure.' على تلك السجلات مستبعَد من كل إجمالي لا '
-                            .'محسوباً بعملة التقرير.',
+                            .'ولن ينقذه أي سعر. والمبالغ في تلك السجلات مستبعَدة من كل إجمالي، ولا '
+                            .'تُحسب بعملة التقرير.',
                     ],
                     ['table' => $table, 'currency_code' => null, 'records' => (int) $row->records],
                     $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),

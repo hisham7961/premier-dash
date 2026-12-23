@@ -13,6 +13,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\StatisticsPanel;
+use App\Domain\Intelligence\TaxBase;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Tax\TaxRate;
@@ -174,7 +175,7 @@ final class TaxWorkingPaper
             ->selectRaw($direction.' as direction')
             ->selectRaw('t.tax_id, max(coalesce(x.name, t.name)) as tax, max(x.amount_type) as amount_type, max(x.amount) as rate')
             ->selectRaw('t.currency_code, coalesce(t.company_currency_code, t.currency_code) as books_currency, t.invoice_date')
-            ->selectRaw('sum(t.base_amount_company * t.sign) as base, sum(t.tax_amount_company * t.sign) as amount, sum(t.tax_amount * t.sign) as in_document_currency')
+            ->selectRaw('sum(('.TaxBase::once('t').') * t.sign) as base, sum(t.tax_amount_company * t.sign) as amount, sum(t.tax_amount * t.sign) as in_document_currency')
             ->selectRaw('count(*) as postings, json_agg(t.odoo_id order by t.odoo_id) as records')
             ->groupByRaw($direction.', t.tax_id, t.currency_code, coalesce(t.company_currency_code, t.currency_code), t.invoice_date')
             ->orderByRaw('direction, max(coalesce(x.name, t.name)), t.tax_id, t.currency_code, t.invoice_date')

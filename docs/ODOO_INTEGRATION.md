@@ -129,6 +129,17 @@ an estimate that names how many there are, and is withheld where most of them ar
 [KPI_DEFINITIONS.md](KPI_DEFINITIONS.md) has the rule, and [UPGRADE.md](UPGRADE.md) §5 how lines that were
 copied before these fields were asked for are read again.
 
+### Which part of a tax a line is
+
+Two more optional fields of `account.move.line` say how to read the amount a tax was charged on.
+
+| Field | What it is for |
+|---|---|
+| `tax_repartition_line_id` | A tax that is shared out between accounts, or that the buyer owes and recovers, is posted in several parts, and each names the whole amount it was charged on. It is counted from one part |
+| `tax_tag_invert` | Odoo 15 to 18 have it, and write that amount the way the document reads. From Odoo 19 on it is signed as the line is. Odoo 14 is told by `exclude_from_invoice_tab` |
+
+[v2/TAX.md](v2/TAX.md) §2 has the rule.
+
 ### Three datasets an account may do without
 
 `account.bank.statement`, `account.bank.statement.line` and `ir.attachment` each serve one check of

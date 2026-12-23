@@ -7,7 +7,7 @@ import PageSection from '../PageSection.vue';
 import PolicyFacts from './PolicyFacts.vue';
 import RowList from '../legal/RowList.vue';
 import { asWritten } from '../../lib/bilingual.js';
-import { GOVERNS, PAPER_PAGES, said, stretchOf } from '../../lib/consolidation.js';
+import { GOVERNS, olderRate, PAPER_PAGES, said, stretchOf } from '../../lib/consolidation.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useGroup } from '../../composables/useGroup.js';
 import { useI18n } from '../../i18n/index.js';
@@ -39,7 +39,7 @@ const columns = computed(() => [
     { key: 'period', label: word('period'), nowrap: true },
     { key: 'rate', label: word('rate'), numeric: true, sentence: true },
 ]);
-const rates = computed(() => props.report.rates.map((rate, at) => ({ ...rate, id: at })));
+const rates = computed(() => props.report.rates.map((rate, at) => ({ ...rate, id: at, older: olderRate(rate) })));
 </script>
 
 <template>
@@ -55,6 +55,7 @@ const rates = computed(() => props.report.rates.map((rate, at) => ({ ...rate, id
       <template #cell-rate="{ row }">
         <span v-if="row.rate !== null" class="num">{{ row.rate }}</span>
         <span v-else class="lost">{{ word('missingOn', { on: formatDate(row.missing_on, locale) }) }}</span>
+        <span v-if="row.older" class="aside">{{ word(row.basis.code === 'monthly_average' ? 'beginsWith' : 'givenOn', { on: formatDate(row.older, locale) }) }}</span>
       </template>
     </DataTable>
     <NothingYet v-else :text="word('noRates')" />
@@ -65,6 +66,7 @@ const rates = computed(() => props.report.rates.map((rate, at) => ({ ...rate, id
 
 <style scoped>
 .lost { font-weight: 600; color: var(--danger-text); }
+.aside { display: block; font-size: 12.5px; color: var(--text-muted); }
 .digest { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
 .digest code { font-family: var(--font-mono); font-size: 12px; }
 </style>

@@ -27,6 +27,7 @@ use App\Jobs\WatchLegalEntity;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPayment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -35,6 +36,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
+use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
 
 /**
@@ -49,6 +51,7 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
     use BuildsAnApprovedRule;
     use RecordsALegalEntity;
     use RefreshDatabase;
+    use WritesDatedLegalRecords;
 
     private const QUARTER = 'from=2026-10-01&to=2026-12-31';
 
@@ -257,6 +260,35 @@ final class TaxAndStatementsOfOwnBooksTest extends TestCase
 
         return app(LegalEntityContext::class)->runOnly((int) $this->entity->id, static fn (): array => array_map(
             static fn (Sighting $one): string => $one->code, (new AuditWatcher)->look($look)->found(),
+        ));
+    }
+
+    /** No company is asked for, since there is none to name, and a later decision goes where the first one is. */
+    #[Test]
+    public function a_fine_on_one_of_its_taxes_is_on_the_register_of_its_own_books(): void
+    {
+        $place = $this->placeOnTheMap('KW', 'KW');
+        $risk = $this->risk($this->entity, null, ['jurisdiction_id' => $place->id]);
+        $fine = $this->entityUrl($this->entity, 'risks/'.$risk->id.'/fine');
+        $decide = fn (string $amount, string $on, array $tax = []): TestResponse => $this->actingAs($this->clerk)->postJson($fine, [
+            'amount' => $amount, 'currency' => 'KWD', 'decided_on' => $on, 'reason' => 'Written in the decision of the invented authority.', 'paper' => 'Decision 7',
+            ...($tax === [] ? [] : ['tax' => $tax + ['jurisdiction_id' => $place->id, 'tax' => TaxType::VAT, 'period_from' => '2026-10-01', 'period_to' => '2026-12-31']]),
+        ]);
+
+        $offered = $this->actingAs($this->clerk)->getJson($fine)->assertOk()->json('data');
+        $this->assertSame([[null], null], [array_column($offered['books'], 'id'), $offered['starts_with']['company_id']]);
+        $decide('80', '2026-12-08', ['company_id' => $this->company->id])->assertUnprocessable()->assertJsonPath('problems', ['not_these_books']);
+
+        $decide('80', '2026-12-08', ['company_id' => null])->assertCreated()->assertJsonPath('data.standing.on_a_tax', true);
+        $decide('95', '2026-12-12')->assertCreated()->assertJsonPath('data.standing.amount.value', '95.000');
+
+        $this->assertSame(
+            [[null, (int) $this->entity->id, '80.000000'], [null, (int) $this->entity->id, '15.000000']],
+            LegalTaxLiabilityEvent::query()->withoutGlobalScopes()->orderBy('id')->get()
+                ->map(static fn (LegalTaxLiabilityEvent $one): array => [$one->company_id, (int) $one->legal_entity_id, (string) $one->amount])->all(),
+        );
+        $this->assertSame([TaxType::VAT => '95.000'], array_column(
+            array_map(static fn (array $one): array => [$one['tax'], $one['charged']['value']], $this->settled()['balances']), 1, 0,
         ));
     }
 

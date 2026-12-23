@@ -64,7 +64,7 @@ final class CompanyEvidence
             // A day before it was formed is in no month of its life, and not in a negative one.
             $key === EntityAttribute::MONTHS_SINCE_FORMATION => self::formed($entity, static fn (CarbonImmutable $on): int => max(0, (int) floor($on->diffInMonths($asOf->startOfDay())))),
             $key === EntityAttribute::COUNTRY_OF_FORMATION => self::country($entity, $asOf->toDateString()),
-            $key === EntityAttribute::IS_REGISTERED => self::registered($entity, self::meantBy((string) ($input['registration'] ?? '')), $asOf, AskedPlace::of($input, $entity, $asking)),
+            $key === EntityAttribute::IS_REGISTERED => self::toldBesideADuty($input, self::registered($entity, self::meantBy((string) ($input['registration'] ?? '')), $asOf, AskedPlace::of($input, $entity, $asking))),
             EntityAttribute::counts($key) => self::places($entity, $key, $asOf->toDateString(), AskedPlace::of($input, $entity, $asking)),
             default => [null, 'nothing_on_record_answers_this_of_a_company'],
         };
@@ -92,15 +92,31 @@ final class CompanyEvidence
         }
 
         $is = array_column($answers, 0);
-        $why = array_values(array_filter(array_column($answers, 1)));
 
         return match (true) {
             in_array(true, $is, true) => [true, null],
             ! in_array(null, $is, true) => [false, null],
-            // Said of some days of the period, and nothing is on record about the others.
-            in_array(false, $is, true) && array_unique($why) === ['nobody_recorded_it'] => [null, 'it_is_recorded_only_for_a_part_of_the_period'],
-            default => [null, $why[0]],
+            array_unique(array_column($answers, 1)) === ['nobody_recorded_it'] => [null, 'nobody_recorded_it'],
+            // Of some of its days something is on record, and it does not settle the rest.
+            default => [null, 'its_tax_registrations_do_not_settle_it'],
         };
+    }
+
+    /**
+     * An answer as it is kept beside the duty, which more people open than may see tax registrations.
+     *
+     * That one is suspended, ended or stands for another place is told where registrations are. Beside the
+     * duty it is only said that what is on record does not settle it.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array{0: bool|null, 1: string|null}  $answer
+     * @return array{0: bool|null, 1: string|null}
+     */
+    private static function toldBesideADuty(array $input, array $answer): array
+    {
+        return EntityAttribute::isProtected($input) && ! in_array($answer[1], [null, 'nobody_recorded_it'], true)
+            ? [null, 'its_tax_registrations_do_not_settle_it']
+            : $answer;
     }
 
     /**
@@ -255,7 +271,7 @@ final class CompanyEvidence
 
         return match (true) {
             in_array('its_registration_is_suspended', $why, true) => [null, 'its_registration_is_suspended'],
-            in_array('none', $why, true) && $isStated === true => [null, 'the_register_and_the_tax_settings_disagree'],
+            in_array('none', $why, true) && $isStated === true => [null, 'its_tax_registrations_do_not_settle_it'],
             // One that ended there says nothing against one that stands for the whole country.
             in_array('none', $why, true) && $around === [] => [false, null],
             $isStated === true || ($isStated === false && $around === []) => [$isStated, null],

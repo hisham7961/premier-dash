@@ -5,6 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
+import { inOrder } from '../../testing/visit.mjs';
+
+const { setReauthHandler } = await import('../../api/client.js');
 
 const KEYS = ['admin.view', 'admin.manage_users', 'admin.recover_accounts'];
 
@@ -85,6 +88,45 @@ test('once somebody else would have to agree, the page says so and not when the 
     await open(at, { [at]: { data: recovery() } }, {}, async (page) => {
         assert.match(page.text(), /Has to be agreed to by/);
         assert.doesNotMatch(page.text(), /Has to be finished by/);
+    });
+});
+
+test('a link that takes a new password is shown with the digits that go to the person by voice', async () => {
+    const ready = recovery({
+        state: said('ready', 'Ready for a link', 'جاهزة لإنشاء رابط'), digest: null,
+        may: { make_link: true, withdraw: true, answer: false, agree: false },
+    });
+    const made = (meta) => ({
+        [at]: { data: ready },
+        [`POST ${at}/link`]: {
+            data: { ...ready, link: { made: 1, at_most: 5, expires_at: '2026-12-22T12:00:00Z' } },
+            meta: { link: 'https://dash.example/recover#a-word', note: 'Give it to them yourself.', note_ar: 'سلّمه بنفسك.', ...meta },
+        },
+    });
+    const numbered = { spoken_number: '482 715', spoken_note: 'Tell them these on a call you start.', spoken_note_ar: 'قلها له في مكالمة تبدأها أنت.' };
+
+    setReauthHandler(async () => true);
+
+    await open(at, made(numbered), {}, async (page) => {
+        await page.click('Make the link');
+        inOrder(page.text(), 'The link for Example colleague', 'Give it to them yourself.', 'Six digits to tell them by voice', '482 715', 'Tell them these on a call you start.');
+
+        // Neither is on the page once it is put away. The first attempt says that the link was not copied.
+        await page.click('Close');
+        await page.click('Close without it');
+        assert.doesNotMatch(page.text(), /482 715/);
+    });
+
+    await open(at, made(numbered), { locale: 'ar' }, async (page) => {
+        await page.click('إنشاء الرابط');
+        inOrder(page.text(), 'ستة أرقام تقولها له شفهياً', '482 715', 'قلها له في مكالمة تبدأها أنت.');
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+
+    await open(at, made({}), {}, async (page) => {
+        await page.click('Make the link');
+        assert.match(page.text(), /Give it to them yourself\./);
+        assert.doesNotMatch(page.text(), /Six digits/);
     });
 });
 

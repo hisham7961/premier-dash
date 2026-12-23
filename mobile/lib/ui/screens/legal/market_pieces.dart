@@ -284,6 +284,7 @@ class FindList extends StatefulWidget {
     required this.ask,
     required this.row,
     required this.none,
+    this.whyNone,
     this.note,
     this.hint,
     this.segments,
@@ -319,6 +320,9 @@ class FindList extends StatefulWidget {
 
   /// Said where there are no rows, given what was asked for.
   final String Function(Map<String, String> narrowed) none;
+
+  /// Said in its place where the answer gives a reason why there can be none.
+  final String? Function(Json meta)? whyNone;
 
   /// What has to be said about what is shown, given the answer.
   final List<String> Function(Json meta)? notes;
@@ -459,7 +463,10 @@ class _FindListState extends State<FindList> {
                     page: _ask,
                     row: (row) => widget.row(row, meta),
                     notes: (_) => widget.notes?.call(meta) ?? const [],
-                    empty: ProseText(widget.none(_narrowed), style: theme.textTheme.bodyMedium),
+                    empty: ProseText(
+                      widget.whyNone?.call(meta) ?? widget.none(_narrowed),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 ],
               ),

@@ -21,10 +21,11 @@ import 'versions_screen.dart';
 
 const _root = '/finance/consolidation';
 
-/// The page of a group that lists what is of one kind.
-Widget groupPart(GroupDesk desk, GroupPart part) => switch (part) {
+/// The page of a group that lists what is of one kind. [list] is which of its lists it opens with,
+/// where it has several.
+Widget groupPart(GroupDesk desk, GroupPart part, {String? list}) => switch (part) {
   GroupPart.reports => GroupReportsScreen(desk: desk),
-  GroupPart.matches => GroupMatchesScreen(desk: desk),
+  GroupPart.matches => GroupMatchesScreen(desk: desk, list: list),
   GroupPart.entries => GroupEntriesScreen(desk: desk),
   _ => VersionsScreen(desk: desk, kind: part),
 };
@@ -51,7 +52,7 @@ Widget? groupPageAt(Uri address, AuthController auth, FiltersController filters)
 
     return part == GroupPart.matches && match != null
         ? GroupMatchesScreen(desk: desk, match: match)
-        : groupPart(desk, part);
+        : groupPart(desk, part, list: address.queryParameters['state']);
   }
 
   final record = numbers[2];

@@ -50,7 +50,6 @@ final class LegalControllersAreThinTest extends TestCase
         'AdvisorController' => [
             'AdvisorInvitation' => 'of the advisers this reader may know of',
             'AdvisorStanding' => 'of the adviser in the address, found among those',
-            'User' => 'whether a name to sign in with is taken',
         ],
         'AdviserPortalController' => ['ReportExport' => 'the one file they were asked to look at, once the engagement has allowed it'],
         'CustomReportController' => ['SavedAnalysis' => 'their own, and the questions somebody shared. A question holds no answer'],

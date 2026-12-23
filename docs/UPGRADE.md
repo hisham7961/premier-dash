@@ -296,6 +296,19 @@ What to compare with Odoo afterwards stands in
   that quantities have been corrected since. A file that was made before the lines were read again keeps
   the quantities of its day. Make it again.
 
+### Tax lines that are read again by themselves
+
+Odoo posts a tax that is shared out between accounts, and one that the buyer owes and recovers, in several
+parts, and writes on each of them the whole amount it was charged on. Earlier releases added that amount up
+over the parts, so it could be counted more than once. And up to Odoo 18 it is written another way round
+than from Odoo 19 on, so what sales were taxed on could come out below nought. The tax itself was right.
+
+The migration `2027_04_08_092000` has the tax lines of an account read again from the beginning, once,
+where a document has more than one line of a tax or where the account is on Odoo 18 or older. The next
+synchronisation does it, and nobody has to start it. Administration, Synchronisation shows when it has
+ended. Until then the amounts a tax was charged on are what they were before. A working paper or a return
+that was made earlier keeps those of its day: make it again where they matter.
+
 ### Who may do what with tax
 
 Tax was behind permissions that also open other things. It now has ten of its own, in a group called

@@ -16,6 +16,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../legal/act_sheet.dart' show formatsOf;
 import '../legal/compliance_pieces.dart' show RowTile;
 import '../legal/market_pieces.dart' show openAndReturn;
 import '../legal/paper_pieces.dart' show FoldedPart, RecordHead;
@@ -137,7 +138,12 @@ class _PartsState extends State<_Parts> {
         ],
         first: answer,
         page: _ask,
-        row: (part) => _Part(widget.desk, widget.report, part),
+        row: (part) => _Part(
+          widget.desk,
+          widget.report,
+          part,
+          period: mapOf(mapOf(mapOf(widget.first['meta'])['report'])['period']),
+        ),
         empty: word('none'),
         // Their sum stands under them where every one of them is there.
         foot: _isWhole && countOf(mapOf(answer['meta'])['last_page']) == 1
@@ -155,11 +161,14 @@ class _PartsState extends State<_Parts> {
 }
 
 class _Part extends StatelessWidget {
-  const _Part(this.desk, this.report, this.part);
+  const _Part(this.desk, this.report, this.part, {required this.period});
 
   final GroupDesk desk;
   final int report;
   final Json part;
+
+  /// The days of the report.
+  final Json period;
 
   /// What can be opened behind it: the entries of the account, the two documents, or the entry of
   /// the group.
@@ -173,6 +182,19 @@ class _Part extends StatelessWidget {
     ),
     _ => null,
   };
+
+  /// Which days it is of, where they are not the ones the page names over it.
+  String? _days(BuildContext context) {
+    final formats = formatsOf(context);
+
+    return switch (ownDays(part, period)) {
+      (from: final from?, :final to) => formats.range(from, to),
+      (from: null, :final to) => Strings.of(context)('consolidation.part.upTo', {
+        'on': isolated(formats.date(to)),
+      }),
+      null => null,
+    };
+  }
 
   /// One step of how it was worked out, in a sentence.
   static String _stepSaid(Strings strings, Json step) {
@@ -223,6 +245,7 @@ class _Part extends StatelessWidget {
           if (part['company'] case final company?) companyIn(strings, company),
           if (codeOf(part['side']) != 'companies') said(strings, part['side']),
           if (account != null && codeOf(part['kind']) != 'account') said(strings, part['kind']),
+          ?_days(context),
         ]),
       ],
       onTap: behind == null ? null : () => openAndReturn(context, behind),

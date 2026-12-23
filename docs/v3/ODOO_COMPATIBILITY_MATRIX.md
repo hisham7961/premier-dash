@@ -121,6 +121,11 @@ asked for. What stands under no name is **unknown**. It is never stored as nough
 first reading of an account, and the page of the account lists it before anybody goes live. Where the last
 column is empty, only the name differs.
 
+One difference is no name, so it is not in the table. The amount a tax was charged on is `tax_base_amount` of
+`account.move.line` in every release, but up to 18.0 it is written the way the document reads, and from 19.0 on
+it is signed as the posting is. `tax_tag_invert`, which 15.0 to 18.0 have, or `exclude_from_invoice_tab` in 14.0
+and 15.0, tells which of the two it is. It is stored the way the document reads ([v2/TAX.md](../v2/TAX.md) §2).
+
 <!-- names, written by premier:odoo-releases-doc -->
 
 | What | Model | What it is called | What follows |

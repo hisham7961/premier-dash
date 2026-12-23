@@ -144,6 +144,8 @@
             "tax_line_id": ["14.0", null],
             "tax_group_id": ["14.0", null],
             "tax_base_amount": ["14.0", null],
+            "tax_repartition_line_id": ["14.0", null],
+            "tax_tag_invert": ["15.0", "18.0"],
             "product_uom_id": ["14.0", null],
             "is_downpayment": ["16.0", null]
         },

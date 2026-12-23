@@ -2029,7 +2029,7 @@
         "/api/v1/admin/odoo/hosts": {
             "get": {
                 "operationId": "adminOdooHosts",
-                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it.",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it. `ports` of a host are those allowed on it here, closed ones included, each with its own accounts and people; `meta.ports` are the ones the server opens on every host.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2076,7 +2076,7 @@
             },
             "post": {
                 "operationId": "adminOdooHostsAuthorize",
-                "summary": "Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. 201 the first time, 200 when it revives a revoked row.",
+                "summary": "Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. `port`, or the port of a pasted address, is allowed with it where the server does not open it on every host already; the address check is the same for it, and a port of another service (mail, remote sign-in) is refused. For a host that is authorised already only the port is added. 201 the first time, 200 when it revives a revoked row or adds a port.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2136,7 +2136,7 @@
             },
             "delete": {
                 "operationId": "adminOdooHostsRevoke",
-                "summary": "Take a host off this installation's list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so.",
+                "summary": "Take a host off this installation's list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so. With `port` only that port is closed and the host stays; without it the ports allowed on the host are closed along with it.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -2694,7 +2694,7 @@
         "/api/v1/admin/odoo/{connection}/key": {
             "put": {
                 "operationId": "adminOdooKeyInstall",
-                "summary": "Install an API key. Encrypted before the response is written; password required.",
+                "summary": "Install an API key, or put right when the installed one ends by leaving `api_key` out. Encrypted before the response is written; password required. `data.api_key.asks` says what to give by the version of that Odoo: up to 17.0 no end at all, and a day given there is refused; from 18.0 on, and while the version is not known, `expires_at` or `without_end`. A day further ahead than `asks.usual_days` needs `expires_at_confirmed`. `auth_login` is whose key it is, which the two older protocols sign in with.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3385,7 +3385,7 @@
             },
             "post": {
                 "operationId": "adminRecoveriesStore",
-                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else.",
+                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else, and with it, where they choose a new password, the six digits in `meta.spoken_number` that are told to them by voice.",
                 "tags": [
                     "Administration"
                 ],
@@ -3663,7 +3663,7 @@
         "/api/v1/admin/recoveries/{recovery}/link": {
             "post": {
                 "operationId": "adminRecoveriesLink",
-                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working.",
+                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working. Where they choose a new password, `meta.spoken_number` holds six digits that are told to them by voice, new ones with every link.",
                 "tags": [
                     "Administration"
                 ],
@@ -9708,7 +9708,7 @@
         "/api/v1/auth/recovery/begin": {
             "post": {
                 "operationId": "authRecoveryBegin",
-                "summary": "Use a recovery link, with the password. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans.",
+                "summary": "Use a recovery link, with the password they have, or with a new one, its `password_confirmation` and the six digits in `spoken_number` that whoever made the link told them. Which of the two it is says `password_mode` of the look. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans. Five wrong passwords or numbers use the link up.",
                 "tags": [
                     "Authentication"
                 ],

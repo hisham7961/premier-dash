@@ -17,8 +17,8 @@ import UiSelect from '../../components/UiSelect.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { said, stretchOf } from '../../lib/consolidation.js';
-import { formatDateRange, formatFacts, formatNumber } from '../../lib/format.js';
+import { ownDays, said, stretchOf } from '../../lib/consolidation.js';
+import { formatDate, formatDateRange, formatFacts, formatNumber } from '../../lib/format.js';
 import { decimalSign, decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
 import { isAvailable } from '../../lib/metric.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
@@ -58,6 +58,15 @@ function stepSaid(step) {
         : word('step', { period: stretchOf(step.period, locale.value), local: amount(step.local), rate: step.rate, amount: amount(step.amount) });
 }
 
+/** Which days a part is of, where they are not the ones the page names over it. */
+function daysOf(part) {
+    const days = ownDays(part, meta.value.report.period);
+
+    if (days === null) return null;
+
+    return days.from === null ? t('consolidation.part.upTo', { on: formatDate(days.to, locale.value) }) : formatDateRange(days.from, days.to, locale.value);
+}
+
 /** What can be opened behind a part: the entries of the account, the two documents, or the entry of the group. */
 function behind(part) {
     const params = { group: group.value };
@@ -72,7 +81,7 @@ function behind(part) {
 const rows = computed(() => listed.data.value.data.map((part) => ({
     ...part,
     name: part.account ? formatFacts([part.account.code, part.account.name].map(asWritten), locale.value) : said(part.kind, locale.value),
-    whose: formatFacts([part.company ? asWritten(part.company.name) : null, part.side.code === 'companies' ? null : said(part.side, locale.value), part.account && part.kind.code !== 'account' ? said(part.kind, locale.value) : null], locale.value),
+    whose: formatFacts([part.company ? asWritten(part.company.name) : null, part.side.code === 'companies' ? null : said(part.side, locale.value), part.account && part.kind.code !== 'account' ? said(part.kind, locale.value) : null, daysOf(part)], locale.value),
     to: behind(part),
     said: part.steps.length > 1 || part.steps.some((step) => step.of) ? part.steps.map(stepSaid) : [],
 })));
