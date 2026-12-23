@@ -63,7 +63,10 @@ trait RecordsALegalEntity
     private function clerkOf(Company|LegalEntity ...$held): User
     {
         return $this->granted(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES],
+            [
+                Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES,
+                Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_MANAGE_REGISTRATIONS,
+            ],
             ...$held,
         );
     }

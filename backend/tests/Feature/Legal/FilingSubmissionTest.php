@@ -436,6 +436,21 @@ final class FilingSubmissionTest extends TestCase
         Http::assertNothingSent();
     }
 
+    /** Sending it is answered for by somebody who did not prepare it, whoever asked. */
+    #[Test]
+    public function whoever_prepared_a_filing_does_not_let_it_be_sent(): void
+    {
+        $id = $this->approvedFiling();
+        $this->connected();
+        $this->callAs($this->signatory(), 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertCreated();
+        $asked = $this->waitingOn(LegalFiling::class, $id);
+
+        $this->callAs($this->owner, 'POST', '/api/v1/legal/approvals/'.$asked->id.'/approval', ['seen_digest' => $asked->payload_digest, 'qualification' => 'Tax agent'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertUnprocessable()->assertJsonPath('problems', ['sending_not_approved']);
+        self::assertSame([], StandInConnector::$received);
+    }
+
     /** Permission to send Monday's document is not permission to send the one made on Tuesday. */
     #[Test]
     public function an_approval_of_sending_goes_with_the_document_it_was_given_for(): void
