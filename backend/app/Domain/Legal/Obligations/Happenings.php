@@ -24,6 +24,7 @@ use App\Models\ProductRecall;
 use App\Models\ProductRecallMarket;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -65,9 +66,11 @@ final class Happenings
     /**
      * Everything on record up to a day, and what is known to be coming.
      *
+     * @param  bool  $renewedToo  whether a licence that was renewed since is said to have ended as well. It
+     *                            did, and nobody has anything left to do about it
      * @return list<Happening>
      */
-    public function of(LegalEntity $entity, CarbonImmutable $asOf): array
+    public function of(LegalEntity $entity, CarbonImmutable $asOf, bool $renewedToo = false): array
     {
         $asked = self::askedAbout();
 
@@ -78,7 +81,7 @@ final class Happenings
         $found = [
             ...$this->formation($entity),
             ...$this->registrations($entity),
-            ...$this->licences($entity, $asOf),
+            ...$this->licences($entity, $asOf, $renewedToo),
             ...$this->transfers($entity),
             ...(in_array(DutyEvent::FIRST_SALE_INTO_A_MARKET, $asked, true) ? $this->firstSales($entity, $asOf) : []),
             ...(in_array(DutyEvent::FIRST_DEALING_WITHIN_THE_GROUP, $asked, true) ? $this->firstDealings($entity, $asOf) : []),
@@ -96,9 +99,10 @@ final class Happenings
      * round since the day it was given: those since a day and the next one.
      *
      * @param  array<string, mixed>  $cycle  what the rule says: `RuleOutcome::RENEWAL_CYCLE`
+     * @param  bool  $renewedToo  as for {@see self::of()}
      * @return list<Happening>
      */
-    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf, CarbonImmutable $since): array
+    public function endings(LegalEntity $entity, array $cycle, CarbonImmutable $asOf, CarbonImmutable $since, bool $renewedToo = false): array
     {
         $found = [];
 
@@ -119,7 +123,7 @@ final class Happenings
             return $found;
         }
 
-        foreach (LicencesOnRecord::heldBy((int) $entity->id, $asOf->toDateString())->unique(LicencesOnRecord::says(...)) as $licence) {
+        foreach (self::thatEnd($entity, $asOf, $renewedToo) as $licence) {
             if ($licence->fact_key !== ($cycle['renews'] ?? null) || ! self::isNamed($licence, $cycle['names'] ?? null)) {
                 continue;
             }
@@ -276,7 +280,7 @@ final class Happenings
     }
 
     /** @return list<Happening> */
-    private function licences(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function licences(LegalEntity $entity, CarbonImmutable $asOf, bool $renewedToo): array
     {
         $found = [];
         $about = static fn (LegalEntityFact $licence): array => [
@@ -291,7 +295,7 @@ final class Happenings
             }
         }
 
-        foreach (LicencesOnRecord::heldBy((int) $entity->id, $asOf->toDateString())->unique(LicencesOnRecord::says(...)) as $licence) {
+        foreach (self::thatEnd($entity, $asOf, $renewedToo) as $licence) {
             if (($ends = LicencesOnRecord::endOf($licence)) !== null) {
                 $key = DutyEvent::LICENCE_ENDING.':'.self::firstRowOf($licence, 'expires_on');
                 $found[$key.$ends] = new Happening(DutyEvent::LICENCE_ENDING, self::day($ends), $key, ...$about($licence));
@@ -299,6 +303,13 @@ final class Happenings
         }
 
         return array_values($found);
+    }
+
+    /** @return Collection<int, LegalEntityFact> each licence once, whichever rows say it */
+    private static function thatEnd(LegalEntity $entity, CarbonImmutable $asOf, bool $renewedToo): Collection
+    {
+        return ($renewedToo ? LicencesOnRecord::everHeldBy((int) $entity->id) : LicencesOnRecord::heldBy((int) $entity->id, $asOf->toDateString()))
+            ->unique(LicencesOnRecord::says(...));
     }
 
     /**
