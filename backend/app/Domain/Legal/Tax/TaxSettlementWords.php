@@ -54,6 +54,10 @@ final class TaxSettlementWords
             'This is already recorded: same tax, period, kind, day, amount and paper.',
             'هذا مسجَّل من قبل: الضريبة والفترة والنوع واليوم والمبلغ والمستند نفسها.',
         ],
+        'may_not_see_what_is_owed' => [
+            'Taking something off what is owed takes being able to see how much that is. Ask somebody who can see amounts of tax.',
+            'لا يُنقص من المستحق إلا من يستطيع أن يرى مقداره. اطلب ذلك ممن يستطيع رؤية مبالغ الضريبة.',
+        ],
         'nothing_known_to_be_owed' => [
             'What is owed on this tax for this period is not known here, so nothing can be taken off it. Record the return or the assessment first.',
             'لا يُعرف هنا المستحق من هذه الضريبة عن هذه الفترة، فلا يُنقص منه شيء. سجّل الإقرار أو الربط أولاً.',

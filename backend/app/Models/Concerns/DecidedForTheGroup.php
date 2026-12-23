@@ -42,6 +42,22 @@ trait DecidedForTheGroup
         static::addGlobalScope(new ConsolidationScope);
     }
 
+    public function initializeDecidedForTheGroup(): void
+    {
+        $this->mergeCasts(['written_by' => 'array']);
+        $this->attributes['written_by'] ??= '[]';
+    }
+
+    /**
+     * Everybody who wrote any of it, whoever did last. None of them is the one who approves it.
+     *
+     * @return list<int> user ids, this one's among them where it is given
+     */
+    public function preparers(?User $with = null): array
+    {
+        return array_values(array_unique(array_map(intval(...), array_filter([...$this->written_by, $this->prepared_by, $with?->id]))));
+    }
+
     public function whereHeld(Builder $records, array $held): void
     {
         $records->whereIn($this->getTable().'.consolidation_group_id', ConsolidationScope::whole('consolidation_group_companies', 'consolidation_group_id', $held));

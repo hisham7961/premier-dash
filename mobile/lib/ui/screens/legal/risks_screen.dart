@@ -152,7 +152,10 @@ class _RegisterState extends State<_Register> with Acts {
   Future<void> record() async {
     var (places, people) = (const <Json>[], const <Json>[]);
     final ready = await act(() async {
-      (places, people) = await bothOf(placesOnFile(widget.desk.auth.api), _risks.people());
+      (places, people) = await bothOf(
+        placesOnFile(widget.desk.auth.api),
+        widget.desk.holders('risk_corrective_action'),
+      );
     });
     if (!mounted) return;
     if (!ready) return sayDone(context, refusals.first);

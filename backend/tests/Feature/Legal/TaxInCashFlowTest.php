@@ -15,11 +15,13 @@ use App\Models\Company;
 use App\Models\CurrencyRate;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
+use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use LogicException;
 use PHPUnit\Framework\Attributes\Test;
@@ -310,6 +312,25 @@ final class TaxInCashFlowTest extends TestCase
         self::assertSame(['39.000', '-29.000'], [
             $rows()->sole(static fn (array $row): bool => (float) $row['tax_in_outflow'] !== 0.0)['tax_in_outflow'], $rows()->last()['closing'],
         ]);
+    }
+
+    /** Whoever sees the tax and may not take it along has the forecast without it, and reads in the file that it is not there. */
+    #[Test]
+    public function a_file_of_the_forecast_leaves_the_tax_out_for_whoever_may_not_take_it_along(): void
+    {
+        $file = function (User $by): string {
+            $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'cash_flow_forecast', 'format' => 'csv', 'range' => 'custom', 'start' => '2026-12-10', 'end' => '2026-12-10'])->assertCreated();
+
+            return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->latest('id')->firstOrFail()->file_path);
+        };
+        $keeps = $this->userWith(array_values(array_diff(Permissions::all(), [Permissions::TAX_EXPORT])), [(int) $this->company->id]);
+        $says = Permissions::catalogue()[Permissions::TAX_EXPORT][1];
+
+        self::assertStringContainsString('39.000', $file($this->owner));
+        self::assertSame('39.000', $this->cash($keeps)->assertOk()->json('data.inputs.taxes.items.0.amount.value'));
+        $part = $file($keeps);
+        self::assertStringNotContainsString('39.000', $part);
+        self::assertStringContainsString($says, $part);
     }
 
     // ------------------------------------------------------------------ saying that the two are one

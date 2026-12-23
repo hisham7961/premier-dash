@@ -78,6 +78,8 @@ final class BooksSnapshot implements ClosingSnapshot
         ));
         $ledger = $readiness['reconciliation'];
         $readAt = $ledger['read_at'] ?? null;
+        $lifting = array_column($readiness['accepted_as_missing'], 'exception_id');
+        $accepted = array_values(array_filter($readiness['exceptions'], static fn (array $one): bool => in_array($one['id'], $lifting, true)));
 
         $payload = [
             'shape' => self::SHAPE,
@@ -93,6 +95,8 @@ final class BooksSnapshot implements ClosingSnapshot
             'source_fingerprint' => (string) $readiness['source_fingerprint'],
             'checklist' => $readiness['checklist'],
             'missing_data' => $readiness['missing_data'],
+            // Said only where something is, so that figures stored before this was asked read the same.
+            ...($accepted === [] ? [] : ['accepted_as_missing' => $accepted]),
             'reconciliation' => array_diff_key($ledger, ['figures' => null]),
             'figures' => $ledger['figures'] ?? null,
             'statements' => $statements,
@@ -133,6 +137,11 @@ final class BooksSnapshot implements ClosingSnapshot
             ],
             by: $by,
         );
+    }
+
+    public function kept(ClosingPeriod $period, string $figuresDigest): ?CalculationArtifact
+    {
+        return $this->artifacts->holding((int) $period->company_id, self::subject($period), $figuresDigest);
     }
 
     /** @return array<string, array<string, mixed>> */

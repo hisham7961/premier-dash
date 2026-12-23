@@ -29,6 +29,24 @@ final readonly class Holding
         return $this->all($group->companyIds());
     }
 
+    /**
+     * Why nothing in a group can be changed by whoever is asking, or nothing.
+     *
+     * Somebody who holds one of its companies is shown that there is a group. Its name, what is on its
+     * list and what its dealings count for are for whoever holds all of them, and a group that was put
+     * away is only read.
+     *
+     * @return list<string>
+     */
+    public function stopsChanging(ConsolidationGroup $group): array
+    {
+        return match (true) {
+            ! $this->whole($group) => ['unknown:consolidation_group'],
+            $group->archived_at !== null => ['group_is_put_away'],
+            default => [],
+        };
+    }
+
     /** @return list<int> the companies of a group this reader holds */
     public function of(ConsolidationGroup $group): array
     {

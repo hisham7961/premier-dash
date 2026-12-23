@@ -12,11 +12,11 @@ use App\Domain\Intelligence\Reorder\ReorderEngine;
 use App\Models\Product;
 use App\Models\ReorderDecision;
 use App\Models\ReportExport;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -86,7 +86,7 @@ final class ReorderDecisionTest extends TestCase
          * commit the company's money to one. A buyer who prepares the list and an owner who signs
          * it off are different people in most businesses, so they are different permissions here.
          */
-        Sanctum::actingAs($this->userWith(
+        $this->signIn($this->userWith(
             [Permissions::DASHBOARD_VIEW, Permissions::INVENTORY_VIEW, Permissions::SALES_VIEW],
             [$this->companyId],
         ));
@@ -103,7 +103,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_reader_who_may_decide_sees_that_they_may(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->getJson($this->listUrl(['products' => [$this->productId]]))
             ->assertOk()
@@ -116,7 +116,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_keeps_the_figures_it_was_taken_against(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $response = $this->postJson($this->decideUrl(), $this->body([
             'note' => 'Call them before Thursday.',
@@ -141,7 +141,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_says_on_its_face_that_it_is_local_and_not_odoo(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $decision = $this->postJson($this->decideUrl(), $this->body(['status' => ReorderDecision::ORDERED]))
             ->assertCreated()
@@ -163,7 +163,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function nothing_about_a_decision_reaches_any_mirrored_table(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $before = [
             'purchase_orders' => DB::table('purchase_orders')->count(),
@@ -191,7 +191,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function withdrawing_a_decision_records_no_figures_at_all(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $decision = $this->postJson($this->decideUrl(), $this->body([
             'status' => ReorderDecision::CLEARED,
@@ -214,7 +214,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_against_a_figure_that_has_already_moved_is_refused_with_both_numbers(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $response = $this->postJson($this->decideUrl(), $this->body([
             // What the reader's screen was showing when they clicked.
@@ -235,7 +235,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_against_the_figure_actually_on_screen_goes_through(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['against_quantity' => '46.774']))
             ->assertCreated();
@@ -246,7 +246,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_standing_decision_whose_figure_has_since_moved_says_so_beside_the_row(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body())->assertCreated();
 
@@ -277,7 +277,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_standing_decision_that_still_matches_says_nothing(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body())->assertCreated();
 
@@ -294,7 +294,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function the_log_is_append_only_and_the_latest_entry_is_what_stands(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['note' => 'First thoughts.']))->assertCreated();
         $this->travel(1)->hours();
@@ -327,7 +327,7 @@ final class ReorderDecisionTest extends TestCase
     public function a_decision_names_the_person_who_took_it(): void
     {
         $user = $this->userWithEverything([$this->companyId]);
-        Sanctum::actingAs($user);
+        $this->signIn($user);
 
         $this->postJson($this->decideUrl(), $this->body())->assertCreated();
 
@@ -342,7 +342,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_cannot_be_filed_against_a_company_the_reader_was_not_granted(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['company' => $this->otherCompanyId]))
             ->assertForbidden()
@@ -355,7 +355,7 @@ final class ReorderDecisionTest extends TestCase
     public function another_companys_decision_is_not_in_this_readers_answer(): void
     {
         // Filed by somebody who holds the second company, against the second company.
-        Sanctum::actingAs($this->userWithEverything([$this->otherCompanyId]));
+        $this->signIn($this->userWithEverything([$this->otherCompanyId]));
         $this->postJson($this->decideUrl(), $this->body([
             'company' => $this->otherCompanyId,
             'status' => ReorderDecision::ORDERED,
@@ -364,7 +364,7 @@ final class ReorderDecisionTest extends TestCase
         self::assertSame(1, ReorderDecision::query()->count());
 
         // And invisible to a reader granted only the first, on every route that reads one.
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         self::assertSame([], $this->getJson($this->decisionsUrl())->assertOk()->json('data'));
         $this->getJson($this->historyUrl(['company' => $this->otherCompanyId]))
@@ -381,7 +381,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_decision_cannot_be_filed_about_a_product_outside_the_readers_data(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['product' => $this->productId + 9999]))
             ->assertStatus(422)
@@ -407,7 +407,7 @@ final class ReorderDecisionTest extends TestCase
         $this->decisionRow($user->id, ReorderDecision::APPROVED, '2026-07-15 10:00:00', 'The one that stands.');
         $this->decisionRow($user->id, ReorderDecision::REJECTED, '2026-07-15 09:00:00', 'Superseded.');
 
-        Sanctum::actingAs($user);
+        $this->signIn($user);
 
         $standing = $this->getJson($this->decisionsUrl(['products' => [$this->productId]]))->assertOk();
 
@@ -522,7 +522,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_status_this_platform_does_not_hold_is_refused(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['status' => 'purchased_in_odoo']))
             ->assertStatus(422)
@@ -532,7 +532,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function a_log_is_read_one_product_in_one_company_at_a_time(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->getJson('/api/v1/analytics/reorder/decisions/history')
             ->assertStatus(422)
@@ -544,7 +544,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function the_export_carries_every_term_the_decision_and_the_warning_that_it_is_local(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->decideUrl(), $this->body(['note' => 'Agreed on the phone.']))
             ->assertCreated();
@@ -592,7 +592,7 @@ final class ReorderDecisionTest extends TestCase
         $quiet = $this->product(602, 'Paracetamol 500mg');
         $this->balance($quiet, 3002, '900');
 
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->exportUrl(), [
             'format' => 'csv',
@@ -612,7 +612,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function carrying_the_list_out_of_the_building_is_its_own_permission(): void
     {
-        Sanctum::actingAs($this->userWith(
+        $this->signIn($this->userWith(
             [Permissions::DASHBOARD_VIEW, Permissions::INVENTORY_VIEW, Permissions::SALES_VIEW],
             [$this->companyId],
         ));
@@ -626,7 +626,7 @@ final class ReorderDecisionTest extends TestCase
     #[Test]
     public function the_export_is_filed_with_the_question_it_answered(): void
     {
-        Sanctum::actingAs($this->userWithEverything([$this->companyId]));
+        $this->signIn($this->userWithEverything([$this->companyId]));
 
         $this->postJson($this->exportUrl(), [
             'format' => 'csv',
@@ -646,6 +646,14 @@ final class ReorderDecisionTest extends TestCase
     }
 
     // ── Fixture ────────────────────────────────────────────────────────────────────────
+
+    /** A decision asks for the password again, so whoever takes one is signed in as somebody who has just typed it. */
+    private function signIn(User $user): void
+    {
+        // The guard remembers whoever it saw last, across calls in one test.
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($user);
+    }
 
     /**
      * The header row and the first data row of a CSV, past its commented provenance block.

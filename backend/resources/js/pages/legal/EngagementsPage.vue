@@ -73,6 +73,7 @@ const waiting = computed(() => (meta.value?.waiting ?? []).map((one) => ({
         t('legal.adviser.askedBy', { who: asWritten(one.asked_by), date: day(one.asked_at) }),
     ],
     quote: one.purpose,
+    act: t(one.may_decide ? 'legal.approval.decide' : 'legal.approval.look'),
 })));
 
 /* ── Engaging one ──────────────────────────────────────────────────────────────────────── */
@@ -104,7 +105,7 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
     <ResourceState :resource="list" :rows="6">
       <PageSection v-if="waiting.length > 0" :title="t('legal.adviser.waitsForApproval')" :subtitle="t('legal.adviser.waitsForApprovalBody')">
         <RowList :rows="waiting">
-          <template #acts="{ row }"><UiButton size="sm" variant="secondary" @click="deciding = row.key">{{ t('legal.approval.decide') }}</UiButton></template>
+          <template #acts="{ row }"><UiButton size="sm" variant="secondary" @click="deciding = row.key">{{ row.act }}</UiButton></template>
         </RowList>
       </PageSection>
 

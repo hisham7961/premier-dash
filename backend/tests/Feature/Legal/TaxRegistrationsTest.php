@@ -18,7 +18,9 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\Support\TradesAcrossBorders;
 use Tests\TestCase;
 
@@ -29,6 +31,7 @@ use Tests\TestCase;
  */
 final class TaxRegistrationsTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
     use TradesAcrossBorders;
 
@@ -91,38 +94,50 @@ final class TaxRegistrationsTest extends TestCase
     #[Test]
     public function whoever_records_the_second_one_is_told_before_the_database_has_to(): void
     {
-        $adviser = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], [(int) $this->company->id]);
+        $adviser = $this->userWith(self::KEEPS_TAX_REGISTRATIONS, [(int) $this->company->id]);
         $write = fn (array $more) => $this->ask($adviser, 'POST', "entities/{$this->entity->id}/registrations", [
             'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->here->id, 'source_note' => 'Synthetic certificate', ...$more,
         ]);
-        $first = $write(['number' => 'SYN-111', 'registered_on' => '2024-01-01', 'effective_to' => '2027-03-31'])->assertCreated()->json('data.id');
+        $agreed = function (TestResponse $asked): int {
+            $asked->assertAccepted();
+            $this->agreeToTheRegistration();
+
+            return (int) LegalEntityRegistration::query()->withoutLegalEntityScope()->max('id');
+        };
+        $first = $agreed($write(['number' => 'SYN-111', 'registered_on' => '2024-01-01', 'effective_to' => '2027-03-31']));
 
         $refused = $write(['number' => 'SYN-112', 'effective_from' => '2027-03-31'])->assertUnprocessable()->json();
         self::assertSame(['same_tax_on_the_same_days:effective_from'], $refused['problems']);
         self::assertMatchesRegularExpression('/^\p{Arabic}/u', $refused['details'][0]['ar']);
 
         // Before the first began, after it ended, or for another tax, there is room.
-        $write(['number' => 'SYN-113', 'effective_from' => '2020-01-01', 'effective_to' => '2023-12-31', 'status' => 'deregistered'])->assertCreated();
-        $write(['number' => 'SYN-114', 'effective_from' => '2027-04-01'])->assertCreated();
-        $write(['number' => 'SYN-115', 'kind' => 'corporate_tax', 'effective_from' => '2024-01-01'])->assertCreated();
+        $agreed($write(['number' => 'SYN-113', 'effective_from' => '2020-01-01', 'effective_to' => '2023-12-31', 'status' => 'deregistered']));
+        $agreed($write(['number' => 'SYN-114', 'effective_from' => '2027-04-01']));
+        $agreed($write(['number' => 'SYN-115', 'kind' => 'corporate_tax', 'effective_from' => '2024-01-01']));
+        self::assertSame(['SYN-111', 'SYN-113', 'SYN-114', 'SYN-115'], LegalEntityRegistration::query()->withoutLegalEntityScope()->orderBy('id')->pluck('number')->all());
 
         $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$first}", ['effective_to' => '2027-04-01', 'source_note' => 'Synthetic letter'])
             ->assertUnprocessable()->assertJsonPath('problems', ['same_tax_on_the_same_days:effective_from']);
-        $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$first}", ['effective_to' => '2027-03-30', 'source_note' => 'Synthetic letter'])
-            ->assertOk();
+        $agreed($this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$first}", ['effective_to' => '2027-03-30', 'source_note' => 'Synthetic letter']));
+        self::assertSame('2027-03-30', LegalEntityRegistration::query()->withoutLegalEntityScope()->findOrFail($first)->effective_to?->toDateString());
     }
 
     #[Test]
     public function a_registration_stands_as_it_stood_on_the_day_and_not_as_it_stands_now(): void
     {
-        $adviser = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], [(int) $this->company->id]);
-        $id = $this->ask($adviser, 'POST', "entities/{$this->entity->id}/registrations", [
+        $adviser = $this->userWith(self::KEEPS_TAX_REGISTRATIONS, [(int) $this->company->id]);
+        $this->ask($adviser, 'POST', "entities/{$this->entity->id}/registrations", [
             'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->here->id, 'number' => 'SYN-111',
             'effective_from' => '2024-01-01', 'source_note' => 'Synthetic certificate',
-        ])->assertCreated()->json('data.id');
+        ])->assertAccepted();
+        self::assertSame([], $this->read()['registrations'], 'Asked for, and not there before somebody else agrees.');
+        $this->agreeToTheRegistration();
+        $id = $this->read()['registrations'][0]['id'];
+
         $this->ask($adviser, 'PATCH', "entities/{$this->entity->id}/registrations/{$id}", [
             'status' => 'deregistered', 'effective_to' => '2026-08-31', 'effective_on' => '2026-08-31', 'source_note' => 'Synthetic notice',
-        ])->assertOk();
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
 
         $at = fn (string $day): array => array_intersect_key($this->read(on: $day)['registrations'][0], ['status' => 1, 'stands' => 1]);
 
@@ -309,11 +324,15 @@ final class TaxRegistrationsTest extends TestCase
     {
         $this->registered($this->here, 'SYN-111');
         $this->taxCharged('AE', '10', '2026-11-10');
-        $body = $this->ask($this->reader, 'GET', $this->path())->assertOk();
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
+        $body = $this->ask($reader, 'GET', $this->path())->assertOk();
 
         self::assertNull($body->json('data.findings'));
         self::assertFalse($body->json('meta.may_read_recorded'));
         self::assertCount(1, $body->json('data.registrations'));
+
+        // And the registrations themselves have a key of their own: the legal centre alone opens neither.
+        $this->ask($this->reader, 'GET', $this->path())->assertForbidden();
     }
 
     #[Test]

@@ -25,6 +25,12 @@ use Illuminate\Support\Facades\DB;
  * checks the company the same way before it inserts, because a decision is the one thing here that
  * changes state, and a decision filed against a company the author cannot see would be invisible to
  * them and binding on somebody else.
+ *
+ * ## Who decides
+ *
+ * Not asked here. A decision to buy, or not to, passes the one gate every approval on this platform
+ * passes (`ApprovalGate`, by `BuyingDecisions` in `Providers\Intelligence`), and what it answered is
+ * written down by {@see self::keep()}.
  */
 final class DecisionLog
 {
@@ -77,6 +83,35 @@ final class DecisionLog
         ]);
 
         return $this->one((int) $row->id, $context);
+    }
+
+    /**
+     * Write down what was answered to a request, with the figures the request held.
+     *
+     * The company is not looked up again: whoever answered was held to it by the request itself. One
+     * answer is one row, however often it is handed over.
+     *
+     * @param  array{quantity: string|null, reorder_point: string|null, cost: string|null, cost_currency: string|null, risk: string|null}  $figures  as {@see Decision::figuresOf()} gives them
+     */
+    public function keep(
+        int $approvalId,
+        int $companyId,
+        int $productId,
+        string $status,
+        User $by,
+        array $figures,
+        ?string $note,
+        ?string $reference,
+    ): ReorderDecision {
+        return ReorderDecision::query()->firstOrCreate(['approval_id' => $approvalId, 'status' => $status], [
+            'company_id' => $companyId,
+            'product_id' => $productId,
+            'note' => $note,
+            'reference' => $reference,
+            ...$figures,
+            'decided_by' => $by->id,
+            'decided_at' => CarbonImmutable::now(),
+        ]);
     }
 
     /**

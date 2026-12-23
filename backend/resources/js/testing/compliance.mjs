@@ -186,7 +186,7 @@ export const dueItems = (items = [], meta = {}) => ({
 
 /** What a form of these pages chooses from. */
 export const choices = {
-    '/legal/entities/1/responsible-people': { data: [{ id: 1, name: 'Example Reviewer' }] },
+    '/legal/tasks/people': { data: [{ id: 1, name: 'Example Reviewer' }] },
     '/legal/entities/1/documents': { data: [
         { id: 7, title: 'Hosting agreement', title_ar: 'اتفاقية الاستضافة', state: 'active', superseded_by_id: null },
         { id: 6, title: 'Hosting agreement, first draft', title_ar: 'اتفاقية الاستضافة، المسودة الأولى', state: 'active', superseded_by_id: 7 },

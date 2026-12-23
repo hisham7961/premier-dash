@@ -237,6 +237,34 @@ final class EngagementDesk
         ]));
     }
 
+    /**
+     * The parts and the kinds of record this person can open to nobody, because they may not have them
+     * themselves, and `copies` where they may take none. For a form that does not offer them: they are
+     * refused all the same when it is sent.
+     *
+     * @return list<string>
+     */
+    public static function beyond(User $by): array
+    {
+        if ($by->is_owner) {
+            return [];
+        }
+
+        $needs = ['copies' => array_diff(Engagement::keysFor([], [], true), Engagement::keysFor([], [], false))];
+
+        foreach (Engagement::AREAS as $area) {
+            $needs[$area] = Engagement::keysFor([$area], [], false);
+        }
+
+        foreach (Engagement::CATEGORIES as $category => $what) {
+            $needs[$category] = $what['keys'];
+        }
+
+        $held = $by->grantedPermissionKeys();
+
+        return array_keys(array_filter($needs, static fn (array $keys): bool => array_diff($keys, $held) !== []));
+    }
+
     /** @return list<string> */
     private function problemsWithTheGiver(User $by, LegalEntity $entity, EngagementTerms $terms): array
     {

@@ -977,6 +977,26 @@ final class ApprovalOperation
         return self::catalogue()[$operation]['permission'] ?? null;
     }
 
+    /**
+     * What one costs beside its own permission, to be read as well as to be decided, where what it
+     * states costs more wherever else it is shown.
+     *
+     * An entry of a group states amounts out of whole balance sheets. The page of the group asks for
+     * every permission a balance sheet asks for, and the list of approvals is no cheaper way to them.
+     */
+    private const ALSO_COSTS = [
+        self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
+            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
+            Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
+        ],
+    ];
+
+    /** @return list<string> permission keys, none for nearly all of them */
+    public static function alsoCosts(string $operation): array
+    {
+        return self::ALSO_COSTS[$operation] ?? [];
+    }
+
     /** The setting naming operations this business has decided also need a second person. */
     public const SECOND_PERSON_SETTING = 'legal.second_person_operations';
 

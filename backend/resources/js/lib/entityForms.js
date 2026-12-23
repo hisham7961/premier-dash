@@ -5,6 +5,7 @@
  * field of it and what may be chosen, in both languages, and refuses what does not fit. So a field
  * added there appears on every form by itself.
  */
+import { calledApart } from './bilingual.js';
 import { countryOptions } from './countries.js';
 import { placeName } from './legalPlaces.js';
 import { inLanguage } from './legalRisk.js';
@@ -61,7 +62,7 @@ export function boxesFor(kind, { locale, places, entities, people, currencies })
                 options: (entities ?? []).map((one) => ({ value: String(one.id), label: nameOf(one, locale) })),
             }];
             case 'user': return (people ?? []).length === 0 ? [] : [{
-                ...box, type: 'choice', options: people.map((one) => ({ value: String(one.id), label: one.name })),
+                ...box, type: 'choice', options: people.map((one) => ({ value: String(one.id), label: calledApart(one) })),
             }];
             case 'rule_version': return [];
             default: return [{ ...box, type: BOXES[field.type] ?? 'text' }];

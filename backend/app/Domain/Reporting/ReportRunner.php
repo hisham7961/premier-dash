@@ -19,6 +19,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
+use Generator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -106,7 +107,7 @@ final class ReportRunner
      * because nobody had named its shape in advance would be the one worth having.
      *
      * @param  array<string, mixed>  $filters
-     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: Generator, notes: list<string>}  $build
      */
     public function runView(User $user, string $format, array $filters, array $meta, Closure $build): ReportExport
     {
@@ -118,7 +119,7 @@ final class ReportRunner
      * both halves of it. The same row, link, audit entry and expiry as any other export.
      *
      * @param  array<string, mixed>  $filters
-     * @param  Closure(string): array{title: string, rows: \Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>, facts?: ?XbrlFacts}  $build
+     * @param  Closure(string): array{title: string, rows: Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>, facts?: ?XbrlFacts}  $build
      */
     public function runPackage(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
     {
@@ -232,6 +233,12 @@ final class ReportRunner
         try {
             $built = $build((string) ($meta['locale'] ?? 'en'));
 
+            // A computed report asks for its figures when its first row is read, and only then is it
+            // known what is left out of the file. The sentence that says so stands above the rows.
+            if (($built['rows'] ?? null) instanceof Generator) {
+                $built['rows']->valid();
+            }
+
             // The sentences the report declares about itself travel with the file, so a
             // spreadsheet opened months later still says what it measured and on what basis.
             // What only the figures know: whose they are and which rules they came from.
@@ -252,7 +259,7 @@ final class ReportRunner
             if (($built['unavailable'] ?? false) && in_array($format, ['xml', 'json'], true)) {
                 // The reason is among the notes. A program is given the report it asked for with no
                 // rows in it, not a different table with a sentence where a figure should be.
-                $built['rows'] = (static fn (): \Generator => yield from [])();
+                $built['rows'] = (static fn (): Generator => yield from [])();
             }
 
             $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;

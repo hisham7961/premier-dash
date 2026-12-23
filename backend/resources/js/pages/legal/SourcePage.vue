@@ -108,7 +108,7 @@ function corrected(answer) {
 
       <TextsOnRecord :source="source" :meta="meta" @changed="reload" />
       <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
-      <SourceCare :source="source" :people="meta.possible_readers" @changed="reload" />
+      <SourceCare :source="source" @changed="reload" />
 
       <PageSection :title="t('legal.source.about')">
         <template v-if="mayKeep" #actions>

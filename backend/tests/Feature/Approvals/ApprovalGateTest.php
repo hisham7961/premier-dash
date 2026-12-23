@@ -539,8 +539,10 @@ final class ApprovalGateTest extends TestCase
         $requester = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
         $approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [$first->id]);
 
+        // Spent once, and an operation no module has a rule about: sending a return is one too, and that
+        // is approved only where there is a return to say who prepared it.
         $this->resolveFor($requester);
-        [$row] = $this->gate()->request(ApprovalOperation::FILING_SUBMIT_EXTERNAL, $requester, self::PAYLOAD, companyId: $first->id);
+        [$row] = $this->gate()->request(ApprovalOperation::PAYMENT_AUTHORISE, $requester, self::PAYLOAD, companyId: $first->id);
         $this->assertNotNull($row);
 
         $this->resolveFor($approver);
@@ -569,7 +571,7 @@ final class ApprovalGateTest extends TestCase
         $approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [$first->id]);
 
         $this->resolveFor($requester);
-        [$row] = $this->gate()->request(ApprovalOperation::FILING_SUBMIT_EXTERNAL, $requester, self::PAYLOAD, companyId: $first->id);
+        [$row] = $this->gate()->request(ApprovalOperation::PAYMENT_AUTHORISE, $requester, self::PAYLOAD, companyId: $first->id);
         $this->assertNotNull($row);
 
         $this->resolveFor($approver);
@@ -642,7 +644,7 @@ final class ApprovalGateTest extends TestCase
         $requester = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
         $this->resolveFor($requester);
 
-        [$row] = $this->gate()->request(ApprovalOperation::FILING_SUBMIT_EXTERNAL, $requester, self::PAYLOAD, companyId: $first->id);
+        [$row] = $this->gate()->request(ApprovalOperation::PAYMENT_AUTHORISE, $requester, self::PAYLOAD, companyId: $first->id);
         $this->assertNotNull($row);
 
         [$used, $problems] = $this->gate()->consume($row->id, $requester, self::PAYLOAD);
@@ -788,7 +790,7 @@ final class ApprovalGateTest extends TestCase
 
         $this->resolveFor($requester);
         [$row] = $this->gate()->request(
-            ApprovalOperation::FILING_SUBMIT_EXTERNAL,
+            ApprovalOperation::PAYMENT_AUTHORISE,
             $requester,
             self::PAYLOAD,
             companyId: $first->id,
@@ -798,13 +800,13 @@ final class ApprovalGateTest extends TestCase
         $this->assertNotNull($row);
 
         $this->resolveFor($approver);
-        $this->assertNull($this->gate()->standingFor(ApprovalOperation::FILING_SUBMIT_EXTERNAL, 'filing', 42));
+        $this->assertNull($this->gate()->standingFor(ApprovalOperation::PAYMENT_AUTHORISE, 'filing', 42));
 
         $this->gate()->approve($row->id, $approver, $row->payload_digest, null, 'tax agent');
-        $this->assertNotNull($this->gate()->standingFor(ApprovalOperation::FILING_SUBMIT_EXTERNAL, 'filing', 42));
+        $this->assertNotNull($this->gate()->standingFor(ApprovalOperation::PAYMENT_AUTHORISE, 'filing', 42));
 
         $this->gate()->consume($row->id, $approver, self::PAYLOAD);
-        $this->assertNull($this->gate()->standingFor(ApprovalOperation::FILING_SUBMIT_EXTERNAL, 'filing', 42));
+        $this->assertNull($this->gate()->standingFor(ApprovalOperation::PAYMENT_AUTHORISE, 'filing', 42));
     }
 
     // ------------------------------------------- what outlives the people and the companies
@@ -825,7 +827,7 @@ final class ApprovalGateTest extends TestCase
 
         $this->resolveFor($requester);
         [$row] = $this->gate()->request(
-            ApprovalOperation::FILING_SUBMIT_EXTERNAL,
+            ApprovalOperation::PAYMENT_AUTHORISE,
             $requester,
             self::PAYLOAD,
             companyId: $first->id,
@@ -835,8 +837,8 @@ final class ApprovalGateTest extends TestCase
         $this->resolveFor($approver);
         $this->gate()->approve($row->id, $approver, $row->payload_digest, null, 'tax agent');
 
-        // `cascadeOnDelete` on `requested_by` would take an approved, externally-filed act out of
-        // the database because the person who asked for it left the company.
+        // `cascadeOnDelete` on `requested_by` would take an approved act out of the database because
+        // the person who asked for it left the company.
         $requester->forceDelete();
 
         $kept = Approval::query()->withoutGlobalScopes()->findOrFail($row->id);
@@ -861,7 +863,7 @@ final class ApprovalGateTest extends TestCase
 
         $this->resolveFor($requester);
         [$row] = $this->gate()->request(
-            ApprovalOperation::FILING_SUBMIT_EXTERNAL,
+            ApprovalOperation::PAYMENT_AUTHORISE,
             $requester,
             self::PAYLOAD,
             companyId: $first->id,

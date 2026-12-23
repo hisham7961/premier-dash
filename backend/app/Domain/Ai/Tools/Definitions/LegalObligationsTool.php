@@ -101,6 +101,7 @@ final class LegalObligationsTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        LegalGround::oneOrTogether();
         $horizon = Argument::whole($arguments, 'horizon_days', 90, 1, self::MOST_DAYS);
         $reading = $this->obligations->read($horizon);
         $arabic = $context->isArabic();

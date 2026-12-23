@@ -171,7 +171,7 @@ export function recordOf({ company = {}, facts = [], ...over } = {}) {
         [`${at}/governance-standing`]: { data: { existence: { ready: false, supported: false, act_id: null, proof_id: null, problems: ['no_incorporation_act'] }, lifecycle: {} }, meta: {} },
         [`${at}/calendar`]: { data: [], meta: { is_recorded: false, today: null, text: 'Nobody has recorded when the financial year opens.', text_ar: 'لم يدوّن أحد متى تبدأ السنة المالية.' } },
         [`${at}/lifecycle`]: { data: { kind: 'registered', status: 'active', formation: null, closing: null, cases: [], bank_openings: [] }, meta: { plans: [], note: null } },
-        [`${at}/lifecycle/people`]: { data: [{ id: 5, name: 'Test clerk' }] },
+        '/legal/tasks/people': { data: [{ id: 5, name: 'Test clerk' }] },
         [`${at}/successions`]: { data: [], meta: { structures: [] } },
         [`${at}/timeline`]: { data: { events: [], undated: [] }, meta: { total: 0, shown: 0 } },
         [`${at}/twin`]: twin(),

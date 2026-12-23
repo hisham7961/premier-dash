@@ -52,7 +52,7 @@ final class TaxWorkpaperTest extends TestCase
         Storage::fake((string) config('premier.exports.disk', 'local'));
         $this->openTheBooks();
         $this->booksRead($this->book, '2026-04-19 22:00:00');
-        $this->keeper = $this->staffOf([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->keeper = $this->staffOf([...self::READS, P::TAX_PREPARE_CALCULATIONS]);
     }
 
     #[Test]

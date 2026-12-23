@@ -87,7 +87,7 @@ typedef CaseChoices = ({List<Json> places, List<Json> people, List<Json> cases, 
 Future<CaseChoices> caseChoices(Desk desk) async {
   final [places, people, cases, risks] = await Future.wait([
     placesOnFile(desk.auth.api),
-    risksOf(desk).people(),
+    desk.holders('risk_corrective_action'),
     casesOf(desk).list(const {}).then((answer) => rowsOf(answer['data'])),
     risksOf(desk).list(const {}).then((answer) => rowsOf(answer['data'])),
   ]);
@@ -213,7 +213,7 @@ FormSheet caseSheet(
       FormAsk.choice(
         'responsible_user_id',
         strings('legal.risk.form.responsible'),
-        byNumber(strings, choices.people),
+        peopleChoices(choices.people),
       ),
     ],
     send: (answers) async {

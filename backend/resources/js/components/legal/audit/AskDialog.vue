@@ -6,6 +6,7 @@ import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
 import UiTextArea from '../../UiTextArea.vue';
+import { calledApart } from '../../../lib/bilingual.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
@@ -27,7 +28,7 @@ const id = useId();
 const asked = reactive({ note: '', who: '', by: '' });
 const who = computed(() => [
     { value: '', label: t('legal.audit.finding.nobody') },
-    ...(props.people ?? []).map((person) => ({ value: person.id, label: person.name })),
+    ...(props.people ?? []).map((person) => ({ value: person.id, label: calledApart(person) })),
 ]);
 
 watch(() => props.open, () => {

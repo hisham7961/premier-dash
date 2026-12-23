@@ -14,6 +14,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
+import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -54,7 +55,9 @@ Future<Map<String, List<Option>>> _choices(
     }
 
     return switch (list) {
-      'person' => named((await repository.people())['data']),
+      'person' => [
+        for (final person in await repository.people()) ('${person['id']}', calledApart(person)),
+      ],
       'jurisdiction' => named((await repository.jurisdictions())['data']),
       'control' => named((await repository.controls())['data'], 'title'),
       'area' => [

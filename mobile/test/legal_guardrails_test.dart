@@ -420,7 +420,7 @@ void main() {
           // Whether they may see it is for that page to say.
           for (final asked in ['', '/history', '/penalty-estimates', '/evaluations'])
             '$path$asked': 404,
-          '/legal/entities/1/risks/people': 404,
+          '/legal/tasks/people': 404,
         },
       );
       await page.tap('Would wait for a person');

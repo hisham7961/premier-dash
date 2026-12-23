@@ -30,7 +30,7 @@ final class TaxLiabilityDecision implements DecisionRule
         return match (true) {
             $event === null => ['unknown:event'],
             $decision !== Approval::APPROVED => [],
-            default => $this->events->objections($event, $request),
+            default => $this->events->objections($event, $request, $by),
         };
     }
 

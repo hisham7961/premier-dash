@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Support\Requests;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
@@ -20,6 +22,7 @@ use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /** What is asked about something that carries figures: a tax register, a close, a return, a price, a plan. */
@@ -41,6 +44,9 @@ final class AboutFigures implements SaysWhatIsAsked
             ApprovalOperation::TAX_LEDGER_RELEASE => $this->takenOff($asked, $said),
             ApprovalOperation::TAX_LIABILITY_RESOLVE => $this->liability($asked, $said),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => $this->close($asked, $said),
+            ApprovalOperation::CLOSING_REOPEN => $this->openedAgain($asked, $said),
+            ApprovalOperation::CLOSING_EXCEPTION => $this->missingFromAClose($asked, $said),
+            ApprovalOperation::CLOSING_COUNTERSIGN => $this->besideTheFirst($request, $asked, $said),
             ApprovalOperation::TRANSFER_PRICING_APPROVE => $this->pricing($asked, $said),
             ApprovalOperation::ESTABLISHMENT_CONCLUDE, ApprovalOperation::TAX_STANDING_CONCLUDE => $this->conclusion($asked, $said),
             ApprovalOperation::PLANNING_SCENARIO_APPROVE => $this->plan($asked, $said),
@@ -116,7 +122,60 @@ final class AboutFigures implements SaysWhatIsAsked
             ->count('missing_data', $asked['missing_data_entries_open'] ?? null)
             ->count('checks_run', $asked['reconciliation_checks_run'] ?? null)
             ->count('explained', $asked['findings_explained'] ?? null)
-            ->count('held_by', $asked['reasons_holding_the_close'] ?? null);
+            ->count('held_by', $asked['reasons_holding_the_close'] ?? null)
+            // Said where there is something to say: most closes accept nothing and take one name.
+            ->count('accepted_as_missing', ($asked['accepted_as_missing'] ?? 0) ?: null)
+            ->count('approvers', ($asked['approvers'] ?? 1) > 1 ? $asked['approvers'] : null);
+    }
+
+    /** @param array<string, mixed> $asked */
+    private function openedAgain(array $asked, Said $said): void
+    {
+        $scope = ClosingScope::describe((string) ($asked['scope'] ?? ''));
+
+        $said->words('about', $scope === null ? null : ['en' => $scope[0], 'ar' => $scope[1]])
+            ->days('period', $asked['period_start'] ?? null, $asked['period_end'] ?? null)
+            ->typed('version', $asked['version'] ?? null)
+            ->day('approved_on', self::dayOf($asked['approved_at'] ?? null))
+            ->typed('why', $asked['because'] ?? null)
+            ->count('approvers', $asked['approvers'] ?? null);
+    }
+
+    /** @param array<string, mixed> $asked */
+    private function missingFromAClose(array $asked, Said $said): void
+    {
+        $said->words('what_is_missing', ['en' => (string) ($asked['missing'] ?? ''), 'ar' => (string) ($asked['missing_ar'] ?? '')])
+            ->days('period', $asked['period_start'] ?? null, $asked['period_end'] ?? null)
+            ->typed('why', $asked['because'] ?? null)
+            ->day('until', $asked['until'] ?? null)
+            ->count('approvers', $asked['approvers'] ?? null);
+    }
+
+    /**
+     * The second of two names is put to what the first was put to, so it reads as that did, with
+     * whose name is there already.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function besideTheFirst(Approval $request, array $asked, Said $said): void
+    {
+        [$decision, $decisionAr] = ClosingApproval::named(ClosingApproval::subjectOf($request));
+        $said->words('decision', ['en' => $decision, 'ar' => $decisionAr]);
+
+        match (ClosingApproval::subjectOf($request)) {
+            ClosingApproval::REOPEN => $this->openedAgain($asked, $said),
+            ClosingApproval::EXCEPTION => $this->missingFromAClose($asked, $said),
+            default => $this->close($asked, $said),
+        };
+
+        $said->typed('signed_first_by', ClosingApproval::firstOf($request)?->loadMissing('decider')->decider?->name)
+            ->day('signed_first_on', self::dayOf($asked['signed_first_at'] ?? null));
+    }
+
+    /** The day here of a moment that is kept in universal time. */
+    private static function dayOf(mixed $moment): ?string
+    {
+        return is_string($moment) && $moment !== '' ? BusinessTime::dayOf(CarbonImmutable::parse($moment)) : null;
     }
 
     /** @param array<string, mixed> $asked */

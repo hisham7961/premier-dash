@@ -179,7 +179,7 @@ test('a task is given to somebody by name, and finished with what was done', asy
         await press(page, 'Mark as done');
         assert.deepEqual(last(page, '/legal/tasks/3', 'PATCH').body, { state: 'done', completion_note: 'The signed copy came in.' });
     }, {
-        [`${THEIRS}/people`]: { data: [{ id: 5, name: 'Example officer' }] },
+        '/legal/tasks/people': { data: [{ id: 5, name: 'Example officer' }] },
         [`POST ${THEIRS}/tasks`]: letter({ tasks: [task] }),
         'PATCH /legal/tasks/3': { data: { ...task, state: 'done' } },
     });

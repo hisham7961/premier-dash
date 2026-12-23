@@ -13,7 +13,11 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Entering, listing and deciding on V3 §35's local planning assumptions.
+ * Entering, listing and writing down what was decided on V3 §35's local planning assumptions.
+ *
+ * Who decides, and on exactly what, is asked at the one gate every approval on this platform passes
+ * (`ApprovalGate`, by `PlannedCashDecisions` in `Providers\Intelligence`). What is here knows which plan
+ * is still open to which decision, and keeps the answer.
  *
  * Every method takes the caller's {@see MetricContext} and refuses a company that is not in it.
  * That check is here rather than in the controller because it is the isolation boundary §58 asks
@@ -73,49 +77,42 @@ final class PlanningAssumptionLog
     }
 
     /**
-     * Approve, reject or withdraw one plan.
+     * The plan, where this decision may still be taken on it.
      *
-     * Returns null where the row is not in scope, the status is not one a decision may set, or the
-     * plan has already been decided on and is not approved: a rejected plan is not re-approved, it
-     * is entered again. An approved one may still be withdrawn, which is the only transition a
-     * decided row allows, because a plan that has happened or has changed must be able to leave the
-     * statement without the figure it was approved at being edited.
+     * Null where the row is not in scope, the status is not one a decision may set, or the plan has
+     * already been decided on and is not approved: a rejected plan is not re-approved, it is entered
+     * again. An approved one may still be withdrawn, which is the only transition a decided row
+     * allows, because a plan that has happened or has changed must be able to leave the statement
+     * without the figure it was approved at being edited.
      */
-    public function decide(
-        MetricContext $context,
-        int $id,
-        string $status,
-        User $by,
-    ): ?PlanningAssumption {
-        if (! in_array($status, CashFlowAssumption::DECISIONS, true)) {
-            return null;
-        }
+    public function openTo(MetricContext $context, int $id, string $status): ?CashFlowAssumption
+    {
+        $row = in_array($status, CashFlowAssumption::DECISIONS, true)
+            ? CashFlowAssumption::query()->whereIn('company_id', $context->companyIds)->whereKey($id)->first()
+            : null;
 
-        $row = CashFlowAssumption::query()
-            ->whereIn('company_id', $context->companyIds)
-            ->whereKey($id)
-            ->first();
+        return $row !== null && self::allows((string) $row->status, $status) ? $row : null;
+    }
 
-        if ($row === null) {
-            return null;
-        }
+    /**
+     * Keep what was decided, by whom and when. False where the plan is no longer open to it: two
+     * people deciding at the same moment leave one decision.
+     */
+    public function keep(int $id, string $status, ?User $by): bool
+    {
+        $row = CashFlowAssumption::query()->whereKey($id)->lockForUpdate()->first();
 
-        $current = (string) $row->status;
-
-        $allowed = $current === CashFlowAssumption::PROPOSED
-            || ($current === CashFlowAssumption::APPROVED && $status === CashFlowAssumption::WITHDRAWN);
-
-        if (! $allowed) {
-            return null;
-        }
-
-        $row->forceFill([
+        return $row !== null && self::allows((string) $row->status, $status) && $row->forceFill([
             'status' => $status,
-            'decided_by' => $by->id,
+            'decided_by' => $by?->id,
             'decided_at' => CarbonImmutable::now(),
         ])->save();
+    }
 
-        return $this->one($id, $context);
+    private static function allows(string $current, string $status): bool
+    {
+        return $current === CashFlowAssumption::PROPOSED
+            || ($current === CashFlowAssumption::APPROVED && $status === CashFlowAssumption::WITHDRAWN);
     }
 
     /**

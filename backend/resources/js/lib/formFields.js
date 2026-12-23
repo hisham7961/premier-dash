@@ -2,8 +2,8 @@
  * A form written as a list of fields: what it opens with, and what it sends.
  *
  * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
- * options of a `choice` may be a function of what the other boxes hold, and an answer that is no
- * longer among them is no answer. A field's value is held as the text in its box until it is sent,
+ * options of a `choice` or of `several` may be a function of what the other boxes hold, and an answer
+ * that is no longer among them is no answer. A field's value is held as the text in its box until it is sent,
  * and a box left empty is not sent at all: the server tells "not said" from "none". One that opened
  * with something and was emptied is sent as none, or what it held would stay.
  *
@@ -124,7 +124,10 @@ export function sendable(fields, values, held = {}) {
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
-        else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
+        else if (LISTS.includes(field.type)) {
+            const still = value.filter((one) => offers(field, values, one));
+            if (still.length > 0 || held[field.key]?.length > 0) body[field.key] = still;
+        }
         else if (field.type === 'rows') {
             const rows = value.map((row) => sendable(field.of, row)).filter((row) => Object.keys(row).length > 0);
             if (rows.length > 0 || held[field.key]?.length > 0) body[field.key] = rows;

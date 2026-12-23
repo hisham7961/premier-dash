@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api_client.dart';
 import '../../../data/advisers_repository.dart' show PortalRepository;
+import '../../../data/legal_choices.dart';
 import '../../../data/papers_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -50,6 +51,10 @@ class Desk {
   PapersRepository get papers => PapersRepository(auth.api, entityId);
 
   String entityName(Strings strings) => legalEntityName(strings, entity);
+
+  /// Who work of one [kind] about this entity can be given to.
+  Future<List<Json>> holders(String kind, {Object? company}) =>
+      LegalChoices(auth.api).holders(kind, entity: entityId, company: company);
 
   bool _can(String permission) => auth.user?.can(permission) ?? false;
 

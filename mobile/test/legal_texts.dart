@@ -200,10 +200,6 @@ Json wholeSource({
       both('The first text of it', 'أول نص له', 'initial'),
       both('An amendment', 'تعديل', 'amendment'),
     ],
-    'possible_readers': [
-      {'id': 1, 'name': 'Example owner'},
-      {'id': 2, 'name': 'Example reader'},
-    ],
   },
 };
 

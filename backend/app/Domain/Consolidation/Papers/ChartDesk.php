@@ -48,8 +48,11 @@ final readonly class ChartDesk
             default => $given['accounts'] ?? [],
         };
 
-        return DB::transaction(function () use ($group, $given, $by, $start, $from): array {
-            [$chart, $problems] = $this->desk->draft(ConsolidationChart::class, $group, $given, $by);
+        // One that nobody approved brings everybody who wrote it along: copied by somebody else, it is still their work.
+        $also = $start === self::VERSION && ! $from->isApproved() ? ['written_by' => $from->preparers($by)] : [];
+
+        return DB::transaction(function () use ($group, $given, $by, $start, $from, $also): array {
+            [$chart, $problems] = $this->desk->draft(ConsolidationChart::class, $group, $given, $by, $also);
 
             if ($chart === null) {
                 return [null, $problems];

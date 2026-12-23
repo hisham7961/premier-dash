@@ -15,7 +15,8 @@ use App\Models\User;
  * Who the accountant's review of a close is waiting for.
  *
  * Naming somebody is what lets them record it: they need nothing beyond being able to read the
- * period and its figures. It lets them decide this one review and nothing else.
+ * period and its figures. It lets them decide this one review and nothing else, and it keeps them
+ * from the work: somebody who prepared the period, or approves it, is not the one to review it.
  */
 final class ClosingReviewers
 {
@@ -66,7 +67,7 @@ final class ClosingReviewers
             ->with(['role', 'permissionOverrides'])
             ->orderBy('name')
             ->get()
-            ->filter(static fn (User $person): bool => self::canReview($person, $company)));
+            ->filter(static fn (User $person): bool => self::canReview($person, $company) && ClosingDuties::whyNotReview($period, $person) === null));
     }
 
     /**
@@ -83,6 +84,8 @@ final class ClosingReviewers
             $problems[] = 'unknown:reviewer';
         } elseif ($reviewer !== null && ! self::canReview($reviewer, (int) $period->company_id)) {
             $problems[] = 'reviewer_cannot_read_the_figures';
+        } elseif ($reviewer !== null && ($theirs = ClosingDuties::whyNotReview($period, $reviewer)) !== null) {
+            $problems[] = $theirs === 'you_prepared_it' ? 'reviewer_prepared_it' : 'reviewer_approved_it';
         }
 
         if ($problems !== []) {

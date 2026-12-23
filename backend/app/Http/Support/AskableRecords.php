@@ -14,6 +14,7 @@ use App\Models\LegalRuleVersion;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What an adviser can be asked about under one engagement, to choose from, and whether a report can
@@ -38,7 +39,7 @@ final class AskableRecords
             AdviceSubject::OBLIGATION => LegalObligation::query()
                 ->where('legal_entity_id', $entity)
                 ->with('rule:id,title,title_ar')
-                ->when(filled($words), static fn ($rows) => $rows->whereHas('rule', static fn ($rule) => $rule->where('title', 'ilike', self::like($words))->orWhere('title_ar', 'ilike', self::like($words))))
+                ->when(filled($words), static fn (Builder $rows) => self::dutyCalled($rows, $words))
                 ->orderByRaw('due_on is null, due_on desc')
                 ->limit(self::MOST)
                 ->get()
@@ -48,6 +49,9 @@ final class AskableRecords
             AdviceSubject::FILING => LegalFiling::query()
                 ->where('legal_entity_id', $entity)
                 ->with('obligation.rule:id,title,title_ar')
+                ->when(filled($words), static fn (Builder $rows) => $rows->where(static fn (Builder $one) => $one
+                    ->where('form_code', 'ilike', self::like($words))
+                    ->orWhereHas('obligation', static fn (Builder $duty) => self::dutyCalled($duty, $words))))
                 ->orderByDesc('id')
                 ->limit(self::MOST)
                 ->get()
@@ -80,10 +84,13 @@ final class AskableRecords
                 ->get()
                 // Another entity's report is not offered, and neither is one that is gone or that
                 // holds what the engagement does not open.
-                ->filter(fn (ReportExport $file): bool => $file->legalEntityIds() === [$entity] && $this->problemsGiving($file, $engagement) === [])
+                ->filter(fn (ReportExport $file): bool => $file->legalEntityIds() === [$entity]
+                    && (blank($words) || mb_stripos(implode(' ', ExportNames::of($file)), trim($words)) !== false)
+                    && $this->problemsGiving($file, $engagement) === [])
                 ->take(self::MOST)
                 ->map(static fn (ReportExport $file): array => self::row($kind, (int) $file->id, ExportNames::of($file)['en'], ExportNames::of($file)['ar'], [
-                    'from' => $file->created_at?->toDateString(), 'version' => strtoupper((string) $file->format),
+                    // Two of one name were made on one day as often as not, so the moment tells them apart.
+                    'format' => (string) $file->format, 'made_at' => $file->created_at?->toIso8601String(),
                 ]))->values()->all(),
             default => [],
         };
@@ -136,7 +143,18 @@ final class AskableRecords
     private static function row(string $kind, int $id, string $title, string $titleAr, array $said): array
     {
         return ['kind' => $kind, 'id' => $id, 'title' => $title, 'title_ar' => $titleAr] + $said
-            + ['period' => null, 'due_on' => null, 'from' => null, 'until' => null, 'version' => null];
+            + ['period' => null, 'due_on' => null, 'from' => null, 'until' => null, 'version' => null, 'format' => null, 'made_at' => null];
+    }
+
+    /** A duty goes by the name of its rule or, where somebody recorded it by hand, by the one they gave it. */
+    private static function dutyCalled(Builder $duties, string $words): Builder
+    {
+        $like = self::like($words);
+
+        return $duties->where(static fn (Builder $one) => $one
+            ->where('manual_title', 'ilike', $like)
+            ->orWhere('manual_title_ar', 'ilike', $like)
+            ->orWhereHas('rule', static fn (Builder $rule) => $rule->where('title', 'ilike', $like)->orWhere('title_ar', 'ilike', $like)));
     }
 
     private static function like(?string $words): string
