@@ -169,7 +169,7 @@ final class LegalDocumentView
      * Whether it could be read or was scanned is no longer the news about it, and advice on opening
      * it would send a reader looking for a file that is not there.
      *
-     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, scan: null}
+     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, unread: list<string>, remarks: list<string>, scan: null}
      */
     private static function removedFile(bool $arabic): array
     {
@@ -180,6 +180,8 @@ final class LegalDocumentView
                 ? 'ذهب معه ما قُرئ منه وكل ما لم يؤكّده أحد، وبقي هذا السجل.'
                 : 'What was read from it went with it, and so did whatever nobody had confirmed. This record stays.',
             'warnings' => [],
+            'unread' => [],
+            'remarks' => [],
             'scan' => null,
         ];
     }

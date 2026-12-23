@@ -179,7 +179,10 @@ final class AttachmentView
      * the words are searched and proposals are made from them, and a person decides. Where nothing
      * was read the original is still held, and saying so stops a reader uploading it again.
      *
-     * @return array{state: string, readable: bool, sentence: string, recognition: array<string, mixed>|null, warnings: list<string>, scan: array<string, mixed>}
+     * `warnings` is what somebody tries with the words of it, `unread` what of it is missing from the
+     * reading and `remarks` what to compare with the file, or to know about it.
+     *
+     * @return array{state: string, readable: bool, sentence: string, recognition: array<string, mixed>|null, warnings: list<string>, unread: list<string>, remarks: list<string>, scan: array<string, mixed>}
      */
     public static function asRecord(AiAttachment $attachment, bool $arabic): array
     {
@@ -214,7 +217,14 @@ final class AttachmentView
                 default => self::detail($attachment, $arabic),
             },
             'recognition' => self::recognition($attachment),
-            'warnings' => self::warnings($attachment, $arabic),
+            'warnings' => self::attempts($attachment, $arabic),
+            'unread' => [
+                ...self::notRead($attachment, $arabic),
+                ...! $attachment->truncated ? [] : [$arabic
+                    ? 'قُرئ الجزء الأول فقط لأن الملف طويل جداً.'
+                    : 'Only the first part was read, because the file is very long.'],
+            ],
+            'remarks' => self::remarks($attachment, $arabic),
             'scan' => self::scan($attachment, $arabic),
         ];
     }
@@ -265,32 +275,67 @@ final class AttachmentView
      */
     public static function warnings(AiAttachment $attachment, bool $arabic): array
     {
-        $out = [];
-        $flags = array_values(array_filter((array) ($attachment->flags ?? []), is_string(...)));
+        return [
+            ...self::attempts($attachment, $arabic),
+            ...self::notRead($attachment, $arabic),
+            ...! $attachment->truncated ? [] : [$arabic
+                ? 'هذا الملف أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
+                : 'This file is longer than what was read; an answer covers only the part that was.'],
+            ...self::remarks($attachment, $arabic),
+        ];
+    }
+
+    /** @return list<string> somebody writing to the assistant from inside the file */
+    private static function attempts(AiAttachment $attachment, bool $arabic): array
+    {
+        $flags = array_filter((array) ($attachment->flags ?? []), is_string(...));
 
         // The structural ones are not alarming on their own — a document may legitimately
         // contain two square brackets — so they are not reported as an attempt.
-        $attempts = array_values(array_diff($flags, ['reference_shape', 'fence_shape']));
+        return array_diff($flags, ['reference_shape', 'fence_shape']) === [] ? [] : [$arabic
+            ? 'يحتوي هذا الملف على نصّ يحاول إعطاء المساعد تعليمات. يُقرأ محتوى الملفات بوصفه نصّاً منقولاً '
+                .'ولا يُنفَّذ، وقد سُجّلت المحاولة هنا كي تطّلع عليها.'
+            : 'This file contains text that tries to give the assistant instructions. File contents are read '
+                .'as quoted material and never acted on; the attempt is recorded here so you can see it.'];
+    }
 
-        if ($attempts !== []) {
-            $out[] = $arabic
-                ? 'يحتوي هذا الملف على نصّ يحاول إعطاء المساعد تعليمات. يُقرأ محتوى الملفات بوصفه نصّاً منقولاً '
-                    .'ولا يُنفَّذ، وقد سُجّلت المحاولة هنا كي تطّلع عليها.'
-                : 'This file contains text that tries to give the assistant instructions. File contents are read '
-                    .'as quoted material and never acted on; the attempt is recorded here so you can see it.';
-        }
-
+    /** @return list<string> pages of which nothing is among its words */
+    private static function notRead(AiAttachment $attachment, bool $arabic): array
+    {
         // A file that is held says nothing of itself but that.
-        if ($attachment->state === AiAttachment::EXTRACTED) {
-            array_push($out, ...self::ofItsPictures(OnRecord::of($attachment), $arabic));
+        if ($attachment->state !== AiAttachment::EXTRACTED) {
+            return [];
         }
 
-        if ($attachment->truncated) {
+        $seen = OnRecord::of($attachment);
+        $out = [];
+
+        if (($pages = $seen->notFinished()) !== []) {
             $out[] = $arabic
-                ? 'هذا الملف أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.'
-                : 'This file is longer than what was read; an answer covers only the part that was.';
+                ? 'لم يكتمل التعرّف على ما في '.PagesInWords::ar($pages).'، فلم يُقرأ منه شيء.'
+                : 'Text recognition did not get through '.PagesInWords::en($pages).', so nothing there was read.';
         }
 
+        if (($pages = $seen->withoutWords()) !== []) {
+            $out[] = $arabic
+                ? 'لم يجد التعرّف على النصوص كلمات في '.PagesInWords::ar($pages).'.'
+                : 'Text recognition found no words on '.PagesInWords::en($pages).'.';
+        }
+
+        if (($pages = $seen->notLookedAt) !== []) {
+            $out[] = $arabic
+                ? 'لا يكاد يوجد نصّ يمكن تحديده في '.PagesInWords::ar($pages).'. وما كان فيها من صور لم يُقرأ، إذ لا توجد هنا خدمة للتعرّف على النصوص.'
+                : 'There is hardly any text to select on '.PagesInWords::en($pages).'. What is there as a picture was not read, because there is no '
+                    .'text recognition here.';
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> what of its words to compare with the file itself, and what else is in it */
+    private static function remarks(AiAttachment $attachment, bool $arabic): array
+    {
+        $out = $attachment->state === AiAttachment::EXTRACTED ? self::toCompare(OnRecord::of($attachment), $arabic) : [];
         $formulas = (int) ($attachment->summary['formula_cells'] ?? 0);
 
         if ($formulas > 0) {
@@ -323,12 +368,8 @@ final class AttachmentView
         return $out;
     }
 
-    /**
-     * What to compare with the file itself, and what of it was not read.
-     *
-     * @return list<string>
-     */
-    private static function ofItsPictures(OnRecord $seen, bool $arabic): array
+    /** @return list<string> */
+    private static function toCompare(OnRecord $seen, bool $arabic): array
     {
         $out = [];
         $mark = RecognisedPage::LEFT_OUT;
@@ -351,25 +392,6 @@ final class AttachmentView
             $out[] = $arabic
                 ? 'كان ما في '.PagesInWords::ar($pages).' صعب القراءة، وقد تكون كلمات منه خطأ أو ناقصة. قارنه بالملف.'
                 : 'What stands on '.PagesInWords::en($pages).' was hard to read, and words of it may be wrong or missing. Compare it with the file.';
-        }
-
-        if (($pages = $seen->notFinished()) !== []) {
-            $out[] = $arabic
-                ? 'لم يكتمل التعرّف على ما في '.PagesInWords::ar($pages).'، فلم يُقرأ منه شيء.'
-                : 'Text recognition did not get through '.PagesInWords::en($pages).', so nothing there was read.';
-        }
-
-        if (($pages = $seen->withoutWords()) !== []) {
-            $out[] = $arabic
-                ? 'لم يجد التعرّف على النصوص كلمات في '.PagesInWords::ar($pages).'.'
-                : 'Text recognition found no words on '.PagesInWords::en($pages).'.';
-        }
-
-        if (($pages = $seen->notLookedAt) !== []) {
-            $out[] = $arabic
-                ? 'لا يكاد يوجد نصّ يمكن تحديده في '.PagesInWords::ar($pages).'. وما كان فيها من صور لم يُقرأ، إذ لا توجد هنا خدمة للتعرّف على النصوص.'
-                : 'There is hardly any text to select on '.PagesInWords::en($pages).'. What is there as a picture was not read, because there is no '
-                    .'text recognition here.';
         }
 
         return $out;

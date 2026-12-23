@@ -5178,6 +5178,8 @@ export default {
                 none: 'No file',
                 removed: 'File removed',
                 instructions: 'Has text written to an assistant',
+                recognised: 'Read from a picture',
+                inPart: 'Part of it was not read',
                 held: 'Legal hold',
             },
             matched: 'Found in {places}',
@@ -5331,6 +5333,7 @@ export default {
                 section: 'Clause {section}: {place}',
             },
             quoteWithheld: 'The words are withheld from you, because they can name people you may not see.',
+            leftOut: '[?] stands for a figure that could not be read with certainty.',
             decided: '{who}, {when}',
             clauses: {
                 title: 'Clauses to read',
@@ -5439,7 +5442,6 @@ export default {
                 reader: '{name}, version {version}',
                 readAt: 'Read on',
                 pages: 'Pages',
-                cut: 'Only the first part was read, because the file is very long.',
                 again: 'Read it again',
                 same: 'The same file is also here as:',
                 none: 'There is no file with this record.',
@@ -5934,6 +5936,7 @@ export default {
             waiting: 'The letter is kept, and its file has not been read yet. Set what it asks for and by when yourself if it cannot wait.',
             removed: 'Its document was removed when its time ended. What is recorded about the letter stays.',
             commands: 'Some of its words are written as orders to an assistant. They are shown as part of the letter and nothing here follows them.',
+            recognised: 'Some of its words may be wrong or missing, and a wrong figure looks like a right one. Compare what it asks for, and by when, with the letter itself.',
             openOne: 'Open the letter',
         },
         // A link that is said once, whoever it is for.
@@ -13093,6 +13096,14 @@ export default {
         fileNameWithheld: 'Name withheld',
         removeFileAsk: 'Remove {name} from this conversation? The file is deleted.',
         tooManyCarried: 'One question may be about {n} files at most.',
+    },
+    // How sure text recognition was of the pages it looked at.
+    recognition: {
+        certainty: 'Certainty {percent}.',
+        range: 'Certainty from {low} to {high}, page by page',
+        page: 'Page {n}: {said}',
+        noWords: 'no words',
+        notThrough: 'not read',
     },
     filesAside: {
         title: 'Files set aside',
