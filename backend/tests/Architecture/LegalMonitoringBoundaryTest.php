@@ -87,7 +87,8 @@ final class LegalMonitoringBoundaryTest extends TestCase
 
     /** Reads the public list of sources and their texts, or the registers written in the code. None of it belongs to a company. */
     private const PUBLIC_KNOWLEDGE = [
-        'Jobs/CheckLegalSource.php', 'Jobs/ResearchPlaceRules.php', 'Console/Commands/CheckLegalSources.php',
+        'Jobs/CheckLegalSource.php', 'Jobs/FollowUncomparedText.php', 'Jobs/ResearchPlaceRules.php', 'Console/Commands/CheckLegalSources.php',
+        'Console/Commands/FollowUncomparedTexts.php',
         'Console/Commands/GenerateCapabilityDoc.php', 'Console/Commands/GenerateCoverageDoc.php',
     ];
 

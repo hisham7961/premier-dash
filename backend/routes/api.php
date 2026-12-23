@@ -192,6 +192,7 @@ use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
 use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -2301,6 +2302,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // Texts a person has to bring, and what is on record country by country.
                     Route::get('requests', [SourceTextController::class, 'requests'])->name('requests');
                     Route::get('coverage', [SourceTextController::class, 'coverage'])->name('coverage');
+                    // Rules in force whose text nobody has compared with the original, text by text.
+                    Route::get('uncompared', [TextComparisonController::class, 'index'])->name('uncompared');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [LegalSourceController::class, 'store'])->name('store');
@@ -2308,6 +2311,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // A text held beside the original, and how it came out. It decides nothing: a rule
+                        // may enter into force on the text afterwards, with its own approval.
+                        Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.comparisons.store');
                         Route::post('{source}/texts', [SourceTextController::class, 'store'])
                             ->whereNumber('source')->name('texts.store');
                         Route::put('{source}/reader', [LegalSourceController::class, 'nameReader'])

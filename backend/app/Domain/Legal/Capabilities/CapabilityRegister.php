@@ -185,7 +185,7 @@ final class CapabilityRegister
             ),
             new Capability('sources', false,
                 addresses: ['changes', 'restatements', 'sources'],
-                work: ['legal-source-monitoring'],
+                work: ['legal-source-monitoring', 'legal-uncompared-texts'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
