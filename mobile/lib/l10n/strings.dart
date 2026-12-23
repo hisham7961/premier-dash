@@ -612,6 +612,8 @@ const Map<String, String> _en = {
   'legal.duty.nothingYet': 'Nobody can say yet',
   'legal.duty.nothingYetBody':
       'No duty has been worked out for this entity. That is not the same as owing nothing.',
+  'legal.duty.nothingYetEvery': 'No duty has been worked out for any of these companies. That is not the same as owing nothing.',
+  'legal.duty.oneByOne': 'What nobody has recorded, and the subjects no approved rule covers, are read for one company at a time.',
   'legal.duty.openEntity': 'Open the entity',
   'legal.duty.openPlaces': 'Open the places',
   'legal.duty.openRules': 'Open the rules',
@@ -13065,6 +13067,10 @@ const Map<String, String> _ar = {
   'legal.duty.nothingYet': 'لا أحد يستطيع الجزم بعد',
   'legal.duty.nothingYetBody':
       'لم يُستخرج أي التزام لهذا الكيان، وهذا لا يعني أنه لا يترتب عليه شيء.',
+  'legal.duty.nothingYetEvery':
+      'لم يُستخرج أي التزام لأي من هذه الشركات، وهذا لا يعني أنه لا يترتب عليها شيء.',
+  'legal.duty.oneByOne':
+      'ما لم يسجله أحد، والموضوعات التي لا قاعدة معتمدة لها، تُقرأ لشركة واحدة في كل مرة.',
   'legal.duty.openEntity': 'فتح الكيان',
   'legal.duty.openPlaces': 'فتح الأماكن',
   'legal.duty.openRules': 'فتح القواعد',

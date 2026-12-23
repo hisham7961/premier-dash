@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_page.dart';
@@ -76,12 +77,26 @@ typedef CompanyFigure = ({String label, Object? Function(Json counts) count, Urg
 /// of what another has. A company this part of the center is turned off for is left out and said to
 /// be.
 class EachCompany extends StatefulWidget {
-  const EachCompany(this.meta, {super.key, required this.desk, required this.figures});
+  const EachCompany(
+    this.meta, {
+    super.key,
+    required this.desk,
+    required this.figures,
+    this.instead,
+    this.under,
+  });
 
   /// What came with the list: `companies` and `turned_off_for`.
   final Json meta;
   final Desk desk;
   final List<CompanyFigure> figures;
+
+  /// Said in the place of a company's counts where they would say something that is not so. Null where
+  /// they stand.
+  final String? Function(Json counts)? instead;
+
+  /// What else a company has, under its counts.
+  final Widget Function(Json counts)? under;
 
   @override
   State<EachCompany> createState() => _EachCompanyState();
@@ -130,18 +145,33 @@ class _EachCompanyState extends State<EachCompany> with Acts {
             onTap: busy ? null : () => _read(idOf(company['legal_entity_id'])),
             children: [
               Text(companyOf(strings, company), style: Theme.of(context).textTheme.titleSmall),
-              Wrap(
-                spacing: 16,
-                runSpacing: 2,
-                children: [
-                  for (final figure in widget.figures) _figure(figure, mapOf(company['counts'])),
-                ],
-              ),
+              ..._counts(mapOf(company['counts'])),
             ],
           ),
       ],
       foot: note,
     );
+  }
+
+  List<Widget> _counts(Json counts) {
+    final theme = Theme.of(context);
+    if (widget.instead?.call(counts) case final words?) {
+      return [
+        Text(
+          words,
+          style: theme.textTheme.bodyMedium?.copyWith(color: PremierColors.of(context).muted),
+        ),
+      ];
+    }
+
+    return [
+      Wrap(
+        spacing: 16,
+        runSpacing: 2,
+        children: [for (final figure in widget.figures) _figure(figure, counts)],
+      ),
+      ?widget.under?.call(counts),
+    ];
   }
 
   Widget _figure(CompanyFigure figure, Json counts) {
