@@ -5,7 +5,8 @@
 library;
 
 import '../core/api_client.dart';
-import '../models/papers.dart' show Json, rowsOf;
+import '../models/papers.dart' show Json, fieldsOf, rowsOf;
+import 'file_source.dart';
 
 class CompanyRepository {
   const CompanyRepository(this._api, this.entityId);
@@ -91,6 +92,50 @@ class CompanyRepository {
       _data(_api.patch('$_company/onboarding', body: {'step': part, 'state': state, 'note': note}));
 
   Future<Json> finishEntering() => _data(_api.post('$_company/onboarding/finish'));
+
+  // ─── What comes in from a file ───
+
+  Future<Json> _upload(String path, ChosenFile file, [Json said = const {}]) => _data(
+    _api.upload(
+      path,
+      field: 'file',
+      filePath: file.path,
+      filename: file.name,
+      fields: fieldsOf(said),
+    ),
+  );
+
+  /// Where a file goes, by what it holds: `facts`, `evidence` or `duties`.
+  String _fileOf(String holds) =>
+      '$_company/${holds == 'duties' ? 'obligations' : holds}/from-file';
+
+  /// The columns such a file has, and what may stand in them.
+  Future<Json> fileNeeds(String holds) => _data(_api.get(_fileOf(holds)));
+
+  /// Every row of the file, as the record it would become or with what is wrong with it. Nothing of
+  /// it is kept.
+  Future<Json> lookAtFile(String holds, ChosenFile file) => _upload('${_fileOf(holds)}/look', file);
+
+  /// Takes in the file that was looked at. The digest says that it is still the same one.
+  Future<Json> takeFile(String holds, ChosenFile file, String digest) =>
+      _upload(_fileOf(holds), file, {'file_sha256': digest});
+
+  // ─── Its own books ───
+
+  /// The files of books that were read for it, and where its record says they are kept.
+  Future<Json> books() => _api.get('$_company/books');
+
+  /// One file: what it adds up to, its first entries, and why a line of it could not be read.
+  Future<Json> book(int id) => _data(_api.get('$_company/books/$id'));
+
+  /// Reads a file and says what is in it. Nothing of it counts until it is accepted.
+  Future<Json> readBooks(ChosenFile file, Json said) => _upload('$_company/books', file, said);
+
+  Future<Json> acceptBooks(int id) => _data(_api.post('$_company/books/$id/accept'));
+
+  /// Puts away a file nobody accepted, or takes one back that was.
+  Future<Json> closeBooks(int id, {String? reason}) =>
+      _data(_api.post('$_company/books/$id/close', body: {'reason': ?reason}));
 
   // ─── What is written ───
 

@@ -28,6 +28,7 @@ import 'company_pieces.dart';
 import 'company_words.dart';
 import 'compliance_pieces.dart' show RowTile;
 import 'entity_access_screen.dart';
+import 'entity_file_screen.dart';
 import 'governance_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -78,16 +79,22 @@ class EntitiesScreen extends StatelessWidget {
           },
           builder: (context, read) => _Overview(desk, read.$1, mapOf(read.$2['meta'])),
         ),
-        if (EntityAccessScreen.isFor(auth))
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: RowTile(
-              title: Strings.of(context)('legal.access.link'),
-              lines: [Strings.of(context)('legal.access.subtitle')],
-              onTap: () =>
-                  openPage<void>(context, EntityAccessScreen(auth: auth, id: subject.entityId)),
+        _WaysOn([
+          if (EntityFileScreen.kindsFor(auth).isNotEmpty)
+            (
+              'legal.fromFile.title',
+              'legal.fromFile.subtitle',
+              () => EntityFileScreen(
+                desk: Desk(auth: auth, filters: filters, entity: desk.company),
+              ),
             ),
-          ),
+          if (EntityAccessScreen.isFor(auth))
+            (
+              'legal.access.link',
+              'legal.access.subtitle',
+              () => EntityAccessScreen(auth: auth, id: subject.entityId),
+            ),
+        ]),
         if (auth.opens(LegalModule.onboarding))
           AsyncSection<Json>(
             title: Strings.of(context)('legal.onboarding.unfinished'),
@@ -105,6 +112,37 @@ class EntitiesScreen extends StatelessWidget {
       ];
     },
   );
+}
+
+/// What else is done about this company, each on a page of its own.
+class _WaysOn extends StatelessWidget {
+  const _WaysOn(this.ways);
+
+  /// What it is called, a line about it, and the page.
+  final List<(String, String, Widget Function())> ways;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ways.isEmpty
+        ? const SizedBox.shrink()
+        : Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, (name, about, page)) in ways.indexed) ...[
+                  if (index > 0) const Divider(),
+                  RowTile(
+                    title: strings(name),
+                    lines: [strings(about)],
+                    onTap: () => openAndReturn(context, page()),
+                  ),
+                ],
+              ],
+            ),
+          );
+  }
 }
 
 /// The Odoo systems that a company's confirmed companies are read from. One that is only proposed is
