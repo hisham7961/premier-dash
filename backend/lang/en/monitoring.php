@@ -665,6 +665,9 @@ return [
         'invoices_were_never_read' => 'Invoices or contacts have never been read from Odoo for this company.',
         'the_sales_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the two stretches of sales could not be compared.',
         'there_were_no_sales_to_compare_with' => 'There were no confirmed orders in the days before to compare with.',
+        'its_entries_name_no_document' => 'This entity is not on Odoo. The entries of its own books name no order, invoice, bank line or party, so what rests on one could not be looked at.',
+        'there_are_no_books_to_read' => 'No company on Odoo is confirmed as this entity\'s and no entry of its own books is on record, so there were no books to look at.',
+        'a_month_of_its_own_books_is_unknown' => 'A month of these days has no entry in its own books and nobody said it was quiet, so what happened in it is not known.',
     ],
 
     'left_out' => [
