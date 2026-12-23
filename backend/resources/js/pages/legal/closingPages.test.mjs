@@ -282,7 +282,7 @@ test('what an adviser asked for holds the period, and is answered where it was a
     await visit('/legal/closing/11', answers, {}, async (page) => {
         inOrder(page.text(), 'What advisers asked for', 'The period is not approved before these are answered.',
             'Lease of the warehouse', 'Asked by Lantern Adviser on Dec 11, 2026', 'Needed by Jan 20, 2099', 'Example manager', 'Holds the close',
-            'A request of Birch Adviser', 'What it says is shown to whoever may see who is named in the legal centre.', 'Letter of the bank', 'Answered by Example manager on Dec 14, 2026');
+            'A request of Birch Adviser', 'You may not read what was asked for.', 'Letter of the bank', 'Answered by Example manager on Dec 14, 2026');
         assert.equal(times(page.text(), 'What Lantern Adviser asked for has not been answered.'), 0, 'it is said once, as what was asked for');
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/advisors/1/engagements/4'), 'it leads to where it is answered');
 

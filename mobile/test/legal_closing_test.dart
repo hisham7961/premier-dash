@@ -382,7 +382,7 @@ void main() {
       expect(page.reads(['Lease of the warehouse']), isTrue);
       expect(page.says('Asked by Lantern Adviser on 11 Dec 2026'), isTrue, reason: '${page.lines}');
       expect(page.says('A request of Birch Adviser'), isTrue);
-      expect(page.says('What it says is shown to whoever may see'), isTrue);
+      expect(page.says('You may not read what was asked for.'), isTrue);
       expect(page.says('Answered by Example manager on 14 Dec 2026'), isTrue);
       expect(page.times('Holds the close'), 2, reason: 'one that was answered holds nothing');
       expect(

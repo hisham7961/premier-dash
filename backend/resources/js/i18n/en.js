@@ -2146,7 +2146,7 @@ export default {
                 note: 'The period is not approved before these are answered. That is done on the page of the adviser\'s engagement.',
                 none: 'An adviser waits for an answer that this period may need as well.',
                 untitled: 'A request of {name}',
-                withheld: 'What it says is shown to whoever may see who is named in the legal centre.',
+                withheld: 'You may not read what was asked for.',
                 add: 'Add what an adviser asked for',
                 addBody: 'The period then waits for the answer, which the adviser gets as before.',
                 which: 'What was asked for',

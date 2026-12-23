@@ -12343,8 +12343,7 @@ const Map<String, String> _en = {
   'legal.closing.advice.note': 'The period is not approved before these are answered. That is done on the page of the adviser\'s engagement.',
   'legal.closing.advice.none': 'An adviser waits for an answer that this period may need as well.',
   'legal.closing.advice.untitled': 'A request of {name}',
-  'legal.closing.advice.withheld':
-      'What it says is shown to whoever may see who is named in the legal centre.',
+  'legal.closing.advice.withheld': 'You may not read what was asked for.',
   'legal.closing.advice.add': 'Add what an adviser asked for',
   'legal.closing.advice.addBody':
       'The period then waits for the answer, which the adviser gets as before.',
@@ -26107,8 +26106,7 @@ const Map<String, String> _ar = {
       'لا تُعتمد الفترة قبل الرد على هذه الطلبات، ويكون الرد في صفحة تكليف المستشار.',
   'legal.closing.advice.none': 'ينتظر أحد المستشارين رداً قد تحتاج إليه هذه الفترة أيضاً.',
   'legal.closing.advice.untitled': 'طلب من {name}',
-  'legal.closing.advice.withheld':
-      'يظهر نص الطلب لمن يحق له الاطلاع على أسماء الأطراف في المركز القانوني.',
+  'legal.closing.advice.withheld': 'لا يحق لك الاطلاع على نص الطلب.',
   'legal.closing.advice.add': 'إضافة ما طلبه مستشار',
   'legal.closing.advice.addBody': 'تنتظر الفترة عندها الرد، ويصل الرد إلى المستشار كما كان.',
   'legal.closing.advice.which': 'ما طُلب',
