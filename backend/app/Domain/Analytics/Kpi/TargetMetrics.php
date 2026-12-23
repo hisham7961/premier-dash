@@ -145,7 +145,7 @@ class TargetMetrics
         $achievedMoney = $achieved->money() ?? Money::zero($context->reportingCurrency);
 
         $percent = $targetMoney->isZero()
-            ? Metric::unavailable(Unavailable::NO_TARGET_SET, 'The target for this period is zero.')
+            ? Metric::unavailable(Unavailable::NO_TARGET_SET, 'The target for this period is zero.', detailAr: 'الهدف لهذه الفترة صفر.')
             : Metric::ok(
                 $achievedMoney->amount
                     ->dividedBy($targetMoney->amount, 6, RoundingMode::HalfUp)
@@ -222,7 +222,9 @@ class TargetMetrics
             'gross_profit' => $this->finance->grossProfit($context),
             default => Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
-                "No progress measure is defined for target metric '{$metricKey}'.",
+                'Nothing here measures progress towards what this target is set on.',
+                ['metric_key' => $metricKey],
+                'لا يوجد هنا ما يقيس التقدّم نحو ما وُضع له هذا الهدف.',
             ),
         };
     }

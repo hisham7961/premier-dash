@@ -381,7 +381,7 @@ final class SimulationEngine
         }
 
         if ($revenueMoney->isZero()) {
-            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue under this scenario.');
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue under this scenario.', detailAr: 'لا إيراد وفق هذا الافتراض.');
         }
 
         $percent = $grossMoney->amount
@@ -448,7 +448,7 @@ final class SimulationEngine
             ], self::BASIS_AR),
             'change_percent' => $from->isZero()
                 // Nought to something is not a percentage rise; it is a start. The money says it.
-                ? Metric::unavailable(Unavailable::NO_ACTIVITY, 'The measured figure is zero, so a percentage change says nothing.')
+                ? Metric::unavailable(Unavailable::NO_ACTIVITY, 'The measured figure is zero, so a percentage change says nothing.', detailAr: 'الرقم المقيس صفر، فلا معنى لنسبة التغيّر.')
                 : Metric::estimated(
                     $change->amount
                         ->dividedBy($from->amount->abs(), 6, RoundingMode::HalfUp)
@@ -577,6 +577,7 @@ final class SimulationEngine
             $none = Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'At this margin no amount of revenue covers the operating expenses: every further sale adds to the loss.',
+                detailAr: 'عند هذا الهامش لا يغطي أي إيراد المصروفاتِ التشغيلية: فكل بيع إضافي يزيد الخسارة.',
             );
 
             return ['revenue' => $none, 'distance' => $none, 'assumes' => $assumes, 'assumes_ar' => $assumesAr];
