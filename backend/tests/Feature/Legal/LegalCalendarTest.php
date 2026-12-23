@@ -29,6 +29,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\LinksALegalEntity;
 use Tests\Support\WritesDatedLegalRecords;
 use Tests\TestCase;
@@ -40,6 +41,7 @@ use Tests\TestCase;
 final class LegalCalendarTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use EngagesAnAdviser;
     use LinksALegalEntity;
     use RefreshDatabase;
     use WritesDatedLegalRecords;
@@ -203,6 +205,26 @@ final class LegalCalendarTest extends TestCase
 
         $this->actingAs($this->reader())->getJson('/api/v1/legal/calendar?entity='.$theirs->id)->assertNotFound();
         $this->actingAs($this->userWith([Permissions::DASHBOARD_VIEW]))->getJson('/api/v1/legal/calendar')->assertForbidden();
+    }
+
+    /** Somebody from outside is told of the days of what was opened to them, and not that there are others. */
+    #[Test]
+    public function an_adviser_is_given_the_days_of_what_their_engagement_opens(): void
+    {
+        $this->matter($this->entity, ['action_deadline' => '2027-01-12', 'hearing_on' => '2027-01-13']);
+        $this->registration($this->entity, '2027-01-15');
+        $this->paper($this->entity, '2027-01-16');
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->entity, ['areas' => ['obligations', 'documents']]);
+
+        $seen = $this->calendar($adviser);
+
+        self::assertSame(['document'], array_values(array_unique(array_map(static fn (array $e): string => $e['kind']['code'], $seen['data']['entries']))));
+        self::assertSame(count($seen['data']['entries']), $seen['meta']['counts']['entries']);
+        self::assertSame(['duty', 'evidence', 'document', 'letter'], array_column($seen['meta']['kinds'], 'code'));
+
+        // Asking for one of the others by its name says no more of it.
+        self::assertSame([], $this->calendar($adviser, '?kinds[]=case')['data']['entries']);
     }
 
     #[Test]

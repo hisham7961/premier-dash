@@ -27,6 +27,9 @@ final class Said
     /** @var list<array<string, mixed>> */
     private array $lines = [];
 
+    /** Whether the line being written is of before the change or of after it. */
+    private ?string $side = null;
+
     public function __construct(
         private readonly User $reader,
         private readonly RecordNames $records,
@@ -171,11 +174,16 @@ final class Said
     /** A company by its name, for a reader who may have it. */
     public function company(mixed $id): self
     {
+        return $this->typed('company', $this->companyNamed($id));
+    }
+
+    public function companyNamed(mixed $id): ?string
+    {
         $id = is_numeric($id) ? (int) $id : null;
 
         return $id === null || ! in_array($id, $this->companies->nameableCompanyIds(), true)
-            ? $this
-            : $this->typed('company', Company::query()->whereKey($id)->value('name'));
+            ? null
+            : Company::query()->whereKey($id)->value('name');
     }
 
     /**
@@ -191,6 +199,30 @@ final class Said
             || ($namesPeople && ! $this->reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES))
                 ? $this
                 : $this->typed($label, $written);
+    }
+
+    /**
+     * One thing before a change and after it, on a line each. Nothing on record is said to be that.
+     *
+     * @param  callable(mixed): mixed  $say  writes the value under its own label
+     */
+    public function moved(string $label, mixed $from, mixed $to, callable $say): self
+    {
+        foreach (['before' => $from, 'after' => $to] as $side => $value) {
+            $this->onThe($side, fn (): mixed => $value === null || $value === [] ? $this->words($label, self::both('nothing_on_record')) : $say($value));
+        }
+
+        return $this;
+    }
+
+    /** Write a line as one of before the change, or of after it. */
+    public function onThe(string $side, callable $write): self
+    {
+        $this->side = $side;
+        $write();
+        $this->side = null;
+
+        return $this;
     }
 
     /** Whoever has this number among the people here. */
@@ -248,11 +280,9 @@ final class Said
     /** @param array<string, mixed> $value */
     private function add(string $label, string $kind, array $value): self
     {
+        $named = ['en' => (string) __('legal_requests.label.'.$label, [], 'en'), 'ar' => (string) __('legal_requests.label.'.$label, [], 'ar')];
         $this->lines[] = [
-            'label' => [
-                'en' => (string) __('legal_requests.label.'.$label, [], 'en'),
-                'ar' => (string) __('legal_requests.label.'.$label, [], 'ar'),
-            ],
+            'label' => $this->side === null ? $named : self::both($this->side.'_the_change', ['what' => $named]),
             'kind' => $kind,
             ...$value,
         ];

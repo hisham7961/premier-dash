@@ -264,7 +264,7 @@ final class ToolRegistry
         // Re-read now, from the server's own user, not from anything carried in the
         // conversation and not from anything the model said.
         if ($permission !== null && ! $context->user->hasPermission($permission)) {
-            throw ToolRefused::notPermitted($permission);
+            throw ToolRefused::notPermitted($permission, $context->user);
         }
 
         if ($context->companies->isEmpty()) {

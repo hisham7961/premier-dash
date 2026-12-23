@@ -22,7 +22,7 @@ export function useNotices(again) {
         if (!item.read_at) api.markRead({ ids: [item.id] }).catch(() => {});
 
         // Opened in another tab, it leaves this one as it is.
-        const company = event.defaultPrevented ? filters.bringIntoView(item.companies ?? []) : null;
+        const company = event.defaultPrevented && !auth.isFromOutside ? filters.bringIntoView(item.companies ?? []) : null;
         if (company === null) return;
 
         const { display_name: shown, name } = auth.companies.find(({ id }) => id === company) ?? {};

@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\Cost\LegalCostEntries;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Modules\WrittenAmount;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalCost;
@@ -216,7 +217,10 @@ class LegalCostController extends Controller
                 'title_ar' => $named ? ($cost->legalCase->title_ar ?? $cost->legalCase->title) : LegalFactKey::MASK,
                 'withheld' => ! $named,
             ],
-            'registration' => $cost->registration === null ? null : ['id' => (int) $cost->registration->id, 'kind' => $cost->registration->kind],
+            'registration' => $cost->registration === null ? null : [
+                'id' => (int) $cost->registration->id,
+                ...array_diff_key(RegistrationDisclosure::visibleTo($reader)->shown($cost->registration), ['number' => true]),
+            ],
             'recorded_by' => $cost->recorder?->name,
             'recorded_at' => $cost->recorded_at?->toIso8601String(),
         ];

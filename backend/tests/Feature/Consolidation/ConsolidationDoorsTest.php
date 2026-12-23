@@ -1,0 +1,329 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Consolidation;
+
+use App\Domain\Access\Permissions;
+use App\Jobs\RunConsolidation;
+use App\Models\Approval;
+use App\Models\Company;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationRun;
+use App\Models\ConsolidationStructure;
+use App\Models\ReportExport;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ConsolidatesAGroup;
+use Tests\TestCase;
+
+/**
+ * Who may see a group, prepare for it and approve, and what somebody without the whole of it is told.
+ */
+final class ConsolidationDoorsTest extends TestCase
+{
+    use ConsolidatesAGroup;
+    use RefreshDatabase;
+
+    private const NAMES = 'api.v1.finance.consolidation.';
+
+    private const BASE = '/api/v1/finance/consolidation';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openAGroup();
+        $this->tradeForAQuarter();
+    }
+
+    // -------------------------------------------------------------- permissions
+
+    /**
+     * Every address costs the key of viewing. Whatever writes costs the key of preparing, a decision the
+     * key of approving, and whatever shows an amount every key a balance sheet asks for.
+     */
+    #[Test]
+    public function every_address_costs_the_keys_it_should(): void
+    {
+        $seen = 0;
+
+        foreach (Route::getRoutes() as $route) {
+            $name = (string) $route->getName();
+
+            if (! str_starts_with($name, self::NAMES)) {
+                continue;
+            }
+
+            $seen++;
+            $short = substr($name, strlen(self::NAMES));
+            $showsAmounts = preg_match('/^groups\.(entries|matches|reports)\./', $short) === 1 && $short !== 'groups.reports.index';
+            $decides = preg_match('/\.(approve|refuse)$/', $short) === 1;
+            // Asking for a report changes no record of the group, and neither does putting one in a file.
+            $prepares = $route->methods()[0] !== 'GET' && ! $decides && ! str_starts_with($short, 'groups.reports.');
+            $asked = [];
+
+            foreach ($route->gatherMiddleware() as $one) {
+                if (is_string($one) && str_starts_with($one, 'permission:')) {
+                    $asked[] = substr($one, 11);
+                }
+            }
+
+            self::assertEqualsCanonicalizing(array_values(array_unique([
+                Permissions::FINANCE_VIEW_CONSOLIDATION,
+                ...$showsAmounts ? self::READS : [],
+                ...$prepares ? [Permissions::FINANCE_PREPARE_CONSOLIDATION] : [],
+                ...$decides ? [Permissions::FINANCE_APPROVE_CONSOLIDATION] : [],
+                ...$short === 'groups.reports.export' ? [Permissions::REPORTS_EXPORT] : [],
+            ])), $asked, $short);
+            self::assertSame(str_ends_with($short, '.approve'), in_array('reauth', $route->gatherMiddleware(), true), $short.' asks for the password again where something is approved, and nowhere else');
+        }
+
+        self::assertSame(60, $seen);
+    }
+
+    #[Test]
+    public function every_other_key_together_opens_none_of_it(): void
+    {
+        $keys = [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION];
+        $stranger = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), $keys)), $this->all());
+
+        self::assertTrue($stranger->can(Permissions::REPORTS_VIEW_COMBINED));
+        $this->actingAs($stranger)->getJson(self::BASE.'/groups')->assertForbidden();
+        $this->actingAs($stranger)->getJson($this->at())->assertForbidden();
+        $this->actingAs($stranger)->postJson($this->at('/reports'), $this->quarter())->assertForbidden();
+    }
+
+    #[Test]
+    public function seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving(): void
+    {
+        $reader = $this->userWith(self::READS, $this->all());
+        $this->actingAs($reader)->getJson($this->at())->assertOk()->assertJsonPath('data.may', [
+            'prepare' => false, 'approve' => false, 'see_figures' => true, 'export' => false, 'lacks' => [],
+        ]);
+        $this->actingAs($reader)->postJson($this->at('/structures'), $this->structure())->assertForbidden();
+        $this->actingAs($reader)->postJson($this->at('/matches/find'), ['from' => '2026-01-01', 'to' => '2026-03-31'])->assertForbidden();
+
+        $waiting = $this->putUp('/structures', $this->structure());
+        $decision = ['seen_digest' => $waiting['approval']['digest']];
+        $this->actingAs($this->preparer)->postJson($this->at('/structures/'.$waiting['id'].'/approve'), $decision)->assertForbidden();
+        $this->actingAs($this->approver)->postJson($this->at('/structures'), $this->structure())->assertForbidden();
+        $this->actingAs($this->approver)->postJson($this->at('/structures/'.$waiting['id'].'/approve'), $decision)->assertOk()->assertJsonPath('data.status.code', ConsolidationStructure::APPROVED);
+    }
+
+    /** The key of consolidation says nothing about an amount, and the page says which keys are wanting. */
+    #[Test]
+    public function without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure(): void
+    {
+        $this->approveTheBasis();
+        $run = $this->report();
+        $reader = $this->userWith(array_values(array_diff(self::READS, [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES])), $this->all());
+
+        $this->actingAs($reader)->getJson($this->at())->assertOk()
+            ->assertJsonPath('data.may.see_figures', false)->assertJsonPath('data.may.lacks.0.key', Permissions::FINANCE_VIEW_PAYROLL_EXPENSES);
+        $this->actingAs($reader)->getJson($this->at('/reports/'.$run->id))->assertForbidden();
+        $this->actingAs($reader)->getJson($this->at('/entries'))->assertForbidden();
+        $this->actingAs($reader)->getJson($this->at('/matches'))->assertForbidden();
+        // The policy and the structure carry no amount.
+        $this->actingAs($reader)->getJson($this->at('/policies'))->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    // -------------------------------------------------------------- the second person
+
+    /** The owner is subject to it as anybody is. */
+    #[Test]
+    public function nobody_approves_what_they_wrote_and_the_owner_does_not_either(): void
+    {
+        $owner = $this->userWith([], $this->all(), isOwner: true);
+
+        foreach ([$this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], $this->all()), $owner] as $both) {
+            $waiting = $this->putUp('/policies', $this->policy(), $both);
+            $at = $this->at('/policies/'.$waiting['id']);
+
+            self::assertFalse($waiting['may']['decide']);
+            $this->actingAs($both)->postJson($at.'/approve', ['seen_digest' => $waiting['approval']['digest']])->assertUnprocessable();
+            self::assertSame(ConsolidationPolicy::WAITING, ConsolidationPolicy::query()->withoutGlobalScopes()->findOrFail($waiting['id'])->status);
+            $this->actingAs($both)->postJson($at.'/take-back')->assertOk();
+            $this->actingAs($both)->deleteJson($at)->assertOk();
+        }
+    }
+
+    /** And whoever sends it back says why. */
+    #[Test]
+    public function what_was_read_is_what_is_approved(): void
+    {
+        $waiting = $this->putUp('/policies', $this->policy());
+        $at = $this->at('/policies/'.$waiting['id']);
+
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => str_repeat('0', 64)])->assertUnprocessable()->assertJsonPath('problems', ['digest_mismatch']);
+        $this->actingAs($this->preparer)->putJson($at, $this->policy(['flows_rate' => ConsolidationPolicy::TRANSACTION_DATE]))->assertUnprocessable()->assertJsonPath('problems', ['it_is_waiting']);
+        $this->actingAs($this->approver)->postJson($at.'/refuse', ['seen_digest' => $waiting['approval']['digest']])->assertUnprocessable()->assertJsonValidationErrors('note');
+        $this->actingAs($this->approver)->postJson($at.'/refuse', ['seen_digest' => $waiting['approval']['digest'], 'note' => 'State the source of the rates.'])->assertOk();
+        self::assertSame(1, Approval::query()->withoutGlobalScopes()->where('consolidation_group_id', $this->group->id)->where('status', 'rejected')->count());
+    }
+
+    // -------------------------------------------------------------- companies somebody does not hold
+
+    #[Test]
+    public function whoever_holds_part_of_a_group_sees_that_part_and_none_of_what_the_whole_rests_on(): void
+    {
+        $this->approveTheBasis();
+        $run = $this->report();
+        $part = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION, Permissions::REPORTS_EXPORT], [$this->head->id]);
+
+        $shown = $this->actingAs($part)->getJson($this->at())->assertOk();
+        $shown->assertJsonPath('data.holds_all', false)->assertJsonPath('data.company_count', 3)->assertJsonPath('data.governs', null)->assertJsonPath('data.in_hand', null);
+        self::assertSame([$this->head->id], array_column($shown->json('data.companies'), 'id'));
+        self::assertStringNotContainsString('Beta Second Company', $shown->getContent());
+
+        $structure = ConsolidationStructure::query()->withoutGlobalScopes()->firstOrFail();
+        $this->actingAs($part)->getJson($this->at('/structures'))->assertOk()->assertJsonCount(0, 'data');
+        $this->actingAs($part)->getJson($this->at('/structures/'.$structure->id))->assertNotFound();
+        $this->actingAs($part)->postJson($this->at('/structures'), $this->structure())->assertNotFound();
+        $this->actingAs($part)->getJson($this->at('/reports/'.$run->id))->assertNotFound();
+        $this->actingAs($part)->postJson($this->at('/reports/'.$run->id.'/export'), ['format' => 'csv'])->assertNotFound();
+
+        $nobody = $this->userWith(self::READS, [$this->otherCompany()->id]);
+        $this->actingAs($nobody)->getJson($this->at())->assertNotFound();
+        $this->actingAs($nobody)->getJson(self::BASE.'/groups')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /** @return array<string, array{0: string, 1: list<string>, 2: list<string>}> */
+    public static function reaches(): array
+    {
+        return [
+            'one company' => [ConsolidationRun::ONE_COMPANY, ['head'], ['head']],
+            'chosen companies' => [ConsolidationRun::COMPANIES, ['head', 'riyals'], ['head', 'riyals']],
+            'one Odoo account' => [ConsolidationRun::ONE_ACCOUNT, ['dollars'], ['dollars', 'riyals']],
+            'chosen Odoo accounts' => [ConsolidationRun::ACCOUNTS, ['head', 'dollars'], ['head', 'dollars', 'riyals']],
+            'the whole group' => [ConsolidationRun::WHOLE_GROUP, [], ['head', 'dollars', 'riyals']],
+        ];
+    }
+
+    /**
+     * @param  list<string>  $chosen
+     * @param  list<string>  $taken
+     */
+    #[Test]
+    #[DataProvider('reaches')]
+    public function a_reader_chooses_what_is_added_and_the_report_keeps_what_was_chosen(string $reach, array $chosen, array $taken): void
+    {
+        Queue::fake();
+        $this->approved(ConsolidationPolicy::class, $this->policy());
+        $reader = $this->userWith(self::READS, $this->all());
+        $isAccount = in_array($reach, [ConsolidationRun::ONE_ACCOUNT, ConsolidationRun::ACCOUNTS], true);
+        $ids = array_map(fn (string $one): int => (int) ($isAccount ? $this->{$one}->odoo_connection_id : $this->{$one}->id), $chosen);
+
+        $asked = $this->actingAs($reader)->postJson($this->at('/reports'), ['kind' => 'combined', 'reach' => $reach, 'ids' => $ids] + $this->quarter())->assertCreated();
+        Queue::assertPushed(RunConsolidation::class, 1);
+        $asked->assertJsonPath('data.reach.code', $reach)->assertJsonPath('data.kind.en', 'Combined view');
+        self::assertEqualsCanonicalizing($ids, ConsolidationRun::query()->findOrFail($asked->json('data.id'))->reach_ids);
+        self::assertCount(count($ids), $asked->json('data.chosen'), 'each is named');
+        self::assertEqualsCanonicalizing(array_map(fn (string $one): int => (int) $this->{$one}->id, $taken), array_map(static fn (array $one): int => $one['company']['id'], $asked->json('data.companies')));
+
+        // The same question again, before it is answered, is the same report.
+        $this->actingAs($reader)->postJson($this->at('/reports'), ['kind' => 'combined', 'reach' => $reach, 'ids' => $ids] + $this->quarter())->assertOk()->assertJsonPath('data.id', $asked->json('data.id'));
+        Queue::assertPushed(RunConsolidation::class, 1);
+    }
+
+    /** Never answered with the companies that are left. */
+    #[Test]
+    public function a_question_that_names_a_company_somebody_does_not_hold_is_answered_by_nothing(): void
+    {
+        Queue::fake();
+        $this->approved(ConsolidationPolicy::class, $this->policy());
+        $reader = $this->userWith(self::READS, [$this->head->id, $this->riyals->id]);
+        $ask = fn (string $reach, array $ids) => $this->actingAs($reader)->postJson($this->at('/reports'), ['kind' => 'combined', 'reach' => $reach, 'ids' => $ids] + $this->quarter());
+
+        $ask(ConsolidationRun::COMPANIES, [$this->head->id, $this->dollars->id])->assertNotFound();
+        $ask(ConsolidationRun::ONE_COMPANY, [$this->dollars->id])->assertNotFound();
+        $ask(ConsolidationRun::ONE_ACCOUNT, [$this->dollars->odoo_connection_id])->assertNotFound();
+        $ask(ConsolidationRun::WHOLE_GROUP, [])->assertNotFound();
+        self::assertSame(0, ConsolidationRun::query()->withoutGlobalScopes()->count());
+        Queue::assertNothingPushed();
+
+        $ask(ConsolidationRun::COMPANIES, [$this->head->id, $this->riyals->id])->assertCreated();
+    }
+
+    /** These keys are about a group. What else a company has stays behind the keys and the grants it had. */
+    #[Test]
+    public function the_keys_of_consolidation_open_no_other_record_and_no_other_company(): void
+    {
+        $holder = $this->userWith([Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], [$this->head->id]);
+
+        $this->actingAs($holder)->getJson('/api/v1/invoices')->assertForbidden();
+        $this->actingAs($holder)->getJson('/api/v1/exports')->assertForbidden();
+        self::assertSame([$this->head->id], array_column($this->actingAs($holder)->getJson(self::BASE.'/options')->assertOk()->json('data.companies'), 'id'));
+        $this->actingAs($holder)->postJson(self::BASE.'/groups', ['name' => 'Another', 'head_company_id' => $this->head->id, 'company_ids' => [$this->dollars->id]])->assertNotFound();
+    }
+
+    // -------------------------------------------------------------- the file
+
+    #[Test]
+    public function the_file_goes_through_the_one_pipeline_and_costs_the_keys_of_both(): void
+    {
+        Storage::fake((string) config('premier.exports.disk', 'local'));
+        $this->approveTheBasis();
+        $run = $this->report();
+        $at = $this->at('/reports/'.$run->id.'/export');
+
+        $this->actingAs($this->preparer)->postJson($at, ['format' => 'csv'])->assertForbidden();
+        $clerk = $this->userWith([...self::READS, Permissions::REPORTS_EXPORT], $this->all());
+        $made = $this->actingAs($clerk)->postJson($at, ['format' => 'csv'])->assertCreated();
+
+        $export = ReportExport::query()->withoutGlobalScopes()->findOrFail($made->json('data.id'));
+        self::assertSame('formal_consolidation', $export->filters['view']);
+        self::assertEqualsCanonicalizing($this->all(), $export->filters['companies']);
+
+        $url = (string) parse_url((string) $made->json('data.download_url'), PHP_URL_PATH);
+        $file = $this->actingAs($clerk)->get($url)->assertOk()->streamedContent();
+        self::assertStringContainsString('5683.100', $file, 'the bank of all three');
+        self::assertStringContainsString('A formal consolidation under the approved structure', $file);
+        self::assertStringContainsString('This report is incomplete.', $file);
+
+        // Whoever lost a company since has lost the file.
+        $clerk->companies()->sync([$this->head->id]);
+        self::assertGreaterThanOrEqual(400, $this->actingAs($clerk->fresh())->get($url)->getStatusCode());
+    }
+
+    // --------------------------------------------------------------
+
+    private function at(string $path = ''): string
+    {
+        return self::BASE.'/groups/'.$this->group->id.$path;
+    }
+
+    /** @return list<int> */
+    private function all(): array
+    {
+        return [(int) $this->head->id, (int) $this->dollars->id, (int) $this->riyals->id];
+    }
+
+    /** A company of the first account that belongs to no group. */
+    private function otherCompany(): Company
+    {
+        return Company::query()->withoutGlobalScopes()->where('odoo_connection_id', $this->head->odoo_connection_id)->whereKeyNot($this->head->id)->firstOrFail();
+    }
+
+    /** @return array<string, string> */
+    private function quarter(): array
+    {
+        return ['kind' => 'combined', 'reach' => ConsolidationRun::WHOLE_GROUP, 'from' => '2026-01-01', 'to' => '2026-03-31'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $given
+     * @return array<string, mixed> as its author sees it once it waits
+     */
+    private function putUp(string $papers, array $given, ?User $by = null): array
+    {
+        $by ??= $this->preparer;
+        $id = $this->actingAs($by)->postJson($this->at($papers), $given)->assertCreated()->json('data.id');
+
+        return $this->actingAs($by)->postJson($this->at($papers.'/'.$id.'/put-up'))->assertOk()->json('data');
+    }
+}

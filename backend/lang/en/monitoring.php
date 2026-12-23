@@ -894,6 +894,8 @@ return [
         'already_done' => 'This work is already finished.',
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
+        'evidence_is_for_finished_work' => 'What was done, and the paper that shows it, are given when the work is finished.',
+        'unknown:completion_document' => 'That document is not in this entity\'s file.',
         'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
         'the_person_is_from_outside' => 'That person is an outside adviser. The business\'s own work stays with its own people; ask an adviser for a verdict instead.',
         'this_stays_with_the_adviser' => 'This was asked of one adviser. To ask another, ask them from their own engagement.',

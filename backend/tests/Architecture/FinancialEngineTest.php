@@ -67,6 +67,8 @@ final class FinancialEngineTest extends TestCase
         // wrong by a coin a month and nobody notices until two entities disagree.
         'Domain/Legal/CrossBorder',
         'Domain/Reconciliation',
+        // The books of a group translated, added together and set against each other, to the last place.
+        'Domain/Consolidation',
     ];
 
     /**
@@ -85,6 +87,25 @@ final class FinancialEngineTest extends TestCase
     private const PRESENTERS = [
         'Http',
     ];
+
+    /**
+     * Rooms that work money out in PHP and are given no leave to total a column of it.
+     *
+     * The legal officer: a penalty between two figures, what opening in a place would cost, a
+     * turnover set against the limit that calls for an audit. All of it is held in `Money` and in
+     * decimals, and none of it sums a money column outside the paths `ENGINE` names, so it stands
+     * here: `ENGINE` is also the list Rule 1 lets through, and nothing here needs letting through.
+     *
+     * The whole domain and not a list of its folders. The ban once stopped at three of them, a
+     * turnover was compared with a legal limit as a float in a fourth, and nothing said so.
+     */
+    private const WORKED_OUT_IN_PHP = [
+        'Domain/Legal',
+    ];
+
+    /** The ways a float is written: a cast, a function, a conversion, a parameter and a result. */
+    private const FLOAT = '/\(\s*(?:float|double)\s*\)|\b(?:floatval|doubleval)\s*\(|->toFloat\s*\('
+        .'|(?<![\w$])float(?:\|\w+)*\s+\$|:\s*\??(?:\w+\|)*float\b/';
 
     /**
      * Columns that hold money, as the migrations spell them.
@@ -147,6 +168,8 @@ final class FinancialEngineTest extends TestCase
      * that money "never passes through a float on the way out", and the way out was the one
      * place the scan did not look.
      *
+     * And it covers the whole of the legal officer, see {@see self::WORKED_OUT_IN_PHP}.
+     *
      * The allowance exists because three quantities in these layers genuinely are not money,
      * and writing them in decimal would be a cost with no reader. Each entry says which, and
      * the test fails if an entry stops being true, so the list cannot rot into a blanket
@@ -155,32 +178,65 @@ final class FinancialEngineTest extends TestCase
     #[Test]
     public function money_never_passes_through_a_float(): void
     {
-        $float = '/\(float\)|\bfloatval\s*\(|(?<![\w$])float\s+\$|:\s*\??float\b/';
+        $withAFloat = [];
 
-        $unexplained = [];
-        $stale = [];
-
-        foreach ([...self::ENGINE, ...self::PRESENTERS] as $directory) {
+        foreach ([...self::ENGINE, ...self::PRESENTERS, ...self::WORKED_OUT_IN_PHP] as $directory) {
             foreach (self::sourcesIn($directory) as $path => $source) {
-                $relative = self::relative($path);
-                $hasFloat = preg_match($float, self::withoutComments($source)) === 1;
-                $allowed = array_key_exists($relative, self::FLOAT_IS_NOT_MONEY);
-
-                if ($hasFloat && ! $allowed) {
-                    $unexplained[] = $relative;
-                }
-
-                if ($allowed && ! $hasFloat) {
-                    $stale[] = $relative;
+                if (self::holdsAFloat($source)) {
+                    // By name, because a folder of the legal officer may stand in two of the lists.
+                    $withAFloat[self::relative($path)] = true;
                 }
             }
         }
+
+        $unexplained = array_keys(array_diff_key($withAFloat, self::FLOAT_IS_NOT_MONEY));
+        $stale = array_keys(array_diff_key(self::FLOAT_IS_NOT_MONEY, $withAFloat));
 
         self::assertSame([], $unexplained, 'these layers compute money, and a float cannot hold it');
 
         // The other direction, which is what stops the list becoming a habit: an entry whose
         // float has since gone is an exception nobody needs, and it goes.
         self::assertSame([], $stale, 'these entries no longer have a float in them — delete them');
+    }
+
+    /**
+     * The ban is worth what it looks at and what it recognises, so both are asked of it here.
+     *
+     * A folder that was renamed would be scanned as an empty one and pass for ever, and the
+     * examples are the comparison this rule once missed and the other ways of writing the same.
+     */
+    #[Test]
+    public function the_ban_looks_at_rooms_that_exist_and_knows_a_float_however_it_is_written(): void
+    {
+        foreach ([...self::ENGINE, ...self::PRESENTERS, ...self::WORKED_OUT_IN_PHP] as $directory) {
+            self::assertNotEmpty(iterator_to_array(self::sourcesIn($directory)), "{$directory} holds no source, so the ban looks at nothing there.");
+        }
+
+        foreach ([
+            '$low = (float) $profile->turnoverBandLow;',
+            '$low = ( double ) $profile->turnoverBandLow;',
+            'return floatval($threshold) <= $low;',
+            'return $limit->toFloat() <= $low;',
+            'function over(float $limit) {}',
+            'function over(float|int $limit) {}',
+            'function limit(): ?float {}',
+            'function limit(): int|float {}',
+        ] as $written) {
+            self::assertTrue(self::holdsAFloat('<?php '.$written), "The ban does not see this one: {$written}");
+        }
+
+        foreach ([
+            '$low = BigDecimal::of($profile->turnoverBandLow);',
+            '// A (float) in a comment is about a float and is not one.',
+            'if (is_float($entry)) { return false; }',
+        ] as $written) {
+            self::assertFalse(self::holdsAFloat('<?php '.$written), "The ban takes this for a float: {$written}");
+        }
+    }
+
+    private static function holdsAFloat(string $source): bool
+    {
+        return preg_match(self::FLOAT, self::withoutComments($source)) === 1;
     }
 
     /**
@@ -238,6 +294,11 @@ final class FinancialEngineTest extends TestCase
         // asked of it is whether the rate recorded was zero. Rewriting the comparison in
         // decimal would move the conversion, not remove it.
         'Domain/Tax/TaxClassification.php' => 'a tax rate off the wire',
+
+        // How sure of itself a model says it is about a rule it proposes, asked only whether it lies
+        // between nought and one. It is stored as it was written and no figure is made of it.
+        'Domain/Legal/LegalRuleRegistry.php' => 'a confidence between nought and one',
+        'Domain/Legal/Packs/Research/DraftWriter.php' => 'a confidence between nought and one',
 
         // ── app/Http, which Rule 2 covers through PRESENTERS ──────────────────────────────
         //

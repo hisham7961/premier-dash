@@ -34,6 +34,14 @@ final class ReportPackages
     /** What an outside accountant or lawyer needs to start on one legal person, over a period. */
     public const ADVISOR = 'advisor_pack';
 
+    /**
+     * What one file of a kind can hold and another need not, beside the reports it carries. Named among
+     * those, so that whoever may not have it is refused that file and not every one of its kind.
+     */
+    public const TAX_NUMBERS = 'tax_numbers';
+
+    private const PARTS = [self::TAX_NUMBERS => Permissions::TAX_VIEW_REGISTRATIONS];
+
     /** @var list<string> */
     public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER, self::EVIDENCE, self::ADVISOR];
 
@@ -61,8 +69,9 @@ final class ReportPackages
      * The whole or nothing: a package is one file, and a file with some of its tables taken out for
      * one reader would be a different package under the same name.
      *
-     * @param  list<string>  $carries  the reports whose figures this one happens to hold, where that
-     *                                 is not the same for every one of its kind
+     * @param  list<string>  $carries  the reports whose figures this one happens to hold, and the parts
+     *                                 of {@see self::PARTS}, where that is not the same for every one
+     *                                 of its kind
      */
     public static function permits(string $key, User $user, array $carries = []): bool
     {
@@ -87,7 +96,7 @@ final class ReportPackages
      */
     public static function whatIsMissing(string $key, User $user, array $carries = []): ?string
     {
-        return $user->firstMissing(Permissions::filesNeed(self::permissions($key))) ?? self::whatItsReportsLack($key, $user, $carries);
+        return $user->firstMissing(Permissions::filesNeed([...self::permissions($key), ...self::parts($carries)])) ?? self::whatItsReportsLack($key, $user, $carries);
     }
 
     /**
@@ -97,7 +106,7 @@ final class ReportPackages
      */
     public static function whatReadingLacks(string $key, User $user, array $carries = []): ?string
     {
-        return $user->firstMissing(array_merge(...array_map(Permissions::figuresNeed(...), self::permissions($key))))
+        return $user->firstMissing(array_merge(...array_map(Permissions::figuresNeed(...), [...self::permissions($key), ...self::parts($carries)])))
             ?? self::whatItsReportsLack($key, $user, $carries);
     }
 
@@ -114,7 +123,7 @@ final class ReportPackages
      */
     private static function permitsReportsIn(string $key, User $user, array $carries): bool
     {
-        foreach ([...self::reports($key), ...$carries] as $report) {
+        foreach ([...self::reports($key), ...self::reportsAmong($carries)] as $report) {
             if (! ReportCatalogue::has($report) || ! ReportCatalogue::get($report)->permits($user)) {
                 return false;
             }
@@ -126,7 +135,7 @@ final class ReportPackages
     /** @param  list<string>  $carries */
     private static function whatItsReportsLack(string $key, User $user, array $carries): ?string
     {
-        foreach ([...self::reports($key), ...$carries] as $report) {
+        foreach ([...self::reports($key), ...self::reportsAmong($carries)] as $report) {
             $lacks = ReportCatalogue::has($report) ? ReportCatalogue::get($report)->whatIsMissing($user) : null;
 
             if ($lacks !== null) {
@@ -135,6 +144,24 @@ final class ReportPackages
         }
 
         return null;
+    }
+
+    /**
+     * @param  list<string>  $carries
+     * @return list<string> the permissions of the parts named among what a file carries
+     */
+    private static function parts(array $carries): array
+    {
+        return array_values(array_intersect_key(self::PARTS, array_flip($carries)));
+    }
+
+    /**
+     * @param  list<string>  $carries
+     * @return list<string>
+     */
+    private static function reportsAmong(array $carries): array
+    {
+        return array_values(array_diff($carries, array_keys(self::PARTS)));
     }
 
     /** @return list<string> what is in it, by the permissions it is declared behind */

@@ -384,6 +384,19 @@ final class CompanyContext
     }
 
     /**
+     * Every company an answer may be about, whichever one is being looked at.
+     *
+     * The whole grant, for a reader. For work done on nobody's behalf there is no grant, and it is the
+     * companies the work was given.
+     *
+     * @return list<int>
+     */
+    public function heldIds(): array
+    {
+        return $this->onNobodysBehalf ? $this->ids() : array_values(array_map(intval(...), $this->grantedIds()));
+    }
+
+    /**
      * Every company this user may reach, whatever they are currently looking at.
      *
      * The distinction matters for configuration. Since V3 §7 the analytical scope narrows to

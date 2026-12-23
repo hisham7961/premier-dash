@@ -79,6 +79,7 @@ and held by `ModuleBoundaryTest`.
 | `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
 | `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |
+| `Consolidation` | Adding the books of a group's companies together across Odoo accounts: who belongs and how, the policy, the group's accounts, verified dealings, the group's own entries, and each report with every part it is made of | `Access`, `Approvals`, `Money`, `Reporting` |
 | `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
 | `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
 | `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money` |
@@ -105,6 +106,13 @@ the vault without writing to it.
 and their citations rather than from a model's memory of the law. Also one-way: `Legal` knows
 nothing about a model, and the tools import only `Legal\Workspace`, whose readings decide what may
 leave — no sensitive fact value, no stored rule trace — before a tool ever sees it.
+
+`Consolidation` is the one place where figures of several Odoo accounts are added together. It is
+asked for on purpose, costs three permissions of its own and the holding of every company in it, and
+rests on what one person put up and another approved. Everything else keeps companies and accounts
+apart as before. It reads the mirrored ledgers through `Reporting\Statements`, and what the registers
+of legal entities know comes to it through two ports answered in `app/Providers/Consolidation`, so it
+imports neither `Legal` nor `Odoo`.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the

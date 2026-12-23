@@ -21,7 +21,8 @@ import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { ENGAGEMENT_TONES, LICENCE_TONES } from '../../lib/advice.js';
-import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { formatDate, formatDateRange, formatDateTime } from '../../lib/format.js';
+import { inOneLine } from '../../lib/legalDuty.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
@@ -68,7 +69,8 @@ const takeBack = () => ({
 const facts = computed(() => [
     { key: 'signs', label: t('legal.adviser.signsInAs'), value: adviser.value.signs_in_as },
     { key: 'role', label: t('legal.adviser.role'), value: name(adviser.value.role) },
-    { key: 'account', label: t('legal.adviser.account'), value: adviser.value.active ? t('legal.adviser.inUse') : t('legal.adviser.blocked'), sentence: true },
+    // An account nobody has opened is what the notice above is about.
+    { key: 'account', label: t('legal.adviser.standing'), value: adviser.value.active ? (isWaited.value ? null : t('legal.adviser.inUse')) : t('legal.adviser.blocked'), sentence: true },
     { key: 'invited', label: t('legal.adviser.invitedBy'), value: invitation.value && t('legal.adviser.byOn', { who: asWritten(invitation.value.invited_by), at: when(invitation.value.invited_at) }), sentence: true },
     { key: 'accepted', label: t('legal.adviser.openedOn'), value: invitation.value?.accepted_at && when(invitation.value.accepted_at) },
 ]);
@@ -78,7 +80,6 @@ const facts = computed(() => [
 const columns = computed(() => [
     { key: 'entity', label: t('legal.adviser.entity'), primary: true, prose: true },
     { key: 'purpose', label: t('legal.adviser.engage.purpose'), prose: true },
-    { key: 'days', label: t('legal.adviser.daysOf'), nowrap: true },
     { key: 'state', label: t('legal.adviser.standing') },
 ]);
 const open = (one) => ({ name: 'legal.engagement', params: { entity: one.entity.id, engagement: one.id } });
@@ -91,7 +92,7 @@ const licences = computed(() => adviser.value.standings.map((one) => ({
     of: one,
     name: inLocale(one, 'body', locale.value),
     about: [
-        formatList([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)].filter(Boolean), locale.value),
+        inOneLine([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)], locale.value),
         one.valid_until ? formatDateRange(one.valid_from, one.valid_until, locale.value) : t('legal.adviser.licence.noEnd', { date: day(one.valid_from) }),
         t('legal.adviser.licence.shown', { who: asWritten(one.attested_by), date: day(one.attested_at), what: asWritten(one.attested_on) }),
         one.withdrawn_because && t('legal.adviser.licence.offBecause', { why: asWritten(one.withdrawn_because) }),
@@ -152,8 +153,12 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
                 <router-link :to="open(row)" class="name" @click.stop><bdi>{{ name(row.entity) }}</bdi></router-link>
                 <span class="under">{{ name(row.discipline_label) }}</span>
               </template>
-              <template #cell-purpose="{ row }"><bdi>{{ row.purpose }}</bdi></template>
-              <template #cell-days="{ row }"><span class="figures">{{ isolateFigures(formatDateRange(row.from, row.until, locale)) }}</span></template>
+              <template #cell-purpose="{ row }">
+                <span class="cell">
+                  <bdi>{{ row.purpose }}</bdi>
+                  <span class="under">{{ isolateFigures(formatDateRange(row.from, row.until, locale)) }}</span>
+                </span>
+              </template>
               <template #cell-state="{ row }"><StatusChip :tone="ENGAGEMENT_TONES[row.state]" :label="name(row.state_label)" /></template>
             </DataTable>
           </PageSection>
@@ -171,7 +176,7 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
           </PageSection>
         </div>
 
-        <PageSection :title="t('legal.adviser.account')" class="column">
+        <PageSection :title="t('legal.adviser.account')">
           <FactList :facts="facts" />
         </PageSection>
       </div>
@@ -194,6 +199,7 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
 .name { font-weight: 600; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.cell { display: inline-block; }
 @media (min-width: 1100px) {
     .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
 }
