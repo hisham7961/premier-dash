@@ -21,6 +21,7 @@ import 'each_company.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'report_line.dart';
 import 'searched_list.dart';
@@ -51,11 +52,7 @@ class _CasesScreenState extends State<CasesScreen> {
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_obligations') ?? false
-          ? FloatingActionButton.extended(
-              onPressed: () => _file.currentState?.open(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.case.open')),
-            )
+          ? MainButton(strings('legal.case.open'), () => _file.currentState?.open)
           : null,
       regions: (context, subject) {
         final desk = deskOf(subject, widget.auth, widget.filters);

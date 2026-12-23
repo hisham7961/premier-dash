@@ -5,6 +5,7 @@
  * A topic nobody has a rule on is named under the table. In it, rows of nothing would bury the rows
  * that say something.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import { computed } from 'vue';
 import { formatList } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
@@ -25,7 +26,8 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
 
 <template>
   <div>
-    <div v-if="said.length > 0" class="rules">
+    <FirstFew v-if="said.length > 0" v-slot="{ rows }" :rows="said" :most="6">
+    <div class="rules">
       <table>
         <thead>
           <tr>
@@ -34,7 +36,7 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
           </tr>
         </thead>
         <tbody>
-          <tr v-for="topic in said" :key="topic.key">
+          <tr v-for="topic in rows" :key="topic.key">
             <th scope="row">{{ topic.label }}</th>
             <td v-for="one in topic.rules" :key="one.place" :class="{ silent: one.count === 0 }">
               {{ one.count > 0 ? tn('legal.expansion.rulesOnFile', one.count) : t('legal.expansion.saysNothing') }}
@@ -43,6 +45,7 @@ const unsaid = computed(() => topics.value.filter((topic) => !said.value.include
         </tbody>
       </table>
     </div>
+    </FirstFew>
     <p v-if="unsaid.length > 0" class="unsaid">{{ t('legal.expansion.topicsUnsaid', { topics: formatList(unsaid, locale) }) }}</p>
   </div>
 </template>

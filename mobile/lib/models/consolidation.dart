@@ -57,7 +57,7 @@ String asCell(Strings strings, Object? word) {
 String inSentence(Strings strings, Object? word) {
   final words = said(strings, word);
 
-  return words.isEmpty ? words : '${words[0].toLowerCase()}${words.substring(1)}';
+  return amidLine(words);
 }
 
 List<Named> choicesOf(Strings strings, Object? words) => [

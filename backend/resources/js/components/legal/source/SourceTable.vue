@@ -56,7 +56,7 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
     </UiField>
   </FilterBar>
   <div class="framed">
-    <DataTable :columns="columns" :rows="rows" :row-to="addressOf" :empty-text="t('legal.source.noneMatch')">
+    <DataTable :columns="columns" :rows="rows" :most="10" :row-to="addressOf" :empty-text="t('legal.source.noneMatch')">
       <template #cell-name="{ row }">
         <router-link :to="addressOf(row)" class="name" @click.stop><bdi>{{ nameOf(row) }}</bdi></router-link>
         <span class="under">{{ inOneLine([placeOf(row), said(row.worded.kind, locale)], locale) }}</span>

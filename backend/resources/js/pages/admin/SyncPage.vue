@@ -17,6 +17,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import FirstFew from '../../components/FirstFew.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
@@ -76,17 +77,25 @@ const accountOptions = computed(() => (payload.value?.accounts ?? []).map((accou
 const blocking = computed(() => payload.value?.blocking ?? null);
 const setupLink = computed(() => ({ path: '/admin/odoo', query: { connection: String(payload.value?.connection?.id ?? '') } }));
 const firstReading = computed(() => payload.value?.first_reading ?? null);
-const steps = computed(() => payload.value?.steps ?? []);
+/** What fails or lags first, so that nothing that wants somebody waits behind a press. */
+const HOW_BAD = { failing: 0, stale: 1, never_synced: 2, never: 2 };
+const worstFirst = (rows, badness) => [...rows].sort((a, b) => badness(a) - badness(b));
+const steps = computed(() => worstFirst(payload.value?.steps ?? [], ({ state }) => HOW_BAD[state] ?? 3));
 const notOffered = computed(() => payload.value?.not_offered ?? []);
 const jobs = computed(() => payload.value?.recent_jobs ?? []);
 const errorRows = computed(() => errors.data.value?.data ?? []);
+
+/** So many rows of each table are in view, and every one that failed. */
+const IN_VIEW = 8;
+const many = (rows, wants) => Math.max(IN_VIEW, rows.filter(wants).length);
 
 const running = ref(false);
 const failedSteps = computed(() => meta.value?.failed_steps ?? []);
 const activeRun = computed(() => payload.value?.active_run ?? null);
 const lastRun = computed(() => payload.value?.last_run ?? null);
 const history = computed(() => payload.value?.historical_import ?? null);
-const checks = computed(() => completeness.data.value?.data ?? []);
+const HOW_INCOMPLETE = { danger: 0, warning: 1, info: 2, neutral: 3 };
+const checks = computed(() => worstFirst(completeness.data.value?.data ?? [], ({ status }) => HOW_INCOMPLETE[CHECK_TONES[status]] ?? 4));
 const checksMeta = computed(() => completeness.data.value?.meta ?? null);
 const canRun = computed(() => auth.can('admin.run_sync'));
 
@@ -517,7 +526,7 @@ onMounted(async () => {
             </UiCard>
 
             <UiCard :title="t('admin.sync.step')" :padded="false">
-                <DataTable :columns="stepColumns" :rows="steps" row-key="step_key">
+                <DataTable :columns="stepColumns" :rows="steps" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
                     <template #cell-step_key="{ row }">
                         <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
                     </template>
@@ -568,13 +577,15 @@ onMounted(async () => {
             </UiCard>
 
             <UiCard v-if="notOffered.length" :title="t('admin.sync.notOffered.title')" :subtitle="t('admin.sync.notOffered.hint')">
-                <p v-for="row in notOffered" :key="row.step_key" class="t-body-sm">
-                    {{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}
-                </p>
+                <FirstFew v-slot="{ rows: shown }" :rows="notOffered" :most="IN_VIEW">
+                    <p v-for="row in shown" :key="row.step_key" class="t-body-sm">
+                        {{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}
+                    </p>
+                </FirstFew>
             </UiCard>
 
             <UiCard :title="t('admin.sync.lastRun')" :padded="false">
-                <DataTable :columns="jobColumns" :rows="jobs">
+                <DataTable :columns="jobColumns" :rows="jobs" :most="IN_VIEW">
                     <template #cell-step_key="{ row }">
                         <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
                     </template>
@@ -606,6 +617,7 @@ onMounted(async () => {
                 <DataTable
                     :columns="checkColumns"
                     :rows="checks"
+                    :most="many(checks, ({ status }) => CHECK_TONES[status] === 'danger')"
                     :loading="completeness.isLoading.value && !checks.length"
                     :empty-text="t('admin.sync.completeness.none')"
                 >
@@ -631,6 +643,7 @@ onMounted(async () => {
                 <DataTable
                     :columns="errorColumns"
                     :rows="errorRows"
+                    :most="IN_VIEW"
                     :loading="errors.isLoading.value && !errorRows.length"
                     :empty-text="t('admin.sync.noErrors')"
                 >

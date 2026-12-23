@@ -191,6 +191,7 @@ const grouped = computed(() => {
         .map(([group, items]) => ({ group, items }));
 });
 
+const heldOf = (items) => { const { held, total } = summarise(items, chosenState); return { held: n(held), total: n(total) }; };
 const groupLabel = (group) => t(`permissions.group.${group}`, {}, group);
 
 const optionsFor = (row) => [
@@ -378,8 +379,12 @@ async function save() {
 
             <CompanyGrants :person="chosen" :may="!readOnly" @changed="reload()" />
 
-            <section v-for="block in grouped" :key="block.group" class="block">
-                <h2 class="t-h4 block__title">{{ groupLabel(block.group) }}</h2>
+            <!-- Closed with their count while everything is asked for. What was changed here and not saved stays open. -->
+            <details v-for="block in grouped" :key="`${filter}:${block.group}`" class="block" :open="filter !== ALL || block.items.some(changed)">
+                <summary>
+                    <h2 class="t-h4 block__title">{{ groupLabel(block.group) }}</h2>
+                    <span class="block__held">{{ isolateFigures(t('permissions.heldOf', heldOf(block.items))) }}</span>
+                </summary>
 
                 <ul class="perms">
                     <li
@@ -426,7 +431,7 @@ async function save() {
                         </div>
                     </li>
                 </ul>
-            </section>
+            </details>
 
             <p v-if="grouped.length === 0" class="t-body closing">{{ t('permissions.filterEmpty') }}</p>
 
@@ -476,8 +481,12 @@ async function save() {
 }
 .reach__note { margin: 10px 0 0; color: var(--text-subtle); }
 
-.block { display: grid; gap: 6px; }
-.block__title { margin: 4px 0 0; }
+.block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-height: 44px; padding-block: 9px; border-block-end: 1px solid var(--border); cursor: pointer; }
+.block summary::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--text-muted); border-block-end: 1.5px solid var(--text-muted); transform: translateY(-3px) rotate(45deg); }
+.block[open] summary { border-block-end-color: transparent; }
+.block[open] summary::before { transform: translateY(1px) rotate(225deg); }
+.block__title { margin: 0; }
+.block__held { color: var(--text-muted); font-size: 13.5px; }
 
 .perms {
     list-style: none;

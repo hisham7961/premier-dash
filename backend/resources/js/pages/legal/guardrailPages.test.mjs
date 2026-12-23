@@ -247,7 +247,7 @@ test('a decision that waits says on its own page when more people are asked, and
     const answer = () => ({ data: { ...waiting({ escalates_at: '2099-01-01T00:00:00Z', escalated }), trace: meets(), approvals: [] } });
     const answers = { '/legal/guardrails/decisions/3': answer, 'POST /legal/guardrails/decisions/3/escalation': () => { escalated = true; return { data: {} }; } };
 
-    assert.match(await read('/legal/guardrails/decisions/3', answers, { permissions: ['legal.view'] }), /Goes to more people at Jan 01, 2099, 03:00 if nobody answers\.(?![\s\S]*Ask more people)/);
+    assert.match(await read('/legal/guardrails/decisions/3', answers, { permissions: ['legal.view'] }), /Goes to more people at Jan 1, 2099, 03:00 if nobody answers\.(?![\s\S]*Ask more people)/);
 
     await using('/legal/guardrails/decisions/3', answers, { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
         await page.click('Ask more people');

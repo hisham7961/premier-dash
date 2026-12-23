@@ -7,6 +7,7 @@
  * offered as a choice.
  */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import PageSection from '../../PageSection.vue';
 import UiSwitch from '../../UiSwitch.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -33,18 +34,18 @@ const choose = (code, on) => emit('choose', on ? [...props.chosen, code] : props
 
 <template>
   <PageSection :title="t('legal.centre.twoPeople')" :subtitle="t('legal.centre.twoPeopleIntro')">
-    <ul class="list">
-      <li v-for="one in offered" :key="one.code">
+    <FirstFew v-slot="{ rows }" :rows="offered" :most="8"><ul class="list">
+      <li v-for="one in rows" :key="one.code">
         <div class="list__what">
           <UiSwitch :model-value="chosen.includes(one.code)" :disabled="isClosed(one)" :label="said(one, locale)" @update:model-value="choose(one.code, $event)" />
           <p v-if="why(one)" class="list__why">{{ why(one) }}</p>
         </div>
         <span v-if="!why(one)" class="list__who">{{ isolateFigures(tn('legal.centre.people', one.who_may_decide)) }}</span>
       </li>
-    </ul>
+    </ul></FirstFew>
     <template v-if="fixed.length > 0">
       <p class="always">{{ t('legal.centre.always') }}</p>
-      <ul class="names"><li v-for="one in fixed" :key="one.code">{{ said(one, locale) }}</li></ul>
+      <FirstFew v-slot="{ rows }" :rows="fixed" :most="6"><ul class="names"><li v-for="one in rows" :key="one.code">{{ said(one, locale) }}</li></ul></FirstFew>
     </template>
   </PageSection>
 </template>

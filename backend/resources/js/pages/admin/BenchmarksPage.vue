@@ -283,7 +283,7 @@ onMounted(() => {
                 />
 
                 <UiCard padded class="table-card">
-                    <DataTable :columns="sampleColumns" :rows="sampleRows" row-key="id">
+                    <DataTable :columns="sampleColumns" :rows="sampleRows" row-key="id" :most="8">
                         <template #cell-count="{ row }">
                             <span dir="ltr">{{ formatNumber(row.count, { locale }) }}</span>
                         </template>
@@ -294,7 +294,7 @@ onMounted(() => {
                 </UiCard>
 
                 <UiCard v-if="failureRows.length" padded class="table-card">
-                    <DataTable :columns="failureColumns" :rows="failureRows" row-key="id">
+                    <DataTable :columns="failureColumns" :rows="failureRows" row-key="id" :most="8">
                         <template #cell-count="{ row }">
                             <span dir="ltr">{{ formatNumber(row.count, { locale }) }}</span>
                         </template>
@@ -303,7 +303,8 @@ onMounted(() => {
 
                 <!-- What each measure means and how it is scored, in the engine's own words. -->
                 <UiCard padded class="catalogue">
-                    <h2 class="t-label">{{ t('benchmarks.measures') }}</h2>
+                    <details>
+                    <summary class="t-label catalogue__open">{{ t('benchmarks.measures') }}</summary>
                     <dl class="catalogue__rows">
                         <template v-for="measure in measures" :key="measure.key">
                             <dt>
@@ -317,6 +318,7 @@ onMounted(() => {
                             <dd dir="auto">{{ locale === 'ar' ? measure.scored_by_ar : measure.scored_by }}</dd>
                         </template>
                     </dl>
+                    </details>
                 </UiCard>
             </template>
 
@@ -558,6 +560,7 @@ onMounted(() => {
 .covers { color: var(--text-muted); font-size: 0.8125rem; }
 
 .catalogue { margin-block-start: 1rem; }
+.catalogue__open { cursor: pointer; }
 .catalogue__rows {
     display: grid;
     grid-template-columns: auto 1fr;

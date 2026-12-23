@@ -29,7 +29,7 @@ import { isolateFigures } from '../../components/figureText.js';
 const { t, tn, locale } = useI18n();
 
 const { query, params, setPage, setPerPage, setFilter } = useListQuery({
-    defaults: { per_page: 50, action: null, from: null, to: null },
+    defaults: { per_page: 25, action: null, from: null, to: null },
     onChange: () => load(),
 });
 
@@ -207,7 +207,7 @@ onMounted(load);
             </DataTable>
 
             <template #footer>
-                <TablePager :meta="meta" :per-page-options="[50, 100, 200]" @page="setPage" @per-page="setPerPage" />
+                <TablePager :meta="meta" :per-page-options="[25, 50, 100, 200]" @page="setPage" @per-page="setPerPage" />
             </template>
         </UiCard>
     </PageBody>

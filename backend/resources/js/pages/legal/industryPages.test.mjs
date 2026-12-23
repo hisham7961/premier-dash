@@ -64,7 +64,7 @@ test('a requirement names the activity that brings it and every rule that asks f
 
     assert.match(text, /Requirements its activities bring\n1/);
     assert.match(text, /Kuwait, because of Cosmetics,? (and )?Import and export/);
-    inOrder(text, 'Quarterly return', 'Version 2026.1, in force since Jan 01, 2026', 'Asks about Import and export.', 'Supplements annex', 'Asks about Cosmetics. Leaves out Trading.');
+    inOrder(text, 'Quarterly return', 'Version 2026.1, in force since Jan 1, 2026', 'Asks about Import and export.', 'Supplements annex', 'Asks about Cosmetics. Leaves out Trading.');
     // The title of the requirement, and its name among what the activity brings.
     assert.equal(times(text, 'Requirement 10'), 2);
 });
@@ -103,7 +103,7 @@ test('an exemption stands beside the requirement it lets off, and says when it e
     ] }));
 
     assert.match(text, /Exempt from\n1/);
-    inOrder(text, 'Requirement 11', 'Small importers', 'Exempt for importers', 'since Jan 01, 2026', 'Requirement 12', 'ended on Jun 30, 2026');
+    inOrder(text, 'Requirement 11', 'Small importers', 'Exempt for importers', 'since Jan 1, 2026', 'Requirement 12', 'ended on Jun 30, 2026');
 });
 
 test('an activity known only by the words of a licence is matched to the list, and its words go with it', async () => {

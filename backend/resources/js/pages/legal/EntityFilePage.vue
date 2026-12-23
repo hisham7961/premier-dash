@@ -188,12 +188,9 @@ const drawn = computed(() => recorded.value.slice(0, SHOWN).map({ facts: factOf,
 
 /* ── What a file has to say ───────────────────────────────────────────────────────────── */
 
-const columns = computed(() => [
-    { key: 'name', label: t('legal.fromFile.column'), primary: true },
-    { key: 'needed', label: t('legal.fromFile.where') },
-]);
-const columnRows = computed(() => asks.value.columns.map((column) => ({
-    id: column.key, name: nameOf(column, locale.value), needed: t(column.needed ? 'legal.fromFile.everyRow' : 'legal.fromFile.whereItApplies'),
+/** Each column with where it has to be filled in: a line of two words, on a phone as well. */
+const columnFacts = computed(() => asks.value.columns.map((column) => ({
+    key: column.key, label: nameOf(column, locale.value), value: t(column.needed ? 'legal.fromFile.everyRow' : 'legal.fromFile.whereItApplies'),
 })));
 const namesOf = (rows) => formatList(rows.map((row) => nameOf(row, locale.value)), locale.value);
 const kinds = computed(() => asks.value.kinds.map((kind) => ({
@@ -272,7 +269,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
       </PageSection>
 
       <PageSection :title="t('legal.fromFile.needs')" :subtitle="t('legal.fromFile.needsBody')">
-        <ResourceState :resource="needs" :rows="6"><DataTable :columns="columns" :rows="columnRows" /></ResourceState>
+        <ResourceState :resource="needs" :rows="6"><div class="file__columns"><FactList :facts="columnFacts" /></div></ResourceState>
       </PageSection>
       <PageSection v-if="asks && holds === 'facts'" :title="t('legal.fromFile.kinds')" :subtitle="t('legal.fromFile.kindsBody')">
         <OpeningRows v-slot="{ row }" :rows="kinds"><FactList :facts="row.facts" /></OpeningRows>
@@ -310,5 +307,6 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
 .file__take { margin-block-start: 14px; }
 .file__links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .file__links a { color: var(--brand-ink); }
+.file__columns { padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .file__more { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

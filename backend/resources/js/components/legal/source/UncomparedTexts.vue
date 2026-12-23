@@ -6,6 +6,7 @@
  * which they are, and the page of each text's source is where the comparison is written down.
  */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import OptionalSection from '../OptionalSection.vue';
 import RowList from '../RowList.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
@@ -36,15 +37,17 @@ const rows = computed(() => (found.data.value?.data ?? []).map((text) => ({
 
 <template>
   <OptionalSection :title="t('legal.source.uncompared')" :subtitle="t('legal.source.uncomparedIntro')" :resource="found" :count="rows.length">
-    <RowList :rows="rows">
-      <template #within="{ row }">
-        <ul class="rest" :aria-label="t('legal.source.restOnIt')">
-          <li v-for="rule in row.rules" :key="rule.version_id">
-            <router-link :to="{ name: 'legal.rule', params: { version: rule.version_id } }"><bdi>{{ inLocale(rule, 'title', locale) }}</bdi></router-link>
-          </li>
-        </ul>
-      </template>
-    </RowList>
+    <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5">
+      <RowList :rows="shown">
+        <template #within="{ row }">
+          <ul class="rest" :aria-label="t('legal.source.restOnIt')">
+            <li v-for="rule in row.rules" :key="rule.version_id">
+              <router-link :to="{ name: 'legal.rule', params: { version: rule.version_id } }"><bdi>{{ inLocale(rule, 'title', locale) }}</bdi></router-link>
+            </li>
+          </ul>
+        </template>
+      </RowList>
+    </FirstFew>
   </OptionalSection>
 </template>
 

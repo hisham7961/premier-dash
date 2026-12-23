@@ -238,6 +238,10 @@ void main() {
         }),
       );
 
+      page.inOrder(['What it rests on: ', '3 figures', '1 of them not available', '1 rule']);
+      await tester.ensureVisible(find.byType(ExpansionTile).first);
+      await tester.tap(find.byType(ExpansionTile).first);
+      await tester.pumpAndSettle();
       page.inOrder([
         'What the review concludes',
         'There is something to do',
@@ -352,6 +356,10 @@ void main() {
         brightness: brightness,
       );
 
+      // What a step rests on opens with a press.
+      await tester.ensureVisible(find.byType(ExpansionTile).first);
+      await tester.tap(find.byType(ExpansionTile).first);
+      await tester.pumpAndSettle();
       page.inOrder(['خلاصة المراجعة', 'الخطوة 1:', 'تقدير']);
       expect(page.driftingFigures(), isEmpty);
       expect(clippedIn(tester, find.byType(ExecutiveReviewScreen)), isEmpty);

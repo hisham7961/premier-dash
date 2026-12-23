@@ -80,7 +80,7 @@ test('a decision on record says that it has no effect in law, and says otherwise
     const waiting = await decision(act({ registrations: [proof({ outcome: 'filed', standing: false, registered_on: null, authority_reference: null, instrument_kind: null })] }), {}, {}, (page) => {
         assert.deepEqual(chips(page), [['Not registered yet', 'warning']], 'an answer still awaited is not one that was taken back');
     });
-    inOrder(waiting, 'It has no effect in law until the authority registers it.', 'What the authority did', 'Filed, no answer yet', 'Example Registry, Dec 01, 2026');
+    inOrder(waiting, 'It has no effect in law until the authority registers it.', 'What the authority did', 'Filed, no answer yet', 'Example Registry, Dec 1, 2026');
     assert.doesNotMatch(waiting, /Registered with/);
 
     const done = await decision(act({ effect: 'registered', registrations: [proof()] }));
@@ -120,7 +120,7 @@ test('a meeting says whether enough shares were there, and that it is not known 
     };
     const text = await decision(act({ kind: 'shareholder_meeting', meeting, details: [detail('notice_on', 'Notice given on', 'date', '2026-04-05')] }));
 
-    inOrder(text, 'Held on', 'Apr 26, 2026', 'Called on', 'Apr 05, 2026 (21 days before)', 'Shares represented', '60%', 'Whether there was a quorum is not known', 'No approved rule says how many it takes.', 'Example One60%', 'Example Tworepresented by Example Attorney');
+    inOrder(text, 'Held on', 'Apr 26, 2026', 'Called on', 'Apr 5, 2026 (21 days before)', 'Shares represented', '60%', 'Whether there was a quorum is not known', 'No approved rule says how many it takes.', 'Example One60%', 'Example Tworepresented by Example Attorney');
     assert.doesNotMatch(text, /Notice given on/, 'the day it was called is said once');
 });
 
@@ -340,7 +340,7 @@ test('an answer is taken back only by whoever may say what an authority did, and
 test('what takes an authority back names it and replaces nothing, and the authority says that it was taken back', async () => {
     const back = act({ id: 8, kind: 'authority_revocation', title: 'No longer signs', operative_from: '2026-12-01', supersedes: act({ kind: 'signatory_authority', title: 'Signs for the branch' }) });
     const text = await visit('/legal/governance/8?entity=1', recordOf({ '/governance-acts/8': { data: back } }));
-    inOrder(text, 'First day without it', 'Dec 01, 2026', 'Takes back', 'Signs for the branch');
+    inOrder(text, 'First day without it', 'Dec 1, 2026', 'Takes back', 'Signs for the branch');
     assert.doesNotMatch(text, /Its term begins|Replace the earlier one/);
 
     inOrder(await decision(act({ kind: 'signatory_authority', operative_from: '2024-01-10', ended_by: back })), 'Its term begins', 'Taken back by', 'No longer signs');

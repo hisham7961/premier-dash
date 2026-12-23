@@ -3,15 +3,18 @@
  * One step of a review: which executive took it, what it read and from where, what it found, the
  * rules it rests on, and the work and the requests it left for a person.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import FigureValue from '../../FigureValue.vue';
+import FoldedPart from '../FoldedPart.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
 import { engineOf, STEP_TONES } from '../../../lib/executiveReviews.js';
 import { figureNotes } from '../../../lib/figureNotes.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { asWritten } from '../../../lib/bilingual.js';
+import { isAvailable, rangeOf } from '../../../lib/metric.js';
 import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -53,6 +56,14 @@ const columns = computed(() => [
     { key: 'basis', label: words('basis') },
     { key: 'amount', label: words('amount'), numeric: true },
 ]);
+/** What the step rests on, behind a line that says how much of it there is and how much of it nobody could give. */
+const behind = computed(() => {
+    const missing = figures.value.filter(({ metric }) => !isAvailable(metric) && !rangeOf(metric)).length;
+    const parts = [['figures', figures.value.length], ['figuresMissing', missing], ['rulesBehind', props.step.rule_versions.length]]
+        .filter(([, n]) => n > 0).map(([key, n]) => tn(`legal.workspace.review.${key}`, n));
+
+    return parts.length > 0 ? words('behind', { what: formatList(parts, locale.value) }) : null;
+});
 const notes = computed(() => figureNotes(figures.value, { t, locale: locale.value, basis: true }));
 
 const FOUND = { open: 'warning', unknown: 'info' };
@@ -91,8 +102,9 @@ const made = computed(() => props.step.made.map((one) => ({
     <p v-if="why" class="step__why">{{ isolateFigures(why) }}</p>
 
     <template v-if="reached">
-      <ul v-if="findings.length > 0" class="found">
-        <li v-for="one in findings" :key="one.key" class="found__one">
+      <FirstFew v-if="findings.length > 0" v-slot="{ rows }" :rows="findings" :most="8">
+      <ul class="found">
+        <li v-for="one in rows" :key="one.key" class="found__one">
           <StatusChip v-if="one.state" :tone="one.tone" :label="one.state" />
           <span class="found__text">
             <router-link v-if="one.to" :to="one.to">{{ isolateFigures(one.text) }}</router-link>
@@ -101,35 +113,37 @@ const made = computed(() => props.step.made.map((one) => ({
           </span>
         </li>
       </ul>
+      </FirstFew>
       <p v-if="step.findings_not_listed > 0" class="quiet step__more">{{ isolateFigures(tn('legal.workspace.review.foundMore', step.findings_not_listed, { n: formatNumber(step.findings_not_listed, { locale }) })) }}</p>
 
-      <div v-if="figures.length > 0" class="step__part step__table">
-        <DataTable :columns="columns" :rows="figures">
-          <template #cell-label="{ row }">
-            <span class="step__figure">{{ isolateFigures(row.label) }}</span>
-            <span v-if="row.about" class="quiet step__of">{{ isolateFigures(row.about) }}</span>
-            <span v-if="differs('engine') && row.engine" class="quiet step__of">{{ isolateFigures(row.engine) }}</span>
-          </template>
-          <template #cell-amount="{ row }"><FigureValue :metric="row.metric" :kind="row.kind" /></template>
-        </DataTable>
-      </div>
-      <ul v-if="notes.length > 0" class="step__notes">
-        <li v-for="note in notes" :key="note.text">
-          <strong v-if="!note.all">{{ formatList(note.labels, locale) }}</strong>
-          {{ isolateFigures(note.text) }}
-        </li>
-      </ul>
-
-      <section v-if="step.rule_versions.length > 0" class="step__part">
-        <h4 class="step__heading">{{ words('rules') }}</h4>
-        <ul class="step__rules">
-          <li v-for="rule in step.rule_versions" :key="rule.id"><router-link :to="rule.href"><bdi>{{ told(rule) }}</bdi></router-link></li>
+      <FoldedPart v-if="behind" class="step__part" :label="behind">
+        <div v-if="figures.length > 0" class="step__part step__table">
+          <DataTable :columns="columns" :rows="figures">
+            <template #cell-label="{ row }">
+              <span class="step__figure">{{ isolateFigures(row.label) }}</span>
+              <span v-if="row.about" class="quiet step__of">{{ isolateFigures(row.about) }}</span>
+              <span v-if="differs('engine') && row.engine" class="quiet step__of">{{ isolateFigures(row.engine) }}</span>
+            </template>
+            <template #cell-amount="{ row }"><FigureValue :metric="row.metric" :kind="row.kind" /></template>
+          </DataTable>
+        </div>
+        <ul v-if="notes.length > 0" class="step__notes">
+          <li v-for="note in notes" :key="note.text">
+            <strong v-if="!note.all">{{ formatList(note.labels, locale) }}</strong>
+            {{ isolateFigures(note.text) }}
+          </li>
         </ul>
-      </section>
 
+        <section v-if="step.rule_versions.length > 0" class="step__part">
+          <h4 class="step__heading">{{ words('rules') }}</h4>
+          <ul class="step__rules">
+            <li v-for="rule in step.rule_versions" :key="rule.id"><router-link :to="rule.href"><bdi>{{ told(rule) }}</bdi></router-link></li>
+          </ul>
+        </section>
+      </FoldedPart>
       <section v-if="made.length > 0" class="step__part">
         <h4 class="step__heading">{{ words('made') }}</h4>
-        <RowList :rows="made" />
+        <FirstFew v-slot="{ rows }" :rows="made" :most="6"><RowList :rows="rows" /></FirstFew>
       </section>
 
       <p v-if="worded && step.words" class="step__words">

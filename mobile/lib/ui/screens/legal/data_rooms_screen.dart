@@ -19,6 +19,7 @@ import 'data_room_screen.dart';
 import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedRows;
 
@@ -73,10 +74,9 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.form},
-      floatingAction: FloatingActionButton.extended(
-        onPressed: () => _make(context),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(strings('legal.room.make.title')),
+      floatingAction: MainButton(
+        strings('legal.room.make.title'),
+        () => _desk == null || _rooms?.currentState?.value == null ? null : () => _make(context),
       ),
       regions: (context, subject) {
         final desk = _desk = deskOf(subject, widget.auth, widget.filters);

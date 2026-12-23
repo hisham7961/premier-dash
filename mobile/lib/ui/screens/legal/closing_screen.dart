@@ -22,6 +22,7 @@ import 'compliance_pieces.dart' show FirstFew, StateChip;
 import 'form_asks.dart' show sheetOf;
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'main_button.dart';
 import 'market_pieces.dart' show RecordRow, WaysOn;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
@@ -65,11 +66,7 @@ class _ClosingScreenState extends State<ClosingScreen> {
       auth: widget.auth,
       filters: widget.filters,
       floatingAction: mayOpen
-          ? FloatingActionButton.extended(
-              onPressed: () => _periods.currentState?.open(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(strings('legal.closing.open.title')),
-            )
+          ? MainButton(strings('legal.closing.open.title'), () => _periods.currentState?.open)
           : null,
       regions: (context, _) => [
         AsyncSection<Json>(

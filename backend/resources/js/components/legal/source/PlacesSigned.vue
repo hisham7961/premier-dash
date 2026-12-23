@@ -43,6 +43,9 @@ const SUPPORT_TONES = { certified: 'positive', rules_approved: 'info' };
 const TONES = { certified: 'positive', lapsed: 'warning', uncertified: 'neutral', unknown: 'neutral' };
 
 const nameOf = (row) => inLocale(row.jurisdiction, 'name', locale.value);
+/** A place somebody has to look at comes first: a signature that lapsed or is asked for, a source read too late, a rule on a text nobody compared. */
+const needsALook = (row) => row.state.code === 'lapsed' || Boolean(row.request) || row.sources.stale > 0 || row.rules_on_uncompared_texts > 0;
+const rows = computed(() => props.places.map((row) => ({ ...row, id: row.jurisdiction.id })).sort((a, b) => needsALook(b) - needsALook(a)));
 const count = (n) => formatNumber(n, { locale: locale.value });
 const onRecord = ({ sources }) => formatList([
     sources.total === 0 ? t('legal.source.noSource') : tn('legal.source.sourcesOf', sources.total),
@@ -91,7 +94,7 @@ const form = computed(() => {
 
 <template>
   <PageSection :title="t('legal.source.places')" :subtitle="t('legal.source.placesIntro')" framed>
-    <DataTable :columns="columns" :rows="places.map((row) => ({ ...row, id: row.jurisdiction.id }))">
+    <DataTable :columns="columns" :rows="rows" :most="8">
       <template #cell-place="{ row }"><bdi>{{ nameOf(row) }}</bdi></template>
       <template #cell-support="{ row }">
         <span class="cell">

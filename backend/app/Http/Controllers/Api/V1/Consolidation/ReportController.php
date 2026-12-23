@@ -38,7 +38,7 @@ final class ReportController extends ConsolidationController
 {
     private const PER_PAGE = 25;
 
-    private const PARTS_PER_PAGE = 50;
+    private const PARTS_PER_PAGE = 25;
 
     public function __construct(private readonly GroupReportView $view) {}
 

@@ -43,7 +43,7 @@ const about = computed(() => summary.data.value?.data ?? null);
 const counts = computed(() => fileCounts(about.value?.statuses));
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
-    defaults: { search: null, on_file: null, sort: 'name', direction: 'asc' },
+    defaults: { per_page: 10, search: null, on_file: null, sort: 'name', direction: 'asc' },
     onChange: () => list.load(),
 });
 const list = useCompanyResource((signal) => api.products({ ...view.value, ...params() }, signal), () => JSON.stringify(view.value));

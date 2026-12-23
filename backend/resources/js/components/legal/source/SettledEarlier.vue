@@ -7,6 +7,7 @@
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
+import FirstFew from '../../FirstFew.vue';
 import OptionalSection from '../OptionalSection.vue';
 import UiButton from '../../UiButton.vue';
 import { legalChanges as api } from '../../../api/endpoints.js';
@@ -46,19 +47,21 @@ const form = computed(() => answering.value && {
 
 <template>
   <OptionalSection :title="t('legal.source.earlier')" :subtitle="t('legal.source.earlierIntro')" :resource="settled" :count="rows.length">
-    <ul class="settled">
-      <li v-for="row in rows" :key="row.id">
-        <div class="settled__what">
-          <router-link v-if="row.link" :to="row.link" class="settled__name"><bdi>{{ nameOf(row) }}</bdi></router-link>
-          <span v-else class="settled__name"><bdi>{{ nameOf(row) }}</bdi></span>
-          <p>{{ isolateFigures(aboutIt(row)) }}</p>
-          <p v-if="versions(row)" class="settled__quiet">{{ isolateFigures(versions(row)) }}</p>
-        </div>
-        <div v-if="mayAnswer" class="settled__acts">
-          <UiButton v-for="(words, answer) in ANSWERS" :key="answer" size="sm" @click="answering = { row, answer }">{{ t(`legal.source.${words}`) }}</UiButton>
-        </div>
-      </li>
-    </ul>
+    <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5">
+      <ul class="settled">
+        <li v-for="row in shown" :key="row.id">
+          <div class="settled__what">
+            <router-link v-if="row.link" :to="row.link" class="settled__name"><bdi>{{ nameOf(row) }}</bdi></router-link>
+            <span v-else class="settled__name"><bdi>{{ nameOf(row) }}</bdi></span>
+            <p>{{ isolateFigures(aboutIt(row)) }}</p>
+            <p v-if="versions(row)" class="settled__quiet">{{ isolateFigures(versions(row)) }}</p>
+          </div>
+          <div v-if="mayAnswer" class="settled__acts">
+            <UiButton v-for="(words, answer) in ANSWERS" :key="answer" size="sm" @click="answering = { row, answer }">{{ t(`legal.source.${words}`) }}</UiButton>
+          </div>
+        </li>
+      </ul>
+    </FirstFew>
     <ActForm v-if="form" open v-bind="form" @close="answering = null" @done="settled.load()" />
   </OptionalSection>
 </template>

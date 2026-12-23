@@ -4,7 +4,7 @@
  * and whoever pressed it by a key begins again at the top of the page, also after the form it opened.
  */
 const props = defineProps({
-    variant: { type: String, default: 'secondary' }, // primary | secondary | ghost | danger
+    variant: { type: String, default: 'secondary' }, // primary | secondary | ghost | danger | danger-quiet
     size: { type: String, default: 'md' }, // sm | md
     type: { type: String, default: 'button' },
     disabled: { type: Boolean, default: false },
@@ -105,6 +105,14 @@ function whileItWaits(event) {
 }
 .btn--danger:hover:not(:disabled) {
     background: var(--danger-fill-hover);
+}
+/* What cannot be undone, where it is not what the page is for. */
+.btn--danger-quiet {
+    background: transparent;
+    color: var(--danger-text);
+}
+.btn--danger-quiet:hover:not(:disabled) {
+    background: var(--danger-tint);
 }
 .btn__spinner {
     width: 14px;

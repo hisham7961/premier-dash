@@ -22,16 +22,13 @@ import 'common_asks.dart';
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
 import 'entity_file_screen.dart';
+import 'main_button.dart';
 import 'paper_pieces.dart';
 
 /// The button that asks for one, or null for somebody who may not add any.
-Widget? addDutyButton(BuildContext context, AuthController auth, VoidCallback onPressed) =>
+Widget? addDutyButton(BuildContext context, AuthController auth, VoidCallback? Function() act) =>
     auth.user?.can('legal.manage_obligations') ?? false
-    ? FloatingActionButton.extended(
-        onPressed: onPressed,
-        icon: const Icon(Icons.add_rounded),
-        label: Text(Strings.of(context)('legal.duty.add.open')),
-      )
+    ? MainButton(Strings.of(context)('legal.duty.add.open'), act)
     : null;
 
 /// Asks for it and opens it once it is on record, or the one that was there before.

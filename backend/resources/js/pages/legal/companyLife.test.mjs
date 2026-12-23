@@ -207,7 +207,7 @@ test('closing a company names what still stands in the way, and only while it is
     inOrder(quiet, 'Its standing', 'Everything that happened', 'Mergers and takeovers', 'Closing a company takes work with several authorities.');
 
     const over = await read({ status: 'dissolved', cases: [work('dissolution', [stage('Debts settled', 'done', 'paper', { settled_on: '2026-12-01' })], { state: 'finished', state_name: named('finished', 'Finished', 'انتهى'), closed_on: '2026-12-02' })] });
-    inOrder(over, '1 of 1 steps finished', 'Finished Dec 02, 2026', 'Debts settled');
+    inOrder(over, '1 of 1 steps finished', 'Finished Dec 2, 2026', 'Debts settled');
     assert.doesNotMatch(over, /Finish this step|Closing a company takes work/, 'what is over is read and not worked on');
     assert.match(over, /Correct this step/, 'what was said wrong of it can still be put right');
 
@@ -234,9 +234,9 @@ test('everything that happened is listed with nothing taken off, and what was wi
     const answers = recordOf({ '/lifecycle': lifecycle(), '/timeline': { data: { events, undated: [event('z', null, 'Formed')] }, meta: { total: 40, shown: 19 } } });
 
     await visit(LIFE, answers, {}, async (page) => {
-        inOrder(page.text(), 'Everything that happened', 'Nov 20, 2026', 'Decided', 'Raise the capital', 'Taken back', 'Oct 01, 2026', 'Director recorded', 'Withheld', 'Older 1');
+        inOrder(page.text(), 'Everything that happened', 'Nov 20, 2026', 'Decided', 'Raise the capital', 'Taken back', 'Oct 1, 2026', 'Director recorded', 'Withheld', 'Older 1');
         assert.doesNotMatch(page.text(), /Older 14|Formed/);
-        await page.click('Show 4 earlier');
+        await page.click('Show 4 earlier events');
         inOrder(page.text(), 'Older 16', 'No date', 'Formed', 'The latest 19 of 40 are shown.');
     });
 });

@@ -3,6 +3,7 @@
  * What the officer put forward for a person to decide on. Taking one up puts work on the task list or
  * a risk on the register, as the person who takes it up says, and declining it says why.
  */
+import FirstFew from '../../../components/FirstFew.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActForm from '../ActForm.vue';
@@ -79,8 +80,9 @@ function settled() {
     <p v-if="isGone" class="gone" role="status">{{ t('legal.officer.suggestions.gone') }}</p>
     <ResourceState :resource="list" :rows="3">
       <p v-if="rows.length === 0" class="quiet">{{ t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese') }}</p>
-      <ul v-else class="put">
-        <li v-for="row in rows" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
+      <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="8" :named="rows.findIndex(({ id }) => named === `suggestion:${id}`)">
+      <ul class="put">
+        <li v-for="row in shown" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
           <div class="put__what">
             <p class="put__title">{{ isolateFigures(titleOf(row)) }}</p>
             <p>{{ isolateFigures(inLocale(row, 'act', locale)) }}</p>
@@ -103,6 +105,7 @@ function settled() {
           </div>
         </li>
       </ul>
+      </FirstFew>
     </ResourceState>
 
     <ActForm

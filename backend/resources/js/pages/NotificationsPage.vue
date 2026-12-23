@@ -40,7 +40,7 @@ const tabs = computed(() => [
 /* ── What this person was told ─────────────────────────────────────────────────────────── */
 
 const page = ref(1);
-const perPage = ref(50);
+const perPage = ref(25);
 const feed = useResource(() => api.index({ page: page.value, per_page: perPage.value }));
 const items = computed(() => feed.data.value?.data ?? []);
 const meta = computed(() => feed.data.value?.meta ?? null);

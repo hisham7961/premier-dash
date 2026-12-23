@@ -51,9 +51,12 @@ const whose = computed(() => {
     return { wanted: asks, had: policy.value?.scope_kind === 'company' ? formatList(companies, locale.value) : mine ?? formatList(companies, locale.value) };
 });
 
+/** By its title. What was kept before a title could be found with it has its key. */
+const ruleOf = (called, label) => pick(called) || label;
+
 const questions = computed(() => props.answer.dimensions.map(({ key, state, wanted, had }) => {
     const asked = state !== 'not_asked';
-    const own = { scope: whose.value, rule_version: { wanted: props.answer.rule_version, had: props.answer.rule_version } }[key];
+    const own = { scope: whose.value, rule_version: { wanted: ruleOf(props.answer.rule_called, props.answer.rule_version), had: ruleOf(props.answer.rule_called, props.answer.rule_version) } }[key];
 
     return {
         id: key,
@@ -76,7 +79,7 @@ const read = computed(() => props.answer.considered.map((one) => ({
     to: props.entity ? recordPage(one, props.entity.id, router) : null,
     name: word('violation_type', one.violation_type) || word('source', one.source),
     /** Where it is kept, the place it is about and the rule, a line each. */
-    from: [word('source', one.source), nameOf(one.jurisdiction), one.rule_version_label].filter(Boolean),
+    from: [word('source', one.source), nameOf(one.jurisdiction), ruleOf(one.rule_called, one.rule_version_label)].filter(Boolean),
     counted: word('finding', one.counted_as ?? one.kind),
     severityName: one.severity ? word('severity', one.severity) : null,
     sinceDay: one.since ? formatDate(one.since, locale.value) : null,

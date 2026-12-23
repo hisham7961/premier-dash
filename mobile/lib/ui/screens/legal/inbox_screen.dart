@@ -310,6 +310,7 @@ class _InboxState extends State<_Inbox> {
         for (final group in byDue(items))
           Panel(
             title: saidOf(strings, group.words) ?? '',
+            most: 8,
             rows: [for (final item in group.items) row(item)],
           ),
         if (items.length == (_meta['limit'] as num?)?.toInt())
@@ -458,6 +459,7 @@ class _Alerts extends StatelessWidget {
     return Panel(
       title: strings('legal.inbox.alerts.title'),
       note: strings.plural('notifications.unread', (alerts['unread'] as num?)?.toInt() ?? 0),
+      most: 5,
       rows: [for (final row in rowsOf(alerts['latest'])) _row(context, row)],
       foot: ActRow([
         RecordAct(
@@ -525,6 +527,7 @@ class _Recurring extends StatelessWidget {
           note: strings(
             rows.isEmpty ? 'legal.inbox.recurring.none' : 'legal.inbox.recurring.subtitle',
           ),
+          most: 5,
           rows: [for (final row in rows) _row(context, strings, row, cadences, mayWrite: mayWrite)],
           foot: !mayWrite || entities.isEmpty
               ? null

@@ -82,7 +82,7 @@ test('a scenario is laid beside the bills with what is counted of it, and can be
     try {
         const text = page.text();
         assert.match(text, /A container through Jebel Ali/);
-        assert.match(text, /Customs duty\n?Feb 05, 2027\n?9,250\.00 ?AED\n?757\.026 ?KWD/);
+        assert.match(text, /Customs duty\n?Feb 5, 2027\n?9,250\.00 ?AED\n?757\.026 ?KWD/);
         assert.match(text, /Employer contributions\n?No date\n?85,560\.00 ?AED\n?Not counted/);
         assert.match(text, /Counted in this statement\n?1,551\.902 ?KWD/);
         assert.match(text, /Employer contributions: They are paid through the year/);
