@@ -39,6 +39,9 @@ final readonly class FilingLine
         // How the figure was reached, in a sentence.
         public ?string $basis = null,
         public ?string $basisAr = null,
+        // The days the figure is of, where they are not the filing's own.
+        public ?string $firstDay = null,
+        public ?string $lastDay = null,
     ) {}
 
     /** What stands where the value would be. @return array{en: string, ar: string}|null */
@@ -72,6 +75,7 @@ final readonly class FilingLine
             'type' => $this->type, 'state' => $this->state, 'source' => $this->source, 'from' => $this->from,
             'required' => $this->required, 'value' => $this->value, 'currency' => $this->currency,
             'why' => $this->why, 'why_ar' => $this->whyAr, 'basis' => $this->basis, 'basis_ar' => $this->basisAr,
+            'first_day' => $this->firstDay, 'last_day' => $this->lastDay,
         ];
     }
 }

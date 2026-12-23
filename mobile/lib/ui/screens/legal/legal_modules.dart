@@ -13,6 +13,7 @@ import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
 import 'cases_screen.dart';
+import 'center_settings_screen.dart';
 import 'closing_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
@@ -42,6 +43,7 @@ import 'status_screen.dart';
 import 'tax_ledger_screen.dart';
 import 'tax_position_screen.dart';
 import 'tax_registrations_screen.dart';
+import 'tax_settings_screen.dart';
 import 'thresholds_screen.dart';
 import 'workspace_screen.dart';
 
@@ -87,6 +89,7 @@ enum LegalModule {
   taxRegistrations(LegalGroup.tax, ['legal.view', 'tax.view_registrations']),
   thresholds(LegalGroup.tax, ['legal.view']),
   filings(LegalGroup.tax, ['legal.view']),
+  tax(LegalGroup.tax, ['finance.view', 'finance.view_tax', 'tax.view_registrations']),
 
   audit(LegalGroup.audit, ['legal.view']),
   closing(LegalGroup.audit, ['legal.view']),
@@ -117,6 +120,7 @@ enum LegalModule {
   workspace(LegalGroup.assistant, ['legal.view']),
   officer(LegalGroup.assistant, ['legal.view']),
 
+  settings(LegalGroup.settings, ['legal.view', 'legal.manage_settings']),
   guardrails(LegalGroup.settings, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -174,6 +178,7 @@ enum LegalModule {
     taxRegistrations => TaxRegistrationsScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     filings => FilingsScreen(auth: auth, filters: filters),
+    tax => TaxSettingsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
     closing => ClosingScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
@@ -195,20 +200,13 @@ enum LegalModule {
     dataRoom => DataRoomsScreen(auth: auth, filters: filters),
     workspace => WorkspaceScreen(auth: auth, filters: filters),
     officer => OfficerScreen(auth: auth, filters: filters),
+    settings => CenterSettingsScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }
 
 /// The pages of the center that stay on the web, each with its reason.
 const legalWebOnly = <String, String>{
-  'tax':
-      'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
-      'of the administration of figures, which this app shows and does not change.',
-  'settings':
-      'How many people a decision needs, how often each subject is looked at, whether paid '
-      'research is on and which parts are turned on are set for everybody and seldom. They sit '
-      'with the rest of the administration, and what they lead to is on this app: the approvals, '
-      'the monitoring, and a menu without the parts that are off.',
   'invitation':
       'An adviser opens it once, from a link somebody passed on to them, to choose the password of '
       'an account they have not signed in to yet. A link that opens in any browser asks nobody to '

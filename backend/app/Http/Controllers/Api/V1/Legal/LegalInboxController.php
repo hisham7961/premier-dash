@@ -11,6 +11,7 @@ use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
@@ -25,7 +26,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** What waits for the person asking, and what they may do about their own share of it. */
+/** What waits for the person asking, what they may do about their own share of it, and everybody's work. */
 final class LegalInboxController extends Controller
 {
     use ReachesWhatIsNamed;
@@ -92,6 +93,62 @@ final class LegalInboxController extends Controller
                 'kinds' => Worded::all('inbox_kind', Inbox::KINDS),
                 'due_states' => Worded::all('due_state', Inbox::DUE),
                 'states' => Worded::all('work_state', Inbox::STATES),
+            ],
+        ]);
+    }
+
+    /**
+     * Everybody's work, for whoever gives it out: who has each piece and by when, and what nobody has.
+     *
+     * Costs what the board costs. A row says who may give it on, and giving it asks again.
+     */
+    public function everybodys(Request $request): JsonResponse
+    {
+        $asked = $request->validate([
+            'entity' => ['sometimes', 'nullable', 'integer'],
+            'company' => ['sometimes', 'nullable', 'integer'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'assigned_to' => ['sometimes', 'nullable', 'integer'],
+            'unassigned' => ['sometimes', 'boolean'],
+            'work' => ['sometimes', 'nullable', Rule::in(Task::KINDS)],
+            'due' => ['sometimes', 'nullable', Rule::in(Inbox::DUE)],
+            'state' => ['sometimes', 'nullable', Rule::in(Inbox::WORK_STATES)],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+        $number = static fn (string $name): ?int => isset($asked[$name]) ? (int) $asked[$name] : null;
+
+        if ($refusal = $this->outOfReach($number('entity'), $number('company'))) {
+            return $refusal;
+        }
+
+        [$page, $perPage] = [$number('page') ?? 1, $number('per_page') ?? Inbox::PAGE];
+        $work = $this->inbox->everybodys($request->user(), [
+            'entity' => $number('entity'),
+            'company' => $number('company'),
+            'jurisdiction' => $number('jurisdiction_id'),
+            'assigned_to' => $number('assigned_to'),
+            'unassigned' => $request->boolean('unassigned'),
+            'work' => $asked['work'] ?? null,
+            'due' => $asked['due'] ?? null,
+            'state' => $asked['state'] ?? null,
+        ], $page, $perPage);
+
+        return response()->json([
+            'data' => $work['items'],
+            'meta' => [
+                'counts' => $work['counts'],
+                'total' => $work['total'],
+                'page' => $page,
+                'per_page' => $perPage,
+                'last_page' => max(1, (int) ceil($work['total'] / $perPage)),
+                // Of what is over only the latest are listed. The rest is on the pages of what it was about.
+                'limit' => Inbox::LIMIT,
+                // Whoever has something still to do, whether or not they still sign in.
+                'people' => WorkHolder::listed(User::withTrashed()->whereKey($work['people'])->orderBy('name')->get()),
+                'works' => Worded::all('task_kind', $work['works']),
+                'due_states' => Worded::all('due_state', Inbox::DUE),
+                'states' => Worded::all('work_state', Inbox::WORK_STATES),
             ],
         ]);
     }

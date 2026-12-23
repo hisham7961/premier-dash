@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/legal_choices.dart';
+import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -537,32 +538,32 @@ class _Source {
     );
   }
 
-  /// The places a source can speak for are asked for only when somebody opens the form.
-  Widget _correctSheet() => LoadedSheet<List<Json>>(
-    load: () async => [
-      for (final row in rowsOf((await desk.law.places())['data'])) mapOf(row['jurisdiction']),
-    ],
-    builder: (context, places) {
-      final asks = sourceAsks(strings, mapOf(meta['worded']), places);
+  /// The places a source can speak for, and their authorities, are asked for only when somebody
+  /// opens the form.
+  Widget _correctSheet() => LoadedSheet<(Json, List<Json>)>(
+    load: () => (desk.law.places(), PlacesRepository(desk.auth.api).authorities()).wait,
+    builder: (context, known) {
+      final places = [for (final row in rowsOf(known.$1['data'])) mapOf(row['jurisdiction'])];
+      List<FormAsk> asks(Json answers) =>
+          sourceAsks(strings, mapOf(meta['worded']), places, known.$2, answers);
       final held = {
         ...source,
-        'jurisdiction_id': switch (mapOf(source['jurisdiction'])['id']) {
-          null => null,
-          final place => '$place',
-        },
+        'jurisdiction_id': mapOf(source['jurisdiction'])['id']?.toString(),
+        'authority_id': mapOf(source['authority'])['id']?.toString(),
       };
 
       return FormSheet(
         title: _w('correctOf', {'name': named(name)}),
         action: strings('app.save'),
         held: held,
-        asks: (_) => asks,
+        asks: asks,
+        settle: settleSource,
         // A new address is a new place to read, so the permission to read the old one is gone, and
         // the server says so.
         send: (answers) async =>
             await desk.law.correct(
               id,
-              sourceBody(filledIn([for (final ask in asks) ask.name], answers, held), places),
+              sourceBody(filledIn(asks(answers).map((ask) => ask.name), answers, held), places),
             ) ??
             strings('app.saved'),
       );

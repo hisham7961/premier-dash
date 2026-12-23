@@ -151,6 +151,24 @@ class CompanyRepository {
   Future<Json> closeBooks(int id, {String? reason}) =>
       _data(_api.post('$_company/books/$id/close', body: {'reason': ?reason}));
 
+  /// One year of its own books, month by month, and the accounts anything was booked to.
+  Future<Json> bookMonths({int? year}) =>
+      _api.get('$_company/books/months', query: {'year': ?year});
+
+  /// What was booked in one month, written `2026-03`: entries somebody typed, and lines from files.
+  Future<Json> bookedIn(String month) =>
+      _data(_api.get('$_company/books/entries', query: {'month': month}));
+
+  /// Books one entry. It counts at once, and only [reverseEntry] undoes it.
+  Future<Json> bookEntry(Json said) => _data(_api.post('$_company/books/entries', body: said));
+
+  Future<Json> reverseEntry(int id, Json said) =>
+      _data(_api.post('$_company/books/entries/$id/reverse', body: said));
+
+  /// Says that nothing was booked in some months, so that they are nought and no longer unknown.
+  Future<Json> nothingBooked(Json said) =>
+      _data(_api.post('$_company/books/quiet-months', body: said));
+
   // ─── What is written ───
 
   Future<Json> changeParticulars(Json said) => _api.patch(_company, body: said);

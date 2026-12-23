@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
@@ -233,7 +234,7 @@ final class SyncRunner
             // Taken away since it was last asked about. Being refused because of the companies the
             // user may see is another matter: that is wrong for every dataset, and stays a failure.
             if ($capability !== null && ModelRegistry::mayBeLeftOut($model) && ($e->context['category'] ?? null) !== 'company_scope') {
-                CapabilityDiscovery::turnedDown($capability, $e->getMessage());
+                CapabilityDiscovery::turnedDown($capability, Redactor::string($e->getMessage()));
 
                 return $this->leaveOut($job, $capability, $startedAt);
             }
@@ -1201,40 +1202,17 @@ final class SyncRunner
     /**
      * Mark the connection's first full read as finished, once and for all.
      *
-     * The alert engine has to know whether the mirror is still half-filled, and the only
-     * honest answer lives here. It is a latch rather than a live query because every new
-     * checkpoint starts with `backfill_complete = false`: asking "is any step incomplete?"
-     * means that adding one model to the registry, long after go-live, reads as a reinstall
-     * and silences every alert — the sync's own health warning included.
+     * The alert engine has to know whether the mirror is still half-filled. It is a latch rather than a
+     * live query because every new checkpoint starts with `backfill_complete = false`: asking "is any
+     * step incomplete?" means that adding one model to the registry, long after go-live, reads as a
+     * reinstall and silences every alert — the sync's own health warning included.
+     *
+     * Asked after a dataset was read, which shows that the account answers: a dataset that did not come
+     * is then the dataset's own trouble, and holds up nothing but what rests on it.
      */
     private function latchInitialSyncCompletion(): void
     {
-        if ($this->connection->initial_sync_completed_at !== null) {
-            return;
-        }
-
-        // A step whose model is not installed on this database cannot complete and has
-        // nothing to read; waiting for it would keep the latch open for ever.
-        $notInstalled = OdooCapability::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('available', false)
-            ->whereNotNull('probed_at')
-            ->pluck('model')
-            ->all();
-
-        $keys = array_column(array_filter(
-            MapperRegistry::steps(),
-            static fn (array $step): bool => ! in_array($step['model'], $notInstalled, true)
-                && ! ModelRegistry::mayBeLeftOut($step['model']),
-        ), 'key');
-
-        $complete = SyncCheckpoint::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->whereIn('step_key', $keys)
-            ->where('backfill_complete', true)
-            ->count();
-
-        if ($complete < count($keys)) {
+        if ($this->connection->initial_sync_completed_at !== null || ! FirstReading::hasEnded($this->connection)) {
             return;
         }
 

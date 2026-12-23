@@ -3,7 +3,9 @@
 ///
 /// It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there
 /// is one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was
-/// paid is at least what is shown. Every row opens the documents it was added up from.
+/// paid is at least what is shown. Sales are cut once more by whom they went to and by state, with
+/// whoever Odoo says too little about on a line of their own. Every row opens the documents it was
+/// added up from.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -94,6 +96,11 @@ class _DealingsState extends State<_Dealings> {
         if (mapOf(parts[part])['why'] == null) part,
     ];
     final movements = answered.where((part) => part != 'own_entities').toList();
+    final sold = [
+      if (answered.contains('sales'))
+        for (final row in countries)
+          if (row['sales'] != null) row,
+    ];
     String said(String key, [Map<String, Object?>? args]) =>
         strings('legal.crossBorder.dealing.$key', args);
 
@@ -153,6 +160,7 @@ class _DealingsState extends State<_Dealings> {
                 PanelRow(children: [ProseText(note, style: small)]),
             ],
           ),
+        if (sold.isNotEmpty) ...[_byCustomer(parts, sold), _byState(mapOf(data['states']))],
         if (answered.contains('own_entities'))
           Panel(
             title: said('withOwn'),
@@ -176,13 +184,78 @@ class _DealingsState extends State<_Dealings> {
     );
   }
 
-  /// One country or one entity: what was done each way, and the records behind it.
+  /// How much went to businesses and how much to individuals, in all and in each country.
+  Widget _byCustomer(Json parts, List<Json> countries) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.dealing.$key');
+    final all = mapOf(parts['sales']);
+    final unknown =
+        (mapOf(mapOf(all['customers'])['not_known'])['documents'] as num?)?.toInt() ?? 0;
+    Widget line(String title, Json sales, [String? country]) =>
+        _line(title: title, row: mapOf(sales['customers']), of: customerKinds, country: country);
+
+    return Panel(
+      title: said('toWhom'),
+      note: said('toWhomNote'),
+      rows: [
+        if (countries.length > 1) line(said('everywhere'), all),
+        for (final row in countries)
+          line(
+            row['country'] == null
+                ? said('noCountry')
+                : isolated(labelOf(strings, row['country'], '')),
+            mapOf(row['sales']),
+            '${mapOf(row['country'])['code'] ?? 'none'}',
+          ),
+        if (unknown > 0)
+          PanelRow(
+            children: [
+              ProseText(
+                strings.plural('legal.crossBorder.dealing.unknownCustomers', unknown),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// The same sales by the state on the customer's address.
+  Widget _byState(Json states) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.dealing.$key');
+    final why = states['why'] == null
+        ? null
+        : Metric.from(states['why'])
+              .refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
+    final rows = rowsOf(states['rows']);
+
+    return Panel(
+      title: said('byState'),
+      note: said('byStateNote'),
+      rows: [
+        if (rows.isEmpty) NothingYet(why ?? said('noStates')),
+        for (final row in rows)
+          _line(
+            title: row['state'] == null ? said('noState') : isolated('${row['state']}'),
+            under: labelOf(strings, row['country'], ''),
+            row: {'sales': row},
+            of: const ['sales'],
+            country: '${mapOf(row['country'])['code']}',
+            state: '${row['state'] ?? 'none'}',
+          ),
+      ],
+    );
+  }
+
+  /// One country, state or entity: what was done each way, and the records behind it.
   Widget _line({
     required String title,
     String? under,
     required Json row,
     required List<String> of,
     String? country,
+    String? state,
     int? other,
   }) {
     final strings = Strings.of(context);
@@ -206,6 +279,7 @@ class _DealingsState extends State<_Dealings> {
                 title: title,
                 of: done,
                 country: country,
+                state: state,
                 other: other,
               ),
             ),
@@ -213,8 +287,7 @@ class _DealingsState extends State<_Dealings> {
         for (final part in done)
           FigureRow(
             start: Text(
-              '${strings('legal.crossBorder.dealing.$part')} '
-              '(${strings.plural('legal.crossBorder.dealing.${countedAs(part)}', (mapOf(row[part])['documents'] as num).toInt())})',
+              '${_called(strings, part)} (${countedIn(strings, part, mapOf(row[part]))})',
               style: small,
             ),
             end: MetricText(Metric.from(mapOf(row[part])['amount'])),
@@ -287,6 +360,10 @@ class _DealingsState extends State<_Dealings> {
   }
 }
 
+/// What was done, or whom it was sold to.
+String _called(Strings strings, String part) =>
+    strings('legal.crossBorder.dealing.${customerKinds.contains(part) ? 'customers.' : ''}$part');
+
 /// The documents or payments one line was added up from, one way at a time.
 class DealingRecordsScreen extends StatelessWidget {
   const DealingRecordsScreen({
@@ -297,6 +374,7 @@ class DealingRecordsScreen extends StatelessWidget {
     required this.title,
     required this.of,
     this.country,
+    this.state,
     this.other,
   });
 
@@ -309,15 +387,20 @@ class DealingRecordsScreen extends StatelessWidget {
   /// The country's name, or the other entity's.
   final String title;
 
-  /// What was done: `sales`, `received` and `paid`, or `sold` and `bought`.
+  /// What was done: `sales`, `received` and `paid`, or `sold` and `bought`; or whom it was sold to,
+  /// as [customerKinds] has them.
   final List<String> of;
 
   /// Two letters, or `none` where the other party's country is not recorded.
   final String? country;
+
+  /// As Odoo names it, or `none` where the customer's address has no state.
+  final String? state;
   final int? other;
 
   Json _asked(String part) => switch (part) {
-    'sales' => {'of': 'sales', 'country': ?country},
+    'sales' => {'of': 'sales', 'country': ?country, 'state': ?state},
+    _ when customerKinds.contains(part) => {'of': 'sales', 'customer': part, 'country': ?country},
     'received' || 'paid' => {'of': 'payments', 'side': part, 'country': ?country},
     _ => {'of': 'own_entities', 'side': part, 'other': ?other},
   };
@@ -332,7 +415,9 @@ class DealingRecordsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(title)),
       body: SectionedPage(
         child: FindList(
-          segments: of.length > 1 ? ('part', [for (final part in of) (part, said(part))]) : null,
+          segments: of.length > 1
+              ? ('part', [for (final part in of) (part, _called(strings, part))])
+              : null,
           start: {'part': of.first},
           ask: (query) {
             final part = '${query['part']}';
@@ -356,6 +441,12 @@ class DealingRecordsScreen extends StatelessWidget {
             lines: [
               if (meta['names_withheld'] != true && other == null)
                 row['party'] == null ? strings('legal.shared.notRecorded') : named(row['party']),
+              together(strings, [
+                if (state == null && row['state'] != null) isolated('${row['state']}'),
+                if (country == null && row['country'] != null) labelOf(strings, row['country'], ''),
+                if (row['customer'] != null && !customerKinds.any(of.contains))
+                  said('customer.${row['customer']}'),
+              ]),
               inTurn([
                 together(strings, [
                   formats.date('${row['on']}'),

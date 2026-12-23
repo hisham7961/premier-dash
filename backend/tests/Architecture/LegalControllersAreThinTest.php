@@ -63,6 +63,7 @@ final class LegalControllersAreThinTest extends TestCase
         // Somebody to give work to, or the name of whoever did something on a record already open.
         'Concerns/AnswersForCompliance' => ['User' => 'asked by the board whether they may hold the work'],
         'LegalCorrespondenceWorkController' => ['User' => 'asked whether they may hold the work'],
+        'LegalInboxController' => ['User' => 'names of whoever holds the work already in the list'],
         'LegalIntercompanyController' => ['User' => 'names on links already open'],
         'LegalProductRecallController' => ['User' => 'asked whether they may hold the work'],
         'LegalRiskController' => ['User' => 'asked whether they may hold the work'],

@@ -21,17 +21,25 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
  */
 interface DealingsInTheBooks
 {
+    /** What may set the rows of sales apart beside the country: who the customer is, or the state it is in. */
+    public const BY_CUSTOMER = 'customer';
+
+    public const BY_STATE = 'state';
+
     /**
      * What customers in each country were invoiced, and what was credited back to them.
      *
      * A customer whose country nobody recorded is a row of its own, with no country, and is never
-     * put with the entity's own.
+     * put with the entity's own. One whose state nobody recorded is a row with none, and one of whom
+     * Odoo says too little to tell a business from an individual is a row that says so.
      *
      * @param  list<int>  $companies
      * @param  User|null  $reader  who is to be shown it, or null where a rule asks and nobody is
-     * @return list<array{country: string|null, invoices: int, credit_notes: int, invoiced: Metric, credited: Metric}>|Metric why there is none
+     * @param  string|null  $by  one of the two above, or null for the country alone
+     * @param  bool  $byMonth  whether each month is a row of its own
+     * @return list<array{country: string|null, state?: string|null, customer?: string, month?: string, invoices: int, credit_notes: int, invoiced: Metric, credited: Metric}>|Metric why there is none
      */
-    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader): array|Metric;
+    public function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?User $reader, ?string $by = null, bool $byMonth = false): array|Metric;
 
     /**
      * What was paid and received, by the country of the other party, cash apart.

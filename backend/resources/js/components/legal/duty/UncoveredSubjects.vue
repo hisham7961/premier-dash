@@ -10,7 +10,7 @@ import { formatDateRange, formatList } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `[{ id, name, name_ar, topics: [{ topic, why, periods }] }]` */
+    /** `[{ id, name, name_ar, is_switched_off, topics: [{ topic, why, periods }] }]` */
     places: { type: Array, required: true },
 });
 
@@ -19,6 +19,7 @@ const { t, locale } = useI18n();
 const lines = computed(() => props.places.map((place) => ({
     id: place.id,
     name: inLocale(place, 'name', locale.value),
+    isOff: place.is_switched_off,
     subjects: formatList(place.topics.map((gap) => (gap.why === 'part_of_the_year'
         ? t('legal.duty.partOfYear', { topic: t(`legal.topic.${gap.topic}`), periods: formatList(gap.periods.map(({ from, to }) => formatDateRange(from, to, locale.value)), locale.value) })
         : t(`legal.topic.${gap.topic}`))), locale.value),
@@ -29,7 +30,7 @@ const lines = computed(() => props.places.map((place) => ({
   <dl class="places">
     <div v-for="place in lines" :key="place.id" class="place">
       <dt>{{ place.name }}</dt>
-      <dd>{{ isolateFigures(place.subjects) }}</dd>
+      <dd><template v-if="place.isOff">{{ t('legal.place.off.brings') }} </template>{{ isolateFigures(place.subjects) }}</dd>
     </div>
   </dl>
 </template>

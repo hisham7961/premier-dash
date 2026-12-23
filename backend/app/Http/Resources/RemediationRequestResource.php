@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\LegalDocumentView;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\Task;
@@ -62,6 +63,7 @@ final class RemediationRequestResource
             'completion_document' => $paper === null ? null : (app(LegalDocumentView::class)->mentions([$paper], $reader)[0] ?? null),
             // Whoever was given it says of their own that it is done. Whoever runs the board says it of
             // any, once they can read what was asked for.
+            'hand_on' => WorkHolder::handOn($task, $reader),
             'may_finish' => ! $task->isSettled() && ((int) $task->assigned_to === (int) $reader->id
                 || ($readable && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS))),
         ];

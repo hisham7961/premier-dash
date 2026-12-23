@@ -33,6 +33,17 @@ final class OwnBooks
 
     public const NONE = 'none';
 
+    /** What is known of a month: something was booked in it, nothing was, it is still running, or nothing. */
+    public const BOOKED = 'booked';
+
+    public const QUIET = 'quiet';
+
+    public const RUNNING = 'running';
+
+    public const UNKNOWN = 'unknown';
+
+    private const MOST_ACCOUNTS = 300;
+
     /** What an entry has no place for, each with a sentence of its own. */
     public const TAXES = 'taxes';
 
@@ -135,6 +146,73 @@ final class OwnBooks
             'buckets' => $buckets, 'currency' => $currency, 'months' => count($months),
             'quiet' => count(array_intersect($run, $quiet)), 'complete' => true,
         ];
+    }
+
+    /**
+     * One year of them as a person reads it: every month there was a company, the latest first, with
+     * what came in, what went out, and whether anybody said anything of it at all.
+     *
+     * @return list<array{month: string, state: string, income: ?Metric, expenses: ?Metric, lines: int}>
+     */
+    public static function year(LegalEntity $entity, int $year, CarbonImmutable $today): array
+    {
+        $currency = self::currencyOf($entity);
+        $from = $year.'-01-01';
+        $to = min($year.'-12-31', $today->toDateString());
+
+        // A company nobody has formed has no month to answer for, until something is booked for it.
+        if ($from > $to || ($entity->isPlanned() && ! self::areKept($entity))) {
+            return [];
+        }
+
+        [$months, , $quiet] = self::monthsOf($entity, $from, $to);
+        $booked = self::dayByDay($entity, $from, $to)->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 7));
+        // What was booked before the day it was formed is shown too: it is there, and it counts.
+        $all = collect($months)->merge($booked->keys())->unique()->sortDesc()->values();
+
+        return $all->map(static function (string $month) use ($booked, $quiet, $currency, $today): array {
+            $rows = $booked->get($month);
+
+            return [
+                'month' => $month,
+                'state' => match (true) {
+                    $rows !== null => self::BOOKED,
+                    in_array($month, $quiet, true) => self::QUIET,
+                    $month === $today->format('Y-m') => self::RUNNING,
+                    default => self::UNKNOWN,
+                },
+                'income' => $rows === null ? null : self::added($rows, 'income', $currency),
+                'expenses' => $rows === null ? null : self::added($rows, 'expenses', $currency),
+                'lines' => (int) ($rows?->sum('lines') ?? 0),
+            ];
+        })->all();
+    }
+
+    /**
+     * The years a person can look at: from the first anything is known of to this one.
+     *
+     * @return list<int>
+     */
+    public static function years(LegalEntity $entity, CarbonImmutable $today): array
+    {
+        $first = self::counted($entity)->min('entry_date');
+        $starts = array_filter([$first === null ? null : (int) substr((string) $first, 0, 4), $entity->formation_date?->year]);
+
+        return array_reverse(range(min([...$starts, (int) $today->year]), (int) $today->year));
+    }
+
+    /**
+     * The accounts anything was booked to, so that the next entry names one of them again.
+     *
+     * @return list<array{code: ?string, name: ?string, type: string}>
+     */
+    public static function accounts(LegalEntity $entity): array
+    {
+        return self::counted($entity)
+            ->groupBy('account_code', 'account_name', 'account_type')
+            ->orderBy('account_type')->orderBy('account_code')->orderBy('account_name')->limit(self::MOST_ACCOUNTS)
+            ->toBase()->select(['account_code as code', 'account_name as name', 'account_type as type'])->get()
+            ->map(static fn (object $row): array => ['code' => $row->code, 'name' => $row->name, 'type' => (string) $row->type])->all();
     }
 
     /**

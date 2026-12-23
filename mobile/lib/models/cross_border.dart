@@ -70,9 +70,24 @@ List<String> partsOpen(Json parts) => [
     if (mapOf(parts[part])['is_open'] == true) part,
 ];
 
-/// What a line of them is counted in.
-String countedAs(String part) =>
-    const ['received', 'paid'].contains(part) ? 'payments' : 'documents';
+/// Whom something was sold to. The last is everybody of whom Odoo does not say, on neither side.
+const customerKinds = ['business', 'individual', 'not_known'];
+
+/// What a line was added up from, counted. Of sales the invoices and the credit notes, which take
+/// money back and no sale.
+String countedIn(Strings strings, String part, Json cell) {
+  String of(String what, int count) => strings.plural('legal.crossBorder.dealing.$what', count);
+  final documents = (cell['documents'] as num).toInt();
+  final invoices = (cell['invoices'] as num?)?.toInt();
+  if (invoices == null) {
+    return of(const ['received', 'paid'].contains(part) ? 'payments' : 'documents', documents);
+  }
+
+  return together(strings, [
+    if (invoices > 0 || documents == invoices) of('invoices', invoices),
+    if (documents > invoices) of('creditNotes', documents - invoices),
+  ]);
+}
 
 /// The kinds of agreement something is paid under, so that a tax may be withheld from it.
 const paidUnder = ['loan', 'management_fee', 'royalty', 'dividend'];

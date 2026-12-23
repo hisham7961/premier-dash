@@ -48,7 +48,7 @@ final readonly class ProductFiles
     {
         [$product, $problems] = $this->productOf($entity, (int) $values['company_id'], (int) $values['product_id']);
 
-        if (! Jurisdiction::query()->whereKey((int) $values['jurisdiction_id'])->where('is_active', true)->exists()) {
+        if (! Jurisdiction::query()->whereKey((int) $values['jurisdiction_id'])->inUse()->exists()) {
             $problems[] = 'the_market_is_not_on_record';
         }
 

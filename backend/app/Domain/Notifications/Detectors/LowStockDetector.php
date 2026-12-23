@@ -37,7 +37,7 @@ final class LowStockDetector implements Detector
     {
         $today = $window->businessToday()->toDateString();
 
-        foreach ($this->activeCompanyIds() as $companyId) {
+        foreach ($this->activeCompanyIds($window) as $companyId) {
             $rows = $this->inventory->lowStockForCompanies([$companyId], 100);
 
             foreach ($rows as $row) {

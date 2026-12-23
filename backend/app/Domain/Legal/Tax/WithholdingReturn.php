@@ -17,6 +17,9 @@ use App\Models\LegalEntity;
  *
  * The lines are those of {@see WithholdingSchedule}. A document is named by its number and its
  * supplier by the country, and by no name: who was paid is on the schedule, for whoever may read it.
+ *
+ * For a place abroad only the documents that fall under it are read, and the ones nobody can place are
+ * a line with no figure.
  */
 final readonly class WithholdingReturn
 {
@@ -28,10 +31,14 @@ final readonly class WithholdingReturn
 
     public function __construct(private RulesInForce $rules = new RulesInForce) {}
 
-    public function of(Company $book, LegalEntity $entity, string $from, string $to): TaxComputation
+    /**
+     * @param  ?DocumentsThere  $there  for a place abroad: its documents, beside the entity as
+     *                                  {@see RegisteredPlace::seen()} gives it
+     */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, ?DocumentsThere $there = null): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
-        $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $currency);
+        $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $currency, $there);
         $refuse = static fn (string $key, Metric $why): TaxComputation => TaxComputation::refused(
             self::KIND, $from, $to, $currency, $key, (string) $why->detail, (string) $why->detailAr, (string) $why->reason,
         );
@@ -54,13 +61,28 @@ final readonly class WithholdingReturn
             ->whereIn('country_code', array_filter(array_column(array_column($schedule->lines, 'supplier'), 'country')))
             ->get()->keyBy('country_code');
         $lines = array_map(static fn (array $line): TaxComputationLine => self::line($line, $countries->get((string) $line['supplier']['country'])), $schedule->lines);
+        [$name, $nameAr] = $there?->place->names() ?? ['', ''];
+        $open = $there?->whyOpen(ofSales: false);
+
+        if ($open !== null) {
+            $lines[] = new TaxComputationLine(
+                'documents:open', TaxComputationLine::LINE, 'Suppliers\' documents not settled to fall under '.$name, 'مستندات موردين لم يُحسم خضوعها لـ'.$nameAr,
+                Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $open[0], $open[1], ['documents' => count($there->openPurchases)]),
+            );
+        }
+
+        // What a branch there pays to a third country is connected with it by nothing the books say.
+        [$beyond, $beyondAr] = $there === null ? ['', ''] : [
+            ' A document that nothing on record connects with '.$name.' is not among them.',
+            ' ولا تدخل فيها مستندات لا يربطها بـ'.$nameAr.' شيء مسجَّل.',
+        ];
 
         return new TaxComputation(self::KIND, $from, $to, $schedule->currency->code, [
             ...$lines,
             new TaxComputationLine(self::TOTAL, TaxComputationLine::TOTAL, 'Withholding due', 'ضريبة الاستقطاع المستحقة', TaxComputation::total(
                 $lines, $schedule->currency->code,
-                'The approved rate on each supplier\'s document. Suppliers are taken to be resident in the country recorded for them.',
-                'النسبة المعتمدة على كل مستند مورّد. ويُعدّ المورّد مقيماً في الدولة المسجَّلة له.',
+                'The approved rate on each supplier\'s document. Suppliers are taken to be resident in the country recorded for them.'.$beyond,
+                'النسبة المعتمدة على كل مستند مورّد. ويُعدّ المورّد مقيماً في الدولة المسجَّلة له.'.$beyondAr,
             ), madeOf: TaxComputation::adding($lines)),
         ]);
     }

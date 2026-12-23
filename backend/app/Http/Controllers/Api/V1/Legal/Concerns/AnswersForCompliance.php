@@ -87,7 +87,10 @@ trait AnswersForCompliance
             app(TaskTrail::class)->opened($task, $this->reader($request), ['assigned_to' => (int) $data['assigned_to']]);
         }
 
-        return [$task, $problems];
+        // Asked of somebody else, a yes would tell the reader that a person was asked who never was.
+        return $task !== null && (int) $task->assigned_to !== (int) $data['assigned_to']
+            ? [null, ['a_review_is_open']]
+            : [$task, $problems];
     }
 
     /**

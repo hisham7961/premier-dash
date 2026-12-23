@@ -10,11 +10,13 @@ use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Officer\OfficerWords;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Workspace\Acts\ActsWanted;
 use App\Domain\Legal\Workspace\Acts\ActWords;
+use App\Domain\Legal\Workspace\Acts\WorkWanted;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\Approval;
 use App\Models\Company;
@@ -26,6 +28,7 @@ use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 
 /**
@@ -133,6 +136,7 @@ final class ReviewRead
         }
 
         $names = Company::query()->whereKey($step->company_ids ?? [])->get()->mapWithKeys(static fn (Company $company): array => [(int) $company->id => $company->displayName()])->all();
+        $mine = (int) $run->on_behalf_of === (int) $reader->id;
 
         return $head + [
             'why' => $step->why === null ? null : self::words('why', (string) $step->why),
@@ -140,7 +144,7 @@ final class ReviewRead
             'finished_at' => $step->finished_at?->toIso8601String(),
             'engine' => $step->engine === null ? null : [...self::words('engine', (string) $step->engine), 'version' => (string) $step->engine_version],
             'basis' => $step->basis === null ? null : self::words('basis', (string) $step->basis),
-            'figures' => array_map(static fn (array $figure): array => self::figure($figure, $names), $step->figures ?? []),
+            'figures' => array_map(static fn (array $figure): array => self::figure($figure, $names, $mine), $step->figures ?? []),
             'findings' => array_map(static fn (array $finding): array => self::finding($finding, $names, (int) $step->legal_entity_id), $step->findings ?? []),
             'findings_not_listed' => (int) $step->not_listed,
             'rule_versions' => $this->rules($step->rule_version_ids ?? []),
@@ -164,11 +168,13 @@ final class ReviewRead
     /**
      * @param  array<string, mixed>  $figure
      * @param  array<int, string>  $names
+     * @param  bool  $mine  whether the reader is who the review ran for
      * @return array<string, mixed>
      */
-    private static function figure(array $figure, array $names): array
+    private static function figure(array $figure, array $names, bool $mine): array
     {
         $with = $figure['with'] ?? [];
+        $amount = $figure['amount'];
         $about = [];
 
         foreach (['en', 'ar'] as $locale) {
@@ -180,13 +186,19 @@ final class ReviewRead
             $about[$locale] = implode($locale === 'ar' ? '، ' : ', ', $parts);
         }
 
+        if (! $mine && ($amount['reason'] ?? null) === Unavailable::NOT_PERMITTED) {
+            // The engine told whoever it read for that they may not see it. This reader may.
+            $said = self::said('figure_not_theirs');
+            $amount = [...$amount, 'detail' => $said['en'], 'detail_ar' => $said['ar']];
+        }
+
         return [
             'key' => (string) $figure['key'],
             'label' => self::said('figure.'.$figure['key']),
             'about' => $about['en'] === '' ? null : $about,
             'on' => $with['on'] ?? null,
             'kind' => str_ends_with((string) $figure['key'], '_percent') ? 'percent' : 'money',
-            'amount' => $figure['amount'],
+            'amount' => $amount,
             'basis' => self::words('basis', (string) $figure['basis']),
             'engine' => [...self::words('engine', (string) $figure['engine']), 'version' => (string) $figure['engine_version']],
             'company' => self::company($figure['company_id'] ?? null, $names),
@@ -283,6 +295,18 @@ final class ReviewRead
     }
 
     /**
+     * A task is kept in the language of whoever it was given to. What a review called it is said in both.
+     *
+     * @return array{en: string, ar: string}
+     */
+    private static function workCalled(Task $task): array
+    {
+        $said = $task->subject instanceof LegalObligation ? WorkWanted::called($task->subject, (string) $task->kind) : [];
+
+        return in_array($task->title, $said, true) ? $said : ['en' => (string) $task->title, 'ar' => (string) $task->title];
+    }
+
+    /**
      * What it opened, as each of them stands now and for this reader.
      *
      * @param  list<array<string, mixed>>  $made
@@ -290,8 +314,13 @@ final class ReviewRead
      */
     private function made(array $made): array
     {
+        if ($made === []) {
+            return [];
+        }
+
         $ids = static fn (string $kind): array => array_column(array_filter($made, static fn (array $one): bool => $one['kind'] === $kind), 'id');
-        $tasks = Task::query()->whereKey($ids('task'))->get()->keyBy('id');
+        $tasks = Task::query()->with(['subject' => static fn (MorphTo $about): MorphTo => $about->morphWith([LegalObligation::class => ['jurisdiction']])])
+            ->whereKey($ids('task'))->get()->keyBy('id');
         $approvals = Approval::query()->whereKey($ids('approval'))->get()->keyBy('id');
 
         return array_map(function (array $one) use ($tasks, $approvals): array {
@@ -307,7 +336,7 @@ final class ReviewRead
 
             return $told + match (true) {
                 $row instanceof Task => [
-                    'title' => ['en' => (string) $row->title, 'ar' => (string) $row->title],
+                    'title' => self::workCalled($row),
                     'state' => Worded::of('work_state', (string) $row->state),
                     'href' => '/legal/inbox?task='.$row->id,
                 ],

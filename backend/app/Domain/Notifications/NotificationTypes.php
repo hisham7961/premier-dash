@@ -91,6 +91,31 @@ final class NotificationTypes
     public const ACCOUNT_RECOVERY = 'account_recovery';
 
     /**
+     * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
+     *
+     * They wait while the books of the companies they are about are being read for the first time. One
+     * whose dataset Odoo never gave goes on waiting for that dataset alone. Those without a dataset are
+     * worked out of the figures, and each figure says by itself what was never read.
+     *
+     * Every other alert rests on what people recorded, on the law or on this platform, or looks at the
+     * books and says what it could not look at. None of those waits.
+     *
+     * @var array<string, list<string>>
+     */
+    public const READ_FROM_ODOO = [
+        self::LARGE_ORDER => ['sales_orders'],
+        self::LARGE_PAYMENT => ['payments'],
+        self::OVERDUE_INVOICE => ['invoices'],
+        self::LOW_STOCK => ['products', 'locations', 'quants'],
+        self::EXPIRING_STOCK => ['products', 'locations', 'lots', 'quants'],
+        self::TARGET_REACHED => [],
+        self::TARGET_AT_RISK => [],
+        self::BUDGET_OVERSPENT => [],
+        self::DAILY_SUMMARY => [],
+        self::EXECUTIVE_BRIEF => [],
+    ];
+
+    /**
      * `escalates_to` is the permission a person needs to be told the second time, when nobody
      * answered the first. A type without it is news rather than something to be taken on.
      *
