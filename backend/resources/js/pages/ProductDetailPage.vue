@@ -505,7 +505,7 @@ watch(() => route.params.id, () => load());
                 v-if="available && performance.customers?.available"
                 :title="t('products.buyers')"
                 :subtitle="t('app.inCurrency', {
-                    label: tn('products.ofCustomers', performance.customers.total, { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
+                    label: tn('products.ofCustomers', Number(performance.customers.total), { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
                     currency,
                 })"
             >

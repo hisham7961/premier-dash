@@ -296,9 +296,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .row__name {
     font-size: 14px;
     font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 .row__meta {
     display: flex;

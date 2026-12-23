@@ -270,7 +270,7 @@ async function move(row, nextState) {
                             <span
                                 class="tabular"
                                 :class="{ 'occurrences--widespread': row.is_widespread }"
-                            >{{ tn('admin.errors.people', row.affected_users, { count: count(row.affected_users) }) }}</span>
+                            >{{ tn('admin.errors.people', Number(row.affected_users), { count: count(row.affected_users) }) }}</span>
                         </span>
                     </template>
 
