@@ -62,12 +62,14 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
       Strings.of(context)('consolidation.matches.$key', args);
 
   Future<Json> _ask(int page) async {
+    final (state, narrowed) = (_state, _narrowed);
     final answer = await widget.desk.repository.matches({
-      ..._narrowed,
-      'state': _state,
+      ...narrowed,
+      'state': state,
       'page': page,
     });
-    if (mounted) {
+    // An answer that comes after somebody has gone on to another list is not about what they see.
+    if (mounted && state == _state && identical(narrowed, _narrowed)) {
       setState(() {
         _counts = mapOf(mapOf(answer['meta'])['counts']);
         _shown = [if (page > 1) ..._shown, ...rowsOf(answer['data'])];
