@@ -7,6 +7,8 @@ namespace App\Domain\Notifications;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Engagement;
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyConverter;
@@ -68,6 +70,9 @@ final class NotificationDispatcher
     /** @var array<int, list<int>> user id => the Odoo accounts they may be told of by name */
     private array $accountsByUser = [];
 
+    /** @var array<int, array<int, list<string>>> user id => what is open to somebody from outside, by legal entity */
+    private array $areasByUser = [];
+
     public function __construct(
         private readonly RuleResolver $rules,
         private readonly CurrencyConverter $converter,
@@ -75,6 +80,7 @@ final class NotificationDispatcher
         private readonly DeliveryLog $deliveries,
         private readonly AuditLogger $audit,
         private readonly PartsAtRest $resting,
+        private readonly EngagementInForce $engagements,
     ) {}
 
     /**
@@ -298,6 +304,10 @@ final class NotificationDispatcher
     /** @param  list<string>  $needed */
     private function mayHear(Candidate $candidate, User $user, array $needed): bool
     {
+        if ($user->isFromOutside() && ! $this->isOpenedTo($user, $candidate)) {
+            return false;
+        }
+
         foreach ($needed as $permission) {
             if (! self::holds($user, $permission, $candidate)) {
                 return false;
@@ -328,6 +338,23 @@ final class NotificationDispatcher
         // A company-less alert (an expiring API key, say) is about the platform and
         // goes to anyone holding the permission. A company-bound one does not.
         return $candidate->companyId === null || $user->canAccessCompany($candidate->companyId);
+    }
+
+    /**
+     * Whether an engagement opens this to somebody from outside: what is theirs, and the days of the parts
+     * it names. What nobody took on is a question for the business, and is never put to them.
+     */
+    private function isOpenedTo(User $adviser, Candidate $candidate): bool
+    {
+        $areas = $this->areasByUser[(int) $adviser->id] ??= $this->engagements->areasOf($adviser);
+        $record = $candidate->data['kind'] ?? null;
+
+        return $candidate->level === 1 && Engagement::tells(
+            $candidate->type,
+            is_string($record) ? $record : null,
+            $areas[$candidate->legalEntityId ?? 0] ?? [],
+            $candidate->onlyForUserId === (int) $adviser->id,
+        );
     }
 
     /**

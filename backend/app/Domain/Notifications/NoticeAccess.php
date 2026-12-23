@@ -6,6 +6,8 @@ namespace App\Domain\Notifications;
 
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Engagement;
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Models\Notification;
@@ -62,6 +64,10 @@ final class NoticeAccess
             $readable->where(static fn (Builder $one): Builder => $one->where('type', '<>', $type)->orWhereIn('company_id', $where));
         }
 
+        if ($user->isFromOutside()) {
+            $readable->where(self::openedTo($user));
+        }
+
         // The alert that names an Odoo account is for whoever may know of that account now.
         if (! $user->is_owner) {
             $readable->where(static fn (Builder $one): Builder => $one
@@ -71,6 +77,29 @@ final class NoticeAccess
         }
 
         return $readable;
+    }
+
+    /**
+     * What an engagement opens to somebody from outside, as {@see Engagement::tells()} says it, asked of what
+     * is kept. A kind that is written to one person is on their list because it was theirs, and so is the
+     * day of work they were given.
+     */
+    private static function openedTo(User $adviser): Closure
+    {
+        $areas = app(EngagementInForce::class)->areasOf($adviser);
+
+        return static function (Builder $one) use ($areas): void {
+            $one->where('level', 1)->where(static function (Builder $either) use ($areas): void {
+                $either->whereIn('type', Engagement::TELL_WHAT_IS_THEIRS)
+                    ->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)->where('data->kind', Engagement::WORK));
+
+                foreach ($areas as $entity => $opened) {
+                    $either->orWhere(static fn (Builder $day): Builder => $day->whereIn('type', Engagement::TELL_OF_A_DAY)
+                        ->where('legal_entity_id', $entity)
+                        ->whereIn('data->kind', Engagement::daysUnder($opened)));
+                }
+            });
+        };
     }
 
     /**

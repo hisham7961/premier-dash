@@ -172,7 +172,7 @@ final class LegalInboxController extends Controller
 
         return [
             'unread' => (clone $unread)->count(),
-            'latest' => NoticeRows::of($unread->with('acknowledger:id,name')->orderByDesc('id')->limit(self::ALERTS_SHOWN)->get(), $granted),
+            'latest' => NoticeRows::of($unread->with('acknowledger:id,name')->orderByDesc('id')->limit(self::ALERTS_SHOWN)->get(), $granted, $reader),
         ];
     }
 
