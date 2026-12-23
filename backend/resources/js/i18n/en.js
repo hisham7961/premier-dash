@@ -10405,6 +10405,7 @@ export default {
         },
         forecast_basis: {
             measured: 'Measured',
+            estimated: 'Estimate',
             projected: 'Projected',
         },
         forecast_method: {
