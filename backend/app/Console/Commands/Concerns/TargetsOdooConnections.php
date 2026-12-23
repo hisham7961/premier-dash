@@ -62,13 +62,14 @@ trait TargetsOdooConnections
             return null;
         }
 
-        if ($this->option('all') || $active->count() === 1) {
+        if ($active->count() === 1 || ($this->hasOption('all') && $this->option('all'))) {
             return $active;
         }
 
         // Several accounts, and the command was not told which. Picking one would report on
         // a business the owner did not ask about.
-        $this->error($active->count().' Odoo connections are active. Name one with --connection=<id|name>, or pass --all.');
+        $this->error($active->count().' Odoo connections are active. Name one with --connection=<id|name>'
+            .($this->hasOption('all') ? ', or pass --all.' : '.'));
         $this->listConnections();
 
         return null;

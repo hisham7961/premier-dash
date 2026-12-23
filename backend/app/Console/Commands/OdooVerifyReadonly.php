@@ -7,10 +7,9 @@ namespace App\Console\Commands;
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\MethodAllowlist;
-use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\ReadOnlyRights;
 use App\Models\OdooConnection;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -38,14 +37,6 @@ class OdooVerifyReadonly extends Command
 
     protected $description = 'Verify that the Odoo integration user holds read access only';
 
-    /**
-     * Models every user of Odoo may write, whatever their profile.
-     *
-     * Odoo lets each internal user keep files of their own, and no profile takes that away. The right
-     * is printed and does not decide: a check no user can pass is one nobody reads.
-     */
-    private const OPEN_TO_EVERY_USER = ['ir.attachment'];
-
     public function handle(ProviderFactory $providers): int
     {
         $connections = $this->selectedConnections();
@@ -72,100 +63,74 @@ class OdooVerifyReadonly extends Command
         $this->info("Checking access rights for the integration user on {$connection->base_url}…");
 
         if ($provider->isDemo()) {
-            $this->warn('This connection serves demo fixtures. A pass here says nothing about the real database.');
+            $this->warn('This connection serves demo fixtures. A pass here says nothing about the real database'
+                .($this->option('mark') ? ', so nothing is recorded.' : '.'));
         }
 
         $this->newLine();
 
-        $rows = [];
-        $violations = [];
-        $unknown = [];
-        $closed = [];
-        $open = [];
+        $rights = ReadOnlyRights::ask($provider);
 
-        foreach (array_keys(ModelRegistry::all()) as $model) {
-            $read = $provider->checkAccessRights($model, 'read');
-
-            if ($read === null && ModelRegistry::mayBeAbsent($model)) {
-                $rows[] = [$model, '—', '—', '—', '—', 'not offered, and not needed'];
-
-                continue;
-            }
-
-            if ($read === null) {
-                $rows[] = [$model, '—', '—', '—', '—', 'not reachable'];
-                $unknown[] = $model;
-
-                continue;
-            }
-
-            $write = $provider->checkAccessRights($model, 'write');
-            $create = $provider->checkAccessRights($model, 'create');
-            $unlink = $provider->checkAccessRights($model, 'unlink');
-
-            $mutating = ['write' => $write, 'create' => $create, 'unlink' => $unlink];
-            $granted = array_keys(array_filter($mutating, fn (?bool $v) => $v === true));
-            $unanswered = array_keys(array_filter($mutating, fn (?bool $v) => $v === null));
-
-            if ($granted !== [] && in_array($model, self::OPEN_TO_EVERY_USER, true)) {
-                $open[] = $model;
-                $verdict = 'open to every Odoo user: '.implode(', ', $granted);
-            } elseif ($granted !== []) {
-                $violations[] = $model.': '.implode(', ', $granted);
-                $verdict = 'WRITE ACCESS: '.implode(', ', $granted);
-            } elseif ($unanswered !== []) {
-                $unknown[] = $model;
-                $verdict = 'unknown: '.implode(', ', $unanswered);
-            } elseif ($read) {
-                $verdict = 'read-only';
-            } elseif (! ModelRegistry::isCopied($model) || ModelRegistry::mayBeLeftOut($model)) {
-                $verdict = 'may not be read, and not needed';
-            } else {
-                $closed[] = $model;
-                $verdict = 'MAY NOT BE READ';
-            }
-
-            $rows[] = [
+        $this->table(['Model', 'read', 'write', 'create', 'unlink', 'Verdict'], array_map(
+            fn (string $model, array $may): array => [
                 $model,
-                $this->mark($read),
-                $this->mark($write),
-                $this->mark($create),
-                $this->mark($unlink),
-                $verdict,
-            ];
-        }
-
-        $this->table(['Model', 'read', 'write', 'create', 'unlink', 'Verdict'], $rows);
+                ...($may['read'] === null
+                    ? ['—', '—', '—', '—']
+                    : [$this->mark($may['read']), $this->mark($may['write']), $this->mark($may['create']), $this->mark($may['unlink'])]),
+                $this->verdict($rights, $model),
+            ],
+            array_keys($rights->models),
+            $rights->models,
+        ));
         $this->newLine();
 
         $this->line('Application-side allowlist: '.count(MethodAllowlist::READ_ONLY).' permitted methods, '
             .'no write method exists on the provider interface.');
+
+        $open = $rights->of(ReadOnlyRights::OPEN_TO_ALL);
 
         if ($open !== []) {
             $this->line('Odoo lets every internal user keep files of their own, so the right to write on '
                 .implode(', ', $open).' is shown above and does not decide this check.');
         }
 
-        if ($violations !== []) {
-            $this->newLine();
-            $this->error('FAILED — the integration user can modify Odoo data:');
-
-            foreach ($violations as $v) {
-                $this->line('  • '.$v);
-            }
-
-            $this->newLine();
-            $this->line('Fix this in Odoo, not here: give the integration user a read-only profile');
-            $this->line('(Settings → Users → the integration user → remove write/create/delete access');
-            $this->line('on the groups listed above), then generate a fresh API key and re-run this check.');
-
-            Log::channel('security')->warning('odoo.readonly_verification_failed', [
-                'connection_id' => $connection->id,
-                'violations' => $violations,
-            ]);
-
-            return self::FAILURE;
+        if ($this->option('mark')) {
+            $rights->keepOn($connection);
         }
+
+        return match ($rights->outcome()) {
+            ReadOnlyRights::PASSED => $this->passed($rights, $provider, $connection, $open),
+            ReadOnlyRights::MAY_CHANGE => $this->mayChange($rights, $connection),
+            default => $this->incomplete($rights),
+        };
+    }
+
+    private function mayChange(ReadOnlyRights $rights, OdooConnection $connection): int
+    {
+        $this->newLine();
+        $this->error('FAILED — the integration user can modify Odoo data:');
+
+        foreach ($rights->mayChange() as $violation) {
+            $this->line('  • '.$violation);
+        }
+
+        $this->newLine();
+        $this->line('Fix this in Odoo, not here: give the integration user a read-only profile');
+        $this->line('(Settings → Users → the integration user → remove write/create/delete access');
+        $this->line('on the groups listed above), then generate a fresh API key and re-run this check.');
+
+        Log::channel('security')->warning('odoo.readonly_verification_failed', [
+            'connection_id' => $connection->id,
+            'violations' => $rights->mayChange(),
+        ]);
+
+        return self::FAILURE;
+    }
+
+    private function incomplete(ReadOnlyRights $rights): int
+    {
+        $closed = $rights->of(ReadOnlyRights::MAY_NOT_READ);
+        $unknown = $rights->of(ReadOnlyRights::UNANSWERED);
 
         if ($closed !== []) {
             $this->warn(count($closed).' model(s) may not be read by the integration user: '.$this->shortened($closed));
@@ -178,29 +143,39 @@ class OdooVerifyReadonly extends Command
             $this->line('An unverified model is not a passing model. Resolve these before enabling production sync.');
         }
 
-        if ($closed !== [] || $unknown !== []) {
-            return self::FAILURE;
-        }
+        return self::FAILURE;
+    }
 
+    /** @param  list<string>  $open */
+    private function passed(ReadOnlyRights $rights, OdooProvider $provider, OdooConnection $connection, array $open): int
+    {
         $this->info('PASSED — the integration user holds read access only on every model the platform needs'
             .($open === [] ? '.' : ', apart from the files Odoo lets everybody keep.'));
 
-        if ($this->option('mark')) {
-            $connection->forceFill([
-                'verified_at' => CarbonImmutable::now(),
-                'health_state' => 'healthy',
-            ])->save();
-
+        if ($this->option('mark') && ! $rights->isDemo) {
             $this->line('Recorded on the connection as verified at '.$connection->verified_at?->toDateTimeString().'.');
         }
 
         Log::channel('security')->info('odoo.readonly_verification_passed', [
             'connection_id' => $connection->id,
             'provider' => $provider->name(),
-            'models' => count($rows),
+            'models' => count($rights->models),
         ]);
 
         return self::SUCCESS;
+    }
+
+    private function verdict(ReadOnlyRights $rights, string $model): string
+    {
+        return match ($rights->models[$model]['says']) {
+            ReadOnlyRights::NOT_OFFERED => 'not offered, and not needed',
+            ReadOnlyRights::OPEN_TO_ALL => 'open to every Odoo user: '.implode(', ', $rights->changesTo($model)),
+            ReadOnlyRights::MAY_CHANGE => 'WRITE ACCESS: '.implode(', ', $rights->changesTo($model)),
+            ReadOnlyRights::READ_ONLY => 'read-only',
+            ReadOnlyRights::NOT_NEEDED => 'may not be read, and not needed',
+            ReadOnlyRights::MAY_NOT_READ => 'MAY NOT BE READ',
+            default => $rights->models[$model]['read'] === null ? 'not reachable' : 'unknown: '.implode(', ', $rights->unansweredOn($model)),
+        };
     }
 
     /** @param  list<string>  $models */

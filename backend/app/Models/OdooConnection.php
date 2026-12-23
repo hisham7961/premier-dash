@@ -151,6 +151,23 @@ class OdooConnection extends Model
         return filled($this->api_key_encrypted) || filled(config('odoo.api_key'));
     }
 
+    /**
+     * This account as a question to its own server reads it, as soon as it has a key.
+     *
+     * A new account shows the demo dataset until its owner goes live, and a test made there would give
+     * the demo's answers under the name of a server nobody asked. A copy, and never saved.
+     */
+    public function towardsItsServer(): self
+    {
+        $copy = clone $this;
+
+        if ($this->hasApiKey()) {
+            $copy->provider = 'json2';
+        }
+
+        return $copy;
+    }
+
     public function isMock(): bool
     {
         return $this->provider === 'mock';
