@@ -1957,8 +1957,8 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> jurisdictions() => _api.get('/legal/jurisdictions');
 
-  Future<List<Map<String, dynamic>>> people() =>
-      LegalChoices(_api).holders('compliance_review', entity: entityId);
+  Future<List<Map<String, dynamic>>> people({String? area}) =>
+      LegalChoices(_api).holders('compliance_review', entity: entityId, area: area);
 
   Future<Map<String, dynamic>> documents() => _api.get('$_entity/documents');
 

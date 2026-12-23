@@ -171,6 +171,7 @@ final class ProblemWords
         'tester_cannot_close' => ['Whoever ran the test cannot also close the failure it found.', 'لا يجوز لمن أجرى الاختبار أن يغلق الإخفاق الذي كشفه.'],
         'already_closed' => ['It is already closed.', 'هو مغلق من قبل.'],
         'a_review_is_open' => ['Somebody was already asked to review it and has not finished. Give that review to somebody else instead.', 'طُلبت مراجعته من شخص آخر ولم ينتهِ منها بعد. أسند تلك المراجعة إلى غيره بدلاً من طلب مراجعة جديدة.'],
+        'the_person_may_not_read_this_area' => ['That person may not open the area this is about.', 'لا يحق لذلك الشخص فتح المجال الذي يخصه هذا العمل.'],
         'control_is_retired' => ['This control is no longer used.', 'لم يعد هذا الضابط مستخدماً.'],
         'already_decided' => ['A decision has already been recorded.', 'سُجّل قرار من قبل.'],
         'nobody_confirmed_it' => ['Nobody confirmed that this is the party on the list, so there is nothing to follow from it.', 'لم يؤكد أحد أن هذا هو الطرف الوارد في القائمة، فلا يترتب عليه شيء.'],

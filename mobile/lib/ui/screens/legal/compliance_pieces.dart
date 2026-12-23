@@ -208,17 +208,18 @@ class PageAct {
 }
 
 /// Asks a person to look at something again by a day, as a task of theirs. [subject] is what about,
-/// as `compliance-records/12`.
-PageAct reviewAct(ComplianceDesk desk, Strings strings, String subject) => PageAct.asking(
-  strings('legal.compliance.review.ask'),
-  (context) => desk.ask(
-    context,
-    title: strings('legal.compliance.review.ask'),
-    action: strings('legal.compliance.review.ask'),
-    questions: reviewQuestions(strings),
-    save: (sent) => desk.repository.askForReview(subject, sent),
-  ),
-);
+/// as `compliance-records/12`, which stands in [area].
+PageAct reviewAct(ComplianceDesk desk, Strings strings, String subject, {required Object? area}) =>
+    PageAct.asking(
+      strings('legal.compliance.review.ask'),
+      (context) => desk.ask(
+        context,
+        title: strings('legal.compliance.review.ask'),
+        action: strings('legal.compliance.review.ask'),
+        questions: reviewQuestions(strings, area as String?),
+        save: (sent) => desk.repository.askForReview(subject, sent),
+      ),
+    );
 
 /// Where somebody else decides, for a thing that waits for them.
 class WhereDecided extends StatelessWidget {

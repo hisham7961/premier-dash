@@ -9,6 +9,7 @@ use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,7 +47,8 @@ final class TaskDates implements DatedRecords
                 link: RecordPage::ofWork($task) ?? '/legal/inbox?task='.$task->id,
                 holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
                 settled: $task->isSettled(),
-                namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true),
+                // Nor is what stands in an area that asks for more ever repeated in a notice.
+                namesSomebody: in_array($task->kind, Task::NAMES_PARTIES, true) || WorkIsAbout::asksForMore($task->subject),
                 tellsOfHarm: $task->kind === Task::REPORT_ACTION,
                 // What there is to do about a letter is for whoever reaches the letter.
                 filedUnder: $task->subject instanceof LegalCorrespondence ? $task->subject->filedUnder() : [],

@@ -3088,6 +3088,10 @@ const Map<String, String> _en = {
       'That person does not reach this legal entity.',
   'legal.problem.the_person_does_not_reach_this_company':
       'That person does not reach the company this is about.',
+  'legal.problem.the_person_may_not_read_this_area':
+      'That person may not open the area this is about.',
+  'legal.problem.the_assignee_may_not_open_this_finding':
+      'That person may not open what the check found.',
   'legal.problem.the_person_may_not_decide_a_change':
       'That person may not decide a change in an official text, so it cannot be left with them.',
   'legal.problem.this_stays_with_the_adviser':
@@ -5510,6 +5514,9 @@ const Map<String, String> _en = {
   'legal.books.months.none': 'There is no month to keep yet.',
   'legal.books.months.year': 'Year',
   'legal.books.months.came': '{income} came in, {expenses} went out',
+  'legal.books.months.incomeOnly': '{income} came in',
+  'legal.books.months.noExpenses': 'What went out is not shown. {why}',
+  'legal.books.months.noEntries': 'Single entries are not shown. {why}',
   'legal.books.months.saidBy': 'Said by',
   'legal.books.months.first': 'First month',
   'legal.books.months.last': 'Last month',
@@ -17640,6 +17647,9 @@ const Map<String, String> _ar = {
   'legal.problem.the_person_does_not_reach_this_entity':
       'لا يصل ذلك الشخص إلى هذا الكيان القانوني.',
   'legal.problem.the_person_does_not_reach_this_company': 'لا يصل ذلك الشخص إلى الشركة المعنية.',
+  'legal.problem.the_person_may_not_read_this_area':
+      'لا يحق لذلك الشخص فتح المجال الذي يخصه هذا العمل.',
+  'legal.problem.the_assignee_may_not_open_this_finding': 'لا يحق لذلك الشخص فتح ما وجده الفحص.',
   'legal.problem.the_person_may_not_decide_a_change':
       'لا يملك هذا الشخص صلاحية البتّ في تغيير نص رسمي، فلا يُسند إليه.',
   'legal.problem.this_stays_with_the_adviser':
@@ -20152,6 +20162,9 @@ const Map<String, String> _ar = {
   'legal.books.months.none': 'لا يوجد شهر تُحفظ قيوده بعد.',
   'legal.books.months.year': 'السنة',
   'legal.books.months.came': 'دخل {income} وخرج {expenses}',
+  'legal.books.months.incomeOnly': 'دخل {income}',
+  'legal.books.months.noExpenses': 'ما خرج غير معروض. {why}',
+  'legal.books.months.noEntries': 'القيود المفردة غير معروضة. {why}',
   'legal.books.months.saidBy': 'ذكره',
   'legal.books.months.first': 'أول شهر',
   'legal.books.months.last': 'آخر شهر',

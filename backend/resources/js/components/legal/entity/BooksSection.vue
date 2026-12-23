@@ -25,6 +25,9 @@ const { entityId, company, may, dialog, paper } = useEntityRecord();
 const books = useAbout((entity, signal) => api.books(entity, signal));
 const meta = computed(() => books.data.value?.meta ?? null);
 
+/** A file is brought in, taken in and put away by whoever may read what is in it. */
+const mayKeep = computed(() => may.write && !meta.value?.why_no_entries);
+
 const TONES = { read: 'info', accepted: 'positive' };
 const by = (name, at) => (at ? t('legal.record.byOn', { who: nameIn(name), on: formatDate(at, locale.value) }) : null);
 const rows = computed(() => (books.data.value?.data ?? []).map((one) => ({
@@ -70,7 +73,7 @@ const close = (book) => dialog.ask({
 
 <template>
   <PageSection :title="t('legal.books.title')" :subtitle="meta ? textOf(meta.note, locale) : null">
-    <template v-if="may.write && meta?.source" #actions>
+    <template v-if="mayKeep && meta?.source" #actions>
       <UiButton size="sm" @click="read">{{ t('legal.books.add') }}</UiButton>
     </template>
     <ResourceState :resource="books" :rows="2">
@@ -80,7 +83,7 @@ const close = (book) => dialog.ask({
         <BookLines :key="row.key" :book="row.key" :start="row.book.state === 'read'" />
         <p v-if="row.book.may_be_accepted && row.book.typed_entries > 0" class="books__why">{{ tn('legal.books.typedToo', row.book.typed_entries) }}</p>
         <p v-if="row.book.state === 'read' && !row.book.may_be_accepted" class="books__why">{{ t(row.book.rows.refused > 0 ? 'legal.books.notWhole' : 'legal.books.nothingNew') }}</p>
-        <div v-if="may.write && ['read', 'accepted'].includes(row.book.state)" class="books__acts">
+        <div v-if="mayKeep && ['read', 'accepted'].includes(row.book.state)" class="books__acts">
           <UiButton v-if="row.book.may_be_accepted" size="sm" variant="primary" @click="accept(row.book)">{{ t('legal.books.accept') }}</UiButton>
           <UiButton size="sm" variant="ghost" @click="close(row.book)">{{ t(`legal.books.close.${row.book.state}`) }}</UiButton>
         </div>

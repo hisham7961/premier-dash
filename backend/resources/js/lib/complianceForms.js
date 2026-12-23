@@ -170,8 +170,9 @@ export const evidenceFields = (t) => [
     { key: 'note', type: 'text', label: t('legal.compliance.evidence.note'), wide: true },
 ];
 
-export const reviewFields = (t) => [
-    { key: 'assigned_to', type: 'person', label: t('legal.compliance.review.who'), required: true },
+/** An area can ask for more than the centre does, and only whoever may open it is offered. */
+export const reviewFields = (t, area) => [
+    { key: 'assigned_to', type: 'person', area, label: t('legal.compliance.review.who'), required: true },
     { key: 'target_on', type: 'date', label: t('legal.compliance.review.by') },
     { key: 'detail', type: 'note', label: t('legal.compliance.review.what') },
 ];

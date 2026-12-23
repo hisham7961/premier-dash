@@ -48,7 +48,7 @@ final class TypedEntriesTest extends TestCase
         $this->seedPermissions();
         $this->entity = $this->entityOf(null, ['name' => 'Example Consulting', 'formation_date' => '2026-01-10']);
         $this->second = $this->entityOf(null, ['name' => 'Example Components']);
-        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->second);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, ...self::READS_OWN_BOOKS], $this->entity, $this->second);
     }
 
     #[Test]
@@ -136,6 +136,49 @@ final class TypedEntriesTest extends TestCase
         $this->assertSame((int) $this->entity->id, (int) $trail->legal_entity_id);
         self::assertFigureNowhere('1250', $trail->toJson());
         $this->assertStringNotContainsString('Consulting', $trail->toJson());
+    }
+
+    /** The same figures ask for the same permissions whoever keeps the books. */
+    #[Test]
+    public function expenses_and_single_entries_open_with_what_the_same_reports_ask_for(): void
+    {
+        $this->factOn($this->entity, 'fiscal_period', ['start_month' => 1, 'start_day' => 1]);
+        $this->book(self::SALE)->assertCreated();
+        $salary = $this->book(['entry_date' => '2026-02-20', 'amount' => '777.00', 'description' => 'Salary of the manager', 'debit_name' => 'Salaries', 'debit_type' => 'expense', 'debit_code' => null,
+            'credit_name' => 'Bank', 'credit_type' => 'asset', 'credit_code' => null] + self::SALE)->assertCreated()->json('data.id');
+        $this->assertSame(['booked', '1250.50', '777.00'], $this->february());
+        $this->assertCount(2, $this->reading('books/entries', 'month=2026-02')->json('data.entries'));
+
+        // Whoever may read money and no more has the income of a month, and is told what the rest takes.
+        $reader = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity);
+        $ask = fn (string $path, string $query = ''): TestResponse => $this->actingAs($reader)->getJson($this->entityUrl($this->entity, $path, $query))->assertOk();
+        $needs = ['not_permitted', Permissions::FINANCE_VIEW_EXPENSES];
+        $said = static fn (?array $why): array => [$why['reason'] ?? null, $why['meta']['permission'] ?? null];
+
+        $months = $ask('books/months');
+        $february = collect($months->json('data'))->firstWhere('month', '2026-02');
+        $this->assertSame('1250.50', $february['income']['value']);
+        $this->assertSame([null, 'not_permitted'], [$february['expenses']['value'] ?? null, $february['expenses']['reason']]);
+        $this->assertSame([$needs, $needs, [], true], [$said($months->json('meta.why_no_expenses')), $said($months->json('meta.why_no_entries')), $months->json('meta.accounts'), $months->json('meta.has_entries')]);
+
+        $entries = $ask('books/entries', 'month=2026-02')->json('data');
+        $this->assertSame([[], [], $needs], [$entries['entries'], $entries['lines'], $said($entries['why_not'])]);
+        $checks = $ask('books/checks')->json('data');
+        $this->assertSame([[], false, $needs], [$checks['findings'], $checks['clean'], $said($checks['why_not'])]);
+        $twin = $ask('twin')->json('data.position.own_books.currencies.0');
+        $this->assertSame(['1250.50', 'not_permitted', 'not_permitted'], [$twin['income']['value'], $twin['expenses']['reason'], $twin['net']['reason']]);
+
+        foreach ([$months, $ask('books/entries', 'month=2026-02'), $ask('books/checks')] as $answer) {
+            self::assertFigureNowhere('777', $answer->getContent());
+            $this->assertStringNotContainsString('Salar', $answer->getContent());
+        }
+
+        // And nobody types, undoes or puts away what they may not read. That is said, and nothing is written.
+        foreach ([['books/entries', self::SALE], ['books/entries/'.$salary.'/reverse', ['reason' => 'x']], ['books/'.$salary.'/close', ['reason' => 'x']], ['books/'.$salary.'/accept', []]] as [$path, $sent]) {
+            $refused = $this->actingAs($reader)->postJson($this->entityUrl($this->entity, $path), $sent)->assertForbidden();
+            $this->assertStringContainsString('View expenses', (string) $refused->json('message'), $path);
+        }
+        $this->assertSame(2, LegalAccountingImport::query()->withoutGlobalScopes()->count());
     }
 
     #[Test]

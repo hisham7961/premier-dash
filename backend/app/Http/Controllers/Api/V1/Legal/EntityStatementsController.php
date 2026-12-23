@@ -16,6 +16,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Http\Support\OwnBooksDoor;
 use App\Models\LegalEntity;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\OwnStatements;
@@ -100,7 +101,8 @@ final class EntityStatementsController extends EntityRecordController
             return $this->refused($problems);
         }
 
-        $why = self::whyNotRead($owner);
+        // A finding names single entries, so it opens where those do.
+        $why = self::whyNotRead($owner) ?? OwnBooksDoor::whyNotTheEntries($this->actor($request));
         $made = $why === null ? $this->checks->over($owner, $from, $to) : null;
         $read = $made['read'] ?? null;
 

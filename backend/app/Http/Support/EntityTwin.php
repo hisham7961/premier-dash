@@ -274,12 +274,12 @@ final readonly class EntityTwin
             // Which books the figures above were read from, and what is left out of them.
             'books' => OwnBooks::standing($day->entity, $mayReadBooks),
             // What the entries of the company's own books come to, in the currency of each.
-            'own_books' => $this->ownBooks($day, $year, $mayReadBooks),
+            'own_books' => $this->ownBooks($day, $year, $mayReadBooks, OwnBooksDoor::whyNotTheExpenses($reader)),
         ];
     }
 
     /** @return array{state: string, from: ?string, to: ?string, currencies: list<array<string, mixed>>} */
-    private function ownBooks(EntityOnADay $day, ?FiscalPeriod $year, bool $mayRead): array
+    private function ownBooks(EntityOnADay $day, ?FiscalPeriod $year, bool $mayRead, ?Metric $noExpenses): array
     {
         $said = static fn (string $state, array $currencies = []): array => [
             'state' => $state, 'from' => $year?->from->toDateString(), 'to' => $year === null ? null : $day->date, 'currencies' => $currencies,
@@ -299,8 +299,8 @@ final readonly class EntityTwin
         $found = array_map(static fn (array $books): array => [
             'currency' => $books['currency'],
             'income' => Metric::ok(Money::of($books['income'], $books['currency'])),
-            'expenses' => Metric::ok(Money::of($books['expenses'], $books['currency'])),
-            'net' => Metric::ok(Money::of($books['income']->minus($books['expenses']), $books['currency'])),
+            'expenses' => $noExpenses ?? Metric::ok(Money::of($books['expenses'], $books['currency'])),
+            'net' => $noExpenses ?? Metric::ok(Money::of($books['income']->minus($books['expenses']), $books['currency'])),
             'lines' => $books['lines'],
             'first_on' => $books['from'],
             'last_on' => $books['to'],

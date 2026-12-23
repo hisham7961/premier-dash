@@ -176,7 +176,7 @@ class _Stands extends StatelessWidget {
         ),
         // One review at a time. The one that is open is given to somebody else beneath.
         if (!rowsOf(asked['work']).any(isOpenReview))
-          reviewAct(desk, strings, 'compliance-requirements/$_id'),
+          reviewAct(desk, strings, 'compliance-requirements/$_id', area: asked['module']),
         beginSteps(desk, strings, {'compliance_requirement_id': _id}),
         if (asked['status'] == 'blocked')
           move('unblock', const {'status': 'unknown'})

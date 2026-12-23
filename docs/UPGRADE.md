@@ -252,6 +252,15 @@ then the old containers may already have been replaced. That is why section 2 ru
   [RUNBOOK.md](RUNBOOK.md) §10. What it finds something in is decided about by whoever holds
   `admin.decide_files`. That permission is new and given to nobody, so it is the owner until somebody else
   is given it.
+- **The own books of a company that is not on Odoo.** Expenses, the net, single entries and the checks of
+  those books now open with what the same reports of a company on Odoo ask for. Somebody who holds
+  `finance.view` alone goes on seeing the income of each month. Whoever types or takes in entries needs
+  `finance.view_expenses`, `finance.view_payroll_expenses`, `finance.view_profit`,
+  `finance.view_receivables`, `finance.view_payables` and `finance.view_bank_balances` as well. No
+  migration gives them: look through who keeps such books before you upgrade.
+- **Work somebody could not open.** Work given out earlier stays with whoever has it. Where they may not
+  open what it is about, its words are withheld from them, or it leaves their list where it is about a letter.
+  Give it to somebody else.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### The invoice lines that have to be read again

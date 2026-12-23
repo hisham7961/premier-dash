@@ -10,8 +10,10 @@ use App\Domain\Intelligence\Audit\DeductionRules;
 use App\Domain\Intelligence\Audit\LinkedCompanies;
 use App\Domain\Intelligence\Audit\ProductPapers;
 use App\Domain\Intelligence\Audit\RelatedParties;
+use App\Domain\Legal\Work\OpenChecks;
 use App\Providers\Audit\ApprovedCompanyLinks;
 use App\Providers\Audit\ApprovedDeductionRules;
+use App\Providers\Audit\ChecksOpenToAReader;
 use App\Providers\Audit\PapersGivenForFindings;
 use App\Providers\Audit\ProductFilesOnRecord;
 use App\Providers\Audit\RecordedDividends;
@@ -28,6 +30,7 @@ class AuditServiceProvider extends ServiceProvider
         $this->app->bind(DeductionRules::class, ApprovedDeductionRules::class);
         $this->app->bind(ArchivedPapers::class, PapersGivenForFindings::class);
         $this->app->bind(ProductPapers::class, ProductFilesOnRecord::class);
+        $this->app->bind(OpenChecks::class, ChecksOpenToAReader::class);
         $this->app->bind(DeclaredDividends::class, RecordedDividends::class);
     }
 }

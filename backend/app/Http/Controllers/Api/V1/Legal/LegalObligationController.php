@@ -24,6 +24,7 @@ use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Legal\Work\WorkIsAbout;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EvidenceTargets;
 use App\Http\Support\OfficerTrace;
@@ -702,19 +703,20 @@ class LegalObligationController extends Controller
      */
     private function assignees(LegalObligation $obligation, User $reader): array
     {
-        $kept = Task::kindsWithheldFrom($reader);
-
-        return Task::query()
+        $open = Task::query()
             ->forSubject($obligation)
             ->live()
             ->with('assignee:id,name')
             ->orderBy('id')
-            ->get()
+            ->get();
+        $closed = WorkIsAbout::to($reader)->closedAmong($open);
+
+        return $open
             ->map(static fn (Task $task): array => [
                 'task_id' => (int) $task->id,
                 'kind' => (string) $task->kind,
                 // Withheld here as on the board, where the work may say who somebody is.
-                'title' => in_array((string) $task->kind, $kept, true) ? null : (string) $task->title,
+                'title' => isset($closed[(int) $task->id]) ? null : (string) $task->title,
                 'state' => (string) $task->state,
                 'target_on' => $task->target_on?->toDateString(),
                 'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,

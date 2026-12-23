@@ -12,7 +12,7 @@ import { entryChoice, forPeriod, said } from '../../../lib/compliance.js';
 const named = (rows, value, key) => rows.map((row) => ({ value: String(row[value]), label: row[key], label_ar: row[`${key}_ar`] ?? row[key] }));
 
 const LISTS = {
-    person: (entity, signal) => legalWork.holders({ kind: 'compliance_review', entity }, signal)
+    person: (entity, signal, area) => legalWork.holders({ kind: 'compliance_review', entity, ...(area ? { area } : {}) }, signal)
         .then(({ data }) => data.map((person) => ({ value: String(person.id), label: calledApart(person) }))),
     place: (entity, signal) => api.places(signal).then(({ data }) => data),
     jurisdiction: (entity, signal) => api.jurisdictions(signal).then(({ data }) => named(data, 'id', 'name')),
@@ -43,6 +43,8 @@ const LIST_OF = {
 function listOf(field) {
     if (field.type === 'record' || field.type === 'records') return `records:${field.record_kind}`;
     if (field.type === 'entry' || field.type === 'requirement') return `${field.type}:${field.module ?? ''}`;
+
+    if (field.type === 'person' && field.area) return `person:${field.area}`;
 
     return LIST_OF[field.type] ?? null;
 }

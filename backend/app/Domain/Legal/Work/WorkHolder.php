@@ -44,7 +44,7 @@ final class WorkHolder
     /**
      * @param  ?string  $kind  the kind of work, where it takes more of its holder than the rest does, or less
      * @param  ?Model  $about  what it is about. A letter is for whoever holds every company it came under, and
-     *                         reaching its entity is not enough
+     *                         reaching its entity is not enough. Everything else is asked of {@see WorkIsAbout}
      * @return list<string>
      */
     public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, ?string $kind = null, ?Model $about = null): array
@@ -76,7 +76,7 @@ final class WorkHolder
         $isKept = ($companyId !== null && ! $person->canAccessCompany($companyId))
             || ($about instanceof LegalCorrespondence && LegalEntityContext::keptFrom($person, (int) $about->legal_entity_id, $about->filedUnder()) !== []);
 
-        return $isKept ? [self::NOT_THIS_COMPANY] : [];
+        return $isKept ? [self::NOT_THIS_COMPANY] : WorkIsAbout::to($person)->problems($about);
     }
 
     /**

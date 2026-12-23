@@ -39,11 +39,31 @@ Standing _standing(Strings strings, Json month) => (
 String _monthName(BuildContext context, Object? month) =>
     formatsOf(context).bucket('$month-01', 'month');
 
+/// What of the books is closed to the reader, and which permission opens it.
+List<String> _closed(Strings strings, Json meta) => [
+  for (final (key, of) in const [
+    ('noExpenses', 'why_no_expenses'),
+    ('noEntries', 'why_no_entries'),
+  ])
+    if (mapOrNull(meta[of]) case final why?)
+      strings('legal.books.months.$key', {
+        'why':
+            Metric.from(why)
+                .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+            strings('metric.unavailable'),
+      }),
+];
+
 /// What came in and what went out, or why neither can be added up. Null where nothing was booked.
 String? _came(Strings strings, Json month) {
   if (month['income'] == null) return null;
 
   final (income, expenses) = (Metric.from(month['income']), Metric.from(month['expenses']));
+  if (income.isAvailable && mapOf(month['expenses'])['reason'] == 'not_permitted') {
+    return strings('legal.books.months.incomeOnly', {
+      'income': amountText(income.raw, income.currency),
+    });
+  }
   for (final one in [income, expenses]) {
     if (!one.isAvailable) {
       return one.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
@@ -85,7 +105,9 @@ class _MonthsPanelState extends State<MonthsPanel> {
         final (books, years) = (mapOf(meta['books']), listOf(meta['years']));
 
         // One read from Odoo has nothing to keep here, unless entries of its own were booked before.
-        if (books['read_from'] == 'odoo' && listOf(meta['accounts']).isEmpty) {
+        if (books['read_from'] == 'odoo' &&
+            meta['has_entries'] != true &&
+            listOf(meta['accounts']).isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -104,10 +126,11 @@ class _MonthsPanelState extends State<MonthsPanel> {
                   ),
                 ],
               ),
+            for (final words in _closed(strings, meta)) SaidInstead(words),
             if (months.isEmpty) SaidInstead(strings('legal.books.months.none')),
             for (final month in months) _row(context, month),
           ],
-          foot: widget.desk.mayWrite
+          foot: widget.desk.mayWrite && meta['why_no_entries'] == null
               ? ActRow([
                   RecordAct.asking(
                     strings('legal.books.entry.add'),
@@ -188,6 +211,8 @@ class MonthScreen extends StatelessWidget {
 
         return [
           RecordHead(title: _monthName(context, month), lines: [_came(strings, here)]),
+          if (_closed(strings, meta) case final closed when closed.isNotEmpty)
+            NoteBox(tone: Urgency.info, lines: closed),
           if (state == 'quiet' && quiet != null)
             _Quiet(quiet, act: desk.mayWrite ? _takeBack(strings, quiet) : null, done: written)
           else if (const {'unknown', 'running'}.contains(state))
@@ -222,11 +247,12 @@ class MonthScreen extends StatelessWidget {
             ),
           if (desk.mayWrite && state != 'quiet')
             ActRow([
-              RecordAct.asking(
-                strings('legal.books.entry.add'),
-                () => _EntrySheet(desk: desk, meta: meta, month: month),
-                primary: true,
-              ),
+              if (meta['why_no_entries'] == null)
+                RecordAct.asking(
+                  strings('legal.books.entry.add'),
+                  () => _EntrySheet(desk: desk, meta: meta, month: month),
+                  primary: true,
+                ),
               if (state == 'unknown') _sayQuiet(context, months),
             ], done: written),
         ];
