@@ -223,7 +223,7 @@ final class CapabilityRegister
             ),
             new Capability('thresholds', true, ofAnEntity: ['thresholds'], waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES]),
             new Capability(self::FILINGS, true,
-                addresses: ['custom-reports', 'filing-connections', 'filing-forms', 'filings', 'tax-adjustments', 'taxonomies'],
+                addresses: ['custom-reports', 'filing-connections', 'filing-forms', 'filing-layouts', 'filings', 'tax-adjustments', 'taxonomies'],
                 ofAnEntity: ['filing-draft', 'filing-options', 'tax-adjustments'],
                 work: ['legal-filing-recheck'],
                 waitsFor: [Prerequisite::OFFICIAL_FORMS, Prerequisite::QUALIFIED_REVIEW],

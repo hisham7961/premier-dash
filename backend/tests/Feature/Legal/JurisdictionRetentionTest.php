@@ -293,6 +293,8 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_filings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_form_definitions.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_form_definitions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_form_layouts.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_form_layouts.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // §18's proof that an authority registered a governance act. SET NULL like every other
             // reference here and deliberately **not** RESTRICT, which the first draft of that
@@ -432,6 +434,7 @@ final class JurisdictionRetentionTest extends TestCase
                 'tax_liability_events' => 0,
                 'filings' => 0,
                 'forms' => 0,
+                'layouts' => 0,
                 'taxonomies' => 0,
                 'connections' => 0,
                 'sources' => 0,

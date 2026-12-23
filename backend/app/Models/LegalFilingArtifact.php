@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * The file and its life are the export's. This row says what the file was made from, what was found
  * when it was checked, and the hash an approval is bound to.
  *
- * @property array{outcome: string, validator: string, validator_version: string, findings: list<array<string, mixed>>, invented?: bool, left_out?: list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>} $validation
+ * @property array{outcome: string, validator: string, validator_version: string, findings: list<array<string, mixed>>, invented?: bool, left_out?: list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>, schema?: string} $validation
  * @property array<string, mixed> $made_from
  */
 class LegalFilingArtifact extends Model
@@ -26,7 +26,7 @@ class LegalFilingArtifact extends Model
     /** The tax position as a table, for a filing whose form is not described here. */
     public const STATEMENT = 'statement';
 
-    /** The authority's form, field by field. */
+    /** The authority's form, field by field, as a table to read or in the layout the authority asks for. */
     public const FORM = 'form';
 
     /** The figures as facts of a taxonomy, for a program to read. */
@@ -61,6 +61,12 @@ class LegalFilingArtifact extends Model
     public function taxonomy(): BelongsTo
     {
         return $this->belongsTo(LegalTaxonomy::class, 'taxonomy_id');
+    }
+
+    /** The authority's own layout, where it was made in one. @return BelongsTo<LegalFormLayout, $this> */
+    public function layout(): BelongsTo
+    {
+        return $this->belongsTo(LegalFormLayout::class, 'layout_id');
     }
 
     /** @return BelongsTo<User, $this> */
