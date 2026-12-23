@@ -27,6 +27,7 @@ const legalPagesWithin = <String, List<String>>{
   '/legal/filings/reports': ['legal.filing.tabs.reports'],
   '/legal/filings/adjustments': ['legal.filing.tabs.adjustments'],
   '/legal/closing/people': ['legal.closing.people.title'],
+  '/legal/documents/contracts': ['legal.contractText.title'],
   '/legal/industries/coverage': ['legal.industries.tabs.coverage'],
   '/legal/products/recalls': ['legal.products.tabs.recalls'],
   '/legal/products/reports': ['legal.products.tabs.reports'],

@@ -75,7 +75,7 @@ return [
         // Two notices and no refusal: it was asked for, and it was done.
         'it_would_be_the_last_proof_holding_the_entity_in_existence' => 'This is the last proof that the company exists. Once it is taken back, the company\'s record will still say it is registered, and nothing here will change that by itself.',
         'this_is_the_last_proof_holding_the_entity_in_existence' => 'This was the last proof that the company exists. Its record still says it is registered, and nothing here changes that by itself.',
-        'another_proof_from_this_counterpart_stands' => 'A proof from the same authority is already on record for this decision.',
+        'another_proof_from_this_counterpart_stands' => 'A proof from the same authority is already on record for this decision. Say that this one takes its place, or take that one back.',
 
         // A second person's answer.
         'not_approved' => 'Nobody has approved this yet.',

@@ -83,6 +83,36 @@ final class IntercompanyArrangementTest extends TestCase
         ));
     }
 
+    /**
+     * A loan that comes back late is recorded on the day it came back. What was agreed says nothing of
+     * the days in between, so they bear no interest here and the figure says so.
+     */
+    #[Test]
+    public function a_loan_may_be_repaid_after_its_last_day_and_no_interest_is_made_up_for_those_days(): void
+    {
+        $loan = $this->agree('loan', ['effective_to' => '2026-01-31']);
+        $seen = fn (string $to): array => $this->ask($this->both, 'GET', $this->agreements((string) $loan)."?from=2026-01-01&to={$to}")->assertOk()->json('data.worked_out');
+        $isSaid = static fn (array $figure): array => [
+            str_contains($figure['basis'], 'still owed after the last day of the agreement'),
+            str_contains($figure['basis_ar'], 'بعد آخر يوم في الاتفاق'),
+        ];
+
+        $inTime = $seen('2026-01-31');
+        self::assertSame([false, false], $isSaid($inTime['total']));
+
+        $this->enter($loan, 'repayment', '2026-02-10', '100000');
+
+        $stillOwed = $seen('2026-02-09');
+        self::assertSame($inTime['total']['value'], $stillOwed['total']['value']);
+        self::assertSame([true, true], $isSaid($stillOwed['total']));
+        self::assertSame('100000.000', $stillOwed['outstanding']['value']);
+
+        $repaid = $seen('2026-02-28');
+        self::assertSame($inTime['total']['value'], $repaid['total']['value']);
+        self::assertSame([true, true], $isSaid($repaid['total']), 'it was owed for ten days that nothing was agreed about');
+        self::assertSame('0.000', $repaid['outstanding']['value']);
+    }
+
     #[Test]
     public function an_allocation_basis_with_no_evidence_is_review_required(): void
     {
@@ -242,15 +272,24 @@ final class IntercompanyArrangementTest extends TestCase
         $entry = static fn (string $kind, string $on, string $amount): array => ['kind' => $kind, 'entry_on' => $on, 'amount' => $amount];
 
         $refused("{$loan}/entries", $entry('fixed_fee', '2026-02-01', '10'), 'this_is_not_recorded_under_that_kind');
-        $refused("{$loan}/entries", $entry('repayment', '2027-02-01', '10'), 'it_is_outside_the_dates_of_the_agreement');
+        $refused("{$loan}/entries", $entry('draw', '2027-02-01', '10'), 'it_is_outside_the_dates_of_the_agreement');
+        $refused("{$loan}/entries", $entry('repayment', '2025-12-31', '10'), 'it_is_outside_the_dates_of_the_agreement');
         $refused("{$loan}/entries", $entry('repayment', '2026-02-01', '100000.001'), 'more_is_repaid_than_was_owed');
         $refused("{$loan}/entries", $entry('draw', '2026-02-01', '0.001'), 'more_is_drawn_than_was_agreed');
 
         // Repaid in full in June, so a sum repaid in March would leave less than nothing in June.
         $this->enter($loan, 'repayment', '2026-06-01', '100000');
         $refused("{$loan}/entries", $entry('repayment', '2026-03-01', '1'), 'more_is_repaid_than_was_owed');
-        $this->ask($this->both, 'PATCH', $this->agreements((string) $loan), ['effective_to' => '2026-05-31'])
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $loan), ['effective_from' => '2026-05-31'])
             ->assertStatus(422)->assertJsonPath('problems', ['something_was_recorded_outside_those_dates']);
+
+        // An end that comes before money was drawn is refused. One that comes before it was repaid says it came back late.
+        $later = $this->agree('loan', ['drawn_on' => null]);
+        $this->enter($later, 'draw', '2026-03-01', '100');
+        $this->enter($later, 'repayment', '2026-06-01', '100');
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $later), ['effective_to' => '2026-02-28'])
+            ->assertStatus(422)->assertJsonPath('problems', ['something_was_recorded_outside_those_dates']);
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $later), ['effective_to' => '2026-05-31'])->assertOk();
 
         $shared = $this->agree('shared_expense');
         $refused("{$shared}/entries", $entry('pooled_cost', '2026-02-01', '10'), 'say_who_shares_it_and_how_much');

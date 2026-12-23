@@ -43,6 +43,10 @@ final class ToolResult
      * @param  list<string>|null  $doubted  The figures in it that are estimates or could not be
      *                                      given, by their id, and none where all were measured.
      *                                      Null where the tool does not say it of its figures.
+     * @param  list<array<string, mixed>>  $offers  What the reader may ask for with a button under the
+     *                                              answer, where it says more than a model is told: what
+     *                                              somebody called a contract, say. An offer a model may
+     *                                              read whole stands in `$data`, under `offers`.
      */
     public function __construct(
         public readonly array $data,
@@ -52,6 +56,7 @@ final class ToolResult
         public readonly ?array $note = null,
         public readonly ?string $direction = null,
         public readonly ?array $doubted = null,
+        public readonly array $offers = [],
     ) {}
 
     /**

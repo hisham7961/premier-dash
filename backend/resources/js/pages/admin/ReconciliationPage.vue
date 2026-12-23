@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('reconciliation.title')" :subtitle="t('reconciliation.subtitle')" :show-scope="false">
+        <PageHeader :title="t('reconciliation.title')" :subtitle="t('reconciliation.subtitle')">
             <template #actions>
                 <template v-if="accountOptions.length > 1">
                     <label class="sr-only" for="compared-account">{{ t('admin.sync.account') }}</label>

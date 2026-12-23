@@ -243,7 +243,7 @@ final readonly class DutiesByHand
         [$title, $arabic] = $title === '' ? [$arabic, ''] : [$title, $arabic];
         $place = is_numeric($said['jurisdiction_id'] ?? null) ? Jurisdiction::query()->find((int) $said['jurisdiction_id']) : null;
         $paper = is_numeric($said['legal_document_id'] ?? null)
-            ? LegalDocument::query()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE)->find((int) $said['legal_document_id'])
+            ? LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->where('state', LegalDocument::ACTIVE)->find((int) $said['legal_document_id'])
             : null;
         $topic = (string) ($said['topic'] ?? '');
 

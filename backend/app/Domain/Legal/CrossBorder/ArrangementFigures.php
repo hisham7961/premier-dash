@@ -59,7 +59,9 @@ final class ArrangementFigures
     /**
      * Simple interest on what was outstanding each day, in the stretches the balance held still.
      *
-     * A sum bears interest from the day it is drawn and stops on the day it is repaid.
+     * A sum bears interest from the day it is drawn and stops on the day it is repaid. What is still
+     * owed after the last day of the agreement is said, and no interest is made up for those days:
+     * nothing on record says what was agreed for them.
      *
      * @return array{total: Metric, outstanding: Metric, stretches: list<array{from: string, to: string, days: int, balance: Money, interest: Money}>}
      */
@@ -113,10 +115,13 @@ final class ArrangementFigures
         }
 
         $terms = ['rate' => self::plain((string) $loan->annual_rate_percent)];
-        $how = 'interest_'.$loan->day_count;
+        $isLate = $loan->effective_to !== null && $to->toDateString() > $loan->effective_to->toDateString()
+            && self::balanceOn($movements, $loan->effective_to->addDay()->toDateString())->isPositive();
+        $how = static fn (string $locale): string => self::said('interest_'.$loan->day_count, $locale, $terms)
+            .($isLate ? ' '.self::said('still_owed_after_the_last_day', $locale) : '');
 
         return [
-            'total' => Metric::estimated(Money::of($rounded, $currency), self::said($how, 'en', $terms), [], self::said($how, 'ar', $terms)),
+            'total' => Metric::estimated(Money::of($rounded, $currency), $how('en'), [], $how('ar')),
             'outstanding' => Metric::ok(Money::of(self::balanceOn($movements, $to->toDateString()), $currency)),
             'stretches' => $stretches,
         ];

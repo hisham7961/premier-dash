@@ -34,7 +34,7 @@ final readonly class ComplianceUpkeep
         private CapabilityStates $parts,
     ) {}
 
-    /** @return array{erased: array{records: int, notices: int}, runs_opened: int, clocks_moved: int, requirements: array<string, int>|null} */
+    /** @return array{erased: array{records: int, notices: int, drafts: int}, runs_opened: int, clocks_moved: int, requirements: array<string, int>|null} */
     public function of(LegalEntity $entity, ?CarbonImmutable $now = null): array
     {
         $today = ($now ?? CarbonImmutable::now())->setTimezone((new EntityClock)->zoneOf($entity)['zone'])->startOfDay();

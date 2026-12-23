@@ -5,8 +5,7 @@
  * It saves a version and overwrites none. If somebody saved another meanwhile the server says so,
  * and what was typed here stays on screen.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { onBeforeRouteLeave } from 'vue-router';
+import { computed, nextTick, ref } from 'vue';
 import RefusalNote from '../RefusalNote.vue';
 import SourceDialog from './SourceDialog.vue';
 import SourceList from './SourceList.vue';
@@ -19,6 +18,7 @@ import { isolateFigures } from '../../figureText.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useLetterActs } from './useLetterActs.js';
 import { useResource } from '../../../composables/useResource.js';
+import { useUnsaved } from '../../../composables/useUnsaved.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ letter: { type: Object, required: true } });
@@ -55,13 +55,7 @@ function cite(source) {
 
 const save = () => act('drafts', { based_on_version: basedOn, paragraphs: writtenOut(paragraphs.value) });
 
-/* Leaving by a link or by closing the window loses what was typed, so both ask first. */
-const mayLeave = () => !changed.value || busy.value || window.confirm(t('legal.letter.write.leave'));
-const hold = (event) => { if (changed.value) event.preventDefault(); };
-onBeforeRouteLeave(() => mayLeave());
-onMounted(() => window.addEventListener('beforeunload', hold));
-onBeforeUnmount(() => window.removeEventListener('beforeunload', hold));
-
+const mayLeave = useUnsaved(() => changed.value && !busy.value);
 function leave() {
     if (mayLeave()) emit('close');
 }

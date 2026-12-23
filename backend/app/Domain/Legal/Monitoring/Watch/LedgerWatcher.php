@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Books\ChecksOfOwnBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 
 /** Whether what was posted agrees with itself: the ledger checks, over the stretch that ended. */
@@ -17,7 +18,9 @@ final class LedgerWatcher implements Watcher
     /** Asked by its own subject, once a month. */
     private const NOT_HERE = [SettlementWatcher::CHECK];
 
-    public function __construct(private readonly ReadsTheBooks $books) {}
+    public const UNKNOWN_MONTH = 'a_month_of_its_own_books_is_unknown';
+
+    public function __construct(private readonly ReadsTheBooks $books, private readonly ChecksOfOwnBooks $own) {}
 
     public function subject(): string
     {
@@ -27,6 +30,15 @@ final class LedgerWatcher implements Watcher
     public function look(Look $at): Sightings
     {
         $seen = new Sightings;
+        $why = $at->whyNoDocuments();
+
+        if ($why !== null) {
+            $seen->couldNotLook($why);
+        }
+
+        if ($at->readsOwnEntries()) {
+            $this->ownEntries($at, $seen);
+        }
 
         foreach ($at->companyIds as $company) {
             $ledger = $this->books->ledger($company, $at->from, $at->to);
@@ -56,5 +68,25 @@ final class LedgerWatcher implements Watcher
         }
 
         return $seen;
+    }
+
+    /** What entries can answer for themselves, where they are the books. */
+    private function ownEntries(Look $at, Sightings $seen): void
+    {
+        $checked = $this->own->over($at->entity, $at->from, $at->to);
+
+        if ($checked['read']?->isWhole() === false) {
+            $seen->couldNotLook(self::UNKNOWN_MONTH);
+        }
+
+        $seen->saw(new Sighting(
+            self::FOUND,
+            Sighting::records('ledger_check', array_column(
+                array_filter($checked['findings'], static fn (array $one): bool => $one['status'] !== 'clean'), 'check',
+            )),
+            needs: [Permissions::FINANCE_VIEW],
+            link: '/legal/audit',
+            lasts: false,
+        ));
     }
 }

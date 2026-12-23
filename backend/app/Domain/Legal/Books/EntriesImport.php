@@ -47,7 +47,7 @@ final class EntriesImport
 
             $problems = array_values(array_filter([
                 preg_match('/^[A-Z]{3}$/', $currency) === 1 ? null : 'missing:currency',
-                $paper === null || LegalDocument::query()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() ? null : 'unknown:evidence_document_id',
+                $paper === null || LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->whereKey($paper)->exists() ? null : 'unknown:evidence_document_id',
                 LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->where('state', LegalAccountingImport::ACCEPTED)->where('file_sha256', $digest)->exists()
                     ? 'this_file_is_already_in:file' : null,
             ]));

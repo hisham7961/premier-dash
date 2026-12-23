@@ -96,7 +96,7 @@ final class StatusView
             ->sortByDesc(static fn (LegalObligationEvidence $record): array => [
                 $record->occurred_on?->toDateString() ?? $record->recorded_at?->toDateString(), $record->id,
             ])
-            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + $opens($record) + [
+            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + ($to = $opens($record)) + [
                 'reference' => $record->reference,
                 'description' => $record->description,
                 'recorded_at' => $record->recorded_at?->toJSON(),
@@ -107,7 +107,8 @@ final class StatusView
                 'accepted_rule_version_id' => $record->accepted_rule_version_id === null ? null : (int) $record->accepted_rule_version_id,
                 // Not for a reader who is not told that this paper exists.
                 'legal_document_id' => $record->document === null ? null : (int) $record->document->id,
-                'sha256' => $record->sha256,
+                // By it somebody with a file in hand could tell that this is the paper, so it goes with the paper.
+                'sha256' => $record->legal_document_id !== null && ($to['document']['withheld'] ?? true) ? null : $record->sha256,
                 'source_version' => $record->sourceVersion === null ? null : [
                     'id' => (int) $record->sourceVersion->id,
                     'version_label' => $record->sourceVersion->version_label,

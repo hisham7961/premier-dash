@@ -204,6 +204,7 @@ return [
         'interest_actual_365' => 'Simple interest at :rate% a year on what was owed each day, over a year of 365 days.',
         'interest_actual_360' => 'Simple interest at :rate% a year on what was owed each day, over a year of 360 days.',
         'interest_thirty_360' => 'Simple interest at :rate% a year on what was owed, counting every month as 30 days and the year as 360.',
+        'still_owed_after_the_last_day' => 'Money was still owed after the last day of the agreement. No interest is worked out for those days, because nothing on record says what was agreed for them.',
         'price_cost_plus' => 'The recorded cost plus :rate%.',
         'price_share_of_revenue' => ':rate% of the recorded revenue.',
         'price_share_of_sales' => ':rate% of the recorded sales.',

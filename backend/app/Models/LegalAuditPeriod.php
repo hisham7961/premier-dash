@@ -34,6 +34,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * `rules_resolved_on` is the first date the rules were read at, which is the period's own first day
  * and not today's. A version that took over later in the period is named beside it, and decided the
  * sales from its own start.
+ *
+ * `compared` holds what was set beside what where that is more than one figure: each duty of a year, or
+ * the tax of each company. Rows, days and codes, and never an amount.
  */
 class LegalAuditPeriod extends Model
 {
@@ -60,6 +63,7 @@ class LegalAuditPeriod extends Model
             'period_end' => 'date',
             'rules_resolved_on' => 'date',
             'rule_version_ids' => 'array',
+            'compared' => 'array',
             'settled_at' => 'datetime',
         ];
     }

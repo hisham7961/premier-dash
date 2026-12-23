@@ -103,8 +103,8 @@ final class RecordAttribute
         ];
 
         return [
-            self::CLASSIFICATION_SCHEME => $of(self::PRODUCT_FILE, RuleInputs::STRING, 'product_compliance_profiles.classification_scheme'),
-            self::CLASSIFICATION_CODE => $of(self::PRODUCT_FILE, RuleInputs::STRING, 'product_compliance_profiles.classification_code'),
+            self::CLASSIFICATION_SCHEME => $of(self::PRODUCT_FILE, RuleInputs::STRING, 'product_classifications.scheme'),
+            self::CLASSIFICATION_CODE => $of(self::PRODUCT_FILE, RuleInputs::STRING, 'product_classifications.code'),
             self::PRODUCT_ROLE => $of(self::PRODUCT_FILE, RuleInputs::STRING, 'product_compliance_profiles.role', ProductComplianceVocabulary::ROLES),
 
             self::SUPPLY_KIND => $of(self::CROSSING, RuleInputs::STRING, 'cross_border_facts.supply_kind, or the dated classification of the product', CrossBorderVocabulary::SUPPLY_KINDS),

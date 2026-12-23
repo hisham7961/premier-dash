@@ -119,7 +119,7 @@ export async function theServer() {
 }
 
 /** What `records.php` finds for one person. */
-export async function recordsFor(tokens, reader) {
+async function recordsFor(tokens, reader) {
     const { stdout } = await run('php', [join(BACKEND, '../tools/screens/tour/records.php'), tokens, reader], {
         cwd: BACKEND, maxBuffer: 64e6, env: { ...process.env, CACHE_STORE: 'array' },
     });
@@ -201,6 +201,28 @@ export function itinerary(router, records) {
             return one;
         },
     };
+}
+
+/**
+ * Where a reader starts: every page that needs no record, and the records of the world that are theirs to open.
+ *
+ * @param {object} order what `asked()` gave
+ * @param {function} fault takes down an address of the server that no page has
+ */
+export async function firstAddresses(router, { file, records }, reader, fault) {
+    const route = itinerary(router, records);
+    for (const page of router.pages) for (const address of plainAddresses(page)) route.take(address, 'the router');
+    if (reader === 'guest') return route;
+
+    const kinds = new Map();
+    for (const one of await recordsFor(file, reader)) {
+        const place = router.placeOf(one.path);
+        if (place) kinds.set(`${place.page} ? ${place.view}`, [...(kinds.get(`${place.page} ? ${place.view}`) ?? []), one]);
+        else fault({ kind: 'link', what: `the server gives ${one.is} an address that no page has: ${one.path}`, file: 'backend/app/Domain/Legal/RecordPage.php', at: null, theme: null, address: one.path, page: null, name: null, reader });
+    }
+    for (const kind of kinds.values()) for (const { path, is } of mostDifferent(kind, records)) route.take(path, is);
+
+    return route;
 }
 
 /** Which file of the client an element was written in, by the mark the build puts on it. */

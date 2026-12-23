@@ -1121,6 +1121,95 @@ void main() {
     expect(nobody.says('0.000'), isFalse);
   });
 
+  testWidgets('a rule that moves the tax of two places says which each amount is of', (
+    tester,
+  ) async {
+    const year = {'from': '2026-01-01', 'to': '2026-12-31'};
+    const states = [
+      {'id': 4, 'name': 'Example North', 'name_ar': 'الشمال المثال'},
+      {'id': 5, 'name': 'Example South', 'name_ar': 'الجنوب المثال'},
+    ];
+    final page = await _changed(
+      tester,
+      answer: wholeChange(
+        steps: [
+          step(kind: 'record_text'),
+          step(
+            kind: 'amend_rule',
+            over: {
+              'rule': {
+                'id': 9,
+                'key': 'profit.parts',
+                'title': 'Division (example)',
+                'title_ar': 'التقسيم (مثال)',
+                'version_id': 81,
+                'version_label': '2026.01',
+                'status': 'active',
+                'rate': null,
+              },
+            },
+          ),
+        ],
+      ),
+      more: {
+        '$_change/impact': (Asked request) => request.query.containsKey('entity')
+            ? impact({
+                'period': year,
+                'law_of': null,
+                'currency': 'KWD',
+                'total': estimate('-10.500'),
+                'without_an_amount': <Object>[],
+                'taxes': [
+                  for (final state in states)
+                    {
+                      'tax': 'corporate_income',
+                      'label': 'Corporate income tax',
+                      'label_ar': 'ضريبة دخل الشركات',
+                      'place': state,
+                      'period': year,
+                      'currency': 'KWD',
+                      'now': estimate('17.500'),
+                      'then': estimate('28.000'),
+                      'difference': estimate('10.500'),
+                      'on_sales': false,
+                    },
+                ],
+                'rules': [
+                  for (final (state, base) in [(states.first, '280.000'), (states.last, '420.000')])
+                    {
+                      'rule_key': 'profit.parts',
+                      'title': 'Division (example)',
+                      'title_ar': 'التقسيم (مثال)',
+                      'rule_version_id': 81,
+                      'place': state,
+                      'move': {'code': 'changes', 'en': 'New wording', 'ar': 'صياغة جديدة'},
+                      'rate_now': null,
+                      'rate_proposed': null,
+                      'said_now': {'en': 'Divided by sales', 'ar': 'بحسب المبيعات'},
+                      'said_proposed': {'en': 'Divided by wages', 'ar': 'بحسب الأجور'},
+                      'base': money(base),
+                      'difference': estimate('10.500'),
+                      'whole': true,
+                      'by_itself': false,
+                    },
+                ],
+              })
+            : impact(),
+      },
+    );
+    await page.tap('What it would cost');
+
+    for (final place in ['Example North', 'Example South']) {
+      expect(
+        page.says('$place\nNow: Divided by sales. Under the new wording: Divided by wages.'),
+        isTrue,
+      );
+    }
+    expect(page.says('280.000'), isTrue);
+    expect(page.says('420.000'), isTrue);
+    expect(page.driftingFigures(), isEmpty);
+  });
+
   testWidgets('a tax that is not on sales shows both wordings, and a limit why it has no amount', (
     tester,
   ) async {

@@ -352,6 +352,8 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** Who holds each permission that only an owner gives, which is who may say yes where two people are asked for. */
+    whoDecides: (signal) => api.get('/admin/users/who-decides', { signal }),
     /** What one person may do for named companies only, and what this reader may give them. */
     companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
     giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),
@@ -844,7 +846,7 @@ export const productFiles = {
 
     file: (file, signal) => api.get(`/legal/product-files/${file}`, { signal }),
     update: (file, payload) => api.patch(`/legal/product-files/${file}`, payload),
-    // documents, parties, site-certificates, labels, safety-documents, import-restrictions
+    // classifications, documents, parties, site-certificates, labels, safety-documents, import-restrictions
     add: (file, what, payload) => api.post(`/legal/product-files/${file}/${what}`, payload),
     change: (file, what, id, payload) => api.patch(`/legal/product-files/${file}/${what}/${id}`, payload),
     suggestVerdict: (file, claim, payload) => api.post(`/legal/product-files/${file}/claims/${claim}/verdicts`, payload),
@@ -1043,6 +1045,21 @@ export const legalWorkspace = {
     history: (entity, params, signal) => api.get(`/legal/entities/${entity}/memory`, { params, signal }),
     /** The papers an adviser or an auditor asks for, as one file. */
     advisorPack: (entity, body) => api.post(`/legal/entities/${entity}/advisor-packs`, body),
+};
+
+const contractTextAt = (entity, text, rest = '') => `/legal/entities/${entity}/contract-texts/${text}${rest}`;
+
+/** Contracts written here: the templates a company keeps, and the drafts made from them. */
+export const contractTexts = {
+    /** Kinds of contract, the headings of each, and the places that fill themselves. Nobody's data. */
+    words: (signal) => api.get('/legal/contract-words', { signal }),
+    list: (entity, params, signal) => api.get(`/legal/entities/${entity}/contract-texts`, { params, signal }),
+    one: (entity, text, signal) => api.get(contractTextAt(entity, text), { signal }),
+    version: (entity, text, version, signal) => api.get(contractTextAt(entity, text, `/versions/${version}`), { signal }),
+    /** A template (`kind: 'template'`), or a draft of one contract. */
+    begin: (entity, payload) => api.post(`/legal/entities/${entity}/contract-texts`, payload),
+    /** `act` is versions, places, wording, wording-accepted, paper, approval-request or ending. */
+    act: (entity, text, act, payload = {}) => api.post(contractTextAt(entity, text, `/${act}`), payload),
 };
 
 /** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
