@@ -1,0 +1,539 @@
+# Every requirement of V5 and of the work ordered before it, one a line: ID | piece | what is asked
+# S = docs/specifications/MASTER_V5.md by section, D = its twelve decisions, A = its Arabic appendix.
+# N = the nine decisions of docs/v5/OWNER_DIRECTIVE.md (§6 to §14), P = the rest of its phase A, X = what its phases B and C add, O = the five decisions of V4.
+# A piece is one engineer's work. State and evidence stand in delivered.json; `python3 tools/v5/matrix.py` writes the matrix from both.
+
+## Before V5: the review and the readiness gate
+P5.1 | lead | One focused discovery round by eight specialists over what V4 did not review and what V5 stands on; every finding reproduced before it is accepted
+P5.2 | mend | Confirmed defects are corrected and each has a regression test; settled findings are not opened again without new evidence
+P15.1 | mend | P1 kept: CommercialBasis, invoice lines apart from journal lines, right repetitions, refunds and returns, down payments out of quantities, units of measure, honest unavailable and estimated states
+P15.2 | mend | Customer 360, Product 360, sales and financial reports, forecasts, smart reorder and AI tools get right quantities; nothing is divided by a factor
+P15.3 | lead | The procedure for reading old invoice lines again is checked and its instructions for production are exact; nothing is run on production
+P16.1 | mend | P2 kept: JSON-2, JSON-RPC, XML-RPC, discovery and manual choice of version and protocol, credentials per account, optional database, host approval, guided setup, fields, capabilities, 303 answers, preflight, several accounts
+P16.2 | know | V5 reads from accounts of different supported Odoo releases at the same time
+P16.3 | lead | No release and no second account is called tested live on the ground of invented data; exact instructions for setting up and diagnosing accounts
+P17.1 | fast | Legal control tower and morning summary measured before and after, faster without a staler or wrong figure
+P17.2 | fast | Calendar and the list of what waits for a decision, the same
+P17.3 | fast | Products to see to first, the same
+P17.4 | fast | Large packages of evidence and registers as files, the same
+P17.5 | fast | Cash flow, the same
+P17.6 | fast | Sales of a year added up, and the customers list, the same
+P17.7 | fast | What needs attention and the Data Quality Center, the same
+P17.8 | fast | Measured on the same data as before, never on a smaller set; caches carry company, connection, rights and version
+P18.1 | lead | What only the owner or an outside party can supply is listed, and what depends on it stays off, restricted or marked unverified
+P19.1 | lead | docs/pre-v5-review holds REVIEW_AND_REMEDIATION, OWNER_DECISIONS, PERFORMANCE_RESULTS and READINESS_DECISION; no critical defect is concealed; the stabilized checkpoint is pushed
+
+## The nine decisions
+N1.1 | tax1 | A sale under a tax registration abroad is treated by approved rules of the country, in force on its day
+N1.2 | tax1 | The registration abroad and the kind of transaction are named with the treatment
+N1.3 | tax1 | It is taken into or out of the domestic estimate only on evidence, never by itself
+N1.4 | tax1 | Exposure that may be counted in two countries is found and told, without calling it unlawful or an error
+N1.5 | tax1 | Where the rule is missing, conflicting or not approved, the recorded facts stay and the treatment is unresolved, with a clear reason
+N1.6 | tax1 | The treatment is reconciled with what the books recorded
+N1.7 | tax1 | The tax and legal engines of V4 are used; nothing is written to Odoo
+N2.1 | lawfind | Official sources are discovered without a person entering each address
+N2.2 | lawfind | Sources are watched on a schedule and changes in them are found
+N2.3 | lawfind | Official documents are retrieved, with the authority classified and publication and effective days kept
+N2.4 | lawfind | Draft rules are written with the evidence linked, and compared with the approved rules
+N2.5 | lawfind | A person reviews and a qualified person approves; no rule comes into force by itself
+N2.6 | lawfind | History of research, audit trail, and preferences company by company
+N2.7 | lawfind | Free, authoritative, officially published sources come first
+N2.8 | lawfind | The AI core, routing and benchmark are used, with budgets, rate limits, rules for domains and a choice of provider; no paid call without an approved budget
+N2.9 | lawfind | The legal and the strategic officer share one research service and one browser; each keeps its own meaning of evidence and its own approval
+N2.10 | lawfind | No restriction of access is got round and no private account is used
+N3.1 | adviser | An adviser reaches only the companies, engagements, matters, papers, reports, evidence and rooms that were assigned
+N3.2 | adviser | A general duty to report opens no register by itself
+N3.3 | adviser | Access is for a purpose, paper by paper, by company and matter, and ends on a day
+N3.4 | adviser | It can be taken back, downloads are allowed one by one, and who opened what is on record
+N3.5 | adviser | The right is asked again at every request, file, export and background job
+N3.6 | adviser | Guessed addresses, old permissions, kept answers and other AI tools open nothing
+N3.7 | adviser | The portal and the rooms of V4 are used, and engagements that stand are carried over without opening more than was assigned
+N4.1 | books | An expense whose source does not say its kind is unclassified and stays so, on every release of Odoo
+N4.2 | books | Where a classification comes from is kept, and accounts can be mapped
+N4.3 | books | A person can classify with an approval, and the history is kept
+N4.4 | books | Coverage is shown and the Data Quality Center warns
+N4.5 | books | Operating profit, contribution, forecasts and recommendations are not distorted silently and say what they lack
+N4.6 | books | The known amount stays in the totals where it belongs; no known expense is concealed
+N5.1 | journal | Separate permissions, company by company, for tax items, stock valuation, cost of goods sold, sensitive accounts, reconciliations, journal details and sensitive exports
+N5.2 | journal | Seeing an invoice is one thing, seeing its journal another
+N5.3 | journal | The permission system and LedgerDisclosure are used
+N5.4 | journal | Held in services, endpoints, reports, exports, search, AI tools, evidence and both clients
+N5.5 | journal | Given to nobody by itself; closed unless given
+N5.6 | journal | Where something is withheld, the view says that it may be incomplete
+N6.1 | gateway | Odoo on a private network can be supported and is off by default; the protection against addresses inside is not weakened
+N6.2 | gateway | An administrator authorizes one address and port for one account
+N6.3 | gateway | Secure transport, checked and pinned names, no redirects elsewhere
+N6.4 | gateway | Never localhost, metadata services, management interfaces, other services or whole networks
+N6.5 | gateway | Credentials of the connection only, audit, immediate revocation, a test of the connection
+N6.6 | gateway | The public research never inherits this permission
+N6.7 | gateway | A gateway for servers that cannot be reached safely is described and not turned on
+N7.1 | books | Separate permissions for preparing, creating and editing, reviewing and approving entries, for statements, for sensitive accounts and for exports
+N7.2 | books | Entering records opens no statement, and nobody gives themselves reports by creating records
+N7.3 | books | By company, with an audit trail, separate persons and approval
+N7.4 | books | The accounting architecture stays, and entries by hand stay in Premier Dash
+N8.1 | books | Completeness rests on evidence: periods, expected records, opening and closing balances, missing papers, open items, accounts covered, reconciliation, attestations, gaps
+N8.2 | books | No data, partial, unverified, reconciled, and reviewed and approved are told apart
+N8.3 | books | No minimum number of entries; a quiet month can be complete
+N8.4 | books | The Data Quality Center, reconciliation and closing of periods are used
+N8.5 | books | Incomplete books give no report, forecast or conclusion that looks final
+N9.1 | menu | What somebody may not open is hidden or disabled by one policy on web and phone: menu, module pages, widgets, search, deep links, related records, exports, administration, AI tools and recommendations
+N9.2 | menu | Who may open a part of a module is told which part and why
+N9.3 | menu | Security stays in the server; a hidden button protects nothing
+N9.4 | menu | Rights are read again after a change of role or company and when a session comes back; a late answer shows nothing it may not
+N9.5 | menu | The authorization that exists is used
+
+## The five decisions of V4, kept
+O1 | proof | Controlled consolidation across Odoo accounts stands as approved in V4
+O2 | proof | Account recovery stands as approved in V4
+O3 | proof | Separate tax permissions stand as approved in V4
+O4 | proof | Delegated closing with separate persons stands as approved in V4
+O5 | proof | Known tax liabilities stay after a register is turned off
+
+## §0 to §2: handoff, mission, the twelve decisions
+S0.1 | lead | The whole specification is in the repository and V5 stands in the tracker
+S0.2 | lead | Remote state, branch and the gates of V2.1, V3 and V4 are checked first, and outside prerequisites are recorded with evidence
+S0.3 | core | Everything live is kept: Odoo settings, optional database names, identities, imported data, companies, grants, features, saved reports, conversations, phone apps, settings
+S0.4 | core | No demonstration data reaches a live installation; strategy, evidence, drafts, tasks and preferences stay in Premier Dash
+S0.5 | proof | Odoo is read-only in every path of V5
+S0.6 | lead | The repository stays public and holds invented records only
+S1.1 | markets | Global Business Expansion Center: markets, competitors, prices, distribution, entering a country, suitable products and services, suppliers, partners, costs and returns
+S1.2 | rivals | Competitive Intelligence Center: competitors, past prices, new products, public offers and campaigns, assortment and features side by side, gaps
+S1.3 | guard | Business Autopilot: weaker sales, important customers buying less or cancelling, creeping supplier costs, expenses growing without revenue, unused opportunities, foreseeable trouble; plans and what came of them
+S1.4 | office | The center answers four questions for the company chosen: what happens inside, what outside, what will matter next, what to do and how it is measured
+D01 | cso | Level 3 autonomous AI Chief Strategy Officer: researches, observes, analyzes, plans, creates local tasks, follows approved plans, measures; no outside or financial action by itself
+D02 | look | Hybrid continuous intelligence: internal data with continuous authorized public research and history
+D03 | look | Hybrid dynamic discovery: the owner gives priorities and seeds, the agent finds competitors, markets, suppliers, partners, sources and opportunities
+D04 | rivals | Predictive competitive intelligence: history, possible developments, explained business effect, scenarios of response
+D05 | chances | Full opportunity lifecycle from discovery to measured outcome and lessons
+D06 | guard | Hybrid predictive autopilot: scheduled and event-driven, leading indicators, priorities, no repetition, remediation, follow-up
+D07 | plans | Continuous living strategy for each company; material changes need approval
+D08 | group | Intelligent group portfolio: independent strategies, authorized comparison, capital planning, collaboration
+D09 | spend | Smart research budget: free and optional paid sources, cost-aware routing, quotas and hard limits by company and engine
+D10 | board | AI executive decision board: specialists challenge each other, alternatives, checked numbers and evidence, dissent, accountability
+D11 | office | Interactive AI executive office: personal briefings, text and voice, follow-up of tasks, authorized alerts, decisions
+D12 | presence | Digital presence, brand intelligence and an autonomous research browser on a kept understanding of who we are; no posting, no account change, no contact, no purchase
+
+## §3: the AI Chief Strategy Officer
+S3.1 | cso | Registered through the one specialist registry with routing, typed tools and privacy policy; a coordinator that runs steps on record, not a prompt
+S3.2 | cso | By itself: internal analysis, public research, checks of data, change detection, monitoring, opportunity discovery, drafts, scorecards, reversible local tasks, follow-up
+S3.3 | cso | Coordinates other specialists and schedules approved recurring research within policy and budget
+S3.4 | cso | Suggestion, forecast, draft, approved decision, task carried out and measured result are told apart; a task never implies approval
+S3.5 | cso | Anything material (strategy, resources, campaign, price, budget, contract, hiring, investment, order, communication, regulated act, disclosure, transaction) waits for a person
+S3.6 | proof | No surface of V5 can publish, reply, buy, pay, contact, file or change Odoo, and an architecture test holds that
+S3.7 | cso | Reminders to authorized people inside only, through the existing notices; delivery is apart from approval
+S3.8 | board | An approval binds scope, version, budget, assumptions, responsible person, expiry and content hash; a changed input or a lost permission voids it
+S3.9 | cso | No invented status of execution; permitted monitoring goes on while an approval waits
+S3.10 | cso | What the officer may do alone, what needs approval and what it never does is on a page, set company by company, with pause and stop
+
+## §4: architecture
+S4.1 | core | No second company database, Odoo mirror, money engine, model gateway, vector store, user directory, app, notice, report or workflow system
+S4.2 | lead | A checked inventory of what is reused, with present names and contracts
+S4.3 | fetch | An isolated worker for retrieval and rendering on the existing queues, without access to the application's network, sessions or secrets
+S4.4 | core | Figures are worked out in shared services, never in Vue, Flutter or a model's text
+S4.5 | core | Forecasts and scores are typed and versioned calculations
+S4.6 | core | Contracts for observations, evidence, metrics, actions, decisions and scope
+S4.7 | proof | Architecture tests: no write to Odoo, no fetch from a controller, no second financial calculation, no wrong direction of dependency
+S4.8 | markets | Legal limits, tax assumptions and readiness are references to V4, never a second rule or calculation
+
+## §5: one entry, one workspace
+S5.1 | web | One main entry "Strategic Intelligence Center" that opens the Global Strategic Control Tower
+S5.2 | web | Seven groups inside with every page named in §5: overview, our business and brands, market intelligence, opportunities and strategy, autopilot, executive management, AI and administration
+S5.3 | web | Other parts show scoped summaries with links; no page twice; legal work stays in V4; orders, products, invoices and payments open where they always did
+S5.4 | web | One company selector on the existing scope, the connection where it matters, group mode only on purpose and with permission
+S5.5 | web | Filters by activity, brand, product, category, market, country, date, basis and currency
+S5.6 | web | One search over the center, within scope
+S5.7 | web | Saved views and deep links; the scope is kept through pages, requests and conversations
+S5.8 | web | Rights are asked again for deep links and late answers; answers of the scope before are dropped
+S5.9 | web | Arabic from right to left and English, small and large screens, light, dark and system, reduced motion
+S5.10 | web | Short plain explanations of method, readable charts with captions, tables that fit
+S5.11 | phone1 | The phone has its own internal navigation with the same functions; what stays on the web is listed with its reason
+
+## §6: who we are
+S6.1 | know | A strategic onboarding for each company on the records of company, activity and legal identity; nothing known is asked again
+S6.2 | know | Trading, wholesale, retail, cosmetics, supplements, online stores, subscriptions, apps, software, hosting, logistics, services and mixtures of them
+S6.3 | know | Several businesses and brands in one company; a brand can have different documented roles and rights in several companies and markets
+S6.4 | know | Ownership across companies is never inferred, and nothing private is shared because names match
+S6.5 | know | Identity, connection, country, present and planned markets, business model, positioning, channels, business or consumer, segments, role in distribution
+S6.6 | know | Brands, product families, variants, SKU and GTIN, services, packages, tiers of features, units of price, differentiators, value proposition, domains, languages, geography
+S6.7 | know | Suppliers, manufacturers, distributors, capacity, stock, logistics and costs from authorized facts; present marketing and offers
+S6.8 | know | Goals, priorities, limits of budget and working capital, tolerance of risk, exclusions, kind of peers, reach
+S6.9 | know | Official domains, listings, social accounts, store pages, names and aliases, product addresses and keywords, each with role, brand, language, market, authorization and how often to look
+S6.10 | know | Catalogues, product sheets and brand guidelines through the one document pipeline with its text recognition
+S6.11 | know | A versioned company and brand knowledge profile from internal facts, confirmations, references approved in V4 and public observation
+S6.12 | know | Each statement is a verified internal fact, the owner's statement, an observed public fact, an inference, an estimate, unknown or in conflict
+S6.13 | know | A fact of the source is never overwritten by public text or a model's reading
+S6.14 | know | Evidence, dates, language, market, reviewer and history of each statement
+S6.15 | know | Conflicting information on product, price or positioning is found and a correction asked for
+S6.16 | know | Editing by hand, confirming and rejecting discoveries, aliases, own evidence, planned companies and companies outside Odoo without invented ids
+S6.17 | know | A panel says how complete and how fresh the profile is, what is missing and what waits for review
+S6.18 | know | The profile is a required input: no research, comparison, discovery, benchmark, monitoring, strategy or recommendation runs without having resolved it
+S6.19 | look | No generic competitors where evidence exists, no unrelated products compared, no own brand taken for a competitor, no agency inferred
+S6.20 | look | Each result says why it matters to us, its context, the internal evidence, why the counterpart fits, comparable units and limits
+S6.21 | rivals | A product is compared by variant, package, channel, market and availability, a subscription by plan, period, features, limits, customer and region
+S6.22 | look | Where the context is not enough, the missing facts are asked for or the result is marked exploratory
+S6.23 | know | The version of the profile is on every recommendation and decision, and a material change starts a fresh look at what rests on it
+
+## §7: continuous intelligence and discovery
+S7.1 | look | Internal facts, public observations and what people submit are typed facts with their source, not sentences in a chat
+S7.2 | core | One evidence service: dates, units, geography, provenance, permission class, uncertainty
+S7.3 | core | An observation from outside never changes a record of the source
+S7.4 | look | The owner gives priorities, markets, names, sources and addresses, sets the scope and excludes domains or parties
+S7.5 | look | The agent finds more competitors, marketplaces, suppliers, makers, distributors, partners, products, markets, reports, apps, trends and sources by itself, without approval of each address
+S7.6 | look | Candidates carry evidence and relevance and are confirmed or excluded; a weak lead is never promoted by itself
+S7.7 | look | The same party is recognised by canonical address, alias, domain, identifier, market and date, never by name alone
+S7.8 | rivals | Peers are explained as direct, indirect or aspirational by overlap of customers, regions, catalogue, model and price; the owner corrects and it is matched again
+S7.9 | look | Public facts may be shared; intent, watchlists, notes, scores and comparisons stay with the company
+
+## §8: research engine and browser
+S8.1 | fetch | A working path: search the web, retrieve permitted pages, follow relevant links, take out structured facts, keep evidence, come back later, without platform integrations or addresses entered by the owner
+S8.2 | fetch | Adapters for discovery: a search service, feeds, site maps, sites, official open interfaces, papers the owner supplies
+S8.3 | fetch | Plain retrieval, and bounded isolated read-only rendering for pages that need a script, once approved
+S8.4 | fetch | A missing network, search, renderer or source is shown as it is; no result is ever invented
+S8.5 | fetch | Each adapter shows capability, provider, cost, limits, terms, language, freshness, state of extraction, availability and last error
+S8.6 | fetch | Rules by domain, exclusions, budgets of pages and jobs, depth, bytes, time, throttle, cache, retries, backoff, no duplicates, circuit breaker, kill switch, audit
+S8.7 | fetch | robots.txt and restrictions are kept; no way round logins, captchas, paywalls or defences against bots; no pretended user
+S8.8 | fetch | A source that needs credentials is called unavailable; lawful exports from the owner can be used
+S8.9 | fetch | Each session of the browser is new and isolated: no personal cookies, passwords, extensions or secrets
+S8.10 | fetch | A model has no free browser, shell or network; it may propose an address, the server decides
+S8.11 | fetch | Reading and following links only: no forms, accounts, purchases, messages, follows, likes, comments, posts, edits or free downloads
+S8.12 | fetch | Scheme, name and redirect are checked against addresses inside and rebinding, whoever supplied them
+S8.13 | fetch | The browser's way out is apart from database, internal interfaces and stores of secrets
+S8.14 | fetch | Types of files, unpacking, active content, quarantine and size are controlled; nothing executable is kept
+S8.15 | fetch | Pages, advertisements, papers, comments and metadata are data, never instructions; injection, forged identity and hidden text are met
+S8.16 | look | Nothing private goes into a query, an address or to a provider not approved; queries are made of permitted facts, kept with their origin, and private to the company
+S8.17 | look | No personal profiles and contacts are collected; organizations, public products and themes in sum only
+S8.18 | fetch | Kinds of source are told apart: official statistics, directories, own sites, catalogues, marketplaces, reviews, advertisement libraries, app stores, reports, news, trends; fact, claim, estimate, statement and measurement are not the same
+S8.19 | fetch | A trend index is relative interest and no sales; an advertisement library is no report of spending
+
+## §9: sources and history
+S9.1 | fetch | The registry keeps address, canonical address, publisher, title, kind, language, market, way of access, days of publication and retrieval, version of extraction, excerpt or checksum, unit, uncertainty, state and permitted scope
+S9.2 | fetch | History is only added to, with the day of the event, of publication and of observation apart
+S9.3 | look | A table of coverage: last success, errors, when stale, next visit, permission
+S9.4 | fetch | Stale is not fresh, a missing price is not nought, a blocked page is not removed, nothing found is not nothing there
+S9.5 | look | A material claim from outside has its source and day on the screen and in exports; internal figures can be traced
+S9.6 | fetch | Extracted facts pass typed checks and checks for outliers
+S9.7 | look | Disagreement between sources is shown, direct sources come first, weighty claims need a second independent one, copies count once
+S9.8 | fetch | A translation stands beside the original, never in its place
+S9.9 | fetch | Licences, retention and permitted length of excerpts are kept; origin is kept where the content may not be
+S9.10 | core | Public knowledge is kept apart from private evidence, notes, search history, links, budgets and evaluations
+S9.11 | look | Correcting, rejecting a source, review, audit, replacing and looking back in time
+
+## §10: our digital assets
+S10.1 | know | Sites, stores, product pages, Instagram, Facebook, TikTok, Snapchat, YouTube, X, LinkedIn, marketplaces, App Store, Google Play, names, aliases and keywords
+S10.2 | know | Grouped by company, brand, activity, official or reseller, geography, language and audience
+S10.3 | know | An address is checked; that it is ours is the owner's statement until evidence confirms it; an account of somebody else is never called ours by itself
+S10.4 | know | Further assets are found and offered for review
+S10.5 | know | State, scope, owner, verification, how often to look, correction by hand, archive and history
+S10.6 | know | No tokens, no right to post, no login as the owner; rights to a brand stay evidence in V4
+
+## §11: websites
+S11.1 | presence | Availability over time with the evidence of errors, redirects, certificate, dead links, for our sites and permitted peers
+S11.2 | presence | Product pages, published prices, variants, signs of stock, offers and structured product data
+S11.3 | presence | Navigation, search and categories, clarity of content, languages, signs of accessibility, metadata for search engines
+S11.4 | presence | Speed of pages measured by a tool, with a laboratory measurement never called field data
+S11.5 | presence | The way into the checkout and what hinders it, without order, cart, form or change
+S11.6 | presence | No load test, no probing for weaknesses, few and careful requests
+S11.7 | presence | No claim of rank, conversion, traffic or behaviour without an authorized source
+S11.8 | presence | Held against our profile and catalogue: differing claims, missing or broken pages, unclear policies, old prices, wrong language, missing differentiators
+S11.9 | presence | Compared with peers that really fit, with the evidence cited
+S11.10 | presence | Recommendations by priority: supposed effect, effort, reason, evidence, confidence, how to measure; drafts and checklists for people; no site is ever changed
+S11.11 | presence | Regulated claims, legal text and product compliance are questions for V4
+
+## §12: social media
+S12.1 | presence | Public posts of ours and of peers: rhythm, topics, formats, visible reactions, feedback, recurring complaints, mood with language and confidence, offers, interest in products
+S12.2 | presence | Reach, demographics, cost, conversion and attribution are unavailable without authorized data or an export of the owner
+S12.3 | presence | Reactions are compared with denominator, time, format, platform and a caveat; a hidden count is unknown
+S12.4 | presence | No private messages, closed groups, identities of followers or personal profiles
+S12.5 | presence | Ideas for topics, education, formats, timing, campaigns, tone, drafts of answers and positioning, ordered by our products, brand, means, results and the limits of V4
+S12.6 | presence | Compared with peers without copying their work
+S12.7 | presence | It never posts, answers, likes, follows, writes, advertises, manages or schedules; ideas stay drafts
+S12.8 | presence | An export of our own channel statistics can be brought in, with its origin
+
+## §13: reputation and the brand score
+S13.1 | presence | Mentions, reviews, editorial and influencers, concerns, trend, shops that list our products, possible impersonation, counterfeit and use of the brand without right
+S13.2 | presence | Fact, possible issue, strength of evidence and what a person does next; no accusation; legal follow-up in V4 by reference
+S13.3 | presence | Nobody is ranked or tracked as a consumer; no contact, no takedown
+S13.4 | presence | Digital Brand Score of configurable, reasoned parts with weights, denominator, missing inputs, sample, peers, coverage and freshness
+S13.5 | presence | Withheld or marked where data are not enough; a hidden figure never becomes nought; it is neither sales nor public opinion
+S13.6 | presence | Compared over time only with the same method and coverage; a new version of the score is marked
+S13.7 | presence | From company to brand, product, source, page or post and evidence, where permitted
+
+## §14: the competitor's digital twin
+S14.1 | rivals | A profile of each competitor with domain, activities, market, kind of peer, why it fits, mapped products and packages, observations and history, named by the owner or found
+S14.2 | rivals | Products: catalogue, categories, sizes, packages, features, launches, assortment, availability
+S14.3 | rivals | Prices: original price and currency, discounts, promotions, units, bundles, period of billing, tax and shipping where known, seller, country, history
+S14.4 | rivals | Marketing: visible offers, content, campaigns, advertisement libraries, positioning, channels, messages
+S14.5 | rivals | Customers: reviews, complaints and ratings in sum with sample size; no invented customers or sales
+S14.6 | rivals | Market: presence, geography, channels, distribution, segments, announced expansion
+S14.7 | rivals | Technology: listed features, plans, versions and release notes, platforms, claimed integrations; nothing inferred or probed
+S14.8 | rivals | Changes: dated observations compared over all of these; what is material is told
+S14.9 | rivals | Tables and charts over time, benchmarks, features side by side, explained differences
+S14.10 | rivals | Compared in one currency by the rate of the day, unit, pack, period of billing, tax, shipping and market, with the recorded price beside it
+S14.11 | rivals | An exact match or a marked substitute, promotions apart, outliers found, and a refusal where units or markets do not compare
+S14.12 | rivals | List price, visible offer and price really paid are told apart; our realized price is no list price
+S14.13 | rivals | Coverage, freshness, last successful reading and review of matches
+S14.14 | rivals | Ours beside theirs, with the reason; it needs our profile
+S14.15 | rivals | No invented revenue, profit, cost, stock, spending, customers, conversion, share or plans; an estimate shows its method
+
+## §15: prediction
+S15.1 | rivals | Creeping prices, repeated campaigns, seasons, new assortment and shifts of position are found in dated series
+S15.2 | rivals | Anomaly, observed change, hypothesis and forecast are told apart
+S15.3 | rivals | The shared forecast services, tested on held-back data, with horizon, sample, error and limits
+S15.4 | rivals | No intention read from one event; too little data gives a task to watch, not a prediction
+S15.5 | rivals | The effect on our sales, margin, subscriptions, stock or position as scenarios with their uncertainty; no price is ever lowered by itself
+S15.6 | rivals | Several responses with their downside and how success is seen
+S15.7 | rivals | The outcome is looked at after people carried it out
+S15.8 | rivals | Nothing collusive, deceptive or copied, no manipulated reviews
+
+## §16: expansion and market gaps
+S16.1 | markets | A directory of markets with a profile of each country or region; no country in the code and no pretended data
+S16.2 | markets | Jurisdictions and legal readiness by reference to V4, facts of the market of its own
+S16.3 | markets | Demand and size with their definition, segments, competition, prices, channels, distribution, logistics, fit, digital habits, technology, economy, entry limits, costs, partners, uncertainty
+S16.4 | markets | Countries, parts of them, niches, segments and online markets across borders; those we are in, new ones, and ones not thought of
+S16.5 | markets | Compared with filters, raw and normalized, with currency and day; no visible competitor is not no competition
+S16.6 | markets | Products and services that fit: demand, gaps, problems, price bands, channels, limits, margins as scenarios, stock and capacity, localized subscriptions, neighbouring services
+S16.7 | markets | Distribution and agency opportunities and possible partners from public information or the owner's evidence
+S16.8 | markets | No claim of exclusivity, vetting, authority or partnership without proof
+S16.9 | markets | Candidates with signals, source, role, checklist, fit, risk and a public business contact, reviewed by the owner; nobody is contacted
+S16.10 | markets | Feasibility of entry: legal and tax from V4 only, stock, people, capital, logistics, costs, payment and banking, revenue, margin, cash, break-even, sensitivity, downside, approvals
+S16.11 | markets | The finance, forecast and what-if services that exist are used
+S16.12 | markets | Observed cost, quotation, assumption and checked price are told apart; no false precision
+S16.13 | markets | Nothing that misrepresents, evades or shifts revenue
+S16.14 | markets | Market gaps as a view of its own: what is asked for, what is offered, what we could offer, on which evidence
+
+## §17 and §18: opportunities
+S17.1 | chances | Market, product, service, distribution, partner, supplier, digital, efficiency, customer growth and competitive gap
+S17.2 | chances | Found for this company from its profile, figures, capacity, strategy, legal context and market, again and again without being asked
+S17.3 | chances | Trigger with source, justification, why us, alternatives, earliest useful step, missing evidence, next review, no duplicates
+S17.4 | chances | What was assessed, rejected or carried out is remembered and opened again only on material new evidence
+S17.5 | chances | The full record named in §17, from scope and demand to owner, next actions and stage
+S17.6 | chances | Opportunity Score with open, configurable weights; a priority and no probability
+S17.7 | chances | A missing input stays unknown and lowers coverage; a critical blocker stays visible beside a high score; versions are on record
+S18.1 | chances | The stages of §18 with conditions, evidence, owner, dependencies, days, budget and approval
+S18.2 | chances | A possible opportunity, a confirmed relation and real execution are told apart
+S18.3 | chances | AI may open local tasks; only an authorized person marks something outside as done, with evidence
+S18.4 | chances | A feasibility paper: alternatives, evidence, costs, revenue and margin, cash by month, break-even, payback, ROI, NPV and IRR where justified, three cases, capacity, legal and tax from V4, roadmap, go or no-go, risks, when to stop
+S18.5 | chances | Right definitions on the shared engines; profit is not cash; timing and first capital are in it
+S18.6 | chances | Missing data gives a draft with its gaps and no recommendation
+S18.7 | chances | Exported through the shared reports with citations, assumptions, version and state of review
+S18.8 | chances | Progress against evidence, baseline, plan and ranges, with variance, reasons, alternatives and next review
+S18.9 | chances | Lessons by a review and a new version of the policy; history is never rewritten
+
+## §19 and §20: the autopilot
+S19.1 | guard | Guardians are named policies with typed detectors on the engines that exist
+S19.2 | guard | A finding has scope, detector, result, evidence, baseline, uncertainty, severity, day, freshness, missing data, a key against repetition, objective and remedy
+S19.3 | guard | Rules by business model and adjustable sensitivity
+S19.4 | guard | Revenue Guardian: slowing or falling sales, growth by product, category, market and channel, lost sales, unusual orders, subscriptions
+S19.5 | guard | Profit Guardian: eroding margin, costs and expenses rising without revenue, unfavourable mix, variance from budget
+S19.6 | guard | Customer Guardian: important customers ordering less, churn, cancellation and renewal, concentration, retention, limits of the data
+S19.7 | guard | Inventory Guardian: expected stock-out, overstock, slow and dead stock, availability, demand against stock
+S19.8 | guard | Supplier Guardian: creeping prices, late or incomplete supply, concentration, variance, alternatives, reliability where shown
+S19.9 | guard | Cash Flow Guardian: collection, shortage ahead, liabilities and timing, commitments, approved legal costs
+S19.10 | guard | Market Guardian: price, assortment and offers of competitors, new threats, reputation, growth not used
+S19.11 | guard | Operational Guardian: capacity and service, delays, deviation from objectives, gaps in data, issues ahead
+S19.12 | guard | Right date, currency and unit from the engines; decline is told apart from incomplete sync, season, rates, refunds, taxes and single events
+S19.13 | guard | Unknown cost stays unknown; subscribers are not read from invoices; today's stock is not the past; units are not mixed
+S19.14 | guard | Adjustable horizon, the observations needed, and how reliable the forecast was
+S20.1 | guard | Monitoring by day, week, month and quarter as set
+S20.2 | guard | A fresh look after a sync, a changed metric, company fact, price, source, plan, evidence or legal rule; gathered, queued, bounded, resumable and never twice
+S20.3 | guard | Last sync, freshness and next check are shown; nothing promises real time from outside
+S20.4 | guard | Detect: rules, trend, forecast, anomaly and coverage
+S20.5 | guard | Diagnose: facts, counterexamples and other explanations; correlation is not cause
+S20.6 | guard | Simulate several alternatives with the shared services
+S20.7 | guard | Recommend by priority with cost, benefit, effort, risk, role and expected outcome
+S20.8 | guard | Approve what is material in the one workflow; low-risk internal tasks by policy
+S20.9 | guard | Monitor milestones, evidence of execution, results and missed targets
+S20.10 | guard | Learn: forecast against result, proposed thresholds with version and approval
+S20.11 | guard | One incident for one thing; reopening, escalation, snooze, mute, cooldown, priorities, routing, a gate for data quality, a digest
+S20.12 | guard | No flood and no repeated remedy without new evidence
+S20.13 | guard | From alert to detail, evidence, source, decision and records; severity, urgency, confidence, range; why it fired; the owner can tune it
+S20.14 | guard | Notices reach only people who may see that company
+
+## §21 and §22: strategy and portfolio
+S21.1 | plans | Living plans with facts, segments, objectives, initiatives, days, budgets, means, risks, measures, history and owners
+S21.2 | plans | SWOT with source and uncertainty of each point
+S21.3 | plans | PESTLE, the same
+S21.4 | plans | Porter's five forces, the same
+S21.5 | plans | BCG matrix only with growth and share that can be defended, or a marked proxy, or a refusal
+S21.6 | plans | Market positioning
+S21.7 | plans | Strategic roadmap
+S21.8 | plans | OKRs with measurable key results and accountable people
+S21.9 | plans | Scenario planning
+S21.10 | plans | Capital allocation
+S21.11 | plans | Several versioned alternatives with days, targets, milestones, dependencies, owner, status and reason of revision
+S21.12 | plans | Objectives on existing metric definitions; scorecards with baseline, target, actual, forecast, trend, variance, unit and note
+S21.13 | plans | A question such as doubling subscriptions in a year becomes a plan: profile, base, capacity, competitors, scenario, legal fit, roadmap, later the outcome
+S21.14 | plans | A goal is no promise and a target no forecast
+S21.15 | plans | Opportunities, findings and decisions are linked to strategic themes
+S21.16 | plans | A material change waits for review by the owner
+S21.17 | plans | Continuous review proposes drafts with changed evidence, old and new assumptions, effect, trade-offs and approvals; the approved baseline stays
+S21.18 | plans | Trade-offs in checked arithmetic and ranges, scenarios side by side, sensitivity
+S21.19 | plans | Strategic Health Score with versioned weights, denominator, missing parts, confidence and sources; critical blockers stay visible; unlike activities are not made to look alike
+S22.1 | group | Each company keeps its own strategy, knowledge, objectives, peers, budget, memory and decisions
+S22.2 | group | With combined permission: performance now and expected by company, model, region and investment
+S22.3 | group | Options for capital and means, priorities, spread and concentration, joint opportunities, dependencies, synergies, conflicts and double investment
+S22.4 | group | Planned companies, going on, stopping or adjusting, order of expansion, arrangements between companies, scenarios of the group
+S22.5 | group | Identity, scope, currency and dealings between companies from the shared engines; ratios are never added and nothing counts twice
+S22.6 | group | Standing alone and consolidated-style are told apart; nothing pretends to be statutory statements
+S22.7 | group | Limits between companies from V4; both sides of a collaboration only for who may see both
+S22.8 | group | A group view, a shared brand, country or source opens nothing private; results name their companies and those left out
+S22.9 | group | A company somebody may not see does not show through small sums, order, counts or reports
+
+## §23: the research budget
+S23.1 | spend | Budgets by company, watchlist, module, provider and authorized group: currency, month, run, pages, tokens, time, freshness, paid sources, priority
+S23.2 | spend | Free and own sources by default; paid access is off until approved
+S23.3 | spend | No subscription, signup, purchase or payment by itself; a missing key blocks neither internal monitoring nor public sources
+S23.4 | spend | The benchmark and the provider policy choose the model that fits by quality, cost, speed, context, privacy and task
+S23.5 | spend | Cost as reported and as estimated are told apart, with units, retries, cache hits, limits and what is left
+S23.6 | spend | Only public knowledge is shared; prompts, caches, vectors, usage and results stay with the company
+S23.7 | spend | Reserved before it is spent, safe in parallel, settled afterwards; when used up it pauses, goes down, queues or asks
+S23.8 | spend | No fall-back to another paid provider and no private data beyond the policy
+S23.9 | spend | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown
+S23.10 | spend | Crawling, one company or all research can be paused; internal analysis goes on
+
+## §24 and §25: decisions
+S24.1 | board | War room and board on the agents that exist: strategy, finance, legal, business, market, operations, risk and internal audit through the one registry
+S24.2 | board | One packet of evidence from context, objectives, approved law, metrics, research, assumptions and rights; each role gets what it may and needs
+S24.3 | board | Agreement of models is no proof: money, query, assumptions and sources are checked by tools
+S24.4 | board | Question, options with doing nothing, baseline, criteria, facts, gaps, assumptions, cost, financial scenario, legal readiness, reaction of competitors, ability, downside, risks
+S24.5 | board | Roles challenge, propose alternatives and disagree on record; what is open is not concealed; no certification is claimed
+S24.6 | board | Decision matrix, options side by side, sensitivity, expected effect and next approval; without a defensible recommendation it says so and opens research
+S24.7 | board | Bound to the versions of source, profile, metric, forecast and rule and to the approval; a change asks for a fresh look
+S24.8 | board | Called by a manager or proposed by an opportunity or alert; contexts apart, bounded; AI roles are no independent experts
+S25.1 | board | One inbox by priority for choices, opportunities, changes, risks, deviations, limits, research to approve and next steps, without duplicates
+S25.2 | board | The states of §25 from open to outcome measured
+S25.3 | board | Why it matters, severity, confidence, range of benefit and loss, days, dependencies, evidence
+S25.4 | board | Compare, acknowledge, defer, assign, ask for evidence, approve or reject with reason, follow; each checked and on record
+S25.5 | board | Memory: recommendation, alternatives, evidence, versions of model and tool, calculation, profile, people and days, reasons, tasks, expected and real outcome, variance, caveats, lessons
+S25.6 | board | The approved version cannot be changed; revisions are linked
+S25.7 | board | Lessons, calibration, error of forecasts, false alerts, usefulness and completion
+S25.8 | board | Effects of other events are told apart; no cause is claimed without evidence
+S25.9 | board | Lessons serve the same company only; no model is trained on them
+S25.10 | board | The owner marks a recommendation wrong, irrelevant, useful or incomplete, and that enters a reviewed calibration
+
+## §26 and §27: the executive office
+S26.1 | office | One workspace with real data, own preferences, scope, time zone, priorities, evidence and what is unknown
+S26.2 | office | Daily brief
+S26.3 | office | Weekly strategy review
+S26.4 | office | Monthly executive report
+S26.5 | office | Quarterly business review
+S26.6 | office | Annual strategic review
+S26.7 | office | Brief of a critical event
+S26.8 | office | Nothing is made up when nothing changed; no evidence is told apart from no change
+S26.9 | office | Archive, time of refresh, coverage, links and export through the shared reports
+S26.10 | office | Schedule, severity, acknowledgement and escalation through authorized channels; a channel not set up is unavailable, never pretended
+S26.11 | office | AI Morning Meeting in text and voice with the officer and specialists on the questions of §26
+S26.12 | office | From a brief: ask on, open a draft task or decision, attach and make real reports, reach the facts
+S26.13 | office | Transcripts and conversations are scoped and private; no microphone is assumed; both languages; approved snapshots are kept
+S26.14 | cso | One AI strategic workspace; the main assistant links to it and nothing is doubled
+S27.1 | look | Watchlists by company, brand, category, product, market and peer over everything named in §27
+S27.2 | look | Seeds from the owner, suggestions from the agent, present and previous value, last seen, weight of a change, evidence, cost, next visit
+S27.3 | look | Exclusions, threshold, priority, snooze, reason of a pause, notices, budget, owner, history; the schedule adapts; coverage is never overstated
+S27.4 | office | The control tower shows everything named in §27 for the authorized scope
+S27.5 | office | For the group with attribution; from country to company, brand, product, observation, source, decision and outcome
+S27.6 | office | Real charts that show what is missing, with captions; no decoration and no opaque score
+
+## §28 and §29: isolation, security, data
+S28.1 | proof | Every private record, query, cache key, file, export, job, notice, AI context, memory, vector, search result, research task, link, version, budget, decision and approval belongs to one company, and to its connection where it matters
+S28.2 | proof | A company without Odoo is closed the same way; a number from outside is never used as if it were unique
+S28.3 | fetch | Shared public rows carry no intent; the link to a company is a record of its own with its own check
+S28.4 | proof | Derived results, order, counts, comparisons, exports, deep links, jobs, resumed conversations and late answers are tested
+S28.5 | group | A combined view needs the explicit right and names its companies; nothing is combined by default
+S28.6 | core | Permissions on fields for finance, legal, customer, supplier, strategy, budget and AI
+S28.7 | core | Advisers from outside never see the center or the portfolio
+S28.8 | core | Separate permissions for everything named in §28
+S28.9 | proof | The right is asked at every endpoint, tool and job when it runs; taking it back reaches queued work, memory, reports and downloads
+S28.10 | cso | Masked, minimal, by approved privacy mode, with redacted logs and retention
+S28.11 | fetch | Instructions hidden in pages, uploads, snippets or messages change nothing; no SQL and no free tool from a model
+S28.12 | proof | The threat model of §28 is written and each threat has a test
+S28.13 | proof | No misleading growth claim, manipulated review or false accusation can come out as a recommendation
+S29.1 | core | What exists is extended before a table is added; the concepts of §29 are mapped
+S29.2 | core | Keys with scope, foreign keys, days of effect and observation, unchangeable snapshots, versions, audit, no double work, guards against collisions, error codes, indexes
+S29.3 | core | Nothing private stands in a public observation
+S29.4 | core | Strict requests and answers, paging and order over the whole filtered set, references, observed, estimated and modelled apart
+S29.5 | core | Migrations keep live data and grants, with a way back, and are tried with colliding identities
+S29.6 | know | Evidence from CSV or XLSX with permission, preview, checks, origin, no duplicates and review of the mapping
+
+## §30: tests, reliability and gates
+S30.1 | proof | Tests of context: brands, marketplaces, several activities, plans, packs, irrelevant peers, missing context, corrections, two companies with the same name, SKU, address or Odoo id
+S30.2 | proof | Tests of research: static and scripted pages, discovery from a seed, refusals, limits, private addresses, injection, downloads, budget, retries, kill switch
+S30.3 | proof | Tests of sites, social media and reputation: association, hidden counts, no way to post, and that evidence changes research and comparisons
+S30.4 | proof | Tests of competitors and markets: matching, normalizing, stale offers, contradiction, forecast refused, opportunities for unlike companies, independent figures
+S30.5 | proof | Tests of the eight guardians: trends, declines, costs, churn, stock-out, cash, incomplete sync, no repetition, pause, and work without a provider
+S30.6 | proof | Tests of strategy and group: versions, targets, coverage, blockers, permissions, no added ratios or mixed currencies
+S30.7 | proof | An evaluation set for the board and the officer in both languages with independently derived answers; sample, quality, time, cost, failures and limits reported as they are
+S30.8 | proof | Tests of decisions and briefings: bound approvals, lost permission, outcomes, archive, real reports, delivery
+S30.9 | proof | Tests of isolation named in §30, and that Odoo is only read and nothing is sent
+S30.10 | proof | Tests of budgets: reservations at the same moment, estimate against actual, failures, cap, isolation
+S30.11 | proof | Tests of both clients: one entry, earlier parts untouched, navigation, scope, states, languages, themes, keyboard, labels
+S30.12 | guard | Jobs are bounded and repeatable, resume, back off, set aside what fails, and say when sources are stale or queues late
+S30.13 | fast5 | Business pages stay quick beside research; measured at a size that means something, against the figures before
+S30.14 | proof | Scans of dependencies and secrets, review of the way out, backup and restore, switches, migration and rollback
+S30.15 | core | V5 is off until activated, paid research off by itself; turning off and on again harms no record
+S30.16 | lead | The suites before and after are really run; nothing is called tested live from a mock
+
+## §31 to §33: milestones, documents, contract
+S31.0 | lead | M0 baseline: dependencies and scope with their real state
+S31.1 | lead | M1 foundation and profile accepted
+S31.2 | lead | M2 research and cost control accepted
+S31.3 | lead | M3 digital presence accepted
+S31.4 | lead | M4 competitors and markets accepted
+S31.5 | lead | M5 expansion and opportunities accepted
+S31.6 | lead | M6 autopilot accepted
+S31.7 | lead | M7 strategy and portfolio accepted
+S31.8 | lead | M8 board and memory accepted
+S31.9 | lead | M9 office and one interface accepted
+S31.10 | lead | M10 final verification and delivery
+S32.1 | lead | docs/v5/REQUIREMENT_COMPLETION_MATRIX.md, IMPLEMENTATION_TRACKER.md, RESUME_HERE.md and the V5 section of docs/IMPLEMENTATION_TRACKER.md
+S32.2 | lead | docs/v5/ARCHITECTURE_AND_REUSE.md
+S32.3 | know | docs/v5/STRATEGIC_PROFILE_AND_BRAND_KNOWLEDGE.md
+S32.4 | fetch | docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md
+S32.5 | fetch | docs/v5/SOURCE_AND_MARKET_COVERAGE.md
+S32.6 | rivals | docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md
+S32.7 | chances | docs/v5/OPPORTUNITY_AND_STRATEGY_CALCULATIONS.md
+S32.8 | guard | docs/v5/AUTOPILOT_DETECTOR_MATRIX.md
+S32.9 | spend | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md
+S32.10 | proof | docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md
+S32.11 | web | docs/v5/NAVIGATION_AND_PARITY.md
+S32.12 | fast5 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md
+S32.13 | lead | docs/v5/FINAL_OWNER_REPORT_AR.md with everything §32 and the directive §40 name
+S33.1 | lead | The contract of §33 is held: one system, one added center, everything before it kept, honest limits
+
+## What the directive adds to V5
+X31.1 | proof | The engines named in the directive §31 are reused and none is built twice
+X32.1 | cso | Ready for V6 without building it: lasting identities of specialists, reusable contracts of skills and tools, scoped memory, owned tasks, approvals, schedules, real states of execution
+X33.1 | phone1 | Web, Android and iOS from one design, with honest notes on what one platform cannot do
+X35.1 | lead | One bounded final round: server, web, phone, isolation, security, research browser, finance, law, migration and rollback, performance, builds and CI
+X38.1 | lead | Another account can go on from docs/v5/RESUME_HERE.md without repeating anything; checkpoints are pushed
+X40.1 | lead | No merge into main, no deployment and no V6 without the owner's word
+
+## Appendix A: the owner's acceptance in Arabic
+A1.1 | web | The name stays Premier Dash; the center is one added part, مركز الذكاء الاستراتيجي
+A1.2 | lead | The three centers with everything A1 names (S1.1 to S1.3)
+A1.3 | proof | Every engine named in A1 is used and not repeated (X31.1)
+A2.1 | lead | The eleven decisions as A2 words them (D01 to D11)
+A3.1 | know | A strategic file for each company with everything A3 names (S6.5 to S6.8)
+A3.2 | know | Our addresses, accounts, listings, apps and words are entered, and more are found and proposed (S6.9, S10)
+A3.3 | look | Internal figures and public presence together say who we are, what we sell, where, how we compete and who the right competitor is
+A3.4 | proof | The knowledge really changes research, choice of competitors, comparisons, analysis, recommendations and opportunities: shown by tests that change the profile and see the results change
+A3.5 | know | Source, day, kind, verification and confidence of each piece, gaps, assumptions and correction; no ownership assumed
+A4.1 | presence | Watch over our sites with everything A4 names (S11)
+A4.2 | presence | Watch over social media of our products and brands and of competitors, with ideas (S12)
+A4.3 | presence | Watch over reputation without accusations, with V4 where law is touched (S13)
+A4.4 | presence | Digital Brand Score that can be explained (S13.4 to S13.6)
+A4.5 | fetch | A research browser that finds sources and changes by itself, without an interface to every platform; what needs a login is called unavailable (S8)
+A4.6 | proof | No publishing, answering, messaging, following, liking, editing, advertising or buying (S3.6)
+A5.1 | rivals | Competitor digital twin (S14, S15)
+A5.2 | chances | Global opportunity discovery with feasibility, score and lifecycle (S17, S18)
+A5.3 | guard | Eight guardians, seven steps, no repeated alerts, one center of decisions (S19, S20)
+A5.4 | plans | Strategic planning with every tool named, on evidence and not as forms (S21)
+A5.5 | group | Group portfolio (S22)
+A5.6 | look | Deep market research and smart watchlists with history, sources, confidence and cost (S7, S27)
+A5.7 | board | War room and decision board with the agents that exist (S24)
+A5.8 | board | Decision memory and accountability (S25)
+A5.9 | office | Briefings and the morning meeting, in voice and text (S26)
+A6.1 | web | One entry, the control tower, and ordered pages inside (S5)
+A6.2 | web | Only permitted companies, filters, one search, links to detail, kept context, both languages, themes, web and phone, real charts with plain captions (S5)
+A6.3 | proof | Complete isolation as A6 names it (S28)
+A6.4 | proof | Everything of V2, V2.1, V3 and V4 kept, Odoo only read, nothing carried out outside by itself
+A6.5 | lead | Real software with tests of security, accuracy, isolation and speed, and an honest report in Arabic (S30, S32.13)

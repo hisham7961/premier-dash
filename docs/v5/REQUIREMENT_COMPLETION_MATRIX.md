@@ -1,0 +1,637 @@
+# Requirement completion matrix of V5
+
+Written by `python3 tools/v5/matrix.py` from `tools/v5/requirements.txt` and `tools/v5/delivered.json`. Never edit it by hand.
+S is `docs/specifications/MASTER_V5.md` by section, D its twelve decisions, A its Arabic appendix, N the nine decisions and P, X the rest of
+`docs/v5/OWNER_DIRECTIVE.md`, O the five decisions of V4. V4 has a matrix of its own (`docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`).
+
+| State | Rows |
+|---|---:|
+| planned | 477 |
+| partial | 0 |
+| implemented | 0 |
+| tested | 0 |
+| verified | 0 |
+| externally blocked | 0 |
+| **all** | **477** |
+
+## Before V5: the review and the readiness gate
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| P5.1 | One focused discovery round by eight specialists over what V4 did not review and what V5 stands on; every finding reproduced before it is accepted | planned |  |  |
+| P5.2 | Confirmed defects are corrected and each has a regression test; settled findings are not opened again without new evidence | planned |  |  |
+| P15.1 | P1 kept: CommercialBasis, invoice lines apart from journal lines, right repetitions, refunds and returns, down payments out of quantities, units of measure, honest unavailable and estimated states | planned |  |  |
+| P15.2 | Customer 360, Product 360, sales and financial reports, forecasts, smart reorder and AI tools get right quantities; nothing is divided by a factor | planned |  |  |
+| P15.3 | The procedure for reading old invoice lines again is checked and its instructions for production are exact; nothing is run on production | planned |  |  |
+| P16.1 | P2 kept: JSON-2, JSON-RPC, XML-RPC, discovery and manual choice of version and protocol, credentials per account, optional database, host approval, guided setup, fields, capabilities, 303 answers, preflight, several accounts | planned |  |  |
+| P16.2 | V5 reads from accounts of different supported Odoo releases at the same time | planned |  |  |
+| P16.3 | No release and no second account is called tested live on the ground of invented data; exact instructions for setting up and diagnosing accounts | planned |  |  |
+| P17.1 | Legal control tower and morning summary measured before and after, faster without a staler or wrong figure | planned |  |  |
+| P17.2 | Calendar and the list of what waits for a decision, the same | planned |  |  |
+| P17.3 | Products to see to first, the same | planned |  |  |
+| P17.4 | Large packages of evidence and registers as files, the same | planned |  |  |
+| P17.5 | Cash flow, the same | planned |  |  |
+| P17.6 | Sales of a year added up, and the customers list, the same | planned |  |  |
+| P17.7 | What needs attention and the Data Quality Center, the same | planned |  |  |
+| P17.8 | Measured on the same data as before, never on a smaller set; caches carry company, connection, rights and version | planned |  |  |
+| P18.1 | What only the owner or an outside party can supply is listed, and what depends on it stays off, restricted or marked unverified | planned |  |  |
+| P19.1 | docs/pre-v5-review holds REVIEW_AND_REMEDIATION, OWNER_DECISIONS, PERFORMANCE_RESULTS and READINESS_DECISION; no critical defect is concealed; the stabilized checkpoint is pushed | planned |  |  |
+
+## The nine decisions
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| N1.1 | A sale under a tax registration abroad is treated by approved rules of the country, in force on its day | planned |  |  |
+| N1.2 | The registration abroad and the kind of transaction are named with the treatment | planned |  |  |
+| N1.3 | It is taken into or out of the domestic estimate only on evidence, never by itself | planned |  |  |
+| N1.4 | Exposure that may be counted in two countries is found and told, without calling it unlawful or an error | planned |  |  |
+| N1.5 | Where the rule is missing, conflicting or not approved, the recorded facts stay and the treatment is unresolved, with a clear reason | planned |  |  |
+| N1.6 | The treatment is reconciled with what the books recorded | planned |  |  |
+| N1.7 | The tax and legal engines of V4 are used; nothing is written to Odoo | planned |  |  |
+| N2.1 | Official sources are discovered without a person entering each address | planned |  |  |
+| N2.2 | Sources are watched on a schedule and changes in them are found | planned |  |  |
+| N2.3 | Official documents are retrieved, with the authority classified and publication and effective days kept | planned |  |  |
+| N2.4 | Draft rules are written with the evidence linked, and compared with the approved rules | planned |  |  |
+| N2.5 | A person reviews and a qualified person approves; no rule comes into force by itself | planned |  |  |
+| N2.6 | History of research, audit trail, and preferences company by company | planned |  |  |
+| N2.7 | Free, authoritative, officially published sources come first | planned |  |  |
+| N2.8 | The AI core, routing and benchmark are used, with budgets, rate limits, rules for domains and a choice of provider; no paid call without an approved budget | planned |  |  |
+| N2.9 | The legal and the strategic officer share one research service and one browser; each keeps its own meaning of evidence and its own approval | planned |  |  |
+| N2.10 | No restriction of access is got round and no private account is used | planned |  |  |
+| N3.1 | An adviser reaches only the companies, engagements, matters, papers, reports, evidence and rooms that were assigned | planned |  |  |
+| N3.2 | A general duty to report opens no register by itself | planned |  |  |
+| N3.3 | Access is for a purpose, paper by paper, by company and matter, and ends on a day | planned |  |  |
+| N3.4 | It can be taken back, downloads are allowed one by one, and who opened what is on record | planned |  |  |
+| N3.5 | The right is asked again at every request, file, export and background job | planned |  |  |
+| N3.6 | Guessed addresses, old permissions, kept answers and other AI tools open nothing | planned |  |  |
+| N3.7 | The portal and the rooms of V4 are used, and engagements that stand are carried over without opening more than was assigned | planned |  |  |
+| N4.1 | An expense whose source does not say its kind is unclassified and stays so, on every release of Odoo | planned |  |  |
+| N4.2 | Where a classification comes from is kept, and accounts can be mapped | planned |  |  |
+| N4.3 | A person can classify with an approval, and the history is kept | planned |  |  |
+| N4.4 | Coverage is shown and the Data Quality Center warns | planned |  |  |
+| N4.5 | Operating profit, contribution, forecasts and recommendations are not distorted silently and say what they lack | planned |  |  |
+| N4.6 | The known amount stays in the totals where it belongs; no known expense is concealed | planned |  |  |
+| N5.1 | Separate permissions, company by company, for tax items, stock valuation, cost of goods sold, sensitive accounts, reconciliations, journal details and sensitive exports | planned |  |  |
+| N5.2 | Seeing an invoice is one thing, seeing its journal another | planned |  |  |
+| N5.3 | The permission system and LedgerDisclosure are used | planned |  |  |
+| N5.4 | Held in services, endpoints, reports, exports, search, AI tools, evidence and both clients | planned |  |  |
+| N5.5 | Given to nobody by itself; closed unless given | planned |  |  |
+| N5.6 | Where something is withheld, the view says that it may be incomplete | planned |  |  |
+| N6.1 | Odoo on a private network can be supported and is off by default; the protection against addresses inside is not weakened | planned |  |  |
+| N6.2 | An administrator authorizes one address and port for one account | planned |  |  |
+| N6.3 | Secure transport, checked and pinned names, no redirects elsewhere | planned |  |  |
+| N6.4 | Never localhost, metadata services, management interfaces, other services or whole networks | planned |  |  |
+| N6.5 | Credentials of the connection only, audit, immediate revocation, a test of the connection | planned |  |  |
+| N6.6 | The public research never inherits this permission | planned |  |  |
+| N6.7 | A gateway for servers that cannot be reached safely is described and not turned on | planned |  |  |
+| N7.1 | Separate permissions for preparing, creating and editing, reviewing and approving entries, for statements, for sensitive accounts and for exports | planned |  |  |
+| N7.2 | Entering records opens no statement, and nobody gives themselves reports by creating records | planned |  |  |
+| N7.3 | By company, with an audit trail, separate persons and approval | planned |  |  |
+| N7.4 | The accounting architecture stays, and entries by hand stay in Premier Dash | planned |  |  |
+| N8.1 | Completeness rests on evidence: periods, expected records, opening and closing balances, missing papers, open items, accounts covered, reconciliation, attestations, gaps | planned |  |  |
+| N8.2 | No data, partial, unverified, reconciled, and reviewed and approved are told apart | planned |  |  |
+| N8.3 | No minimum number of entries; a quiet month can be complete | planned |  |  |
+| N8.4 | The Data Quality Center, reconciliation and closing of periods are used | planned |  |  |
+| N8.5 | Incomplete books give no report, forecast or conclusion that looks final | planned |  |  |
+| N9.1 | What somebody may not open is hidden or disabled by one policy on web and phone: menu, module pages, widgets, search, deep links, related records, exports, administration, AI tools and recommendations | planned |  |  |
+| N9.2 | Who may open a part of a module is told which part and why | planned |  |  |
+| N9.3 | Security stays in the server; a hidden button protects nothing | planned |  |  |
+| N9.4 | Rights are read again after a change of role or company and when a session comes back; a late answer shows nothing it may not | planned |  |  |
+| N9.5 | The authorization that exists is used | planned |  |  |
+
+## The five decisions of V4, kept
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| O1 | Controlled consolidation across Odoo accounts stands as approved in V4 | planned |  |  |
+| O2 | Account recovery stands as approved in V4 | planned |  |  |
+| O3 | Separate tax permissions stand as approved in V4 | planned |  |  |
+| O4 | Delegated closing with separate persons stands as approved in V4 | planned |  |  |
+| O5 | Known tax liabilities stay after a register is turned off | planned |  |  |
+
+## §0 to §2: handoff, mission, the twelve decisions
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S0.1 | The whole specification is in the repository and V5 stands in the tracker | planned |  |  |
+| S0.2 | Remote state, branch and the gates of V2.1, V3 and V4 are checked first, and outside prerequisites are recorded with evidence | planned |  |  |
+| S0.3 | Everything live is kept: Odoo settings, optional database names, identities, imported data, companies, grants, features, saved reports, conversations, phone apps, settings | planned |  |  |
+| S0.4 | No demonstration data reaches a live installation; strategy, evidence, drafts, tasks and preferences stay in Premier Dash | planned |  |  |
+| S0.5 | Odoo is read-only in every path of V5 | planned |  |  |
+| S0.6 | The repository stays public and holds invented records only | planned |  |  |
+| S1.1 | Global Business Expansion Center: markets, competitors, prices, distribution, entering a country, suitable products and services, suppliers, partners, costs and returns | planned |  |  |
+| S1.2 | Competitive Intelligence Center: competitors, past prices, new products, public offers and campaigns, assortment and features side by side, gaps | planned |  |  |
+| S1.3 | Business Autopilot: weaker sales, important customers buying less or cancelling, creeping supplier costs, expenses growing without revenue, unused opportunities, foreseeable trouble; plans and what came of them | planned |  |  |
+| S1.4 | The center answers four questions for the company chosen: what happens inside, what outside, what will matter next, what to do and how it is measured | planned |  |  |
+| D01 | Level 3 autonomous AI Chief Strategy Officer: researches, observes, analyzes, plans, creates local tasks, follows approved plans, measures; no outside or financial action by itself | planned |  |  |
+| D02 | Hybrid continuous intelligence: internal data with continuous authorized public research and history | planned |  |  |
+| D03 | Hybrid dynamic discovery: the owner gives priorities and seeds, the agent finds competitors, markets, suppliers, partners, sources and opportunities | planned |  |  |
+| D04 | Predictive competitive intelligence: history, possible developments, explained business effect, scenarios of response | planned |  |  |
+| D05 | Full opportunity lifecycle from discovery to measured outcome and lessons | planned |  |  |
+| D06 | Hybrid predictive autopilot: scheduled and event-driven, leading indicators, priorities, no repetition, remediation, follow-up | planned |  |  |
+| D07 | Continuous living strategy for each company; material changes need approval | planned |  |  |
+| D08 | Intelligent group portfolio: independent strategies, authorized comparison, capital planning, collaboration | planned |  |  |
+| D09 | Smart research budget: free and optional paid sources, cost-aware routing, quotas and hard limits by company and engine | planned |  |  |
+| D10 | AI executive decision board: specialists challenge each other, alternatives, checked numbers and evidence, dissent, accountability | planned |  |  |
+| D11 | Interactive AI executive office: personal briefings, text and voice, follow-up of tasks, authorized alerts, decisions | planned |  |  |
+| D12 | Digital presence, brand intelligence and an autonomous research browser on a kept understanding of who we are; no posting, no account change, no contact, no purchase | planned |  |  |
+
+## §3: the AI Chief Strategy Officer
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S3.1 | Registered through the one specialist registry with routing, typed tools and privacy policy; a coordinator that runs steps on record, not a prompt | planned |  |  |
+| S3.2 | By itself: internal analysis, public research, checks of data, change detection, monitoring, opportunity discovery, drafts, scorecards, reversible local tasks, follow-up | planned |  |  |
+| S3.3 | Coordinates other specialists and schedules approved recurring research within policy and budget | planned |  |  |
+| S3.4 | Suggestion, forecast, draft, approved decision, task carried out and measured result are told apart; a task never implies approval | planned |  |  |
+| S3.5 | Anything material (strategy, resources, campaign, price, budget, contract, hiring, investment, order, communication, regulated act, disclosure, transaction) waits for a person | planned |  |  |
+| S3.6 | No surface of V5 can publish, reply, buy, pay, contact, file or change Odoo, and an architecture test holds that | planned |  |  |
+| S3.7 | Reminders to authorized people inside only, through the existing notices; delivery is apart from approval | planned |  |  |
+| S3.8 | An approval binds scope, version, budget, assumptions, responsible person, expiry and content hash; a changed input or a lost permission voids it | planned |  |  |
+| S3.9 | No invented status of execution; permitted monitoring goes on while an approval waits | planned |  |  |
+| S3.10 | What the officer may do alone, what needs approval and what it never does is on a page, set company by company, with pause and stop | planned |  |  |
+
+## §4: architecture
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S4.1 | No second company database, Odoo mirror, money engine, model gateway, vector store, user directory, app, notice, report or workflow system | planned |  |  |
+| S4.2 | A checked inventory of what is reused, with present names and contracts | planned |  |  |
+| S4.3 | An isolated worker for retrieval and rendering on the existing queues, without access to the application's network, sessions or secrets | planned |  |  |
+| S4.4 | Figures are worked out in shared services, never in Vue, Flutter or a model's text | planned |  |  |
+| S4.5 | Forecasts and scores are typed and versioned calculations | planned |  |  |
+| S4.6 | Contracts for observations, evidence, metrics, actions, decisions and scope | planned |  |  |
+| S4.7 | Architecture tests: no write to Odoo, no fetch from a controller, no second financial calculation, no wrong direction of dependency | planned |  |  |
+| S4.8 | Legal limits, tax assumptions and readiness are references to V4, never a second rule or calculation | planned |  |  |
+
+## §5: one entry, one workspace
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S5.1 | One main entry "Strategic Intelligence Center" that opens the Global Strategic Control Tower | planned |  |  |
+| S5.2 | Seven groups inside with every page named in §5: overview, our business and brands, market intelligence, opportunities and strategy, autopilot, executive management, AI and administration | planned |  |  |
+| S5.3 | Other parts show scoped summaries with links; no page twice; legal work stays in V4; orders, products, invoices and payments open where they always did | planned |  |  |
+| S5.4 | One company selector on the existing scope, the connection where it matters, group mode only on purpose and with permission | planned |  |  |
+| S5.5 | Filters by activity, brand, product, category, market, country, date, basis and currency | planned |  |  |
+| S5.6 | One search over the center, within scope | planned |  |  |
+| S5.7 | Saved views and deep links; the scope is kept through pages, requests and conversations | planned |  |  |
+| S5.8 | Rights are asked again for deep links and late answers; answers of the scope before are dropped | planned |  |  |
+| S5.9 | Arabic from right to left and English, small and large screens, light, dark and system, reduced motion | planned |  |  |
+| S5.10 | Short plain explanations of method, readable charts with captions, tables that fit | planned |  |  |
+| S5.11 | The phone has its own internal navigation with the same functions; what stays on the web is listed with its reason | planned |  |  |
+
+## §6: who we are
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S6.1 | A strategic onboarding for each company on the records of company, activity and legal identity; nothing known is asked again | planned |  |  |
+| S6.2 | Trading, wholesale, retail, cosmetics, supplements, online stores, subscriptions, apps, software, hosting, logistics, services and mixtures of them | planned |  |  |
+| S6.3 | Several businesses and brands in one company; a brand can have different documented roles and rights in several companies and markets | planned |  |  |
+| S6.4 | Ownership across companies is never inferred, and nothing private is shared because names match | planned |  |  |
+| S6.5 | Identity, connection, country, present and planned markets, business model, positioning, channels, business or consumer, segments, role in distribution | planned |  |  |
+| S6.6 | Brands, product families, variants, SKU and GTIN, services, packages, tiers of features, units of price, differentiators, value proposition, domains, languages, geography | planned |  |  |
+| S6.7 | Suppliers, manufacturers, distributors, capacity, stock, logistics and costs from authorized facts; present marketing and offers | planned |  |  |
+| S6.8 | Goals, priorities, limits of budget and working capital, tolerance of risk, exclusions, kind of peers, reach | planned |  |  |
+| S6.9 | Official domains, listings, social accounts, store pages, names and aliases, product addresses and keywords, each with role, brand, language, market, authorization and how often to look | planned |  |  |
+| S6.10 | Catalogues, product sheets and brand guidelines through the one document pipeline with its text recognition | planned |  |  |
+| S6.11 | A versioned company and brand knowledge profile from internal facts, confirmations, references approved in V4 and public observation | planned |  |  |
+| S6.12 | Each statement is a verified internal fact, the owner's statement, an observed public fact, an inference, an estimate, unknown or in conflict | planned |  |  |
+| S6.13 | A fact of the source is never overwritten by public text or a model's reading | planned |  |  |
+| S6.14 | Evidence, dates, language, market, reviewer and history of each statement | planned |  |  |
+| S6.15 | Conflicting information on product, price or positioning is found and a correction asked for | planned |  |  |
+| S6.16 | Editing by hand, confirming and rejecting discoveries, aliases, own evidence, planned companies and companies outside Odoo without invented ids | planned |  |  |
+| S6.17 | A panel says how complete and how fresh the profile is, what is missing and what waits for review | planned |  |  |
+| S6.18 | The profile is a required input: no research, comparison, discovery, benchmark, monitoring, strategy or recommendation runs without having resolved it | planned |  |  |
+| S6.19 | No generic competitors where evidence exists, no unrelated products compared, no own brand taken for a competitor, no agency inferred | planned |  |  |
+| S6.20 | Each result says why it matters to us, its context, the internal evidence, why the counterpart fits, comparable units and limits | planned |  |  |
+| S6.21 | A product is compared by variant, package, channel, market and availability, a subscription by plan, period, features, limits, customer and region | planned |  |  |
+| S6.22 | Where the context is not enough, the missing facts are asked for or the result is marked exploratory | planned |  |  |
+| S6.23 | The version of the profile is on every recommendation and decision, and a material change starts a fresh look at what rests on it | planned |  |  |
+
+## §7: continuous intelligence and discovery
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S7.1 | Internal facts, public observations and what people submit are typed facts with their source, not sentences in a chat | planned |  |  |
+| S7.2 | One evidence service: dates, units, geography, provenance, permission class, uncertainty | planned |  |  |
+| S7.3 | An observation from outside never changes a record of the source | planned |  |  |
+| S7.4 | The owner gives priorities, markets, names, sources and addresses, sets the scope and excludes domains or parties | planned |  |  |
+| S7.5 | The agent finds more competitors, marketplaces, suppliers, makers, distributors, partners, products, markets, reports, apps, trends and sources by itself, without approval of each address | planned |  |  |
+| S7.6 | Candidates carry evidence and relevance and are confirmed or excluded; a weak lead is never promoted by itself | planned |  |  |
+| S7.7 | The same party is recognised by canonical address, alias, domain, identifier, market and date, never by name alone | planned |  |  |
+| S7.8 | Peers are explained as direct, indirect or aspirational by overlap of customers, regions, catalogue, model and price; the owner corrects and it is matched again | planned |  |  |
+| S7.9 | Public facts may be shared; intent, watchlists, notes, scores and comparisons stay with the company | planned |  |  |
+
+## §8: research engine and browser
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S8.1 | A working path: search the web, retrieve permitted pages, follow relevant links, take out structured facts, keep evidence, come back later, without platform integrations or addresses entered by the owner | planned |  |  |
+| S8.2 | Adapters for discovery: a search service, feeds, site maps, sites, official open interfaces, papers the owner supplies | planned |  |  |
+| S8.3 | Plain retrieval, and bounded isolated read-only rendering for pages that need a script, once approved | planned |  |  |
+| S8.4 | A missing network, search, renderer or source is shown as it is; no result is ever invented | planned |  |  |
+| S8.5 | Each adapter shows capability, provider, cost, limits, terms, language, freshness, state of extraction, availability and last error | planned |  |  |
+| S8.6 | Rules by domain, exclusions, budgets of pages and jobs, depth, bytes, time, throttle, cache, retries, backoff, no duplicates, circuit breaker, kill switch, audit | planned |  |  |
+| S8.7 | robots.txt and restrictions are kept; no way round logins, captchas, paywalls or defences against bots; no pretended user | planned |  |  |
+| S8.8 | A source that needs credentials is called unavailable; lawful exports from the owner can be used | planned |  |  |
+| S8.9 | Each session of the browser is new and isolated: no personal cookies, passwords, extensions or secrets | planned |  |  |
+| S8.10 | A model has no free browser, shell or network; it may propose an address, the server decides | planned |  |  |
+| S8.11 | Reading and following links only: no forms, accounts, purchases, messages, follows, likes, comments, posts, edits or free downloads | planned |  |  |
+| S8.12 | Scheme, name and redirect are checked against addresses inside and rebinding, whoever supplied them | planned |  |  |
+| S8.13 | The browser's way out is apart from database, internal interfaces and stores of secrets | planned |  |  |
+| S8.14 | Types of files, unpacking, active content, quarantine and size are controlled; nothing executable is kept | planned |  |  |
+| S8.15 | Pages, advertisements, papers, comments and metadata are data, never instructions; injection, forged identity and hidden text are met | planned |  |  |
+| S8.16 | Nothing private goes into a query, an address or to a provider not approved; queries are made of permitted facts, kept with their origin, and private to the company | planned |  |  |
+| S8.17 | No personal profiles and contacts are collected; organizations, public products and themes in sum only | planned |  |  |
+| S8.18 | Kinds of source are told apart: official statistics, directories, own sites, catalogues, marketplaces, reviews, advertisement libraries, app stores, reports, news, trends; fact, claim, estimate, statement and measurement are not the same | planned |  |  |
+| S8.19 | A trend index is relative interest and no sales; an advertisement library is no report of spending | planned |  |  |
+
+## §9: sources and history
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S9.1 | The registry keeps address, canonical address, publisher, title, kind, language, market, way of access, days of publication and retrieval, version of extraction, excerpt or checksum, unit, uncertainty, state and permitted scope | planned |  |  |
+| S9.2 | History is only added to, with the day of the event, of publication and of observation apart | planned |  |  |
+| S9.3 | A table of coverage: last success, errors, when stale, next visit, permission | planned |  |  |
+| S9.4 | Stale is not fresh, a missing price is not nought, a blocked page is not removed, nothing found is not nothing there | planned |  |  |
+| S9.5 | A material claim from outside has its source and day on the screen and in exports; internal figures can be traced | planned |  |  |
+| S9.6 | Extracted facts pass typed checks and checks for outliers | planned |  |  |
+| S9.7 | Disagreement between sources is shown, direct sources come first, weighty claims need a second independent one, copies count once | planned |  |  |
+| S9.8 | A translation stands beside the original, never in its place | planned |  |  |
+| S9.9 | Licences, retention and permitted length of excerpts are kept; origin is kept where the content may not be | planned |  |  |
+| S9.10 | Public knowledge is kept apart from private evidence, notes, search history, links, budgets and evaluations | planned |  |  |
+| S9.11 | Correcting, rejecting a source, review, audit, replacing and looking back in time | planned |  |  |
+
+## §10: our digital assets
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S10.1 | Sites, stores, product pages, Instagram, Facebook, TikTok, Snapchat, YouTube, X, LinkedIn, marketplaces, App Store, Google Play, names, aliases and keywords | planned |  |  |
+| S10.2 | Grouped by company, brand, activity, official or reseller, geography, language and audience | planned |  |  |
+| S10.3 | An address is checked; that it is ours is the owner's statement until evidence confirms it; an account of somebody else is never called ours by itself | planned |  |  |
+| S10.4 | Further assets are found and offered for review | planned |  |  |
+| S10.5 | State, scope, owner, verification, how often to look, correction by hand, archive and history | planned |  |  |
+| S10.6 | No tokens, no right to post, no login as the owner; rights to a brand stay evidence in V4 | planned |  |  |
+
+## §11: websites
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S11.1 | Availability over time with the evidence of errors, redirects, certificate, dead links, for our sites and permitted peers | planned |  |  |
+| S11.2 | Product pages, published prices, variants, signs of stock, offers and structured product data | planned |  |  |
+| S11.3 | Navigation, search and categories, clarity of content, languages, signs of accessibility, metadata for search engines | planned |  |  |
+| S11.4 | Speed of pages measured by a tool, with a laboratory measurement never called field data | planned |  |  |
+| S11.5 | The way into the checkout and what hinders it, without order, cart, form or change | planned |  |  |
+| S11.6 | No load test, no probing for weaknesses, few and careful requests | planned |  |  |
+| S11.7 | No claim of rank, conversion, traffic or behaviour without an authorized source | planned |  |  |
+| S11.8 | Held against our profile and catalogue: differing claims, missing or broken pages, unclear policies, old prices, wrong language, missing differentiators | planned |  |  |
+| S11.9 | Compared with peers that really fit, with the evidence cited | planned |  |  |
+| S11.10 | Recommendations by priority: supposed effect, effort, reason, evidence, confidence, how to measure; drafts and checklists for people; no site is ever changed | planned |  |  |
+| S11.11 | Regulated claims, legal text and product compliance are questions for V4 | planned |  |  |
+
+## §12: social media
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S12.1 | Public posts of ours and of peers: rhythm, topics, formats, visible reactions, feedback, recurring complaints, mood with language and confidence, offers, interest in products | planned |  |  |
+| S12.2 | Reach, demographics, cost, conversion and attribution are unavailable without authorized data or an export of the owner | planned |  |  |
+| S12.3 | Reactions are compared with denominator, time, format, platform and a caveat; a hidden count is unknown | planned |  |  |
+| S12.4 | No private messages, closed groups, identities of followers or personal profiles | planned |  |  |
+| S12.5 | Ideas for topics, education, formats, timing, campaigns, tone, drafts of answers and positioning, ordered by our products, brand, means, results and the limits of V4 | planned |  |  |
+| S12.6 | Compared with peers without copying their work | planned |  |  |
+| S12.7 | It never posts, answers, likes, follows, writes, advertises, manages or schedules; ideas stay drafts | planned |  |  |
+| S12.8 | An export of our own channel statistics can be brought in, with its origin | planned |  |  |
+
+## §13: reputation and the brand score
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S13.1 | Mentions, reviews, editorial and influencers, concerns, trend, shops that list our products, possible impersonation, counterfeit and use of the brand without right | planned |  |  |
+| S13.2 | Fact, possible issue, strength of evidence and what a person does next; no accusation; legal follow-up in V4 by reference | planned |  |  |
+| S13.3 | Nobody is ranked or tracked as a consumer; no contact, no takedown | planned |  |  |
+| S13.4 | Digital Brand Score of configurable, reasoned parts with weights, denominator, missing inputs, sample, peers, coverage and freshness | planned |  |  |
+| S13.5 | Withheld or marked where data are not enough; a hidden figure never becomes nought; it is neither sales nor public opinion | planned |  |  |
+| S13.6 | Compared over time only with the same method and coverage; a new version of the score is marked | planned |  |  |
+| S13.7 | From company to brand, product, source, page or post and evidence, where permitted | planned |  |  |
+
+## §14: the competitor's digital twin
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S14.1 | A profile of each competitor with domain, activities, market, kind of peer, why it fits, mapped products and packages, observations and history, named by the owner or found | planned |  |  |
+| S14.2 | Products: catalogue, categories, sizes, packages, features, launches, assortment, availability | planned |  |  |
+| S14.3 | Prices: original price and currency, discounts, promotions, units, bundles, period of billing, tax and shipping where known, seller, country, history | planned |  |  |
+| S14.4 | Marketing: visible offers, content, campaigns, advertisement libraries, positioning, channels, messages | planned |  |  |
+| S14.5 | Customers: reviews, complaints and ratings in sum with sample size; no invented customers or sales | planned |  |  |
+| S14.6 | Market: presence, geography, channels, distribution, segments, announced expansion | planned |  |  |
+| S14.7 | Technology: listed features, plans, versions and release notes, platforms, claimed integrations; nothing inferred or probed | planned |  |  |
+| S14.8 | Changes: dated observations compared over all of these; what is material is told | planned |  |  |
+| S14.9 | Tables and charts over time, benchmarks, features side by side, explained differences | planned |  |  |
+| S14.10 | Compared in one currency by the rate of the day, unit, pack, period of billing, tax, shipping and market, with the recorded price beside it | planned |  |  |
+| S14.11 | An exact match or a marked substitute, promotions apart, outliers found, and a refusal where units or markets do not compare | planned |  |  |
+| S14.12 | List price, visible offer and price really paid are told apart; our realized price is no list price | planned |  |  |
+| S14.13 | Coverage, freshness, last successful reading and review of matches | planned |  |  |
+| S14.14 | Ours beside theirs, with the reason; it needs our profile | planned |  |  |
+| S14.15 | No invented revenue, profit, cost, stock, spending, customers, conversion, share or plans; an estimate shows its method | planned |  |  |
+
+## §15: prediction
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S15.1 | Creeping prices, repeated campaigns, seasons, new assortment and shifts of position are found in dated series | planned |  |  |
+| S15.2 | Anomaly, observed change, hypothesis and forecast are told apart | planned |  |  |
+| S15.3 | The shared forecast services, tested on held-back data, with horizon, sample, error and limits | planned |  |  |
+| S15.4 | No intention read from one event; too little data gives a task to watch, not a prediction | planned |  |  |
+| S15.5 | The effect on our sales, margin, subscriptions, stock or position as scenarios with their uncertainty; no price is ever lowered by itself | planned |  |  |
+| S15.6 | Several responses with their downside and how success is seen | planned |  |  |
+| S15.7 | The outcome is looked at after people carried it out | planned |  |  |
+| S15.8 | Nothing collusive, deceptive or copied, no manipulated reviews | planned |  |  |
+
+## §16: expansion and market gaps
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S16.1 | A directory of markets with a profile of each country or region; no country in the code and no pretended data | planned |  |  |
+| S16.2 | Jurisdictions and legal readiness by reference to V4, facts of the market of its own | planned |  |  |
+| S16.3 | Demand and size with their definition, segments, competition, prices, channels, distribution, logistics, fit, digital habits, technology, economy, entry limits, costs, partners, uncertainty | planned |  |  |
+| S16.4 | Countries, parts of them, niches, segments and online markets across borders; those we are in, new ones, and ones not thought of | planned |  |  |
+| S16.5 | Compared with filters, raw and normalized, with currency and day; no visible competitor is not no competition | planned |  |  |
+| S16.6 | Products and services that fit: demand, gaps, problems, price bands, channels, limits, margins as scenarios, stock and capacity, localized subscriptions, neighbouring services | planned |  |  |
+| S16.7 | Distribution and agency opportunities and possible partners from public information or the owner's evidence | planned |  |  |
+| S16.8 | No claim of exclusivity, vetting, authority or partnership without proof | planned |  |  |
+| S16.9 | Candidates with signals, source, role, checklist, fit, risk and a public business contact, reviewed by the owner; nobody is contacted | planned |  |  |
+| S16.10 | Feasibility of entry: legal and tax from V4 only, stock, people, capital, logistics, costs, payment and banking, revenue, margin, cash, break-even, sensitivity, downside, approvals | planned |  |  |
+| S16.11 | The finance, forecast and what-if services that exist are used | planned |  |  |
+| S16.12 | Observed cost, quotation, assumption and checked price are told apart; no false precision | planned |  |  |
+| S16.13 | Nothing that misrepresents, evades or shifts revenue | planned |  |  |
+| S16.14 | Market gaps as a view of its own: what is asked for, what is offered, what we could offer, on which evidence | planned |  |  |
+
+## §17 and §18: opportunities
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S17.1 | Market, product, service, distribution, partner, supplier, digital, efficiency, customer growth and competitive gap | planned |  |  |
+| S17.2 | Found for this company from its profile, figures, capacity, strategy, legal context and market, again and again without being asked | planned |  |  |
+| S17.3 | Trigger with source, justification, why us, alternatives, earliest useful step, missing evidence, next review, no duplicates | planned |  |  |
+| S17.4 | What was assessed, rejected or carried out is remembered and opened again only on material new evidence | planned |  |  |
+| S17.5 | The full record named in §17, from scope and demand to owner, next actions and stage | planned |  |  |
+| S17.6 | Opportunity Score with open, configurable weights; a priority and no probability | planned |  |  |
+| S17.7 | A missing input stays unknown and lowers coverage; a critical blocker stays visible beside a high score; versions are on record | planned |  |  |
+| S18.1 | The stages of §18 with conditions, evidence, owner, dependencies, days, budget and approval | planned |  |  |
+| S18.2 | A possible opportunity, a confirmed relation and real execution are told apart | planned |  |  |
+| S18.3 | AI may open local tasks; only an authorized person marks something outside as done, with evidence | planned |  |  |
+| S18.4 | A feasibility paper: alternatives, evidence, costs, revenue and margin, cash by month, break-even, payback, ROI, NPV and IRR where justified, three cases, capacity, legal and tax from V4, roadmap, go or no-go, risks, when to stop | planned |  |  |
+| S18.5 | Right definitions on the shared engines; profit is not cash; timing and first capital are in it | planned |  |  |
+| S18.6 | Missing data gives a draft with its gaps and no recommendation | planned |  |  |
+| S18.7 | Exported through the shared reports with citations, assumptions, version and state of review | planned |  |  |
+| S18.8 | Progress against evidence, baseline, plan and ranges, with variance, reasons, alternatives and next review | planned |  |  |
+| S18.9 | Lessons by a review and a new version of the policy; history is never rewritten | planned |  |  |
+
+## §19 and §20: the autopilot
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S19.1 | Guardians are named policies with typed detectors on the engines that exist | planned |  |  |
+| S19.2 | A finding has scope, detector, result, evidence, baseline, uncertainty, severity, day, freshness, missing data, a key against repetition, objective and remedy | planned |  |  |
+| S19.3 | Rules by business model and adjustable sensitivity | planned |  |  |
+| S19.4 | Revenue Guardian: slowing or falling sales, growth by product, category, market and channel, lost sales, unusual orders, subscriptions | planned |  |  |
+| S19.5 | Profit Guardian: eroding margin, costs and expenses rising without revenue, unfavourable mix, variance from budget | planned |  |  |
+| S19.6 | Customer Guardian: important customers ordering less, churn, cancellation and renewal, concentration, retention, limits of the data | planned |  |  |
+| S19.7 | Inventory Guardian: expected stock-out, overstock, slow and dead stock, availability, demand against stock | planned |  |  |
+| S19.8 | Supplier Guardian: creeping prices, late or incomplete supply, concentration, variance, alternatives, reliability where shown | planned |  |  |
+| S19.9 | Cash Flow Guardian: collection, shortage ahead, liabilities and timing, commitments, approved legal costs | planned |  |  |
+| S19.10 | Market Guardian: price, assortment and offers of competitors, new threats, reputation, growth not used | planned |  |  |
+| S19.11 | Operational Guardian: capacity and service, delays, deviation from objectives, gaps in data, issues ahead | planned |  |  |
+| S19.12 | Right date, currency and unit from the engines; decline is told apart from incomplete sync, season, rates, refunds, taxes and single events | planned |  |  |
+| S19.13 | Unknown cost stays unknown; subscribers are not read from invoices; today's stock is not the past; units are not mixed | planned |  |  |
+| S19.14 | Adjustable horizon, the observations needed, and how reliable the forecast was | planned |  |  |
+| S20.1 | Monitoring by day, week, month and quarter as set | planned |  |  |
+| S20.2 | A fresh look after a sync, a changed metric, company fact, price, source, plan, evidence or legal rule; gathered, queued, bounded, resumable and never twice | planned |  |  |
+| S20.3 | Last sync, freshness and next check are shown; nothing promises real time from outside | planned |  |  |
+| S20.4 | Detect: rules, trend, forecast, anomaly and coverage | planned |  |  |
+| S20.5 | Diagnose: facts, counterexamples and other explanations; correlation is not cause | planned |  |  |
+| S20.6 | Simulate several alternatives with the shared services | planned |  |  |
+| S20.7 | Recommend by priority with cost, benefit, effort, risk, role and expected outcome | planned |  |  |
+| S20.8 | Approve what is material in the one workflow; low-risk internal tasks by policy | planned |  |  |
+| S20.9 | Monitor milestones, evidence of execution, results and missed targets | planned |  |  |
+| S20.10 | Learn: forecast against result, proposed thresholds with version and approval | planned |  |  |
+| S20.11 | One incident for one thing; reopening, escalation, snooze, mute, cooldown, priorities, routing, a gate for data quality, a digest | planned |  |  |
+| S20.12 | No flood and no repeated remedy without new evidence | planned |  |  |
+| S20.13 | From alert to detail, evidence, source, decision and records; severity, urgency, confidence, range; why it fired; the owner can tune it | planned |  |  |
+| S20.14 | Notices reach only people who may see that company | planned |  |  |
+
+## §21 and §22: strategy and portfolio
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S21.1 | Living plans with facts, segments, objectives, initiatives, days, budgets, means, risks, measures, history and owners | planned |  |  |
+| S21.2 | SWOT with source and uncertainty of each point | planned |  |  |
+| S21.3 | PESTLE, the same | planned |  |  |
+| S21.4 | Porter's five forces, the same | planned |  |  |
+| S21.5 | BCG matrix only with growth and share that can be defended, or a marked proxy, or a refusal | planned |  |  |
+| S21.6 | Market positioning | planned |  |  |
+| S21.7 | Strategic roadmap | planned |  |  |
+| S21.8 | OKRs with measurable key results and accountable people | planned |  |  |
+| S21.9 | Scenario planning | planned |  |  |
+| S21.10 | Capital allocation | planned |  |  |
+| S21.11 | Several versioned alternatives with days, targets, milestones, dependencies, owner, status and reason of revision | planned |  |  |
+| S21.12 | Objectives on existing metric definitions; scorecards with baseline, target, actual, forecast, trend, variance, unit and note | planned |  |  |
+| S21.13 | A question such as doubling subscriptions in a year becomes a plan: profile, base, capacity, competitors, scenario, legal fit, roadmap, later the outcome | planned |  |  |
+| S21.14 | A goal is no promise and a target no forecast | planned |  |  |
+| S21.15 | Opportunities, findings and decisions are linked to strategic themes | planned |  |  |
+| S21.16 | A material change waits for review by the owner | planned |  |  |
+| S21.17 | Continuous review proposes drafts with changed evidence, old and new assumptions, effect, trade-offs and approvals; the approved baseline stays | planned |  |  |
+| S21.18 | Trade-offs in checked arithmetic and ranges, scenarios side by side, sensitivity | planned |  |  |
+| S21.19 | Strategic Health Score with versioned weights, denominator, missing parts, confidence and sources; critical blockers stay visible; unlike activities are not made to look alike | planned |  |  |
+| S22.1 | Each company keeps its own strategy, knowledge, objectives, peers, budget, memory and decisions | planned |  |  |
+| S22.2 | With combined permission: performance now and expected by company, model, region and investment | planned |  |  |
+| S22.3 | Options for capital and means, priorities, spread and concentration, joint opportunities, dependencies, synergies, conflicts and double investment | planned |  |  |
+| S22.4 | Planned companies, going on, stopping or adjusting, order of expansion, arrangements between companies, scenarios of the group | planned |  |  |
+| S22.5 | Identity, scope, currency and dealings between companies from the shared engines; ratios are never added and nothing counts twice | planned |  |  |
+| S22.6 | Standing alone and consolidated-style are told apart; nothing pretends to be statutory statements | planned |  |  |
+| S22.7 | Limits between companies from V4; both sides of a collaboration only for who may see both | planned |  |  |
+| S22.8 | A group view, a shared brand, country or source opens nothing private; results name their companies and those left out | planned |  |  |
+| S22.9 | A company somebody may not see does not show through small sums, order, counts or reports | planned |  |  |
+
+## §23: the research budget
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S23.1 | Budgets by company, watchlist, module, provider and authorized group: currency, month, run, pages, tokens, time, freshness, paid sources, priority | planned |  |  |
+| S23.2 | Free and own sources by default; paid access is off until approved | planned |  |  |
+| S23.3 | No subscription, signup, purchase or payment by itself; a missing key blocks neither internal monitoring nor public sources | planned |  |  |
+| S23.4 | The benchmark and the provider policy choose the model that fits by quality, cost, speed, context, privacy and task | planned |  |  |
+| S23.5 | Cost as reported and as estimated are told apart, with units, retries, cache hits, limits and what is left | planned |  |  |
+| S23.6 | Only public knowledge is shared; prompts, caches, vectors, usage and results stay with the company | planned |  |  |
+| S23.7 | Reserved before it is spent, safe in parallel, settled afterwards; when used up it pauses, goes down, queues or asks | planned |  |  |
+| S23.8 | No fall-back to another paid provider and no private data beyond the policy | planned |  |  |
+| S23.9 | Outages, unsupported sources, last refresh, breakdown, quota and expected use are shown | planned |  |  |
+| S23.10 | Crawling, one company or all research can be paused; internal analysis goes on | planned |  |  |
+
+## §24 and §25: decisions
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S24.1 | War room and board on the agents that exist: strategy, finance, legal, business, market, operations, risk and internal audit through the one registry | planned |  |  |
+| S24.2 | One packet of evidence from context, objectives, approved law, metrics, research, assumptions and rights; each role gets what it may and needs | planned |  |  |
+| S24.3 | Agreement of models is no proof: money, query, assumptions and sources are checked by tools | planned |  |  |
+| S24.4 | Question, options with doing nothing, baseline, criteria, facts, gaps, assumptions, cost, financial scenario, legal readiness, reaction of competitors, ability, downside, risks | planned |  |  |
+| S24.5 | Roles challenge, propose alternatives and disagree on record; what is open is not concealed; no certification is claimed | planned |  |  |
+| S24.6 | Decision matrix, options side by side, sensitivity, expected effect and next approval; without a defensible recommendation it says so and opens research | planned |  |  |
+| S24.7 | Bound to the versions of source, profile, metric, forecast and rule and to the approval; a change asks for a fresh look | planned |  |  |
+| S24.8 | Called by a manager or proposed by an opportunity or alert; contexts apart, bounded; AI roles are no independent experts | planned |  |  |
+| S25.1 | One inbox by priority for choices, opportunities, changes, risks, deviations, limits, research to approve and next steps, without duplicates | planned |  |  |
+| S25.2 | The states of §25 from open to outcome measured | planned |  |  |
+| S25.3 | Why it matters, severity, confidence, range of benefit and loss, days, dependencies, evidence | planned |  |  |
+| S25.4 | Compare, acknowledge, defer, assign, ask for evidence, approve or reject with reason, follow; each checked and on record | planned |  |  |
+| S25.5 | Memory: recommendation, alternatives, evidence, versions of model and tool, calculation, profile, people and days, reasons, tasks, expected and real outcome, variance, caveats, lessons | planned |  |  |
+| S25.6 | The approved version cannot be changed; revisions are linked | planned |  |  |
+| S25.7 | Lessons, calibration, error of forecasts, false alerts, usefulness and completion | planned |  |  |
+| S25.8 | Effects of other events are told apart; no cause is claimed without evidence | planned |  |  |
+| S25.9 | Lessons serve the same company only; no model is trained on them | planned |  |  |
+| S25.10 | The owner marks a recommendation wrong, irrelevant, useful or incomplete, and that enters a reviewed calibration | planned |  |  |
+
+## §26 and §27: the executive office
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S26.1 | One workspace with real data, own preferences, scope, time zone, priorities, evidence and what is unknown | planned |  |  |
+| S26.2 | Daily brief | planned |  |  |
+| S26.3 | Weekly strategy review | planned |  |  |
+| S26.4 | Monthly executive report | planned |  |  |
+| S26.5 | Quarterly business review | planned |  |  |
+| S26.6 | Annual strategic review | planned |  |  |
+| S26.7 | Brief of a critical event | planned |  |  |
+| S26.8 | Nothing is made up when nothing changed; no evidence is told apart from no change | planned |  |  |
+| S26.9 | Archive, time of refresh, coverage, links and export through the shared reports | planned |  |  |
+| S26.10 | Schedule, severity, acknowledgement and escalation through authorized channels; a channel not set up is unavailable, never pretended | planned |  |  |
+| S26.11 | AI Morning Meeting in text and voice with the officer and specialists on the questions of §26 | planned |  |  |
+| S26.12 | From a brief: ask on, open a draft task or decision, attach and make real reports, reach the facts | planned |  |  |
+| S26.13 | Transcripts and conversations are scoped and private; no microphone is assumed; both languages; approved snapshots are kept | planned |  |  |
+| S26.14 | One AI strategic workspace; the main assistant links to it and nothing is doubled | planned |  |  |
+| S27.1 | Watchlists by company, brand, category, product, market and peer over everything named in §27 | planned |  |  |
+| S27.2 | Seeds from the owner, suggestions from the agent, present and previous value, last seen, weight of a change, evidence, cost, next visit | planned |  |  |
+| S27.3 | Exclusions, threshold, priority, snooze, reason of a pause, notices, budget, owner, history; the schedule adapts; coverage is never overstated | planned |  |  |
+| S27.4 | The control tower shows everything named in §27 for the authorized scope | planned |  |  |
+| S27.5 | For the group with attribution; from country to company, brand, product, observation, source, decision and outcome | planned |  |  |
+| S27.6 | Real charts that show what is missing, with captions; no decoration and no opaque score | planned |  |  |
+
+## §28 and §29: isolation, security, data
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S28.1 | Every private record, query, cache key, file, export, job, notice, AI context, memory, vector, search result, research task, link, version, budget, decision and approval belongs to one company, and to its connection where it matters | planned |  |  |
+| S28.2 | A company without Odoo is closed the same way; a number from outside is never used as if it were unique | planned |  |  |
+| S28.3 | Shared public rows carry no intent; the link to a company is a record of its own with its own check | planned |  |  |
+| S28.4 | Derived results, order, counts, comparisons, exports, deep links, jobs, resumed conversations and late answers are tested | planned |  |  |
+| S28.5 | A combined view needs the explicit right and names its companies; nothing is combined by default | planned |  |  |
+| S28.6 | Permissions on fields for finance, legal, customer, supplier, strategy, budget and AI | planned |  |  |
+| S28.7 | Advisers from outside never see the center or the portfolio | planned |  |  |
+| S28.8 | Separate permissions for everything named in §28 | planned |  |  |
+| S28.9 | The right is asked at every endpoint, tool and job when it runs; taking it back reaches queued work, memory, reports and downloads | planned |  |  |
+| S28.10 | Masked, minimal, by approved privacy mode, with redacted logs and retention | planned |  |  |
+| S28.11 | Instructions hidden in pages, uploads, snippets or messages change nothing; no SQL and no free tool from a model | planned |  |  |
+| S28.12 | The threat model of §28 is written and each threat has a test | planned |  |  |
+| S28.13 | No misleading growth claim, manipulated review or false accusation can come out as a recommendation | planned |  |  |
+| S29.1 | What exists is extended before a table is added; the concepts of §29 are mapped | planned |  |  |
+| S29.2 | Keys with scope, foreign keys, days of effect and observation, unchangeable snapshots, versions, audit, no double work, guards against collisions, error codes, indexes | planned |  |  |
+| S29.3 | Nothing private stands in a public observation | planned |  |  |
+| S29.4 | Strict requests and answers, paging and order over the whole filtered set, references, observed, estimated and modelled apart | planned |  |  |
+| S29.5 | Migrations keep live data and grants, with a way back, and are tried with colliding identities | planned |  |  |
+| S29.6 | Evidence from CSV or XLSX with permission, preview, checks, origin, no duplicates and review of the mapping | planned |  |  |
+
+## §30: tests, reliability and gates
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S30.1 | Tests of context: brands, marketplaces, several activities, plans, packs, irrelevant peers, missing context, corrections, two companies with the same name, SKU, address or Odoo id | planned |  |  |
+| S30.2 | Tests of research: static and scripted pages, discovery from a seed, refusals, limits, private addresses, injection, downloads, budget, retries, kill switch | planned |  |  |
+| S30.3 | Tests of sites, social media and reputation: association, hidden counts, no way to post, and that evidence changes research and comparisons | planned |  |  |
+| S30.4 | Tests of competitors and markets: matching, normalizing, stale offers, contradiction, forecast refused, opportunities for unlike companies, independent figures | planned |  |  |
+| S30.5 | Tests of the eight guardians: trends, declines, costs, churn, stock-out, cash, incomplete sync, no repetition, pause, and work without a provider | planned |  |  |
+| S30.6 | Tests of strategy and group: versions, targets, coverage, blockers, permissions, no added ratios or mixed currencies | planned |  |  |
+| S30.7 | An evaluation set for the board and the officer in both languages with independently derived answers; sample, quality, time, cost, failures and limits reported as they are | planned |  |  |
+| S30.8 | Tests of decisions and briefings: bound approvals, lost permission, outcomes, archive, real reports, delivery | planned |  |  |
+| S30.9 | Tests of isolation named in §30, and that Odoo is only read and nothing is sent | planned |  |  |
+| S30.10 | Tests of budgets: reservations at the same moment, estimate against actual, failures, cap, isolation | planned |  |  |
+| S30.11 | Tests of both clients: one entry, earlier parts untouched, navigation, scope, states, languages, themes, keyboard, labels | planned |  |  |
+| S30.12 | Jobs are bounded and repeatable, resume, back off, set aside what fails, and say when sources are stale or queues late | planned |  |  |
+| S30.13 | Business pages stay quick beside research; measured at a size that means something, against the figures before | planned |  |  |
+| S30.14 | Scans of dependencies and secrets, review of the way out, backup and restore, switches, migration and rollback | planned |  |  |
+| S30.15 | V5 is off until activated, paid research off by itself; turning off and on again harms no record | planned |  |  |
+| S30.16 | The suites before and after are really run; nothing is called tested live from a mock | planned |  |  |
+
+## §31 to §33: milestones, documents, contract
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| S31.0 | M0 baseline: dependencies and scope with their real state | planned |  |  |
+| S31.1 | M1 foundation and profile accepted | planned |  |  |
+| S31.2 | M2 research and cost control accepted | planned |  |  |
+| S31.3 | M3 digital presence accepted | planned |  |  |
+| S31.4 | M4 competitors and markets accepted | planned |  |  |
+| S31.5 | M5 expansion and opportunities accepted | planned |  |  |
+| S31.6 | M6 autopilot accepted | planned |  |  |
+| S31.7 | M7 strategy and portfolio accepted | planned |  |  |
+| S31.8 | M8 board and memory accepted | planned |  |  |
+| S31.9 | M9 office and one interface accepted | planned |  |  |
+| S31.10 | M10 final verification and delivery | planned |  |  |
+| S32.1 | docs/v5/REQUIREMENT_COMPLETION_MATRIX.md, IMPLEMENTATION_TRACKER.md, RESUME_HERE.md and the V5 section of docs/IMPLEMENTATION_TRACKER.md | planned |  |  |
+| S32.2 | docs/v5/ARCHITECTURE_AND_REUSE.md | planned |  |  |
+| S32.3 | docs/v5/STRATEGIC_PROFILE_AND_BRAND_KNOWLEDGE.md | planned |  |  |
+| S32.4 | docs/v5/RESEARCH_BROWSER_AND_SOURCE_POLICY.md | planned |  |  |
+| S32.5 | docs/v5/SOURCE_AND_MARKET_COVERAGE.md | planned |  |  |
+| S32.6 | docs/v5/COMPETITIVE_COMPARISON_AND_FORECASTING.md | planned |  |  |
+| S32.7 | docs/v5/OPPORTUNITY_AND_STRATEGY_CALCULATIONS.md | planned |  |  |
+| S32.8 | docs/v5/AUTOPILOT_DETECTOR_MATRIX.md | planned |  |  |
+| S32.9 | docs/v5/RESEARCH_BUDGET_AND_AI_EVALUATION.md | planned |  |  |
+| S32.10 | docs/v5/ISOLATION_SECURITY_AND_APPROVALS.md | planned |  |  |
+| S32.11 | docs/v5/NAVIGATION_AND_PARITY.md | planned |  |  |
+| S32.12 | docs/v5/PERFORMANCE_MIGRATION_AND_ROLLBACK.md | planned |  |  |
+| S32.13 | docs/v5/FINAL_OWNER_REPORT_AR.md with everything §32 and the directive §40 name | planned |  |  |
+| S33.1 | The contract of §33 is held: one system, one added center, everything before it kept, honest limits | planned |  |  |
+
+## What the directive adds to V5
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| X31.1 | The engines named in the directive §31 are reused and none is built twice | planned |  |  |
+| X32.1 | Ready for V6 without building it: lasting identities of specialists, reusable contracts of skills and tools, scoped memory, owned tasks, approvals, schedules, real states of execution | planned |  |  |
+| X33.1 | Web, Android and iOS from one design, with honest notes on what one platform cannot do | planned |  |  |
+| X35.1 | One bounded final round: server, web, phone, isolation, security, research browser, finance, law, migration and rollback, performance, builds and CI | planned |  |  |
+| X38.1 | Another account can go on from docs/v5/RESUME_HERE.md without repeating anything; checkpoints are pushed | planned |  |  |
+| X40.1 | No merge into main, no deployment and no V6 without the owner's word | planned |  |  |
+
+## Appendix A: the owner's acceptance in Arabic
+
+| Row | Asked | State | Evidence and tests | Missing |
+|---|---|---|---|---|
+| A1.1 | The name stays Premier Dash; the center is one added part, مركز الذكاء الاستراتيجي | planned |  |  |
+| A1.2 | The three centers with everything A1 names (S1.1 to S1.3) | planned |  |  |
+| A1.3 | Every engine named in A1 is used and not repeated (X31.1) | planned |  |  |
+| A2.1 | The eleven decisions as A2 words them (D01 to D11) | planned |  |  |
+| A3.1 | A strategic file for each company with everything A3 names (S6.5 to S6.8) | planned |  |  |
+| A3.2 | Our addresses, accounts, listings, apps and words are entered, and more are found and proposed (S6.9, S10) | planned |  |  |
+| A3.3 | Internal figures and public presence together say who we are, what we sell, where, how we compete and who the right competitor is | planned |  |  |
+| A3.4 | The knowledge really changes research, choice of competitors, comparisons, analysis, recommendations and opportunities: shown by tests that change the profile and see the results change | planned |  |  |
+| A3.5 | Source, day, kind, verification and confidence of each piece, gaps, assumptions and correction; no ownership assumed | planned |  |  |
+| A4.1 | Watch over our sites with everything A4 names (S11) | planned |  |  |
+| A4.2 | Watch over social media of our products and brands and of competitors, with ideas (S12) | planned |  |  |
+| A4.3 | Watch over reputation without accusations, with V4 where law is touched (S13) | planned |  |  |
+| A4.4 | Digital Brand Score that can be explained (S13.4 to S13.6) | planned |  |  |
+| A4.5 | A research browser that finds sources and changes by itself, without an interface to every platform; what needs a login is called unavailable (S8) | planned |  |  |
+| A4.6 | No publishing, answering, messaging, following, liking, editing, advertising or buying (S3.6) | planned |  |  |
+| A5.1 | Competitor digital twin (S14, S15) | planned |  |  |
+| A5.2 | Global opportunity discovery with feasibility, score and lifecycle (S17, S18) | planned |  |  |
+| A5.3 | Eight guardians, seven steps, no repeated alerts, one center of decisions (S19, S20) | planned |  |  |
+| A5.4 | Strategic planning with every tool named, on evidence and not as forms (S21) | planned |  |  |
+| A5.5 | Group portfolio (S22) | planned |  |  |
+| A5.6 | Deep market research and smart watchlists with history, sources, confidence and cost (S7, S27) | planned |  |  |
+| A5.7 | War room and decision board with the agents that exist (S24) | planned |  |  |
+| A5.8 | Decision memory and accountability (S25) | planned |  |  |
+| A5.9 | Briefings and the morning meeting, in voice and text (S26) | planned |  |  |
+| A6.1 | One entry, the control tower, and ordered pages inside (S5) | planned |  |  |
+| A6.2 | Only permitted companies, filters, one search, links to detail, kept context, both languages, themes, web and phone, real charts with plain captions (S5) | planned |  |  |
+| A6.3 | Complete isolation as A6 names it (S28) | planned |  |  |
+| A6.4 | Everything of V2, V2.1, V3 and V4 kept, Odoo only read, nothing carried out outside by itself | planned |  |  |
+| A6.5 | Real software with tests of security, accuracy, isolation and speed, and an honest report in Arabic (S30, S32.13) | planned |  |  |
