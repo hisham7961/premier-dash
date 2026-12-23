@@ -62,7 +62,7 @@ const wayTo = (row) => (row.to_do?.path && opens(row.to_do.path) ? row.to_do.pat
 
 const explained = computed(() => [
     inLocale(traded.data.value?.meta, 'note', locale.value),
-    ...lines.value.filter((line) => line.is_open && !line.is_part)
+    ...lines.value.filter((line) => line.is_open && !line.is_part && line.source)
         .map((line) => t('legal.crossBorder.traded.about', { name: saidIn(line.called, locale.value), what: saidIn(line.source, locale.value) })),
 ]);
 </script>

@@ -93,7 +93,12 @@ final readonly class TradeShown
             'is_part' => $only !== null,
             'is_number' => DealingFigure::isANumber($figure),
             'metric' => $only === null ? self::PUBLISHED[$figure] ?? null : null,
-            'source' => self::source($ofItsOwn === null ? self::readFrom($figure) : 'own_entries'),
+            // Where a figure is read is said of one that can be read. The entries of a company not on Odoo leave the rest unsaid.
+            'source' => match (true) {
+                $ofItsOwn !== null => self::source('own_entries'),
+                $companies === [] => null,
+                default => self::source(self::readFrom($figure)),
+            },
             'is_open' => $isOpen,
             ...($isOpen
                 ? $this->told($ofItsOwn === null
