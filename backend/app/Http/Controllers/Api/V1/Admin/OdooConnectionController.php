@@ -986,6 +986,7 @@ final class OdooConnectionController extends Controller
         $answeredAt = in_array(CapabilityLadder::storedFailedAt($connection), [CapabilityLadder::REACHABLE, CapabilityLadder::AUTHENTICATION], true)
             ? $connection->verified_at
             : $connection->capabilities_checked_at ?? $connection->verified_at;
+        $readAt = SyncCheckpoint::query()->where('odoo_connection_id', $connection->id)->max('last_success_at');
 
         $latest = SyncJob::query()
             ->where('odoo_connection_id', $connection->id)
@@ -1098,9 +1099,7 @@ final class OdooConnectionController extends Controller
                 'capabilities_verified' => $connection->capability_ladder === null ? null : CapabilityLadder::storedIsVerified($connection),
                 'capabilities_checked_at' => $connection->capabilities_checked_at?->toIso8601String(),
                 'last_successful_connection_at' => $answeredAt?->toIso8601String(),
-                'last_successful_sync_at' => SyncCheckpoint::query()
-                    ->where('odoo_connection_id', $connection->id)
-                    ->max('last_success_at'),
+                'last_successful_sync_at' => $readAt === null ? null : CarbonImmutable::parse($readAt)->toIso8601String(),
                 'setup' => OdooSetupGuide::for($connection),
             ],
             'meta' => [
@@ -1108,10 +1107,7 @@ final class OdooConnectionController extends Controller
                 // "it worked until Tuesday" are the two answers an owner is choosing between, and a
                 // null date is not an answer to either.
                 'has_ever_connected' => $answeredAt !== null,
-                'has_ever_synchronised' => SyncCheckpoint::query()
-                    ->where('odoo_connection_id', $connection->id)
-                    ->whereNotNull('last_success_at')
-                    ->exists(),
+                'has_ever_synchronised' => $readAt !== null,
             ],
         ]);
     }
