@@ -123,64 +123,65 @@ class _Line extends StatelessWidget {
     final small = theme.bodySmall?.copyWith(color: muted);
 
     // The name says that it opens something, and the figures stay in line with those that do not.
-    final body = MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (total) const Divider(),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, heading ? 16 : 8, 16, heading ? 4 : 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 14,
-                  children: [
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            if (line['account'] case final code?)
-                              TextSpan(text: '${isolated('$code')}  ', style: small),
-                            TextSpan(text: written('${cellOf(line, 'line', strings.isArabic)}')),
-                          ],
-                        ),
-                        style: onTap == null
-                            ? style
-                            : style?.copyWith(color: Theme.of(context).colorScheme.primary),
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (total) const Divider(),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, heading ? 16 : 8, 16, heading ? 4 : 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 14,
+                children: [
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          if (line['account'] case final code?)
+                            TextSpan(text: '${isolated('$code')}  ', style: small),
+                          TextSpan(text: written('${cellOf(line, 'line', strings.isArabic)}')),
+                        ],
                       ),
+                      style: onTap == null
+                          ? style
+                          : style?.copyWith(color: Theme.of(context).colorScheme.primary),
                     ),
-                    if (!alone && leading != null) _figure(leading!, style),
-                  ],
-                ),
-                if (!alone)
-                  for (final column in others)
-                    if (_has(column) || !_notAlways.contains(column.id))
-                      _Pair(column.name(strings.isArabic), _figure(column, small), style: small),
-                for (final words in _beneath(strings)) Text(words, style: small),
-                for (final column in argued)
-                  if (cellOf(line, column.id, strings.isArabic) case final String words) ...[
-                    const SizedBox(height: 6),
-                    Text(column.name(strings.isArabic), style: small),
-                    // Several sentences, each fenced where it was written, in the page's own order.
-                    Text(isolateFiguresInProse(words), style: theme.bodyMedium),
-                  ],
-              ],
-            ),
+                  ),
+                  if (!alone && leading != null) _figure(leading!, style),
+                ],
+              ),
+              if (!alone)
+                for (final column in others)
+                  if (_has(column) || !_notAlways.contains(column.id))
+                    _Pair(column.name(strings.isArabic), _figure(column, small), style: small),
+              for (final words in _beneath(strings)) Text(words, style: small),
+              for (final column in argued)
+                if (cellOf(line, column.id, strings.isArabic) case final String words) ...[
+                  const SizedBox(height: 6),
+                  Text(column.name(strings.isArabic), style: small),
+                  // Several sentences, each fenced where it was written, in the page's own order.
+                  Text(isolateFiguresInProse(words), style: theme.bodyMedium),
+                ],
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
 
-    return onTap == null
-        ? body
-        : Semantics(
-            button: true,
-            child: InkWell(onTap: onTap, child: body),
-          );
+    // Merged from the outside, so that what is pressed is called by the words in it.
+    return MergeSemantics(
+      child: onTap == null
+          ? body
+          : Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: body),
+            ),
+    );
   }
 
   Widget _figure(ReportColumn column, TextStyle? style) => switch (column.type) {
