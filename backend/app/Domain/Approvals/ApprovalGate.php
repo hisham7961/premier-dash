@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\TwoPeople;
+use App\Domain\Support\HeldRow;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
@@ -16,6 +17,7 @@ use App\Models\Jurisdiction;
 use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -149,22 +151,6 @@ final class ApprovalGate
 
         $digest = ApprovalDigest::of($payload);
 
-        if ($idempotencyKey !== null) {
-            $existing = Approval::query()
-                ->pending()
-                ->where('idempotency_key', '=', $idempotencyKey)
-                ->first();
-
-            if ($existing instanceof Approval) {
-                // The same key, the same pending request. Returning it is the point of the key;
-                // a different payload under the same key is still the caller's own retry to
-                // reconcile, so the digest is reported rather than silently replaced.
-                return $existing->payload_digest === $digest
-                    ? [$existing, []]
-                    : [null, ['idempotency_key_holds_another_payload']];
-            }
-        }
-
         $scopeKind = match (true) {
             $companyId !== null => Approval::SCOPE_COMPANY,
             $legalEntityId !== null => Approval::SCOPE_LEGAL_ENTITY,
@@ -172,11 +158,17 @@ final class ApprovalGate
             default => Approval::SCOPE_GLOBAL,
         };
 
-        $row = DB::transaction(function () use (
+        $raise = fn (): array => DB::transaction(function () use (
             $operation, $by, $payload, $digest, $scopeKind, $companyId, $legalEntityId,
             $jurisdictionId, $subjectType, $subjectId, $subjectVersion, $recipient, $note, $idempotencyKey,
             $consolidationGroupId,
-        ): Approval {
+        ): array {
+            $raised = self::alreadyRaised($idempotencyKey, $digest);
+
+            if ($raised !== null) {
+                return $raised;
+            }
+
             /** @var Approval $created */
             $created = Approval::query()->create([
                 'operation' => $operation,
@@ -200,10 +192,32 @@ final class ApprovalGate
 
             $this->note($created, ApprovalEvent::REQUESTED, null, Approval::PENDING, $digest, $by, $note);
 
-            return $created;
+            return [$created, []];
         });
 
-        return [$row, []];
+        try {
+            return $raise();
+        } catch (UniqueConstraintViolationException) {
+            // Pressed twice at once. The index let one of them in, and the other now finds it.
+            return $raise();
+        }
+    }
+
+    /**
+     * What waits under this key, or null where nothing does.
+     *
+     * The same key is the same request, and answering with it is the point of the key. Another payload
+     * under it is the caller's own retry to reconcile, so that is said and nothing is replaced.
+     *
+     * @return array{0: Approval|null, 1: list<string>}|null
+     */
+    private static function alreadyRaised(?string $key, string $digest): ?array
+    {
+        $existing = $key === null ? null : Approval::query()->pending()->where('idempotency_key', '=', $key)->first();
+
+        return $existing === null ? null : ($existing->payload_digest === $digest
+            ? [$existing, []]
+            : [null, ['idempotency_key_holds_another_payload']]);
     }
 
     /**
@@ -344,11 +358,20 @@ final class ApprovalGate
         }
 
         return DB::transaction(function () use ($row, $by, $reason, $rule): array {
+            $this->holdTheRecord($rule, $row);
             // Two people taking the same one back meet here, and what follows from it follows once.
-            Approval::query()->whereKey($row->id)->lockForUpdate()->first();
+            HeldRow::now($row);
 
-            if ($row->takenBack()->exists()) {
-                return [null, ['already_taken_back']];
+            $problems = match (true) {
+                $row->takenBack()->exists() => ['already_taken_back'],
+                $row->wasConsumed() => ['stays_as_it_was_given'],
+                default => $this->changedSince($rule, $row, $by, ApprovalEvent::TAKEN_BACK),
+            };
+
+            if ($problems !== []) {
+                $this->note($row, ApprovalEvent::REFUSED, $row->status, ApprovalEvent::TAKEN_BACK, null, $by, implode(' ', $problems));
+
+                return [null, $problems];
             }
 
             $this->note($row, ApprovalEvent::TAKEN_BACK, $row->status, $row->status, $row->payload_digest, $by, trim($reason));
@@ -758,8 +781,20 @@ final class ApprovalGate
         $ttl = $status === Approval::APPROVED ? ApprovalOperation::ttlMinutes($row->operation) : null;
 
         return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): array {
+            $rule = $this->rules->for($row->operation);
+            $this->holdTheRecord($rule, $row);
+
             if (Approval::query()->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
                 return [null, ['not_pending']];
+            }
+
+            $isDecided = $by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true);
+            $problems = $isDecided ? $this->changedSince($rule, $row, $by, $status) : [];
+
+            if ($problems !== []) {
+                $this->note($row, ApprovalEvent::REFUSED, $row->status, $status, $row->payload_digest, $by, implode(' ', $problems));
+
+                return [null, $problems];
             }
 
             $from = $row->status;
@@ -775,9 +810,7 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
-            $rule = $this->rules->for($row->operation);
-
-            if ($by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
+            if ($isDecided) {
                 $rule?->decided($row, $by);
             } elseif ($rule instanceof HearsWhenDropped) {
                 $rule->dropped($row, $by);
@@ -785,6 +818,19 @@ final class ApprovalGate
 
             return [$row, []];
         });
+    }
+
+    private function holdTheRecord(?DecisionRule $rule, Approval $row): void
+    {
+        if ($rule instanceof HoldsItsRecord) {
+            $rule->hold($row);
+        }
+    }
+
+    /** @return list<string> */
+    private function changedSince(?DecisionRule $rule, Approval $row, User $by, string $act): array
+    {
+        return $rule instanceof HoldsItsRecord ? $rule->changedSince($row, $by, $act) : [];
     }
 
     /**

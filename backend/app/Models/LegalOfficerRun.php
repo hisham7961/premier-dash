@@ -55,6 +55,7 @@ class LegalOfficerRun extends Model
             'left_out' => 'array',
             'taken_up' => 'integer',
             'started_at' => 'immutable_datetime',
+            'due_on' => 'date',
             'seen_at' => 'immutable_datetime',
             'finished_at' => 'immutable_datetime',
         ];

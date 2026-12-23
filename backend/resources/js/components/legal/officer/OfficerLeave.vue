@@ -102,6 +102,7 @@ async function tell(act, words) {
       <p v-if="last === null" class="last__none">{{ t('legal.officer.last.none') }}</p>
       <template v-else>
         <p class="last__when"><bdi>{{ formatDateTime(last.started_at, locale) }}</bdi></p>
+        <p v-if="last.late_since" class="last__why">{{ isolateFigures(t('legal.officer.runs.late', { date: formatDate(last.late_since, locale) })) }}</p>
         <StatusChip :tone="RUN_TONES[last.state.code]" :label="said(last.state, locale)" />
         <p v-if="last.why" class="last__why">{{ isolateFigures(said(last.why, locale)) }}</p>
         <p><router-link :to="last.to">{{ t('legal.officer.last.open') }}</router-link></p>

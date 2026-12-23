@@ -20,6 +20,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -112,30 +113,39 @@ final class FilingRegister
             return [null, ['already_open']];
         }
 
-        $filing = LegalFiling::query()->create([
-            'legal_entity_id' => $entity->id,
-            'company_id' => $book->companyId,
-            'jurisdiction_id' => $obligation->jurisdiction_id,
-            'authority_id' => $authority->id,
-            'legal_obligation_id' => $obligation->id,
-            'form_definition_id' => $form?->id,
-            'form_code' => $form?->code ?? self::textOrNull($input['form_code'] ?? null),
-            'period_from' => $from,
-            'period_to' => $to,
-            'status' => LegalFiling::DRAFT,
-            'version' => 1,
-            'answers' => [],
-            'created_by' => $by->id,
-            'prepared_by' => [(int) $by->id],
-        ]);
+        $open = fn (): LegalFiling => DB::transaction(function () use ($obligation, $entity, $book, $authority, $form, $input, $from, $to, $by): LegalFiling {
+            $filing = LegalFiling::query()->create([
+                'legal_entity_id' => $entity->id,
+                'company_id' => $book->companyId,
+                'jurisdiction_id' => $obligation->jurisdiction_id,
+                'authority_id' => $authority->id,
+                'legal_obligation_id' => $obligation->id,
+                'form_definition_id' => $form?->id,
+                'form_code' => $form?->code ?? self::textOrNull($input['form_code'] ?? null),
+                'period_from' => $from,
+                'period_to' => $to,
+                'status' => LegalFiling::DRAFT,
+                'version' => 1,
+                'answers' => [],
+                'created_by' => $by->id,
+                'prepared_by' => [(int) $by->id],
+            ]);
 
-        $this->audit->log(self::OPENED, $filing, [
-            'legal_obligation_id' => (int) $obligation->id,
-            'authority_id' => (int) $authority->id,
-            'period' => $from.' '.$to,
-        ], actor: $by, companyId: $book->companyId);
+            $this->audit->log(self::OPENED, $filing, [
+                'legal_obligation_id' => (int) $obligation->id,
+                'authority_id' => (int) $authority->id,
+                'period' => $from.' '.$to,
+            ], actor: $by, companyId: $book->companyId);
 
-        return [$filing, []];
+            return $filing;
+        });
+
+        try {
+            return [$open(), []];
+        } catch (UniqueConstraintViolationException) {
+            // Somebody opened it between the look and the writing.
+            return [null, ['already_open']];
+        }
     }
 
     /**
@@ -154,7 +164,13 @@ final class FilingRegister
             return $problems;
         }
 
-        DB::transaction(function () use ($filing, $form, $by): void {
+        return DB::transaction(function () use ($filing, $form, $by): array {
+            FilingHeld::now($filing);
+
+            if ($filing->isFiled()) {
+                return ['already_filed'];
+            }
+
             $was = $filing->form_definition_id;
             $filing->forceFill([
                 'form_definition_id' => $form?->id,
@@ -168,9 +184,9 @@ final class FilingRegister
                 'to' => $form === null ? null : (int) $form->id,
                 ...$this->backToDraft($filing, $by, 'form_changed'),
             ], actor: $by, companyId: $filing->book()->companyId);
-        });
 
-        return [];
+            return [];
+        });
     }
 
     /**
@@ -198,7 +214,8 @@ final class FilingRegister
         }
 
         $problems = [];
-        $kept = $filing->answers;
+        // What was typed, a field each, null for one that was cleared.
+        $typed = [];
         $figures = FilingContents::isOfOwnBooks($filing) ? array_column(array_filter(
             $this->contents->of($filing)->lines, static fn (FilingLine $line): bool => $line->source === FormField::FIGURE,
         ), null, 'key') : [];
@@ -211,13 +228,13 @@ final class FilingRegister
             if ($field === null && $figure === null) {
                 $problems[] = 'answer_unknown:'.$key;
             } elseif ($said === '') {
-                unset($kept[$key]);
+                $typed[$key] = null;
             } elseif ($field === null && $figure !== null && ($why = self::whyNotTyped($figure, $filing)) !== null) {
                 $problems[] = $why;
             } elseif (($read = $field === null ? self::amount($said, (string) ($figure?->currency ?? FilingContents::currencyOf($filing))) : self::readable($field->type, $said)) === null) {
                 $problems[] = 'answer_not_readable:'.$key;
             } else {
-                $kept[$key] = $read;
+                $typed[$key] = $read;
             }
         }
 
@@ -225,13 +242,23 @@ final class FilingRegister
             return $problems;
         }
 
-        ksort($kept);
+        return DB::transaction(function () use ($filing, $typed, $answers, $by): array {
+            FilingHeld::now($filing);
 
-        if ($kept === $filing->answers) {
-            return [];
-        }
+            if ($filing->isFiled()) {
+                return ['already_filed'];
+            }
 
-        DB::transaction(function () use ($filing, $kept, $answers, $by): void {
+            // Over the answers as they are now, so that a field somebody else filled in meanwhile keeps their word.
+            $were = $filing->answers;
+            $kept = array_filter(array_replace($were, $typed), static fn (mixed $said): bool => $said !== null);
+            ksort($were);
+            ksort($kept);
+
+            if ($kept === $were) {
+                return [];
+            }
+
             $filing->forceFill(['answers' => $kept, 'prepared_by' => $filing->preparers($by)])->save();
 
             $this->audit->log(self::ANSWERED, $filing, [
@@ -239,9 +266,9 @@ final class FilingRegister
                 'fields' => array_keys($answers),
                 ...$this->backToDraft($filing, $by, 'answers_changed'),
             ], actor: $by, companyId: $filing->book()->companyId);
-        });
 
-        return [];
+            return [];
+        });
     }
 
     /**
@@ -255,17 +282,7 @@ final class FilingRegister
             throw new InvalidArgumentException("A filing has no stage called '{$stage}'.");
         }
 
-        $problems = array_values(array_filter([
-            $filing->isFiled() ? 'already_filed' : null,
-            FilingApproval::waiting($filing) !== null ? 'already_waiting' : null,
-            $stage === FilingApproval::APPROVE && $filing->status !== LegalFiling::IN_REVIEW
-                ? ($filing->status === LegalFiling::APPROVED ? 'already_approved' : 'not_in_review')
-                : null,
-        ]));
-
-        if ($problems === []) {
-            $problems = $this->readiness->problemsAsking($filing, $stage);
-        }
+        $problems = self::whyNotAsked($filing, $stage) ?: $this->readiness->problemsAsking($filing, $stage);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -274,6 +291,20 @@ final class FilingRegister
         $document = FilingApproval::documentOf($filing);
 
         return DB::transaction(function () use ($filing, $stage, $document, $by): array {
+            $moved = FilingHeld::now($filing);
+            $problems = self::whyNotAsked($filing, $stage);
+            $now = FilingApproval::documentOf($filing);
+
+            // The books are read a second time only where somebody was quicker.
+            if ($problems === [] && ($moved || $now?->id !== $document?->id)) {
+                $problems = $this->readiness->problemsAsking($filing, $stage);
+            }
+
+            if ($problems !== [] || $now === null) {
+                return [null, $problems ?: ['held_by_document']];
+            }
+
+            $document = $now;
             [$approval, $problems] = $this->approvals->request(
                 operation: $stage,
                 by: $by,
@@ -305,6 +336,18 @@ final class FilingRegister
         });
     }
 
+    /** @return list<string> */
+    private static function whyNotAsked(LegalFiling $filing, string $stage): array
+    {
+        return array_values(array_filter([
+            $filing->isFiled() ? 'already_filed' : null,
+            FilingApproval::waiting($filing) !== null ? 'already_waiting' : null,
+            $stage === FilingApproval::APPROVE && $filing->status !== LegalFiling::IN_REVIEW
+                ? ($filing->status === LegalFiling::APPROVED ? 'already_approved' : 'not_in_review')
+                : null,
+        ]));
+    }
+
     /**
      * Take a filing back to a draft because what it says has changed, or may no longer be relied on.
      *
@@ -312,16 +355,9 @@ final class FilingRegister
      */
     public function sendBack(LegalFiling $filing, ?User $by, string $because): void
     {
-        if ($filing->isFiled()) {
-            return;
-        }
-
         DB::transaction(function () use ($filing, $by, $because): void {
-            $moved = $this->backToDraft($filing, $by, $because);
-
-            if ($moved !== []) {
-                $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: $filing->book()->companyId);
-            }
+            FilingHeld::now($filing);
+            $this->takeBack($filing, $by, $because);
         });
     }
 
@@ -338,6 +374,7 @@ final class FilingRegister
             return false;
         }
 
+        $looked = FilingApproval::documentOf($filing)?->id;
         $holding = $this->readiness->of($filing)['holding'];
 
         if ($filing->status === LegalFiling::IN_REVIEW) {
@@ -348,9 +385,26 @@ final class FilingRegister
             return false;
         }
 
-        $this->sendBack($filing, null, 'held_by_'.$holding[0]);
+        return DB::transaction(function () use ($filing, $looked, $holding): bool {
+            // What was looked at is not what stands there any more: the next look is of that.
+            if (FilingHeld::now($filing) || FilingApproval::documentOf($filing)?->id !== $looked) {
+                return false;
+            }
 
-        return true;
+            $this->takeBack($filing, null, 'held_by_'.$holding[0]);
+
+            return true;
+        });
+    }
+
+    /** Of a filing that is held. One that has been handed in stays as it is. */
+    private function takeBack(LegalFiling $filing, ?User $by, string $because): void
+    {
+        $moved = $filing->isFiled() ? [] : $this->backToDraft($filing, $by, $because);
+
+        if ($moved !== []) {
+            $this->audit->log(self::RETURNED, $filing, [...$moved, 'because' => $because], actor: $by, companyId: $filing->book()->companyId);
+        }
     }
 
     /**
@@ -359,6 +413,17 @@ final class FilingRegister
      * @return array{0: ?LegalFiling, 1: list<string>}
      */
     public function amend(LegalFiling $filing, string $reason, User $by): array
+    {
+        return DB::transaction(function () use ($filing, $reason, $by): array {
+            // Two who amend one filing meet here, and the second finds what the first opened.
+            FilingHeld::now($filing);
+
+            return $this->amendHeld($filing, $reason, $by);
+        });
+    }
+
+    /** @return array{0: ?LegalFiling, 1: list<string>} */
+    private function amendHeld(LegalFiling $filing, string $reason, User $by): array
     {
         $problems = array_values(array_filter([
             $filing->isFiled() ? null : 'not_filed_yet',

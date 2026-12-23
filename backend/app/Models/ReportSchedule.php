@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Analytics\Support\Turn;
+use App\Models\Concerns\WaitsForItsTurn;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ReportSchedule extends Model
 {
     use HasFactory;
+    use WaitsForItsTurn;
 
     public const DAILY = Recurrence::DAILY;
 
@@ -42,6 +45,21 @@ class ReportSchedule extends Model
     /** The latest day of the month a schedule may name, so every month has one. */
     public const LAST_SAFE_DAY = Recurrence::LAST_SAFE_DAY;
 
+    /** It is being made. */
+    public const RUNNING = 'running';
+
+    /** One that is still being made after this long was cut off. */
+    public const CUT_OFF_AFTER_MINUTES = 30;
+
+    /** It was begun and the process that made it was stopped. */
+    public const CUT_OFF = [
+        'en' => 'It stopped before it was finished.',
+        'ar' => 'توقّف قبل أن يكتمل.',
+    ];
+
+    /** How often one turn is begun: a report that stops the whole run each time would keep the others from theirs. */
+    public const BEGUN_AT_MOST = 2;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -54,7 +72,21 @@ class ReportSchedule extends Model
             'day_of_month' => 'integer',
             'enabled' => 'boolean',
             'last_run_at' => 'datetime',
+            'last_attempts' => 'integer',
         ];
+    }
+
+    /** It was begun and nobody finished it: a restart, a full memory, a power cut. */
+    public function neverEnded(): bool
+    {
+        return $this->last_status === self::RUNNING
+            && $this->last_run_at?->lessThan(now()->subMinutes(self::CUT_OFF_AFTER_MINUTES)) === true;
+    }
+
+    /** The day the last one was due, where it was made on a later one. */
+    public function lateSince(): ?string
+    {
+        return Turn::lateSince($this->last_due_on?->toDateString(), $this->last_run_at?->toImmutable()->timezone(BusinessTime::zone()));
     }
 
     public function user(): BelongsTo
@@ -82,9 +114,16 @@ class ReportSchedule extends Model
      */
     public function isDue(?CarbonImmutable $now = null): bool
     {
-        return Recurrence::isDue(
+        return $this->turn($now) !== null;
+    }
+
+    /** The delivery to be made now: today's, or the last one where nobody was there to make it. */
+    public function turn(?CarbonImmutable $now = null): ?Turn
+    {
+        return Recurrence::turn(
             (string) $this->cadence,
             ($now ?? CarbonImmutable::now())->timezone(BusinessTime::zone()),
+            $this->waits_since,
             (int) $this->hour,
             $this->weekday,
             $this->day_of_month,

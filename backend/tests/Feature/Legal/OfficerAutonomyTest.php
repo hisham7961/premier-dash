@@ -219,6 +219,24 @@ final class OfficerAutonomyTest extends TestCase
         self::assertSame(0, LegalRule::query()->count());
     }
 
+    /** Its Monday passed with nobody there. It works on Wednesday for that Monday, once, and the page says so. */
+    #[Test]
+    public function a_week_that_was_missed_is_worked_through_late_once_and_said_to_be(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-06-20 10:00', 'Asia/Kuwait'));
+        $this->callAs($this->owner, 'PUT', $this->address.'/leave', [
+            'operations' => [AutonomyCatalogue::PROPOSE_REMEDIES], 'cadence' => 'weekly', 'weekday' => 1, 'hour' => 6,
+        ])->assertOk();
+
+        foreach (['2026-06-21', '2026-06-24', '2026-06-25'] as $day) {
+            $this->travelTo(CarbonImmutable::parse($day.' 09:08', 'Asia/Kuwait'));
+            $this->artisan('premier:run-legal-officer')->assertSuccessful();
+        }
+
+        self::assertSame(['2026-W26'], LegalOfficerRun::query()->withoutGlobalScopes()->pluck('slot')->all());
+        self::assertSame('2026-06-22', $this->callAs($this->owner, 'GET', $this->address)->assertOk()->json('data.last_run.late_since'));
+    }
+
     /** By the clock and not because somebody asked, with the month's review of the executives in it. */
     #[Test]
     public function a_second_firing_for_the_same_turn_does_nothing_twice_and_tells_nobody_twice(): void

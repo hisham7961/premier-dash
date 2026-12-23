@@ -7,7 +7,7 @@ import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import { legalOfficer as api } from '../../../api/endpoints.js';
-import { formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { RUN_TONES } from '../../../lib/legalOfficer.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,7 +35,10 @@ defineExpose({ load: () => resource.load() });
         <template #cell-started_at="{ row }">
           <router-link :to="row.to" class="when" @click.stop><bdi>{{ formatDateTime(row.started_at, locale) }}</bdi></router-link>
         </template>
-        <template #cell-cause="{ row }">{{ said(row.cause, locale) }}</template>
+        <template #cell-cause="{ row }">
+          {{ said(row.cause, locale) }}
+          <span v-if="row.late_since" class="late">{{ t('legal.officer.runs.late', { date: formatDate(row.late_since, locale) }) }}</span>
+        </template>
         <template #cell-state="{ row }"><StatusChip :tone="RUN_TONES[row.state.code]" :label="said(row.state, locale)" /></template>
         <template #cell-read="{ value }">{{ count(value) }}</template>
         <template #cell-made="{ value }">{{ count(value) }}</template>
@@ -48,5 +51,6 @@ defineExpose({ load: () => resource.load() });
 
 <style scoped>
 .when { font-weight: 600; color: var(--text); text-decoration: none; }
+.late { display: block; color: var(--text-muted); }
 .when:hover { color: var(--brand-ink); text-decoration: underline; }
 </style>

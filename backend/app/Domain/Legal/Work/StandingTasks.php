@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Analytics\Support\Turn;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Models\LegalEntity;
@@ -134,9 +135,16 @@ final class StandingTasks
     /** Whether its moment has come, on the entity's own clock. */
     public function isDue(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): bool
     {
-        return Recurrence::isDue(
+        return $this->turn($standing, $entity, $now) !== null;
+    }
+
+    /** The turn to be made now: today's, or the last one where nobody was there to make it. */
+    public function turn(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): ?Turn
+    {
+        return Recurrence::turn(
             (string) $standing->cadence,
             $now->setTimezone($this->clock->zoneOf($entity)['zone']),
+            $standing->waits_since,
             (int) $standing->hour,
             $standing->weekday,
             $standing->day_of_month,
@@ -176,13 +184,14 @@ final class StandingTasks
      */
     public function claim(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): ?string
     {
-        $slot = $this->slotOf($standing, $entity, $now);
+        $turn = $this->turn($standing, $entity, $now);
+        $slot = $turn->slot ?? $this->slotOf($standing, $entity, $now);
 
         $claimed = LegalStandingTask::query()
             ->whereKey($standing->id)
             ->where('enabled', true)
             ->where(fn ($q) => $q->whereNull('last_slot')->orWhere('last_slot', '!=', $slot))
-            ->update(['last_slot' => $slot, 'last_fired_at' => $now, 'last_outcome' => null, 'last_why' => null, 'updated_at' => $now]);
+            ->update(['last_slot' => $slot, 'last_due_on' => $turn?->dueOn(), 'last_fired_at' => $now, 'last_outcome' => null, 'last_why' => null, 'updated_at' => $now]);
 
         return $claimed === 1 ? $slot : null;
     }

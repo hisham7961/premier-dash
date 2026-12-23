@@ -9,10 +9,13 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\HearsWhenDropped;
+use App\Domain\Approvals\HoldsItsRecord;
 use App\Domain\Approvals\KeepsStepsApart;
 use App\Domain\Approvals\MayBeTakenBack;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Support\HeldRow;
 use App\Models\Approval;
+use App\Models\ApprovalEvent;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
@@ -27,7 +30,7 @@ use LogicException;
  * Registered with the shared gate, so a decision taken on the approvals page and one taken on the
  * period's own page are checked the same way and leave the same record.
  */
-final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStepsApart, MayBeTakenBack, NamesWhoPrepared
+final class ClosingDecision implements DecisionRule, HearsWhenDropped, HoldsItsRecord, KeepsStepsApart, MayBeTakenBack, NamesWhoPrepared
 {
     public const REVIEW_RECORDED = 'legal.closing_review_recorded';
 
@@ -178,6 +181,48 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'closing_period_id' => (int) $exception->closing_period_id,
             'because' => ClosingException::WITHDRAWN,
         ], actor: $by, companyId: $exception->book()->companyId);
+    }
+
+    /** The period: its review, its signature, its reopening and what was accepted as missing all meet there. */
+    public function hold(Approval $request): void
+    {
+        $period = $this->period($request);
+
+        if ($period !== null) {
+            HeldRow::now($period);
+        }
+    }
+
+    public function changedSince(Approval $request, User $by, string $act): array
+    {
+        $period = $this->period($request);
+
+        if ($period === null) {
+            return ['unknown:closing_period'];
+        }
+
+        if ($act === ApprovalEvent::TAKEN_BACK) {
+            // Whether the books moved was asked just now. What somebody else can have signed is asked again.
+            return array_values(array_filter([self::whyItStays($request, $period, static fn (): string => (string) $request->subject_version)]));
+        }
+
+        if ($act !== Approval::APPROVED) {
+            return [];
+        }
+
+        if ($request->operation === ClosingApproval::COUNTERSIGN && ! $this->firstStands($request)) {
+            return ['first_signature_gone'];
+        }
+
+        return match (ClosingApproval::subjectOf($request)) {
+            ClosingApproval::REOPEN => $period->isApproved() ? [] : ['no_longer_signed'],
+            ClosingApproval::EXCEPTION => self::exception($request)?->ended_at === null ? [] : ['exception_over'],
+            ClosingApproval::APPROVE => array_values(array_filter([
+                in_array((string) $period->status, ClosingLifecycle::approvable(), true) ? null : 'not_in_review',
+                ClosingApproval::standsFor($period, ClosingApproval::REVIEW, (string) $request->subject_version) ? null : 'review_not_standing',
+            ])),
+            default => [],
+        };
     }
 
     public function mustStay(Approval $given): array

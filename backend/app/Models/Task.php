@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
+use App\Domain\Legal\Work\TaskSubjects;
 use App\Models\Scopes\TaskScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -154,7 +155,11 @@ class Task extends Model
 
     public const GENERAL = 'general';
 
-    /** @var list<string> */
+    /**
+     * The kinds of legal work. What other modules give out is on `App\Domain\Legal\Work\TaskSubjects`.
+     *
+     * @var list<string>
+     */
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
@@ -258,6 +263,7 @@ class Task extends Model
             ...($reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true ? [] : array_values(array_diff(self::NAMES_PARTIES, [self::REPORT_ACTION]))),
             ...($reader?->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS) === true ? [] : [self::REPORT_ACTION]),
             ...($reader?->hasPermission(Permissions::LEGAL_MANAGE_ADVISORS) === true ? [] : [self::ADVISER_REVIEW]),
+            ...app(TaskSubjects::class)->closedTo($reader),
         ];
     }
 
@@ -421,7 +427,9 @@ class Task extends Model
     public function called(): array
     {
         $about = $this->subject;
+        $registered = TaskSubjects::titleOf($this);
         $name = match (true) {
+            $registered !== null => $registered['ar'],
             $this->kind === self::SOURCE_REVIEW && $about instanceof LegalSourceChange => $about->source?->name_ar,
             $this->kind === self::RULE_REVIEW && $about instanceof LegalSourceVersion && $about->source?->name_ar !== null => $about->source->name_ar.'، '.$about->version_label,
             $about instanceof ClosingBlocker => $about->subject_ar,
@@ -493,6 +501,7 @@ class Task extends Model
             'assigned_at' => 'datetime',
             'completed_at' => 'datetime',
             'progress_percent' => 'integer',
+            'one_of_several' => 'boolean',
         ];
     }
 }
