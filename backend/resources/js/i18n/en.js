@@ -2072,7 +2072,7 @@ export default {
             workedIn: 'Worked out in {law}, the currency the rule names. The books are kept in {books}.',
             abroad: {
                 title: 'Registered in other countries',
-                body: 'Each by its own approved rules and in its own currency. Nothing here is in the figures of this entity\u2019s own country, or added to another place.',
+                body: 'Each by its own approved rules and in its own currency. Nothing here is added to the figures of this entity\u2019s own country or of another place.',
                 in: '{tax} in {place}',
                 registered: 'Registered there in this period',
                 there: 'Falls under it',
