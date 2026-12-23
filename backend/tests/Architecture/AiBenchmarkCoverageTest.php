@@ -8,6 +8,7 @@ use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkCorpus;
 use App\Domain\Ai\Benchmark\BenchmarkMeasure;
+use App\Domain\Ai\Benchmark\BenchmarkRunner;
 use App\Domain\Ai\Benchmark\LegalFailure;
 use App\Domain\Ai\Tools\ToolRegistry;
 use PHPUnit\Framework\Attributes\Test;
@@ -244,6 +245,9 @@ final class AiBenchmarkCoverageTest extends TestCase
     {
         // V2.1 §24: *"at least 300 distinct evaluation cases"*.
         self::assertGreaterThanOrEqual(300, count(BenchmarkCorpus::cases()));
+
+        // A run over everything is cut off at its limit without a word, and the legal cases are the last.
+        self::assertLessThanOrEqual(BenchmarkRunner::MAX_CASES, count(BenchmarkCorpus::cases()), 'A run over the whole corpus would leave its last cases out. Raise BenchmarkRunner::MAX_CASES.');
     }
 
     /**
