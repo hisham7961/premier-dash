@@ -104,8 +104,8 @@ final class KpiDefinitions
                 'unavailable_when' => 'No exchange rate is recorded for part of the period.',
                 'unavailable_when_ar' => 'لا يوجد سعر صرف مسجَّل لجزء من الفترة.',
                 'permission' => Permissions::FINANCE_VIEW,
-                'caution' => 'Receipts (out_receipt) are excluded, because whether they are revenue depends on how each company configures them.',
-                'caution_ar' => 'الإيصالات (out_receipt) مستثناة، لأن اعتبارها إيراداً يتوقف على طريقة إعداد كل شركة لها.',
+                'caution' => 'Receipts are excluded, because whether they are revenue depends on how each company configures them.',
+                'caution_ar' => 'الإيصالات مستثناة، لأن اعتبارها إيراداً يتوقف على طريقة إعداد كل شركة لها.',
             ],
 
             'credit_notes' => [

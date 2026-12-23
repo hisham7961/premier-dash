@@ -8,7 +8,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }}{{ $language === 'ar' ? '،' : ',' }} {{ config('premier.app_name', 'Premier Dashboard') }}</title>
+    {{-- In Arabic it is called as the paper beneath calls it. --}}
+    @php($called = $language === 'ar' ? 'لوحة بريمير' : config('premier.app_name', 'Premier Dashboard'))
+    <title>{{ $title }}{{ $language === 'ar' ? '،' : ',' }} {{ $called }}</title>
     <meta name="robots" content="noindex">
     <style>
         :root {
@@ -93,7 +95,7 @@
                          M300 415A165 165 0 1 1 630 415A165 165 0 1 1 300 415Z
                          M400 415A65 65 0 1 0 530 415A65 65 0 1 0 400 415Z"/>
             </svg>
-            <span>{{ config('premier.app_name', 'Premier Dashboard') }}</span>
+            <span>{{ $called }}</span>
         </header>
         {!! $body !!}
     </main>

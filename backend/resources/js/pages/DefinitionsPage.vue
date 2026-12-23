@@ -84,7 +84,8 @@ onMounted(load);
                     <dt v-if="say(entry, field.key)">{{ t(`definitions.${field.label}`) }}</dt>
                     <!-- dir="auto" so an English sentence inside the Arabic page keeps its own
                          punctuation at its own end. -->
-                    <dd v-if="say(entry, field.key)" dir="auto">{{ say(entry, field.key) }}</dd>
+                    <!-- Where a figure comes from is told with the name Odoo gives its table, for whoever looks it up there. -->
+                    <dd v-if="say(entry, field.key)" dir="auto" :data-code="field.key === 'source' ? '' : null">{{ say(entry, field.key) }}</dd>
                 </template>
             </dl>
 
