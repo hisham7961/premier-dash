@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -352,6 +353,47 @@ final class CostOfAChangeTest extends TestCase
 
         // The same reader is told what the rate alone would come to.
         self::assertSame('40.000', $this->said($this->cost([RuleChange::ofRate($rules['vat.standard'], '9')], $reader)['total']));
+    }
+
+    /** The tax on a profit, and what it is charged on, tell the profit. */
+    #[Test]
+    public function the_tax_on_a_profit_is_told_to_nobody_who_may_not_see_the_profit(): void
+    {
+        $rules = $this->taxed($this->home, 'corporate_tax', [
+            'profit.lower' => ['rate' => '10', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => 'taxable_profit:0-500:KWD'],
+            'profit.upper' => ['rate' => '20', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => 'taxable_profit:500-:KWD'],
+        ]) + $this->taxed($this->home, 'value_added_tax', ['vat.standard' => ['rate' => '5', 'tax' => TaxType::VAT]]);
+        $this->journalEntry($this->company, '2026-04-30', [['5000', '300', '0'], ['1200', '0', '300']]);
+        $onProfit = RuleChange::ofRate($rules['profit.upper'], '25');
+        $onTax = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE];
+        $aProfit = [Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES];
+
+        // A profit of 700: 200 of it above the band, taxed at 25 and not at 20.
+        $told = $this->cost([$onProfit], $this->userWith([...$onTax, ...$aProfit], [(int) $this->company->id]));
+        self::assertSame(['10.000', '90.000', '200.000'], [$this->said($told['total']), $this->said($told['taxes'][0]['now']), $this->said($told['rules'][0]['base'])]);
+
+        foreach ($aProfit as $lacking) {
+            $reader = $this->userWith([...$onTax, ...array_diff($aProfit, [$lacking])], [(int) $this->company->id]);
+            $kept = $this->cost([$onProfit], $reader);
+
+            self::assertSame([null, [], []], [$kept['total']->money(), $kept['taxes'], $kept['rules']], $lacking);
+            self::assertSame(
+                ['code' => Unavailable::NOT_PERMITTED, ...array_combine(['en', 'ar'], MissingPermission::said($lacking, $reader))],
+                $kept['without_an_amount'][0]['why'],
+            );
+
+            // A tax that says nothing of the profit is told as before, and the one kept back is named beside it.
+            $beside = $this->cost([$onProfit, RuleChange::ofRate($rules['vat.standard'], '9')], $reader);
+            self::assertSame(['40.000', [TaxType::VAT], ['profit.upper']], [$this->said($beside['total']), array_column($beside['taxes'], 'tax'), array_column($beside['without_an_amount'], 'rule_key')]);
+        }
+
+        $draft = $this->supersedeApprovedRule($rules['profit.upper'], [
+            'rate' => '25', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => 'taxable_profit:500-:KWD',
+        ], publish: false);
+        $figure = $this->actingAs($this->userWith($onTax, [(int) $this->company->id]))
+            ->getJson("/api/v1/legal/packs/{$draft->packVersion->country_pack_id}/versions/{$draft->country_pack_version_id}/impact?entities={$this->entity->id}")
+            ->assertOk()->json('data.moved.0.figure');
+        self::assertSame([[], [], Unavailable::NOT_PERMITTED], [$figure['taxes'], $figure['rules'], $figure['without_an_amount'][0]['why']['code']]);
     }
 
     /**

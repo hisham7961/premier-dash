@@ -13,6 +13,7 @@ use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\NamedAsProof;
 use App\Http\Support\RiskFineView;
 use App\Http\Support\Words;
 use App\Models\LegalCost;
@@ -36,6 +37,7 @@ final class LegalRiskFineController extends Controller
         private readonly RiskFines $fines,
         private readonly FinePayments $payments,
         private readonly RiskFineView $view,
+        private readonly NamedAsProof $proof,
     ) {}
 
     /** What there is to choose from: books, taxes and places, penalties and payments no risk names yet. */
@@ -72,6 +74,15 @@ final class LegalRiskFineController extends Controller
 
         if (($tax !== null || $penalty !== null || $this->fines->standing($risk)?->on_tax_register === true) && ! $this->recordsOnTaxes($request)) {
             return self::refused(['not_the_tax_registers']);
+        }
+
+        $kept = [
+            ...($this->proof->opensPaper($said['document_id'] ?? null) ? [] : ['unknown:document_id']),
+            ...($this->proof->opensLetter($said['correspondence_id'] ?? null) ? [] : ['unknown:correspondence_id']),
+        ];
+
+        if ($kept !== []) {
+            return self::refused($kept);
         }
 
         [$fine, $problems] = $this->decisions->decide($risk, $said, $tax, $penalty, $this->user($request));

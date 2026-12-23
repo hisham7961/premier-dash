@@ -34,6 +34,7 @@ import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
 import 'source_pieces.dart';
 import 'source_screen.dart';
+import 'sources_looked_for.dart';
 
 class JurisdictionScreen extends StatelessWidget {
   const JurisdictionScreen({
@@ -69,6 +70,7 @@ class JurisdictionScreen extends StatelessWidget {
               : _Place(
                   desk: desk,
                   place: mapOf(answers.$1['data']),
+                  kinds: mapOf(answers.$1['meta'])['authority_kinds'],
                   law: mapOf(answers.$2['data']),
                   day: subject.view[ViewPart.day.parameter],
                 ),
@@ -122,10 +124,19 @@ List<String> howSwitchedOff(Strings strings, Formats formats, Json? off) {
 }
 
 class _Place extends StatelessWidget {
-  const _Place({required this.desk, required this.place, required this.law, required this.day});
+  const _Place({
+    required this.desk,
+    required this.place,
+    required this.kinds,
+    required this.law,
+    required this.day,
+  });
 
   final Desk desk;
   final Json place;
+
+  /// What an authority of it can be.
+  final Object? kinds;
 
   /// Its law, subject by subject.
   final Json law;
@@ -211,11 +222,14 @@ class _Place extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             RulesInForce(desk: desk, place: idOf(place['id']), day: day, above: above),
-            // Neither this nor the drafts below is among what an engagement opens.
+            // None of this, the drafts and the searches below is among what an engagement opens.
             if (!desk.fromOutside) FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
           ],
         ),
-        if (!desk.fromOutside) DraftsFromTexts(desk: desk, place: idOf(place['id'])),
+        if (!desk.fromOutside) ...[
+          DraftsFromTexts(desk: desk, place: idOf(place['id'])),
+          SourcesLookedFor(desk: desk, place: place, kinds: kinds),
+        ],
         if (parts.isNotEmpty)
           Panel(
             title: strings('legal.place.partsOfIt'),
