@@ -40,7 +40,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What the law says, which is public and belongs to nobody' => [
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
-            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts',
+            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts', 'legal_text_comparisons',
             'sanctions_list_versions', 'sanctions_list_entries', 'legal_holiday_years', 'legal_holidays',
             'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',

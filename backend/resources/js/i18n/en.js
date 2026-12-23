@@ -12866,6 +12866,7 @@ export default {
                     },
                     source_version: {
                         recorded: 'Text of a legal source recorded',
+                        compared: 'Source text compared with the original',
                         acceptance_requested: 'Acceptance of a source text requested',
                         accepted: 'Source text accepted',
                         superseded: 'Source text replaced by a newer one',
