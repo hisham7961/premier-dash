@@ -7163,6 +7163,7 @@ const Map<String, String> _en = {
   // so a panel asking for the note printed the word "Estimate" twice.
   'metric.estimateNote':
       'A real figure, worked out from an approximation rather than a recorded amount.',
+  'metric.unitUnknown': 'unit not known',
 
   // What has gone wrong or may, what it could cost, and what is being done about it.
   'legal.risk.title': 'Risks and penalties',
@@ -8185,6 +8186,7 @@ const Map<String, String> _en = {
   'invoices.paymentStates.paid': 'Paid',
   'invoices.paymentStates.partial': 'Partly paid',
   'invoices.paymentStates.reversed': 'Reversed',
+  'invoices.paymentStates.blocked': 'Blocked',
   'invoices.paymentStates.invoicing_legacy': 'Legacy',
 
   'nav.payments': 'Payments',
@@ -8234,8 +8236,10 @@ const Map<String, String> _en = {
   'payments.states.posted': 'Posted',
   'payments.states.reconciled': 'Matched',
   'payments.states.cancel': 'Cancelled',
+  'payments.states.rejected': 'Rejected',
   'payments.journals.bank': 'Bank',
   'payments.journals.cash': 'Cash',
+  'payments.journals.credit': 'Credit card',
   'payments.journals.general': 'Miscellaneous',
 
   'deliveries.title': 'Deliveries',
@@ -8257,6 +8261,7 @@ const Map<String, String> _en = {
   'deliveries.daysLateOne': '1 day late',
   'deliveries.lines': 'Items',
   'deliveries.movedOfOrdered': '{moved} of {ordered}',
+  'deliveries.movedUnknown': 'Moved quantity not known',
   'deliveries.short': 'Short',
   'deliveries.over': 'Over',
   'deliveries.return': 'Return',
@@ -8309,6 +8314,7 @@ const Map<String, String> _en = {
   'products.returnedValue': 'Returned goods are worth {value}.',
   'products.returnedShare': 'That is {rate} of revenue.',
   'products.mixedUnits': 'Sold in more than one unit of measure: {units}.',
+  'products.unitUnknown': 'Odoo does not say in which unit this is counted.',
   'products.convertedUnits':
       'Converted to {to} from {from}, using the conversion factors recorded in Odoo.',
   'products.trend': 'Revenue over the period',
@@ -8820,6 +8826,7 @@ const Map<String, String> _en = {
   'status.payment_status.draft': 'Draft',
   'status.payment_status.in_process': 'In process',
   'status.payment_status.paid': 'Paid',
+  'status.payment_status.reconciled': 'Matched',
   'status.payment_status.posted': 'Posted',
   'status.payment_status.cancel': 'Cancelled',
   'status.payment_status.rejected': 'Rejected',
@@ -21113,6 +21120,7 @@ const Map<String, String> _ar = {
   'metric.estimate': 'تقدير',
   'chart.hollow': 'العلامات المفرَّغة تقديرات لا أرقام مقاسة.',
   'metric.estimateNote': 'رقم حقيقي، لكنه محسوب من تقريب لا من مبلغ مسجَّل.',
+  'metric.unitUnknown': 'وحدة غير معروفة',
 
   // What has gone wrong or may, what it could cost, and what is being done about it.
   'legal.risk.title': 'المخاطر والغرامات',
@@ -22135,6 +22143,7 @@ const Map<String, String> _ar = {
   'invoices.paymentStates.paid': 'مسددة',
   'invoices.paymentStates.partial': 'مسددة جزئياً',
   'invoices.paymentStates.reversed': 'معكوسة',
+  'invoices.paymentStates.blocked': 'محجوبة',
   'invoices.paymentStates.invoicing_legacy': 'قديمة',
 
   'nav.payments': 'الدفعات',
@@ -22189,8 +22198,10 @@ const Map<String, String> _ar = {
   'payments.states.posted': 'مرحَّلة',
   'payments.states.reconciled': 'مطابَقة',
   'payments.states.cancel': 'ملغاة',
+  'payments.states.rejected': 'مرفوضة',
   'payments.journals.bank': 'بنك',
   'payments.journals.cash': 'نقد',
+  'payments.journals.credit': 'بطاقة ائتمان',
   'payments.journals.general': 'متنوعة',
 
   'deliveries.title': 'التسليمات',
@@ -22214,6 +22225,7 @@ const Map<String, String> _ar = {
   'deliveries.daysLateFew': 'متأخر {n} أيام',
   'deliveries.lines': 'الأصناف',
   'deliveries.movedOfOrdered': '{moved} من {ordered}',
+  'deliveries.movedUnknown': 'الكمية المنقولة غير معروفة',
   'deliveries.short': 'ناقص',
   'deliveries.over': 'زائد',
   'deliveries.return': 'مرتجع',
@@ -22263,6 +22275,7 @@ const Map<String, String> _ar = {
   'products.returnedValue': 'قيمة البضاعة المرتجعة {value}.',
   'products.returnedShare': 'ويعادل ذلك {rate} من الإيراد.',
   'products.mixedUnits': 'يُباع بأكثر من وحدة قياس: {units}.',
+  'products.unitUnknown': 'لا يذكر أودو بأي وحدة تُحسب هذه الكمية.',
   'products.convertedUnits': 'محوَّل إلى {to} من {from}، بمعاملات التحويل المسجَّلة في أودو.',
   'products.trend': 'الإيراد خلال المدة',
   'products.shortBuckets': 'المدة لا تغطي {buckets} بالكامل.',
@@ -22756,6 +22769,7 @@ const Map<String, String> _ar = {
   'status.payment_status.draft': 'مسودة',
   'status.payment_status.in_process': 'قيد المعالجة',
   'status.payment_status.paid': 'مدفوعة',
+  'status.payment_status.reconciled': 'مطابَقة',
   'status.payment_status.posted': 'مرحّلة',
   'status.payment_status.cancel': 'ملغاة',
   'status.payment_status.rejected': 'مرفوضة',

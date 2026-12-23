@@ -84,7 +84,7 @@ class _MetaNote extends StatelessWidget {
 Color paymentStateTone(BuildContext context, String state) => switch (state) {
   'paid' || 'posted' || 'reconciled' => PremierColors.of(context).positive,
   'in_process' => PremierColors.of(context).warning,
-  'cancel' => PremierColors.of(context).negative,
+  'cancel' || 'rejected' => PremierColors.of(context).negative,
   _ => PremierColors.of(context).info,
 };
 

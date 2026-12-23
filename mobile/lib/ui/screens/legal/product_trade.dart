@@ -28,8 +28,8 @@ String soldTo(Strings strings, Object? country) {
   return (place['id'] == null ? countryName(strings, place['code']) : nameOf(strings, place)) ?? '';
 }
 
-/// `1,250 kg`, to the part of a unit it was counted to, and called an estimate where it is one. No
-/// unit is named where the books name none.
+/// `1,250 kg`, to the part of a unit it was counted to, and called an estimate where it is one. Where
+/// the books name no unit, that is said.
 String quantitySaid(Strings strings, Formats formats, Metric quantity) {
   if (!quantity.isAvailable) return strings('metric.unavailable');
 
@@ -38,6 +38,7 @@ String quantitySaid(Strings strings, Formats formats, Metric quantity) {
   return [
     isolated(formats.decimal(quantity.decimal, places: quantity.displayDecimals ?? 0)),
     if (units.length == 1) named(units.single),
+    if (quantity.meta['units_unknown'] == true) '(${strings('metric.unitUnknown')})',
     if (quantity.isEstimate) '(${strings('metric.estimate')})',
   ].join(' ');
 }

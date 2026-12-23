@@ -123,11 +123,21 @@ const figures = computed(() => [
 /** The money total under the column it totals; `DataTable` renders it in a `tfoot`. */
 const totals = computed(() => (meta.value?.total ? { value: meta.value.total } : null));
 
+const withoutUnit = (metric) => metric?.meta?.units_unknown === true;
+
+/** Said once beneath the table where it holds for every quantity in it, and else beside the row it is true of. */
+const noUnits = computed(() => {
+    const counted = rows.value.filter((row) => isAvailable(row.quantity));
+
+    return counted.length > 0 && counted.every((row) => withoutUnit(row.quantity));
+});
+
 /** The unit a quantity is counted in, where it is honestly in one. See `UnitBasis` on the server. */
 function unitOf(metric) {
     const units = metric?.meta?.units ?? [];
+    if (units.length === 1) return units[0];
 
-    return units.length === 1 ? units[0] : null;
+    return withoutUnit(metric) && !noUnits.value ? t('metric.unitUnknown') : null;
 }
 
 /*
@@ -148,6 +158,7 @@ const notes = computed(() => {
         meta.value.tax_basis === 'including_tax'
             ? t('customers.products.taxIncluded')
             : t('customers.products.taxExcluded'),
+        ...(noUnits.value ? [t('customers.products.unitsUnknown')] : []),
     ];
 });
 
