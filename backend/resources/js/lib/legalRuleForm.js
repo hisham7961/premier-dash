@@ -49,6 +49,10 @@ export function outcomeFields(kind, offers, rules, { t, locale }) {
         if (list === 'taxable_base') return [{ ...field, type: 'choice', options: ({ tax }) => offered(offers.lists[list].filter(({ taxes }) => !tax || taxes.includes(tax)), locale) }];
         if (list) return [{ ...field, type: 'choice', options: offered(offers.lists[list], locale) }];
         if (NUMBERS.includes(type)) return [{ ...field, type: 'number' }];
+        // A day is asked for beside an exchange rate that is of one day, and beside no other.
+        if (type === 'date') {
+            return [{ ...field, type: 'date', required: true, when: ({ conversion_basis: at }) => offers.lists.limit_conversion.find(({ code }) => code === at)?.names_a_day === true }];
+        }
 
         return [{ ...field, type: both ? 'both' : 'text' }];
     });

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Obligations;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\HeldSet;
@@ -251,6 +252,8 @@ final class FactEvidence
      *                                    turns would spell the figure out
      * @param  Jurisdiction|LegalRuleVersion|null  $place  whose rule is asking. Without it only what
      *                                                     was recorded for no place is read
+     * @param  LimitCurrency|null  $in  how a figure is brought into the currency of a limit, where the
+     *                                  rule is one and only its place was given above
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
     public static function gather(
@@ -260,9 +263,11 @@ final class FactEvidence
         array $supplied = [],
         ?DerivedFigures $derived = null,
         Jurisdiction|LegalRuleVersion|null $place = null,
+        ?LimitCurrency $in = null,
     ): array {
         $evidence = [];
         $gaps = [];
+        $in ??= $place instanceof LegalRuleVersion ? LimitCurrency::of($place, $asOf) : null;
 
         foreach ($declared as $name => $input) {
             if (! is_string($name) || ! is_array($input)) {
@@ -300,7 +305,7 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule());
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule(), $in);
 
                 // Both, for a figure that is certain up to a point: the gap says why there may be more.
                 if ($gap !== null) {
@@ -397,7 +402,7 @@ final class FactEvidence
      * the rule declared. A threshold stated in dirhams against a figure in dinars is refused by the
      * evaluator rather than converted here, which is the whole reason units are declared: a
      * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
-     * engine invented.
+     * engine invented. Where the limit says at which rate, a figure asked for in its currency is given in it.
      *
      * A figure about whom an entity dealt with may be certain only up to a point. It is handed over
      * with the other end beside it, and with the gap that says why there may be more.
@@ -410,6 +415,7 @@ final class FactEvidence
         array $input,
         CarbonImmutable $asOf,
         DerivedFigures $derived,
+        ?LimitCurrency $in,
     ): array {
         $key = $input['derived_key'] ?? null;
         $window = $input['period'] ?? null;
@@ -435,7 +441,10 @@ final class FactEvidence
         }
 
         [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
-        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null);
+        $answer = $derived->for(
+            $entity, $key, $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null,
+            ($input['unit'] ?? null) === 'currency:'.$in?->code ? $in : null,
+        );
 
         /** @var Metric $metric */
         $metric = $answer['metric'];

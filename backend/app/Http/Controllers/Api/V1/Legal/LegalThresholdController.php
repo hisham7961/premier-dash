@@ -10,13 +10,17 @@ use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -100,6 +104,10 @@ class LegalThresholdController extends Controller
      * The history ends at the **last complete month**, not today. The current month is part-traded
      * and a part-month at the end of a series is a dip the business never had — fitted to, it
      * drags every projected month down with it.
+     *
+     * A limit in another currency than the books is drawn towards in its own, at the exchange rate its
+     * rule names. Where that is the rate of the last day of the period, the last day known is today, so
+     * today's rate stands for the months to come as well and the answer says so.
      *
      * The engine's own refusal is carried through rather than reinterpreted. It knows how many
      * observations a method needed and how many it had, and that sentence — "eight months are
@@ -215,6 +223,7 @@ class LegalThresholdController extends Controller
             'unit' => $row['unit'] ?? null,
             'currency' => $row['currency'] ?? null,
             'decimals' => $row['decimals'] ?? null,
+            'converted' => self::convertedFrom($row['converted'] ?? null, $asOf),
             'already_crossed' => $row['crossed'] ?? null,
         ];
 
@@ -249,13 +258,17 @@ class LegalThresholdController extends Controller
             ];
         }
 
-        $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom, ...(array) $row['measured_in']);
+        $series = $this->figures->seriesFor(
+            $entity, (string) $row['measures'], $from, $to, $importedFrom, ...(array) $row['measured_in'],
+            in: LimitCurrency::of(LegalRuleVersion::query()->find($row['rule_version_id']), $asOf),
+        );
 
         if ($series['unavailable_reason'] !== null) {
             // What keeps the figure from being stated keeps its history from being drawn, and the
             // position has said it.
             $apart = $row['reason'] !== null && in_array($series['unavailable_reason'], [
                 Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
+                Unavailable::MISSING_EXCHANGE_RATE,
             ], true);
             // A month in which some of the sales cannot be placed, which is said in its own words.
             $why = isset($series['because']) ? 'legal.rule_gap_'.$series['because'] : 'legal.threshold_forecast_has_no_series';
@@ -267,6 +280,19 @@ class LegalThresholdController extends Controller
                 'coverage' => $this->coverage($series),
                 'reason' => $apart ? $row['reason'] : __($why),
                 'reason_ar' => $apart ? $row['reason_ar'] : __($why, [], 'ar'),
+            ];
+        }
+
+        // Months in one currency are not added up towards a limit in another. The position has said
+        // why the two are not compared, and what the rule would have to say.
+        if (($row['currency'] ?? null) !== null && $series['currency'] !== $row['currency']) {
+            return $answer + [
+                'projection' => null,
+                'crossing' => null,
+                'series' => null,
+                'coverage' => $this->coverage($series),
+                'reason' => $row['reason'] ?? __('legal.threshold_not_comparable_so_no_forecast'),
+                'reason_ar' => $row['reason_ar'] ?? __('legal.threshold_not_comparable_so_no_forecast', [], 'ar'),
             ];
         }
 
@@ -340,6 +366,23 @@ class LegalThresholdController extends Controller
             'reason' => $crossing['reason'],
             'reason_ar' => $crossing['reason_ar'],
         ];
+    }
+
+    /**
+     * How the months are brought into the currency of the limit, and what is taken for those to come.
+     *
+     * @param  array<string, mixed>|null  $converted  as the position says it of its own figure
+     * @return array<string, mixed>|null
+     */
+    private static function convertedFrom(?array $converted, CarbonImmutable $asOf): ?array
+    {
+        if ($converted === null || ! in_array($converted['conversion'], RateTerms::ON_THE_LAST_DAY, true)) {
+            return $converted;
+        }
+
+        $at = static fn (string $locale): string => ' '.__('legal_exchange.months_to_come_at', ['day' => PeriodName::day($asOf->toDateString(), $locale)], $locale);
+
+        return [...$converted, 'en' => $converted['en'].$at('en'), 'ar' => $converted['ar'].$at('ar')];
     }
 
     /*

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Derived;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\RelatedParty;
@@ -65,8 +66,9 @@ final class Dealings
      * @param  list<int>  $companies  the entity's verified companies, in one Odoo account
      * @param  string|null  $country  the one a rule names, where the figure is of one country
      * @param  string|null  $state  the code of the one a rule names, where the figure is of one state
+     * @param  ExchangeRates|null  $at  the rates each amount is brought in at, where a rule asks for others than those of the books
      */
-    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null): KnownAmount
+    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?ExchangeRates $at = null): KnownAmount
     {
         $asked = DealingFigure::catalogue()[$figure];
 
@@ -76,7 +78,7 @@ final class Dealings
 
         if ($asked['reads'] === DealingFigure::FROM_SALES) {
             return self::outOfSales(
-                $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state'), self::isMeant($asked, $entity, $country, $state), $currency, $asked['takes'] === 'number',
+                $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state', $at), self::isMeant($asked, $entity, $country, $state), $currency, $asked['takes'] === 'number',
             );
         }
 
@@ -87,8 +89,8 @@ final class Dealings
         };
 
         return $asked['reads'] === DealingFigure::FROM_PAYMENTS
-            ? self::outOfPayments($this->books->payments($companies, $from, $to, $currency), $asked, $isThere, $currency)
-            : $this->withOwn($asked, $entity, $companies, $from, $to, $currency);
+            ? self::outOfPayments($this->books->payments($companies, $from, $to, $currency, $at), $asked, $isThere, $currency)
+            : $this->withOwn($asked, $entity, $companies, $from, $to, $currency, $at);
     }
 
     /**
@@ -98,11 +100,11 @@ final class Dealings
      * @param  list<int>  $companies
      * @return array<string, KnownAmount>|Metric by month, for the months with a sale in them
      */
-    public function byMonth(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null): array|Metric
+    public function byMonth(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?ExchangeRates $at = null): array|Metric
     {
         $asked = DealingFigure::catalogue()[$figure];
         $rows = $this->books->sales(
-            $companies, $from, $to, $currency, $this->reader, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER, true,
+            $companies, $from, $to, $currency, $this->reader, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER, true, $at,
         );
 
         if ($rows instanceof Metric) {
@@ -123,9 +125,14 @@ final class Dealings
      * @param  list<int>  $companies
      * @return list<array<string, mixed>>|Metric
      */
-    private function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, bool $byState): array|Metric
+    private function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, bool $byState, ?ExchangeRates $at = null): array|Metric
     {
         $by = $byState ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER;
+
+        // Kept for the rates of the books only: those of an authority are of the place whose rule asks.
+        if ($at !== null) {
+            return $this->books->sales($companies, $from, $to, $currency, $this->reader, $by, false, $at);
+        }
 
         return $this->sales[implode('|', [$by, $from->toDateString(), $to->toDateString(), $currency, ...$companies])]
             ??= $this->books->sales($companies, $from, $to, $currency, $this->reader, $by);
@@ -267,7 +274,7 @@ final class Dealings
      * @param  array{side: string|null, takes: string, ...}  $asked
      * @param  list<int>  $companies
      */
-    private function withOwn(array $asked, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): KnownAmount
+    private function withOwn(array $asked, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): KnownAmount
     {
         if (! self::namesItsOwn($entity, $from, $to)) {
             return KnownAmount::unknown(Metric::unavailable(
@@ -280,7 +287,7 @@ final class Dealings
 
         $byEntity = [];
 
-        foreach ($this->books->ownEntities($entity, $companies, $from, $to, $currency) as $row) {
+        foreach ($this->books->ownEntities($entity, $companies, $from, $to, $currency, $at) as $row) {
             if ($asked['side'] === null || $row['side'] === $asked['side']) {
                 $byEntity[$row['entity_id']][] = $row['amount'];
             }

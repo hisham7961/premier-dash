@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\DutyEvent;
@@ -544,7 +545,7 @@ final class ObligationEngine
         }
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
-        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, place: $jurisdiction);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, place: $jurisdiction, in: LimitCurrency::of($version, $asOf));
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
@@ -714,7 +715,7 @@ final class ObligationEngine
             }
 
             $declared = is_array($version->inputs) ? $version->inputs : [];
-            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, place: $jurisdiction);
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on, place: $jurisdiction, in: LimitCurrency::of($version, $on));
             $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
             $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
 
