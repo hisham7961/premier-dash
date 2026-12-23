@@ -48,6 +48,9 @@ final readonly class Candidate
      * @param  list<int>  $firstTo  Who has it, by the record itself. They are asked first as well.
      * @param  bool  $followsUp  It is too old to be raised for the first time, and is said only where it
      *                           was asked about before.
+     * @param  list<int>  $readFrom  The companies whose books it was worked out of, where it is about no
+     *                               single one. It waits while the books of any of them are still
+     *                               arriving. Who may read it is not decided by this.
      */
     public function __construct(
         public string $type,
@@ -81,7 +84,14 @@ final readonly class Candidate
         public array $askedBefore = [],
         public array $firstTo = [],
         public bool $followsUp = false,
+        public array $readFrom = [],
     ) {}
+
+    /** @return list<int> every company whose books are behind it */
+    public function companies(): array
+    {
+        return array_values(array_unique(array_filter([$this->companyId, ...$this->needsCompanies, ...$this->readFrom])));
+    }
 
     /**
      * True when this is a position rather than a thing that happened at a moment — a stock

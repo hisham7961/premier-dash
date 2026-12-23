@@ -43,7 +43,7 @@ final class LargePaymentDetector implements Detector, ReportsTruncation
                 // it left nothing at all, and `canAccessCompany()` downstream checks the grant
                 // and `is_active`, never `is_selected`, so a deselected company's orders still
                 // reached a phone.
-                ->whereIn('company_id', $this->activeCompanyIds())
+                ->whereIn('company_id', $this->activeCompanyIds($window))
                 ->where('payment_type', 'inbound')
                 ->where('is_internal_transfer', false)
                 // The constant, not a second copy of it. This line used to carry its own
