@@ -125,7 +125,8 @@
     "row R22.22, its own 'remains': 'Nothing in the platform drafts a contract'"
    ],
    "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents, then the documents pages of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "A contract is drafted from the page of contract drafts and from the contract's own entry (web pages/legal/ContractTextsPage.vue, phone lib/ui/screens/legal/contract_texts_screen.dart), from an answer of the assistant that offers it (app/Domain/Ai/Tools/Definitions/LegalContractDraftTool.php, which writes nothing) and by the officer (app/Domain/Legal/Officer/Steps/Contracts.php), for a contract on the register that does not run yet and has no draft, where exactly one approved template fits. The officer's list says \"Draft contracts, letters and replies\"."
   },
   "S1.2": {
    "piece": "own",
@@ -202,7 +203,8 @@
     "grep legal_document_id over the duty files of both clients: nothing"
    ],
    "where": "backend/resources/js/components/legal/duty/DutyEvidence.vue and mobile/lib/ui/screens/legal/duty_evidence.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Evidence of a duty opens its paper, a paper on file is chosen as evidence on the duty's own page and checked byte by byte, and a payment or an invoice is chosen from the books of the duty's own companies and opens its entry for whoever may see it. app/Http/Support/EvidenceTargets.php, app/Domain/Legal/Obligations/DutyTransactions.php; components/legal/duty/EvidencePiece.vue, lib/ui/screens/legal/duty_evidence.dart. A journal entry has no page of its own and stays a reference somebody types."
   },
   "S1.5": {
    "piece": "center",
@@ -1641,7 +1643,8 @@
     "Search for adjudicat and SanctionsPotentialMatch across backend/app: outside the module only a count of what is pending (ModuleStanding.php)"
    ],
    "where": "backend/resources/js/components/legal/compliance/panels/ScreeningPanel.vue and mobile/lib/ui/screens/legal/compliance_checks.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The page of sanctions shows every decided likeness with the listed name, the decision, who took it, when and why, on both clients. A confirmed one marks the party wherever its exact name stands, tells whoever answers for the company's duties without naming anybody, and opens one risk whose weight a person states; the mark is taken off by an act with a reason. app/Domain/Legal/Modules/Sanctions/SanctionsDecisions.php and ListedParties.php beside it, app/Providers/Legal/SanctionsNotices.php; migration 2027_03_31_094000."
   },
   "S22.4": {
    "piece": "engines",
@@ -1684,7 +1687,8 @@
     "backend/resources/js/components/legal/documents/DocumentFields.vue line 70 and mobile/lib/ui/screens/legal/document_acts.dart line 38 ask for the date whatever the kind"
    ],
    "where": "backend/app/Domain/Legal/Documents/DocumentCategory.php",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Documents/DocumentCategory.php names the kinds that can end. For those the date is asked for, read, proposed and counted, contracts and bank papers among them; for the others neither client asks for it. An end that was confirmed in a paper reaches the register, the marks, the calendar and the notices, and is told of once where the contract's entry gives the same day."
   },
   "S22.6": {
    "piece": "papers",
@@ -1703,7 +1707,8 @@
     "backend/resources/js/lib/complianceForms.js lines 10, 33 and 48 and mobile/lib/models/compliance_forms.dart lines 217, 252 and 272 ask for it and send it; neither client ever sends provenance"
    ],
    "where": "backend/app/Domain/Legal/Modules/Records/ComplianceRecords.php and ComplianceRegisterController::sharedRules()",
-   "state": "open"
+   "state": "closed",
+   "how": "A passage typed with a contract's obligation is kept on saving, on changing and in a new version, and is shown on both clients to whoever may read the names in it (app/Domain/Legal/Modules/Records/ComplianceRecords.php). A register that is not read out of papers refuses a passage in words and does not drop it."
   },
   "S22.7": {
    "piece": "papers",
@@ -1723,7 +1728,8 @@
     "backend/app/Domain/Legal/Documents/DocumentDuties.php turns a confirmed clause into a legal duty and never into the contract's entry"
    ],
    "where": "backend/app/Domain/Legal/Documents/DocumentDuties.php with backend/app/Domain/Legal/Modules/Records",
-   "state": "open"
+   "state": "closed",
+   "how": "What was read in a contract's paper stands beside its entry with its passage: days, value, renewal, the last day to give notice and each duty. A person takes each over or leaves it, under their name, and reading again asks nobody twice; a new entry can begin from the paper. app/Domain/Legal/Modules/Records/PaperReadings.php; components/legal/compliance/ReadInItsPaper.vue, lib/ui/screens/legal/compliance_paper.dart; migration 2027_03_31_091000. More ends are recognised than before, in the words contracts use in both languages, and an Arabic PDF is read in its order."
   },
   "S22.8": {
    "piece": "papers",
@@ -1744,7 +1750,8 @@
     "Search in English and Arabic for a contract draft across backend/app, lang, config, routes, resources/js and mobile: nothing"
    ],
    "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Documents/Contracts/ContractTexts.php is the one writer: templates of clauses the business writes and somebody approves, drafts filled from the company's file and the contract's entry, open places kept in the text by name, one clause worded by a model where somebody asks and marked until a person takes it over, a version for every change, an approval of one version through the one gate, a paper in the archive that says draft on every page, and the signed contract named on the draft when it comes back. Only headings are shipped and never a clause; a clause that rests on a rule names it. Nothing signs or sends one. Pages for reading and writing on both clients; migration 2027_03_31_095000."
   },
   "S22.9": {
    "piece": "work",
@@ -1870,7 +1877,8 @@
     "R23.8 says a period in working days is never counted"
    ],
    "where": "backend/app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A period in working days is counted over the weekend and the holidays on record for the authority's country, and the letter says which days it passed over. Where the weekend or a year is missing there is no day and the letter names what is missing; recording it counts the open letters again and never one whose day a person confirmed. app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php, app/Domain/Legal/Calendar/WorkingDays.php."
   },
   "S22.15": {
    "piece": "wide",
@@ -1950,7 +1958,8 @@
     "backend/app/Domain/Legal/Documents/Correspondence/SeverityGrade.php adds a point for a stated amount"
    ],
    "where": "backend/app/Domain/Legal/Documents/Reading/ValueReader.php and backend/app/Domain/Legal/Documents/Correspondence/NoticeReading.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Amounts are read from papers and letters with their currency, their passage and how sure the reading is (app/Domain/Legal/Documents/Reading/AmountsInText.php and ValueReader.php). One in a letter is in neither its record nor its grade until a person records it (app/Domain/Legal/Documents/Correspondence/NoticeReading.php), and whoever may not see what a letter puts a figure on sees none. Not read as amounts: limits, rates for each day, amounts in words only, and the figures of statements and audit reports."
   },
   "S31.1": {
    "piece": "center",
