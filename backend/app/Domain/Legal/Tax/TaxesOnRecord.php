@@ -87,7 +87,7 @@ final readonly class TaxesOnRecord
 
             if ($filing->obligation !== null) {
                 $row->dueOn ??= $filing->obligation->due_on?->toDateString();
-                $row->duty ??= ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability];
+                $row->duty ??= ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability, 'untold' => false];
             }
 
             if ($filed['stands']) {

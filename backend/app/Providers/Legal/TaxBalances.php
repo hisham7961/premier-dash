@@ -260,8 +260,9 @@ final readonly class TaxBalances implements OutstandingTax
             // The day what is left of it has to be paid, which an assessment or a penalty can move.
             'owed_on' => self::owedOn($record, $balance),
             'charged_due_on' => self::chargedDueOn($record),
-            // The filing duty the day comes from, and whether it is settled that it applies.
-            'duty' => $record->duty,
+            // The filing duty the day comes from, whether it is settled that it applies, and whether it is
+            // of an earlier period that nothing is recorded about, which is not one that was late.
+            'duty' => $record->duty === null ? null : [...$record->duty, 'untold' => $record->duty['untold'] && $record->isSilent()],
             'basis' => $basis,
             'kind' => TaxRecordKind::named($kind),
             'in_books' => $record->tie === null ? null : [
