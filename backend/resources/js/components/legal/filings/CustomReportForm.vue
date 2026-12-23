@@ -11,7 +11,7 @@ import FormFields from '../FormFields.vue';
 import { customReports as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { PERIODS } from '../../../lib/customReports.js';
+import { PERIODS, isForAProgram } from '../../../lib/customReports.js';
 import { openWith, sendable } from '../../../lib/formFields.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -70,7 +70,14 @@ const fields = computed(() => [
     { key: 'range', type: 'choice', label: t('legal.filing.period'), required: true, options: periods.value },
     { key: 'start', type: 'date', label: t('legal.filing.reports.form.from'), required: true, when: ({ range }) => range === 'custom' },
     { key: 'end', type: 'date', label: t('legal.filing.reports.form.to'), required: true, when: ({ range }) => range === 'custom' },
-    { key: 'format', type: 'choice', label: t('legal.filing.reports.form.format'), required: true, options: [['pdf', 'PDF'], ['xlsx', 'Excel'], ['csv', 'CSV']].map(([value, label]) => ({ value, label })) },
+    {
+        key: 'format',
+        type: 'choice',
+        label: t('legal.filing.reports.form.format'),
+        required: true,
+        hint: isForAProgram(values.value.format) ? t('legal.filing.reports.form.forAProgram') : null,
+        options: [['pdf', 'PDF'], ['xlsx', 'Excel'], ['csv', 'CSV'], ['xml', 'XML'], ['json', 'JSON']].map(([value, label]) => ({ value, label })),
+    },
     { key: 'shared', type: 'yes_no', label: t('legal.filing.reports.form.shared') },
 ]);
 const ready = computed(() => {

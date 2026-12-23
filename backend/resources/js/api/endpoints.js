@@ -1687,6 +1687,8 @@ export const customReports = {
     run: (report, signal) => api.get(`/legal/custom-reports/${report}/run`, { signal }),
     /** A file in the format the report was saved with. */
     export: (report) => api.post(`/legal/custom-reports/${report}/export`, {}),
+    /** What that file looks like, for whoever writes the program that reads it. */
+    schema: (report, format) => api.raw(`/legal/custom-reports/${report}/schema/${format}`),
 };
 
 /*
