@@ -34,6 +34,7 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
+use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -1006,6 +1007,7 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'statement' => FinancialStatements::PROFIT_AND_LOSS,
             'format' => 'xml',
             'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
