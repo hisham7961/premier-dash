@@ -101,7 +101,8 @@ class _Paper extends PaperPart {
       if (uses.isNotEmpty || withheld > 0) _restsOn(uses, withheld),
       FoldedParts([
         if (listOf(paper['version_chain']).length > 1) onFile.versions(),
-        if (listOf(paper['redacted_copies']).isNotEmpty) onFile.redactedCopies(),
+        if (onFile.mayBeRedacted || listOf(paper['redacted_copies']).isNotEmpty)
+          onFile.redactedCopies(),
         onFile.keeping(),
         onFile.about(),
         if (listOf(paper['access_history']).isNotEmpty) onFile.history(),
