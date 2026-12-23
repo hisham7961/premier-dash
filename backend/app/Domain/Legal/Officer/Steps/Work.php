@@ -11,6 +11,7 @@ use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OfficerWords;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalObligation;
@@ -95,7 +96,10 @@ final class Work implements OfficerStep
                         'en' => OfficerWords::registration($registration->kind, 'en'),
                         'ar' => OfficerWords::registration($registration->kind, 'ar'),
                     ],
-                    'period' => ['en' => $registration->effective_to->toDateString(), 'ar' => $registration->effective_to->toDateString()],
+                    'period' => [
+                        'en' => PeriodName::day($registration->effective_to->toDateString(), 'en'),
+                        'ar' => PeriodName::day($registration->effective_to->toDateString(), 'ar'),
+                    ],
                 ]);
             }
         }

@@ -515,7 +515,7 @@ class _Reading extends StatelessWidget {
         children: [
           Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
           const SizedBox(height: 2),
-          Row(
+          Wrap(
             children: [
               Text(
                 date,
@@ -559,7 +559,8 @@ class _WeekdayShares extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: SizedBox(
-        height: 96,
+        // The columns, and two lines of whatever size the reader has their text in.
+        height: 60 + MediaQuery.textScalerOf(context).scale(36),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [

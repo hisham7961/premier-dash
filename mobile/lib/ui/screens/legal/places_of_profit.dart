@@ -93,6 +93,12 @@ class PlacesOfProfit extends StatelessWidget {
       ],
       children: [
         if (rule == null && open && why != null) SaidText((text: why, tone: Urgency.danger)),
+        // What the law of the home country makes of a profit that is taxed here too.
+        for (final one in rowsOf(place['also']))
+          if (words(one) case final said?)
+            one['is_open'] == true
+                ? SaidText((text: said, tone: Urgency.danger))
+                : ProseText(said, style: Theme.of(context).textTheme.bodySmall),
         for (final figure in figures) ..._figure(context, strings, place, figure),
         if (mayRecord && others.isNotEmpty)
           ActRow([

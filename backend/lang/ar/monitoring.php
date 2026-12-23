@@ -35,6 +35,7 @@ return [
         'the_rule_names_everybody' => 'لا تضع القاعدة شرطًا، فهي تنطبق على كل كيان في هذا المكان.',
         'its_conditions_are_met' => 'ما هو مسجّل عن هذا الكيان يستوفي شروط القاعدة.',
         'its_conditions_are_not_met' => 'ما هو مسجّل عن هذا الكيان لا يستوفي شروط القاعدة.',
+        'it_is_asked_for_only_from_the_first_period_after_registration' => 'يُطلب هذا الإقرار من أول فترة بعد التسجيل في ضريبته، وهذه الفترة ليست منها بحسب التسجيلات المدوَّنة.',
         'something_it_reads_is_missing' => 'ينقص شيء تحتاج القاعدة إلى معرفته، فلا أحد يستطيع الجزم بعد.',
         'an_exemption_lets_it_go' => 'استثناء معتمد يعفي هذا الكيان من الالتزام.',
         'recorded_by_hand' => 'أُدرج في السجل، ولم تُسأل أي قاعدة.',
@@ -263,6 +264,7 @@ return [
         'its_registration_is_suspended' => 'تسجيله موقوف، ولم يذكر أحد ما الذي ما زال مطلوبًا منه.',
         'the_register_and_the_tax_settings_disagree' => 'يقول سجله إن التسجيل انتهى أو لم يبدأ بعد، وتقول إعداداته الضريبية إنه مسجَّل.',
         'it_is_recorded_only_for_a_wider_place' => 'المعلومة مسجَّلة لمكان أوسع من المكان المسؤول عنه، فلا يمكن القول بها عن هذا المكان.',
+        'it_is_recorded_only_for_a_part_of_the_period' => 'المعلومة مسجَّلة لجزء من هذه الفترة فقط، ولا شيء مسجَّلًا عن بقية أيامها.',
         'this_entity_records_no_country' => 'لا توجد دولة مسجَّلة لهذا الكيان، فلا يُعرف ما هو خارجها.',
         'nobody_has_recorded_who_owns_it' => 'لم يسجّل أحد مَن يملك هذا الكيان.',
         'the_holdings_are_in_several_classes' => 'الحصص موزعة على فئات أسهم متعددة، وكل نسبة تخص فئتها وحدها.',
@@ -315,7 +317,7 @@ return [
         'the_day_it_was_passed_turns_on_an_exchange_rate' => 'ينقص سعر صرف لبعض الأيام السابقة، فلا يمكن معرفة يوم تجاوز الحدّ.',
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'لا تحمل أي مبيعات في الفترة السابقة ضريبة، فلا يُعرف كم منها احتُسب من الحدّ.',
         'the_law_of_the_days_before_is_not_settled' => 'تشمل نسختان معتمدتان من هذا الحدّ الأيام السابقة، فلا يمكن معرفة يوم تجاوزه.',
-        'a_registration_ended_after_the_limit_was_passed' => 'كان الكيان مسجَّلًا لهذه الضريبة بعد تجاوز الحدّ، ثم انتهى ذلك التسجيل. ولم يُسجَّل من أي يوم تبدأ مهلة التسجيل من جديد.',
+        'its_registrations_leave_the_first_day_open' => 'ما هو مدوَّن عن تسجيلات الكيان في هذه الضريبة لا يحدّد من أي يوم تبدأ مهلة التسجيل. ويجدها في صفحة الكيان من يحق له الاطلاع عليها.',
     ],
 
     'remedy' => [
@@ -345,6 +347,7 @@ return [
         'file_the_products_in_odoo' => 'اذكر لهذه البنود منتجًا في أودو، ولكل منتج فئته.',
         'complete_the_suppliers_in_odoo' => 'أكمل عناوين هؤلاء الموردين في أودو.',
         'ask_who_owes_the_tax' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشارًا ضريبيًا هل على المشتري ضريبة عنها.',
+        'complete_the_case' => 'افتح الحالة التي نشأ عنها هذا الالتزام وأكملها.',
     ],
 
     // How far a source can still be relied on.

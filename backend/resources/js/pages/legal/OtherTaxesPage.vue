@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import ContestedRules from '../../components/legal/ContestedRules.vue';
+import CreditsTaken from '../../components/legal/tax/CreditsTaken.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
@@ -30,7 +31,7 @@ import { formatDate, formatList } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
-import { creditFigures, leadRow, taxRows } from '../../lib/otherTaxes.js';
+import { leadRow, taxRows } from '../../lib/otherTaxes.js';
 
 const { t, tn, locale } = useI18n();
 /** Where kinds of supply are answered for, for a reader who can open it. */
@@ -85,8 +86,6 @@ const scopeNotes = computed(() => {
     return say(base, excluded?.amount).filter((text) => !say(estimated).includes(text));
 });
 
-const credits = computed(() => creditFigures(lead.value.credits, t));
-
 const rateChanged = computed(() => {
     const dates = lead.value.changedOn.map((date) => formatDate(date, locale.value));
 
@@ -124,7 +123,7 @@ function whyNone(row) {
 
       <ContestedRules :rules="lead.contested" />
 
-      <PageSection v-if="credits.length > 0" :title="t('legal.otherTax.credits')"><FigureStrip :figures="credits" basis /></PageSection>
+      <CreditsTaken :held="lead.credits" />
 
       <PageSection :title="t('legal.tax.ratesInForce')" :subtitle="rateChanged" framed>
         <StateBlock v-if="lead.rules.length === 0" state="empty" :body="t('legal.otherTax.noRules')" :retryable="false" />
@@ -144,6 +143,7 @@ function whyNone(row) {
         <RatesTable v-if="row.rules.length > 0" class="other__rates" :rates="row.rules" />
         <p v-for="one in row.waiting" :key="one.key" class="places__left">{{ isolateFigures(inThisLanguage(one.text, one.text_ar)) }} <router-link v-if="classifying" :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
       </PageSection>
+      <CreditsTaken v-for="row in worked" :key="`credits ${row.tax}`" :held="row.credits" :title="t('legal.otherTax.creditsOf', { tax: nameOf(row.tax) })" />
 
       <PageSection v-if="silent.length > 0" :title="t('legal.otherTax.others')" :subtitle="t('legal.otherTax.othersNote')">
         <ul class="others">

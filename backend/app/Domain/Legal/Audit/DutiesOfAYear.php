@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\AskedDuty;
@@ -48,7 +49,8 @@ final readonly class DutiesOfAYear implements PeriodCheck
     {
         $today = $this->clock->today($entity)->toDateString();
         $found = $this->law->between($entity, $period->start, $period->end, renewedToo: true);
-        $record = DutiesOnRecord::read($this->judge, $this->known, $entity, $run->companyIds(), $period, $today);
+        // What was paid before a company on Odoo was linked stays with the entity's own books, and is on record still.
+        $record = DutiesOnRecord::read($this->judge, $this->known, $entity, [...$run->companyIds(), Book::ofEntity($entity)], $period, $today);
         $limits = $this->limits->of($entity, $period, $run->scope_from?->toDateString() === $period->start->toDateString(), $record);
         [$asked, $versions] = self::onceEach($found['asked']);
         $lines = array_map(static fn (array $line): array => self::inTime($line, $today), [

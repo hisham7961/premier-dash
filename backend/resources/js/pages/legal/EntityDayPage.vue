@@ -133,7 +133,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
     <CompanyHere>
       <div class="day" :class="{ 'day--shown': isShown }">
         <p v-if="isShown" class="day__says" role="status">{{ isolateFigures(t('legal.onADay.band', { on: said })) }}</p>
-        <UiField id="entity-day" :label="t('legal.onADay.day')" class="day__field">
+        <UiField for-id="entity-day" :label="t('legal.onADay.day')" class="day__field">
           <UiInput id="entity-day" type="date" :max="today()" :model-value="day" @change="choose($event.target.value)" />
         </UiField>
         <router-link class="day__today" :to="{ name: 'legal.entity', params: { entity: entityId } }">{{ t('legal.onADay.today') }}</router-link>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -247,6 +248,46 @@ final class IntercompanyArrangementTest extends TestCase
         self::assertSame([null, null, true], [$noAmounts['terms']['principal'], $noAmounts['entries'][0]['amount'], $noAmounts['amounts_withheld']]);
         self::assertSame(['unavailable', 'not_permitted', []], [$noEstimates['worked_out']['total']['state'], $noEstimates['worked_out']['total']['reason'], $noEstimates['worked_out']['stretches']]);
         self::assertSame('Synthetic Sister', $noEstimates['party']['name']);
+    }
+
+    /** Whoever typed it often named the other side in it, so it goes by the rule for that name wherever it stands. */
+    #[Test]
+    public function what_an_agreement_is_called_is_told_to_whoever_may_be_told_who_it_is_with(): void
+    {
+        $loan = $this->agree('loan', ['title' => 'Loan from Synthetic Sister']);
+        $this->agree('shared_expense', ['title' => 'One floor for everybody', 'related_party_id' => null]);
+        $files = "entities/{$this->entity->id}/transfer-pricing";
+        $file = (int) $this->ask($this->both, 'POST', $files, [
+            'intercompany_arrangement_id' => $loan, 'period_from' => '2026-01-01', 'period_to' => '2026-12-31',
+        ])->assertCreated()->json('data.id');
+
+        $read = fn (User $reader, string $path): array => $this->ask($reader, 'GET', $path)->assertOk()->json('data');
+        $called = static fn (array $rows): array => array_column($rows, 'title', 'kind');
+        $noNames = $this->holderOf([$this->company, $this->otherCompany], [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+        // May see names, and does not hold the entity of the owner's own that the loan is from.
+        $oneSide = $this->holderOf([$this->company]);
+
+        foreach ([$this->agreements(), "arrangements?entities={$this->entity->id}"] as $list) {
+            self::assertEquals(['loan' => 'Loan from Synthetic Sister', 'shared_expense' => 'One floor for everybody'], $called($read($this->both, $list)), $list);
+            self::assertEquals(['loan' => null, 'shared_expense' => null], $called($read($noNames, $list)), $list);
+            // A cost that several share is with nobody in particular.
+            self::assertEquals(['loan' => null, 'shared_expense' => 'One floor for everybody'], $called($read($oneSide, $list)), $list);
+        }
+
+        foreach ([$noNames, $oneSide] as $reader) {
+            $page = $read($reader, $this->agreements((string) $loan));
+            $paper = $read($reader, "{$files}/{$file}");
+
+            self::assertSame(['loan', null, true, null], [$page['kind'], $page['title'], $page['title_withheld'], $page['party']['name']]);
+            self::assertSame(['id' => $loan, 'title' => null, 'title_withheld' => true], $paper['arrangement']);
+            self::assertStringNotContainsString('Synthetic Sister', (string) json_encode([$page, $paper, $read($reader, $files)]));
+        }
+
+        self::assertSame(['id' => $loan, 'title' => 'Loan from Synthetic Sister', 'title_withheld' => false], $read($this->both, "{$files}/{$file}")['arrangement']);
+
+        // What somebody is not told stays as it is when they correct the rest.
+        $this->ask($noNames, 'PATCH', $this->agreements((string) $loan), ['annual_rate_percent' => '6'])->assertOk()->assertJsonPath('data.title', null);
+        self::assertSame('Loan from Synthetic Sister', $read($this->both, $this->agreements((string) $loan))['title']);
     }
 
     #[Test]

@@ -46,6 +46,8 @@ const order = asked(['phone', 'large'], 3);
 const { flags, corners, states, workers, only, out, base, tokens, people, readers, fits } = order;
 const LOOKS = join(out, 'looks');
 const [faults, views] = [[], []];
+/** The addresses of the browser's tour that the app has no page for: no fault, and worth knowing. */
+const pageless = new Set();
 
 /* ── The phone's own words, and its pages ──────────────────────────────────────────────── */
 
@@ -112,9 +114,8 @@ const progress = ({ folder, part }) => (existsSync(progressOf(folder, part)) ? r
 async function share(job) {
     for (let from = 0; ;) {
         const said = await walk(job, from);
-        const last = progress(job).at(-1) ?? '';
-        if (/ done$/.test(last)) return;
-        const [, at, name] = / at (\d+) (.*)$/.exec(last) ?? [];
+        if (/ done$/.test(progress(job).at(-1) ?? '')) return;
+        const [, at, name] = / at (\d+) (.*)$/.exec(progress(job).findLast((line) => / at \d+ /.test(line)) ?? '') ?? [];
         if (at === undefined || Number(at) < from) throw new Error(`The app did not start for ${job.reader}: ${said.trim().split('\n').slice(-12).join('\n')}`);
         const why = /The following [^\n]*:\n([^\n]+)/.exec(said)?.[1] ?? said.trim().split('\n').at(-1);
         faults.push({ kind: 'broken', what: `the app ended here: ${why.replace(/\s+/g, ' ').slice(0, 260)}`, file: null, at: null, theme: null, address: name, page: null, name, reader: job.reader, language: job.language, width: null, state: 'ordinary' });
@@ -193,6 +194,7 @@ function read(job) {
         if (look.pressed.length === 0) [page, known] = [own, new Set()];
         judged(look, { ...world, answers, known, page: own ?? page, themes: job.themes });
     }
+    for (const line of progress(job)) if (/ none /.test(line)) pageless.add(line.replace(/^.* none /, ''));
 }
 
 const parsed = (body) => { try { return JSON.parse(body); } catch { return null; } };
@@ -211,7 +213,7 @@ const me = async (reader) => {
 
 /** Writes what was found, and says with a number whether anything was. */
 function finish(cut = false) {
-    const groups = write(out, { faults, views, cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
+    const groups = write(out, { faults, views, pageless: [...pageless], cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
     console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${faults.length} times: ${join(out, 'faults.md')}`);
 
     return cut ? 2 : Number(faults.length > 0);

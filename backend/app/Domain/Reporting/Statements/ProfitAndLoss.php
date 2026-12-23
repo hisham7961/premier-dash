@@ -32,6 +32,11 @@ final class ProfitAndLoss
 
     private const NET = ['Net profit', 'صافي الربح'];
 
+    private const KIND_NOT_SAID = [
+        'en' => 'Odoo does not say what kind of expense this account is for, so it is listed here.',
+        'ar' => 'لا يقول أودو لأي نوع من المصروفات هذا الحساب، فأُدرج هنا.',
+    ];
+
     /**
      * The kinds of account that share a section with another, so that its total does not state them.
      *
@@ -41,6 +46,7 @@ final class ProfitAndLoss
         'income' => ['income', 'Income from the business itself', 'إيرادات النشاط نفسه'],
         'income_other' => ['income', 'Other income', 'إيرادات أخرى'],
         'expense' => ['operating_expenses', 'Operating expenses without depreciation', 'المصروفات التشغيلية دون الإهلاك'],
+        'expense_other' => ['operating_expenses', 'Other expenses', 'مصروفات أخرى'],
         'expense_depreciation' => ['operating_expenses', 'Depreciation', 'الإهلاك'],
     ];
 
@@ -78,25 +84,55 @@ final class ProfitAndLoss
      * What its accounts of one kind come to, as a line of its own, or null where it lists none.
      *
      * Added up from the lines as they stand on it. Where the lines of a section do not come to the
-     * total under them, what is missing may be of this very kind, so no amount is given.
+     * total under them, or one of its accounts has no kind, what is missing may be of this very kind,
+     * so no amount is given.
      */
     public static function kind(Statement $statement, string $type): ?StatementLine
     {
         [$section, $label, $labelAr] = self::KINDS[$type];
-        $of = array_filter($statement->lines, static fn (StatementLine $line): bool => $line->level === StatementLine::ACCOUNT && str_ends_with($line->key, ':'.$type));
+        $listed = self::accountsUnder($statement, $section);
+        $of = array_filter($listed, static fn (StatementLine $line): bool => str_ends_with($line->key, ':'.$type));
+        $untold = array_filter($listed, static fn (StatementLine $line): bool => str_ends_with($line->key, ':')) !== [];
 
-        if ($of === []) {
+        if ($of === [] && ! $untold) {
             return null;
         }
 
-        $whole = $statement->line('difference:'.$section) === null;
+        [$note, $noteAr] = match (true) {
+            $untold => [
+                'Odoo does not say what kind of account some of those on the statement are, so what accounts of this kind come to is not known.',
+                'لا يقول أودو ما نوع بعض الحسابات الواردة في القائمة، فلا يُعرف ما تبلغه الحسابات من هذا النوع.',
+            ],
+            $statement->line('difference:'.$section) !== null => [
+                'The accounts on the statement do not come to the total under them, so what accounts of this kind come to is not known.',
+                'لا تبلغ الحسابات الواردة في القائمة الإجمالي الذي تحتها، فلا يُعرف ما تبلغه الحسابات من هذا النوع.',
+            ],
+            default => [null, null],
+        };
 
         return new StatementLine(
             'type:'.$type, StatementLine::TOTAL, $label, $labelAr,
-            ['amount' => $whole ? array_reduce($of, static fn (BigDecimal $sum, StatementLine $line): BigDecimal => $sum->plus($line->amount('amount') ?? 0), BigDecimal::zero()) : null],
-            note: $whole ? null : 'The accounts on the statement do not come to the total under them, so what accounts of this kind come to is not known.',
-            noteAr: $whole ? null : 'لا تبلغ الحسابات الواردة في القائمة الإجمالي الذي تحتها، فلا يُعرف ما تبلغه الحسابات من هذا النوع.',
+            ['amount' => $note === null ? array_reduce($of, static fn (BigDecimal $sum, StatementLine $line): BigDecimal => $sum->plus($line->amount('amount') ?? 0), BigDecimal::zero()) : null],
+            note: $note,
+            noteAr: $noteAr,
         );
+    }
+
+    /** @return list<StatementLine> */
+    private static function accountsUnder(Statement $statement, string $section): array
+    {
+        $listed = [];
+        $under = null;
+
+        foreach ($statement->lines as $line) {
+            if ($line->level === StatementLine::HEADING) {
+                $under = $line->key;
+            } elseif ($line->level === StatementLine::ACCOUNT && $under === 'heading:'.$section) {
+                $listed[] = $line;
+            }
+        }
+
+        return $listed;
     }
 
     public function for(Company $company, string $from, string $to): Statement
@@ -127,10 +163,11 @@ final class ProfitAndLoss
             foreach (self::accountsOf($section, $now, $then) as $key => $account) {
                 $amount = isset($now[$key]) ? self::signed($now[$key]) : BigDecimal::zero();
                 $listed = $listed->plus($amount);
+                $untold = $section === 'operating_expenses' && $account->type === null;
                 $lines[] = Accounts::line($account, [
                     'amount' => $amount,
                     'prior' => $priorKnown ? (isset($then[$key]) ? self::signed($then[$key]) : BigDecimal::zero()) : null,
-                ]);
+                ], $untold ? self::KIND_NOT_SAID['en'] : null, $untold ? self::KIND_NOT_SAID['ar'] : null);
             }
 
             $lines[] = self::total($total, $label, $labelAr, $current[$total], $prior[$total] ?? null);
@@ -252,16 +289,22 @@ final class ProfitAndLoss
     }
 
     /**
-     * One of the finance screen's figures, with the reason where there is none.
+     * One of the finance screen's figures, with the reason where there is none, or what it rests on
+     * where it is an estimate.
      *
-     * The reason is the figure's own. Where only the span before is missing its figure, the note says
-     * it is that one, so it is not read as being about the number beside it.
+     * The words are the figure's own. Where only the span before is missing its figure or has an
+     * estimate for one, the note says it is that one, so it is not read as being about the number
+     * beside it.
      */
     private static function total(string $key, string $label, string $labelAr, Metric $metric, ?Metric $prior): StatementLine
     {
-        $missing = $metric->isAvailable() ? $prior : $metric;
-        $said = $missing === null || $missing->isAvailable() ? null : $missing->jsonSerialize();
-        $ofPrior = $said !== null && $metric->isAvailable();
+        [$ofPrior, $said] = match (true) {
+            ! $metric->isAvailable() => [false, self::why($metric)],
+            $prior !== null && ! $prior->isAvailable() => [true, self::why($prior)],
+            $metric->isEstimated() => [false, self::why($metric)],
+            $prior?->isEstimated() === true => [true, self::why($prior)],
+            default => [false, null],
+        };
 
         return new StatementLine(
             $key,
@@ -269,9 +312,20 @@ final class ProfitAndLoss
             $label,
             $labelAr,
             ['amount' => self::figure($metric), 'prior' => $prior === null ? null : self::figure($prior)],
-            note: $said === null ? null : ($ofPrior ? 'Period before: ' : '').$said['detail'],
-            noteAr: $said === null ? null : ($ofPrior ? 'الفترة السابقة: ' : '').$said['detail_ar'],
+            note: $said === null ? null : ($ofPrior ? 'Period before: ' : '').$said['en'],
+            noteAr: $said === null ? null : ($ofPrior ? 'الفترة السابقة: ' : '').$said['ar'],
+            isEstimate: $metric->isEstimated(),
         );
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function why(Metric $metric): array
+    {
+        $said = $metric->jsonSerialize();
+
+        return $metric->isEstimated()
+            ? ['en' => (string) $metric->basis, 'ar' => (string) ($metric->basisAr ?? $metric->basis)]
+            : ['en' => (string) $said['detail'], 'ar' => (string) $said['detail_ar']];
     }
 
     /** @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: string}> */

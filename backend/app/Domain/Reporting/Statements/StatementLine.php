@@ -34,6 +34,8 @@ final readonly class StatementLine
         public ?int $accountOdooId = null,
         public ?string $note = null,
         public ?string $noteAr = null,
+        /** Whether the figure is an estimate. The note says what it rests on. */
+        public bool $isEstimate = false,
     ) {}
 
     public function amount(string $column): ?BigDecimal

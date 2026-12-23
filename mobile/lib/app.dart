@@ -7,6 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 // here to keep the names unambiguous.
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/strings.dart';
@@ -35,6 +36,8 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The digits of a date picker are the ones every figure of the app is written in.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     // The scope the figures are read under belongs to the reader, not to the handset. One
     // FiltersController lives for the life of the app, so without this a second reader on a
     // shared phone inherited the first one's company, currency and period. The auth

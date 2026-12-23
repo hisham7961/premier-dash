@@ -373,14 +373,10 @@ FormSheet markPaperSheet(Strings strings, Desk desk, Json one, List<Json> papers
     ], required: true),
     FormAsk.words('reason', strings('legal.case.papers.reason'), required: true, lines: _lines),
   ],
-  send: (answers) async {
-    await casesOf(desk).markPaper(int.parse('${answers['document']}'), {
-      'reason': '${answers['reason']}'.trim(),
-      'legal_case_id': idOf(one['id']),
-    });
-
-    return true;
-  },
+  send: (answers) => casesOf(desk).markPaper(int.parse('${answers['document']}'), {
+    'reason': '${answers['reason']}'.trim(),
+    'legal_case_id': idOf(one['id']),
+  }),
 );
 
 FormSheet liftPaperSheet(Strings strings, Desk desk, Json paper) => FormSheet(

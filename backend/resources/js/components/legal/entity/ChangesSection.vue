@@ -44,7 +44,7 @@ const parts = computed(() => [
 <template>
   <PageSection :title="t('legal.changes.title')" :subtitle="t('legal.changes.body')">
     <ResourceState :resource="changes" :rows="4">
-      <UiField v-if="meta.subjects.length > 1" id="changes-part" :label="t('legal.changes.part')" class="changes__part">
+      <UiField v-if="meta.subjects.length > 1" for-id="changes-part" :label="t('legal.changes.part')" class="changes__part">
         <UiSelect id="changes-part" :model-value="asked.subject" :options="parts" @update:model-value="asked = { ...asked, subject: $event, page: 1 }" />
       </UiField>
       <p v-if="rows.length === 0" class="changes__none">{{ t('legal.changes.none') }}</p>

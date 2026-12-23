@@ -75,7 +75,7 @@ final class ReleaseBeforeAnswersTest extends TestCase
             $reader->companies()->sync([$company->id]);
 
             // A form with nothing in it is refused for that, once whoever sent it has been let in.
-            $this->actingAs($reader)
+            $this->actingAs($reader->refresh())
                 ->json($verb, '/api/'.strtr($path, ['{company}' => $company->id, '{tax}' => $tax]))
                 ->assertStatus($verb === 'GET' ? 200 : 422);
         }

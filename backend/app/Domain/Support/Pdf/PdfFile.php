@@ -15,8 +15,10 @@ final class PdfFile
 {
     private const DEEPEST = 100;
 
-    /** Most bytes one packed table of the file may open to. */
-    private const MOST = 64 * 1024 * 1024;
+    /** Each way of packing a stream, by the short name some programs give it. */
+    private const SHORT = [
+        '/A85' => '/ASCII85Decode', '/AHx' => '/ASCIIHexDecode', '/DCT' => '/DCTDecode', '/Fl' => '/FlateDecode', '/LZW' => '/LZWDecode', '/RL' => '/RunLengthDecode',
+    ];
 
     private const INHERITED = ['Resources', 'MediaBox', 'CropBox', 'Rotate'];
 
@@ -105,34 +107,74 @@ final class PdfFile
         return $value;
     }
 
+    /** A whole number, or the one that stands for it where none is said. */
+    public function whole(mixed $value, int $else = 0): int
+    {
+        $value = $this->resolve($value);
+
+        return is_numeric($value) ? (int) $value : $else;
+    }
+
     /** A name as it is meant. One can be written with a letter spelled out, which hides it from whoever looks for it. */
     public static function name(string $written): string
     {
         return (string) preg_replace_callback('~#([0-9A-Fa-f]{2})~', static fn (array $code): string => chr((int) hexdec($code[1])), $written);
     }
 
-    /** The bytes of a stream packed the usual way, or as they are. Any other way is not needed here and is refused. */
-    public function opened(PdfStream $stream): string
+    /** @return list<string> how the bytes of a stream are packed, the last way that was used first */
+    public function packing(PdfStream $stream): array
     {
-        $filter = $this->resolve($stream->dict->of['Filter'] ?? $stream->dict->of['F'] ?? null);
-        $filters = is_array($filter) ? array_map($this->resolve(...), $filter) : ($filter === null ? [] : [$filter]);
+        $ways = $this->resolve($stream->dict->of['Filter'] ?? null);
 
-        if ($filters === []) {
-            return $stream->raw;
+        return array_map(function (mixed $way): string {
+            $way = $this->resolve($way);
+            $way = is_string($way) ? self::name($way) : '';
+
+            return self::SHORT[$way] ?? $way;
+        }, is_array($ways) ? $ways : ($ways === null ? [] : [$ways]));
+    }
+
+    /**
+     * The bytes of a stream with its packing undone: all of it, or as far as the way named. One that is
+     * not known here is refused, because nothing could be said of what is inside.
+     *
+     * @throws PdfRefused
+     */
+    public function opened(PdfStream $stream, ?string $asFarAs = null): string
+    {
+        $bytes = $stream->raw;
+
+        foreach ($this->packing($stream) as $i => $way) {
+            if ($way === $asFarAs) {
+                break;
+            }
+
+            $how = $this->packedWith($stream, $i);
+            $said = fn (string $key, int $else): int => $this->whole($how?->of[$key] ?? null, $else);
+            $bytes = match ($way) {
+                '/ASCII85Decode' => Packing::ascii85($bytes),
+                '/ASCIIHexDecode' => Packing::asciiHex($bytes),
+                '/FlateDecode' => Packing::flate($bytes),
+                '/LZWDecode' => Packing::lzw($bytes, $said('EarlyChange', 1)),
+                '/RunLengthDecode' => Packing::runLength($bytes),
+                default => throw PdfRefused::damaged(),
+            };
+
+            if (in_array($way, ['/FlateDecode', '/LZWDecode'], true)) {
+                $bytes = Packing::unpredicted($bytes, $said('Predictor', 1), $said('Columns', 1), $said('Colors', 1), $said('BitsPerComponent', 8));
+            }
         }
 
-        if (! in_array($filters, [['/FlateDecode'], ['/Fl']], true)) {
-            throw PdfRefused::damaged();
-        }
+        return $bytes;
+    }
 
-        $how = $this->resolve($stream->dict->of['DecodeParms'] ?? $stream->dict->of['DP'] ?? null);
-        $how = is_array($how) ? $this->resolve($how[0] ?? null) : $how;
-        $said = fn (string $key, int $else): int => $how instanceof PdfDict && is_numeric($found = $this->resolve($how->of[$key] ?? null)) ? (int) $found : $else;
-        $bytes = self::inflated($stream->raw);
+    /** What is said of one of the ways a stream is packed, by its place among them. */
+    public function packedWith(PdfStream $stream, int $way): ?PdfDict
+    {
+        $how = $this->resolve($stream->dict->of['DecodeParms'] ?? null);
+        $how = is_array($how) ? $this->resolve($how[$way] ?? null) : ($way === 0 ? $how : null);
 
-        return $said('Predictor', 1) < 10
-            ? $bytes
-            : self::withoutPrediction($bytes, max(1, $said('Columns', 1)), max(1, intdiv($said('Colors', 1) * $said('BitsPerComponent', 8) + 7, 8)), intdiv($said('Colors', 1) * $said('BitsPerComponent', 8) * $said('Columns', 1) + 7, 8));
+        return $how instanceof PdfDict ? $how : null;
     }
 
     /** Follow the tables from the newest to the oldest. The newest word on an object is the one that counts. */
@@ -528,71 +570,5 @@ final class PdfFile
     private static function number(string $bytes): int
     {
         return array_reduce(str_split($bytes), static fn (int $sum, string $byte): int => ($sum << 8) + ($byte === '' ? 0 : ord($byte)), 0);
-    }
-
-    /** In small pieces, so that a stream made to open to gigabytes is stopped on the way. */
-    private static function inflated(string $raw): string
-    {
-        $state = inflate_init(ZLIB_ENCODING_DEFLATE);
-        $out = '';
-
-        foreach ($state === false ? [] : str_split($raw, 8192) as $piece) {
-            $more = @inflate_add($state, $piece);
-
-            if ($more === false) {
-                break;
-            }
-
-            $out .= $more;
-
-            if (strlen($out) > self::MOST) {
-                throw PdfRefused::damaged();
-            }
-        }
-
-        return $out;
-    }
-
-    /** Undo what PNG calls prediction: each row says how it differs from the one above it. */
-    private static function withoutPrediction(string $bytes, int $columns, int $step, int $wide): string
-    {
-        $before = array_fill(0, max($columns, $wide), 0);
-        $out = '';
-
-        foreach (str_split($bytes, $wide + 1) as $line) {
-            $row = array_values((array) unpack('C*', substr($line, 1)));
-
-            if (count($row) !== $wide) {
-                break;
-            }
-
-            $how = ord($line[0]);
-
-            foreach ($row as $i => $value) {
-                $left = $i >= $step ? $row[$i - $step] : 0;
-                $above = $before[$i];
-                $corner = $i >= $step ? $before[$i - $step] : 0;
-                $row[$i] = ($value + match ($how) {
-                    1 => $left,
-                    2 => $above,
-                    3 => intdiv($left + $above, 2),
-                    4 => self::nearest($left, $above, $corner),
-                    default => 0,
-                }) & 0xFF;
-            }
-
-            $before = $row;
-            $out .= pack('C*', ...$row);
-        }
-
-        return $out;
-    }
-
-    private static function nearest(int $left, int $above, int $corner): int
-    {
-        $guess = $left + $above - $corner;
-        [$a, $b, $c] = [abs($guess - $left), abs($guess - $above), abs($guess - $corner)];
-
-        return $a <= $b && $a <= $c ? $left : ($b <= $c ? $above : $corner);
     }
 }

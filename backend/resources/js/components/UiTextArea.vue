@@ -1,5 +1,7 @@
 <script setup>
 /* Several lines of text, drawn as `UiInput` draws one. */
+import { useFieldLabel } from '../composables/useFieldLabel.js';
+
 defineProps({
     modelValue: { type: String, default: '' },
     id: { type: String, default: null },
@@ -9,6 +11,8 @@ defineProps({
     invalid: { type: Boolean, default: false },
 });
 defineEmits(['update:modelValue']);
+
+const label = useFieldLabel();
 </script>
 
 <template>
@@ -21,6 +25,7 @@ defineEmits(['update:modelValue']);
     :value="modelValue"
     :placeholder="placeholder"
     :disabled="disabled"
+    :aria-labelledby="$attrs['aria-label'] ? null : label"
     :aria-invalid="invalid ? 'true' : 'false'"
     @input="$emit('update:modelValue', $event.target.value)"
   />

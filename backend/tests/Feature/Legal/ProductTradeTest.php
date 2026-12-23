@@ -10,6 +10,8 @@ use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\Link;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Products\SoldAgainstFiles;
 use App\Models\Jurisdiction;
 use App\Models\Product;
@@ -241,6 +243,19 @@ final class ProductTradeTest extends TestCase
         $found = $this->audited((int) $this->otherCompany->id);
 
         self::assertSame([CheckResult::NOT_CHECKED, CheckResult::NOT_CLASSIFIED], [$found->status, $found->code]);
+    }
+
+    #[Test]
+    public function files_of_a_part_that_is_turned_off_are_held_against_nothing(): void
+    {
+        $this->registeredFile();
+        $this->sell($this->books->readEverything(), ['SA' => '5'], '2026-05-10');
+        self::assertSame(CheckResult::FOUND, $this->audited()->status);
+
+        self::assertSame([], app(CapabilitySwitches::class)->decide(CapabilityRegister::PRODUCTS, false, $this->userWith([], isOwner: true), (int) $this->entity->id));
+
+        $found = $this->audited();
+        self::assertSame([CheckResult::NOT_CHECKED, CheckResult::SOURCE_NOT_HELD], [$found->status, $found->code]);
     }
 
     private function audited(?int $company = null): CheckResult

@@ -26,6 +26,7 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
 
 import 'layout_fit.dart';
+import 'legal_credits.dart';
 import 'legal_screen.dart';
 
 Map<String, dynamic> _withheld(String permission) => unavailable(
@@ -424,6 +425,28 @@ void main() {
     expect(page.lines, containsAllInOrder(['Estimated tax', '18,450.500 KWD']));
     expect(page.lines, containsAllInOrder(['Credits applied', '30.000 KWD']));
     expect(page.lines, containsAllInOrder(['After credits', '18,420.500 KWD']));
+  });
+
+  testWidgets('each credit says whether it counts and why, and a limit how it was worked out', (
+    tester,
+  ) async {
+    final page = await open(tester, _position(over: {'credits': creditsOfATax()}));
+
+    expect(page.says('Tax paid in Exampleland'), isTrue);
+    expect(page.says('Only a part of it is counted, up to the limit.'), isTrue);
+    expect(page.lines, containsAllInOrder(['Counted', 'Not settled', 'Set aside']));
+    expect(page.says('Nobody has settled whether it may be taken.'), isTrue);
+    expect(page.says('It belongs to other days.'), isTrue);
+    expect(page.says('Limit for Exampleland'), isTrue);
+    expect(page.says('Claimed 500.000 KWD, counted 300.000 KWD.'), isTrue);
+    expect(page.says('The tax here on what was earned there: 3,000.000 KWD at 10%.'), isTrue);
+
+    final together = await open(tester, _position(over: {'credits': creditsOfATax(country: null)}));
+    expect(together.says('Limit for all other countries together'), isTrue);
+
+    final arabic = await open(tester, _position(over: {'credits': creditsOfATax()}), locale: 'ar');
+    expect(arabic.says('بلد المثال'), isTrue);
+    expect(arabic.driftingFigures(), isEmpty);
   });
 
   group('Registered for a tax in another country', () {

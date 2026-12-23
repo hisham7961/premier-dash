@@ -73,13 +73,24 @@ final readonly class RuleVerdict
      * The same answer left open, because what the rule was asked about may not be what it seems: a
      * first sale that nobody can say was the first. A plain no stays one, whatever is in doubt.
      *
-     * @param  string  $why  a fixed code, for the reason above
+     * @param  string  $why  a fixed code, for the reason above, with what nobody could say after a colon where that has a name
      */
     public function leftOpenBecause(string $why): self
     {
+        $unsaid = array_slice(explode(':', $why, 2), 1);
+
         return $this->isNo() ? $this : new self(
-            RuleEvaluator::UNKNOWN, $this->trace, $this->missing, [...$this->refused, $why], $this->unused,
+            RuleEvaluator::UNKNOWN, $this->trace, [...$this->missing, ...$unsaid], [...$this->refused, $why], $this->unused,
         );
+    }
+
+    /**
+     * A no to a duty that is not asked for yet or no more, whatever its conditions come to: a return
+     * for a time before the registration it begins with. The steps stay as they were walked.
+     */
+    public function notAskedFor(): self
+    {
+        return new self(RuleEvaluator::NO, $this->trace, $this->missing, $this->refused, $this->unused);
     }
 
     public function isYes(): bool

@@ -9,6 +9,7 @@ use App\Domain\Odoo\Exceptions\CircuitOpenException;
 use App\Domain\Odoo\Exceptions\OdooAuthenticationException;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\Exceptions\OdooTransportException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\Support\RedirectDestination;
@@ -130,6 +131,8 @@ final class CapabilityLadder
                 'قُبل مفتاح الواجهة لهذه القاعدة.',
             );
         } catch (OdooException $e) {
+            $e = self::orTheProtocolIsNotThere($provider, $e);
+
             return new self(self::stopAt($rungs, self::rungFor($e), $e));
         }
 
@@ -145,8 +148,8 @@ final class CapabilityLadder
 
         $rungs[self::VERSION] = $series === null
             ? self::fail(
-                'The server did not name its version to this key, so none is assumed.',
-                'لم يُسمِّ الخادم إصداره لهذا المفتاح، فلا يُفترَض أيٌّ منه.',
+                'The server did not say which version it is, so none is assumed. This stops nothing.',
+                'لم يذكر الخادم إصداره، فلا يُفترَض أيّ إصدار. لا يوقف ذلك شيئاً.',
             )
             : self::pass('Odoo reported series '.$series.'.', 'أبلغ أودو عن الإصدار '.$series.'.');
 
@@ -447,7 +450,7 @@ final class CapabilityLadder
          * `not_configured` is this platform having nothing to send.
          */
         $authentication = [
-            'auth', 'permission', 'not_configured', 'database_unknown',
+            'auth', 'permission', 'not_configured', 'database_unknown', 'protocol_not_there',
             ...RedirectDestination::ALL,
             // Rows written before the destination was read.
             'redirected',
@@ -456,6 +459,28 @@ final class CapabilityLadder
         return in_array($e->errorCode, $authentication, true)
             ? self::AUTHENTICATION
             : self::REACHABLE;
+    }
+
+    /**
+     * What stopped the first question, or what is behind it where the server has not got the protocol.
+     *
+     * An Odoo 17 does not know the address JSON-2 asks at, and answers as a server would that is no Odoo
+     * at all. It says to anybody which version it is, and that tells the two apart.
+     */
+    private static function orTheProtocolIsNotThere(OdooProvider $provider, OdooException $e): OdooException
+    {
+        if ($e->kind() !== 'endpoint_missing') {
+            return $e;
+        }
+
+        $series = ServerIdentity::readSeries($provider->version())['series'];
+
+        return OdooProtocol::existsIn($provider->name(), $series) ? $e : new OdooRequestException(
+            "This server says it is Odoo {$series}, and that version does not have the protocol it was asked in. "
+            .'Nothing was read.',
+            'protocol_not_there',
+            ['protocol' => $provider->name(), 'series' => $series, 'category' => 'protocol_not_there'],
+        );
     }
 
     /**

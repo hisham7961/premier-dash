@@ -94,6 +94,7 @@ final class AdviserDoors
             'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index',
             'legal.entities.tax-lateness', 'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index',
             'legal.entities.tax-provisions.index', 'legal.entities.tax-registers', 'legal.entities.tax-settlements.index',
+            'legal.entities.tax-withheld-abroad.index',
         ],
         'documents' => [
             'legal.documents.search', 'legal.entities.documents.index', 'legal.entities.documents.show',

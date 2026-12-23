@@ -224,6 +224,40 @@ test('privileged papers are asked for only by somebody who may read them, and no
     assert.ok(!text.includes('Mark a document as privileged'), 'an act that would be refused');
 });
 
+/** Without the marks that keep a figure whole in a line of Arabic. */
+const plain = (words) => words.replace(/[\u2066-\u2069]/g, '');
+
+test('marking a paper says how many redacted copies were marked with it, and each is named as one', async () => {
+    const paper = (over) => ({ id: 4, title: 'Advice', title_ar: 'رأي', classification_label: 'Legal opinion', classification_label_ar: 'رأي قانوني', privileged_by: 'Owner', privileged_at: '2026-12-17T09:00:00Z', privilege_reason: 'Written by counsel.', ...over });
+    let marked = [];
+    const given = (copies) => answers({
+        '/legal/entities/1/cases/3/privileged-documents': () => ({ data: marked }),
+        '/legal/entities/1/documents': { data: [{ id: 4, title: 'Advice', title_ar: 'رأي' }] },
+        'POST /legal/entities/1/documents/4/privilege': () => {
+            marked = [paper(), paper({ id: 9, title: 'Advice for the bank', is_redacted_copy: true })];
+
+            return { data: { ...paper(), redacted_copies_marked: copies } };
+        },
+    });
+    const mark = async (page) => {
+        await page.click('Mark a document as privileged');
+        assert.match(page.text(), /the redacted copies made from it are marked with it\./);
+        await page.fill('Document', '4');
+        await page.fill('Why it is privileged', 'Written by counsel.');
+        await page.click('Mark it');
+
+        return page.toasts();
+    };
+    const permissions = ['legal.view', 'legal.view_privileged', 'legal.manage_documents'];
+
+    const text = await read('/legal/cases/3', given(1), { permissions }, async (page) => assert.deepEqual((await mark(page)).map(plain), ['Redacted copies marked with it: 1']));
+    assert.match(text, /Advice for the bank ?A redacted copy ?Written by counsel\./);
+    assert.ok(!/Advice ?A redacted copy/.test(text));
+
+    marked = [];
+    await read('/legal/cases/3', given(0), { permissions }, async (page) => assert.deepEqual(await mark(page), []));
+});
+
 test('a reader without the names or the money sees the shape of the matter and that the rest is withheld', async () => {
     const hidden = (item) => ({ ...item, title: null, title_ar: null, masked: true, ...(item.step === 'penalty' ? { penalty: null, exposure_withheld: true } : {}) });
     const text = await read('/legal/cases/3', answers({

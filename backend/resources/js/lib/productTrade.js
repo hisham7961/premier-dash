@@ -15,15 +15,16 @@ import { decimalSign } from './money.js';
 /** A country as the register of places has it. One only the books know goes by the name it has everywhere. */
 export const soldTo = (country, locale) => (country.id === null ? countryName(country.code, locale) : inLocale(country, 'name', locale));
 
-/** `1,250 kg`, to the part of a unit it was counted to. No unit is named where the books name none. */
+/** `1,250 kg`, to the part of a unit it was counted to. Where the books name no unit, that is said. */
 export function quantityText(metric, { t, locale }) {
     if (!isAvailable(metric)) return t('metric.unavailable');
 
     const figure = plainDecimal(metric.value);
     const decimals = Math.min(3, figure.split('.')[1]?.length ?? 0);
     const [unit, ...others] = metric.meta?.units ?? [];
+    const counted = metric.meta?.units_unknown === true ? `(${t('metric.unitUnknown')})` : asWritten(unit);
 
-    return [formatNumber(figure, { locale, decimals }), others.length === 0 ? asWritten(unit) : ''].filter(Boolean).join(' ');
+    return [formatNumber(figure, { locale, decimals }), others.length === 0 ? counted : ''].filter(Boolean).join(' ');
 }
 
 /** Whether more went out than came back. A quantity that cannot be given was sold all the same. */

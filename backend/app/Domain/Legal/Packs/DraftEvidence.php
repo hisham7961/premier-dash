@@ -59,7 +59,7 @@ final readonly class DraftEvidence
      *
      * @param  array<string, mixed>  $input
      */
-    private function mayRead(array $input, LegalEntity $entity): bool
+    public function mayRead(array $input, LegalEntity $entity): bool
     {
         if (EntityAttribute::isProtected($input)) {
             return RegistrationDisclosure::visibleTo($this->reader)->opens((int) $entity->id, (string) ($input['registration'] ?? ''));

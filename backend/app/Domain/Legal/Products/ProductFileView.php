@@ -71,7 +71,7 @@ final readonly class ProductFileView
     public function full(ProductComplianceProfile $file, CarbonImmutable $asOf, User $reader): array
     {
         $file->loadMissing([
-            'legalEntity', 'jurisdiction', 'classifications.source.source', 'records.authority', 'parties.party', 'parties.site',
+            'legalEntity', 'jurisdiction', 'classifications.sourceVersion.source', 'records.authority', 'parties.party', 'parties.site',
             'importRestrictions.ruleVersion.rule', 'siteCertificateCoverages.certificate.site', 'formulation.ingredients', 'formulation.document:id',
             // Whether a paper is named depends on the companies its file arrived under.
             ...array_map(static fn (string $row): string => $row.'.document.'.LegalDocument::FILED_UNDER, [
@@ -263,8 +263,8 @@ final readonly class ProductFileView
             'scheme' => $class->scheme,
             'code' => $class->code,
             'source_version_id' => (int) $class->legal_source_version_id,
-            'source' => $class->source?->source?->name,
-            'source_url' => $class->source?->source?->url,
+            'source' => $class->sourceVersion?->source?->name,
+            'source_url' => $class->sourceVersion?->source?->url,
         ];
     }
 

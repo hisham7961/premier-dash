@@ -102,6 +102,11 @@ final class AgreementAndDividendDatesTest extends TestCase
         $day = $this->calendar($this->clerk)['entries'][0];
         self::assertSame(['2027-01-05', 'Loan from Example Sister'], [$day['on'], $day['title']['en']]);
         self::assertSame([null, true], [$this->calendar($this->readerOf($this->company))['entries'][0]['title'], $this->calendar($this->readerOf($this->company))['entries'][0]['is_title_withheld']]);
+
+        // The other side turns out to be an entity of the owner's own, which this clerk does not hold.
+        RelatedParty::query()->withoutLegalEntityScope()->update(['counterparty_legal_entity_id' => $this->theirs->id]);
+        $day = $this->calendar($this->clerk)['entries'][0];
+        self::assertSame(['2027-01-05', null, true], [$day['on'], $day['title'], $day['is_title_withheld']]);
     }
 
     #[Test]

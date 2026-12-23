@@ -183,6 +183,9 @@ final class RecordPage
         CashFlowAssumption::class => '/cash-flow',
     ];
 
+    /** What one company of a legal entity keeps, and another company of the same entity does not open. */
+    public const KEPT_BY_ONE_COMPANY = [ProductAdverseEvent::class, ProductComplianceProfile::class, ProductRecall::class];
+
     /** What a group of companies rests on, each read under the group. */
     public const OF_A_GROUP = [
         ConsolidationStructure::class => 'structures',
@@ -259,6 +262,20 @@ final class RecordPage
             $record instanceof Product => '/reorder?product='.$record->id,
             default => null,
         };
+    }
+
+    /**
+     * The page of what a piece of work is about.
+     *
+     * Work stays on the lists of whoever may see it when they turn to another company. What one company
+     * keeps opens on that company alone, so its address says which. It is made from the work itself,
+     * because from another company the record is out of view.
+     */
+    public static function ofWork(Task $task): ?string
+    {
+        return $task->company_id !== null && in_array($task->subject_type, self::KEPT_BY_ONE_COMPANY, true)
+            ? self::PAGES[$task->subject_type].$task->subject_id.'?company='.$task->company_id
+            : self::about($task->subject);
     }
 
     private static function partOf(Model $record): ?string

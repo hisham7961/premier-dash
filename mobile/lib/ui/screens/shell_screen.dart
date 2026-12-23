@@ -707,8 +707,8 @@ class _ShellScreenState extends State<ShellScreen> {
     );
   }
 
-  /// The tabs and the menu by their names, in the words of this business where it has its own. The
-  /// search does not find itself.
+  /// The tabs, the menu and what only Settings leads to by their names, in the words of this business
+  /// where it has its own. The search does not find itself.
   List<NamedPage> _named() {
     final strings = Strings.of(context);
     NamedPage called(String key, String group, void Function(BuildContext context) open) {
@@ -723,21 +723,26 @@ class _ShellScreenState extends State<ShellScreen> {
       );
     }
 
+    void Function(BuildContext) to(Widget Function() page) =>
+        (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page()));
+    final menu = _menu();
+    // Two of them have a row of their own in the menu, under the same name.
+    final inTheMenu = {
+      for (final (_, entries) in menu)
+        for (final (_, key, _, _) in entries) strings(key),
+    };
+
     return [
       for (final (name, _, _, _) in _tabs())
         called(name, 'nav.groupAnalytics', (_) {
           Navigator.of(context).popUntil((route) => route.isFirst);
           setState(() => _tab = name);
         }),
-      for (final (group, entries) in _menu())
+      for (final (group, entries) in menu)
         for (final (_, key, _, page) in entries)
-          if (key != 'nav.search')
-            called(
-              key,
-              group,
-              (context) =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
-            ),
+          if (key != 'nav.search') called(key, group, to(page)),
+      for (final (_, name, _, page) in administrationPages(widget.auth))
+        if (!inTheMenu.contains(strings(name))) called(name, 'settings.administration', to(page)),
     ];
   }
 

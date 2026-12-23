@@ -196,9 +196,20 @@ void main() {
               'privileged_by': 'Second reader',
               'privileged_at': '2026-12-22T16:52:52+00:00',
             },
+            {
+              'id': 9,
+              'title': 'Advice for the bank',
+              'title_ar': 'رأي للبنك',
+              'is_redacted_copy': true,
+              'privilege_reason': 'Written for this appeal.',
+              'privileged_by': 'Second reader',
+              'privileged_at': '2026-12-22T16:52:52+00:00',
+            },
           ];
 
-          return {'data': <String, Object?>{}};
+          return {
+            'data': {'id': 8, 'redacted_copies_marked': 1},
+          };
         },
       },
     );
@@ -212,6 +223,9 @@ void main() {
 
     expect(sent, {'reason': 'Written for this appeal.', 'legal_case_id': 3});
     expect(page.says('Written for this appeal.'), isTrue);
+    // The copies made from it went with it, and each is named as one.
+    expect(page.says('Redacted copies marked with it: 1'), isTrue);
+    expect(page.lines.where((line) => line == 'A redacted copy'), hasLength(1));
   });
 
   testWidgets('a stage asks for the day it needs, and sends only what it asked for', (

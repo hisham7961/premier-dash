@@ -62,6 +62,7 @@ class NotificationServiceProvider extends ServiceProvider
         NotificationTypes::LEGAL_RENEWAL_DUE,
         NotificationTypes::LEGAL_REGULATION_CHANGED,
         NotificationTypes::LEGAL_APPROVAL_PENDING,
+        NotificationTypes::DECISION_WAITING,
         NotificationTypes::LEGAL_MONITORING,
         NotificationTypes::LEGAL_SOURCE_UNREACHABLE,
         NotificationTypes::LEGAL_OFFICER,

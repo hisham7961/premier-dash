@@ -108,14 +108,8 @@ final class StockoutScanner
         $onHand = $this->currentBalance($productId, $context);
         $movements = $this->movements($productId, $from, $context);
 
-        if ($movements === null) {
-            return StockoutScan::notScanned(
-                'This product\'s goods movements are written in units that do not convert into '
-                    .'one another, so there is no single quantity to walk back. A balance cannot be '
-                    .'reconstructed from quantities that do not add.',
-                'حركات بضاعة هذا المنتج مكتوبة بوحدات لا تتحوّل إحداها إلى الأخرى، فلا كمية '
-                    .'واحدة للسير عكسياً بها. ولا يمكن إعادة بناء رصيد من كميات لا تُجمع.',
-            );
+        if ($movements instanceof StockoutScan) {
+            return $movements;
         }
 
         [$rows, $unit] = $movements;
@@ -155,11 +149,12 @@ final class StockoutScanner
     /**
      * Every completed movement from the window's start onwards, oldest first, as a net change.
      *
-     * Returns null where the quantities cannot be put on one scale.
+     * Answers why nothing was scanned where one of them has no quantity, or they cannot be put on
+     * one scale.
      *
-     * @return array{0: list<array{at: CarbonImmutable, delta: BigDecimal}>, 1: ?string}|null
+     * @return array{0: list<array{at: CarbonImmutable, delta: BigDecimal}>, 1: ?string}|StockoutScan
      */
-    private function movements(int $productId, CarbonImmutable $from, MetricContext $context): ?array
+    private function movements(int $productId, CarbonImmutable $from, MetricContext $context): array|StockoutScan
     {
         $toReference = UnitBasis::toReference('u');
         $usable = UnitBasis::usable('u');
@@ -192,6 +187,15 @@ final class StockoutScanner
         foreach ($rows as $row) {
             $delta = $this->delta($row);
 
+            if ($delta === null) {
+                return StockoutScan::notScanned(
+                    'Odoo has not said how much was moved in some of this product\'s goods movements, so '
+                        .'what was on the shelf before them cannot be worked out.',
+                    'لم يقل أودو كم بلغت الكمية المنقولة في بعض حركات بضاعة هذا المنتج، فلا يمكن حساب '
+                        .'ما كان على الرف قبلها.',
+                );
+            }
+
             if ($delta->isZero()) {
                 // An internal transfer between a company's own shelves, or a movement between two
                 // outside locations: the quantity on hand does not change, so neither does the
@@ -216,7 +220,13 @@ final class StockoutScanner
             $groups[(string) $row->grp] = true;
 
             if (count($groups) > 1) {
-                return null;
+                return StockoutScan::notScanned(
+                    'This product\'s goods movements are written in units that do not convert into '
+                        .'one another, so there is no single quantity to walk back. A balance cannot be '
+                        .'reconstructed from quantities that do not add.',
+                    'حركات بضاعة هذا المنتج مكتوبة بوحدات لا تتحوّل إحداها إلى الأخرى، فلا كمية '
+                        .'واحدة للسير عكسياً بها. ولا يمكن إعادة بناء رصيد من كميات لا تُجمع.',
+                );
             }
 
             $unit ??= $row->reference !== null ? (string) $row->reference : null;
@@ -234,19 +244,25 @@ final class StockoutScanner
      *
      * Read from the two location usages rather than from a direction column, because Odoo has no
      * direction column: a move is a pair of locations, and whether it is a receipt, a delivery, a
-     * transfer or a scrap is a statement about that pair. Both-internal nets to nothing.
+     * transfer or a scrap is a statement about that pair. Both-internal nets to nothing. Null where
+     * it crossed the shelf and how much of it did is not known.
      */
-    private function delta(object $row): BigDecimal
+    private function delta(object $row): ?BigDecimal
     {
-        $quantity = BigDecimal::of((string) ($row->quantity ?? '0'));
         $in = $row->dst === 'internal';
         $out = $row->src === 'internal';
 
-        return match (true) {
-            $in && ! $out => $quantity,
-            $out && ! $in => $quantity->negated(),
-            default => BigDecimal::zero(),
-        };
+        if ($in === $out) {
+            return BigDecimal::zero();
+        }
+
+        if ($row->quantity === null) {
+            return null;
+        }
+
+        $quantity = BigDecimal::of((string) $row->quantity);
+
+        return $in ? $quantity : $quantity->negated();
     }
 
     private function moment(string $at): CarbonImmutable
