@@ -7,7 +7,11 @@ namespace Tests\Feature\Access;
 use App\Domain\Access\Permissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use Tests\Support\KnocksOnDoors;
 use Tests\TestCase;
 
 /**
@@ -24,7 +28,20 @@ use Tests\TestCase;
  */
 final class PermissionCatalogueTest extends TestCase
 {
+    use KnocksOnDoors;
     use RefreshDatabase;
+
+    /** Where permissions are listed, described and handed out, and none is asked for. */
+    private const LISTS_THEM = ['Permissions.php', 'Roles.php', 'Engagement.php'];
+
+    /**
+     * The one nothing asks for, and why.
+     *
+     * @var array<string, string>
+     */
+    private const OPENS_NOTHING = [
+        Permissions::NOTIFICATIONS_MANAGE_RULES => 'Everybody decides on their own alerts and nobody on those of somebody else, so there is nothing for it to open.',
+    ];
 
     #[Test]
     public function every_declared_permission_exists_in_a_migrated_database(): void
@@ -111,6 +128,37 @@ final class PermissionCatalogueTest extends TestCase
             1,
             DB::table('permissions')->where('key', Permissions::FINANCE_PLAN_CASH)->count(),
             'running it again must not insert a second row',
+        );
+    }
+
+    /**
+     * A permission nothing asks for is a promise: somebody withholds it and believes a thing is closed.
+     */
+    #[Test]
+    public function every_permission_is_asked_for_by_an_address_or_in_the_code_behind_one(): void
+    {
+        $asked = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $asked = [...$asked, ...array_merge(...self::costsOf($route))];
+        }
+
+        $code = '';
+
+        foreach (File::allFiles(app_path()) as $file) {
+            $code .= in_array($file->getFilename(), self::LISTS_THEM, true) ? '' : $file->getContents();
+        }
+
+        foreach ((new ReflectionClass(Permissions::class))->getConstants() as $name => $key) {
+            if (is_string($key) && preg_match('/\bPermissions::'.$name.'\b/', $code) === 1) {
+                $asked[] = $key;
+            }
+        }
+
+        self::assertSame(
+            array_keys(self::OPENS_NOTHING),
+            array_values(array_diff(array_keys(Permissions::catalogue()), $asked)),
+            'a permission is declared and opens nothing. Ask for it where it belongs, or take it out of the catalogue',
         );
     }
 
