@@ -26,7 +26,7 @@ export function whereabouts(marks) {
     };
 }
 
-export function judge({ locale, theme, phone, signs, aName, mine, foreign }) {
+export function judge({ locale, theme, phone, signs, aName, letters }) {
     const faults = [];
     const other = [];
     const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -43,8 +43,11 @@ export function judge({ locale, theme, phone, signs, aName, mine, foreign }) {
     /* ── The page as a whole ────────────────────────────────────────────────────────────── */
 
     const root = document.documentElement;
+    // A page that is in the other language as a whole is one fault, and its words are judged in that one.
+    const spoken = letters[root.lang] ? root.lang : locale;
+    const { mine, foreign } = letters[spoken];
     if (root.lang !== locale) say('language', `the page says it is in "${root.lang}"`);
-    if (root.dir !== (locale === 'ar' ? 'rtl' : 'ltr')) say('language', `the page runs "${root.dir}"`);
+    if (root.dir !== (spoken === 'ar' ? 'rtl' : 'ltr')) say('language', `the page runs "${root.dir}"`);
     if (root.dataset.theme && root.dataset.theme !== theme) say('theme', `the page is drawn in "${root.dataset.theme}"`);
 
     const headings = [...document.querySelectorAll('h1')].filter(shown);
@@ -53,13 +56,14 @@ export function judge({ locale, theme, phone, signs, aName, mine, foreign }) {
 
     const wide = root.scrollWidth - window.innerWidth;
     if (wide > 1) {
+        // What is fixed to the window, or scrolls in a box of its own, widens nothing, and neither does what lies before the start of a line.
         const held = (el) => {
-            for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) if (styleOf(at).overflowX !== 'visible') return true;
+            for (let at = el; at && at !== document.body; at = at.parentElement) if (styleOf(at).position === 'fixed' || (at !== el && styleOf(at).overflowX !== 'visible')) return true;
             return false;
         };
         const out = [...document.body.querySelectorAll('*')].filter((el) => {
             const box = el.getBoundingClientRect();
-            return box.width > 0 && shown(el) && (box.right > window.innerWidth + 1 || box.left < -1) && !held(el);
+            return box.width > 0 && shown(el) && (root.dir === 'rtl' ? box.left < -1 : box.right > window.innerWidth + 1) && !held(el);
         });
         // The innermost of them is what pushes; those around it only follow.
         const pushes = out.find((el) => !out.some((inner) => inner !== el && el.contains(inner))) ?? null;
@@ -305,6 +309,7 @@ export function judge({ locale, theme, phone, signs, aName, mine, foreign }) {
 
     return {
         faults,
+        spoken,
         other,
         said,
         waits: [...document.querySelectorAll('[aria-busy="true"], .skeleton')].some(shown),
