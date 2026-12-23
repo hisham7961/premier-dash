@@ -139,6 +139,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
 use App\Http\Controllers\Api\V1\Legal\LegalPresenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalProductCaseLetterController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductFileController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
@@ -3986,6 +3987,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('claims/{claim}/verdicts', [LegalProductFileController::class, 'storeVerdict'])->name('verdicts.store');
                         });
                     });
+
+                // A letter to the authority about either, which costs what every letter costs.
+                Route::middleware('permission:legal.manage_documents')->whereNumber(['event', 'recall'])->group(function (): void {
+                    Route::post('product-adverse-events/{event}/letters', [LegalProductCaseLetterController::class, 'aboutAReport'])
+                        ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.letters.store');
+                    Route::post('product-recalls/{recall}/letters', [LegalProductCaseLetterController::class, 'aboutARecall'])
+                        ->name('product-recalls.letters.store');
+                });
 
                 Route::middleware('permission:legal.manage_obligations')
                     ->whereNumber(['event', 'recall', 'text'])

@@ -51,30 +51,22 @@ final readonly class ProductCaseDuties
     }
 
     /**
-     * The authority a letter about this case goes to: the one named by the rule behind a duty that
-     * certainly applies, where it is on record for that place. Nobody is guessed at.
+     * The authority the rule behind a duty names, where it is on record for that place. Nobody is
+     * guessed at.
      */
-    public function authorityFor(ProductAdverseEvent|ProductRecall $case): ?LegalAuthority
+    public static function authorityOf(LegalObligation $duty): ?LegalAuthority
     {
         $plain = static fn (mixed $name): string => mb_strtolower(trim(Folded::text((string) $name)));
+        $outcome = (array) $duty->determinedByVersion?->outcome;
+        $names = array_filter([$plain($outcome['authority'] ?? ''), $plain($outcome['authority_ar'] ?? '')]);
+        $places = array_map(static fn (Jurisdiction $place): int => (int) $place->id, $duty->jurisdiction?->lineage() ?? []);
 
-        foreach ($this->begunBy($case)->where('applicability', 'yes') as $duty) {
-            $outcome = (array) $duty->determinedByVersion?->outcome;
-            $names = array_filter([$plain($outcome['authority'] ?? ''), $plain($outcome['authority_ar'] ?? '')]);
-            $places = array_map(static fn (Jurisdiction $place): int => (int) $place->id, $duty->jurisdiction?->lineage() ?? []);
-            $found = $names === [] ? null : LegalAuthority::query()->whereIn('jurisdiction_id', $places)->orderBy('id')->get()
-                ->first(static fn (LegalAuthority $one): bool => array_intersect($names, [$plain($one->name), $plain($one->name_ar)]) !== []);
-
-            if ($found instanceof LegalAuthority) {
-                return $found;
-            }
-        }
-
-        return null;
+        return $names === [] ? null : LegalAuthority::query()->whereIn('jurisdiction_id', $places)->orderBy('id')->get()
+            ->first(static fn (LegalAuthority $one): bool => array_intersect($names, array_filter([$plain($one->name), $plain($one->name_ar)])) !== []);
     }
 
     /** @return Collection<int, LegalObligation> */
-    private function begunBy(ProductAdverseEvent|ProductRecall $case): Collection
+    public function begunBy(ProductAdverseEvent|ProductRecall $case): Collection
     {
         return LegalObligation::query()
             ->where('legal_entity_id', $case->legal_entity_id)

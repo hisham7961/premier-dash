@@ -17,6 +17,7 @@ use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Products\WordsAboutAPerson;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -24,8 +25,11 @@ use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentExtraction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductRecall;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -59,11 +63,18 @@ final class CorrespondenceThread
         'stated_amount', 'stated_currency', 'requested_action_ar',
     ];
 
+    /** What a letter of ours is about, beside a letter it answers. Whoever opens it says so once. */
+    private const CASES = ['product_adverse_event_id', 'product_recall_id'];
+
+    /** A letter about a report of harm repeats something the report keeps about a person. */
+    public const ABOUT_A_PERSON = 'about_a_person:text';
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
         private readonly DocumentRegister $documents,
+        private readonly WordsAboutAPerson $words,
         private readonly NoticeReading $reading = new NoticeReading,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
@@ -96,6 +107,11 @@ final class CorrespondenceThread
         $columns = $this->writable($attributes);
         // An authority is somewhere, so naming it names the place whose clock and law these are.
         $columns['jurisdiction_id'] ??= LegalAuthority::query()->whereKey($columns['authority_id'] ?? null)->value('jurisdiction_id');
+        $columns = [...$columns, ...$this->caseOf($columns)];
+
+        if ($this->tellsOfThePerson(new LegalCorrespondence($columns), $columns + ['note' => $attributes['note'] ?? null], $by)) {
+            return [null, [self::ABOUT_A_PERSON]];
+        }
 
         if ($incoming && ($columns['legal_document_id'] ?? null) !== null) {
             $columns = [...$columns, ...$this->reading->proposals(LegalDocument::query()->findOrFail($columns['legal_document_id']), $columns)];
@@ -112,6 +128,7 @@ final class CorrespondenceThread
                 'direction' => (string) $letter->direction,
                 'classification' => (string) $letter->classification,
                 'state' => $opensAt,
+                ...array_filter($letter->only(self::CASES)),
             ], $by);
 
             return $letter;
@@ -145,6 +162,15 @@ final class CorrespondenceThread
             }
 
             $problems = $this->problemsWith([...$held->attributesToArray(), ...$changes], (int) $held->legal_entity_id, $changes);
+
+            if ($held->isAboutACase() && array_key_exists('company_id', $changes) && (int) $changes['company_id'] !== (int) $held->company_id) {
+                // Read by whoever holds that company, so it would show the case to people who may not open it.
+                $problems[] = 'belongs_to_its_case:company';
+            }
+
+            if ($problems === [] && $this->tellsOfThePerson($held, $changes, $by)) {
+                $problems[] = self::ABOUT_A_PERSON;
+            }
 
             if ($problems !== []) {
                 return [null, $problems];
@@ -233,6 +259,10 @@ final class CorrespondenceThread
                 ! $sending && $approvalId !== null ? 'not_applicable:approval' : null,
             ]));
 
+            if ($problems === [] && $this->tellsOfThePerson($held, [...$given, 'note' => $note], $by)) {
+                $problems[] = self::ABOUT_A_PERSON;
+            }
+
             if ($problems !== []) {
                 return [null, $problems];
             }
@@ -309,6 +339,8 @@ final class CorrespondenceThread
             'subject' => (string) $thread->subject,
             'subject_ar' => (string) $thread->subject_ar,
             'requested_action' => $thread->requested_action,
+            // Only where there is one: a line more would undo every approval given to another letter.
+            ...array_map(intval(...), array_filter($thread->only(self::CASES), static fn (mixed $id): bool => $id !== null)),
             'text' => $draft === null ? null : [
                 'version' => (int) $draft->version,
                 'sha256' => (string) $draft->text_sha256,
@@ -432,10 +464,20 @@ final class CorrespondenceThread
             }
 
             // Somebody is asked to let these papers go, so each is looked at and not taken on trust.
-            $unfit = collect($this->enclosures($held))->flatMap(fn (LegalDocument $paper): array => $this->documents->verifyBytes($paper)[1])->unique();
+            $papers = $this->enclosures($held);
+            $unfit = collect($papers)->flatMap(fn (LegalDocument $paper): array => $this->documents->verifyBytes($paper)[1])->unique();
 
             if ($unfit->isNotEmpty()) {
                 return [null, $unfit->values()->all()];
+            }
+
+            // Looked at again: more can have been written about the person since the words were saved.
+            if ($this->tellsOfThePerson($held, ['note' => $note, ...self::wordsOf((array) $draft?->paragraphs)] + $held->attributesToArray(), $by)) {
+                return [null, [self::ABOUT_A_PERSON]];
+            }
+
+            if ($held->isAboutACase() && $this->words->repeatInLetter($held, self::wordsIn($papers), $by)) {
+                return [null, ['about_a_person:enclosure']];
             }
 
             $payload = $this->payloadFor($held);
@@ -465,6 +507,79 @@ final class CorrespondenceThread
 
             return [$approval, $problems];
         });
+    }
+
+    /**
+     * Every word of some paragraphs, with what a gap is about and the passages they quote.
+     *
+     * @param  list<array<string, mixed>>  $paragraphs
+     * @return list<string|null>
+     */
+    public static function wordsOf(array $paragraphs): array
+    {
+        return collect($paragraphs)->flatMap(static fn (array $paragraph): array => [
+            $paragraph['text'] ?? null, $paragraph['text_ar'] ?? null, $paragraph['about']['title'] ?? null, $paragraph['about']['title_ar'] ?? null,
+            ...array_column($paragraph['rests_on'] ?? [], 'quote'),
+        ])->all();
+    }
+
+    /**
+     * Which papers of a letter nobody could read, so that nobody has looked in them for what a report
+     * of harm keeps about a person.
+     *
+     * @return list<LegalDocument>
+     */
+    public function papersNobodyRead(LegalCorrespondence $letter): array
+    {
+        return ! $letter->isOutgoing() || $letter->reportBehind() === null ? [] : array_values(array_filter(
+            $this->enclosures($letter), static fn (LegalDocument $paper): bool => trim((string) self::readingOf($paper)?->text) === '',
+        ));
+    }
+
+    /**
+     * What stands in some papers and on their records.
+     *
+     * @param  list<LegalDocument>  $papers
+     * @return list<string|null>
+     */
+    private static function wordsIn(array $papers): array
+    {
+        return collect($papers)->flatMap(static fn (LegalDocument $paper): array => [
+            $paper->title, $paper->title_ar, $paper->reference, self::readingOf($paper)?->text,
+        ])->all();
+    }
+
+    private static function readingOf(LegalDocument $paper): ?LegalDocumentExtraction
+    {
+        return LegalDocumentExtraction::query()->where('legal_document_id', $paper->id)->orderByDesc('version')->first();
+    }
+
+    /** @param  array<int|string, mixed>  $said */
+    private function tellsOfThePerson(LegalCorrespondence $letter, array $said, ?User $by): bool
+    {
+        // The days, the numbers of records and the currency are nobody's.
+        $words = array_filter($said, static fn (mixed $one, int|string $field): bool => is_string($one)
+            && (is_int($field) || in_array($field, ['subject', 'subject_ar', 'authority_reference', 'requested_action', 'requested_action_ar', 'note', 'proof_reference', 'proof_party'], true)), ARRAY_FILTER_USE_BOTH);
+
+        return $by !== null && $letter->isAboutACase() && $this->words->repeatInLetter($letter, array_values($words), $by);
+    }
+
+    /**
+     * What a letter is about, from whoever opens it or from the letter it answers: an answer to a
+     * question about a case is about that case, and so is the question.
+     *
+     * @param  array<string, mixed>  $columns
+     * @return array<string, mixed>
+     */
+    private function caseOf(array $columns): array
+    {
+        if (array_filter(array_intersect_key($columns, array_flip(self::CASES))) !== []) {
+            return [];
+        }
+
+        $answered = isset($columns['replies_to_id']) ? LegalCorrespondence::query()->find((int) $columns['replies_to_id']) : null;
+
+        return $answered === null || ! $answered->isAboutACase() ? [] : [...$answered->only(self::CASES), 'company_id' => (int) $answered->company_id];
     }
 
     /**
@@ -995,6 +1110,13 @@ final class CorrespondenceThread
             $problems[] = 'unknown:replies_to';
         }
 
+        foreach (['product_adverse_event_id' => ProductAdverseEvent::class, 'product_recall_id' => ProductRecall::class] as $key => $case) {
+            // In the companies whoever asks holds: the scope of either record sees to that.
+            if ($id($key) !== null && ! $case::query()->whereKey($id($key))->where('legal_entity_id', $entityId)->where('company_id', $id('company_id'))->exists()) {
+                $problems[] = 'unknown:case';
+            }
+        }
+
         return $problems;
     }
 
@@ -1109,7 +1231,7 @@ final class CorrespondenceThread
             'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
             ...array_intersect_key($attributes, array_flip([
                 ...self::CHANGEABLE,
-                'legal_entity_id', 'direction', 'replies_to_id',
+                'legal_entity_id', 'direction', 'replies_to_id', ...self::CASES,
                 'requested_action', 'requested_action_citation', 'requested_action_confidence',
                 'response_due_state', 'response_due_at', 'response_due_zone', 'response_due_citation', 'response_due_confidence',
                 'response_period_days', 'response_period_day_type', 'response_period_runs_from',

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Documents\Reading\Folded;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
@@ -68,6 +69,19 @@ final readonly class WordsAboutAPerson
         ], actor: $by, companyId: (int) $report->company_id);
 
         return true;
+    }
+
+    /**
+     * The same for a letter of ours about a report or about the recall it led to. A letter that came is
+     * kept as it came, and one about anything else has nobody to protect here.
+     *
+     * @param  list<string|null>  $texts
+     */
+    public function repeatInLetter(LegalCorrespondence $letter, array $texts, User $by): bool
+    {
+        $report = $letter->isOutgoing() ? $letter->reportBehind() : null;
+
+        return $report !== null && $this->repeat($report, $texts, $letter->exists ? $letter : $report, $by);
     }
 
     /** @param  list<string|null>  $texts */

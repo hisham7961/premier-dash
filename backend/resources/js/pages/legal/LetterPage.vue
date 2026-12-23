@@ -89,6 +89,7 @@ const LABELS = {
     open: 'legal.letter.reply.open',
     prepare: 'legal.letter.reply.prepare',
     write: 'legal.letter.write.title',
+    writeOwn: 'legal.letter.write.titleOwn',
     ask: 'legal.letter.approval.ask',
     decide: 'legal.letter.approval.decide',
     send: 'legal.letter.send.record',
@@ -112,7 +113,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
   <LegalPage :title="title" :subtitle="subtitle" whose>
     <template #actions>
       <template v-if="letter && !writing">
-        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step]) }}</UiButton>
+        <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step === 'write' && letter.replies_to_id === null ? 'writeOwn' : step]) }}</UiButton>
         <UiButton v-if="events.length > 0" variant="secondary" @click="moving = 'event'">{{ t(events.length === 1 ? `legal.letter.move.to.${events[0]}` : 'legal.letter.move.title') }}</UiButton>
         <UiButton v-if="mayRevise" variant="ghost" @click="revising = true">{{ t('legal.letter.reply.revise') }}</UiButton>
       </template>
