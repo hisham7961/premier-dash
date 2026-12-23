@@ -155,7 +155,9 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
     }
 
     if (state !== 'ordinary') {
-        heldBack(state, { said: look.said, waits: look.waits }, note);
+        // A page that asked for nothing has nothing to say of it.
+        const of = look.held.map((path) => path.replace('/api/v1', '')).join(', ');
+        if (of !== '') heldBack(state, { said: look.said, waits: look.waits }, (kind, what, place) => note(kind, `${what}: ${of}`, place));
     } else {
         if (look.waits) note('waits', 'the page goes on waiting, and every answer has come');
         // What would have been sent was not, so that the page says it failed is the walk's own doing.
@@ -315,7 +317,7 @@ async function tour() {
     }
 
     const seen = new Set(views.flatMap(({ classes }) => classes));
-    if (whole) for (const [name, file] of CLASSES) if (name.endsWith('Screen') && !seen.has(name)) faults.push({ kind: 'closed', what: `nothing led to ${name}: the demonstration has no record of this kind, or no page and no address opens it`, file, at: null, theme: null, address: name, page: name, name, reader: readers[0], language: corners[0].language, width: null, state: 'ordinary' });
+    if (whole && flags.press !== 'none') for (const [name, file] of CLASSES) if (name.endsWith('Screen') && !seen.has(name)) faults.push({ kind: 'closed', what: `nothing led to ${name}: the demonstration has no record of this kind, or no page and no address opens it`, file, at: null, theme: null, address: name, page: name, name, reader: readers[0], language: corners[0].language, width: null, state: 'ordinary' });
     rmSync(LOOKS, { recursive: true, force: true });
 }
 
