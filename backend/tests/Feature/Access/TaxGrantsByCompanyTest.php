@@ -29,7 +29,6 @@ use App\Models\UserCompanyPermission;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\LinksALegalEntity;
@@ -203,7 +202,7 @@ final class TaxGrantsByCompanyTest extends TestCase
         $this->give([P::TAX_VIEW_REGISTRATIONS, P::TAX_EXPORT]);
         $this->give([P::TAX_VIEW_REGISTRATIONS], $this->second);
         $this->ask('POST', 'exports?companies=all', ['report' => 'legal_licences', 'format' => 'csv', 'companies' => 'all'])->assertSuccessful();
-        $written = (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->sole()->file_path);
+        $written = (string) ReportExport::query()->sole()->file()?->contents();
 
         self::assertStringContainsString(self::GIVEN, $written);
         self::assertStringNotContainsString(self::NOT_GIVEN, $written);

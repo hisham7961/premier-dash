@@ -14067,6 +14067,9 @@ export default {
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
                 },
+                platform_files: {
+                    sealed: 'تشفير الملفات المحفوظة الأقدم',
+                },
                 platform_installation: {
                     settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',
                     upgraded: 'ترقية التثبيت إلى إصدار جديد',

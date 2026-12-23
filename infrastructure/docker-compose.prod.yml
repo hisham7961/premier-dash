@@ -144,6 +144,10 @@ x-app-base: &app-base
     # Key files that are handed over as files and not as variables: the push service's is one.
     # Empty until somebody puts one there, and never committed.
     - ./secrets:/run/premier:ro
+  # Where a file lies before it is encrypted: an upload on its way in, a page the browser prints, a
+  # scan while it is read. In memory and not on a disk, and gone with the container. It takes only as
+  # much as lies there, and never more than this for each container.
+  tmpfs: ['/tmp:size=1g,mode=1777']
   # `default` for the business stack, `ai` to reach the model gateway when it is running. The
   # gateway publishes no port; this network is the only way to it.
   networks: [default, ai]
