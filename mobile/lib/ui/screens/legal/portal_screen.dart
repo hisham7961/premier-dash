@@ -20,6 +20,7 @@ import 'act_sheet.dart';
 import 'advice_screens.dart';
 import 'adviser_pieces.dart';
 import 'compliance_pieces.dart';
+import 'compliance_reports.dart';
 import 'document_screen.dart';
 import 'legal_modules.dart';
 import 'legal_view.dart' show ChoiceCell;
@@ -59,6 +60,8 @@ class PortalScreen extends StatefulWidget {
     return switch (PortalPart.at(address)) {
       final part? => PortalPartScreen(desk: desk, part: part),
       _ when question != null => ReviewScreen(desk: desk, id: int.parse(question)),
+      _ when address == '/legal/portal/reports' && (auth.user?.engagedIn('reports') ?? false) =>
+        PortalReportsScreen(desk: desk),
       _ => PortalScreen(auth: auth, filters: filters),
     };
   }
@@ -220,13 +223,19 @@ class _Start extends StatelessWidget {
       for (final row in requests)
         if (row['state'] != 'answered') row,
     ];
-    final pages = [
+    final reader = desk.auth.user!;
+    final pages = <(String, Widget Function())>[
       for (final group in legalNavigation(
-        desk.auth.user!.can,
-        off: desk.auth.user!.partsOff,
-        engagedFor: desk.auth.user!.engagedFor,
+        reader.can,
+        off: reader.partsOff,
+        engagedFor: reader.engagedFor,
       ).values)
-        ...group,
+        for (final module in group)
+          (strings('legal.modules.${module.name}'), () => module.screen(desk.auth, desk.filters)),
+      // They belong to two parts of the center. With both turned off there is nothing to ask.
+      if (reader.engagedIn('reports') &&
+          !const {'controls', 'technology'}.every(reader.partsOff.contains))
+        (t('tabs.reports'), () => PortalReportsScreen(desk: desk)),
     ];
     final contacts = rowsOf(start['contacts']);
 
@@ -280,11 +289,8 @@ class _Start extends StatelessWidget {
             title: t('pages.title'),
             note: t('pages.body', {'entity': named(nameOf(strings, start['entity']))}),
             rows: [
-              for (final module in pages.take(shown))
-                RowTile(
-                  title: strings('legal.modules.${module.name}'),
-                  onTap: () => _open(context, module.screen(desk.auth, desk.filters)),
-                ),
+              for (final (title, page) in pages.take(shown))
+                RowTile(title: title, onTap: () => _open(context, page())),
             ],
             foot: more,
           ),
@@ -312,6 +318,39 @@ class _Start extends StatelessWidget {
           ],
         ),
     ];
+  }
+}
+
+/// What the registers of the business hold, asked as a report, where the engagement opens that.
+class PortalReportsScreen extends StatelessWidget {
+  const PortalReportsScreen({super.key, required this.desk});
+
+  final Desk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
+      body: SectionedPage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            RecordHead(title: nameOf(strings, desk.entity) ?? ''),
+            ReportsPanel(
+              ComplianceDesk(
+                auth: desk.auth,
+                filters: desk.filters,
+                workspace: LegalModule.controls,
+                entity: desk.entity,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
