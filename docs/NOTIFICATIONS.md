@@ -57,6 +57,7 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
+| `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -179,9 +180,13 @@ the morning; `push_result` says `quiet_hours`. It is not queued for later either
 about something six hours old is noise, and the alert has already been delivered to the one
 place that always works.
 
-A recovery of an account is the exception. It is sent at any hour, by every channel that is
+A recovery of an account is an exception. It is sent at any hour, by every channel that is
 connected and past the daily cap, to the devices it has just signed out as well, because the person
 has to be able to stop it while it is going on (`urgent` in the catalogue).
+
+Serious harm from a product and a recall are the other one, because a law can count the time to report
+them in hours. The notice names the case and how serious it was said to be. The product, the country
+and the person are read on the page.
 
 ### The daily cap
 

@@ -13995,6 +13995,8 @@ export default {
                     product_adverse_event_recorded: 'سُجّل بلاغ ضرر من منتج',
                     product_adverse_event_opened: 'اطُّلع على بلاغ ضرر من منتج',
                     product_adverse_event_moved: 'انتقل بلاغ ضرر من منتج إلى مرحلة أخرى',
+                    product_adverse_event_corrected: 'صُحّح بلاغ ضرر من منتج',
+                    product_words_about_a_person_refused: 'رُفض نص لأنه يكرر شيئاً عن شخص',
                     product_recall_opened: 'فُتح سحب منتج من السوق',
                     product_recall_extended: 'وُسّع سحب منتج من السوق',
                     product_recall_moved: 'انتقل سحب منتج من السوق إلى مرحلة أخرى',

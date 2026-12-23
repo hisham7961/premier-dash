@@ -178,6 +178,7 @@ use App\Models\LegalTaxRefundStep;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
@@ -319,6 +320,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
         yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
         yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product adverse event corrected' => [ProductAdverseEventChange::class, 'legal_entity_id'];
         yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
         yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
         yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
@@ -2738,6 +2740,10 @@ final class LegalEntityIsolationTest extends TestCase
         $event = $write(ProductAdverseEvent::class, $ofTheProduct + [
             'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
             'severity' => 'not_known', 'state' => 'recorded',
+        ]);
+        $write(ProductAdverseEventChange::class, $entity + [
+            'product_adverse_event_id' => (int) $event->id, 'changes' => ['severity' => ['from' => 'serious', 'to' => 'not_known']],
+            'reason' => 'A fixture reason', 'recorded_at' => now(),
         ]);
         $recall = $write(ProductRecall::class, $ofTheProduct + [
             'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',

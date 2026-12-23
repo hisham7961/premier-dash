@@ -66,6 +66,7 @@ class NotificationServiceProvider extends ServiceProvider
         NotificationTypes::LEGAL_OFFICER,
         NotificationTypes::LEGAL_ADVISER_REQUEST,
         NotificationTypes::LEGAL_WORK_GIVEN,
+        NotificationTypes::LEGAL_PRODUCT_CASE,
     ];
 
     public function register(): void

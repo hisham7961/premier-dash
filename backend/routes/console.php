@@ -159,8 +159,9 @@ Schedule::command('premier:escalate-guardrail-holds')
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
 // at an hour each entity chose, on its own clock, so what a run left is told here too. And whoever is
-// given something to do hears of it within the hour.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given')
+// given something to do hears of it within the hour. Serious harm and a recall are told when they are
+// recorded; one whose notice did not get through then is told here.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')

@@ -78,6 +78,9 @@ final class NotificationTypes
     /** Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. */
     public const LEGAL_WORK_GIVEN = 'legal_work_given';
 
+    /** A product seriously harmed somebody, or product is being taken back from the market. */
+    public const LEGAL_PRODUCT_CASE = 'legal_product_case';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -422,6 +425,24 @@ final class NotificationTypes
                 'push_body_ar' => 'أُسند عمل وينتظر من يتولاه.',
                 // Not said to be about one legal entity: work on a company's books or on an official text is about none.
                 'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            ],
+            self::LEGAL_PRODUCT_CASE => [
+                'name' => 'Serious harm or a recall',
+                'name_ar' => 'ضرر خطير أو استرداد منتج',
+                // Whoever answers for the duties of the company, because a law can give days from it.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                // Some laws count it in hours.
+                'urgent' => true,
+                'thresholds' => [],
+                'description' => 'A report that a product seriously harmed somebody was recorded, or a recall was opened. It is sent at once, at any hour.',
+                'description_ar' => 'سُجّل بلاغ بأن منتجًا ألحق بأحد ضررًا خطيرًا، أو فُتحت حالة استرداد. يُرسل فورًا وفي أي ساعة.',
+
+                // Which product, how serious and who was hurt are read on the page.
+                'push_body' => 'Something about a product needs you now.',
+                'push_body_ar' => 'أمر يتعلق بأحد المنتجات يحتاج إليك الآن.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
             ],
             self::LEGAL_WORK_HEALTH => [
                 'name' => 'Legal work in trouble',
