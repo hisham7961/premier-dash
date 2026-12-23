@@ -213,10 +213,10 @@ class CashFlowController extends Controller
                 ],
                 // Whoever enters a plan approves it as well, unless the business has asked for two people.
                 'needs_somebody_else' => ApprovalOperation::needsASecondPerson(ApprovalOperation::PLANNED_CASH_APPROVE),
-                'local_only' => 'A planning assumption is entered here and lives here. Nothing is '
-                    .'written to Odoo and no accounting record is created.',
-                'local_only_ar' => 'افتراض التخطيط يُدخَل هنا ويبقى هنا. فلا شيء يُكتب في أودو '
-                    .'ولا يُنشَأ أي قيد محاسبي.',
+                'local_only' => 'What is planned here stays here. Nothing is written to Odoo and no '
+                    .'accounting record is created.',
+                'local_only_ar' => 'ما يُخطَّط هنا يبقى هنا. فلا شيء يُكتب في أودو ولا يُنشَأ أي قيد '
+                    .'محاسبي.',
             ],
         ]);
     }
@@ -313,6 +313,7 @@ class CashFlowController extends Controller
 
         return array_map(static fn (PlanningAssumption $plan): array => [
             ...$plan->jsonSerialize(),
+            'currency_decimals' => CurrencyPrecision::for($plan->currency),
             'decision_note' => $notes[$plan->id] ?? null,
             'waiting' => $waiting[$plan->id] ?? null,
         ], $plans);

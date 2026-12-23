@@ -94,7 +94,8 @@ class ReorderController extends Controller
                     $kept,
                     static fn (ReorderRecommendation $r): bool => $r->actionable(),
                 )),
-                'by_risk' => $this->byRisk($kept),
+                // What choosing a band would show, so it is counted before one is chosen.
+                'by_risk' => $this->byRisk($this->filtered($recommendations, [], $request->actionableOnly())),
                 'estimated_cost' => ReorderRecommendation::totalByCurrency($kept),
                 'company_budgets' => $budgets['companies'],
                 /*
