@@ -86,6 +86,8 @@ final class MissingFacts
 
     public const COMPLETE_THE_CASE = 'complete_the_case';
 
+    public const LOOK_AT_ITS_REGISTRATIONS = 'look_at_its_tax_registrations';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
@@ -94,7 +96,7 @@ final class MissingFacts
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
         self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM, self::ASK_THE_AUTHORITY,
         self::SAY_WHAT_IT_SELLS, self::DESCRIBE_THE_DOCUMENTS, self::FILE_THE_PRODUCTS, self::COMPLETE_SUPPLIERS,
-        self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE,
+        self::ASK_WHO_OWES_THE_TAX, self::COMPLETE_THE_CASE, self::LOOK_AT_ITS_REGISTRATIONS,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -149,9 +151,8 @@ final class MissingFacts
         // What the entity itself is.
         'no_legal_form_is_recorded' => self::RECORD,
         'it_is_recorded_only_for_a_wider_place' => self::COMPLETE,
-        'it_is_recorded_only_for_a_part_of_the_period' => self::COMPLETE,
-        'the_register_and_the_tax_settings_disagree' => self::COMPLETE,
         'its_registration_is_suspended' => self::ASK_THE_AUTHORITY,
+        'its_tax_registrations_do_not_settle_it' => self::LOOK_AT_ITS_REGISTRATIONS,
         'no_rule_in_force_names_the_forms_of_company' => self::APPROVE_RULE,
         'no_rule_in_force_names_this_form' => self::APPROVE_RULE,
         'two_rules_on_forms_claim_the_day' => self::CORRECT_RULE,
@@ -232,14 +233,20 @@ final class MissingFacts
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';
 
-    /** Nor is one to register for a tax by somebody who is registered for it. */
+    /**
+     * Nor is one to register for a tax, where no last day is counted: the limit asks nothing of the entity,
+     * or it is registered. Which of the two is told where registrations are, and a duty is read by more people.
+     */
+    public const NO_LAST_DAY = 'no_last_day_to_register_is_counted';
+
+    /** What the audit of earlier years says of a limit in a year the entity was registered in. */
     public const REGISTERED = 'it_is_registered_for_this_tax_there';
 
     /** Why a duty has no date, where nobody has to do anything about that. */
-    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::REGISTERED];
+    public const NOTHING_IS_MISSING = [self::RUNS_ON, self::NO_LAST_DAY, self::REGISTERED];
 
     private const ON_THE_ENTITY = [
-        self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
+        self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY, self::LOOK_AT_ITS_REGISTRATIONS,
     ];
 
     /**
