@@ -327,6 +327,172 @@ void main() {
     expect(page.says('Now showing Second Trading'), isTrue);
   });
 
+  // ─── Whose account it is ───
+
+  Future<LegalScreen> adviserPage(
+    WidgetTester tester,
+    Object answer, [
+    Map<String, Object> more = const {},
+  ]) => openLegalScreen(
+    tester,
+    LegalModule.advisors,
+    permissions: looksAfterAdvisers,
+    page: (auth, filters) => AdviserScreen(auth: auth, filters: filters, id: 41),
+    answers: {'$_people/41': answer, ...more},
+  );
+
+  testWidgets('a colleague says that the account is theirs and how they know, and takes it back', (
+    tester,
+  ) async {
+    const how = 'I rang them at their office, and they said that they had opened it.';
+    const linked = 'A Google account that was linked to this one opens it as well.';
+    var given = const <Json>[];
+    final page = await adviserPage(
+      tester,
+      (Asked _) => oneAdviser(
+        given: given,
+        linked: [worded(linked, 'يفتحه حساب آخر.')],
+        cannotVouch: [
+          if (given.isNotEmpty)
+            {'key': 'you_vouch_already', ...worded('You have confirmed this already.', 'أكّدته.')},
+        ],
+      ),
+      {
+        'POST $_people/41/vouching': (201, {'data': adviser(), 'meta': const <String, Object?>{}}),
+        'POST $_people/41/vouching/withdrawal': {
+          'data': adviser({'vouched': false}),
+          'meta': const <String, Object?>{},
+        },
+      },
+    );
+    expect(page.reads([en('legal.adviser.vouch.title'), 'A signature rests on it.']), isTrue);
+    expect(page.says(en('legal.adviser.vouch.none')), isTrue);
+    expect(page.times(linked), 1);
+    expect(page.lines, isNot(contains(en('legal.adviser.vouch.takeBack'))));
+
+    await page.tap(en('legal.adviser.vouch.act'));
+    // What to ask them stands above the answer, with what else opens the account.
+    expect(page.says(en('legal.adviser.vouch.body')), isTrue);
+    expect(page.times(linked), 2);
+    await page.enter(en('legal.adviser.vouch.how'), how);
+    given = [
+      {'id': 3, 'by': 'Hana Example', 'at': '2026-12-22T09:00:00Z', 'how': how},
+    ];
+    await page.tap(en('legal.adviser.vouch.act'));
+
+    expect(page.sent('POST', '$_people/41/vouching'), {'how': how});
+    expect(
+      page.reads([
+        en('legal.adviser.vouch.by', {'who': 'Hana Example'}),
+        how,
+      ]),
+      isTrue,
+    );
+    // They are not told that they did, and are not asked to do it again.
+    expect(page.says('You have confirmed this already.'), isFalse);
+    expect(page.lines, isNot(contains(en('legal.adviser.vouch.act'))));
+
+    await page.tap(en('legal.adviser.vouch.takeBack'));
+    expect(page.says('Salem Example cannot be asked for a signature'), isTrue);
+    await page.enter(en('legal.adviser.why'), 'The number was not theirs.');
+    given = const [];
+    await page.tap(en('legal.adviser.vouch.takeBack'));
+
+    expect(page.sent('POST', '$_people/41/vouching/withdrawal'), {
+      'reason': 'The number was not theirs.',
+    });
+    expect(page.lines, contains(en('legal.adviser.vouch.act')));
+  });
+
+  testWidgets('whoever let them in reads why somebody else says it, and what ended the last word', (
+    tester,
+  ) async {
+    final page = await adviserPage(
+      tester,
+      oneAdviser(
+        ended: {
+          ...worded('It ended when a new link was made.', 'انتهى حين أُنشئ رابط جديد.'),
+          'by': 'Reem Example',
+          'at': '2026-12-21T08:00:00Z',
+          'why': null,
+        },
+        cannotVouch: [
+          {
+            'key': 'you_let_them_in',
+            ...worded('You made the link yourself.', 'أنت من أنشأ الرابط.'),
+          },
+        ],
+      ),
+    );
+
+    expect(page.reads(['It ended when a new link was made.', 'Reem Example']), isTrue);
+    expect(page.says('You made the link yourself.'), isTrue);
+    expect(page.lines, isNot(contains(en('legal.adviser.vouch.act'))));
+    expect(page.lines, isNot(contains(en('legal.adviser.vouch.takeBack'))));
+  });
+
+  testWidgets(
+    'the list names an account nobody speaks for, and an unopened one is only waited for',
+    (tester) async {
+      final page = await _advisers(
+        tester,
+        people: [
+          adviser({'vouched': false}),
+          adviser({
+            'id': 42,
+            'name': 'Hana Example',
+            'vouched': false,
+            'invitation': {
+              'state': 'open',
+              'state_label': named('Not opened yet', 'لم يُفتح بعد'),
+              'expires_at': '2026-12-29T08:00:00Z',
+            },
+          }),
+          adviser({'id': 43, 'name': 'Noor Example'}),
+        ],
+      );
+
+      final missing = page.lines.indexWhere(
+        (line) => line.contains(en('legal.adviser.vouch.missing')),
+      );
+      expect(page.times(en('legal.adviser.vouch.missing')), 1);
+      expect(missing, greaterThan(page.lines.indexOf('Salem Example')));
+      expect(missing, lessThan(page.lines.indexOf('Hana Example')));
+    },
+  );
+
+  testWidgets('the page of an engagement says that a signature cannot be asked for, and leads on', (
+    tester,
+  ) async {
+    const why = 'Nobody has confirmed yet that the account is theirs alone.';
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.advisors,
+      permissions: looksAfterAdvisers,
+      page: (auth, filters) => EngagementScreen(
+        desk: Desk(auth: auth, filters: filters, entity: _entity),
+        id: 4,
+      ),
+      answers: {
+        '$_engaged/4': {
+          'data': _given({
+            for (final part in ['reviews', 'requests', 'notes', 'documents']) part: const <Json>[],
+          }),
+          'meta': {
+            'choices': choices,
+            'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.'),
+            'cannot_sign': [worded(why, 'لم يؤكد أحد بعد أن الحساب له وحده.')],
+          },
+        },
+        '$_people/41': oneAdviser(),
+      },
+    );
+
+    expect(page.reads([en('legal.adviser.vouch.cannotSign'), why]), isTrue);
+    await page.tap(en('legal.adviser.vouch.open'));
+    expect(page.says(en('legal.adviser.vouch.none')), isTrue);
+  });
+
   // ─── A room for somebody without an account ───
 
   testWidgets('what a room cannot prevent stands on its page before there is a link', (

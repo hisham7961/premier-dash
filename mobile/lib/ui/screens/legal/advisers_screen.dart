@@ -284,6 +284,9 @@ class _PeopleState extends State<_People> {
         engaged == 0
             ? strings('legal.adviser.notEngaged')
             : strings.plural('legal.adviser.engagements', engaged),
+        // Whether a signature can be asked of them. Of an account nobody has opened, nothing is said.
+        if (one['active'] == true && one['vouched'] != true && hasOpened(one))
+          strings('legal.adviser.vouch.missing'),
       ],
       onTap: () =>
           _open(AdviserScreen(auth: _desk.auth, filters: _desk.filters, id: idOf(one['id']))),

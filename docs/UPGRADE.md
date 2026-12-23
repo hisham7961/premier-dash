@@ -411,6 +411,37 @@ what somebody asks for.
 - **A second factor.** Each person switches it on for themselves, on the web under My account or on the
   phone under Settings. Nobody recovers somebody else's account without one.
 
+### Advisers from outside, and what a data room gives
+
+- **An adviser's signature waits for the word of a colleague.** Somebody who may manage advisers says on the
+  page of the adviser that the account is in the adviser's own hands, and how they know. That is neither whoever
+  let the adviser in nor whoever asks for the signature. Do it for each adviser whose signature is wanted: until
+  then none is asked for and none is taken, and a question that waits for one stays open and says so. Where only
+  one person manages advisers, a second is given `legal.manage_advisors` first. What was signed before stays as
+  it is and reads as signed before this was asked.
+- **What is filled in.** The migration `2027_04_15_093000` reads from the invitations, the recoveries and the
+  audit trail who let each adviser in. What a colleague says about an account is said by a person, so after the
+  upgrade nobody has said it of any account yet.
+- **What an adviser is told.** Of a question put to them, of work given to them, of their own account and of
+  days in the parts their engagement opens, and of nothing else. Whether a matter is taken on is for the business
+  to say, so what only an adviser had taken on waits for an answer again, and colleagues can be told of it once
+  more.
+- **Questions put to an adviser whose engagement has ended** are handed on to the next one where it opens the
+  record, and taken back otherwise, within an hour of the upgrade. `php artisan premier:settle-adviser-questions`
+  does it at once.
+- **Papers in a data room that is open.** What a room gives holds the pages and what they are drawn with, and
+  nothing else of the file. A paper that cannot be written out like that is not given any more: a PDF with a layer
+  switched off or with a drawing that cannot be read, and a picture of more dots than [LIMITS.md](LIMITS.md)
+  names. The log of the room says why when a guest asks for it. Look through the logs of the rooms that are
+  open, and where such a paper is still wanted, record it once more, printed to PDF anew, and put that version in
+  the room.
+- **Redacted copies of privileged papers** are privileged with their paper from the upgrade on, with its day, its
+  reason and the name of whoever marked it, and an open room stops giving them. A copy whose own mark somebody has
+  lifted stays as it is. The audit trail has no entry of its own for this. Where such a copy is to go out,
+  somebody who manages documents and may read privileged ones lifts its mark on its page.
+- **Redacted copies that were made before** stay as they are. One that is to go out again is better made anew: a
+  passage is found in more ways of writing it now, and the finished copy is read back in the same way.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new
@@ -493,6 +524,10 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
+| `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
+| `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |
+| `2027_04_15_092000` | The mark of a redacted copy that is privileged with its paper | Nothing. It is lifted on the page of the copy |
+| `2027_04_15_093000` | Nothing: what colleagues said about an adviser's account, and on which word a signature rests, is deleted. The signature stays, and the audit trail says who spoke for whom, and when | Say it again after coming forward |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |

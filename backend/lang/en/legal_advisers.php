@@ -65,7 +65,7 @@ return [
         'corporate' => 'The company\'s own records',
         'cases' => 'Cases and risks',
         'rules' => 'The rules and their sources',
-        'reports' => 'Compliance reports',
+        'reports' => 'Compliance reports over every register',
     ],
 
     'category' => [

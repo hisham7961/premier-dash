@@ -336,7 +336,8 @@ What to expect of it:
   companies are matched again and people are given access again.
 - **What could still be used comes back closed.** An old copy is no authority to do anything today. A
   request nobody had answered comes back withdrawn, an agreement nobody had used comes back with its
-  time over, and a link to a data room or a release that still stood comes back taken back. Who signed
+  time over, and a link to a data room or a release that still stood comes back taken back. The engagement
+  of an adviser comes back ended, and what was still asked under it is taken back within the hour. Who signed
   what stays readable, a closed year keeps its signatures, and what is still wanted is asked for again.
 - **Files** come back only from the folder given with `--files=`, laid out as the private disk is
   (`legal-documents/<entity>/…`), which is how `restore.sh` unpacks them. A file that is not the one
@@ -501,6 +502,10 @@ shows six digits beside the link, once. Send the link one way and say the digits
 person on the number already on record, or tell them face to face. Without them the link opens nothing.
 Where neither a push nor a mail reached the person, the page says so, and somebody calls them there as
 well: it may not have been them who asked.
+
+**An adviser from outside.** The same. Before they sign anything again, a colleague says on the page of
+the adviser that the account is in the adviser's own hands, and how they know. That is not whoever opened
+the recovery.
 
 **The owner.** The same, by two other people: nobody recovers their own account, and the owner's takes
 a second person, who agrees within 24 hours. Each of the two needs the right to recover accounts and

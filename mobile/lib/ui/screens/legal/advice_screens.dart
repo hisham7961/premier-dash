@@ -257,6 +257,14 @@ class ReviewScreen extends StatelessWidget {
             if (review['remarks'] case final remarks?) QuoteText('$remarks'),
             if (review['signed_as'] case final licence?)
               ProseText(strings('legal.adviser.signedAs', {'as': isolated('$licence')})),
+            // Whose word the signature rests on that the account is the adviser's own.
+            if (mapOrNull(review['vouched']) case final word?)
+              ProseText(
+                strings('legal.adviser.vouchedBy', {
+                  'who': named(word['by']),
+                  'date': isolated(formatsOf(context).date('${word['at'] ?? ''}')),
+                }),
+              ),
             if (answeredBy(
                   context,
                   mapOf(review['adviser'])['name'],
@@ -265,8 +273,13 @@ class ReviewScreen extends StatelessWidget {
                 )
                 case final line?)
               ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-            // Why it was taken back, or that nothing opened the record to them when they answered.
-            for (final note in [review['taken_back_because'], review['given_outside']])
+            // Why it was taken back, that nobody was asked then whose account it is, or that nothing
+            // opened the record to them when they answered.
+            for (final note in [
+              review['taken_back_because'],
+              review['signed_before_vouching'],
+              review['given_outside'],
+            ])
               if (saidIn(strings, note) case final said?) ProseText(said),
             if (open)
               for (final why in cannot) ProseText(why),

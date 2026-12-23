@@ -45,7 +45,8 @@ trait EngagesAnAdviser
             'must_change_password' => false,
         ]);
 
-        return $adviser;
+        // As a session reads them: an account just made lacks the columns the database fills in itself.
+        return $adviser->refresh();
     }
 
     /** @param  array<string, mixed>  $terms */
