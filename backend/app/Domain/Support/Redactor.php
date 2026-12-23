@@ -99,8 +99,29 @@ final class Redactor
             '/\b[a-f0-9]{32,}\b/i' => self::MASK,            // long hex blobs
             '/(["\']?(?:api[_-]?key|password|secret|token)["\']?\s*[:=]\s*)["\']?[^\s"\',}]{6,}/i' => '$1'.self::MASK,
             '/https?:\/\/[^\/\s:]+:[^@\s]+@/i' => 'https://'.self::MASK.'@',
+            // A value the database could not read, quoted in what it says about it.
+            '/((?:invalid input (?:syntax|value) for|field value out of range)[^":\n]*:\s*)"[^"\n]*"/i' => '$1"'.self::MASK.'"',
+            '/\bvalue "[^"\n]*" is out of range/i' => 'value "'.self::MASK.'" is out of range',
+            '/\bCONTEXT:\s+JSON data, line \d+:[^\n]*/' => 'CONTEXT:  JSON data '.self::MASK,
         ];
 
-        return (string) preg_replace(array_keys($patterns), array_values($patterns), $value);
+        return self::withoutTheRow((string) preg_replace(array_keys($patterns), array_values($patterns), $value));
+    }
+
+    /**
+     * What a database says of a row it refused, without the row.
+     *
+     * "Key (name)=(…) already exists" and "Failing row contains (…)" repeat what somebody had entered,
+     * and end up where the record's own readers are not. The columns stay, and so does which process
+     * waited for which. It ends where the next heading begins, or the words of the framework behind it,
+     * or the place in the code it is printed with.
+     */
+    private static function withoutTheRow(string $value): string
+    {
+        return (string) preg_replace_callback(
+            '/\bDETAIL:(\s++)(?!Process \d)(.*?)(?=\s+(?:HINT:|CONTEXT:|\(Connection:|(?:in|at) \/\S+:\d+)|\s*$)/s',
+            static fn (array $said): string => 'DETAIL:'.$said[1].(preg_match('/^Key \(.+?\)=(?=\()/s', $said[2], $columns) === 1 ? $columns[0].'('.self::MASK.')' : self::MASK),
+            $value,
+        );
     }
 }
