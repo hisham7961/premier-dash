@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\OpensReports;
 use App\Domain\Reporting\ExportNames;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * What an adviser can be asked about under one engagement, to choose from, and whether a report can
  * be given to them.
  */
-final class AskableRecords
+final class AskableRecords implements OpensReports
 {
     private const MOST = 50;
 
@@ -99,9 +100,6 @@ final class AskableRecords
     /**
      * Why a file cannot be given to the adviser, or nothing.
      *
-     * Asked as the adviser and under this engagement: every company it covers has to be opened to
-     * them, and everything it holds.
-     *
      * @return list<string>
      */
     public function problemsGiving(ReportExport $file, UserLegalEntityAccess $engagement): array
@@ -110,24 +108,40 @@ final class AskableRecords
             return ['report_not_ready'];
         }
 
-        $adviser = $engagement->user()->with('role')->first();
+        return match (true) {
+            self::adviserOf($engagement) === null => ['not_an_adviser'],
+            ! $this->opens($file, $engagement) => ['report_needs_more'],
+            default => [],
+        };
+    }
 
-        if (! $adviser instanceof User || ! $adviser->isFromOutside()) {
-            return ['not_an_adviser'];
-        }
+    /**
+     * Asked as the adviser and under this engagement: every company the file covers has to be opened to
+     * them, and everything it holds.
+     */
+    public function opens(ReportExport $file, UserLegalEntityAccess $engagement): bool
+    {
+        $adviser = self::adviserOf($engagement);
 
         // An adviser reading their own review is held to this engagement already.
-        if ($this->engagements->isHeld($adviser)) {
-            return $this->opensAllOf($file, $adviser) ? [] : ['report_needs_more'];
+        if ($adviser === null || $this->engagements->isHeld($adviser)) {
+            return $adviser !== null && $this->opensAllOf($file, $adviser);
         }
 
         $this->engagements->hold($adviser, $engagement);
 
         try {
-            return $this->opensAllOf($file, $adviser) ? [] : ['report_needs_more'];
+            return $this->opensAllOf($file, $adviser);
         } finally {
             $this->engagements->release();
         }
+    }
+
+    private static function adviserOf(UserLegalEntityAccess $engagement): ?User
+    {
+        $adviser = $engagement->user()->with('role')->first();
+
+        return $adviser instanceof User && $adviser->isFromOutside() ? $adviser : null;
     }
 
     private function opensAllOf(ReportExport $file, User $adviser): bool

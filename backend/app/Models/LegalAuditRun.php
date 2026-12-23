@@ -122,6 +122,19 @@ class LegalAuditRun extends Model
             && ($this->stopped_at !== null || $this->updated_at?->lessThan(now()->subMinutes(self::SILENT_AFTER_MINUTES)) === true);
     }
 
+    /**
+     * How long the rest will take at the pace so far, or null where nothing was settled yet to go by.
+     *
+     * Later years hold more than early ones, so it is told as about that long and never as a promise.
+     */
+    public function secondsLeft(): ?int
+    {
+        $settled = (int) $this->periods_examined + (int) $this->periods_not_checked;
+
+        return $this->state !== self::OPEN || $settled === 0 ? null
+            : (int) ceil($this->milliseconds_spent * max(0, (int) $this->periods_total - $settled) / $settled / 1000);
+    }
+
     /** @return list<int> */
     public function companyIds(): array
     {

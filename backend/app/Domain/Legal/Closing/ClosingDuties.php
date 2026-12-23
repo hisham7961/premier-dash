@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Closing;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -86,25 +87,44 @@ final class ClosingDuties
     /** Whether they gave a review of it that they still stand behind, of this version or an earlier one. */
     public static function reviewed(ClosingPeriod $period, User $person): bool
     {
-        return self::given($period, $person)->where('operation', '=', ClosingApproval::REVIEW)->exists();
+        return in_array((int) $person->id, self::whoReviewed($period), true);
     }
 
     /** Whether their name is on an approval of it, as the first or the second. */
     public static function approved(ClosingPeriod $period, User $person): bool
     {
-        return self::given($period, $person)->where(static fn (Builder $signed) => $signed
+        return in_array((int) $person->id, self::whoApproved($period), true);
+    }
+
+    /** @return list<int> */
+    public static function whoReviewed(ClosingPeriod $period): array
+    {
+        return self::whoGave($period, static fn (Builder $given) => $given->where('operation', '=', ClosingApproval::REVIEW));
+    }
+
+    /** @return list<int> */
+    public static function whoApproved(ClosingPeriod $period): array
+    {
+        return self::whoGave($period, static fn (Builder $given) => $given->where(static fn (Builder $signed) => $signed
             ->where('operation', '=', ClosingApproval::APPROVE)
             ->orWhere(static fn (Builder $beside) => $beside
                 ->where('operation', '=', ClosingApproval::COUNTERSIGN)
-                ->where('payload->signs_operation', '=', ClosingApproval::APPROVE)))->exists();
+                ->where('payload->signs_operation', '=', ClosingApproval::APPROVE))));
     }
 
-    /** @return Builder<Approval> */
-    private static function given(ClosingPeriod $period, User $person): Builder
+    /**
+     * Whose yes of that kind still stands on the period.
+     *
+     * @param  Closure(Builder<Approval>): mixed  $ofThatKind
+     * @return list<int>
+     */
+    private static function whoGave(ClosingPeriod $period, Closure $ofThatKind): array
     {
         return Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
-            ->where('decided_by', '=', $person->id)
-            ->standing();
+            ->standing()
+            ->whereNotNull('decided_by')
+            ->tap($ofThatKind)
+            ->distinct()->pluck('decided_by')->map(intval(...))->all();
     }
 }

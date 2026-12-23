@@ -45,14 +45,14 @@ final class ProductDatesTest extends TestCase
     {
         $file = $this->registeredFile($this->here, ['expires_on' => '2026-12-20', 'holder_name' => 'Synthetic Holder']);
         $this->certificate($file, 'GMP-1', '2025-12-31', '2026-12-31');
-        $this->put("product-files/{$file}/parties", ['product_party_id' => $this->maker(), 'role' => 'authorised_representative', 'effective_to' => '2026-12-28']);
-        $this->put("product-files/{$file}/safety-documents", [
+        $this->filed("product-files/{$file}/parties", ['product_party_id' => $this->maker(), 'role' => 'authorised_representative', 'effective_to' => '2026-12-28']);
+        $this->filed("product-files/{$file}/safety-documents", [
             'kind' => 'safety_assessment', 'title' => 'Fixture', 'reviewed_by' => 'A fixture assessor', 'reviewed_on' => '2025-12-15', 'review_due_on' => '2026-12-15',
         ]);
-        $this->put("product-files/{$file}/classifications", [
+        $this->filed("product-files/{$file}/classifications", [
             'scheme' => 'HS', 'code' => '3304.99', 'source_version_id' => $this->acceptedSourceText()->id, 'effective_from' => '2027-01-01',
         ]);
-        $this->put("product-files/{$file}/import-restrictions", [
+        $this->filed("product-files/{$file}/import-restrictions", [
             'kind' => 'quota', 'summary' => 'A fixture quota', 'effective_from' => '2027-01-02', 'effective_to' => '2027-03-31',
             'legal_rule_version_id' => $this->productRule($this->here, ['subject' => 'import', 'requirement' => 'quota']),
         ]);
@@ -111,7 +111,7 @@ final class ProductDatesTest extends TestCase
         self::assertSame(['2026-12-31 Runs out '.self::GMP], self::said($this->calendar()['entries']));
         self::assertSame([0, 1], $this->counted());
 
-        $this->put("product-files/{$file}/site-certificates", ['product_site_certificate_id' => $new]);
+        $this->filed("product-files/{$file}/site-certificates", ['product_site_certificate_id' => $new]);
         self::assertSame([], $this->calendar()['entries']);
         self::assertSame([0, 0], $this->counted());
 
@@ -177,7 +177,7 @@ final class ProductDatesTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $body */
-    private function put(string $path, array $body): void
+    private function filed(string $path, array $body): void
     {
         $this->ask($this->clerk, 'POST', $path, $body)->assertCreated();
     }
@@ -185,7 +185,7 @@ final class ProductDatesTest extends TestCase
     /** @param  array<string, mixed>  $paper */
     private function paper(int $file, array $paper): void
     {
-        $this->put("product-files/{$file}/documents", [
+        $this->filed("product-files/{$file}/documents", [
             'kind' => 'market_registration', 'status' => 'approved', 'authority_id' => $this->regulator($this->here)->id,
             'decided_on' => '2026-11-30', 'effective_from' => '2026-11-30', 'expires_on' => '2028-12-20', ...$paper,
         ]);
@@ -206,15 +206,15 @@ final class ProductDatesTest extends TestCase
     private function certificate(?int $file, string $number, string $issued, string $until): int
     {
         $this->siteId ??= (int) $this->ask($this->clerk, 'POST', "product-parties/{$this->maker()}/sites", ['name' => 'Plant'])->assertCreated()->json('data.sites.0.id');
-        $this->put("product-sites/{$this->siteId}/certificates", [
+        $this->filed("product-sites/{$this->siteId}/certificates", [
             'kind' => 'good_manufacturing_practice', 'standard_reference' => 'FIXTURE GMP 1', 'number' => $number,
             'issued_by' => 'A fixture body', 'issued_on' => $issued, 'expires_on' => $until,
         ]);
         $id = (int) ProductSiteCertificate::query()->withoutGlobalScopes()->where('number', $number)->sole()->id;
 
         if ($file !== null) {
-            $this->put("product-files/{$file}/parties", ['product_party_id' => $this->maker(), 'role' => 'manufacturer', 'product_site_id' => $this->siteId]);
-            $this->put("product-files/{$file}/site-certificates", ['product_site_certificate_id' => $id]);
+            $this->filed("product-files/{$file}/parties", ['product_party_id' => $this->maker(), 'role' => 'manufacturer', 'product_site_id' => $this->siteId]);
+            $this->filed("product-files/{$file}/site-certificates", ['product_site_certificate_id' => $id]);
         }
 
         return $id;

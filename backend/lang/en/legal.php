@@ -603,6 +603,7 @@ return [
     'audit_step_refused' => 'This could not be done. The reasons are listed.',
     'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
     'audit_run_not_found' => 'No such audit run for this legal entity.',
+    'audit_period_not_found' => 'This audit has no such period.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 
@@ -612,7 +613,12 @@ return [
     'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
     'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
     'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
-    'costs_need_verified_books' => 'This legal entity has no verified company link, so there is no set of books to report a legal cost in.',
+    // Why an amount about an entity has no currency to stand in.
+    'no_one_currency' => [
+        'of_its_companies' => 'This entity states no functional currency and its companies do not agree on one, so there is no one currency to say this in.',
+        'of_its_own_entries' => 'This entity states no functional currency and the entries of its own books do not settle on one, so there is no one currency to say this in.',
+        'no_books' => 'This entity states no functional currency and has no books to take one from: no company on Odoo is linked to it with a verified link, and no entries of its own were brought in.',
+    ],
     'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
     'cost_budget' => [
         'no_books' => 'A budget is measured against the books a company keeps on Odoo. No company there is linked to this legal entity with a verified link, so none can be set yet.',

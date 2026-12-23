@@ -50,7 +50,7 @@ final class ErrorExplorerController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'state' => ['sometimes', 'string', 'in:'.implode(',', [...PlatformErrorGroup::STATES, 'any'])],
+            'state' => ['sometimes', 'string', 'in:'.implode(',', [...PlatformErrorGroup::STATES, 'open_ish', 'any'])],
             'surface' => ['sometimes', 'string', 'in:'.implode(',', PlatformErrorGroup::SURFACES)],
             'search' => ['sometimes', 'string', 'max:120'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:200'],

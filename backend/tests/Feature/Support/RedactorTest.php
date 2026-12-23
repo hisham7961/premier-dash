@@ -126,6 +126,9 @@ final class RedactorTest extends TestCase
             'payload_digest' => $sha256,
             'subject_version' => $sha1,
             'answer_digest' => $md5,
+            // Which version of a record somebody outside was asked about, read and signed.
+            'version_sha256' => $sha256,
+            'seen_digest' => $sha256,
         ]);
 
         self::assertSame($sha256, $out['content_digest']);
@@ -133,6 +136,8 @@ final class RedactorTest extends TestCase
         self::assertSame($sha256, $out['payload_digest']);
         self::assertSame($sha1, $out['subject_version']);
         self::assertSame($md5, $out['answer_digest']);
+        self::assertSame($sha256, $out['version_sha256']);
+        self::assertSame($sha256, $out['seen_digest']);
     }
 
     #[Test]

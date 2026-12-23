@@ -18,6 +18,7 @@ use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
@@ -51,6 +52,13 @@ final class RuleGrammar
         RuleOutcome::PROFIT_DIVISION => [
             'sales_parts' => self::BY_SHARES, 'wages_parts' => self::BY_SHARES, 'property_parts' => self::BY_SHARES, 'people_parts' => self::BY_SHARES,
             'divided_when' => ['needed' => true] + self::BY_SHARES,
+        ],
+        RuleOutcome::DOUBLE_TAX_RELIEF => [
+            'left_out_percent' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::EXEMPTION], 'needed' => true],
+            'losses_too' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::EXEMPTION], 'needed' => false],
+            'credit_limit' => ['field' => 'relief_method', 'is' => [DoubleTaxRelief::CREDIT], 'needed' => true],
+            'income_counted' => ['field' => 'credit_limit', 'is' => [DoubleTaxRelief::LIMITED], 'needed' => true],
+            'limited_for' => ['field' => 'credit_limit', 'is' => [DoubleTaxRelief::LIMITED], 'needed' => true],
         ],
     ];
 
@@ -196,6 +204,10 @@ final class RuleGrammar
             ...array_combine(array_values(self::SHARE_OF), array_map(ShareOf::offered(...), array_keys(self::SHARE_OF))),
             'division' => RuleWords::offered('division', ProfitDivision::WAYS),
             'division_moment' => RuleWords::offered('division_moment', ProfitDivision::MOMENTS),
+            'relief_method' => RuleWords::offered('relief_method', DoubleTaxRelief::METHODS),
+            'credit_limit' => RuleWords::offered('credit_limit', DoubleTaxRelief::LIMITS),
+            'income_counted' => RuleWords::offered('income_counted', DoubleTaxRelief::INCOMES),
+            'limited_for' => RuleWords::offered('limited_for', DoubleTaxRelief::REACHES),
             'tax_type' => self::keyed(RuleCitation::taxes()),
             // What a limit can be measured on: what the books add up to, and what was sold where.
             'derived_key' => array_map(
