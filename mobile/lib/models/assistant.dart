@@ -260,8 +260,8 @@ class Attachment {
   /// truncation, formulas with no stored value. Also the server's own words.
   final List<String> warnings;
 
-  /// A file whose company the reader no longer has access to. It stays listed and named,
-  /// because hiding it would leave a conversation that quietly made less sense.
+  /// A file the reader may no longer have. It stays listed, without its name, because hiding it
+  /// would leave a conversation that quietly made less sense.
   bool get withheld => state == 'withheld';
 
   factory Attachment.from(Map<String, dynamic> map) => Attachment(

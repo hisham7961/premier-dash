@@ -7115,7 +7115,7 @@ export default {
                 none: 'Nothing on record',
                 noneBody: 'Questions, letters, decisions, returns and documents of this entity appear here as they come.',
                 noneOfThese: 'Nothing in these days',
-                withheld: { one: '1 line on this page is kept back from you. It covers a company you no longer have access to.', other: '{n} lines on this page are kept back from you. They cover companies you no longer have access to.' },
+                withheld: { one: '1 line on this page is kept back from you. It covers something you no longer have access to.', other: '{n} lines on this page are kept back from you. They cover something you no longer have access to.' },
             },
         },
         officer: {
@@ -11704,7 +11704,7 @@ export default {
         thinking: 'Reading the figures…',
         new: 'New',
         untitled: 'Untitled',
-        titleWithheld: 'Covers a company you no longer have access to',
+        titleWithheld: 'Covers something you no longer have access to',
         noConversations: 'Nothing yet. Ask a question and it will be kept here.',
         openerTitle: 'Ask about the business',
         openerBody: 'Answers are assembled from figures the system measured, not written by a model. Every number carries the records it came from, and a question your data cannot answer is refused rather than guessed.',
@@ -11774,8 +11774,8 @@ export default {
             register: 'This report lists individual documents. Open it to read the rows.',
         },
         withheld: {
-            one: '{n} earlier turn covers a company you no longer have access to and is not shown.',
-            other: '{n} earlier turns cover companies you no longer have access to and are not shown.',
+            one: '{n} earlier turn covers something you no longer have access to and is not shown.',
+            other: '{n} earlier turns cover something you no longer have access to and are not shown.',
         },
         lookups: {
             one: '{n} lookup',
@@ -11812,6 +11812,7 @@ export default {
         filesHint: 'Tick the ones this question is about — up to {n}.',
         fileDownload: 'Download',
         fileRemove: 'Remove',
+        fileNameWithheld: 'Name withheld',
         removeFileAsk: 'Remove {name} from this conversation? The file is deleted.',
         tooManyCarried: 'One question may be about {n} files at most.',
     },

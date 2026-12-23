@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
+use App\Domain\Ai\Chat\ReadScope;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\User;
@@ -371,12 +372,12 @@ final class Attachments
      * they may still see.
      *
      * @param  list<int>  $ids  as the client named them. Untrusted.
-     * @param  list<int>  $allowed  the companies the reader may see right now
+     * @param  ReadScope  $scope  what the reader may see right now
      * @return list<AiAttachment>
      *
      * @throws AttachmentRefused
      */
-    public function forQuestion(AiConversation $conversation, User $user, array $ids, array $allowed): array
+    public function forQuestion(AiConversation $conversation, User $user, array $ids, ReadScope $scope): array
     {
         if ($ids === []) {
             return [];
@@ -403,6 +404,7 @@ final class Attachments
         }
 
         $rows = AiAttachment::query()
+            ->with('messages.sources')
             ->where('ai_conversation_id', $conversation->id)
             ->where('user_id', $user->id)
             ->whereIn('id', $ids)
@@ -416,7 +418,7 @@ final class Attachments
         }
 
         foreach ($rows as $row) {
-            if (! $row->stillReadableBy($allowed)) {
+            if (! $scope->permitsFile($row)) {
                 throw AttachmentRefused::withheld();
             }
         }
@@ -433,17 +435,17 @@ final class Attachments
     /**
      * The attachments on a conversation, as the screen shows them.
      *
-     * @param  list<int>  $allowed
      * @return list<AiAttachment>
      */
-    public function listFor(AiConversation $conversation, array $allowed): array
+    public function listFor(AiConversation $conversation, ReadScope $scope): array
     {
         return AiAttachment::query()
+            ->with('messages.sources')
             ->where('ai_conversation_id', $conversation->id)
             ->orderByDesc('id')
             ->get()
-            ->map(function (AiAttachment $attachment) use ($allowed): AiAttachment {
-                if ($attachment->stillReadableBy($allowed)) {
+            ->map(function (AiAttachment $attachment) use ($scope): AiAttachment {
+                if ($scope->permitsFile($attachment)) {
                     return $attachment;
                 }
 

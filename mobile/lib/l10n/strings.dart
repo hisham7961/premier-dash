@@ -1529,8 +1529,8 @@ const Map<String, String> _en = {
   'legal.workspace.history.none': 'Nothing on record',
   'legal.workspace.history.noneBody': 'Questions, letters, decisions, returns and documents of this entity appear here as they come.',
   'legal.workspace.history.noneOfThese': 'Nothing in these days',
-  'legal.workspace.history.withheld': '{n} lines on this page are kept back from you. They cover companies you no longer have access to.',
-  'legal.workspace.history.withheldOne': '1 line on this page is kept back from you. It covers a company you no longer have access to.',
+  'legal.workspace.history.withheld': '{n} lines on this page are kept back from you. They cover something you no longer have access to.',
+  'legal.workspace.history.withheldOne': '1 line on this page is kept back from you. It covers something you no longer have access to.',
   'legal.outside.title': 'Acts outside the platform',
   'legal.outside.lead': 'Approved and not yet recorded as done',
   'legal.outside.waiting': '{n} requests wait for a decision',
@@ -7326,7 +7326,7 @@ const Map<String, String> _en = {
   'assistant.title': 'Assistant',
   'assistant.new': 'New question',
   'assistant.untitled': 'Untitled',
-  'assistant.titleWithheld': 'Covers a company you no longer have access to',
+  'assistant.titleWithheld': 'Covers something you no longer have access to',
   'assistant.openerTitle': 'Ask about the business',
   'assistant.openerBody':
       'Answers are assembled from figures the system measured, not written by a model. Every '
@@ -7398,6 +7398,7 @@ const Map<String, String> _en = {
   'assistant.filePagesOne': '1 page',
   'assistant.fileShare': 'Share',
   'assistant.fileTruncated': 'read in part',
+  'assistant.fileNameWithheld': 'Name withheld',
   'assistant.fileRemoveAsk': 'Delete {name} from this conversation? The file is deleted for good.',
   'assistant.fileRemoved': 'The file was deleted.',
   'assistant.filesFull': 'This conversation already holds the most files it can.',
@@ -7421,9 +7422,9 @@ const Map<String, String> _en = {
   'assistant.tableTruncated': 'Showing {shown} of {total} rows.',
   'assistant.tableTruncatedOne': 'Showing {shown} of {total} row.',
   'assistant.withheld':
-      '{n} earlier turns cover companies you no longer have access to and are not shown.',
+      '{n} earlier turns cover something you no longer have access to and are not shown.',
   'assistant.withheldOne':
-      '{n} earlier turn covers a company you no longer have access to and is not shown.',
+      '{n} earlier turn covers something you no longer have access to and is not shown.',
   'assistant.lookups': '{n} lookups',
   'assistant.lookupsOne': '{n} lookup',
   'assistant.ask': 'Your question',
@@ -12953,13 +12954,13 @@ const Map<String, String> _ar = {
       'تظهر هنا أسئلة هذا الكيان ورسائله وقراراته وإقراراته ومستنداته كلما أُضيفت.',
   'legal.workspace.history.noneOfThese': 'لا شيء في هذه الأيام',
   'legal.workspace.history.withheld':
-      'حُجب عنك {n} سطراً في هذه الصفحة، لأنها تشمل شركات لم تعد متاحة لك.',
+      'حُجب عنك {n} سطراً في هذه الصفحة، لأنها تشمل ما لم يعد متاحاً لك.',
   'legal.workspace.history.withheldOne':
-      'حُجب عنك سطر واحد في هذه الصفحة، لأنه يشمل شركة لم تعد متاحة لك.',
+      'حُجب عنك سطر واحد في هذه الصفحة، لأنه يشمل ما لم يعد متاحاً لك.',
   'legal.workspace.history.withheldTwo':
-      'حُجب عنك سطران في هذه الصفحة، لأنهما يشملان شركات لم تعد متاحة لك.',
+      'حُجب عنك سطران في هذه الصفحة، لأنهما يشملان ما لم يعد متاحاً لك.',
   'legal.workspace.history.withheldFew':
-      'حُجبت عنك {n} أسطر في هذه الصفحة، لأنها تشمل شركات لم تعد متاحة لك.',
+      'حُجبت عنك {n} أسطر في هذه الصفحة، لأنها تشمل ما لم يعد متاحاً لك.',
   'legal.outside.title': 'إجراءات خارج المنصة',
   'legal.outside.lead': 'اعتُمدت ولم يُسجَّل تنفيذها بعد',
   'legal.outside.waiting': '{n} طلبًا بانتظار قرار',
@@ -18979,7 +18980,7 @@ const Map<String, String> _ar = {
   'assistant.title': 'المساعد',
   'assistant.new': 'سؤال جديد',
   'assistant.untitled': 'بلا عنوان',
-  'assistant.titleWithheld': 'يخصّ شركة لم تعد ضمن صلاحيتك',
+  'assistant.titleWithheld': 'يخصّ ما لم يعد ضمن صلاحيتك',
   'assistant.openerTitle': 'اسأل عن عملك',
   'assistant.openerBody':
       'الإجابات مبنية على أرقام قاسها النظام، لا على نص كتبه نموذج. كل رقم يحمل السجلات التي '
@@ -19058,6 +19059,7 @@ const Map<String, String> _ar = {
   'assistant.filePagesFew': '{n} صفحات',
   'assistant.fileShare': 'مشاركة',
   'assistant.fileTruncated': 'قُرئ جزء منه',
+  'assistant.fileNameWithheld': 'الاسم محجوب',
   'assistant.fileRemoveAsk': 'هل تحذف {name} من هذه المحادثة؟ سيُحذف الملف نهائياً.',
   'assistant.fileRemoved': 'حُذف الملف.',
   'assistant.filesFull': 'بلغت هذه المحادثة أقصى عدد من الملفات.',
@@ -19082,11 +19084,11 @@ const Map<String, String> _ar = {
   'assistant.tableTruncatedOne': 'يُعرض {shown} من أصل {total} صف.',
   'assistant.tableTruncatedTwo': 'يُعرض {shown} من أصل {total} صفين.',
   'assistant.tableTruncatedFew': 'يُعرض {shown} من أصل {total} صفوف.',
-  'assistant.withheld': '{n} دورًا سابقًا تخص شركات لم تعد صلاحيتك تشملها، فلا تظهر.',
+  'assistant.withheld': '{n} دورًا سابقًا تخص ما لم تعد صلاحيتك تشمله، فلا تظهر.',
   'assistant.withheldZero': 'لا شيء مخفي.',
-  'assistant.withheldOne': 'دور سابق واحد يخص شركة لم تعد صلاحيتك تشملها، فلا يظهر.',
-  'assistant.withheldTwo': 'دوران سابقان يخصان شركات لم تعد صلاحيتك تشملها، فلا يظهران.',
-  'assistant.withheldFew': '{n} أدوار سابقة تخص شركات لم تعد صلاحيتك تشملها، فلا تظهر.',
+  'assistant.withheldOne': 'دور سابق واحد يخص ما لم تعد صلاحيتك تشمله، فلا يظهر.',
+  'assistant.withheldTwo': 'دوران سابقان يخصان ما لم تعد صلاحيتك تشمله، فلا يظهران.',
+  'assistant.withheldFew': '{n} أدوار سابقة تخص ما لم تعد صلاحيتك تشمله، فلا تظهر.',
   'assistant.lookups': '{n} استعلامًا',
   'assistant.lookupsZero': 'بلا استعلام',
   'assistant.lookupsOne': 'استعلام واحد',

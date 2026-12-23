@@ -74,7 +74,7 @@ final class PapersInAConversationTest extends TestCase
 
         // To a reader without the key there is no such paper, so neither the answer nor the question is there.
         $shown = $this->readBack($theirs, $reader);
-        self::assertSame(2, json_decode($shown, true)['meta']['withheld']);
+        self::assertSame([2, true], [json_decode($shown, true)['meta']['withheld'], json_decode($shown, true)['data']['title_withheld']]);
         self::assertStringNotContainsString(self::HOLDER, $shown);
         self::assertStringNotContainsString('#'.$this->licence, $shown);
         self::assertStringContainsString(self::HOLDER, $this->readBack($counsels, $counsel));
@@ -106,7 +106,7 @@ final class PapersInAConversationTest extends TestCase
     {
         $scope = ['company_ids' => [(int) $this->cedarBooks->id], 'connection_ids' => [(int) $this->cedarBooks->odoo_connection_id]];
         $turn = $scope + ['state' => AiMessage::ANSWERED, 'legal_entity_ids' => [(int) $this->cedar->id], 'created_at' => now()];
-        $conversation = AiConversation::query()->create($scope + ['user_id' => $reader->id, 'locale' => 'en']);
+        $conversation = AiConversation::query()->create($scope + ['user_id' => $reader->id, 'locale' => 'en', 'title' => 'Whose is this?']);
 
         $conversation->messages()->create($turn + [
             'role' => AiMessage::USER, 'content' => 'Whose is this?',
