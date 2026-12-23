@@ -38,7 +38,7 @@ final class TaxWorkpaperTest extends TestCase
     use BuildsASale, KeepsBooks, OpensAWorkpaper, RefreshDatabase, SupersedesAnApprovedRule, WorksOutATax;
 
     private const READS = [
-        P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        P::LEGAL_VIEW, P::REPORTS_VIEW, P::REPORTS_EXPORT, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_EXPORT,
     ];
 
     private User $keeper;
@@ -51,7 +51,7 @@ final class TaxWorkpaperTest extends TestCase
         Storage::fake((string) config('premier.exports.disk', 'local'));
         $this->openTheBooks();
         $this->booksRead($this->book, '2026-04-19 22:00:00');
-        $this->keeper = $this->staffOf([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->keeper = $this->staffOf([...self::READS, P::TAX_PREPARE_CALCULATIONS]);
     }
 
     #[Test]
@@ -239,7 +239,7 @@ final class TaxWorkpaperTest extends TestCase
         $this->aQuarterOfSales();
         $working = $this->kept();
 
-        foreach ([P::REPORTS_EXPORT, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE] as $missing) {
+        foreach ([P::REPORTS_EXPORT, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_EXPORT] as $missing) {
             $without = $this->staffOf(array_values(array_diff(self::READS, [$missing])));
 
             $this->ask($without, 'POST', "tax-workings/{$working}/workpaper")->assertForbidden();

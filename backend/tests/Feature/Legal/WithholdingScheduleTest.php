@@ -67,7 +67,7 @@ final class WithholdingScheduleTest extends TestCase
         }
 
         $this->accountant = $this->someoneWith([
-            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_CALCULATIONS,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::LEGAL_MANAGE_OBLIGATIONS,
         ]);
     }
@@ -603,18 +603,18 @@ final class WithholdingScheduleTest extends TestCase
         $this->withholdingRule('15');
         $this->bill($this->abroad, '1000', '2026-03-10');
 
-        $noNames = $this->schedule(as: $this->someoneWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]));
+        $noNames = $this->schedule(as: $this->someoneWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE]));
         self::assertSame([null, true, '150.000'], [$noNames['lines'][0]['supplier']['name'], $noNames['lines'][0]['supplier']['name_withheld'], $noNames['lines'][0]['tax']['value']]);
         self::assertStringNotContainsString('Synthetic Supplier', (string) json_encode($noNames));
 
-        $noTax = $this->schedule(as: $this->someoneWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX]));
+        $noTax = $this->schedule(as: $this->someoneWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE]));
         self::assertSame(['1000.000', null, null, null], [
             $noTax['lines'][0]['base']['value'], $noTax['lines'][0]['tax']['value'], $noTax['lines'][0]['working'], $noTax['balances'],
         ]);
         self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$noTax['lines'][0]['tax']['reason'], $noTax['figures']['to_withhold']['reason']]);
         self::assertStringNotContainsString('150', (string) json_encode($noTax['lines']));
 
-        $noDocuments = $this->schedule(as: $this->someoneWith([Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        $noDocuments = $this->schedule(as: $this->someoneWith([Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
         self::assertNull($noDocuments['lines']);
         self::assertSame(['150.000', Unavailable::NOT_PERMITTED], [$noDocuments['figures']['to_withhold']['value'], $noDocuments['figures']['base']['reason']]);
         self::assertStringNotContainsString('1000', (string) json_encode($noDocuments));
@@ -628,7 +628,7 @@ final class WithholdingScheduleTest extends TestCase
         $this->withholdingRule('15');
         $this->bill($this->abroad, '1000', '2026-03-10');
         $stranger = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE,
         ], [(int) $this->otherCompany->id]);
 
         $this->ask($stranger, 'GET', $this->path())->assertNotFound();
@@ -802,7 +802,7 @@ final class WithholdingScheduleTest extends TestCase
         $path = "entities/{$this->entity->id}/tax-standing/{$answer}";
         $approval = (int) $this->ask($adviser, 'POST', $path.'/conclusion-request', $said)->assertStatus(202)->json('data.approval_id');
 
-        $this->decided($approval, $adviser);
+        $this->decided($approval, $this->approverOf());
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'approval_id' => $approval])->assertOk();
     }
 

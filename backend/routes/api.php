@@ -3693,6 +3693,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                  too, by somebody else who can prepare one.
                  *   `tax.approve_returns`          give or refuse the final approval, ask for an act
                  *                                  of sending, and send.
+                 *   `legal.approve_actions`        send, besides. Nothing leaves this centre without
+                 *                                  it, whatever else it is about.
                  *   `tax.export`                   take its document away, where tax is in it.
                  *   `legal.manage_jurisdictions`   describe a form or a taxonomy, and record and
                  *                                  confirm an authority's address.
@@ -3745,7 +3747,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('filing')->name('external-approval.request');
                         // The password is asked for in the action, once nothing else is missing.
                         Route::post('{filing}/submit', [FilingSubmissionController::class, 'submit'])
-                            ->whereNumber('filing')->name('submit');
+                            ->whereNumber('filing')->middleware('permission:legal.approve_actions')->name('submit');
                         Route::post('submissions/{submission}/check', [FilingSubmissionController::class, 'check'])
                             ->whereNumber('submission')->name('submissions.check');
                     });

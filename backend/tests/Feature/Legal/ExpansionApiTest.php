@@ -543,6 +543,7 @@ final class ExpansionApiTest extends TestCase
             // R19.22 puts the money cells behind this as well; a writer who could not read a
             // formation cost would be a reader of half the thing they just created.
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]);
     }
 }

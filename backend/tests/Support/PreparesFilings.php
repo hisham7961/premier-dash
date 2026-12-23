@@ -47,6 +47,8 @@ trait PreparesFilings
 
     private ?User $colleague = null;
 
+    private ?User $signatory = null;
+
     private LegalAuthority $authority;
 
     private LegalObligation $duty;
@@ -173,12 +175,18 @@ trait PreparesFilings
         return $this->colleague ??= $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES], [(int) $this->company->id]);
     }
 
+    /** Who reviews and approves the return. They may do all that the owner may, and had no hand in it. */
+    private function signatory(): User
+    {
+        return $this->signatory ??= $this->userWithEverything([(int) $this->company->id]);
+    }
+
     /** On the page where everything else that waits is decided. */
     private function decideWaiting(string $kind, int $id): TestResponse
     {
         $waiting = $this->waitingOn($kind, $id);
 
-        return $this->callAs($kind === LegalFiling::class ? $this->owner : $this->colleague(), 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
+        return $this->callAs($kind === LegalFiling::class ? $this->signatory() : $this->colleague(), 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
             'seen_digest' => $waiting->payload_digest, 'qualification' => 'Tax agent',
         ])->assertOk();
     }
@@ -269,7 +277,7 @@ trait PreparesFilings
     /** @param  array<string, mixed>  $with */
     private function decided(int $filing, string $stage, array $with = [], ?User $by = null): TestResponse
     {
-        return $this->callAs($by ?? $this->owner, 'POST', self::FILINGS.'/'.$filing.'/'.$stage.'/decision', [
+        return $this->callAs($by ?? $this->signatory(), 'POST', self::FILINGS.'/'.$filing.'/'.$stage.'/decision', [
             'decision' => 'approve', 'qualification' => 'Tax agent',
             'seen_digest' => FilingApproval::waiting(LegalFiling::query()->withoutGlobalScopes()->findOrFail($filing))?->payload_digest ?? str_repeat('0', 64),
             ...$with,

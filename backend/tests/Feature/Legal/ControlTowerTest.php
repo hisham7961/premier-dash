@@ -543,7 +543,7 @@ final class ControlTowerTest extends TestCase
 
         $without = $this->userWith([Permissions::LEGAL_VIEW], [(int) $company->id]);
         $with = $this->userWith(
-            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE],
             [(int) $company->id],
         );
 

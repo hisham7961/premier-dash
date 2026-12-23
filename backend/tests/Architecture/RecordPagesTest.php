@@ -108,6 +108,10 @@ final class RecordPagesTest extends TestCase
             $on = (string) parse_url($path, PHP_URL_PATH);
             self::assertNotEmpty(array_filter(self::pages(), static fn (string $page): bool => preg_match($page, $on) === 1), "{$path} leads nowhere");
         }
+
+        foreach (RequestedRecords::READ_ON as $path) {
+            self::assertNotEmpty(array_filter(self::pages(), static fn (string $page): bool => preg_match($page, $path) === 1), "{$path} leads nowhere");
+        }
     }
 
     /** @param  class-string<Model>  $class */

@@ -283,6 +283,7 @@ final class HistoryMinimisationTest extends TestCase
             Permissions::REPORTS_VIEW,
             Permissions::FINANCE_VIEW,
             Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE,
         ], [$this->alpha->id]);
     }
 

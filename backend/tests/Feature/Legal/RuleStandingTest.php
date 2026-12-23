@@ -134,7 +134,7 @@ final class RuleStandingTest extends TestCase
             $this->aSale((int) $company->odoo_connection_id, (int) $company->id, 'out_invoice', '1000.000', '50.000', date: $on);
         }
 
-        $reader = $this->person([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], $entity);
+        $reader = $this->person([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], $entity);
         $reader->companies()->attach($company->id);
         $position = function (string $from, string $to) use ($reader, $entity): array {
             $data = $this->actingAs($reader)
@@ -363,7 +363,7 @@ final class RuleStandingTest extends TestCase
         /** @var LegalSourceChange $change */
         $change = LegalSourceChange::query()->sole();
 
-        $money = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        $money = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE];
         $reader = $this->person($money, $entity);
         $reader->companies()->attach($company->id);
         $path = "/api/v1/legal/changes/{$change->id}/impact?entity={$entity->id}&entities={$entity->id}&from=2026-01-01&to=2026-03-31";

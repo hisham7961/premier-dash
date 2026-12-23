@@ -134,7 +134,7 @@ final class TransferPricingWorkpaperTest extends TestCase
         $this->sale('1000');
         $paper = $this->draft();
         $asked = $this->ask($this->both, 'POST', $this->papers("{$paper}/approval-request"))->assertStatus(202)->json('data');
-        $this->decided($asked['approval_id'], $this->both);
+        $this->decided($asked['approval_id'], $this->another);
 
         // One more sale of the period is posted between the decision and its use.
         $this->sale('5', '2026-11-28');
@@ -159,7 +159,7 @@ final class TransferPricingWorkpaperTest extends TestCase
         foreach (self::ARGUMENT as $what => $_) {
             $paper = $this->draft();
             $asked = $this->ask($this->both, 'POST', $this->papers("{$paper}/approval-request"))->assertStatus(202)->json('data');
-            $this->decided($asked['approval_id'], $this->both);
+            $this->decided($asked['approval_id'], $this->another);
 
             $this->ask($this->both, 'PATCH', $this->papers((string) $paper), [$what => match ($what) {
                 'method' => 'resale_price', 'tested_party' => 'ours', 'range_unit' => 'points',
@@ -293,7 +293,7 @@ final class TransferPricingWorkpaperTest extends TestCase
         $this->sale('1000');
         $this->document($this->sisterAtOurs, of: $extra);
         $companies = [(int) $this->company->id, (int) $this->otherCompany->id, (int) $extra->id];
-        $rights = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];
+        $rights = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW, Permissions::TAX_PREPARE_CALCULATIONS];
         $paper = $this->ask($this->userWith($rights, $companies), 'POST', $this->papers(), [...$this->period(), ...self::ARGUMENT])->assertCreated()->json('data');
         self::assertCount(2, $paper['transactions']);
 
@@ -314,7 +314,7 @@ final class TransferPricingWorkpaperTest extends TestCase
 
         $this->ask($this->reader, 'GET', $this->papers())->assertOk()->assertJsonPath('data.0.party.name', null);
         $this->ask($this->reader, 'POST', $this->papers(), $this->period())->assertForbidden();
-        $this->ask($this->holderOf([$this->company], [Permissions::LEGAL_APPROVE_ACTIONS]), 'POST', $this->papers("{$paper}/approval"), ['approval_id' => 1])->assertForbidden();
+        $this->ask($this->holderOf([$this->company], [Permissions::TAX_REVIEW_CALCULATIONS]), 'POST', $this->papers("{$paper}/approval"), ['approval_id' => 1])->assertForbidden();
         $this->ask($this->both, 'GET', "entities/{$this->sister->id}/transfer-pricing/{$paper}?companies={$this->otherCompany->id}")->assertNotFound();
         $this->ask($this->holderOf([$this->otherCompany]), 'GET', $this->papers((string) $paper))->assertNotFound();
 
@@ -350,7 +350,7 @@ final class TransferPricingWorkpaperTest extends TestCase
     private function approve(int $paper): array
     {
         $asked = $this->ask($this->both, 'POST', $this->papers("{$paper}/approval-request"))->assertStatus(202)->json('data');
-        $this->decided($asked['approval_id'], $this->both);
+        $this->decided($asked['approval_id'], $this->another);
 
         return $this->ask($this->both, 'POST', $this->papers("{$paper}/approval"), ['approval_id' => $asked['approval_id']])->assertOk()->json('data');
     }

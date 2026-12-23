@@ -12,6 +12,7 @@ use App\Models\CompanyTaxSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\TestCase;
 
 /**
@@ -29,6 +30,7 @@ use Tests\TestCase;
  */
 final class TaxSettingsTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
 
     #[Test]
@@ -36,14 +38,14 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $this->taxLine($company->id, '12.500');
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $response = $this->actingAs($user)
             ->getJson('/api/v1/tax/consistency?range=last_365_days')
@@ -65,14 +67,14 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         // No taxes, no tax lines, and the owner says the company is not registered. There is
         // nothing to disagree about, and an empty list is the answer rather than silence.
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $this->actingAs($user)
             ->getJson('/api/v1/tax/consistency?range=last_365_days')
@@ -86,7 +88,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
@@ -96,9 +98,7 @@ final class TaxSettingsTest extends TestCase
             ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::ZERO_RATED])
             ->assertStatus(422);
 
-        $this->actingAs($user)
-            ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::STANDARD])
-            ->assertOk();
+        $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::STANDARD]);
 
         $this->assertSame(
             TaxCategory::STANDARD,
@@ -111,14 +111,12 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 0%', '0.0000', TaxClassification::ZERO_OR_EXEMPT);
 
         foreach ([TaxCategory::ZERO_RATED, TaxCategory::EXEMPT, TaxCategory::OUT_OF_SCOPE] as $category) {
-            $this->actingAs($user)
-                ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => $category])
-                ->assertOk();
+            $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$taxId}/category", ['category' => $category]);
         }
 
         // But the standard rate is still ruled out: Odoo recorded zero.
@@ -132,7 +130,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 0%', '0.0000', TaxClassification::ZERO_OR_EXEMPT);
 
@@ -143,9 +141,7 @@ final class TaxSettingsTest extends TestCase
         $this->assertContains(TaxConsistency::UNMAPPED_TAXES, $codes);
         $this->assertContains(TaxConsistency::AMBIGUOUS_ZERO_RATE, $codes);
 
-        $this->actingAs($user)
-            ->putJson("/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::ZERO_RATED])
-            ->assertOk();
+        $this->changedAndAgreed($user, "/api/v1/tax/taxes/{$taxId}/category", ['category' => TaxCategory::ZERO_RATED]);
 
         $after = array_column(
             $this->actingAs($user)->getJson('/api/v1/tax/consistency?range=last_365_days')->json('data'),
@@ -169,7 +165,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         for ($i = 1; $i <= 25; $i++) {
             $this->tax($company->id, 'VAT 0% ('.$i.')', '0.0000', TaxClassification::ZERO_OR_EXEMPT);
@@ -198,7 +194,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$first->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$first->id]);
 
         $hidden = $this->tax($second->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
@@ -218,12 +214,12 @@ final class TaxSettingsTest extends TestCase
     }
 
     #[Test]
-    public function reading_takes_finance_access_and_changing_takes_administrative_access(): void
+    public function reading_takes_finance_access_and_changing_takes_a_permission_of_its_own(): void
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
 
-        $reader = $this->userWith(['finance.view', 'finance.view_tax'], [$company->id]);
+        $reader = $this->userWith(['finance.view', 'finance.view_tax', 'tax.view_registrations'], [$company->id]);
         $outsider = $this->userWith(['dashboard.view'], [$company->id]);
 
         $this->actingAs($reader)->getJson('/api/v1/tax/settings')->assertOk();
@@ -233,6 +229,10 @@ final class TaxSettingsTest extends TestCase
         // the tax screen is its own grant on top. `NamedPermissionGateTest` is where that pair
         // is the subject; it is asserted here too so this test's name stays honest.
         $this->actingAs($this->userWith(['finance.view'], [$company->id]))
+            ->getJson('/api/v1/tax/settings')
+            ->assertForbidden();
+        // And the registrations are one more: reading the tax in the books does not show them.
+        $this->actingAs($this->userWith(['finance.view', 'finance.view_tax', 'tax.view_exposure'], [$company->id]))
             ->getJson('/api/v1/tax/settings')
             ->assertForbidden();
 
@@ -247,7 +247,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'tax.view_registrations'], [$company->id]);
 
         $this->actingAs($user)->getJson('/api/v1/tax/settings')
             ->assertOk()
@@ -288,17 +288,17 @@ final class TaxSettingsTest extends TestCase
          */
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $lapsed = now()->subDays(60)->toDateString();
         $this->taxLine($company->id, '12.500', now()->subDays(30)->toDateString());
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => $lapsed,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $response = $this->actingAs($user)
             ->getJson('/api/v1/tax/consistency?range=last_365_days')
@@ -321,16 +321,16 @@ final class TaxSettingsTest extends TestCase
         // registration carrying an end date at all, which is most of them.
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $this->taxLine($company->id, '12.500');
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => now()->addYear()->toDateString(),
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $codes = array_column(
             $this->actingAs($user)->getJson('/api/v1/tax/consistency?range=last_365_days')->json('data'),
@@ -348,17 +348,17 @@ final class TaxSettingsTest extends TestCase
         // would be reported for doing so.
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $lapsed = now()->subDays(60)->toDateString();
         $this->taxLine($company->id, '12.500', $lapsed);
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => $lapsed,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $codes = array_column(
             $this->actingAs($user)->getJson('/api/v1/tax/consistency?range=last_365_days')->json('data'),
@@ -387,16 +387,16 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         // Seven years before the registration date, and years outside the period asked for.
         $this->taxLine($company->id, '12.500', '2019-03-01');
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => '2026-06-01',
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $response = $this->actingAs($user)
             ->getJson('/api/v1/tax/consistency?start=2026-01-01&end=2026-01-31&range=custom')
@@ -429,14 +429,14 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(self::KEEPS_THE_TAX_SETTINGS, [$company->id]);
 
         $this->taxLine($company->id, '12.500', '2026-01-15');
 
-        $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
+        $this->changedAndAgreed($user, "/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
             'reports_visible' => true,
-        ])->assertOk();
+        ]);
 
         $finding = collect(
             $this->actingAs($user)

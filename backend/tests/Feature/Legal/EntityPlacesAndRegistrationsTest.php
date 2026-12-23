@@ -21,6 +21,7 @@ use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -29,6 +30,7 @@ use Tests\TestCase;
  */
 final class EntityPlacesAndRegistrationsTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -165,12 +167,12 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     public function two_vat_registrations_in_two_countries_and_one_that_ends_inside_a_period(): void
     {
         $kuwait = $this->placeOnTheMap('KW', 'KW');
-        $here = $this->register(['number' => '100200300', 'jurisdiction_id' => $this->country->id, 'effective_from' => '2023-01-01'])->assertCreated()->json('data.id');
-        $this->register(['number' => 'KW-77', 'jurisdiction_id' => $kuwait->id, 'effective_from' => '2023-07-01'])->assertCreated();
+        $here = $this->registered(['number' => '100200300', 'jurisdiction_id' => $this->country->id, 'effective_from' => '2023-01-01'])->json('data.id');
+        $this->registered(['number' => 'KW-77', 'jurisdiction_id' => $kuwait->id, 'effective_from' => '2023-07-01']);
 
         $this->write('registrations/'.$here, ['status' => 'deregistered', 'effective_on' => '2024-05-15'], 'PATCH')
             ->assertStatus(422)->assertJsonPath('problems', ['missing:effective_to']);
-        $this->write('registrations/'.$here, ['status' => 'deregistered', 'effective_to' => '2024-05-15', 'effective_on' => '2024-05-15'], 'PATCH')->assertOk();
+        $this->changedTo($here, ['status' => 'deregistered', 'effective_to' => '2024-05-15', 'effective_on' => '2024-05-15']);
 
         $this->assertSame(['100200300'], $this->numbersOn('2023-06-30'));
         $this->assertSame(['100200300', 'KW-77'], $this->numbersOn('2024-05-15'));
@@ -184,9 +186,9 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     #[Test]
     public function a_cycle_nobody_has_read_is_unknown_and_a_pending_application_covers_no_day(): void
     {
-        $this->register(['number' => '1', 'effective_from' => '2023-01-01'])->assertCreated()
+        $this->registered(['number' => '1', 'effective_from' => '2023-01-01'])
             ->assertJsonPath('data.filing_period_days', null)->assertJsonPath('data.filing_cycle', 'unknown');
-        $this->register(['kind' => 'customs', 'filing_period_days' => 61])->assertCreated()->assertJsonPath('data.filing_cycle', 'known');
+        $this->registered(['kind' => 'customs', 'filing_period_days' => 61])->assertJsonPath('data.filing_cycle', 'known');
 
         foreach (['0', '-1', '1097', '30.5', 'yearly'] as $cycle) {
             $this->register(['kind' => 'excise', 'filing_period_days' => $cycle])
@@ -205,15 +207,16 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         $theirs = $this->entityOf($this->other, ['name' => 'Not Theirs To Open']);
         $this->actingAs($this->clerkOf($this->other))->postJson($this->entityUrl($theirs, 'registrations'), [
             'kind' => 'vat', 'status' => 'active', 'number' => 'TRN 100-200', 'jurisdiction_id' => $this->country->id, 'group_registration' => true,
-        ])->assertCreated();
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
 
         // Punctuation makes no new number, and the refusal does not say whose it is.
         $refused = $this->register(['number' => 'trn100200'])->assertStatus(422)->assertJsonPath('problems', ['held_by_another_entity:number']);
         $this->assertStringNotContainsString('Not Theirs To Open', $refused->getContent());
 
         // The same string from another country's authority is another number.
-        $this->register(['number' => 'TRN100200', 'jurisdiction_id' => $this->placeOnTheMap('KW', 'KW')->id])->assertCreated();
-        $this->register(['number' => 'TRN100200', 'group_registration' => true])->assertCreated()->assertJsonPath('data.group_registration', true);
+        $this->registered(['number' => 'TRN100200', 'jurisdiction_id' => $this->placeOnTheMap('KW', 'KW')->id]);
+        $this->registered(['number' => 'TRN100200', 'group_registration' => true])->assertJsonPath('data.group_registration', true);
         $this->register(['number' => 'TRN100200', 'group_registration' => true])
             ->assertStatus(422)->assertJsonPath('problems', ['already_recorded:number']);
     }
@@ -226,7 +229,7 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         $local = $this->authorityIn($zone, 'ZONE');
         $foreign = $this->authorityIn($kuwait = $this->placeOnTheMap('KW', 'KW'), 'KWT');
 
-        $id = $this->register(['number' => '1', 'jurisdiction_id' => $this->emirate->id, 'authority_id' => $federal->id])->assertCreated()->json('data.id');
+        $id = $this->registered(['number' => '1', 'jurisdiction_id' => $this->emirate->id, 'authority_id' => $federal->id])->json('data.id');
         $this->register(['number' => '2', 'kind' => 'commercial_licence', 'jurisdiction_id' => $this->country->id, 'authority_id' => $local->id])->assertCreated();
         $this->register(['number' => '3', 'jurisdiction_id' => $this->country->id, 'authority_id' => $foreign->id])
             ->assertStatus(422)->assertJsonPath('problems', ['not_an_authority_there:authority_id']);
@@ -237,8 +240,10 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
             ['jurisdiction_id' => $kuwait->id, 'correction' => true, 'reason' => 'It is in Kuwait', 'effective_on' => '2024-01-01', ...$given],
         );
         $move([])->assertStatus(422)->assertJsonPath('problems', ['not_an_authority_there:authority_id']);
-        $move(['authority_id' => null])->assertOk()->assertJsonPath('data.jurisdiction_id', $kuwait->id)->assertJsonPath('data.authority_id', null);
-        $move(['authority_id' => $foreign->id])->assertOk()->assertJsonPath('data.authority_id', $foreign->id);
+        $move(['authority_id' => null])->assertAccepted();
+        $this->agreedAndRead($id)->assertJsonPath('data.jurisdiction_id', $kuwait->id)->assertJsonPath('data.authority_id', null);
+        $move(['authority_id' => $foreign->id])->assertAccepted();
+        $this->agreedAndRead($id)->assertJsonPath('data.authority_id', $foreign->id);
     }
 
     #[Test]
@@ -264,14 +269,14 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
             'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => 5, 'company_id' => $this->company->id,
             'name' => 'Example position', 'foreign_vat' => 'AE 100200301',
         ]);
-        $id = $this->register(['number' => 'AE100200300', 'fiscal_position_id' => $position->id])->assertCreated()
+        $id = $this->registered(['number' => 'AE100200300', 'fiscal_position_id' => $position->id])
             ->assertJsonPath('data.mirror.number', 'AE 100200301')->assertJsonPath('data.mirror.agrees', false)->json('data.id');
 
         $this->assertSame('AE100200300', LegalEntityRegistration::query()->withoutLegalEntityScope()->findOrFail($id)->number);
         $this->assertSame('AE 100200301', $position->refresh()->foreign_vat);
 
         // Somebody given the entity and not the company is told there is a record they may not open.
-        $this->actingAs($this->granted(['legal.view'], $this->entity))
+        $this->actingAs($this->granted(['legal.view', 'tax.view_registrations'], $this->entity))
             ->getJson($this->entityUrl($this->entity, 'registrations/'.$id))->assertOk()
             ->assertJsonPath('data.mirror', ['withheld' => true, 'number' => null, 'agrees' => null, 'position' => null]);
     }
@@ -297,7 +302,10 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         ])->assertCreated()->assertJsonPath('data.warehouse', 'Example Store');
         $this->actingAs($both)->postJson($lookingElsewhere('registrations'), [
             'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->country->id, 'number' => 'AE100200301', 'fiscal_position_id' => $position->id,
-        ])->assertCreated()->assertJsonPath('data.mirror.withheld', false)->assertJsonPath('data.mirror.number', 'AE 100200301');
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
+        $this->actingAs($both)->getJson($lookingElsewhere('registrations'))->assertOk()
+            ->assertJsonPath('data.0.mirror.withheld', false)->assertJsonPath('data.0.mirror.number', 'AE 100200301');
 
         $seen = $this->actingAs($both)->getJson($lookingElsewhere('establishments'))->assertOk();
         $this->assertSame([false, 'Example Store'], [$seen->json('data.0.warehouse_withheld'), $seen->json('data.0.warehouse')]);
@@ -314,11 +322,11 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     public function a_registration_that_changed_keeps_its_id_and_what_it_said_before(): void
     {
         $paper = $this->paperOf($this->entity);
-        $id = $this->register(['number' => '1', 'effective_from' => '2023-01-01', 'evidence_document_id' => $paper->id])
+        $id = $this->registered(['number' => '1', 'effective_from' => '2023-01-01', 'evidence_document_id' => $paper->id])
             ->assertJsonPath('data.evidence.id', $paper->id)->json('data.id');
 
-        $this->write('registrations/'.$id, ['status' => 'suspended', 'effective_on' => '2024-02-01', 'source_note' => 'Letter of suspension'], 'PATCH')
-            ->assertOk()->assertJsonPath('data.id', $id)
+        $this->changedTo($id, ['status' => 'suspended', 'effective_on' => '2024-02-01', 'source_note' => 'Letter of suspension'])
+            ->assertJsonPath('data.id', $id)
             // The certificate bore out an active registration and does not bear out a suspended one.
             ->assertJsonPath('data.evidence', null);
         $this->write('registrations/'.$id, ['kind' => 'customs'], 'PATCH')->assertStatus(422)->assertJsonPath('problems', ['another_registration:kind']);
@@ -338,7 +346,7 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     public function a_reader_writes_nothing(): void
     {
         $reader = $this->readerOf($this->company);
-        $id = $this->register(['number' => '1'])->json('data.id');
+        $id = $this->registered(['number' => '1'])->json('data.id');
 
         foreach ([['POST', 'establishments'], ['POST', 'registrations'], ['PATCH', 'registrations/'.$id], ['POST', 'registrations/'.$id.'/verify'], ['POST', 'facts'], ['PATCH', '']] as [$method, $path]) {
             $this->actingAs($reader)->json($method, $this->entityUrl($this->entity, $path), ['kind' => 'vat'])->assertForbidden();
@@ -349,6 +357,39 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     private function register(array $more): TestResponse
     {
         return $this->write('registrations', $more + ['kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->country->id]);
+    }
+
+    /**
+     * One of a tax that stands: asked for here, agreed to by somebody else, and read back.
+     *
+     * @param  array<string, mixed>  $more
+     */
+    private function registered(array $more): TestResponse
+    {
+        $this->register($more)->assertAccepted();
+        $this->agreeToTheRegistration();
+
+        return $this->readBack((int) LegalEntityRegistration::query()->withoutLegalEntityScope()->where('legal_entity_id', $this->entity->id)->max('id'));
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function changedTo(int $id, array $body): TestResponse
+    {
+        $this->write('registrations/'.$id, $body, 'PATCH')->assertAccepted();
+
+        return $this->agreedAndRead($id);
+    }
+
+    private function agreedAndRead(int $id): TestResponse
+    {
+        $this->agreeToTheRegistration();
+
+        return $this->readBack($id);
+    }
+
+    private function readBack(int $id): TestResponse
+    {
+        return $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'registrations/'.$id))->assertOk();
     }
 
     /** @param  array<string, mixed>  $body */

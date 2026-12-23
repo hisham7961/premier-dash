@@ -57,6 +57,8 @@ trait KeepsProductFiles
         $this->clerk = $this->userWith([
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
+            // What the upgrade gave whoever kept obligations.
+            Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_PREPARE_RETURNS,
         ], [(int) $this->company->id]);
 
         $this->reader = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
@@ -199,7 +201,9 @@ trait KeepsProductFiles
     private function approverOf(array $also = []): User
     {
         return $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS, ...$also,
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS,
+            // What the upgrade gave whoever approved actions.
+            Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_REVIEW_CALCULATIONS, Permissions::TAX_APPROVE_RETURNS, ...$also,
         ], [(int) $this->company->id]);
     }
 }
