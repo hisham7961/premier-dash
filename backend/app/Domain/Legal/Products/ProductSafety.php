@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Corrections;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductImportRestriction;
 use App\Models\ProductSafetyDocument;
+use App\Models\Task;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -24,9 +29,18 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ProductSafety
 {
+    /** What a report says about the harm, which can turn out to be otherwise. The person is never among it. */
+    public const CORRECTABLE = ['severity', 'jurisdiction_id', 'reported_on', 'occurred_on', 'source', 'batch'];
+
+    /** What decides whether a law asks for something, and by when. */
+    private const COUNTED_FROM = ['severity', 'jurisdiction_id', 'reported_on'];
+
     public function __construct(
         private AuditLogger $audit,
         private ProductRequirements $requirements,
+        private TaskBoard $tasks,
+        private WordsAboutAPerson $words,
+        private ProductCaseNews $news,
         private EntityClock $clock = new EntityClock,
     ) {}
 
@@ -183,22 +197,8 @@ final readonly class ProductSafety
      */
     public function reportHarm(LegalEntity $entity, int $companyId, Product $product, array $values, User $by): array
     {
-        $problems = [];
-
-        if (! in_array($values['source'] ?? null, ProductSafetyVocabulary::EVENT_SOURCES, true)
-            || ! in_array($values['severity'] ?? null, ProductSafetyVocabulary::SEVERITIES, true)) {
-            $problems[] = 'say_who_reported_it_and_how_serious_it_was';
-        }
-
         $reported = CarbonImmutable::parse((string) ($values['reported_on'] ?? $this->clock->today($entity)->toDateString()));
-
-        if (isset($values['occurred_on']) && CarbonImmutable::parse((string) $values['occurred_on'])->gt($reported)) {
-            $problems[] = 'it_was_reported_before_it_happened';
-        }
-
-        if (isset($values['jurisdiction_id']) && ! Jurisdiction::query()->whereKey((int) $values['jurisdiction_id'])->exists()) {
-            $problems[] = 'the_market_is_not_on_record';
-        }
+        $problems = self::problemsWithTheHarm(['reported_on' => $reported->toDateString()] + $values);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -229,7 +229,106 @@ final readonly class ProductSafety
             'reported_on' => $event->reported_on?->toDateString(),
         ], actor: $by, companyId: $companyId);
 
+        $this->news->ofAReport($event, $by);
+
         return [$event, []];
+    }
+
+    /**
+     * Put right what an open report says about the harm, with why.
+     *
+     * How serious it was and where it happened are often not known on the first day, and a law may ask
+     * for something because of either. What it says about the person is not touched here.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{0: ProductAdverseEvent|null, 1: list<string>}
+     */
+    public function correct(ProductAdverseEvent $event, array $values, string $reason, User $by): array
+    {
+        $values = array_intersect_key($values, array_flip(self::CORRECTABLE));
+
+        if (trim($reason) === '') {
+            return [null, ['say_why']];
+        }
+
+        [$held, $problems, $changes] = DB::transaction(function () use ($event, $values, $reason, $by): array {
+            // Two people correcting one report are judged one after the other, each on what it then says.
+            $held = ProductAdverseEvent::query()->whereKey($event->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($held->isClosed()) {
+                return [null, ['the_report_is_closed'], []];
+            }
+
+            $problems = self::problemsWithTheHarm($values + [
+                'source' => $held->source,
+                'severity' => $held->severity,
+                'reported_on' => $held->reported_on->toDateString(),
+                'occurred_on' => $held->occurred_on?->toDateString(),
+            ]);
+
+            if ($problems !== []) {
+                return [null, $problems, []];
+            }
+
+            $changes = array_filter(Corrections::put($held, $values, []), is_array(...));
+
+            if ($changes === []) {
+                return [null, ['nothing_was_changed'], []];
+            }
+
+            $held->save();
+
+            /** @var ProductAdverseEventChange $change */
+            $change = ProductAdverseEventChange::query()->create([
+                'legal_entity_id' => (int) $held->legal_entity_id,
+                'product_adverse_event_id' => (int) $held->id,
+                'changes' => $changes,
+                'reason' => trim($reason),
+                'recorded_by' => (int) $by->id,
+                'recorded_at' => CarbonImmutable::now(),
+            ]);
+
+            $this->audit->log('legal.product_adverse_event_corrected', $held, $changes, [
+                'legal_entity_id' => (int) $held->legal_entity_id,
+                'product_adverse_event_change_id' => (int) $change->id,
+            ], $by, companyId: (int) $held->company_id);
+
+            return [$held, [], $changes];
+        });
+
+        if ($held !== null && array_intersect_key($changes, array_flip(self::COUNTED_FROM)) !== []) {
+            $this->news->ofAReport($held, $by);
+        }
+
+        return [$held, $problems];
+    }
+
+    /**
+     * Give somebody something to do about a report: ask the doctor, look at the batch, write to the
+     * authority.
+     *
+     * The work stands on lists that more people read than the report, so it repeats nothing about the
+     * person.
+     *
+     * @param  array{title: string, detail?: string|null, target_on?: string|null}  $values
+     * @return array{0: Task|null, 1: list<string>}
+     */
+    public function assign(ProductAdverseEvent $event, array $values, User $to, User $by): array
+    {
+        if ($event->isClosed()) {
+            return [null, ['the_report_is_closed']];
+        }
+
+        // Somebody who cannot open the report would be given a task they never see.
+        if (WorkHolder::problems($to, (int) $event->legal_entity_id, (int) $event->company_id, Task::REPORT_ACTION) !== []) {
+            return [null, ['this_person_cannot_open_the_case']];
+        }
+
+        if ($this->words->repeat($event, [$values['title'], $values['detail'] ?? null], $event, $by)) {
+            return [null, ['these_words_say_something_about_the_person']];
+        }
+
+        return $this->tasks->openFor($event, Task::REPORT_ACTION, $values, $by, $to);
     }
 
     /**
@@ -241,6 +340,11 @@ final readonly class ProductSafety
     {
         if (! ProductSafetyVocabulary::eventMayMove((string) $event->state, $to)) {
             return [null, ['a_report_does_not_move_from_there_to_there']];
+        }
+
+        if ($to === ProductSafetyVocabulary::EVENT_CLOSED && Task::query()->forSubject($event)->whereIn('state', Task::LIVE)->exists()) {
+            // Closed, it would say that the harm was dealt with while somebody is still asked to.
+            return [null, ['somebody_still_has_work_to_do_on_it']];
         }
 
         // Closing a report nobody assessed is itself a conclusion, so it is written down as one.
@@ -267,5 +371,32 @@ final readonly class ProductSafety
         ], actor: $by, companyId: (int) $event->company_id);
 
         return [$event, []];
+    }
+
+    /**
+     * What is wrong with what a report says about the harm. The whole of it is asked about, so that
+     * correcting one day is held against the other one.
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<string>
+     */
+    private static function problemsWithTheHarm(array $values): array
+    {
+        $problems = [];
+
+        if (! in_array($values['source'] ?? null, ProductSafetyVocabulary::EVENT_SOURCES, true)
+            || ! in_array($values['severity'] ?? null, ProductSafetyVocabulary::SEVERITIES, true)) {
+            $problems[] = 'say_who_reported_it_and_how_serious_it_was';
+        }
+
+        if (isset($values['occurred_on']) && CarbonImmutable::parse((string) $values['occurred_on'])->gt(CarbonImmutable::parse((string) $values['reported_on']))) {
+            $problems[] = 'it_was_reported_before_it_happened';
+        }
+
+        if (isset($values['jurisdiction_id']) && ! Jurisdiction::query()->whereKey((int) $values['jurisdiction_id'])->exists()) {
+            $problems[] = 'the_market_is_not_on_record';
+        }
+
+        return $problems;
     }
 }

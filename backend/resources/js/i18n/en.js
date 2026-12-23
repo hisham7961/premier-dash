@@ -13611,6 +13611,8 @@ export default {
                     product_adverse_event_recorded: 'Report of harm from a product recorded',
                     product_adverse_event_opened: 'Report of harm from a product read',
                     product_adverse_event_moved: 'Report of harm from a product moved to another stage',
+                    product_adverse_event_corrected: 'Report of harm from a product corrected',
+                    product_words_about_a_person_refused: 'Words refused because they repeated something about a person',
                     product_recall_opened: 'Recall of a product opened',
                     product_recall_extended: 'Recall of a product widened',
                     product_recall_moved: 'Recall of a product moved to another stage',
