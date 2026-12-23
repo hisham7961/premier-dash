@@ -275,6 +275,7 @@ class CashFlowController extends Controller
      *
      * A plan that is not open to the decision — one already decided on, a row in another company — is
      * a 404 for the same reason as above, and a 409 would be telling the sender that the row exists.
+     * Its sentence names both, for whoever was a moment later than somebody else.
      * Everything else that stands in the way is the gate's to say, and is said.
      */
     public function decide(CashFlowPlanDecisionRequest $request, int $assumption): JsonResponse
@@ -285,7 +286,7 @@ class CashFlowController extends Controller
         $plan = $this->plans->openTo($context, $assumption, $request->status());
 
         if ($plan === null) {
-            return Refusal::notFound('planning');
+            return Refusal::notFound('planning', 'plan_not_open');
         }
 
         [$problems, $asked] = $this->planned->decide($plan, $request->status(), $request->user(), $request->seenDigest(), $request->note());

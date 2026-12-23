@@ -6,6 +6,7 @@ declare(strict_types=1);
 return [
     'not_saved' => 'Nothing was changed.',
     'not_found' => 'That was not found.',
+    'plan_not_open' => 'This plan was not found, or it has been decided already.',
 
     // A plan is in no statement before it is approved.
     'plan_waits' => 'It is not counted yet. It is counted in the cash forecast once it is approved.',
