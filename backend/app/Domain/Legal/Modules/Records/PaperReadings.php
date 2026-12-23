@@ -16,6 +16,7 @@ use App\Domain\Legal\Documents\Reading\Passage;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\WrittenAmount;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordReading;
 use App\Models\LegalDocument;
@@ -231,7 +232,8 @@ final readonly class PaperReadings
             $amounts = $facts->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)->where('value.kind', $read)->map(self::amountOf(...))->unique(null, true);
 
             if ($amounts->count() === 1) {
-                $begin[$field->key] = $amounts->first();
+                ['amount' => $amount, 'currency' => $currency] = $amounts->first();
+                $begin[$field->key] = ['amount' => WrittenAmount::of($amount, $currency), 'currency' => $currency];
             }
         }
 

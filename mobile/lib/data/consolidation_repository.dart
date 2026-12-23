@@ -115,13 +115,32 @@ class GroupRepository {
 
   Future<Json> findMatches(Json span) => _one(_api.post('$_here/matches/find', body: span));
 
-  Future<Json> decideOn(int match, String state) =>
-      _one(_api.post('$_here/matches/$match/decision', body: {'state': state}));
-
-  /// `{done: [], left: [{id, reasons}]}`: some of them can be out of date by now.
-  Future<Json> decideOnAll(List<int> matches, String state, {String? note}) => _one(
-    _api.post('$_here/matches/decisions', body: {'ids': matches, 'state': state, 'note': ?note}),
+  /// Verifying sends back what was on the screen: [seen] is the digest of the two as they were shown.
+  Future<Json> decideOn(int match, String state, {Object? seen, String? note}) => _one(
+    _api.post(
+      '$_here/matches/$match/decision',
+      body: {'state': state, 'seen_digest': ?seen, 'note': ?note},
+    ),
   );
+
+  /// `{done: [], left: [{id, reasons}]}`: some of them can be out of date by now. [seen] holds the
+  /// digest of each by its number.
+  Future<Json> decideOnAll(List<int> matches, String state, {Json? seen, String? note}) => _one(
+    _api.post(
+      '$_here/matches/decisions',
+      body: {'ids': matches, 'state': state, 'seen_digests': ?seen, 'note': ?note},
+    ),
+  );
+
+  /// Contacts in the books that may be a company of the group, and what was said of each.
+  Future<Json> contacts() => _api.get('$_here/matches/contacts');
+
+  /// Says which company of the group a contact is, or with null that it is none.
+  Future<void> settleContact(int contact, {required int? company, required String note}) =>
+      _api.post(
+        '$_here/matches/contacts',
+        body: {'contact_id': contact, 'company_id': company, 'note': note},
+      );
 
   Future<Json> putTogether({required int sold, required int bought}) =>
       _one(_api.post('$_here/matches', body: {'sold_id': sold, 'bought_id': bought}));

@@ -2,7 +2,8 @@
 /*
  * Entries of two ledgers, each with what stands opposite it, and why the two do not agree.
  *
- * Where the other side is closed to the reader an entry stands alone and says nothing about it.
+ * Where the other side is closed to the reader an entry stands alone and says nothing about it. Where
+ * it is open and cannot be read, what stands opposite is not known.
  */
 import MoneyText from '../../MoneyText.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -48,7 +49,7 @@ const ends = (row) => {
             <MoneyText v-if="row[side].amount" class="pairs__amount" :metric="asFigure(row[side].amount)" />
             <StatusChip v-if="row[side].state !== 'posted'" tone="warning" :label="t(`legal.crossBorder.ledger.state.${row[side].state}`)" />
           </template>
-          <span v-else class="pairs__none">{{ t('legal.crossBorder.ledger.notThere') }}</span>
+          <span v-else class="pairs__none">{{ t(row.why.length > 0 ? 'legal.crossBorder.ledger.notThere' : 'legal.crossBorder.supply.notSaid') }}</span>
         </div>
       </div>
       <p v-for="why in row.why" :key="why" class="pairs__why">{{ t(`legal.crossBorder.ledger.why.${why}`) }}</p>

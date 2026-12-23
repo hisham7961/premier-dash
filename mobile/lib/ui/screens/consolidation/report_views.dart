@@ -502,6 +502,10 @@ class _Basis extends StatelessWidget {
           asCell(strings, rate['basis']),
           isolated(stretchOf(strings, rate['period'])),
         ]),
+        if (olderRate(rate) case final on?)
+          word(codeOf(rate['basis']) == 'monthly_average' ? 'beginsWith' : 'givenOn', {
+            'on': isolated(formatsOf(context).date(on)),
+          }),
       ],
     );
   }

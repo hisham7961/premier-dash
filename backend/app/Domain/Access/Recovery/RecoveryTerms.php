@@ -31,7 +31,7 @@ final readonly class RecoveryTerms
     /** Setting up the new second factor, once the link was used. */
     public const SESSION_MINUTES = 20;
 
-    /** Wrong passwords on one link, or wrong codes in one session. */
+    /** Wrong passwords or told numbers on one link, or wrong codes in one session. */
     public const WRONG_AT_MOST = 5;
 
     public const LINKS_AT_MOST = 5;

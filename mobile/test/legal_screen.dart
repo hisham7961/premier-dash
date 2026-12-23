@@ -437,6 +437,8 @@ class _Server extends http.BaseClient {
 }
 
 class _Store extends SecureStore {
+  String? _recovery;
+
   @override
   Future<String?> readToken() async => 'fixture-token';
 
@@ -451,4 +453,13 @@ class _Store extends SecureStore {
 
   @override
   Future<void> writeDeviceId(String id) async {}
+
+  @override
+  Future<String?> readRecovery() async => _recovery;
+
+  @override
+  Future<void> writeRecovery(String kept) async => _recovery = kept;
+
+  @override
+  Future<void> clearRecovery() async => _recovery = null;
 }

@@ -126,6 +126,17 @@ an estimate that names how many there are, and is withheld where most of them ar
 [KPI_DEFINITIONS.md](KPI_DEFINITIONS.md) has the rule, and [UPGRADE.md](UPGRADE.md) §5 how lines that were
 copied before these fields were asked for are read again.
 
+### Which part of a tax a line is
+
+Two more optional fields of `account.move.line` say how to read the amount a tax was charged on.
+
+| Field | What it is for |
+|---|---|
+| `tax_repartition_line_id` | A tax that is shared out between accounts, or that the buyer owes and recovers, is posted in several parts, and each names the whole amount it was charged on. It is counted from one part |
+| `tax_tag_invert` | Odoo 15 to 18 have it, and write that amount the way the document reads. From Odoo 19 on it is signed as the line is. Odoo 14 is told by `exclude_from_invoice_tab` |
+
+[v2/TAX.md](v2/TAX.md) §2 has the rule.
+
 ### Three datasets an account may do without
 
 `account.bank.statement`, `account.bank.statement.line` and `ir.attachment` each serve one check of
@@ -390,7 +401,10 @@ Switching between providers is one setting on the admin screen, and the response
 2. Generate an API key on that user, in that very database.
 3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
    the key. It is encrypted with the app key on the way in. The box on that page names each step and
-   carries its button.
+   carries its button. An Odoo that answers on another port than 443 is authorised together with that
+   port, typed beside the host or standing in the pasted address. No setting of the server is touched
+   for it, and the port is then open on that host only. An address inside a private network stays
+   refused on every port.
 4. Run the connection test. When Odoo answers, the platform goes on by itself: which models there are,
    which companies, and what this user may do with each model. `php artisan odoo:verify-readonly`
    asks and prints the same. Fix anything reported writable, in Odoo. The question goes to Odoo
@@ -414,10 +428,24 @@ than taken on trust.
 
 ## 10. API key expiry
 
-Odoo 19 keys last at most three months. The platform warns at 30, 14, 7 and 1 days, in the
-app and through a notification. Rotation is manual: automating it would require giving the
-integration user the right to manage API keys, which is a larger permission than reading
-data, and a larger permission is a worse trade than a reminder.
+How long a key lives is decided by the Odoo that issues it, as its published source has it:
+
+| Odoo | End of a key | Where its user makes it |
+|---|---|---|
+| 14.0 to 17.0 | None | Preferences, Account Security, "New API Key" |
+| 18.0 | A day, at most 90 days ahead unless an administrator of Odoo allows the group more. An administrator may give a later one or none | The same |
+| 19.0 | As in 18.0 | Preferences, Security, "Add API Key" |
+| 20.0 | As in 18.0 | Preferences, Security, "Create Read-only API Key", which can only read |
+| 20.1 | As in 18.0 | Preferences, Security, "Create API Key", with "Readonly" ticked |
+
+So the day is asked for from 18.0 on and is typed as Odoo shows it. That a key has none is said by
+whoever installs it and never concluded from an empty field; a key made before an upgrade to 18.0
+goes on having none. Where neither was said, the page shows that no end is recorded and no reminder
+can be sent. The end can be put right later without the key, which Odoo shows only once.
+
+The platform warns at 30, 14, 7 and 1 days, in the app and through a notification. Rotation is
+manual: automating it would require giving the integration user the right to manage API keys, which
+is a larger permission than reading data, and a larger permission is a worse trade than a reminder.
 
 ### Completeness: what "succeeded" does and does not mean
 

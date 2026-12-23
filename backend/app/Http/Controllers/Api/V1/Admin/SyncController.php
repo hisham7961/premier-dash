@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Notifications\WaitingAlerts;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Reconciliation\InvoiceLineRefresh;
@@ -194,7 +195,7 @@ final class SyncController extends Controller
                     // What the last reading of this account met with, and until when it is left alone.
                     'health' => $health,
                     'read_only_verified' => $connection->isVerified(),
-                    'api_key_days_remaining' => $connection->keyDaysRemaining(),
+                    'api_key_days_remaining' => KeyLife::daysLeft($connection),
                 ],
                 // The accounts this reader may choose between here.
                 'accounts' => $this->account->choices(),

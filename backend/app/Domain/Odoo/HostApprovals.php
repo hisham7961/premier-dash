@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\OdooConnection;
 use App\Models\OdooHostApproval;
 use App\Models\User;
@@ -37,6 +38,12 @@ final class HostApprovals
     public static function hostOf(string $url): string
     {
         return strtolower((string) parse_url($url, PHP_URL_HOST));
+    }
+
+    /** The port an address leads to, the usual one where it names none. */
+    public static function portOf(string $url): int
+    {
+        return (int) (parse_url($url, PHP_URL_PORT) ?? AuthorizedHosts::USUAL_PORT);
     }
 
     /**
@@ -151,10 +158,13 @@ final class HostApprovals
     public static function describe(OdooConnection $connection): array
     {
         $host = self::hostOf((string) $connection->base_url);
+        $port = self::portOf((string) $connection->base_url);
         $approval = self::covering($connection);
 
         return [
             'host' => $host === '' ? null : $host,
+            // Only where it is not the usual one, which nobody types and nobody looks for.
+            'port' => $port === AuthorizedHosts::USUAL_PORT ? null : $port,
             'approved' => $approval !== null,
             'state' => $approval?->state,
             'approved_by_a_person' => (bool) $approval?->wasApprovedByAPerson(),

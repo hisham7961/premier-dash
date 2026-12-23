@@ -18,6 +18,7 @@ use App\Domain\Legal\Workspace\Acts\ActsWanted;
 use App\Domain\Legal\Workspace\Acts\ActWords;
 use App\Domain\Legal\Workspace\Acts\WorkWanted;
 use App\Domain\Legal\Workspace\LegalDisclosure;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\LegalExecutiveRun;
@@ -181,8 +182,8 @@ final class ReviewRead
             $parts = array_filter([
                 $with['tax'][$locale] ?? null,
                 $with['place'][$locale] ?? null,
-                isset($with['from'], $with['to']) ? $with['from'].' – '.$with['to'] : null,
-                isset($with['days_from']) ? (string) __('executives.days_from', ['on' => $with['days_from']], $locale) : null,
+                isset($with['from'], $with['to']) ? PeriodName::between((string) $with['from'], (string) $with['to'], $locale) : null,
+                isset($with['days_from']) ? (string) __('executives.days_from', ['on' => PeriodName::dayOrWords((string) $with['days_from'], $locale)], $locale) : null,
             ]);
             $about[$locale] = implode($locale === 'ar' ? '، ' : ', ', $parts);
         }
@@ -265,7 +266,7 @@ final class ReviewRead
                     $name === 'problem' => OfficerWords::why((string) $value)[$locale],
                     $name === 'act' => OfficerWords::plain('operation.'.$value, $locale),
                     is_array($value) => (string) ($value[$locale] ?? $value['en'] ?? ''),
-                    default => (string) $value,
+                    default => PeriodName::dayOrWords((string) $value, $locale),
                 };
             }
 

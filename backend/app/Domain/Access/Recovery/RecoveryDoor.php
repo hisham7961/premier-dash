@@ -99,6 +99,6 @@ final class RecoveryDoor
     /** @return array<string, null> */
     public static function nothingToUse(): array
     {
-        return array_fill_keys(['link_hash', 'link_expires_at', 'session_hash', 'session_expires_at', 'new_secret', 'new_password'], null);
+        return array_fill_keys(['link_hash', 'link_expires_at', 'spoken_hash', 'session_hash', 'session_expires_at', 'new_secret', 'new_password'], null);
     }
 }

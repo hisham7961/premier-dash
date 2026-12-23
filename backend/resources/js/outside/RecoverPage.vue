@@ -5,6 +5,8 @@
  * Their password first, which uses the link up, then a new authenticator, and then the new recovery
  * codes, said once. There is no other order and no step that can be left out, and nothing here signs
  * anybody in: that is done on the sign-in page like everybody's, with the new authenticator.
+ *
+ * Where they choose a new password, the six digits that whoever checked them told them come before it.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import UiButton from '../components/UiButton.vue';
@@ -93,6 +95,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 /* ── The two steps ──────────────────────────────────────────────────────────────────────── */
 
+const number = ref('');
 const password = ref('');
 const again = ref('');
 const shown = ref(false);
@@ -102,6 +105,11 @@ const sending = ref(false);
 const wrong = ref(null);
 
 const choosesPassword = computed(() => behind.value?.password_mode === 'set');
+const filledIn = computed(() => Boolean(password.value) && (!choosesPassword.value || Boolean(number.value.trim() && again.value)));
+
+/** What was wrong with the digits, which is said under them and not at the end. */
+const numberWrong = computed(() => wrong.value?.about('spoken_number') ?? (wrong.value?.is('spoken_number_wrong') ? wrong.value.sentence : null));
+const saidAtTheEnd = computed(() => (wrong.value && !numberWrong.value && !wrong.value.about('password') ? wrong.value.sentence : null));
 
 /** Sends one step. A link or a session that ran out while the page stood open has no form to go back to. */
 async function step(request, focus) {
@@ -124,10 +132,11 @@ function begin() {
     if (choosesPassword.value && !fields.value.agrees()) return;
 
     step(async () => {
-        const chosen = choosesPassword.value ? { password_confirmation: again.value } : {};
+        const chosen = choosesPassword.value ? { password_confirmation: again.value, spoken_number: number.value } : {};
         const { session: given, ...rest } = (await send('begin', { token, password: password.value, ...chosen })).data;
         session = given;
         exchangeSecret(given);
+        number.value = '';
         password.value = '';
         again.value = '';
         enrolment.value = rest;
@@ -180,6 +189,9 @@ const lead = computed(() => {
         <form v-else class="recover" @submit.prevent="begin">
             <SignsInAs :name="behind.signs_in_as" />
 
+            <UiField v-if="choosesPassword" :label="say('recover.number')" for-id="number" :hint="say('recover.numberHint')" :error="numberWrong" required>
+                <UiInput id="number" v-model="number" inputmode="numeric" autocomplete="off" numeric :invalid="Boolean(numberWrong)" />
+            </UiField>
             <NewPassword
                 v-if="choosesPassword"
                 ref="fields"
@@ -200,9 +212,9 @@ const lead = computed(() => {
                 </label>
             </template>
 
-            <p v-if="wrong && !wrong.about('password')" class="t-body-sm recover__wrong" role="alert">{{ wrong.sentence }}</p>
+            <p v-if="saidAtTheEnd" class="t-body-sm recover__wrong" role="alert">{{ saidAtTheEnd }}</p>
 
-            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!password || (choosesPassword && !again)">{{ say('recover.next') }}</UiButton>
+            <UiButton type="submit" variant="primary" block :loading="sending" :disabled="!filledIn">{{ say('recover.next') }}</UiButton>
             <p class="t-body-sm recover__quiet">{{ say('invitation.until', { when: formatDateTime(behind.expires_at, locale) }) }}</p>
             <a class="recover__stop" href="/recover/stop">{{ say('recover.notMe') }}</a>
         </form>

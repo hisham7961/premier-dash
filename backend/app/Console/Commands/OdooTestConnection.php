@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\CapabilityLadder;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\SyncFailure;
@@ -95,8 +96,8 @@ class OdooTestConnection extends Command
             $this->line('Server version: '.$connection->server_series);
         }
 
-        if ($connection->api_key_expires_at !== null) {
-            $this->line("API key expires in {$connection->keyDaysRemaining()} day(s) — ".$connection->api_key_expires_at->toDateString());
+        if (($end = KeyLife::endsAt($connection)) !== null) {
+            $this->line('API key expires in '.KeyLife::daysLeft($connection).' day(s) — '.$end->toDateString());
         }
 
         if (AccountCheck::progress($connection) === AccountCheck::READING) {

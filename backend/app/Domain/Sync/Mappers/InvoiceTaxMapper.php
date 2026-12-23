@@ -39,6 +39,12 @@ use Illuminate\Support\Facades\DB;
  * `invoice_items` does for revenue. A negative repartition factor — a reverse charge, where
  * one posted line adds the tax and another takes it away — survives as a negative amount
  * rather than being flattened by an absolute value.
+ *
+ * ## Parts of one tax
+ *
+ * A tax that is shared out between accounts, or that the buyer owes and recovers, is posted in several
+ * parts, and each names the whole base. Which part a line is comes with it, so that the base is added up
+ * from one of them: see `App\Domain\Intelligence\TaxBase`.
  */
 final class InvoiceTaxMapper extends BaseMapper
 {
@@ -111,10 +117,11 @@ final class InvoiceTaxMapper extends BaseMapper
             'company_id' => $invoice['company'],
             'tax_id' => $resolver->resolve('taxes', $taxOdooId),
             'tax_odoo_id' => $taxOdooId,
+            'tax_part_odoo_id' => OdooValue::id($record['tax_repartition_line_id'] ?? null),
             'tax_group_id' => $resolver->resolve('tax_groups', $groupOdooId),
             'tax_group_odoo_id' => $groupOdooId,
             'name' => OdooValue::string($record['name'] ?? null),
-            'base_amount_company' => self::oriented($record['tax_base_amount'] ?? null, $orient),
+            'base_amount_company' => self::oriented($record['tax_base_amount'] ?? null, self::baseIsTurnedAlready($record) ? 1 : $orient),
             'tax_amount_company' => self::oriented($record['balance'] ?? null, $orient),
             'tax_amount' => self::oriented($record['amount_currency'] ?? null, $orient),
             'currency_code' => OdooValue::currencyCode($record['currency_id'] ?? null, $invoice['currency']) ?? 'KWD',
@@ -124,6 +131,20 @@ final class InvoiceTaxMapper extends BaseMapper
             'invoice_date' => $invoice['date'],
             'sign' => $sign,
         ];
+    }
+
+    /**
+     * Whether this Odoo writes a base the way the document reads.
+     *
+     * Up to Odoo 18 it does, on a sale, a purchase and what gives either back. From Odoo 19 on a base is
+     * signed as the line that carries it, so that of a sale is a credit. The older ones are told by a field
+     * of a posted line that no later one has.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private static function baseIsTurnedAlready(array $record): bool
+    {
+        return array_key_exists('tax_tag_invert', $record) || array_key_exists('exclude_from_invoice_tab', $record);
     }
 
     /**
