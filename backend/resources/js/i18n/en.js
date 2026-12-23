@@ -2341,6 +2341,8 @@ export default {
                 which: 'Which document was handed in',
                 when: 'Handed in on',
                 referenceHint: 'The number the authority gave it.',
+                haveNeither: 'I have neither a number from the authority nor its receipt',
+                hadNeither: 'Whoever recorded it said they had neither a number nor a receipt',
                 handedIn: 'Handed in on {date}',
                 by: 'By {name}, outside this platform',
                 sentBy: 'Sent from this platform by {name}',

@@ -664,9 +664,9 @@ class FormAsk {
       to = null,
       draw = null;
 
-  const FormAsk.yes(this.name, this.label, {this.hint})
+  /// On or off. Where it is [required], the form is sent only once it is on.
+  const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
     : _kind = _Asks.yes,
-      required = false,
       choices = const [],
       offers = const [],
       kinds = const [],
@@ -747,12 +747,20 @@ class FormAsk {
       required: required,
       onChanged: onChanged,
     ),
-    _Asks.yes => SwitchListTile(
-      title: Text(label),
-      subtitle: hint == null ? null : Text(hint!),
-      contentPadding: EdgeInsets.zero,
-      value: value == true,
-      onChanged: onChanged,
+    _Asks.yes => Builder(
+      builder: (context) => SwitchListTile(
+        title: Text(label),
+        subtitle: switch (error ?? hint) {
+          null => null,
+          final words => Text(
+            words,
+            style: error == null ? null : TextStyle(color: PremierColors.of(context).negative),
+          ),
+        },
+        contentPadding: EdgeInsets.zero,
+        value: value == true,
+        onChanged: onChanged,
+      ),
     ),
     _Asks.file => FileField(
       label: label,
@@ -823,9 +831,9 @@ class _FormSheetState extends State<FormSheet> with Acts {
   bool _tried = false;
 
   String? _error(FormAsk ask) {
-    if (ask.required && '${_answers[ask.name] ?? ''}'.trim().isEmpty) {
-      return Strings.of(context)('legal.frame.needed');
-    }
+    final answer = _answers[ask.name];
+    final missing = ask._kind == _Asks.yes ? answer != true : '${answer ?? ''}'.trim().isEmpty;
+    if (ask.required && missing) return Strings.of(context)('legal.frame.needed');
 
     return widget.wrong?.call(ask.name, _answers);
   }
