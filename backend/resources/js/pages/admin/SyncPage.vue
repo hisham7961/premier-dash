@@ -16,6 +16,7 @@
  * and nothing on it is summed across accounts.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
@@ -25,6 +26,7 @@ import DataTable from '../../components/DataTable.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import InvoiceLines from '../../components/odoo/InvoiceLines.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -32,6 +34,7 @@ import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/format.js';
 
+const route = useRoute();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
@@ -39,9 +42,11 @@ const { t, tn, locale } = useI18n();
 /*
  * Which account this page is reporting on. `null` means "whichever the server considers the
  * first active one", which is what every request did before and what still happens while the
- * account list is loading or unavailable — so the page never waits on the list to render.
+ * account list is loading or unavailable — so the page never waits on the list to render. The
+ * setup of an account sends its reader here with that account in the address.
  */
-const connectionId = ref(null);
+const asked = Number(route.query.connection);
+const connectionId = ref(Number.isInteger(asked) && asked > 0 ? asked : null);
 
 /* Spread into every request, and empty when no account has been chosen, so a `connection_id`
    of `null` is never sent as a literal. */
@@ -109,18 +114,21 @@ const CONTROL_ACTIONS = [
     { key: 'verify', confirm: 'verifyConfirm', call: () => admin.verifySync(scope()) },
 ];
 
-async function control(action) {
-    if (!window.confirm(t(`admin.sync.control.${action.confirm}`))) return;
+async function start(call, said = 'admin.sync.control.queued', words = {}) {
     running.value = true;
     try {
-        await action.call();
-        ui.toast(t('admin.sync.control.queued'), 'success');
+        await call();
+        ui.toast(t(said, words), 'success');
         await status.load();
     } catch (cause) {
         ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
     } finally {
         running.value = false;
     }
+}
+
+function control(action) {
+    if (window.confirm(t(`admin.sync.control.${action.confirm}`))) start(action.call);
 }
 
 /* While a run is active the page refreshes itself, so progress is visible without reloading. */
@@ -241,33 +249,11 @@ const errorColumns = computed(() => [
     { key: 'occurred_at', label: t('admin.audit.when'), nowrap: true },
 ]);
 
-async function runNow() {
-    running.value = true;
-    try {
-        await admin.runSync({ mode: 'incremental', ...scope() });
-        ui.toast(t('admin.sync.running'), 'success');
-        await status.load();
-    } catch (cause) {
-        ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
-    } finally {
-        running.value = false;
-    }
-}
+const runNow = () => start(() => admin.runSync({ mode: 'incremental', ...scope() }), 'admin.sync.running');
 
 /* Re-runs only the data sets whose last run failed or stopped part-way. What already
    imported is kept; a checkpoint moves only when its data set succeeds. */
-async function retryFailed() {
-    running.value = true;
-    try {
-        await admin.runSync({ failed_only: true, ...scope() });
-        ui.toast(t('admin.sync.retryQueued', { n: failedSteps.value.length }), 'success');
-        await status.load();
-    } catch (cause) {
-        ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
-    } finally {
-        running.value = false;
-    }
-}
+const retryFailed = () => start(() => admin.runSync({ failed_only: true, ...scope() }), 'admin.sync.retryQueued', { n: failedSteps.value.length });
 
 /* The endpoint takes explicit ids, not a blanket "all" — resolving an error is a judgement
    about a specific failure, and this sends exactly the ones on screen. */
@@ -447,6 +433,13 @@ onMounted(async () => {
                 </p>
             </UiCard>
 
+            <InvoiceLines
+                :connection-id="connectionId"
+                :can-run="canRun"
+                :busy="running || !!activeRun"
+                @run="(payload) => start(() => admin.runSync({ ...payload, ...scope() }))"
+            />
+
             <!-- The account every figure on this page belongs to, said once, in words. -->
             <UiCard
                 :title="payload.connection?.name"
@@ -581,6 +574,13 @@ onMounted(async () => {
                             {{ formatNumber(row.records_skipped, { locale }) }}
                         </span>
                         <StatusChip v-if="row.truncated" tone="warning" :label="t('admin.sync.truncated')" />
+                        <!-- Odoo left out so much of a table that nothing in it was marked as gone. -->
+                        <StatusChip
+                            v-if="row.records_removal_refused"
+                            tone="warning"
+                            :label="t('admin.sync.notMarked', { n: formatNumber(row.records_removal_refused, { locale }) })"
+                            :title="t('admin.sync.notMarkedHint')"
+                        />
                     </template>
                     <template #cell-duration_ms="{ row }">{{ formatNumber(row.duration_ms, { locale }) }}</template>
                 </DataTable>

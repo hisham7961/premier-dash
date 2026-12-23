@@ -446,6 +446,8 @@ export const admin = {
     // Read-only comparison of Odoo with the mirror; heavy, so confirmed explicitly.
     verifySync: (payload = {}) => api.post('/admin/sync/verify', { ...payload, confirm: true }),
     syncCompleteness: (params) => api.get('/admin/sync/completeness', { params }),
+    /** Whether the invoice lines are known well enough to count units, and what comes next if not. */
+    syncInvoiceLines: (params) => api.get('/admin/sync/invoice-lines', { params }),
 
     brands: () => api.get('/admin/brands'),
     createBrand: (payload) => api.post('/admin/brands', payload),

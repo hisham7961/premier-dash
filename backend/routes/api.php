@@ -4356,6 +4356,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('verify');
                     Route::get('completeness', [SyncController::class, 'completeness'])
                         ->middleware('permission:admin.view_sync_health')->name('completeness');
+                    Route::get('invoice-lines', [SyncController::class, 'invoiceLines'])
+                        ->middleware('permission:admin.view_sync_health')->name('invoice-lines');
                     // Changing how often a step runs changes how hard this platform leans on
                     // the owner's Odoo server, so it sits behind the same permission as
                     // running a sync, not behind the one for reading the health page.
