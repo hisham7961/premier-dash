@@ -155,6 +155,10 @@ class DecisionScreen extends StatelessWidget {
       desk: desk,
       title: strings('legal.governance.title'),
       load: _load,
+      notFound: (
+        title: strings('legal.decision.notHere'),
+        body: strings('legal.decision.notHereBody'),
+      ),
       regions: (context, read) {
         final (act, holders) = read;
         final forms = RecordForms(desk);
