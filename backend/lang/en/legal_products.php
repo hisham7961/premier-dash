@@ -228,4 +228,10 @@ return [
         'not_ranked' => 'The products could not be put in order of what they sell.',
         'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
     ],
+
+    // What is sold and held of a product, beside its files
+    'trade' => [
+        'sales_withheld' => 'How much is sold in each country is not shown to you here, nor whether it is sold where nothing is on file.',
+        'stock_withheld' => 'What is in stock is not shown to you here.',
+    ],
 ];

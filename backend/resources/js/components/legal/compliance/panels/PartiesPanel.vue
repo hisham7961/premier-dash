@@ -3,13 +3,14 @@
 import { computed } from 'vue';
 import DataTable from '../../../DataTable.vue';
 import DateDue from '../DateDue.vue';
+import ListedMark from '../ListedMark.vue';
 import PageSection from '../../../PageSection.vue';
 import StatusChip from '../../../StatusChip.vue';
 import { useI18n } from '../../../../i18n/index.js';
 import { said } from '../../../../lib/compliance.js';
 import { formatDate, formatNumber } from '../../../../lib/format.js';
 
-const props = defineProps({ module: { type: Object, required: true } });
+const props = defineProps({ module: { type: Object, required: true }, entity: { type: Number, required: true } });
 
 const { t, locale } = useI18n();
 
@@ -33,7 +34,10 @@ const documentColumns = computed(() => [
   <PageSection :title="t('legal.compliance.party.title')" :framed="parties.length > 0">
     <p v-if="parties.length === 0" class="none">{{ t('legal.compliance.party.none') }}</p>
     <DataTable v-else :columns="columns" :rows="parties">
-      <template #cell-name="{ row }"><bdi>{{ row.withheld ? t('legal.compliance.nameWithheld') : row.name }}</bdi></template>
+      <template #cell-name="{ row }">
+        <bdi>{{ row.withheld ? t('legal.compliance.nameWithheld') : row.name }}</bdi>
+        <ListedMark v-if="row.listed" :mark="row.listed" :entity="entity" />
+      </template>
       <template #cell-party="{ row }">{{ said(row, locale) }}</template>
       <template #cell-since="{ value }">{{ value ? formatDate(value, locale) : t('legal.compliance.notRecorded') }}</template>
       <template #cell-verified="{ row }">

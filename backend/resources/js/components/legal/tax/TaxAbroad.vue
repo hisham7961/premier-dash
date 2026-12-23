@@ -37,7 +37,7 @@ function factsOf({ place, company, documents }) {
     const whole = place.registered.from === period.value.from && place.registered.to === period.value.to;
 
     return [
-        severalBooks.value && { key: 'books', label: t('legal.filing.books'), value: asWritten(company.name) },
+        severalBooks.value && { key: 'books', label: t('legal.filing.books'), value: asWritten(inLocale(company, 'name', locale.value)) },
         !whole && { key: 'days', label: word('registered'), value: formatDateRange(place.registered.from, place.registered.to, locale.value) },
         documents && {
             key: 'there', label: word('there'), sentence: true,

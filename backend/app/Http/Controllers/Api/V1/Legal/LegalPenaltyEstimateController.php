@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Risk\PenaltyEstimates;
 use App\Domain\Legal\Risk\PenaltySchedule;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Http\Controllers\Controller;
-use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
@@ -77,7 +77,7 @@ final class LegalPenaltyEstimateController extends Controller
             'late_until' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'times' => ['sometimes', 'nullable', 'integer', 'between:1,1000000'],
             'base_amount' => ['sometimes', 'nullable', 'decimal:0,6'],
-            'base_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
+            'base_currency' => ['sometimes', 'nullable', ...EntityBooks::currencyRules($entity)],
         ]);
 
         [$estimate, $problems] = $this->estimates->estimate(

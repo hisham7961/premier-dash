@@ -22,6 +22,9 @@ final readonly class PagesFound
     /** It was asked and nothing came back. */
     public const NO_ANSWER = 'no_answer';
 
+    /** It named pages and returned none, so what it named came out of its memory. */
+    public const DID_NOT_SEARCH = 'it_did_not_search';
+
     /**
      * @param  list<array{address: string, title: ?string}>  $pages  what the search returned, from the provider's own fields
      * @param  list<array{what: string, name: string, name_ar: string, kind: string, address: string}>  $said  what the
@@ -40,7 +43,7 @@ final readonly class PagesFound
      */
     public static function returned(array $pages, array $said, ?string $model): self
     {
-        return new self(null, $pages, $said, $model);
+        return new self($pages === [] && $said !== [] ? self::DID_NOT_SEARCH : null, $pages, $said, $model);
     }
 
     public static function nothing(string $why, ?string $model = null): self

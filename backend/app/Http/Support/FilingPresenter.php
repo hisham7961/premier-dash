@@ -18,6 +18,8 @@ use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingSubmissions;
+use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
@@ -51,6 +53,7 @@ final class FilingPresenter
         private readonly FilingReadiness $readiness,
         private readonly ApprovalGate $gate,
         private readonly TaxRegisterView $registers,
+        private readonly SubmissionGate $sending,
     ) {}
 
     /** @return array<string, mixed> */
@@ -158,10 +161,13 @@ final class FilingPresenter
             ],
             'submissions' => LegalFilingSubmission::query()
                 ->where('legal_filing_id', '=', $filing->id)
-                ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument'])
+                ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument', 'asker'])
                 ->orderByDesc('id')
                 ->get()
-                ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $filing, $reader))
+                ->map(fn (LegalFilingSubmission $row): array => [
+                    ...self::submission($row, $filing, $reader),
+                    'asking' => $this->asking($row->setRelation('filing', $filing), $rests, $reader),
+                ])
                 ->all(),
             'versions' => self::versions($filing),
             'may' => self::may($filing, $readiness, $reads && $lacks === null, $approved !== [], $rests, $reader),
@@ -386,6 +392,55 @@ final class FilingPresenter
             'outcome_recorded_by' => $row->outcomeRecorder?->name,
             'outcome_recorded_at' => $row->outcome_recorded_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * How asking the authority's system about it stands, for one that was sent from here and has no
+     * decision on record.
+     *
+     * Nothing where there is no connection to ask through. What was heard before a connection went is
+     * still told, because it is on record.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function asking(LegalFilingSubmission $row, bool $rests, User $reader): ?array
+    {
+        $connected = $this->sending->whyNotAsked($row) === [];
+
+        if ($row->outcome !== null || (! $connected && $row->asked_at === null)) {
+            return null;
+        }
+
+        $came = $row->asked_came_to === null ? null : LegalFilingSubmission::describeAsking((string) $row->asked_came_to);
+        // An answer that could be taken for a decision is the outcome. What is left is for a person to read.
+        $heard = $row->lastHeard();
+
+        return [
+            'may_ask' => $connected && $this->sending->whyNotAsked($row, $reader) === [],
+            'asked_at' => $row->asked_at?->toIso8601String(),
+            // Nobody, where this platform asked by itself.
+            'asked_by' => $row->asker?->name,
+            'came_to' => $row->asked_came_to,
+            'came_to_label' => $came['en'] ?? null,
+            'came_to_label_ar' => $came['ar'] ?? null,
+            // The platform asks by itself while the register is on and there is somebody to ask.
+            'ask_again_at' => $connected && ! $rests ? $row->ask_again_at?->toIso8601String() : null,
+            'heard' => $heard === null ? null : [
+                'at' => $heard['at'] ?? null,
+                // The word the authority's system used, the day it gave and the reason, as they came.
+                'said' => self::asItCame($heard['outcome'] ?? null, 200),
+                'dated' => self::asItCame($heard['on'] ?? null, 200),
+                'reason' => self::asItCame($heard['reason'] ?? null, 4000),
+                'not_recorded_because' => FilingWords::say($heard['why'] ?? []),
+            ],
+        ];
+    }
+
+    private static function asItCame(mixed $said, int $most): ?string
+    {
+        $said = is_scalar($said) ? trim((string) $said) : '';
+
+        return $said === '' ? null : mb_substr($said, 0, $most);
     }
 
     /**

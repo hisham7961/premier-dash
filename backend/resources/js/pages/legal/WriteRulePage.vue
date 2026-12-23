@@ -48,9 +48,14 @@ const source = useCompanyResource(async (signal) => {
     return { offers: grammar.data.offers, sheet: sheet?.data ?? null, into: (await legalPacks.version(pack.value, into, {}, signal)).data };
 }, () => JSON.stringify([pack.value, asked.value]));
 
-const offers = computed(() => source.data.value?.offers);
 const sheet = computed(() => source.data.value?.sheet ?? null);
 const into = computed(() => source.data.value?.into);
+/** What the grammar offers, with the forms of company of this law's own country and of no other. One that only an invented rule describes is offered to another invented one. */
+const offers = computed(() => {
+    const all = source.data.value?.offers;
+
+    return all && { ...all, forms: all.forms.filter(({ country, is_invented: isInvented }) => country === into.value.country_code && (into.value.is_invented || !isInvented)) };
+});
 
 /* ── What the boxes hold ───────────────────────────────────────────────────────────────── */
 
@@ -84,7 +89,7 @@ const dayFields = computed(() => [
 const reads = computed(() => Object.entries(inputs.value).map(([name, input]) => readOf(name, input, offers.value)));
 const conditions = computed(() => leafFields(reads.value, offers.value, words.value));
 const bodyOf = (leaf) => sendable(conditions.value, leaf.values);
-const given = computed(() => (kind.value ? outcomeOf(kind.value, sendable(givesFields.value, outcome.value)) : {}));
+const given = computed(() => (kind.value ? outcomeOf(kind.value, sendable(givesFields.value, outcome.value), offers.value) : {}));
 
 watch(source.data, (loaded) => {
     if (!loaded) return;
@@ -93,7 +98,7 @@ watch(source.data, (loaded) => {
     rule.value = held ? { id: held.rule.id, kind: held.rule.kind.code } : null;
     about.value = openWith(aboutFields.value, held?.rule ?? {});
     inputs.value = { ...(held?.version.inputs ?? {}) };
-    outcome.value = openWith(givesFields.value, kind.value ? outcomeHeld(kind.value, held?.version.outcome ?? {}) : {});
+    outcome.value = openWith(givesFields.value, kind.value ? outcomeHeld(kind.value, held?.version.outcome ?? {}, offers.value) : {});
     days.value = openWith(dayFields.value, held?.version ?? { effective_from: loaded.into.version.effective_from });
     cases.value = [...(held?.version.cases ?? [])];
     root.value = reactive(opened(rootOf(held?.version.expression, inputs.value), conditions.value));

@@ -59,7 +59,7 @@ final class ReportPackages
             self::FILING => ['en' => 'Filing', 'ar' => 'الإقرار'],
             self::TAX_WORKPAPER => ['en' => 'Tax workpaper', 'ar' => 'ورقة عمل ضريبية'],
             self::EVIDENCE => ['en' => 'Evidence package', 'ar' => 'حزمة الأدلة'],
-            self::ADVISOR => ['en' => 'Pack for an advisor', 'ar' => 'ملف عمل لمستشار'],
+            self::ADVISOR => ['en' => 'Pack for an adviser', 'ar' => 'ملف عمل لمستشار'],
         };
     }
 

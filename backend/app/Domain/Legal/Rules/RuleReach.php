@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalRuleVersion;
 
@@ -24,6 +25,70 @@ final class RuleReach
     public const MARKET_FACTS = [
         LegalFactKey::MARKET, LegalFactKey::CUSTOMER_COUNTRY, LegalFactKey::SUPPLIER_COUNTRY,
     ];
+
+    /** What led to a place nobody recorded: the books show sales into it. */
+    public const SALES = 'sales_in_the_books';
+
+    /**
+     * Whether an entity is close enough to a place for a rule of it to be asked.
+     *
+     * Everything is asked where the entity is. Where it only deals, a rule is asked when it reads the kind
+     * of fact that led there, or how much is sold there: the country's rule about foreign sellers, and not
+     * its rule about employers. An always-true rule of a country nobody is in would otherwise put every
+     * exporter under every duty its customers' countries have.
+     *
+     * @param  list<string>|null  $dealings  the facts and records that led there, or null where the entity is
+     */
+    public static function reaches(LegalRuleVersion $version, ?array $dealings): bool
+    {
+        return $dealings === null
+            || array_intersect($dealings, [...self::facts($version), self::record($version), $version->outcome['on_event'] ?? null]) !== []
+            // One that begins with something happening is asked where that happened.
+            || (! in_array($version->rule?->kind, [RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE], true) && self::salesItReads($version) !== []);
+    }
+
+    /**
+     * What it reads of the sales into the place whose rule it is, and over which days.
+     *
+     * The limit of a country on what foreigners sell there reads this, and so does a rule whose condition
+     * asks for it. What is sold in all, or into some other place, says nothing about being near this one.
+     *
+     * @return list<array{country: string|null, state: string|null, window: string}>
+     */
+    public static function salesItReads(LegalRuleVersion $version): array
+    {
+        $says = is_array($version->outcome) ? $version->outcome : [];
+        $found = [];
+
+        // A limit that names its figure is measured where its own law holds.
+        if (is_string($says['measures'] ?? null) && DealingFigure::isSoldThere($says['measures'])) {
+            $place = RulePlace::of($version);
+            $isOfAState = DealingFigure::namesAState($says['measures']);
+            $found[] = [$isOfAState ? null : $place?->country, $isOfAState ? $place?->state() : null, $says['measured_over'] ?? null];
+        }
+
+        foreach (self::inputs($version) as $declared) {
+            $figure = is_array($declared) && ($declared['source'] ?? null) === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null;
+
+            if (! is_string($figure) || ! DealingFigure::isSoldThere($figure)) {
+                continue;
+            }
+
+            $place = RulePlace::of($version);
+            $code = mb_strtoupper(trim((string) ($declared[DealingFigure::namesAState($figure) ? 'state' : 'country'] ?? '')));
+
+            if (DealingFigure::namesAState($figure) && $place !== null && ($place->state() === $code || $place->contains($code))) {
+                $found[] = [null, $code, $declared['period'] ?? null];
+            } elseif (DealingFigure::namesACountry($figure) && $place?->country === $code) {
+                $found[] = [$code, null, $declared['period'] ?? null];
+            }
+        }
+
+        return array_values(array_map(
+            static fn (array $one): array => ['country' => $one[0], 'state' => $one[1], 'window' => $one[2]],
+            array_filter($found, static fn (array $one): bool => ($one[0] ?? $one[1]) !== null && is_string($one[2])),
+        ));
+    }
 
     /**
      * The activities a rule asks for by name, in order.
@@ -70,6 +135,15 @@ final class RuleReach
     public static function record(LegalRuleVersion $version): ?string
     {
         return RecordAttribute::subjectAskedOf(self::inputs($version));
+    }
+
+    /** @return list<string> the inputs that such a row answers */
+    public static function readFromARecord(LegalRuleVersion $version): array
+    {
+        return array_map(strval(...), array_keys(array_filter(
+            self::inputs($version),
+            static fn (mixed $input): bool => is_array($input) && ($input['source'] ?? null) === RuleInputs::FROM_RECORD,
+        )));
     }
 
     /** @return array{0: list<string>, 1: list<string>} asked for, and left out */

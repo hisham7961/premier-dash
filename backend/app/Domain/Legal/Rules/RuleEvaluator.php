@@ -165,7 +165,7 @@ final class RuleEvaluator
     /**
      * Whether the truth may be more than the number given, and how much more.
      *
-     * Two ways it can be: the number is how many rows are recorded, or it is a computed figure that
+     * Two ways it can be: the number is how many rows are recorded, or it is a figure or a count that
      * came with its other end in `up_to`. An end of null says that nobody knows how much more.
      *
      * @param  array<string, mixed>  $declaration
@@ -177,7 +177,7 @@ final class RuleEvaluator
             return ['may_be_more' => true, 'up_to' => null];
         }
 
-        $isAPart = ($declaration['source'] ?? null) === RuleInputs::FROM_DERIVED
+        $isAPart = in_array($declaration['source'] ?? null, [RuleInputs::FROM_DERIVED, RuleInputs::FROM_ENTITY], true)
             && is_array($supplied) && array_key_exists('up_to', $supplied);
 
         return [
@@ -315,6 +315,11 @@ final class RuleEvaluator
 
         if (($declaration['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
             return self::resolveSet($name, $declaration, $supplied, (string) $type, $missing, $refused);
+        }
+
+        if (($declaration['source'] ?? null) === RuleInputs::FROM_ENTITY && is_array($supplied) && array_key_exists('value', $supplied) && array_key_exists('up_to', $supplied)) {
+            // How many places are on record, where nobody has said that these are all of them.
+            $supplied = $supplied['value'];
         }
 
         if (is_string($unit)) {

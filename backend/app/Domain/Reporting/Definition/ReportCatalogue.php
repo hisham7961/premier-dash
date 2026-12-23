@@ -116,7 +116,8 @@ final class ReportCatalogue
     private static function workingColumns(ReportColumn ...$own): array
     {
         return [
-            ReportColumn::text('company', 'Company', 'الشركة'),
+            // A legal entity that is not on Odoo is among them, and has a name in each language.
+            ReportColumn::localisedText('company', 'Company', 'الشركة'),
             ...$own,
             ReportColumn::localisedText('line', 'Line', 'البند'),
             ReportColumn::money('base', 'On', 'على'),
@@ -1313,8 +1314,9 @@ final class ReportCatalogue
                 source: 'approved_rules',
                 permission: Permissions::FINANCE_VIEW_TAX,
                 filters: ['period', 'companies'],
+                // No posted entries of Odoo's are asked for first: a legal entity that is not there has its own,
+                // and each set of books says by itself why its profit cannot be read.
                 columns: self::workingColumns(ReportColumn::localisedText('place', 'Charged by', 'الجهة الفارضة')),
-                requires: ['ledger'],
                 respondsToCurrency: false,
                 methodology: 'Starts from the net profit of the profit and loss for the same days. An adjustment counts only where an approved rule makes it and somebody has recorded what it applies to. One with neither is unknown, and then no final tax is stated. Losses come from the results recorded for earlier periods. A country and a state in it may each tax the same profit: each is worked out by its own rules, and the two are not added together. It is a working paper and has been sent to nobody.',
                 methodologyAr: 'يبدأ من صافي الربح في قائمة الدخل للأيام نفسها. ولا يُحتسب التعديل إلا إذا نصّت عليه قاعدة معتمدة وسجّل أحدٌ ما ينطبق عليه. وما نقصه أحدهما يبقى مجهولاً، ولا تُذكر حينها ضريبة نهائية. وتأتي الخسائر من النتائج المسجَّلة للفترات السابقة. وقد تفرض دولة وولاية فيها ضريبة على الربح نفسه: تُحتسب كل منهما بقواعدها ولا تُجمعان. وهي ورقة عمل لم تُرسَل إلى أحد.',

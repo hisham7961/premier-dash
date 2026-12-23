@@ -5,12 +5,12 @@ declare(strict_types=1);
 /**
  * Put invented records into every table that has none, so that a migration meets some.
  *
- *   php tools/upgrade/fill.php DATABASE
+ *   php tools/upgrade/fill.php DATABASE [SEED]      another number fills it with other records
  *
  * A migration that runs over empty tables has shown little: what stops one is a record. These obey the
  * database and nothing else. Its types, keys and checks are read from it, a record is tried, and where the
  * database refuses it, what the refusal is about is changed and the rest stays. So they mean nothing, and
- * nobody is meant to look at them. The same database is filled the same way each time.
+ * nobody is meant to look at them. The same database and the same number give the same records.
  *
  * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
  */

@@ -172,6 +172,12 @@ return static function (LegalDemoWorld $world): void {
         'due_on' => $today->addDays(5)->toDateString(), 'blocking' => false,
     ])['missing_data'];
     $post($accountant, '/legal/closing/missing-data/'.$missing[1]['id'], ['status' => 'answered', 'answer' => 'Paid monthly and in arrears. The copy is filed with the period.']);
+    // Asked of a colleague who does not prepare the period: work on their own list, and theirs to answer.
+    $post($accountant, "/legal/closing/periods/{$current}/missing-data", [
+        'subject' => 'Which of the goods sent back were credited', 'subject_ar' => 'البضائع المرتجعة التي صدر لها إشعار دائن',
+        'affects' => 'The sales of the month', 'affects_ar' => 'مبيعات الشهر',
+        'asked_of' => $world->reader->id, 'due_on' => $today->addDays(3)->toDateString(), 'blocking' => true,
+    ]);
     $world->call($sure($accountant), 'POST', "/legal/closing/periods/{$current}/documents", [
         'file' => $paper('rent-agreement.txt', "Rent agreement\nNorthern branch\nPaid monthly in arrears"),
     ]);

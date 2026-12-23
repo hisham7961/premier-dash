@@ -13,6 +13,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../ask_sheet.dart';
 import 'act_sheet.dart';
+import 'audit_pieces.dart' show Following;
 import 'case_screen.dart';
 import 'compliance_paper.dart' show recordContract;
 import 'document_acts.dart';
@@ -61,7 +62,12 @@ class _Paper extends PaperPart {
     final (uses, withheld) = (rowsOf(rests['entries']), (rests['withheld'] as num?)?.toInt() ?? 0);
 
     return [
-      _head(),
+      Following(
+        going: file?['state'] == 'waiting',
+        pause: Following.whileAFileWaits,
+        again: (context) => RecordPage.of(context).again(),
+        child: _head(),
+      ),
       // One that is privileged is given to no assistant.
       if (paper['classification'] == 'contract' && paper['privilege'] == null)
         Align(
@@ -129,6 +135,9 @@ class _Paper extends PaperPart {
   List<Widget> _notes() {
     final newest = rowsOf(paper['version_chain']).lastOrNull;
     final state = file?['state'];
+    // Words out of a picture, and pages nobody read: what follows can be wrong or is not all there.
+    final recognised = file?['recognition'] != null;
+    final unread = [for (final said in listOf(file?['unread'])) '$said'];
 
     return [
       if (paper['state'] == 'superseded' && newest != null)
@@ -184,6 +193,12 @@ class _Paper extends PaperPart {
           tone: fileTone('$state'),
           title: w('file.$state'),
           lines: [if (file!['sentence'] != null) '${file!['sentence']}'],
+        ),
+      if (recognised || unread.isNotEmpty)
+        NoteBox(
+          tone: Urgency.warning,
+          title: w(recognised ? 'file.recognised' : 'file.inPart'),
+          lines: [if (recognised) '${file!['sentence']}', ...unread],
         ),
       for (final warning in listOf(file?['warnings']))
         NoteBox(tone: Urgency.warning, title: w('file.instructions'), lines: ['$warning']),

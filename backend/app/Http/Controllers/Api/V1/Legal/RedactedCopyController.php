@@ -51,7 +51,10 @@ final class RedactedCopyController extends Controller
                 'version' => (int) $document->version,
                 'words' => $words,
             ],
-            'meta' => RedactedCopies::choices() + ['in_the_way' => Refusal::notes($problems, RoomView::WORDS)],
+            'meta' => RedactedCopies::choices() + [
+                'recognised' => $words === null ? null : RedactedCopies::warning($document),
+                'in_the_way' => Refusal::notes($problems, RoomView::WORDS),
+            ],
         ])->withHeaders(['Cache-Control' => 'no-store, private']);
     }
 

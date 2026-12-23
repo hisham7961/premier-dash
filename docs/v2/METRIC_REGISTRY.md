@@ -35,7 +35,7 @@ Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`,
 
 > بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `connection`, `product`, `brand`, `product_type`, `customer`, `currency`, `payment_status`, `document_type`, `fiscal_position`
+Can be cut by: `company`, `connection`, `product`, `brand`, `product_type`, `customer`, `country`, `currency`, `payment_status`, `document_type`, `fiscal_position`
 
 **`invoices`** — Posted customer invoices and credit notes, measured on the invoice date.
 
@@ -513,7 +513,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `customer` — Customer | العميل | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `deliveries`, `returned_goods` |
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
-| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
+| `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices`, `invoice_lines` |
 | `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
 | `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `customer_state` — Customer state | ولاية العميل أو محافظته | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |

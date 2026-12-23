@@ -351,6 +351,149 @@ void main() {
     });
   });
 
+  group('A limit that was passed', () {
+    final day = {
+      'on': '2026-06-20',
+      'is_exact': true,
+      'because': null,
+      'because_ar': null,
+      'figure': money('375200.000'),
+      'at_least': false,
+      'limit': null,
+      'earlier': <dynamic>[],
+    };
+    final duty = {
+      'id': 11,
+      'link': '/legal/status/11?entity=1',
+      'applicability': 'applicable',
+      'due_on': '2026-07-20',
+      'no_date': null,
+      'is_done': false,
+    };
+
+    testWidgets('says on which day, what it came to then and by when to register', (tester) async {
+      final page = await open(
+        tester,
+        _position([
+          _limit({'passed': day, 'duty': duty}),
+        ]),
+      );
+
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'Passed on',
+          '20 Jun 2026',
+          'What it came to then',
+          '375,200.000 KWD',
+          'Last day to register',
+          '20 Jul 2026',
+          'Open the duty to register',
+        ]),
+      );
+    });
+
+    testWidgets('names no last day where the day itself is not certain, nor for whoever is '
+        'registered', (tester) async {
+      final unsure = await open(
+        tester,
+        _position([
+          _limit({
+            'passed': {
+              ...day,
+              'is_exact': false,
+              'because': 'Some customers have no country.',
+              'at_least': true,
+              'earlier': [
+                {
+                  'from': '2025-02-03',
+                  'to': '2025-05-01',
+                  'from_is_exact': true,
+                  'to_is_exact': false,
+                },
+              ],
+            },
+            'duty': {
+              ...duty,
+              'due_on': null,
+              'no_date': {'code': 'x', 'en': 'The limit may have been passed earlier.', 'ar': ''},
+            },
+          }),
+        ]),
+      );
+      expect(
+        unsure.lines,
+        containsAllInOrder([
+          'Passed on or before',
+          'Some customers have no country.',
+          'What it came to then, at least',
+          'Over it before',
+          'Last day to register',
+          'The limit may have been passed earlier.',
+        ]),
+      );
+      expect(unsure.says('1 May 2025'), isTrue);
+      expect(unsure.says('20 Jul 2026'), isFalse);
+
+      final registered = await open(
+        tester,
+        _position([
+          _limit({
+            'passed': day,
+            'duty': duty,
+            'registered': {'since': '2026-07-01'},
+          }),
+        ]),
+      );
+      expect(registered.lines, containsAllInOrder(['Registered since', '1 Jul 2026']));
+      expect(registered.says('Last day to register'), isFalse);
+    });
+  });
+
+  testWidgets('a limit elsewhere says why it is listed, and what is left out or may be missing is '
+      'said', (tester) async {
+    final there = {'id': 2, 'name': 'United Arab Emirates', 'name_ar': 'الإمارات'};
+    final sells = {
+      'code': 'its_books_show_customers_there',
+      'en': 'Its books show customers there.',
+      'ar': 'تُظهر دفاترها عملاء فيه.',
+    };
+    final page = await open(
+      tester,
+      _position(
+        [
+          _limit({'jurisdiction': there, 'known_from': sells}),
+        ],
+        {
+          'left_out': [
+            {
+              'rule_key': 'a.whole',
+              'title': 'A limit on everything sold',
+              'jurisdiction': there,
+              'known_from': sells,
+              'because': {'code': 'y', 'en': 'It does not go by what is sold there.', 'ar': ''},
+            },
+          ],
+          'may_miss': {'code': 'z', 'en': 'A limit may be missing here.', 'ar': ''},
+        },
+      ),
+    );
+
+    expect(
+      page.lines,
+      contains('Value added tax, United Arab Emirates. Its books show customers there.'),
+    );
+    expect(page.lines, contains('A limit may be missing here.'));
+    expect(
+      page.lines.skip(page.lines.indexOf('Limits this business is not held against')),
+      containsAllInOrder([
+        'A limit on everything sold',
+        'United Arab Emirates',
+        'It does not go by what is sold there.',
+      ]),
+    );
+  });
+
   testWidgets('no limit on record says which of the reasons it is', (tester) async {
     final page = await open(
       tester,
@@ -401,6 +544,59 @@ void main() {
         expect(clippedIn(tester, find.byType(ThresholdsScreen)), isEmpty);
       }
     });
+  });
+
+  testWidgets('books in another currency say at which exchange rate they were compared', (
+    tester,
+  ) async {
+    Map<String, dynamic> converted(String en, {Object? rates}) => {
+      'conversion': 'authority_named_day',
+      'day': '2026-11-20',
+      'en': en,
+      'ar': 'يُحوَّل المجموع بسعر الجهة.',
+      'rates': rates,
+    };
+    final page = await open(
+      tester,
+      _position([
+        _limit({
+          'converted': converted(
+            'The total is brought in at the rate the authority publishes for 20 November 2026.',
+            rates: [
+              {
+                'does': 'divides',
+                'currency': 'KWD',
+                'per': 'AED',
+                'units': '100',
+                'rate': '8.7',
+                'published_on': '2026-11-01',
+                'list_id': 7,
+                'source_id': 21,
+              },
+            ],
+          ),
+        }),
+        // Each amount at the rate of its own day has no one rate to show.
+        _limit({
+          'rule_version_id': 412,
+          'title': 'Another registration',
+          'share_used': '3.0',
+          'position': 'below',
+          'headroom': '1.000',
+          'converted': converted('Each amount is brought in at the rate of its own day.'),
+        }),
+      ]),
+      forecast: _quiet,
+    );
+
+    expect(
+      page.says(
+        'for 20 November 2026. That rate is 8.7 KWD for 100 AED, published by the authority from',
+      ),
+      isTrue,
+    );
+    expect(page.lines, contains('Each amount is brought in at the rate of its own day.'));
+    expect((await open(tester, _position(), forecast: _quiet)).says('That rate is'), isFalse);
   });
 
   testWidgets('with no legal entity it is a different screen, not limits nobody is measured '

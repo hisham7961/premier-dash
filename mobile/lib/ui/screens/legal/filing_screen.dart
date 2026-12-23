@@ -164,7 +164,7 @@ class _Standing extends StatelessWidget {
           null => said('noForm'),
         }, quiet: one['form'] == null && one['form_code'] == null),
         if (last?['reference'] case final reference?) Fact(said('reference'), named(reference)),
-        Fact(said('books'), isolated('${one['company']}')),
+        Fact(said('books'), isolated(inLanguage(strings, one['company'], one['company_ar']) ?? '')),
         Fact(
           said('opened'),
           one['opened_by'] == null

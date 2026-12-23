@@ -75,6 +75,29 @@ final readonly class LegalCostLedger
     }
 
     /**
+     * The entries one of the two figures is added up from.
+     *
+     * @param  int|list<int>|null  $entityId
+     * @return Builder<LegalCost>
+     */
+    public function entriesOf(string $state, CarbonImmutable $from, CarbonImmutable $to, int|array|null $entityId = null): Builder
+    {
+        $datedOn = self::datedOn($state);
+
+        return self::costsOf($entityId)
+            ->where('state', $state)
+            ->whereNotNull($datedOn)
+            ->whereDate($datedOn, '>=', $from->toDateString())
+            ->whereDate($datedOn, '<=', $to->toDateString());
+    }
+
+    /** The day an entry counts on: the one it was spent on, or the one it falls due on. */
+    public static function datedOn(string $state): string
+    {
+        return $state === LegalCostVocabulary::INCURRED ? 'incurred_on' : 'due_on';
+    }
+
+    /**
      * The monthly history of incurred spend, as buckets a forecast engine can read.
      *
      * Returned as plain strings keyed by the first day of each month rather than as a
@@ -213,13 +236,9 @@ final readonly class LegalCostLedger
         CarbonImmutable $to,
         int|array|null $entityId,
     ): Metric {
-        $dateColumn = $state === LegalCostVocabulary::INCURRED ? 'incurred_on' : 'due_on';
+        $dateColumn = self::datedOn($state);
 
-        $rows = self::costsOf($entityId)
-            ->where('state', $state)
-            ->whereNotNull($dateColumn)
-            ->whereDate($dateColumn, '>=', $from->toDateString())
-            ->whereDate($dateColumn, '<=', $to->toDateString())
+        $rows = $this->entriesOf($state, $from, $to, $entityId)
             ->selectRaw("legal_entity_id, currency, {$dateColumn} as on_date, category, sum(amount) as amount")
             ->groupBy('legal_entity_id', 'currency', 'on_date', 'category')
             ->get();

@@ -8,6 +8,7 @@ use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Rules\LawOnADay;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Legal\Rules\ShareOf;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -69,11 +70,11 @@ final class PlaceCoverage
     public static function of(Jurisdiction $place, string $on): array
     {
         $packs = CountryPack::query()->where('jurisdiction_id', $place->id)->with('versions')->get();
-        $rules = LegalRule::query()->whereIn('country_pack_id', $packs->modelKeys())->pluck('country_pack_id', 'id');
+        $rules = LegalRule::query()->whereIn('country_pack_id', $packs->modelKeys())->get(['id', 'country_pack_id', 'kind', 'title', 'title_ar'])->keyBy('id');
         $versions = LegalRuleVersion::query()
             ->whereIn('legal_rule_id', $rules->keys())
-            ->get(['id', 'legal_rule_id', 'country_pack_version_id', 'status', 'provenance'])
-            ->groupBy(static fn (LegalRuleVersion $version): int => (int) $rules[$version->legal_rule_id]);
+            ->get(['id', 'legal_rule_id', 'country_pack_version_id', 'status', 'provenance', 'outcome'])
+            ->groupBy(static fn (LegalRuleVersion $version): int => (int) $rules[$version->legal_rule_id]->country_pack_id);
         $trust = RuleProvenance::of($versions->flatten()->whereNotIn('status', [LegalRuleVersion::SUPERSEDED])->pluck('id'));
 
         $published = $packs->flatMap->versions
@@ -112,6 +113,7 @@ final class PlaceCoverage
                 'has_content' => $law->isInForce() && $real !== null,
                 'waiting' => self::waiting($real, $live),
                 'rules' => self::rulesByStatus($own, $published),
+                'unread_shares' => self::unreadShares($own, $rules),
                 'proposed_by_a_model' => $own->where('provenance', LegalRuleVersion::AI_PROPOSED)
                     ->whereNotIn('status', LegalRuleVersion::READABLE)->count(),
                 ...$reads,
@@ -183,6 +185,31 @@ final class PlaceCoverage
             static fn (string $status): array => ['status' => $status, ...RuleWords::say('status.'.$status), 'count' => $found[$status]],
             array_filter([...LegalRuleVersion::STATUSES, 'awaits_its_pack'], static fn (string $status): bool => $found->has($status)),
         ));
+    }
+
+    /**
+     * The rules that say their percentage is a share of something nobody here can read. Each is still
+     * used as it was approved, with the rate taken as the one of the tax, until a next version of it
+     * says so in one of the words there are.
+     *
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @param  Collection<int, LegalRule>  $rules  by their own number
+     * @return list<array{version_id: int, title: string, title_ar: string|null, words: string}>
+     */
+    private static function unreadShares(Collection $versions, Collection $rules): array
+    {
+        $found = [];
+
+        foreach ($versions->whereNotIn('status', [LegalRuleVersion::SUPERSEDED])->sortBy('id') as $version) {
+            $rule = $rules[$version->legal_rule_id];
+            $words = ShareOf::unread((string) $rule->kind, (array) $version->outcome);
+
+            if ($words !== null) {
+                $found[] = ['version_id' => (int) $version->id, 'title' => (string) $rule->title, 'title_ar' => $rule->title_ar, 'words' => str_replace('_', ' ', $words)];
+            }
+        }
+
+        return $found;
     }
 
     /**

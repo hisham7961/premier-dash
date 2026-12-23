@@ -355,9 +355,7 @@ final class OdooConnectionController extends Controller
 
         if ($data['confirm_name'] !== $connection->name) {
             return response()->json([
-                'errors' => ['confirm_name' => [
-                    "Type the connection's name exactly — \"{$connection->name}\" — to confirm which account this applies to.",
-                ]],
+                'errors' => ['confirm_name' => [__('requests.account_typed_back', ['name' => $connection->name])]],
             ], 422);
         }
 
@@ -464,9 +462,7 @@ final class OdooConnectionController extends Controller
         // telling the owner their key is fine on a day Odoo has already stopped accepting it.
         if ($expiresAt->greaterThan(CarbonImmutable::now()->addMonths(3)->addDay())) {
             return response()->json([
-                'errors' => ['expires_at' => [
-                    'Odoo API keys expire within three months. Enter the date Odoo showed when the key was generated.',
-                ]],
+                'errors' => ['expires_at' => [__('requests.key_lives_three_months')]],
             ], 422);
         }
 

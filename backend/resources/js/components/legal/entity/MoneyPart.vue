@@ -5,15 +5,17 @@ import BankRequests from './BankRequests.vue';
 import BooksSection from './BooksSection.vue';
 import FactSection from './FactSection.vue';
 import MonthsSection from './MonthsSection.vue';
+import StatementsSection from './StatementsSection.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDateRange } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { readsOwnEntries } from '../../../lib/legalEntities.js';
 import { textOf } from '../../../lib/entityWords.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { may } = useEntityRecord();
+const { company, may } = useEntityRecord();
 
 const calendar = useAbout((entity, signal) => api.calendar(entity, { grain: 'year' }, signal));
 /** The financial year today falls in, or why there is none to name. */
@@ -40,6 +42,7 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
   <BankRequests />
   <FactSection kind="accounting_source" />
   <MonthsSection v-if="may.entries" />
+  <StatementsSection v-if="may.entries && readsOwnEntries(company)" />
   <BooksSection v-if="may.money" />
 </template>
 
