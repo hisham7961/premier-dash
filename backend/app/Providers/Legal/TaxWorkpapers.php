@@ -67,14 +67,15 @@ final class TaxWorkpapers
         $arabic = $locale === 'ar';
         $working = $kept->answer();
         $again = TaxComputation::again($working);
-        $company = Company::query()->findOrFail($kept->company_id);
+        /** @var Company|LegalEntity $books */
+        $books = $kept->book()->isOwn() ? $entity : Company::query()->findOrFail($kept->company_id);
         $report = ReportCatalogue::get((string) $working['kind']);
         $rules = PackVersions::behind(array_merge(...array_values(array_column($kept->rule_pack_versions, 'rule_version_ids'))));
         $place = $working['place'][$arabic ? 'name_ar' : 'name'] ?? null;
         $filters = [
             'from' => $working['from'],
             'to' => $working['to'],
-            'companies' => [(int) $company->id],
+            'companies' => $kept->book()->companyIds(),
             'legal_entity_id' => (int) $entity->id,
             'tax_working_id' => (int) $kept->id,
             // Whoever loses the report loses the file as well.
@@ -97,7 +98,7 @@ final class TaxWorkpapers
             static fn (): array => [
                 'title' => ($arabic ? 'ورقة عمل ضريبية: ' : 'Tax workpaper: ').($arabic ? $report->labelAr : $report->label)
                     .($place === null ? '' : ($arabic ? '، ' : ', ').$place)
-                    .($arabic ? '، ' : ', ').$company->displayName().($arabic ? '، ' : ', ')
+                    .($arabic ? '، ' : ', ').$books->displayName($locale).($arabic ? '، ' : ', ')
                     .ReportMeta::period($working['from'], $working['to'], $locale),
                 'class' => ArtifactClass::WORKPAPER,
                 'notes' => self::statedOnEveryFile($kept, $working, $again, $arabic),
@@ -106,7 +107,7 @@ final class TaxWorkpapers
                     'kind' => ReportPackages::TAX_WORKPAPER,
                     'tax' => ['report' => $report->id, 'label' => $report->label, 'label_ar' => $report->labelAr],
                     'legal_entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
-                    'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],
+                    'company' => ['id' => $kept->book()->companyId, 'name' => $books->displayName()],
                     'period' => ['from' => $working['from'], 'to' => $working['to']],
                     'currency' => $working['currency'],
                     'made_from' => [

@@ -40,7 +40,7 @@ class LegalTaxCreditController extends LegalTaxLedgerController
 
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
-        return $this->written($this->credits->propose($entity, $this->proposal($request), $request->user()), 201);
+        return $this->written($this->credits->propose($entity, $this->proposal($request, $entity), $request->user()), 201);
     }
 
     public function requestApproval(Request $request, LegalTaxCredit $credit): JsonResponse
@@ -65,7 +65,7 @@ class LegalTaxCreditController extends LegalTaxLedgerController
 
     public function supersede(Request $request, LegalTaxCredit $credit): JsonResponse
     {
-        return $this->written($this->credits->supersede($credit, $this->revision($request), $request->user()), 201);
+        return $this->written($this->credits->supersede($credit, $this->revision($request, $credit->legalEntity), $request->user()), 201);
     }
 
     public function requestRelease(Request $request, LegalTaxCredit $credit): JsonResponse
@@ -88,11 +88,11 @@ class LegalTaxCreditController extends LegalTaxLedgerController
         return TaxType::ALL;
     }
 
-    protected function claimRules(): array
+    protected function claimRules(LegalEntity $entity): array
     {
         return [
             'amount' => $this->figureRules(),
-            'currency_code' => $this->currencyRules(),
+            'currency_code' => $this->currencyRules($entity),
             'eligibility' => ['required', 'string', 'in:'.implode(',', LegalTaxCredit::ELIGIBILITIES)],
             'eligibility_basis' => $this->basisRules(),
             'eligibility_basis_ar' => $this->basisRules(),

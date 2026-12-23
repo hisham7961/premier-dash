@@ -14,8 +14,10 @@ use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
 use App\Domain\Support\ReadOnce;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -118,6 +120,40 @@ final class EntityBooks
     public static function currencyOf(Company|LegalEntity $whose): ?string
     {
         return $whose instanceof LegalEntity ? OwnBooks::currencyOf($whose) : strtoupper((string) $whose->currency_code);
+    }
+
+    /**
+     * What a currency typed about this entity has to be: one that an Odoo account here has, or the one its
+     * own books are kept in. A company that is not on Odoo may keep them in one that no account has.
+     *
+     * @return list<mixed>
+     */
+    public static function currencyRules(LegalEntity $entity): array
+    {
+        $own = OwnBooks::currencyOf($entity);
+
+        return array_map(static fn (mixed $rule): mixed => $rule instanceof Closure
+            ? static function (string $attribute, mixed $value, Closure $fail) use ($rule, $own): void {
+                if ($own === null || mb_strtoupper((string) $value) !== $own) {
+                    $rule($attribute, $value, $fail);
+                }
+            } : $rule, Currency::codeRules());
+    }
+
+    /**
+     * How an answer names one set of books. Those an entity keeps itself have no number, and a request for
+     * them names no company.
+     *
+     * @return array{id: ?int, name: string, name_ar: string, currency: ?string}
+     */
+    public static function told(Company|LegalEntity $whose): array
+    {
+        return [
+            'id' => $whose instanceof Company ? (int) $whose->id : null,
+            'name' => $whose->displayName(),
+            'name_ar' => $whose->displayName('ar'),
+            'currency' => self::currencyOf($whose),
+        ];
     }
 
     /**
@@ -262,7 +298,15 @@ final class EntityBooks
      */
     public static function whyNotOnOdoo(LegalEntity $entity, string $unsaid = OwnBooks::TAXES): Metric
     {
-        return OwnBooks::areKept($entity) ? OwnBooks::doNotSay($unsaid) : self::whyThereAreNone();
+        return match (true) {
+            self::verifiedCompanies($entity) !== [] => Metric::missing(
+                Unavailable::NOT_SAID_BY_OWN_ENTRIES,
+                (string) __('legal_books.read_from.odoo_and_not_own', [], 'en'),
+                (string) __('legal_books.read_from.odoo_and_not_own', [], 'ar'),
+            ),
+            OwnBooks::areKept($entity) => OwnBooks::doNotSay($unsaid),
+            default => self::whyThereAreNone(),
+        };
     }
 
     /** There are no books: no company on Odoo is confirmed as this entity's, and it brought in no entries. */

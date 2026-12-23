@@ -6,10 +6,10 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Simulation\SimulatedBasis;
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Legal\TaxAlternatives;
@@ -27,13 +27,13 @@ final class LegalTaxAlternativesController extends Controller
     public function index(Request $request, LegalEntity $entity, TaxAlternatives $alternatives, ReadableBooks $books): JsonResponse
     {
         $asked = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
-        $book = $books->one($entity, (int) $asked['company_id']);
+        $book = $books->chosen($entity, $asked['company_id'] ?? null);
 
-        abort_unless($book instanceof Company, 404);
+        abort_if($book === null, 404);
 
         /** @var User $reader */
         $reader = $request->user();
@@ -41,7 +41,7 @@ final class LegalTaxAlternativesController extends Controller
 
         return response()->json([
             'data' => [
-                'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
+                'company' => EntityBooks::told($book),
                 'period' => ['from' => $asked['from'], 'to' => $asked['to']],
                 'alternatives' => $found,
                 'none' => $found !== [] ? null : SimulatedBasis::unavailable(

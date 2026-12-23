@@ -8,7 +8,11 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalEntity;
+use App\Models\LegalTaxLiabilityEvent;
+use App\Models\LegalTaxPayment;
+use App\Models\LegalTaxRefundClaim;
 use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,7 +49,11 @@ final readonly class ReadableBooks
      */
     public function chosen(LegalEntity $entity, int|string|null $companyId): Company|LegalEntity|null
     {
-        return $companyId === null ? EntityBooks::named($entity, null) : $this->one($entity, (int) $companyId);
+        return match (true) {
+            $companyId !== null => $this->one($entity, (int) $companyId),
+            default => EntityBooks::named($entity, null)
+                ?? (self::ownOf([(int) $entity->id])['records'] === [] ? null : $entity),
+        };
     }
 
     /** @return list<Company|LegalEntity> every set of its books this reader may open: those companies', or the entity's own */
@@ -54,6 +62,41 @@ final readonly class ReadableBooks
         $own = EntityBooks::named($entity, null);
 
         return $own === null ? array_values($this->companies($entity)->all()) : [$own];
+    }
+
+    /**
+     * Those and, where a company on Odoo was confirmed only later, the entity's own books too as long as
+     * something is recorded over them. Nothing is worked out from their entries any more. What was owed on
+     * them is owed still.
+     *
+     * @return list<Company|LegalEntity>
+     */
+    public function withWhatWasKept(LegalEntity $entity): array
+    {
+        $sets = $this->sets($entity);
+
+        return ($sets[0] ?? null) instanceof LegalEntity || self::ownOf([(int) $entity->id])['records'] === [] ? $sets : [...$sets, $entity];
+    }
+
+    /**
+     * Which of these entities have entries of their own, and over whose own books a payment to an
+     * authority, a claim on one or an assessment of one is recorded.
+     *
+     * @param  list<int>  $entityIds
+     * @return array{entries: list<int>, records: list<int>}
+     */
+    public static function ownOf(array $entityIds): array
+    {
+        $records = [];
+
+        foreach ([LegalTaxPayment::class, LegalTaxRefundClaim::class, LegalTaxLiabilityEvent::class] as $kind) {
+            array_push($records, ...$kind::query()->whereNull('company_id')->whereIn('legal_entity_id', $entityIds)->distinct()->pluck('legal_entity_id')->all());
+        }
+
+        return [
+            'entries' => LegalAccountingImport::query()->counts()->whereIn('legal_entity_id', $entityIds)->distinct()->pluck('legal_entity_id')->map(intval(...))->values()->all(),
+            'records' => array_values(array_unique(array_map(intval(...), $records))),
+        ];
     }
 
     /** @return list<int> the other companies of this one's Odoo account that the reader holds */

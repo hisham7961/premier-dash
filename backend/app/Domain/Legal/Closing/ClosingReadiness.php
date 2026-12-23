@@ -407,7 +407,7 @@ final class ClosingReadiness
      * @param  array<string, mixed>  $finding
      * @return array<string, mixed>
      */
-    private static function toPrint(array $finding, ?Company $books): array
+    public static function toPrint(array $finding, ?Company $books): array
     {
         $scaled = static fn (array $row): array => [
             ...$row,

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
 use App\Domain\Legal\Tax\RegisteredPlace;
@@ -58,7 +60,7 @@ class LegalTaxWorkingController extends Controller
         return response()->json(['data' => [
             ...TaxComputation::shown($worked->kept()),
             ...self::named($kind),
-            'company' => ['id' => (int) $book->id, 'name' => $book->displayName()],
+            'company' => EntityBooks::told($book),
             // Where else the entity is registered for this tax in these days: each has a working of its own.
             'places' => array_map(static fn (RegisteredPlace $one): array => $one->told(), RuleWorkings::placesAbroad($kind, $entity, $from, $to)),
             'rules' => PackVersions::behind($worked->ruleVersionIds()),
@@ -86,7 +88,7 @@ class LegalTaxWorkingController extends Controller
         $audit->log('legal.tax_working_kept', $kept, [], [
             'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to,
             ...($place === null ? [] : ['place' => $place->names()[0]]), 'payload_digest' => $kept->payload_digest,
-        ], $request->user(), (int) $book->id);
+        ], $request->user(), Book::of($book)->companyId);
 
         return response()->json(['data' => self::entry($kept)], 201);
     }
@@ -143,20 +145,20 @@ class LegalTaxWorkingController extends Controller
         ]], 201);
     }
 
-    /** @return array{0: string, 1: Company, 2: string, 3: string, 4: RegisteredPlace|null} */
+    /** @return array{0: string, 1: Company|LegalEntity, 2: string, 3: string, 4: RegisteredPlace|null} */
     private function asked(Request $request, LegalEntity $entity): array
     {
         $asked = $request->validate([
             'kind' => ['required', Rule::in(RuleWorkings::KINDS)],
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'place' => ['sometimes', 'integer'],
         ]);
 
         $this->mustRead($request->user(), $asked['kind']);
-        $book = $this->books->one($entity, (int) $asked['company_id']);
-        abort_unless($book instanceof Company, 404);
+        $book = $this->books->chosen($entity, $asked['company_id'] ?? null);
+        abort_if($book === null, 404);
 
         $place = isset($asked['place']) ? array_values(array_filter(
             RuleWorkings::placesAbroad($asked['kind'], $entity, $asked['from'], $asked['to']),
@@ -187,7 +189,7 @@ class LegalTaxWorkingController extends Controller
         return [
             'id' => (int) $row->id,
             ...self::named((string) $row->inputs['kind']),
-            'company_id' => (int) $row->company_id,
+            'company_id' => $row->book()->companyId,
             'from' => $row->inputs['from'],
             'to' => $row->inputs['to'],
             // The place abroad it is about, or null for the entity's own country.
