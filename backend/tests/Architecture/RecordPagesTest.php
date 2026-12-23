@@ -85,8 +85,8 @@ final class RecordPagesTest extends TestCase
     #[Test]
     public function every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page(): void
     {
-        // Three name themselves: the ones a method shared by several kinds asks about.
-        $kinds = [...array_values(RequestedRecords::CALLED), ClosingPeriod::class, LegalFormDefinition::class, LegalTaxonomy::class];
+        // These name themselves: the ones a method shared by several kinds asks about.
+        $kinds = [...array_values(RequestedRecords::CALLED), ClosingPeriod::class, LegalFormDefinition::class, LegalTaxonomy::class, ...array_keys(RecordPage::OF_A_GROUP)];
 
         foreach (self::phpFiles() as $file => $code) {
             preg_match_all('/subjectType: (?:(\w+)::class|\'(\w+)\')/', $code, $asked, PREG_SET_ORDER);
@@ -116,7 +116,7 @@ final class RecordPagesTest extends TestCase
         $area = array_key_first(ComplianceModuleRegistry::every());
         $record = (new $class)->forceFill([
             'id' => 41, 'legal_entity_id' => 7, 'module_key' => $area,
-            'country_pack_id' => 5, 'product_compliance_profile_id' => 5,
+            'country_pack_id' => 5, 'product_compliance_profile_id' => 5, 'consolidation_group_id' => 5,
             ...(isset(RecordPage::PART_OF[$class]) ? [RecordPage::PART_OF[$class][0] => 5] : []),
         ]);
 
@@ -162,7 +162,7 @@ final class RecordPagesTest extends TestCase
     private static function pages(): array
     {
         $routes = (string) file_get_contents(resource_path('js/router.js'));
-        preg_match_all("~path: '(/(?:legal|admin)/[^']+)'~", $routes, $found);
+        preg_match_all("~path: '(/(?:legal|finance|admin)/[^']+)'~", $routes, $found);
         // The pages the two compliance workspaces share are written once, under a name for each.
         preg_match_all("~\\['(:module[^']*)', '\\w+'~", $routes, $shared);
 

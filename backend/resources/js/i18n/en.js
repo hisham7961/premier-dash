@@ -12424,6 +12424,23 @@ export default {
                     cancelled: 'Report stopped',
                     held: 'Report kept past its end',
                 },
+                finance: {
+                    consolidation: {
+                        group_opened: 'Group of companies opened',
+                        group_renamed: 'Group of companies renamed',
+                        group_archived: 'Group of companies put away',
+                        company_added: 'Company added to a group',
+                        company_removed: 'Company taken off a group',
+                        paper_drafted: 'Draft started for a group',
+                        paper_changed: 'Draft of a group changed',
+                        paper_dropped: 'Draft of a group dropped',
+                        matches_proposed: 'Dealings between companies proposed',
+                        match_chosen: 'Two documents put together by hand',
+                        match_decided: 'Decision on two documents',
+                        matches_decided: 'Decision on several pairs of documents',
+                        report_asked: 'Report of a group asked for',
+                    },
+                },
                 legal: {
                     case_opened: 'Case opened',
                     case_stage_moved: 'Case stage moved',

@@ -209,6 +209,9 @@ final class HttpCompanyScopeTest extends TestCase
             // Counts what a close still has open, for an alert. It names nothing that is missing, and
             // it is told to whoever holds the alert's permission and may open that company.
             'Providers/Legal/ClosingDeadlineDetector.php',
+            // Works out one report of a group over the companies that report is of. It is kept, and shown
+            // only to whoever holds every one of them and every permission its figures cost.
+            'Jobs/RunConsolidation.php',
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',

@@ -13,6 +13,11 @@ use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
@@ -78,6 +83,8 @@ final class RecordPage
     public const PAGES = [
         BooksAuditFinding::class => '/legal/audit/findings/',
         ClosingPeriod::class => '/legal/closing/',
+        // Not of this centre. What is asked for a group waits where every other decision waits.
+        ConsolidationGroup::class => '/finance/consolidation/',
         CountryPack::class => '/legal/rules/packs/',
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
@@ -131,6 +138,14 @@ final class RecordPage
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
     ];
 
+    /** What a group of companies rests on, each read under the group. */
+    public const OF_A_GROUP = [
+        ConsolidationStructure::class => 'structures',
+        ConsolidationPolicy::class => 'policies',
+        ConsolidationChart::class => 'charts',
+        ConsolidationAdjustment::class => 'entries',
+    ];
+
     public static function of(?string $path, ?int $legalEntityId): ?string
     {
         if ($path === null || $legalEntityId === null || ! str_starts_with($path, '/legal/') || str_contains($path, 'entity=')) {
@@ -160,6 +175,7 @@ final class RecordPage
             isset(self::PAGES[$record::class]) => self::PAGES[$record::class].$record->getKey(),
             isset(self::PART_OF[$record::class]) => self::partOf($record),
             isset(self::LISTED_ON[$record::class]) => self::LISTED_ON[$record::class],
+            isset(self::OF_A_GROUP[$record::class]) => self::PAGES[ConsolidationGroup::class].$record->consolidation_group_id.'/'.self::OF_A_GROUP[$record::class].'/'.$record->getKey(),
             // What was asked for is read beside the finding it was asked about.
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id

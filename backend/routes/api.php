@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
 use App\Http\Controllers\Api\V1\Admin\AccountRecoveryController;
@@ -39,6 +40,14 @@ use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySelectionController;
+use App\Http\Controllers\Api\V1\Consolidation\ChartController as ConsolidationChartController;
+use App\Http\Controllers\Api\V1\Consolidation\EntryController as ConsolidationEntryController;
+use App\Http\Controllers\Api\V1\Consolidation\GroupController as ConsolidationGroupController;
+use App\Http\Controllers\Api\V1\Consolidation\MatchController as ConsolidationMatchController;
+use App\Http\Controllers\Api\V1\Consolidation\PaperController as ConsolidationPaperController;
+use App\Http\Controllers\Api\V1\Consolidation\PolicyController as ConsolidationPolicyController;
+use App\Http\Controllers\Api\V1\Consolidation\ReportController as ConsolidationReportController;
+use App\Http\Controllers\Api\V1\Consolidation\StructureController as ConsolidationStructureController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -206,6 +215,8 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Support\Consolidation\GroupAccess;
+use App\Http\Support\Consolidation\RunFile;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -996,6 +1007,86 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         */
         Route::get('ledger/entry-lines', [LedgerController::class, 'entryLines'])
             ->middleware('permission:finance.view')->name('ledger.entry-lines');
+
+        /*
+        | One report over companies of several Odoo accounts: the only place where their figures are
+        | added together, because the owner asked for it, somebody was given the keys to it, and what it
+        | rests on was approved by a second person. No other route reaches over two accounts.
+        |
+        | A report states whole balance sheets, so every route that shows an amount asks for every
+        | permission a balance sheet asks for, beside its own. `reports.view_combined` opens none of it.
+        */
+        Route::prefix('finance/consolidation')->name('finance.consolidation.')
+            ->middleware('permission:'.Permissions::FINANCE_VIEW_CONSOLIDATION)
+            ->whereNumber(['group', 'company', 'structure', 'policy', 'chart', 'entry', 'match', 'run', 'line', 'part'])
+            ->group(function (): void {
+                $prepare = 'permission:'.Permissions::FINANCE_PREPARE_CONSOLIDATION;
+                $approve = 'permission:'.Permissions::FINANCE_APPROVE_CONSOLIDATION;
+                $figures = array_map(static fn (string $key): string => 'permission:'.$key, GroupAccess::figures());
+
+                Route::get('options', [ConsolidationGroupController::class, 'options'])->name('options');
+                Route::get('groups', [ConsolidationGroupController::class, 'index'])->name('groups.index');
+                Route::post('groups', [ConsolidationGroupController::class, 'store'])->middleware($prepare)->name('groups.store');
+
+                Route::prefix('groups/{group}')->name('groups.')->group(function () use ($prepare, $approve, $figures): void {
+                    Route::get('/', [ConsolidationGroupController::class, 'show'])->name('show');
+                    Route::middleware($prepare)->group(function (): void {
+                        Route::put('/', [ConsolidationGroupController::class, 'update'])->name('update');
+                        Route::post('archive', [ConsolidationGroupController::class, 'archive'])->name('archive');
+                        Route::post('companies', [ConsolidationGroupController::class, 'addCompany'])->name('companies.store');
+                        Route::delete('companies/{company}', [ConsolidationGroupController::class, 'removeCompany'])->name('companies.destroy');
+                    });
+
+                    // What a group rests on: who belongs, the policy, its accounts and its own entries. Each
+                    // is written by one person and counts once another approved it.
+                    foreach ([
+                        'structures' => ['structure', ConsolidationStructureController::class, ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, []],
+                        'policies' => ['policy', ConsolidationPolicyController::class, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE, []],
+                        'charts' => ['chart', ConsolidationChartController::class, ApprovalOperation::CONSOLIDATION_CHART_APPROVE, []],
+                        'entries' => ['entry', ConsolidationEntryController::class, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE, $figures],
+                    ] as $papers => [$kind, $controller, $operation, $costs]) {
+                        Route::prefix($papers)->name($papers.'.')->middleware($costs)->group(function () use ($kind, $controller, $operation, $prepare, $approve): void {
+                            Route::get('/', [$controller, 'index'])->name('index');
+                            Route::post('/', [$controller, 'store'])->middleware($prepare)->name('store');
+                            Route::get('{'.$kind.'}', [$controller, 'show'])->name('show');
+                            Route::put('{'.$kind.'}', [$controller, 'update'])->middleware($prepare)->name('update');
+                            Route::delete('{'.$kind.'}', [ConsolidationPaperController::class, 'drop'])->defaults('kind', $kind)->middleware($prepare)->name('drop');
+                            Route::post('{'.$kind.'}/put-up', [ConsolidationPaperController::class, 'putUp'])->defaults('kind', $kind)->middleware($prepare)->name('put-up');
+                            Route::post('{'.$kind.'}/take-back', [ConsolidationPaperController::class, 'takeBack'])->defaults('kind', $kind)->middleware($prepare)->name('take-back');
+                            Route::post('{'.$kind.'}/refuse', [ConsolidationPaperController::class, 'refuse'])->defaults('kind', $kind)->middleware($approve)->name('refuse');
+                            Route::post('{'.$kind.'}/approve', [ConsolidationPaperController::class, 'approve'])->defaults('kind', $kind)
+                                ->middleware([$approve, 'reauth', 'guardrail:approval.grant,'.$operation])->name('approve');
+                        });
+                    }
+
+                    Route::get('charts/{chart}/accounts', [ConsolidationChartController::class, 'accounts'])->name('charts.accounts');
+                    Route::put('charts/{chart}/placings', [ConsolidationChartController::class, 'place'])->middleware($prepare)->name('charts.placings');
+                    Route::post('entries/{entry}/reverse', [ConsolidationEntryController::class, 'reverse'])->middleware([...$figures, $prepare])->name('entries.reverse');
+
+                    // Nobody says two documents are one dealing without seeing both, so deciding costs what seeing costs.
+                    Route::prefix('matches')->name('matches.')->middleware($figures)->group(function () use ($prepare): void {
+                        Route::get('/', [ConsolidationMatchController::class, 'index'])->name('index');
+                        Route::get('alone', [ConsolidationMatchController::class, 'alone'])->middleware('throttle:analytics')->name('alone');
+                        Route::get('{match}', [ConsolidationMatchController::class, 'show'])->name('show');
+                        Route::middleware($prepare)->group(function (): void {
+                            Route::post('/', [ConsolidationMatchController::class, 'store'])->name('store');
+                            Route::post('find', [ConsolidationMatchController::class, 'find'])->middleware('throttle:analytics')->name('find');
+                            Route::post('decisions', [ConsolidationMatchController::class, 'decideMany'])->name('decide-many');
+                            Route::post('{match}/decision', [ConsolidationMatchController::class, 'decide'])->name('decide');
+                        });
+                    });
+
+                    Route::get('reports', [ConsolidationReportController::class, 'index'])->name('reports.index');
+                    Route::prefix('reports')->name('reports.')->middleware($figures)->group(function (): void {
+                        Route::post('/', [ConsolidationReportController::class, 'store'])->middleware('throttle:analytics')->name('store');
+                        Route::get('{run}', [ConsolidationReportController::class, 'show'])->name('show');
+                        Route::get('{run}/lines/{line}/parts', [ConsolidationReportController::class, 'parts'])->name('parts');
+                        Route::get('{run}/parts/{part}/entries', [ConsolidationReportController::class, 'entries'])->name('entries');
+                        Route::post('{run}/export', [ConsolidationReportController::class, 'export'])
+                            ->middleware(['permission:'.Permissions::REPORTS_EXPORT, 'throttle:exports', 'guardrail:export.produce,'.RunFile::VIEW])->name('export');
+                    });
+                });
+            });
 
         /*
         | Deliveries, receipts and internal transfers. No single permission covers all three:

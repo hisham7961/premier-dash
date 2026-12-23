@@ -109,6 +109,7 @@ return [
         'tax_workpaper' => 'ورقة عمل ضريبية',
         'evidence_package' => 'حزمة الأدلة',
         'advisor_pack' => 'ملف عمل لمستشار',
+        'consolidation' => 'تقرير مجموعة شركات',
     ],
 
     'what' => [

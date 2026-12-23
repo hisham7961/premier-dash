@@ -164,6 +164,22 @@ final class Permissions
      */
     public const FINANCE_VIEW_TAX = 'finance.view_tax';
 
+    /**
+     * The consolidation of a group's books: reading it, preparing it and approving what it rests on.
+     *
+     * Three grants, because they are three people. None of them opens a company. A figure of the group
+     * goes to whoever holds every company in it and may already read one company's own balance sheet,
+     * and this adds the right to see them added together, which nothing else in the product does.
+     *
+     * On no role but the owner's. {@see self::REPORTS_VIEW_COMBINED} is about management figures of
+     * companies kept in one Odoo account and says nothing about these.
+     */
+    public const FINANCE_VIEW_CONSOLIDATION = 'finance.view_consolidation';
+
+    public const FINANCE_PREPARE_CONSOLIDATION = 'finance.prepare_consolidation';
+
+    public const FINANCE_APPROVE_CONSOLIDATION = 'finance.approve_consolidation';
+
     // Inventory
     public const INVENTORY_VIEW = 'inventory.view';
 
@@ -587,6 +603,9 @@ final class Permissions
             self::DASHBOARD_VIEW_FORECASTS => self::DASHBOARD_VIEW,
             self::FINANCE_VIEW_SIMULATIONS => self::FINANCE_VIEW,
             self::FINANCE_VIEW_TAX => self::FINANCE_VIEW,
+            self::FINANCE_VIEW_CONSOLIDATION => self::FINANCE_VIEW,
+            self::FINANCE_PREPARE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
+            self::FINANCE_APPROVE_CONSOLIDATION => self::FINANCE_VIEW_CONSOLIDATION,
             // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
             // may not want every reader of it to see. Each is a refinement INSIDE the centre,
             // not a separate authority — "may see the beneficial owners" has no meaning for a
@@ -754,6 +773,9 @@ final class Permissions
             self::FINANCE_PLAN_CASH => ['finance', 'Plan cash flow assumptions', 'إدارة افتراضات التدفق النقدي', false, 'Enter, approve, reject or withdraw a planning assumption in the cash flow forecast. Local only: nothing is written to Odoo and no accounting record is created.', 'إدخال افتراض تخطيطي في توقّع التدفق النقدي أو اعتماده أو رفضه أو سحبه. محلي فقط: لا يُكتب شيء إلى أودو ولا يُنشأ قيد محاسبي.'],
             self::FINANCE_VIEW_SIMULATIONS => ['finance', 'View simulations', 'عرض المحاكاة', false, 'Ask what happens if a price, a volume or a cost moves, and save the suppositions. Every figure inside still needs its own permission, and nothing is written.', 'سؤال عمّا يحدث لو تغيّر سعر أو حجم أو تكلفة، وحفظ تلك الافتراضات. ويظل كل رقم بداخلها محتاجاً إلى صلاحيته الخاصة، ولا يُكتب شيء.'],
             self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax pages and tax reports of finance. The registrations on them need "View tax registrations and settings", and the amounts need "View amounts of tax".', 'صفحات الضريبة وتقاريرها في المالية. وتحتاج التسجيلات فيها إلى «عرض التسجيلات والإعدادات الضريبية»، والمبالغ إلى «عرض المبالغ الضريبية».'],
+            self::FINANCE_VIEW_CONSOLIDATION => ['finance', 'View group consolidation', 'عرض توحيد المجموعة', true, 'The books of several companies of a group added together, with what was eliminated and adjusted. It opens no company: the reader must hold every company in it, and hold what one company\'s own balance sheet takes.', 'دفاتر عدة شركات في المجموعة مجموعةً معاً، مع ما استُبعد وما سُوّي. لا تفتح أي شركة: يجب أن تكون كل شركة فيها ضمن صلاحيات القارئ، ومعها ما تتطلبه ميزانية الشركة الواحدة.'],
+            self::FINANCE_PREPARE_CONSOLIDATION => ['finance', 'Prepare group consolidation', 'إعداد توحيد المجموعة', true, 'Draft who belongs to the group, the policy, the group accounts and the adjustments, and verify or refuse dealings between its companies. Nothing drafted governs a figure until somebody else approves it, and nothing is written to Odoo.', 'صياغة عضوية المجموعة وسياستها وحساباتها وتسوياتها، وتوثيق التعاملات بين شركاتها أو رفضها. لا تحكم أي مسودة رقماً حتى يعتمدها شخص آخر، ولا يُكتب شيء في أودو.'],
+            self::FINANCE_APPROVE_CONSOLIDATION => ['finance', 'Approve group consolidation', 'اعتماد توحيد المجموعة', true, 'Approve or refuse what somebody else prepared for the group: its members, its policy, its accounts and its adjustments. Nobody approves their own, the owner included.', 'اعتماد ما أعدّه شخص آخر للمجموعة أو رفضه: أعضاؤها وسياستها وحساباتها وتسوياتها. ولا يعتمد أحد ما أعدّه بنفسه، والمالك كذلك.'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],
