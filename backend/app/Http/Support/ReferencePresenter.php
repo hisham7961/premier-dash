@@ -55,6 +55,20 @@ final class ReferencePresenter
         ];
     }
 
+    /** @return array<string, mixed> a layout among others: also which form it is of and what kind of file it describes */
+    public static function layout(LegalFormLayout $layout): array
+    {
+        return [
+            ...self::row($layout),
+            'form_definition_id' => (int) $layout->form_definition_id,
+            'form' => $layout->form->named()['en'],
+            'form_ar' => $layout->form->named()['ar'],
+            'kind' => (string) $layout->kind,
+            'format' => $layout->format(),
+            'place_count' => count($layout->places),
+        ];
+    }
+
     /**
      * One version on its own page: also who wrote it, who asked for it to be approved, how many
      * others may take it into use, and what has proven it.
