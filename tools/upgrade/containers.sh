@@ -98,7 +98,7 @@ well() {
 sign_in() {
     TOKEN="$(outside -H 'Content-Type: application/json' "https://$HOST/api/v1/auth/login" \
         --data "{\"email\":\"owner@rehearsal.invalid\",\"password\":\"$WORD\",\"device_name\":\"rehearsal\"}" \
-        | jq -r '[.. | .token? // empty][0] // empty')"
+        | jq -r '[.. | .token? // empty][0] // empty' 2>/dev/null)" || TOKEN=
 }
 
 code() {

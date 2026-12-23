@@ -131,7 +131,7 @@ tbody .matrix__group th { padding: 0; }
     height: 6px;
     border-inline-end: 1.5px solid var(--text-muted);
     border-block-end: 1.5px solid var(--text-muted);
-    transform: translateY(-3px) rotate(45deg);
+    transform: rotate(45deg) translate(-2px, -2px);
 }
 .matrix__turn[aria-expanded='true']::before { transform: rotate(225deg); }
 .matrix__turn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }

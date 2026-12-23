@@ -90,7 +90,8 @@ x-app-env: &app-env
   # next container that starts with a real one.
   APP_KEY: ${APP_KEY:?set APP_KEY in .env.prod — generate it with php artisan key:generate --show}
   # The ones before it. What they encrypted still opens, and nothing is encrypted with them again.
-  APP_PREVIOUS_KEYS: ${APP_PREVIOUS_KEYS}
+  # `:-`, because settings written for an earlier release do not have the line, here and below.
+  APP_PREVIOUS_KEYS: ${APP_PREVIOUS_KEYS:-}
   PREMIER_APP_NAME: ${PREMIER_APP_NAME}
   APP_BUSINESS_TIMEZONE: ${APP_BUSINESS_TIMEZONE}
   PREMIER_DEMO_MODE: ${PREMIER_DEMO_MODE}
@@ -116,10 +117,10 @@ x-app-env: &app-env
   # is the safe direction to fail in but only if the variable actually reaches the application.
   ODOO_ALLOWED_HOSTS: ${ODOO_ALLOWED_HOSTS}
   # The hosts an official text of law may be read from. Empty reads none.
-  LEGAL_FETCH_ALLOWED_HOSTS: ${LEGAL_FETCH_ALLOWED_HOSTS}
+  LEGAL_FETCH_ALLOWED_HOSTS: ${LEGAL_FETCH_ALLOWED_HOSTS:-}
   # What the audit log's marks are made with, and what they were made with before.
   AUDIT_SEAL_KEY: ${AUDIT_SEAL_KEY}
-  AUDIT_PREVIOUS_SEAL_KEYS: ${AUDIT_PREVIOUS_SEAL_KEYS}
+  AUDIT_PREVIOUS_SEAL_KEYS: ${AUDIT_PREVIOUS_SEAL_KEYS:-}
   # Empty on this image, which installs Chromium where ReportWriter looks first. Here so that
   # an installation whose browser is elsewhere can say where without editing the compose file.
   CHROMIUM_BINARY: ${CHROMIUM_BINARY}

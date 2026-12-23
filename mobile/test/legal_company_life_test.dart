@@ -669,7 +669,7 @@ void main() {
       expect(page.says('EXAMPLE-12'), isTrue);
       expect(page.lines, isNot(contains('EXAMPLE-2')));
 
-      await page.tap('Show 3 earlier');
+      await page.tap('Show 3 earlier events');
       expect(page.lines, containsAll(['EXAMPLE-2', 'EXAMPLE-1']));
       page.inOrder(['A place opened', 'No date', 'Old store']);
     });

@@ -56,23 +56,23 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
      * the pages call its records.
      */
     private const SCOPED = [
-        'sales_orders' => ['en' => 'sales orders', 'ar' => 'طلبات البيع'],
-        'sales_order_items' => ['en' => 'sales order lines', 'ar' => 'بنود طلبات البيع'],
-        'invoices' => ['en' => 'invoices and bills', 'ar' => 'الفواتير وفواتير الموردين'],
-        'invoice_items' => ['en' => 'invoice lines', 'ar' => 'بنود الفواتير'],
-        'invoice_taxes' => ['en' => 'taxes of invoices', 'ar' => 'ضرائب الفواتير'],
-        'payments' => ['en' => 'payments', 'ar' => 'المدفوعات'],
-        'purchase_orders' => ['en' => 'purchase orders', 'ar' => 'أوامر الشراء'],
-        'purchase_order_items' => ['en' => 'purchase order lines', 'ar' => 'بنود أوامر الشراء'],
-        'inventory_balances' => ['en' => 'stock balances', 'ar' => 'أرصدة المخزون'],
-        'inventory_movements' => ['en' => 'stock moves', 'ar' => 'حركات المخزون'],
-        'accounting_entries' => ['en' => 'journal entries', 'ar' => 'قيود اليومية'],
-        'accounting_entry_lines' => ['en' => 'lines of journal entries', 'ar' => 'بنود قيود اليومية'],
-        'taxes' => ['en' => 'taxes', 'ar' => 'الضرائب'],
-        'warehouses' => ['en' => 'warehouses', 'ar' => 'المستودعات'],
-        'inventory_locations' => ['en' => 'stock locations', 'ar' => 'مواقع المخزون'],
-        'partners' => ['en' => 'contacts', 'ar' => 'جهات الاتصال'],
-        'products' => ['en' => 'products', 'ar' => 'المنتجات'],
+        ['sales_orders', 'sales orders', 'طلبات البيع'],
+        ['sales_order_items', 'sales order lines', 'بنود طلبات البيع'],
+        ['invoices', 'invoices and bills', 'الفواتير وفواتير الموردين'],
+        ['invoice_items', 'invoice lines', 'بنود الفواتير'],
+        ['invoice_taxes', 'taxes of invoices', 'ضرائب الفواتير'],
+        ['payments', 'payments', 'المدفوعات'],
+        ['purchase_orders', 'purchase orders', 'أوامر الشراء'],
+        ['purchase_order_items', 'purchase order lines', 'بنود أوامر الشراء'],
+        ['inventory_balances', 'stock balances', 'أرصدة المخزون'],
+        ['inventory_movements', 'stock moves', 'حركات المخزون'],
+        ['accounting_entries', 'journal entries', 'قيود اليومية'],
+        ['accounting_entry_lines', 'lines of journal entries', 'بنود قيود اليومية'],
+        ['taxes', 'taxes', 'الضرائب'],
+        ['warehouses', 'warehouses', 'المستودعات'],
+        ['inventory_locations', 'stock locations', 'مواقع المخزون'],
+        ['partners', 'contacts', 'جهات الاتصال'],
+        ['products', 'products', 'المنتجات'],
     ];
 
     public function key(): string
@@ -205,7 +205,7 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
     {
         $findings = [];
 
-        foreach (self::SCOPED as $table => $what) {
+        foreach (self::SCOPED as [$table, $english, $arabic]) {
             $rows = DB::table($table.' as t')
                 ->join('companies as c', 'c.id', '=', 't.company_id')
                 ->whereIn('t.odoo_connection_id', $connections)
@@ -220,8 +220,8 @@ final class UnresolvedCompanyRelationships extends MirrorCheck
                 $findings[] = $this->confirmed(
                     Finding::CRITICAL,
                     [
-                        'en' => 'Records that point at another connection\'s company, in '.$what['en'].': '.$row->records,
-                        'ar' => 'سجلات تشير إلى شركة اتصال آخر، في '.$what['ar'].': '.$row->records,
+                        'en' => 'Records that point at another connection\'s company, in '.$english.': '.$row->records,
+                        'ar' => 'سجلات تشير إلى شركة اتصال آخر، في '.$arabic.': '.$row->records,
                     ],
                     [
                         'en' => 'This should not be possible: the row is keyed to one connection and '

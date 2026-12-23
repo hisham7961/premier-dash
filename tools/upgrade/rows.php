@@ -28,6 +28,8 @@ const ON_PURPOSE = [
     'legal_obligations' => [WORKED_OUT, 'worked out again with the rules in force'],
     'legal_obligation_contributions' => [['legal_rule_version_id', ...WORKED_OUT], 'worked out again with the rules in force'],
     'odoo_capabilities' => [['probed_at'], 'which Odoo is asked for again at the next synchronisation'],
+    // Not the upgrade: a rehearsal that signs in between two steps to see whether somebody is still known.
+    'personal_access_tokens' => [['last_used_at', 'updated_at'], 'used since then'],
     'sync_checkpoints' => [['cursor_write_date', 'backfill_complete', 'full_import_completed_at', 'full_import_provider', 'full_import_mode',
         'consecutive_failures', 'last_failure_kind', 'last_error_code'], 'read again from the beginning, because more is kept of each'],
     // Where the release of Odoo does not say it. The older release wrote nought.

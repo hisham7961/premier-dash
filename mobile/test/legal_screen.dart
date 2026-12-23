@@ -363,9 +363,12 @@ class LegalScreen {
   Future<void> tap(String label) async {
     final found = _saying(label);
     expect(found, findsWidgets, reason: 'nothing to press says "$label"');
-    await tester.ensureVisible(found.last);
-    // Where the page or the sheet had to move for it, it is pressed where it stands afterwards.
-    await tester.pump();
+    // What is in view is pressed where it stands: a day of a calendar would be moved out of its month.
+    if (found.last.hitTestable().evaluate().isEmpty) {
+      await tester.ensureVisible(found.last);
+      // The page or the sheet has moved for it, and it is pressed where it stands afterwards.
+      await tester.pump();
+    }
     await tester.tap(found.last);
     await settle();
   }
