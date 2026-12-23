@@ -239,7 +239,9 @@ back.
 
 `every-address.php` asks every address of the centre once, with a record found for each number in it, and
 names those that break, that ask the database more often than `--over`, or that answer with more than
-`--kb`. What it names as not asked had no record to be asked about.
+`--kb`. What it names as not asked had no record to be asked about. With `--of=platform` it asks the
+business pages and the administration too: what a join of two branches leaves behind breaks one page
+altogether, and `php -l` says nothing about it.
 
 `beside-evaluation.php` asks the business pages alone, beside `premier:evaluate-obligations` over every
 company with as many workers as production has, and alone again. A page is called slowed only where that
