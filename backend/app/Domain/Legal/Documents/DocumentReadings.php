@@ -73,15 +73,18 @@ final class DocumentReadings
      * there is one. The bytes are named by hash: a reading of anything but the file on record is
      * refused, because it would be filed as what this document says.
      *
+     * @param  bool  $afterFiling  it was on file already, and nobody could be told then what it reads like
      * @return array{0: LegalDocumentExtraction|null, 1: list<string>}
      */
-    public function record(LegalDocument $document, DocumentText $text, ?User $by): array
+    public function record(LegalDocument $document, DocumentText $text, ?User $by, bool $afterFiling = false): array
     {
         if (! hash_equals((string) $document->attachment?->sha256, $text->sourceSha256)) {
             return [null, ['integrity:other_bytes']];
         }
 
-        $extraction = DB::transaction(function () use ($document, $text, $by): LegalDocumentExtraction {
+        $before = (string) $document->classification;
+
+        $extraction = DB::transaction(function () use ($document, $text, $by, $afterFiling): LegalDocumentExtraction {
             // One reading at a time per document, so two cannot both be version 2.
             LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
 
@@ -107,6 +110,7 @@ final class DocumentReadings
                 'text_sha256' => $words === null ? null : hash('sha256', $words),
                 'source_sha256' => $text->sourceSha256,
                 'flags' => $text->flags,
+                'recognition' => $text->recognition,
                 'suggested_classification' => $suggestion['classification'],
                 'classifier' => $suggestion['method'],
                 'classifier_version' => $suggestion['version'],
@@ -115,15 +119,21 @@ final class DocumentReadings
                 'read_at' => CarbonImmutable::now(),
             ]);
 
+            if ($afterFiling && $words !== null) {
+                $this->suggestTheKind($document, $extraction);
+            }
+
             $this->propose($document, $extraction);
 
             return $extraction;
         });
 
+        $after = (string) $document->classification;
+
         $this->audit->log(
             'legal.document.read',
             $document,
-            [],
+            $before === $after ? [] : ['classification' => ['from' => $before, 'to' => $after]],
             [
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'extraction_version' => (int) $extraction->version,
@@ -137,6 +147,31 @@ final class DocumentReadings
         );
 
         return [$extraction, []];
+    }
+
+    /**
+     * Say what kind of paper it reads like, as is done on filing where the words are there by then.
+     *
+     * One that waited for the malware scan or for something that can read a picture was filed unread. Only
+     * the first reading with words does this, and only where nobody has said what it is.
+     */
+    private function suggestTheKind(LegalDocument $document, LegalDocumentExtraction $first): void
+    {
+        $kind = (string) $first->suggested_classification;
+
+        if ((string) $document->classification !== DocumentCategory::UNCLASSIFIED || $document->classification_method !== null
+            || ($document->expires_on !== null && ! DocumentCategory::expires($kind))
+            || LegalDocumentExtraction::query()->where('legal_document_id', $document->id)
+                ->where('version', '<', $first->version)->where('state', DocumentText::EXTRACTED)->exists()) {
+            return;
+        }
+
+        $document->forceFill([
+            'classification' => $kind,
+            'classification_method' => $first->classifier,
+            'classification_version' => $first->classifier_version,
+            'classification_confidence' => $first->classifier_confidence,
+        ])->save();
     }
 
     /**

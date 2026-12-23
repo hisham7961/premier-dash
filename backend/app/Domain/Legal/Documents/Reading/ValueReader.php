@@ -87,7 +87,7 @@ final class ValueReader
                 ...($awaitsAnAnswer ? $this->periods($here, $line) : []),
                 ...$this->parties($here, $next, $line, $lines[$index + 1] ?? null),
             ] as $value) {
-                $found[$value->identity()] ??= $value;
+                $found[$value->identity()] ??= $value->noSurerThan($text->ceilingOn($line->page));
             }
 
             if (count($found) >= self::MOST) {
