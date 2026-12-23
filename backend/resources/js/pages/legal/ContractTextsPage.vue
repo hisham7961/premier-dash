@@ -36,7 +36,10 @@ const lists = [listOf('draft'), listOf('template')];
 
 /** Whether a draft has anything to begin from. Null while that is not known, or is nothing to this reader. */
 const inUse = computed(() => lists[0].list.meta.value?.begin?.templates.length ?? null);
-const nothing = (kind) => t(`legal.contractText.none.${kind === 'draft' && inUse.value === 0 ? 'templateInUse' : kind}`);
+function nothing(kind) {
+    const which = kind === 'draft' && inUse.value === 0 ? 'templateInUse' : kind;
+    return t(`legal.contractText.none.${which}`);
+}
 </script>
 
 <template>
