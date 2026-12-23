@@ -352,6 +352,18 @@ test('once its company in Odoo is confirmed, the record is read through that com
     });
 });
 
+test('of books on Odoo only the months before them are asked about', async () => {
+    const months = { data: [], meta: { year: 2026, years: [2026], currency: 'KWD', books: { read_from: 'odoo' }, quiet: [], before_books: ['2026-06', '2026-05'], accounts: [], accounts_in_all: 0, account_types: [] } };
+
+    const text = await visit('/legal/entities/1/money', recordOf({ '/books/months': months }));
+    inOrder(text, 'Before its books on Odoo', 'Nothing was booked', 'Nobody has said anything of these months.');
+    assert.doesNotMatch(text, /Its entries, month by month/);
+
+    const said = { id: 5, from: '2025-10-01', to: '2026-05-31', source_note: 'Said by its owner', document: null, said_by: 'Test clerk', said_at: '2026-12-22T09:00:00Z' };
+    const after = await visit('/legal/entities/1/money', recordOf({ '/books/months': { ...months, meta: { ...months.meta, quiet: [said] } } }));
+    assert.match(after, /Oct 1, 2025 – May 31, 2026/);
+});
+
 test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {
     const row = (over) => ({
         id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Taken in', name_ar: 'أُضيف' },

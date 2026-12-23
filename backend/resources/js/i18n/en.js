@@ -3782,6 +3782,11 @@ export default {
                 one: 'One entry was typed for these days. If the file holds it too, reverse it first, or it counts twice.',
                 other: '{n} entries were typed for these days. If the file holds them too, reverse them first, or they count twice.',
             },
+            before: {
+                title: 'Before its books on Odoo',
+                intro: 'Nothing is known of the months before them. Where nothing was booked then, say so, and they count as nought. The month the books begin in is counted up to its first document.',
+                none: 'Nobody has said anything of these months.',
+            },
             months: {
                 title: 'Its entries, month by month',
                 none: 'There is no month to keep yet.',
@@ -6999,6 +7004,7 @@ export default {
             thatDay: 'What it came to then',
             thatDayAtLeast: 'What it came to then, at least',
             limitThatDay: 'The limit at that time',
+            firstPassed: 'First passed on',
             overBefore: 'Over it before',
             atLeastFor: '{days} at least',
             registeredSince: 'Registered since',

@@ -591,6 +591,10 @@ test('a limit that was passed says on which day, what it came to then and by whe
     assert.match(unsure, /Passed on or before\nJun 20, 2026\n?Some customers have no country\.\nWhat it came to then, at least\n/);
     assert.match(unsure, /The limit at that time\n15,000\.000 ?KWD\nOver it before\nFeb 3 – May 1, 2025 at least\nLast day to register\nThe limit may have been passed earlier\./);
 
+    // Passed before and left again with no registration after it: the time to register counts from then.
+    const first = await thresholds(limits([limit({ passed: { ...day, on: null, figure: null, asks: { on: '2026-06-20', is_exact: true, ended_on: '2026-08-01', en: 'It stayed so until 1 August 2026.', ar: '' } }, duty })]));
+    assert.match(first, /First passed on\nJun 20, 2026\n?It stayed so until 1 August 2026\.\nLast day to register\nJul 20, 2026/);
+
     // Whoever is registered has no last day any more, and a limit nobody passed has no day at all.
     const registered = await thresholds(limits([limit({ ...over, passed: day, duty, registered: { since: '2026-07-01' } })]));
     assert.match(registered, /Registered since\nJul 01, 2026/);

@@ -339,6 +339,10 @@ final class DayALimitWasPassedTest extends TestCase
             'from' => $from, 'until' => $until, 'source_note' => 'Said by its owner',
         ]);
 
+        // The page offers the months before them and the one they begin in, and no other.
+        $offered = $this->ask($this->both, 'GET', "entities/{$this->entity->id}/books/months")->assertOk()->json('meta.before_books');
+        self::assertSame(['2026-06', '2025-10', 9], [$offered[0], end($offered), count($offered)]);
+
         // A month later than the one they begin in has documents of its own to speak for it.
         self::assertStringContainsString('booked', (string) $say('2025-10', '2026-07')->assertUnprocessable()->getContent());
 

@@ -108,7 +108,7 @@ class _MonthsPanelState extends State<MonthsPanel> {
         if (books['read_from'] == 'odoo' &&
             meta['has_entries'] != true &&
             listOf(meta['accounts']).isEmpty) {
-          return const SizedBox.shrink();
+          return _before(context, meta);
         }
 
         return Panel(
@@ -141,6 +141,40 @@ class _MonthsPanelState extends State<MonthsPanel> {
               : null,
         );
       },
+    );
+  }
+
+  /// Of books on Odoo, what somebody can still say is what came before them.
+  Widget _before(BuildContext context, Json meta) {
+    final strings = Strings.of(context);
+    final desk = widget.desk;
+    final (months, said) = (listOf(meta['before_books']), rowsOf(meta['quiet']));
+    if (months.isEmpty && said.isEmpty) return const SizedBox.shrink();
+
+    return Panel(
+      title: strings('legal.books.before.title'),
+      note: strings('legal.books.before.intro'),
+      rows: [
+        if (said.isEmpty) SaidInstead(strings('legal.books.before.none')),
+        for (final word in said)
+          PanelRow(
+            children: [
+              _Quiet(
+                word,
+                span: formatsOf(context).range('${word['from']}', '${word['to']}'),
+                act: desk.mayWrite ? _takeBack(strings, desk, word) : null,
+                done: (_) => widget.onWritten(),
+              ),
+            ],
+          ),
+      ],
+      foot: desk.mayWrite && months.isNotEmpty
+          ? ActRow([
+              _sayQuiet(context, desk, [
+                for (final one in months) ('$one', _monthName(context, one), null),
+              ]),
+            ], done: (_) => widget.onWritten())
+          : null,
     );
   }
 
@@ -214,7 +248,11 @@ class MonthScreen extends StatelessWidget {
           if (_closed(strings, meta) case final closed when closed.isNotEmpty)
             NoteBox(tone: Urgency.info, lines: closed),
           if (state == 'quiet' && quiet != null)
-            _Quiet(quiet, act: desk.mayWrite ? _takeBack(strings, quiet) : null, done: written)
+            _Quiet(
+              quiet,
+              act: desk.mayWrite ? _takeBack(strings, desk, quiet) : null,
+              done: written,
+            )
           else if (const {'unknown', 'running'}.contains(state))
             NoteBox(
               tone: state == 'unknown' ? Urgency.warning : Urgency.info,
@@ -253,7 +291,12 @@ class MonthScreen extends StatelessWidget {
                   () => _EntrySheet(desk: desk, meta: meta, month: month),
                   primary: true,
                 ),
-              if (state == 'unknown') _sayQuiet(context, months),
+              if (state == 'unknown')
+                _sayQuiet(context, desk, [
+                  for (final one in months.reversed)
+                    if (one['state'] == 'unknown')
+                      ('${one['month']}', _monthName(context, one['month']), null),
+                ], from: month),
             ], done: written),
         ];
       },
@@ -274,7 +317,7 @@ class MonthScreen extends StatelessWidget {
         from: DateTime.tryParse('${entry['date']}'),
         to: DateTime.now(),
       ),
-      _paper(context),
+      _paper(context, desk),
     ];
 
     return RecordAct.asking(
@@ -291,71 +334,72 @@ class MonthScreen extends StatelessWidget {
       quiet: true,
     );
   }
-
-  /// Says that nothing was booked in one or more of the months nobody has spoken for.
-  RecordAct _sayQuiet(BuildContext context, List<Json> months) {
-    final strings = Strings.of(context);
-    final words = strings('legal.books.months.quiet');
-    final silent = [
-      for (final one in months.reversed)
-        if (one['state'] == 'unknown') ('${one['month']}', _monthName(context, one['month']), null),
-    ];
-    List<FormAsk> asks(Json said) => [
-      FormAsk.choice('from', strings('legal.books.months.first'), silent, required: true),
-      FormAsk.choice('until', strings('legal.books.months.last'), [
-        for (final one in silent)
-          if (one.$1.compareTo('${said['from'] ?? ''}') >= 0) one,
-      ], hint: strings('legal.books.months.lastHint')),
-      _paper(context),
-      FormAsk.words(
-        'source_note',
-        strings('legal.record.source'),
-        hint: strings('legal.books.entry.sourceHint'),
-      ),
-    ];
-
-    return RecordAct.asking(
-      words,
-      () => FormSheet(
-        title: words,
-        body: strings('legal.books.months.quietBody'),
-        action: words,
-        held: {'from': month},
-        asks: asks,
-        // The last month stands on the first, so one before it is no answer.
-        settle: (name, said) {
-          if (name == 'from' && '${said['until'] ?? ''}'.compareTo('${said['from']}') < 0) {
-            said['until'] = null;
-          }
-        },
-        send: (said) => desk.record.nothingBooked(sendable(asks(said), said)),
-      ),
-      quiet: true,
-    );
-  }
-
-  RecordAct _takeBack(Strings strings, Json word) {
-    final words = strings('legal.books.months.takeBack');
-
-    return RecordAct.asking(
-      words,
-      () => FormSheet(
-        title: words,
-        body: strings('legal.books.months.takeBackBody'),
-        action: words,
-        danger: true,
-        asks: (_) => [FormAsk.words('reason', strings('legal.shared.why'), required: true)],
-        send: (said) => desk.record.closeBooks(idOf(word['id']), reason: said['reason'] as String?),
-      ),
-      quiet: true,
-    );
-  }
-
-  FormAsk _paper(BuildContext context) => Asking(
-    context,
-    desk.auth,
-  ).paper(desk.id, name: 'evidence_document_id', label: Strings.of(context)('legal.record.paper'));
 }
+
+/// Says that nothing was booked in one or more of the months nobody has spoken for.
+RecordAct _sayQuiet(
+  BuildContext context,
+  CompanyDesk desk,
+  List<(String, String, String?)> silent, {
+  String? from,
+}) {
+  final strings = Strings.of(context);
+  final words = strings('legal.books.months.quiet');
+  List<FormAsk> asks(Json said) => [
+    FormAsk.choice('from', strings('legal.books.months.first'), silent, required: true),
+    FormAsk.choice('until', strings('legal.books.months.last'), [
+      for (final one in silent)
+        if (one.$1.compareTo('${said['from'] ?? ''}') >= 0) one,
+    ], hint: strings('legal.books.months.lastHint')),
+    _paper(context, desk),
+    FormAsk.words(
+      'source_note',
+      strings('legal.record.source'),
+      hint: strings('legal.books.entry.sourceHint'),
+    ),
+  ];
+
+  return RecordAct.asking(
+    words,
+    () => FormSheet(
+      title: words,
+      body: strings('legal.books.months.quietBody'),
+      action: words,
+      held: {'from': ?from},
+      asks: asks,
+      // The last month stands on the first, so one before it is no answer.
+      settle: (name, said) {
+        if (name == 'from' && '${said['until'] ?? ''}'.compareTo('${said['from']}') < 0) {
+          said['until'] = null;
+        }
+      },
+      send: (said) => desk.record.nothingBooked(sendable(asks(said), said)),
+    ),
+    quiet: true,
+  );
+}
+
+RecordAct _takeBack(Strings strings, CompanyDesk desk, Json word) {
+  final words = strings('legal.books.months.takeBack');
+
+  return RecordAct.asking(
+    words,
+    () => FormSheet(
+      title: words,
+      body: strings('legal.books.months.takeBackBody'),
+      action: words,
+      danger: true,
+      asks: (_) => [FormAsk.words('reason', strings('legal.shared.why'), required: true)],
+      send: (said) => desk.record.closeBooks(idOf(word['id']), reason: said['reason'] as String?),
+    ),
+    quiet: true,
+  );
+}
+
+FormAsk _paper(BuildContext context, CompanyDesk desk) => Asking(
+  context,
+  desk.auth,
+).paper(desk.id, name: 'evidence_document_id', label: Strings.of(context)('legal.record.paper'));
 
 /// Books one entry: an amount on a day, to one account and from another, with what shows it.
 class _EntrySheet extends StatelessWidget {
@@ -572,9 +616,12 @@ String? _paperName(Strings strings, Object? paper) => switch (mapOrNull(paper)) 
 
 /// Who said that nothing was booked, and on what.
 class _Quiet extends StatelessWidget {
-  const _Quiet(this.word, {required this.act, required this.done});
+  const _Quiet(this.word, {required this.act, required this.done, this.span});
 
   final Json word;
+
+  /// The days it is about, where it stands in a list of several and not on the page of its month.
+  final String? span;
   final RecordAct? act;
   final Future<void> Function(Object answer) done;
 
@@ -582,34 +629,35 @@ class _Quiet extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StandingChip((label: strings('legal.books.months.quiet'), mark: Mark.none)),
+    final whole = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (span case final days?) Text(days, style: Theme.of(context).textTheme.titleSmall),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StandingChip((label: strings('legal.books.months.quiet'), mark: Mark.none)),
+        ),
+        const SizedBox(height: 6),
+        for (final (label, value) in [
+          (
+            strings('legal.books.months.saidBy'),
+            strings('legal.record.byOn', {
+              'who': named(word['said_by']),
+              'on': dayIn(strings, word['said_at']),
+            }),
           ),
-          const SizedBox(height: 6),
-          for (final (label, value) in [
-            (
-              strings('legal.books.months.saidBy'),
-              strings('legal.record.byOn', {
-                'who': named(word['said_by']),
-                'on': dayIn(strings, word['said_at']),
-              }),
-            ),
-            (strings('legal.record.source'), word['source_note'] as String?),
-            (strings('legal.record.paper'), _paperName(strings, word['document'])),
-          ])
-            if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
-          if (act != null) ...[
-            const SizedBox(height: 8),
-            ActRow([act], done: done),
-          ],
+          (strings('legal.record.source'), word['source_note'] as String?),
+          (strings('legal.record.paper'), _paperName(strings, word['document'])),
+        ])
+          if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
+        if (act != null) ...[
+          const SizedBox(height: 8),
+          ActRow([act], done: done),
         ],
-      ),
+      ],
     );
+
+    return span == null ? SectionCard(child: whole) : whole;
   }
 }
 
