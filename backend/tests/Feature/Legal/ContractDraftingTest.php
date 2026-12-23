@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\ToolContext;
@@ -62,7 +63,7 @@ final class ContractDraftingTest extends TestCase
         $this->keepLegalDocuments();
 
         $reads = [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::FINANCE_VIEW];
-        $this->writer = $this->person([...$reads, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->writer = $this->person([...$reads, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::AI_USE]);
         $this->approver = $this->person([...$reads, Permissions::LEGAL_APPROVE_ACTIONS]);
 
         $this->model = new class implements WordsAClause
@@ -172,6 +173,39 @@ final class ContractDraftingTest extends TestCase
         $taken = $this->on($draft['id'], 'wording-accepted', ['based_on_version' => 3, 'clause' => $key])->assertOk()->json('data.clauses.1');
         self::assertSame(['person', 'synthetic-model', $this->writer->name], [$taken['by'], $taken['model'], $taken['taken_over_by']]);
         $this->on($draft['id'], 'approval-request')->assertCreated();
+    }
+
+    #[Test]
+    public function having_a_clause_worded_takes_the_use_of_the_assistant(): void
+    {
+        $draft = $this->draft($this->entry());
+        $this->model->said = ClauseWorded::said('[Our name] looks after the goods.', null, 'synthetic-model');
+        $writes = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+
+        $this->callAs($writes, 'GET', $this->texts('/'.$draft['id']))->assertOk()->assertJsonPath('data.may_write', true)
+            ->assertJsonPath('data.model', ['can_be_asked' => false, 'why_not' => MissingPermission::field(Permissions::AI_USE, $writes)]);
+        $this->on($draft['id'], 'wording', ['based_on_version' => 1, 'clause' => $draft['clauses'][1]['key'], 'says' => 'Say who looks after the goods'], $writes)
+            ->assertForbidden();
+
+        self::assertSame([], $this->model->asked);
+        self::assertSame(['can_be_asked' => true, 'why_not' => null], $this->read($draft['id'])['model']);
+    }
+
+    /** What is asked of a model is searched for the names on record. Whoever may not read them learns nothing from trying some. */
+    #[Test]
+    public function a_guess_at_whom_a_contract_is_with_is_not_answered(): void
+    {
+        $draft = $this->draft($this->entry());
+        $noNames = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::AI_USE]);
+
+        foreach ([self::THEM, 'Another Distribution FZE'] as $guess) {
+            foreach ([$draft['clauses'][1]['key'], 'no-such-clause'] as $clause) {
+                $this->on($draft['id'], 'wording', ['based_on_version' => 1, 'clause' => $clause, 'says' => 'Say what '.$guess.' does'], $noNames)
+                    ->assertUnprocessable()->assertJsonPath('problems', ['needs:'.Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+            }
+        }
+
+        self::assertSame([], $this->model->asked);
     }
 
     #[Test]

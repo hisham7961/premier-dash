@@ -358,6 +358,7 @@ return [
         .'would plan a registration around must be read as the extrapolation it is.',
     'threshold_near_is_our_own_mark' => 'A limit is called near once :share% of it is used. That mark '
         .'is this platform\'s own and is written in no law.',
+    'threshold_registration_is_not_said' => 'Whether the company is registered already for one of these taxes, and since when, is not said here.',
     'threshold_forecast_is_an_estimate' => 'A projected crossing is an estimate, not a legal date '
         .'and not a filing deadline. It extends the shape of measured history and knows nothing of '
         .'a won tender, a lost customer or a change of activity. The month is given because a '

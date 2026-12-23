@@ -35,7 +35,7 @@ declared specialist serves each: the compliance officer and the risk analyst are
 | `find_duties_and_risks` | Find duties and risks | by itself | none | none |
 | `open_work` | Put work on the task list | by itself | none | none |
 | `prepare_filings` | Prepare filings as drafts | by itself | none | `draft.finalise` |
-| `draft_texts` | Draft letters and replies | by itself | none | `draft.finalise` |
+| `draft_texts` | Draft contracts, letters and replies | by itself | none | `draft.finalise` |
 | `propose_remedies` | Suggest how to close a gap | by itself | none | none |
 | `follow_duties` | Follow a duty as work on it moves | by itself | none | none |
 | `send_a_letter` | Send a letter | a person, each time | `legal.correspondence.send` | `approval.grant` |
@@ -81,10 +81,11 @@ The officer does nothing until somebody gives it leave, and a new installation h
 | 5 | Which gaps are risks | `find_duties_and_risks` | `risks` | `legal.view` |
 | 6 | Filings to prepare | `prepare_filings` | `filings` | `legal.view`, `tax.prepare_returns` |
 | 7 | Letters to answer | `draft_texts` | `correspondence` | `legal.view`, `legal.manage_documents` |
-| 8 | What would close each gap | `propose_remedies` | none | `legal.view` |
-| 9 | Work to put on the list | `open_work` | none | `legal.view`, `legal.manage_obligations` |
-| 10 | How far each duty has got | `follow_duties` | none | `legal.view`, `legal.manage_obligations` |
-| 11 | The month's review by the executives | `propose_remedies` | `workspace` | `legal.view` |
+| 8 | Contracts to draft | `draft_texts` | none | `legal.view`, `legal.manage_documents` |
+| 9 | What would close each gap | `propose_remedies` | none | `legal.view` |
+| 10 | Work to put on the list | `open_work` | none | `legal.view`, `legal.manage_obligations` |
+| 11 | How far each duty has got | `follow_duties` | none | `legal.view`, `legal.manage_obligations` |
+| 12 | The month's review by the executives | `propose_remedies` | `workspace` | `legal.view` |
 
 Each step asks again before it begins: whether the operation is on the list, whether leave still
 stands, whether its part of the legal centre is on, and whether whoever gave leave is still there,
@@ -116,6 +117,8 @@ the reason.
 Nothing is guessed on the way. A place without approved law is said to have none. A filing is opened
 only on a form somebody approved, of one authority, for one set of books. A risk is suggested and not
 written on the register, because how bad it is and how likely is for a person to say.
+A contract is begun only from a template somebody approved, and only where exactly one fits. What is not
+on record stays open in it under its name.
 
 What the officer suggests waits. Somebody with `legal.manage_obligations`, who also holds what the
 suggestion itself names, takes it up, which makes a task or a risk, or says no. A gap somebody said no
@@ -150,6 +153,7 @@ them. The steps and their order are in `backend/app/Domain/Ai/Executives/Executi
 | `legal_missing_documents` | `legal.view` |
 | `legal_law` | `legal.view` |
 | `legal_contract_review` | `legal.view` |
+| `legal_contract_draft` | `legal.view` |
 | `legal_expansion` | `legal.view` |
 | `legal_risks` | `legal.view` |
 | `legal_remediation_proposals` | `legal.view` |
@@ -186,6 +190,15 @@ papers, shareholders' papers, legal opinions and the papers of a company's found
 goes is marked as quoted, with contact details and long numbers struck out, and only to a provider
 approved for confidential data. `backend/app/Domain/Legal/Workspace/DocumentReading.php` decides it.
 
+A model can be asked to word one clause of a contract, by whoever may write contracts and holds `ai.use`
+as well. Out go the kind of contract, what the clause is called and one sentence that person typed, to a
+provider approved for internal data. The contract itself stays here. The sentence is refused when it
+holds a figure or an e-mail address, or repeats the name of either side or a value from the draft or the
+register; any other name typed into it goes out as typed. An answer that holds a figure or names a law is
+thrown away. What is kept is marked as a model's words, and nobody can put the contract up for approval
+until a person has taken them over or written them anew.
+`backend/app/Domain/Legal/Documents/Contracts/ContractTexts.php` decides what may be asked.
+
 When a new text of the law is read with a model's help, only the passage of that official text goes out
 and nothing about the business, the cost is held first, and what comes back is a draft that a person
 reads.
@@ -212,8 +225,9 @@ and other words under the same name are refused.
 3. Is it still what they were shown?
 4. Did they ask for it themselves, where it takes a second person? The owner is not excepted.
 5. Did they prepare it, or take another step of the same thing that has to be somebody else's?
-6. Have they said in what standing they decide, where that is asked for?
-7. Has the part of the platform it belongs to an objection of its own?
+6. Where it takes a second person, is theirs the account of one? See below.
+7. Have they said in what standing they decide, where that is asked for?
+8. Has the part of the platform it belongs to an objection of its own?
 
 A yes and the taking back of one ask for the password again. An attempt that is turned away is written
 on the history of the request, with the reason.
@@ -258,6 +272,7 @@ for their own permission as well.
 | `legal.obligation_status.override` | Replace a worked-out compliance status with a judgement | `legal.approve_actions` | no | once | 7 days | no |
 | `legal.filing.submit_external` | Submit a filing to an authority | `tax.approve_returns` | yes | once | 1 day | yes |
 | `legal.correspondence.send` | Send correspondence to an authority | `legal.approve_actions` | no | once | 1 day | no |
+| `legal.contract_text.approve` | Approve the words of a contract | `legal.approve_actions` | no | as long as it stands | no end of its own | no |
 | `legal.document.share_external` | Share a document outside this installation | `legal.approve_actions` | no | once | 8 hours | no |
 | `legal.advisor.engage` | Engage an outside adviser for one legal entity | `legal.manage_advisors` | no | once | 14 days | no |
 | `legal.advisor.rule_sign_off` | An adviser's sign-off on a rule version | `legal.approve_rules` | yes, the one it names | as long as it stands | no end of its own | yes |
@@ -305,6 +320,12 @@ for their own permission as well.
 
 - **A second person** is the least that is asked. A business can name more operations for itself with
   the setting `legal.second_person_operations`. Nothing it can set asks for less.
+- **Two accounts are not always two people.** Somebody who set the password an account signs in with
+  can sign in there and agree with themselves. So an account that one of the two made for the other
+  gives no second yes, and neither does one whose password the other set last, until its holder has
+  chosen a new one. Of an owner only the password counts, because an owner makes most of the accounts.
+  The request says beforehand why it is not theirs to approve, and they can still turn it down. The
+  rule is `backend/app/Domain/Access/TwoPeople.php`.
 - **For how long** counts from the yes. "No end of its own" means that it holds until what it was given
   for changes, or until it is used.
 - **Standing** is what somebody says about themselves, such as that they are a licensed accountant. It
@@ -438,7 +459,7 @@ An attempt at something outside asks for the password itself, once nothing else 
 | Which paper's words are given to a model | `DocumentAssistantTest::a_paper_that_exists_to_name_somebody_is_never_given_to_a_model`, `DocumentAssistantTest::what_nobody_has_named_and_what_a_reader_may_not_see_is_not_read_out`, `DocumentAssistantTest::a_privileged_paper_is_not_read_out_to_a_model_even_for_somebody_who_may_read_it` |
 | An order inside a file | `ObeyingAFileTest::doing_what_a_file_says_reaches_nothing_the_reader_does_not`, `ObeyingAFileTest::an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own` |
 | An old answer closes with the permission it rested on | `AiMemoryIsolationTest::a_turn_whose_permission_the_reader_has_lost_is_withheld`, `AiMemoryIsolationTest::the_next_question_takes_along_no_answer_the_reader_has_lost_and_is_answered_in_the_same_shape` |
-| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status` |
+| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `TwoPeopleTest::an_account_somebody_made_is_no_second_person_beside_them`, `TwoPeopleTest::somebody_who_signs_in_with_a_password_they_were_given_is_no_second_person_for_who_gave_it`, `TwoPeopleTest::the_request_says_beforehand_why_it_is_not_theirs_and_can_still_be_turned_down`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status` |
 | The way out | `OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record`, `OutwardDoorTest::nothing_goes_out_but_exactly_what_somebody_approved_and_that_once`, `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`, `OutwardDoorTest::neither_a_schedule_nor_the_assistant_is_ever_let_through`, `OutwardDoorTest::something_done_outside_counts_with_the_paper_that_shows_it_and_the_approval_it_was_done_on` |
 | Guardrails | `GuardrailBoundaryTest::every_operation_a_guardrail_covers_happens_inside_this_platform`, `GuardrailPolicyTest::a_new_installation_refuses_nothing`, `GuardrailPolicyTest::the_owner_has_to_be_one_of_the_people_who_turn_a_refusal_on`, `GuardrailGateTest::a_breach_with_no_policy_is_said_and_stops_and_changes_nothing`, `GuardrailGateTest::what_one_person_released_happens_exactly_once`, `GuardrailGateTest::an_emergency_is_not_a_way_round_a_check_that_was_made` |
 | Work that gave up | `LegalWorkHealthTest::work_that_gave_up_is_counted_and_told_once_a_day_without_a_word_of_what_it_was_about` |

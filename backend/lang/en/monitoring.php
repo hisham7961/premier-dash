@@ -326,7 +326,7 @@ return [
         'the_day_it_was_passed_turns_on_an_exchange_rate' => 'An exchange rate is missing for some of the days before, so the day the limit was passed cannot be told.',
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'No sale of the time before carries a tax, so how much of it counted towards the limit is not known.',
         'the_law_of_the_days_before_is_not_settled' => 'Two approved versions of this limit cover the days before, so the day it was passed cannot be told.',
-        'a_registration_ended_after_the_limit_was_passed' => 'The entity was registered for this tax after it passed the limit, and that registration has ended. From which day the time to register runs again is not recorded.',
+        'its_registrations_leave_the_first_day_open' => 'What is on record of its registrations for this tax leaves open from which day the time to register runs. Whoever may see them finds them on the page of the entity.',
     ],
 
     // Whose move it is.
