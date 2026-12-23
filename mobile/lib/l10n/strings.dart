@@ -2497,6 +2497,9 @@ const Map<String, String> _en = {
       'This one needs a second person. You asked for it, so somebody else decides it.',
   'legal.approval.notYours': 'Deciding this needs an authority you do not hold.',
   'legal.approval.youPreparedIt': 'You prepared this, so somebody else has to decide it.',
+  'legal.approval.changes.title': 'Waiting for approval',
+  'legal.approval.changes.note':
+      'Nothing below has changed yet. Each change takes effect once somebody else who may approve it agrees.',
   'legal.approval.forYou': 'For you to decide: {n}',
   'legal.approval.forOthers': 'For somebody else to decide: {n}',
   'legal.approval.forOthersWhy':
@@ -4435,6 +4438,7 @@ const Map<String, String> _en = {
   'legal.timeline.noDate': 'No date',
   'legal.timeline.more': 'Show {n} earlier',
   'legal.timeline.cut': 'The latest {shown} of {total} are shown.',
+  'legal.timeline.taxesLeftOut': 'Tax registrations are left out here. {why}',
   'legal.decision.registered': 'Registered by the authority',
   'legal.decision.refused': 'Refused by the authority',
   'legal.decision.notRegistered': 'Not registered yet',
@@ -14180,6 +14184,9 @@ const Map<String, String> _ar = {
   'legal.approval.needsSomebodyElse': 'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
   'legal.approval.notYours': 'يتطلب البتّ في هذا صلاحية لا تملكها.',
   'legal.approval.youPreparedIt': 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.',
+  'legal.approval.changes.title': 'بانتظار الموافقة',
+  'legal.approval.changes.note':
+      'لم يتغيّر شيء مما يلي بعد. يسري كل تغيير عندما يوافق عليه شخص آخر يملك صلاحية اعتماده.',
   'legal.approval.forYou': 'بانتظار قرارك: {n}',
   'legal.approval.forOthers': 'بانتظار قرار غيرك: {n}',
   'legal.approval.forOthersWhy':
@@ -16197,6 +16204,7 @@ const Map<String, String> _ar = {
   'legal.timeline.noDate': 'بلا تاريخ',
   'legal.timeline.more': 'عرض {n} أقدم',
   'legal.timeline.cut': 'المعروض أحدث {shown} من أصل {total}.',
+  'legal.timeline.taxesLeftOut': 'لا تظهر هنا التسجيلات الضريبية. {why}',
   'legal.decision.registered': 'مسجَّل لدى الجهة',
   'legal.decision.refused': 'رفضته الجهة',
   'legal.decision.notRegistered': 'لم يُسجَّل بعد',

@@ -18,6 +18,7 @@ import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
+import 'waiting_changes.dart';
 
 typedef _Read = ({
   Json section,
@@ -29,7 +30,9 @@ typedef _Read = ({
 
   /// The whole answer about its places, for the part that names them.
   Json? places,
-  List<Json>? registrations,
+
+  /// The whole answer about its registrations, for the part that names them.
+  Json? registrations,
 });
 
 class CompanyPartScreen extends StatelessWidget {
@@ -101,7 +104,7 @@ class _Part {
     ...switch (page.part) {
       'identity' => [_particulars(), ..._facts(), _companies()],
       'presence' => [_places(), ..._facts()],
-      'registrations' => [_registrations()],
+      'registrations' => _registrations(),
       'ownership' => [HoldingsPanel(mapOf(read.section['register'])), ..._facts()],
       'people' => [..._facts(), SignersPanel(page.desk)],
       'activities' => [..._facts(), BooksFootprint(page.desk)],
@@ -305,36 +308,60 @@ class _Part {
     );
   }
 
-  Widget _registrations() => RecordPanel(
-    title: strings('legal.record.registration.titles'),
-    rows: [
-      for (final one in read.registrations!)
-        if (!registrationIsOver(one, today)) registrationRow(strings, one),
-    ],
-    earlier: [
-      for (final one in read.registrations!)
-        if (registrationIsOver(one, today)) registrationRow(strings, one),
-    ],
-    empty: strings('legal.record.registration.none'),
-    onWritten: _written,
-    acts: (row) => [
-      if (_mayWrite) ...[
-        if (row.record['verified_at'] == null)
-          RecordAct(
-            strings('legal.record.check.action'),
-            () => forms.check(context, () => page.desk.record.checkRegistration(row.id)),
-            primary: true,
-          ),
-        RecordAct(
-          strings('legal.record.change'),
-          () => forms.changeRegistration(context, row.record),
-        ),
-      ],
-    ],
-    foot: _mayWrite
-        ? RecordAct(strings('legal.record.add'), () => forms.addRegistration(context))
-        : null,
-  );
+  /// A registration for a tax is on the list for everybody, and which one it is only for whoever may
+  /// see them. Keeping those is a permission of its own, and what would change one waits for somebody
+  /// else.
+  List<Widget> _registrations() {
+    final all = rowsOf(read.registrations!['data']);
+    final meta = mapOf(read.registrations!['meta']);
+    final may = mapOf(meta['may']);
+    final taxes = listOf(meta['taxes']);
+    bool keeps({required bool tax}) => may[tax ? 'keep_taxes' : 'keep'] == true;
+
+    return [
+      RecordPanel(
+        title: strings('legal.record.registration.titles'),
+        rows: [
+          for (final one in all)
+            if (!registrationIsOver(one, today)) registrationRow(strings, one),
+        ],
+        earlier: [
+          for (final one in all)
+            if (registrationIsOver(one, today)) registrationRow(strings, one),
+        ],
+        empty: strings('legal.record.registration.none'),
+        onWritten: _written,
+        acts: (row) => [
+          if (row.record['masked'] != true && keeps(tax: row.record['is_tax'] == true)) ...[
+            if (row.record['verified_at'] == null)
+              RecordAct(
+                strings('legal.record.check.action'),
+                () => forms.check(context, () => page.desk.record.checkRegistration(row.id)),
+                primary: true,
+              ),
+            RecordAct(
+              strings('legal.record.change'),
+              () => forms.changeRegistration(context, row.record),
+            ),
+          ],
+        ],
+        foot: keeps(tax: true) || keeps(tax: false)
+            ? RecordAct(
+                strings('legal.record.add'),
+                () => forms.addRegistration(
+                  context,
+                  keeps: (kind) => keeps(tax: taxes.contains(kind)),
+                ),
+              )
+            : null,
+      ),
+      WaitingChanges(
+        rowsOf(meta['waiting']),
+        desk: Desk(auth: page.desk.auth, filters: page.desk.filters, entity: page.desk.company),
+        onDecided: _written,
+      ),
+    ];
+  }
 }
 
 /// How the part stands, in a word and in counts, and what it lacks by name.

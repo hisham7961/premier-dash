@@ -273,6 +273,8 @@ class _TimelineState extends State<_Timeline> {
       rows: [
         if (events.isEmpty) SaidInstead(strings('legal.timeline.none')),
         for (final event in _all ? events : events.take(_first)) _event(context, event),
+        if (wordsIn(strings, meta['taxes_withheld_because']) case final why?)
+          SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
         if (_all && total > shown)
           SaidInstead(
             strings('legal.timeline.cut', {
