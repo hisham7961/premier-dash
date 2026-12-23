@@ -877,7 +877,8 @@
     "docs/v4/FILING_VALIDATION_MATRIX.md line 39"
    ],
    "where": "backend/app/Providers/Legal/BooksFilingFigures.php, backend/app/Domain/Legal/Filings/InstanceFacts.php, backend/app/Domain/Legal/Filings/TaxonomyLibrary.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Every line of the balance sheet, of profit and loss and of the cash flow, for the period and for the year before, can fill a field of an authority's form and carry a concept: 119 names in both languages, read from the statement engine by its own keys (backend/app/Providers/Legal/BooksFilingFigures.php). A figure can have one name for each part of a breakdown the taxonomy itself defines (backend/app/Domain/Legal/Filings/TaxonomyDimensions.php), each fact has its own days and part (backend/app/Domain/Legal/Filings/FilingFacts.php, InstanceFacts.php), and an amount somebody types takes a money concept (TypedAnswers.php). A line the statement does not have is left out and named, in the document and on both clients (components/legal/filings/FilingDocuments.vue, mobile/lib/ui/screens/legal/filing_screen.dart). Names are given on the web (ConceptForm.vue, ConceptPicker.vue), where forms and taxonomies are set up; documents are made and read on both. Left out on purpose: a breakdown whose parts are typed values, which the page says cannot be written here."
   },
   "S11.3": {
    "piece": "work",
@@ -1053,7 +1054,8 @@
     "backend/resources/js/components/legal/filings/CustomReportForm.vue:73, mobile/lib/ui/screens/legal/custom_report_screen.dart:367"
    ],
    "where": "backend/app/Domain/Reporting/CustomReport.php, CustomReportForm.vue, custom_report_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "A report somebody puts together is saved as XML or JSON as well, on the server (backend/app/Domain/Reporting/CustomReport.php, Files/ReportShape.php), the web (CustomReportForm.vue, CustomReportPage.vue) and the phone (mobile/lib/ui/screens/legal/custom_report_screen.dart). The file states of each figure whether it was measured, is an estimate or is missing and why, is checked against a schema that has an address of its own, and goes through the same export, permissions and sealing as every other file. A question the engine could not answer says why in the file and on both clients."
   },
   "S11.11": {
    "piece": "file",
@@ -1074,7 +1076,8 @@
     "backend/routes/console.php: premier:recheck-filings looks at figures and not at the authority"
    ],
    "where": "backend/resources/js/components/legal/filings/FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart, backend/routes/console.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Whoever may send a filing asks on both clients what became of it (FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart), and a job asks by itself while there is no decision, after an hour at first and then after as long as the filing has waited, a day at most (backend/app/Jobs/AskAboutFiling.php, premier:ask-about-filings every hour). Only an acceptance or a rejection with its day is recorded as the authority's; anything else is kept for a person to read, who gets a notice, and decides nothing. No connection to an authority is shipped, so as shipped neither client offers it and nothing is asked. Tried with a connection that was made up."
   },
   "S11.12": {
    "piece": "file",
@@ -1093,7 +1096,8 @@
     "FormSheet.vue, FormDescription.vue"
    ],
    "where": "backend/app/Domain/Legal/Filings/ and backend/app/Domain/Reporting/Files/",
-   "state": "open"
+   "state": "closed",
+   "how": "Decided to build it, because a form nobody can hand in as the authority takes it serves nobody. A layout is data beside one version of a form (backend/app/Models/LegalFormLayout.php): an XML file, a fixed-width file or an upload sheet, place by place. It is described on the web (pages/legal/FilingLayoutPage.vue), looked at out of invented figures, taken into use by a second person who did not write it and after its form, and used on both clients (MakeDocument.vue, mobile/lib/ui/screens/legal/filing_acts.dart). What does not fit stops the file and names the place (backend/app/Domain/Legal/Filings/LayoutFill.php); an XML file is held against the schema somebody put on record. One that was made up says so for good and proves nothing. The real layouts are the outside part: none is shipped and none is invented."
   },
   "S11.13": {
    "piece": "when",
@@ -1636,7 +1640,8 @@
     "infrastructure/Dockerfile installs chromium and fonts and no recognition engine"
    ],
    "where": "backend/app/Domain/Ai/Attachments/Recognition and infrastructure/Dockerfile",
-   "state": "open"
+   "state": "closed",
+   "how": "Tesseract reads Arabic and English on the server itself, and pdftoppm draws the pages first (backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php), each as a process without a shell, in an empty folder, with no key of ours and limits on pages, time and memory. infrastructure/Dockerfile installs both; a host installs three packages (DEPLOYMENT.md §3). It is on where the programs and both languages answer. What it reads is marked as recognised with its certainty page by page on the web, the phone and to a model, a figure it was not sure of is left out and marked, and it goes the way of extracted text: quoted, not trusted, proposals only. Older scans are read by `premier:read-scans`. Tried on invented pages in both languages with Tesseract 5.3.4. The image was not built. Figures in the digits ٠ to ٩ are left out, because hardly one was read right: such a page needs a person."
   },
   "S22.5": {
    "piece": "papers",
@@ -1883,7 +1888,8 @@
     "docs/V4_THREAT_MODEL.md line 115: 'nothing scans them for malware'"
    ],
    "where": "backend/app/Domain/Ai/Attachments/Scanning and infrastructure/docker-compose.prod.yml",
-   "state": "open"
+   "state": "closed",
+   "how": "ClamAV is asked over its own protocol (backend/app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php) and is a service of infrastructure/docker-compose.prod.yml under the profile `scan`. Off as delivered and said so, as the brief asks. Once it is on, a file that was not scanned opens for nobody, one with a finding is set aside and never opened or downloaded, whoever decides about files is told, and a person keeps it shut or destroys it (backend/resources/js/pages/admin/FilesSetAsidePage.vue, mobile/lib/ui/screens/files_set_aside_screen.dart). No answer means waiting. Every way a file comes in passes it, held by a test that finds the ways by itself. Tried through the real addresses against ClamAV 1.5.5 with an invented phrase. The container and its full definitions were never started. The owner switches it on by docs/RUNBOOK.md §10 and needs 3 to 4 GB of memory for it."
   },
   "S22.17": {
    "piece": "lawphone",
@@ -1991,7 +1997,8 @@
     "grep encrypt|seal|Crypt over Domain/Reporting and Providers/Legal: nothing"
    ],
    "where": "backend/app/Domain/Reporting/ReportRunner.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Every file the platform makes is written in a folder that goes with the work and stored sealed: backend/app/Domain/Reporting/ReportRunner.php through backend/app/Domain/Support/KeptFile.php, a part at a time with AES-256-GCM (backend/app/Domain/Support/SealedFile.php). Downloads, scheduled reports (which arrive as a download), signed packages, filings sent through a connection and the papers an adviser takes read it through the same class, and every digest is of the content. Backup and restore take the files as they lie and work as before. The key is the one of the originals and `premier:reencrypt` brings both to a new one (backend/app/Domain/Platform/EncryptedAtRest.php). Files from before are read as they lie and sealed by `premier:seal-files` (backend/app/Domain/Platform/UnsealedFiles.php), which can be stopped and run again; `premier:upgrade` says how many are left. A file attached to a question to the assistant is sealed on arrival as well. docs/RUNBOOK.md §8, docs/UPGRADE.md, SECURITY.md and the pages in both languages say so. The database itself still needs an encrypted disk, which row R32.13 says."
   },
   "S31.4": {
    "piece": "wide",

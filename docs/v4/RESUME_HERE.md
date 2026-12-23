@@ -78,8 +78,8 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `sim` simulator and expansion | 5 | **joined**, all closed |
 | `papers` contracts, letters, registers | 9 | being built |
 | `work` notices, tasks, closing | 7 | **joined**, all closed |
-| `file` what goes to an authority | 4 | being built |
-| `engines` recognition, scanning, sealing | 3 | being built |
+| `file` what goes to an authority | 4 | **joined**, all closed |
+| `engines` recognition, scanning, sealing | 3 | **joined**, all closed |
 | `center` search and navigation | 8 | being built |
 | `wide` all companies at once | 5 | **joined**, all closed |
 
@@ -121,6 +121,8 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 ## The end of V4
 
 The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half reads tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites, and there is no third.
+
+`handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.

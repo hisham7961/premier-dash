@@ -42,11 +42,11 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 94 |
-| `implemented` | 364 |
+| `partial` | 89 |
+| `implemented` | 374 |
 | `tested` | 211 |
-| `verified` | 253 |
-| `externally blocked` | 10 |
+| `verified` | 252 |
+| `externally blocked` | 6 |
 | **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
@@ -54,10 +54,10 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M1 | — | 20 | 44 | 40 | 31 | — | 135 |
 | M2 | — | 6 | 34 | 27 | 12 | 4 | 83 |
 | M3 | — | 19 | 44 | 25 | 19 | 1 | 108 |
-| M4 | 1 | 18 | 24 | 39 | 34 | — | 116 |
+| M4 | 1 | 13 | 30 | 39 | 33 | — | 116 |
 | M5 | — | 7 | 9 | 13 | 67 | — | 96 |
 | M6 | — | 3 | 26 | 49 | 14 | — | 92 |
-| M7 | — | 7 | 34 | 2 | 35 | 4 | 82 |
+| M7 | — | 7 | 38 | 2 | 35 | — | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
 | M9 | 2 | 6 | 25 | 1 | 25 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**63** now `partial`, **358** now `implemented`, **211** now `tested`, **253** now `verified`, **4** now `externally blocked` — 889 of 935 sub-capabilities.
+**58** now `partial`, **368** now `implemented`, **211** now `tested`, **252** now `verified` — 889 of 935 sub-capabilities.
 
 ## Index
 
@@ -4906,9 +4906,9 @@ milestones.
 
 The owner asks for a centre that prepares government and financial returns and reports — fourteen named artifacts from Balance Sheet and General Ledger through VAT, corporate tax, related-party and transfer-pricing reports to audit packages and custom government reports — and exports them in seven formats (PDF, Excel, CSV, XML, JSON, XBRL, iXBRL). He insists XBRL/iXBRL be built properly, with real taxonomies, fact mapping, validation, taxonomy versions and per-authority/per-country forms, saying explicitly that merely exporting a file with an .xbrl extension is not enough. He also asks for a register of returns, submissions, amendments, acknowledgement receipts and acceptance/rejection status, and for future electronic submission through official government integrations only when they are available and after approval; the normative section adds that external submission defaults to disabled, that artifact classes (management report, accounting statement, workpaper, draft, official accepted submission) must be distinguished, and that a local draft is never submitted or accepted merely because it was exported.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
+| `implemented` | `tested` | `verified` | `externally blocked` |
 |---|---|---|---|
-| 5 | 5 | 20 | 1 |
+| 6 | 5 | 19 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -4924,23 +4924,23 @@ The owner asks for a centre that prepares government and financial returns and r
 | `R13.10` | M5 | `verified` ⟵ | Produce a transfer-pricing report and workpaper per related-party transaction class — the transactions, the pricing method stated by the preparer, supporting evidence references and reviewer notes — changing no accounting figure and shifting no revenue between entities. |
 | `R13.11` | M4 | `verified` ⟵ | Assemble an annual report pack for a fiscal year bundling the balance sheet, profit and loss, cash-flow statement and the entity's governance facts into one reproducible downloadable artifact carrying its own index and provenance. |
 | `R13.12` | M4 | `verified` ⟵ | Produce an audit package for a period containing the statements, the reconciliations, the calculation traces, the approved rule versions in force and references to the underlying records, reproducible from the stored period snapshot, and carrying no audit opinion. |
-| `R13.13` | M4 | `verified` ⟵ | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
-| `R13.14` | M4 | `partial` ⟵ | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
+| `R13.13` | M4 | `implemented` ⟵ | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
+| `R13.14` | M4 | `implemented` ⟵ | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
 | `R13.15` | M4 | `tested` ⟵ | Render every §13 report to PDF, Excel and CSV through the single existing export writer and the single export lifecycle — row, download token, audit entry, expiry, cancellation — with no second PDF or spreadsheet library, and with a filing-grade provenance block naming the period, entity, currency, rule-pack version and taxonomy version. |
 | `R13.16` | M4 | `verified` ⟵ | Add xml and json as export formats on the shared writer, each with a declared per-report shape (an XSD or a documented JSON schema) that the generated file is validated against before the export may be marked complete. |
 | `R13.17` | M2 | `verified` ⟵ | Store taxonomies as versioned records scoped to jurisdiction and authority, holding the schema and linkbase files, the entry point, the effective dates and an approval status, so several versions of one authority's taxonomy coexist and a draft version can never be used to produce a filing. |
-| `R13.18` | M4 | `partial` ⟵ | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
-| `R13.19` | M4 | `partial` ⟵ | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
+| `R13.18` | M4 | `implemented` ⟵ | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
+| `R13.19` | M4 | `implemented` ⟵ | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
 | `R13.20` | M4 | `tested` ⟵ | Validate every generated instance against its taxonomy's schema and linkbases and against the authority's business rules before the artifact may be marked valid, using a maintained validator, and record the validator name, version and the full result alongside the artifact. |
 | `R13.21` | M4 | `verified` ⟵ | Add a filing register holding one row per filing obligation instance — entity, jurisdiction, authority, form, period, due date and status — with its status vocabulary declared as constants on one class, linked to the obligation it discharges and to the artifacts rendered for it. |
 | `R13.22` | M4 | `tested` ⟵ | Preserve the exact rendered bytes of every filing draft, amendment and submitted artifact for as long as the filing is retained, exempt from the 48-hour export pruner, so a filing can be re-read months later precisely as it was rendered. |
 | `R13.23` | M4 | `verified` ⟵ | Record an amendment as a new filing version naming the filing it supersedes and the reason for the amendment, keeping every earlier version and its artifact readable, so the register shows the original and each amendment rather than an overwritten row. |
 | `R13.24` | M4 | `tested` ⟵ | Bind each filing's review and approval to the exact artifact it was taken on via a content hash of the rendered bytes, recording who reviewed, who approved and when, and invalidate the approval whenever the artifact or its source snapshot changes. |
-| `R13.25` | M4 | `partial` ⟵ | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
+| `R13.25` | M4 | `implemented` ⟵ | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
 | `R13.26` | M4 | `verified` ⟵ | Classify every artifact this centre produces as exactly one of management report, accounting statement, workpaper, draft, or official accepted submission; carry that class on the stored row and print it on the rendered file, so a management figure can never be read as a filed statement. |
 | `R13.27` | M4 | `verified` ⟵ | Produce a §13 report only where its evidence and required mappings are complete; where they are not, answer with the named reason for each missing input, in both languages, instead of a zero, a blank or an error. |
 | `R13.28` | M4 | `verified` ⟵ | Default external submission to disabled so that under default configuration no §13 artifact can leave the platform: enabling requires a configuration flag, the legal.approve_actions permission and an explicit per-submission approval, and completing an export never changes a filing's status. |
-| `R13.29` | M4 | `partial` ⟵ | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
+| `R13.29` | M4 | `implemented` ⟵ | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
 | `R13.30` | M9 | `verified` ⟵ | Render the §13 filings pages as internal routes inside the single Legal & Compliance Center on web and Flutter — report catalogue, rendered draft, filing register with status, amendment history, validation result and submission evidence — in Arabic RTL and English LTR, light and dark, with no second tax or reports workspace and with existing report and export deep links still working. |
 | `R13.31` | M10 | `externally blocked` | Before a taxonomy or an authority form is listed anywhere as supported, validate representative real filings for that authority and version through the maintained validator and record the evidence; until then the taxonomy and the form are listed as not certified. |
 
@@ -5097,31 +5097,29 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Overlaps §12's 'exportable, reproducible evidence packages including calculation traces, historical rule versions and underlying record references' — one implementation must serve both. §11 forbids claiming an audit opinion; §12 requires that reopening a period invalidates affected approvals.
 
-**`R13.13` — M4 · `verified`**
+**`R13.13` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a form-definition registry answers 'which forms exist for this authority and version' with effective dates; rendering a form whose field has no mapping marks that field 'unmapped' in both the rendered draft and the validation result, and blocks the form from being marked ready to file.
 
-*Evidence.* app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms.
+*Evidence.* app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms. An authority that takes a file of its own making has its layout described beside the form, version by version (app/Models/LegalFormLayout.php): app/Domain/Legal/Filings/LayoutPlace.php and app/Domain/Legal/Filings/LayoutRules.php say of an XML file, a fixed-width file or an upload sheet what stands where and how it is written. app/Domain/Legal/Filings/LayoutFill.php fills it from the filing's own figures. A value that does not fit, a character the file cannot hold or a minus nobody described stops the file and names the place, and where there is no value the layout says whether the place is left out, stays blank or stops the file: it is never written as nought. A layout is taken into use after its form and by somebody who did not write it (app/Domain/Legal/Filings/LayoutLibrary.php, app/Domain/Legal/Filings/AdoptionDecision.php), is not edited afterwards, and can be looked at before out of invented figures of which nothing is kept (app/Providers/Legal/LaidOutFilings.php). An XML file is held against the schema on record for its layout, and one that departs nowhere is still not called valid. Documents in a layout are made on both clients (components/legal/filings/MakeDocument.vue, mobile/lib/ui/screens/legal/filing_acts.dart); a layout is described on the web (pages/legal/FilingLayoutPage.vue). The layouts were called over HTTP with invented ones, and nobody has looked at their pages.
 
-*Tests.* `the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used`, `an_unmapped_field_is_marked_in_the_document_and_holds_the_filing`, `a_form_is_approved_whole_and_does_not_change_afterwards`, `describing_a_form_and_approving_one_are_two_permissions`
+*Tests.* `the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used`, `an_unmapped_field_is_marked_in_the_document_and_holds_the_filing`, `a_form_is_approved_whole_and_does_not_change_afterwards`, `describing_a_form_and_approving_one_are_two_permissions`, `an_amount_stands_where_and_how_the_layout_says`, `what_does_not_fit_stops_the_file_and_is_named_by_its_place`, `a_sign_of_its_own_speaks_of_the_amount_beside_it`, `what_is_repeated_is_repeated_for_what_is_there`, `a_text_that_would_be_a_formula_stops_a_sheet`, `a_layout_that_would_put_one_figure_over_another_is_refused`, `a_layout_is_taken_into_use_by_somebody_who_did_not_write_it_and_after_its_form`, `a_filing_is_written_the_way_the_authority_lays_it_out`, `an_xml_file_is_held_against_the_schema_somebody_put_on_record`, `a_file_in_an_invented_layout_is_not_sent_and_its_acceptance_proves_nothing`
 
 *Remaining.* The real layouts and field codes of an authority are an outside prerequisite. None is shipped and none is invented.
 
 *Notes.* Synthetic form definitions are fully testable in a container; the real field codes, layouts and submission schemas per authority are an external prerequisite. Reuse §6's Country Builder jurisdiction/authority registry (migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php already exists) rather than a filing-only authority table.
 
-**`R13.14` — M4 · `partial`**
+**`R13.14` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a saved custom-report definition replays correctly for a second reader with that reader's narrower scope; a test asserts a definition naming a withdrawn figure answers 'unrunnable' with the reason rather than silently dropping the figure.
 
-*Evidence.* app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients.
+*Evidence.* app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients. It can be saved as XML or JSON as well as PDF, Excel and CSV. The fields follow from the question and never from the answer, each figure says whether it was measured, is an estimate or is missing and why, and app/Domain/Reporting/Files/ReportShape.php holds the written file against its schema, which has an address of its own. A question the engine could not answer says why in the file and on the screens, and does not read as a report with nothing in it. Chosen on both clients: components/legal/filings/CustomReportForm.vue, pages/legal/CustomReportPage.vue, mobile/lib/ui/screens/legal/custom_report_screen.dart.
 
-*Tests.* `a_colleague_is_answered_for_their_own_companies`, `a_figure_that_was_withdrawn_stops_the_report_and_is_named`, `a_figure_a_reader_may_not_see_is_not_named_to_them`, `the_file_is_the_same_table_and_says_it_is_a_draft`
-
-*Remaining.* [S11.10] A report somebody puts together for an authority can be saved as PDF, Excel or CSV only.
+*Tests.* `a_colleague_is_answered_for_their_own_companies`, `a_figure_that_was_withdrawn_stops_the_report_and_is_named`, `a_figure_a_reader_may_not_see_is_not_named_to_them`, `the_file_is_the_same_table_and_says_it_is_a_draft`, `a_program_is_told_which_figures_are_estimates_and_which_are_missing`, `a_report_nobody_could_answer_does_not_read_as_one_with_nothing_in_it`, `a_custom_report_says_the_state_of_each_quantity_on_the_screen_and_in_its_file`
 
 *Notes.* Reuse the existing precedents rather than a new table: SavedReport / saved_analyses, WhatIfScenario::DEFINITION_VERSION plus ScenarioDefinition::fromRow()'s revalidate-and-report mechanism (ARCHITECTURE_AND_REUSE.md:2148), and the write-time company_ids / connection_ids / required_permissions re-check on read (:1619), whose withholding message is deliberately identical whatever the reason.
 
@@ -5163,31 +5161,27 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Nothing exists — grep for 'xbrl' across backend/, mobile/ and docs/ returns only the two gap entries in ARCHITECTURE_AND_REUSE.md (:245, :548). Placed in M2 because a published taxonomy is versioned jurisdiction knowledge with an approval gate, which is exactly M2's shape; it must use §6/§7's shared rule-approval primitive, not a taxonomy-only approval path. The taxonomy FILES themselves are an external prerequisite (see external blockers).
 
-**`R13.18` — M4 · `partial`**
+**`R13.18` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a mapping record exists per (taxonomy version, report figure, concept) with context, unit and decimals; a test asserts a figure with no mapping for the selected version blocks generation and is listed as unmapped, and that a mapping made for one version is not inherited by another.
 
-*Evidence.* app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application.
+*Evidence.* app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application. Every line of the balance sheet, of profit and loss and of the cash flow can be named, for the period and for the year before, by the key the statement gives it (app/Providers/Legal/BooksFilingFigures.php): the figure is read from the statement and never worked out again. A figure can have one name for each part of a breakdown the taxonomy itself defines (app/Domain/Legal/Filings/TaxonomyDimensions.php), and only for a part it allows. An amount somebody types can take a concept for money (app/Domain/Legal/Filings/TypedAnswers.php). Chosen in components/legal/filings/ConceptForm.vue. A breakdown whose parts are typed values and not a list cannot be named, and the page says so.
 
-*Tests.* `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `a_mapping_has_to_fit_what_the_taxonomy_declares`, `a figure is given one of the names its own kind can have, and the rest is carried over`
-
-*Remaining.* [S11.2] Annual accounts filed as XBRL or iXBRL, or on an authority's form, can carry eight totals only
+*Tests.* `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `a_mapping_has_to_fit_what_the_taxonomy_declares`, `a figure is given one of the names its own kind can have, and the rest is carried over`, `a_form_takes_a_line_of_a_statement_as_the_statement_gives_it`, `a_concept_is_broken_down_as_the_definition_links_state`, `only_what_the_taxonomy_allows_can_be_said`
 
 *Notes.* The owner names Mapping as its own requirement alongside Taxonomies and Validation. Sign convention matters: the spec requires exact decimal arithmetic, and the repository's convention is BigDecimal money with per-currency scale (see the migration 'convert money without a division postgres chooses the scale of').
 
-**`R13.19` — M4 · `partial`**
+**`R13.19` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* xbrl and ixbrl appear in the format vocabulary; a generated instance's facts, contexts and units correspond one-for-one with the mapping records; a test asserts the iXBRL document renders the same figures as the PDF of the same report for the same period.
 
-*Evidence.* app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document.
+*Evidence.* app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document. Each fact is reported for its own days and its own part (app/Domain/Legal/Filings/FilingFacts.php, app/Domain/Reporting/Files/XbrlFacts.php), so a line of the year before stands beside the one of this year. A line the statement does not have is left out and named, never stated as nought. app/Domain/Legal/Filings/InstanceCheck.php reads the finished document back and names the concept, the days and the part that are wrong.
 
-*Tests.* `an_instance_reports_each_mapped_figure_once`, `the_readable_document_holds_the_same_figures_as_the_printed_one`
-
-*Remaining.* [S11.2] Annual accounts filed as XBRL or iXBRL, or on an authority's form, can carry eight totals only
+*Tests.* `an_instance_reports_each_mapped_figure_once`, `the_readable_document_holds_the_same_figures_as_the_printed_one`, `each_line_is_reported_for_its_own_days_and_one_without_a_figure_is_left_out_and_named`, `what_is_written_for_each_part_and_each_year_is_read_back_with_nothing_wrong`, `what_is_wrong_names_the_concept_the_days_and_the_part`
 
 *Notes.* Only meaningful together with R13.20 — an unvalidated instance must never be offered or labelled as a filing. Both formats are new ReportWriter arms plus FORMATS entries, like R13.16.
 
@@ -5253,17 +5247,15 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* Must be built on the shared approval primitive M1 owes ('approval primitives'), not a filing-only workflow: §2 forbids a legal-only workflow engine and ARCHITECTURE_AND_REUSE.md:2335/:2396-2399 record that the only propose-decide state machines today are PlanningAssumptionLog over cash_flow_assumptions (one company, one amount, one date, no assignee, no stages, same user may approve their own row) and Intelligence\Reorder\DecisionLog; a third would be the clearest avoidable duplication in the inventory. The hashing primitive of the right algorithm and column width already exists (:131).
 
-**`R13.25` — M4 · `partial`**
+**`R13.25` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a submission row holds submission_reference, the receipt artifact, the outcome and the outcome reason; a test asserts the outcome can be set only from recorded authority evidence or an authorised person's manual entry marked as such, and never by an export completing or a job finishing.
 
-*Evidence.* app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients.
+*Evidence.* app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients. What became of a filing that was sent from here is asked of the authority's own system: by hand on both clients (components/legal/filings/FilingAuthority.vue, mobile/lib/ui/screens/legal/filing_acts.dart) and by itself, with growing pauses, while there is no decision (app/Jobs/AskAboutFiling.php, app/Console/Commands/AskAboutFilings.php). Only an acceptance or a rejection with its day, and a reason for a rejection, is recorded as the authority's. Any other answer is kept as it came for a person to read and decides nothing, silence leaves the filing where it was, and that the job ran decides nothing either. A filing that has left is written down as handed in, however long the authority's number is and in whatever letters it answered.
 
-*Tests.* `a_submission_somebody_made_is_written_down_with_its_reference_and_receipt`, `what_the_authority_decided_is_recorded_with_where_it_was_learned`, `what_somebody_was_only_told_stays_marked_as_that`, `only_a_recorded_submission_can_say_submitted`
-
-*Remaining.* [S11.11] Once a filing was sent from the platform, nobody can ask the authority's system what became of it.
+*Tests.* `a_submission_somebody_made_is_written_down_with_its_reference_and_receipt`, `what_the_authority_decided_is_recorded_with_where_it_was_learned`, `what_somebody_was_only_told_stays_marked_as_that`, `only_a_recorded_submission_can_say_submitted`, `this_platform_asks_by_itself_after_growing_pauses_until_there_is_a_decision`, `an_answer_that_is_no_decision_is_kept_as_it_came_and_a_person_reads_it`, `an_answer_nobody_can_read_is_told_once_to_whoever_can_record_what_it_says`, `an_answer_this_database_cannot_take_whole_still_says_that_the_filing_left`, `silence_is_told_and_leaves_the_filing_where_it_was`, `only_whoever_may_send_a_filing_asks_about_one_and_elsewhere_it_does_not_exist`, `two_pieces_of_work_ask_once_and_one_for_another_entity_asks_nothing`
 
 *Notes.* Manual entry is the normal path while electronic submission is disabled: a filer who files on an authority portal records the reference and uploads the receipt. Receipt uploads need the document intake of §22 — note that image files are currently refused outright at the door with reason no_text_recognition (ARCHITECTURE_AND_REUSE.md:61-63), so a photographed receipt cannot be ingested until that list changes.
 
@@ -5303,17 +5295,15 @@ The owner asks for a centre that prepares government and financial returns and r
 
 *Notes.* The permission key already exists and is catalogued: Permissions::LEGAL_APPROVE_ACTIONS = 'legal.approve_actions' at app/Domain/Access/Permissions.php:416, catalogued at :569 as 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it', and migration 2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php puts the key on a deployed database. The flag, the refusal path and the payload-bound approval binding are not built. §35: 'A local draft is never submitted or accepted merely because it was exported.'
 
-**`R13.29` — M4 · `partial`**
+**`R13.29` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* a connector registry lists authorities with state 'no verified endpoint'; a test asserts no connector can make an outbound request without a verified endpoint record, a host approval and an explicit approval, and that a mock connector exercises the entire local workflow with no network access.
 
-*Evidence.* app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come.
+*Evidence.* app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come. A connection also answers what became of a filing (app/Domain/Legal/Filings/FilingConnector.php), and is asked only about one that was sent through it (app/Domain/Legal/Filings/SubmissionGate.php). As shipped there is none, so neither client offers to ask and the job asks nothing.
 
-*Tests.* `every_authority_is_listed_with_how_far_a_connection_has_come`, `a_filing_goes_out_once_on_an_approval_of_its_own`, `no_answer_is_not_a_submission`, `as_shipped_every_way_of_sending_refuses_and_says_why`
-
-*Remaining.* [S11.11] Once a filing was sent from the platform, nobody can ask the authority's system what became of it.
+*Tests.* `every_authority_is_listed_with_how_far_a_connection_has_come`, `a_filing_goes_out_once_on_an_approval_of_its_own`, `no_answer_is_not_a_submission`, `as_shipped_every_way_of_sending_refuses_and_says_why`, `without_a_connection_nothing_is_offered_and_nothing_is_asked`, `one_that_was_handed_in_by_hand_is_not_asked_about`, `it_is_asked_only_through_the_connection_it_was_sent_through`, `a_register_that_is_off_is_not_worked_on_and_still_hears_what_is_asked`
 
 *Notes.* Reuse the existing outbound precedents rather than inventing one: HostGuard's SSRF guard with request-time DNS re-resolution plus per-connection HostApprovals and the odoo_host_approvals row (app/Domain/Odoo/Support/HostGuard.php, app/Domain/Odoo/HostApprovals.php), and AiProvider's approved_at/approved_by with OutboundPolicy's fail-closed ceiling (an unknown ceiling refuses outright, nothing is silently downgraded). tests/Architecture/LayeringTest.php restricts which layers may make an outbound request, so the connector needs its own row in ModuleBoundaryTest::BOUNDARIES and in the ARCHITECTURE.md §2 table. Actually enabling a connector against a real authority is externally blocked — see external blockers.
 
@@ -8217,9 +8207,9 @@ milestones.
 
 Owner §22 asks for one secure, intelligent legal document centre covering twelve named categories (commercial licences, incorporation records, tax certificates, contracts, bank documents, government correspondence, shareholder records, product certificates, financial statements, audit reports, regulatory approvals and legal opinions), with OCR and extraction of names, numbers, dates and document expiry dates, contract analysis that flags risky clauses, obligations, auto-renewal, penalties and termination, plus automatic classification, search, version management, permissions and access history. The owner's closing rule is that extracted data must be approved before it is used in sensitive legal decisions. Normative §22 adds the security envelope: immutable originals, hashes, byte-level file verification, malware quarantine, extraction versions with page citations and confidence, retention and legal holds, encryption with controlled keys, authenticated downloads or short-lived revocable scoped links, no public buckets, and a strict separation between public legal knowledge and company-private evidence indexes.
 
-| `partial` | `implemented` | `verified` | `externally blocked` |
-|---|---|---|---|
-| 4 | 1 | 17 | 2 |
+| `partial` | `implemented` | `verified` |
+|---|---|---|
+| 4 | 3 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -8227,14 +8217,14 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 | `R22.2` | M7 | `verified` ⟵ | Declare the twelve owner document categories (commercial licence, incorporation document, tax certificate, contract, bank document, government correspondence, shareholder document, product certificate, financial statement, audit report, regulatory approval, legal opinion) as one public const vocabulary on the document model, with bilingual labels and a document classification column. |
 | `R22.3` | M7 | `verified` ⟵ | Route all legal document ingestion through the single existing upload pipeline App\Domain\Ai\Attachments\Attachments::store(), widened in signature, preserving its ordering: count ceiling, size check, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, reader dispatch, injection scan, one row recording state/hash/counts/flags. |
 | `R22.4` | M7 | `verified` ⟵ | Classify an ingested document automatically into one of the twelve categories from its extracted text and metadata, recording the classifier's method, its version and a confidence, and storing it as unclassified when nothing matches rather than defaulting to a category. |
-| `R22.5` | M7 | `externally blocked` ⟵ | Accept image-bearing and scanned documents: add an image reader implementing the existing App\Domain\Ai\Attachments\Reader interface, register it in AppServiceProvider, move the nine image extensions from AcceptedTypes::REFUSED to ::ACCEPTED with ::SNIFFED rows, and have PdfReader's no_text_layer branch hand off to the same extractor instead of terminating. Record the extractor's identity and version, and keep no_text_layer/unreadable_text as states when OCR itself yields nothing. |
+| `R22.5` | M7 | `implemented` ⟵ | Accept image-bearing and scanned documents: add an image reader implementing the existing App\Domain\Ai\Attachments\Reader interface, register it in AppServiceProvider, move the nine image extensions from AcceptedTypes::REFUSED to ::ACCEPTED with ::SNIFFED rows, and have PdfReader's no_text_layer branch hand off to the same extractor instead of terminating. Record the extractor's identity and version, and keep no_text_layer/unreadable_text as states when OCR itself yields nothing. |
 | `R22.6` | M7 | `partial` ⟵ | Extract names, identifiers (licence, registration and tax numbers), dates, deadlines and document expiry dates into typed fact rows, one row per extracted value, each carrying its value, key, page or section citation, confidence and the extraction version that produced it. |
 | `R22.7` | M7 | `verified` ⟵ | Allow a document to be re-extracted as a new extraction version against the same immutable original, recording the extractor name and version on each pass and retaining earlier versions rather than overwriting them. |
 | `R22.8` | M7 | `verified` ⟵ | Enforce that a value a model extracted from a document is not authoritative until a person verifies it: the value carries provenance and a verifier with a timestamp, every engine reads only the authoritative provenances, and a consumer that feeds a statutory calculation, an obligation deadline or a filing refuses an unverified extracted value by name. |
 | `R22.9` | M7 | `verified` ⟵ | Keep the original of every document immutable and give it a version chain: a re-upload of the same document supersedes rather than replaces, with a document identity plus version (or a self-referencing supersedes reference), and the model blocks any update to path or sha256 once written. |
 | `R22.10` | M7 | `verified` ⟵ | Verify a stored document's bytes against its recorded sha256 on download and whenever it is used as evidence, refuse with a named integrity failure on mismatch, and expose the hash in the document API payload. |
 | `R22.11` | M7 | `verified` ⟵ | Decide a document's type from a fileinfo byte-sniff against one central allowlist, never from the client's claimed content type, and refuse a type/extension mismatch by name with a bilingual reason. |
-| `R22.12` | M7 | `externally blocked` ⟵ | Quarantine a document that fails a malware scan: scan between the disk write and extraction, add a quarantined state to the document state vocabulary and an AttachmentRefused::quarantined() factory, and withhold the bytes, the text and the extraction of a quarantined document from every reader, export and AI tool. |
+| `R22.12` | M7 | `implemented` ⟵ | Quarantine a document that fails a malware scan: scan between the disk write and extraction, add a quarantined state to the document state vocabulary and an AttachmentRefused::quarantined() factory, and withhold the bytes, the text and the extraction of a quarantined document from every reader, export and AI tool. |
 | `R22.13` | M7 | `verified` ⟵ | Treat all document text as untrusted: defuse structural markers and injection attempts on ingest, and read it back to any model only inside the single quoted-material envelope, with detected attempts surfaced to the reader. |
 | `R22.14` | M7 | `implemented` ⟵ | Make documents searchable by content and by metadata (classification, counterparty, identifier, dates) within the reader's live company scope, using the established pg_trgm plus GIN pattern, with results that never cross company scope. |
 | `R22.15` | M7 | `verified` ⟵ | Gate every document read on the legal document permission plus the reader's live company/entity scope, evaluated on each read, so that a revoked grant withholds the document from listings, old conversations, links, exports and any index — with the withheld payload built as an allowlist of fields that are safe to keep. |
@@ -8299,17 +8289,15 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* Nothing classifies documents today. ARCHITECTURE_AND_REUSE.md:540 confirms ai_attachments has no classification column; the summary JSON is reader-structural only (sheet names, headers, row counts, formula-shaped cells).
 
-**`R22.5` — M7 · `externally blocked`**
+**`R22.5` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A PNG and a scanned PDF upload reach state extracted with the extractor name and version recorded in summary; a separate test proves that when the extractor returns nothing the row stays no_text_layer and no text is claimed.
 
-*Evidence.* Pictures and scans are accepted, sealed and kept: app/Domain/Ai/Attachments/Readers/ImageReader.php and the PDF reader hand a page without words to app/Domain/Ai/Attachments/Recognition/TextRecognition.php. With a test engine behind that contract a PNG and a scanned PDF are read and the reading names the engine and its version; an engine that finds nothing leaves the paper unread.
+*Evidence.* Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked, a page that gave nothing or was not got through is named, and a law is never read from a picture. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built.
 
-*Tests.* `a_picture_is_kept_and_said_not_to_have_been_read`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`
-
-*Remaining.* No recognition engine is installed or approved, so no picture is read today and both clients say so. It needs an engine in the container or a service the owner approves, bound in place of `NoTextRecognition`.
+*Tests.* `a_picture_is_kept_and_said_not_to_have_been_read`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`, `a_figure_is_given_only_where_the_engine_was_sure_of_it`, `a_program_is_given_no_key_of_ours_and_no_more_time_and_memory_than_it_may_have`, `what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page`, `a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one`, `no_copy_is_made_from_a_paper_with_a_page_nobody_read_and_the_others_carry_a_warning`, `a_model_is_told_which_words_came_out_of_a_picture_and_what_nobody_read`, `the_text_of_a_law_is_never_taken_from_a_picture`, `scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them`
 
 *Notes.* Today all nine image extensions are refused at the door with reason no_text_recognition (backend/app/Domain/Ai/Attachments/AcceptedTypes.php:63 onward) and the only OCR reference in the backend is the comment at AcceptedTypes.php:22 ('Premier has no OCR and no vision model wired into this path'). No OCR package in composer and no image reader under app/Domain/Ai/Attachments/Readers/. Needs an engine installed in the container or an owner-approved vision API before any of this can pass.
 
@@ -8387,17 +8375,17 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Notes.* The verification engine exists and is the one to reuse, but no document route is wired to it yet, and its current allowlist is exactly what refuses the scanned documents owner §22 needs — that change is R22.5, not a second allowlist. ARCHITECTURE_AND_REUSE.md:479 names a second allowlist as a top duplication risk.
 
-**`R22.12` — M7 · `externally blocked`**
+**`R22.12` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* An EICAR test upload lands in state quarantined, no text is extracted, the download route refuses by name, and AttachmentView::detail() reports the state in Arabic and English.
 
-*Evidence.* app/Domain/Ai/Attachments/Scanning/FileScanner.php stands between the disk and the reader. A file a scanner objects to is set aside: not read, not downloadable, not given to the assistant, and said so in both languages. A file nobody scanned says it was not scanned, on both clients, and is never called safe.
+*Evidence.* A malware scanner stands between the disk and the reader. app/Domain/Ai/Attachments/Scanning/ClamAvScanner.php asks ClamAV over its own protocol, and infrastructure/docker-compose.prod.yml has it as a service under the profile `scan`, on a network of its own. Off as delivered, and then every file says that nobody scanned it. Once it is on, a file that was not scanned opens for nobody, older ones included, until app/Console/Commands/ScanFiles.php (every five minutes) has been round. One with a finding is set aside: not read, not opened, not downloaded, not given to the assistant. Whoever decides about files is told (app/Domain/Notifications/Detectors/MalwareScanDetector.php), and a person with the permission `admin.decide_files` keeps it shut or destroys it with a reason and the password, on the web (pages/admin/FilesSetAsidePage.vue) and the phone (mobile/lib/ui/screens/files_set_aside_screen.dart). A scanner that does not answer means waiting and never clean. A file that is read once and not kept as a file is looked at at the door (app/Http/Middleware/ScanUploads.php), and a test finds every way a file comes in. Tried through the real addresses against ClamAV 1.5.5 that knew one invented phrase: a clean file, one with the phrase, both decisions, and no answer.
 
-*Tests.* `a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable`, `a_file_nobody_scanned_is_never_called_safe`, `a_file_a_scanner_passed_says_which_scanner_and_when`, `a_file_set_aside_and_a_paper_whose_words_were_removed_are_not_read_out`
+*Tests.* `a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable`, `a_file_nobody_scanned_is_never_called_safe`, `a_file_a_scanner_passed_says_which_scanner_and_when`, `a_file_set_aside_and_a_paper_whose_words_were_removed_are_not_read_out`, `a_file_that_was_not_scanned_is_held_and_is_read_once_it_was`, `a_file_from_before_the_scanner_is_held_until_it_was_scanned_too`, `a_finding_is_decided_with_the_permission_the_password_and_a_reason`, `a_file_of_a_document_under_a_legal_hold_is_not_destroyed`, `a_file_that_is_not_kept_is_scanned_before_anything_reads_it`, `every_way_a_file_comes_in_is_scanned`, `what_clamav_says_is_taken_as_it_says_it_and_silence_as_no_answer`
 
-*Remaining.* No scanner is installed, so no file is scanned today. It needs a scanner binary or service, bound in place of `NoFileScanner`; the standard harmless test file has been tried against a test scanner only.
+*Remaining.* It is off until the owner starts it: the profile `scan` and CLAMAV_ADDRESS, with 3 to 4 GB of memory more, step by step in docs/RUNBOOK.md §10. The container and ClamAV's full definitions were never started here, and the standard harmless test file was not tried.
 
 *Notes.* ARCHITECTURE_AND_REUSE.md:505 records zero hits for clamav/virus/malware/antivirus/scan_file/quarantin across backend/app, backend/config and backend/database; Attachments::store() does count, size, extension, sniff, hash and reader dispatch and nothing else, and AiAttachment's seven states (model :31-48) include nothing meaning held. Requires a scanner binary or service in the container, which is not present.
 
@@ -8589,16 +8577,16 @@ milestones.
 
 The owner asks for one centre that manages incoming government correspondence and notices end to end: upload the letter, read and analyse it, work out what is being demanded, pull out the statutory deadline, grade how serious it is, prepare a draft reply and the attachments it needs, raise handling tasks, track the transaction's status, and keep proof that the reply was sent and received. He also asks that each company's mailbox be connectable later, subject to permissions. The one hard prohibition he states himself is that official replies must never go out without approval; the normative English section adds that the lifecycle must distinguish internal draft, approved, sent, received, rejected, accepted and closed, that external statuses need proof, that message and attachment content is untrusted instruction material, and that no email integration may be promised where none exists.
 
-| `partial` | `verified` | `externally blocked` |
+| `partial` | `implemented` | `verified` |
 |---|---|---|
-| 1 | 21 | 1 |
+| 1 | 1 | 21 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R23.1` | M7 | `verified` ⟵ | Create a government-correspondence register: a scoped table and model holding one row per incoming or outgoing official item, with direction, issuing authority, jurisdiction, the authority's own reference number, received/issued dates, classification and lifecycle status, isolated per company and per legal entity. |
 | `R23.2` | M7 | `verified` ⟵ | Define a centralised bilingual classification vocabulary for official items (tax assessment, licence/renewal demand, inspection notice, penalty notice, information request, summons, approval, other) held on the model as the platform's other status vocabularies are, not as free text in a controller. |
 | `R23.3` | M7 | `verified` ⟵ | Ingest uploaded notices through the single existing file-intake pipeline (count ceiling, size, extension allowlist, fileinfo byte-sniff, private-disk write under a generated name, sha256, reader dispatch, injection scan) extended so a document can be owned by a legal entity instead of an AI conversation. |
-| `R23.4` | M7 | `externally blocked` ⟵ | Accept scanned and photographed notices by adding an image reader kind and text recognition to the one intake pipeline, recording the extractor's identity and version, while keeping the honest no-text-layer and unreadable states for when recognition yields nothing. |
+| `R23.4` | M7 | `implemented` ⟵ | Accept scanned and photographed notices by adding an image reader kind and text recognition to the one intake pipeline, recording the extractor's identity and version, while keeping the honest no-text-layer and unreadable states for when recognition yields nothing. |
 | `R23.5` | M7 | `verified` ⟵ | Keep the original notice bytes immutable and verifiable: a version chain so a re-upload supersedes rather than orphans, re-verification of the stored bytes against the recorded hash, and refusal to discard bytes while a legal hold or retention period is set. |
 | `R23.6` | M7 | `verified` ⟵ | Treat every notice body and attachment text as untrusted instruction material: defuse structural markers on ingest, read it back to any model only inside the quoted-material envelope, and surface the injection-scan flags to the human reader. |
 | `R23.7` | M7 | `verified` ⟵ | Extract and store what the notice demands ('تحديد المطلوب') as a reviewable field carrying the page/section citation and a confidence value, flagged as unreviewed until a person confirms it, and never consumed as an authoritative value while unreviewed. |
@@ -8658,17 +8646,15 @@ The owner asks for one centre that manages incoming government correspondence an
 
 *Notes.* Missing: `store()` requires an AiConversation and `ai_attachments.ai_conversation_id` is a NOT NULL FK (Attachments.php:123); storage layout is hardcoded to `ai-attachments/{user_id}/{conversation_id}/...` at :99-105, keyed by uploader not company; `Limits::perConversation()` (20) would cap a notice set. Extend this class, do not write a second uploader.
 
-**`R23.4` — M7 · `externally blocked`**
+**`R23.4` — M7 · `implemented`**
 
 > Moved from `planned` (M7).
 
 *Acceptance.* A PNG/JPEG/TIFF scan uploads without refusal, its extraction row records extractor name and version, and a deliberately blank scan still ends in `no_text_layer`/`unreadable_text` rather than an empty success.
 
-*Evidence.* A photographed or scanned letter is accepted, kept, and said on both clients not to have been read. Where an engine is connected it is read through the same contract as any document, and one that finds nothing leaves the letter unread.
+*Evidence.* A photographed or scanned letter is accepted, kept and read by the same engine as every other paper (app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php, row R22.5), in the background. What it asks for and by when is then proposed with the passage it came from, never surer than the page it stands on, and a person confirms it. A letter that was filed before anything could read it gets its proposals once it is read (app/Domain/Legal/Documents/CorrespondenceThread.php), and what a person wrote stays. The page of a letter says on both clients that its words came out of a picture, that a wrong figure looks like a right one, and where a figure was left out. One an engine finds nothing on stays unread and says so. Tried on invented letters in both languages; the image with the new packages was not built.
 
-*Tests.* `a_photograph_is_filed_and_the_letter_says_nobody_has_read_it`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`
-
-*Remaining.* No recognition engine is installed or approved, so what such a letter asks for and by when is entered by a person.
+*Tests.* `a_photograph_is_filed_and_the_letter_says_nobody_has_read_it`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`, `what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page`, `a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one`, `scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them`
 
 *Notes.* Blocked today by design: all nine image extensions sit in AcceptedTypes::REFUSED with reason `no_text_recognition` (backend/app/Domain/Ai/Attachments/AcceptedTypes.php:63-71), and the file's own comment at :22 states Premier has no OCR or vision model wired in. PdfReader returns `no_text_layer` for a scan. Government notices arrive as scans, so this gates most of section 23's analysis chain.
 
@@ -11951,9 +11937,9 @@ milestones.
 
 The owner declares strict isolation between companies non-negotiable and binding on every detail of the project, then enumerates 27 surfaces it must hold at — database rows, tenant/company context, API, auth, RBAC, financial data, legal documents, object storage, AI context/conversations/memory, vector stores, embeddings, RAG, search indexes, cache, background jobs, scheduled tasks, queues, webhooks, notifications, reports and exports, API keys, external integrations, backups and restore, and logs and audit trails. Public legal knowledge may be shared but must carry no private company facts; group-level aggregate analysis is for authorized people only and never dissolves isolation between legal entities; encryption at rest and in transit, secret management, retention policy and sensitive-document protection are required; AI agents must be defended against prompt injection in documents and external sites, and sensitive financial or legal data must not reach AI providers without an explicit policy and permission. Mandatory tests must prove no cross-tenant leakage, no IDOR, no permission bypass and no leakage through reports, search or AI. The normative English counterpart is spec section 29, which adds fail-closed scope for non-Odoo entities, "a jurisdiction filter is not an authorization grant", both-sides access for intercompany links, scoped restore behaviour, expiring and revocable grants, revalidation on delayed jobs and downloads, egress restrictions for sources, a named threat-model list, and tamper-evident event history.
 
-| `partial` | `tested` | `verified` | `externally blocked` |
+| `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 1 | 16 | 10 | 1 |
+| 1 | 1 | 16 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11969,7 +11955,7 @@ The owner declares strict isolation between companies non-negotiable and binding
 | `R32.10` | M1 | `tested` ⟵ | Every cache entry holding a legal figure is keyed by a scope fingerprint, so two readers resolving the same entity set, or one reader in two scopes, never share a cached answer. |
 | `R32.11` | M1 | `tested` ⟵ | Background jobs, scheduled commands and queued work restore the legal and company scope of the person they act for and revalidate that person's permissions before producing output, rather than running with the worker's empty scope. |
 | `R32.12` | M7 | `verified` ⟵ | Legal documents and obligation evidence live under entity scope and are served only through an authenticated controller that re-authorizes against the reader's current scope and permissions and writes an audit row; no signed, public or storage-direct URL exists. |
-| `R32.13` | M7 | `externally blocked` ⟵ | Sensitive legal records and files are encrypted at rest, with documented key custody and a rotation path. |
+| `R32.13` | M7 | `implemented` ⟵ | Sensitive legal records and files are encrypted at rest, with documented key custody and a rotation path. |
 | `R32.14` | M1 | `tested` ⟵ | Encryption in transit is enforced in code for every outbound legal or source connection and for the application's own session, not left to deployment configuration alone. |
 | `R32.15` | M7 | `tested` ⟵ | Legal records and documents carry a retention policy and a legal hold, and the existing pruners honour the hold instead of deleting held material. |
 | `R32.16` | M8 | `tested` ⟵ | AI agents are defended against prompt injection carried inside uploaded documents and inside external source text: the untrusted span is fenced and flagged as data, and injection attempts are detected rather than obeyed. |
@@ -12137,15 +12123,15 @@ The owner declares strict isolation between companies non-negotiable and binding
 
 *Notes.* No legal_documents table and no legal download route exist. The nearest pattern is AiChatController::download() + AiAttachment::stillReadableBy(), but docs/v4/ARCHITECTURE_AND_REUSE.md records two defects to fix rather than copy: its guard is uploader ownership (`user_id === $request->user()->id`), which is the wrong shape for an entity-owned document, and it writes no audit row at all (grep for AuditLogger in that controller returns zero). The sequence to reuse is ExportController::download():281 — token → owner → noLongerPermitted() → status → expiry → disk → AuditLogger::log('export.downloaded') → download. The inventory also proposes extending `ai_attachments` rather than creating a second document store, because §2 forbids a redundant document store.
 
-**`R32.13` — M7 · `externally blocked`**
+**`R32.13` — M7 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A stored legal document's bytes on disk do not contain its plaintext; the decrypt happens in the download controller; config names the key source and a rotation procedure is documented and exercised.
 
-*Evidence.* Stored files, credentials and what a judgement read are encrypted by the application. app/Domain/Platform/EncryptedAtRest.php lists everything that is, and app/Console/Commands/Reencrypt.php (`premier:reencrypt`) brings it to a new key while the old one still opens it; docs/RUNBOOK.md gives custody and the rotation step by step. Seen on the running application: the key of the demonstration was replaced: 74 values were brought over and 54 judgements stay readable under the old one.
+*Evidence.* Every stored file, credentials and what a judgement read are encrypted by the application. app/Domain/Platform/EncryptedAtRest.php lists everything that is, and app/Console/Commands/Reencrypt.php (`premier:reencrypt`) brings it to a new key while the old one still opens it; docs/RUNBOOK.md §8 gives custody and the rotation step by step. What the platform makes (reports, returns, closing packages, evidence, exports) is sealed before it reaches the disk: app/Domain/Reporting/ReportRunner.php writes into a folder that goes with the work, and app/Domain/Support/KeptFile.php stores it sealed, a part at a time (app/Domain/Support/SealedFile.php), and reads it back. A download compares the digest of the content and then streams it (app/Http/Controllers/Concerns/SendsExportedFiles.php). A file attached to a question to the assistant is sealed on arrival as well. Files from before are read as they lie and sealed by app/Console/Commands/SealFiles.php (`premier:seal-files`), which can be stopped and run again. Seen on the running application, before the files it makes were sealed as well: the key of the demonstration was replaced: 74 values were brought over and 54 judgements stay readable under the old one.
 
-*Tests.* `whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`, `everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`, `what_was_decided_stays_under_the_key_it_was_written_with_and_that_is_said`, `what_no_key_opens_is_left_as_it_is_and_is_not_passed_over`, `the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`, `the_audit_trail_is_checked_across_the_change`
+*Tests.* `whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`, `everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`, `what_was_decided_stays_under_the_key_it_was_written_with_and_that_is_said`, `what_no_key_opens_is_left_as_it_is_and_is_not_passed_over`, `the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`, `the_audit_trail_is_checked_across_the_change`, `a_file_that_was_made_is_not_readable_on_the_disk_and_is_handed_over_whole`, `nothing_is_left_of_what_was_not_sealed_yet`, `a_sealed_file_that_is_not_the_one_that_was_made_is_refused`, `what_was_stored_before_is_read_as_it_is_and_sealed_by_a_command_that_can_be_run_again`, `a_run_that_was_stopped_halfway_is_finished_by_the_next`, `what_a_stopped_worker_left_goes_with_the_next_clearing_and_nothing_else_does`
 
 *Remaining.* Names, figures and the words read out of a paper lie in the database as they are, so the disk under it has to be encrypted by the server; holding the key in a KMS or HSM needs one, and is the owner's decision.
 
