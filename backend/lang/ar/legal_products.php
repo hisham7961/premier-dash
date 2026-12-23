@@ -18,6 +18,7 @@ return [
         'the_company_is_not_linked_to_this_entity_by_a_verified_link' => 'هذه الشركة غير مرتبطة بهذا الكيان القانوني، أو لم يُتحقق من الارتباط بعد.',
         'the_product_is_not_in_this_company_s_books' => 'هذا المنتج ليس في دفاتر هذه الشركة.',
         'the_market_is_not_on_record' => 'هذه الدولة غير مسجلة. أضفها من صفحة الدول أولاً.',
+        'another_company_keeps_this_file' => 'لهذا المنتج ملف لهذه الدولة بهذا الدور تحتفظ به شركة أخرى تابعة للكيان القانوني نفسه. افتحه من تلك الشركة، أو اطلب ذلك ممّن يمكنه فتحها.',
         'the_role_is_not_one_of_ours' => 'اختر الدور من القائمة.',
         'the_document_is_not_in_this_entity_s_file' => 'هذا المستند لا يخص هذا الكيان القانوني.',
         'the_authority_is_not_on_record' => 'هذه الجهة غير مسجلة. أضفها ضمن الدولة أولاً.',

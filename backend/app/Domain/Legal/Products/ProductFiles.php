@@ -74,13 +74,21 @@ final readonly class ProductFiles
             ->orderByDesc('version')
             ->first(['id', 'version']);
 
-        /** @var ProductComplianceProfile $file */
-        $file = ProductComplianceProfile::query()->firstOrCreate([
+        $one = [
             'product_id' => (int) $product->id,
             'jurisdiction_id' => (int) $values['jurisdiction_id'],
             'legal_entity_id' => (int) $entity->id,
             'role' => $values['role'],
-        ], [
+        ];
+
+        // The entity has one, whichever of its companies keeps it. Whoever is not looking at that
+        // company is told that there is one, and nothing of what is in it.
+        if (ProductComplianceProfile::query()->where($one)->doesntExist() && ProductComplianceProfile::query()->withoutCompanyScope()->where($one)->exists()) {
+            return [null, ['another_company_keeps_this_file']];
+        }
+
+        /** @var ProductComplianceProfile $file */
+        $file = ProductComplianceProfile::query()->firstOrCreate($one, [
             'company_id' => (int) $values['company_id'],
             'research_state' => ProductComplianceVocabulary::NOT_RESEARCHED,
             'product_formulation_id' => $formulation?->id,
