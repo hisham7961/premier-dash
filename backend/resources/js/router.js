@@ -313,7 +313,7 @@ export const routes = [
                 path: '/legal/discovery/duties',
                 name: 'legal.discovery.duties',
                 component: () => import('./pages/legal/WhatAppliesPage.vue'),
-                meta: { permission: 'legal.view', within: 'legal.discovery', label: 'legal.trail.applies' },
+                meta: { permission: 'legal.view', label: 'legal.trail.applies' },
             },
             /* Every date on record, and the days nobody works. */
             {

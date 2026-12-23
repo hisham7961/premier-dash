@@ -11,7 +11,7 @@ import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { inOneLine, pieceName, placeAndPeriod, said } from '../../../lib/legalDuty.js';
+import { inOneLine, pieceName, placeAndPeriod, said, wayOut } from '../../../lib/legalDuty.js';
 import { ANSWER_TONES } from '../../../lib/whatApplies.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -61,7 +61,7 @@ const nameOf = (piece) => pieceName(piece, { t, locale: locale.value });
           <li v-for="piece in duty.missing" :key="`${piece.stops}-${piece.input}-${piece.why.code}`">
             <bdi class="fact">{{ nameOf(piece) }}</bdi>
             <span class="quiet">{{ said(piece.why, locale) }}
-              <router-link v-if="piece.remediation.path" :to="piece.remediation.path" class="way">{{ t(piece.remediation.path.startsWith('/legal/entities') ? 'legal.applies.recordIt' : 'legal.applies.openRules') }}</router-link>
+              <router-link v-if="piece.remediation.path" :to="piece.remediation.path" class="way">{{ piece.remediation.path.startsWith('/legal/entities') ? t('legal.applies.recordIt') : wayOut(piece.remediation.path, t) }}</router-link>
             </span>
           </li>
         </ul>

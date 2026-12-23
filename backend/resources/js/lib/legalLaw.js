@@ -7,6 +7,7 @@
 import { asWritten, inLocale } from './bilingual.js';
 import { formatDate, formatDateTime } from './format.js';
 import { daysCovered } from './legalSources.js';
+import { UNCHOSEN } from './formFields.js';
 import { inOneLine, said } from './legalDuty.js';
 import { formatPercent } from './money.js';
 
@@ -120,13 +121,22 @@ export function placeBody(body, places) {
     return { ...body, ...(above ? { parent_id: above.id, country_code: above.country_code } : {}) };
 }
 
-export const authorityFields = (kinds, { t, locale }) => [
+/** @param {object} text the field that picks an accepted text, from `useChoices` */
+export const authorityFields = (kinds, text, { t, locale }) => [
     { key: 'name', type: 'both', label: t('legal.place.authorityName'), required: true },
     { key: 'kind', type: 'choice', label: t('legal.place.authorityKind'), options: offered(kinds, locale), required: true },
     { key: 'code', type: 'text', label: t('legal.place.code'), hint: t('legal.place.authorityCodeHint'), required: true },
     { key: 'website', type: 'text', wide: true, label: t('legal.place.website'), placeholder: 'https://' },
+    text,
+    {
+        key: 'source_locator', type: 'text', wide: true, label: t('legal.place.whereInText'), hint: t('legal.place.whereInTextHint'),
+        when: ({ [text.key]: picked }) => !['', null, undefined, UNCHOSEN].includes(picked),
+    },
     { key: 'notes', type: 'long', label: t('legal.place.notes') },
 ];
+
+/** What that form sends. Where in a text it is named goes with the text. */
+export const authorityBody = (body) => (body.legal_source_version_id === null ? { ...body, source_locator: null } : body);
 
 /** A version of a pack: its name, the days it covers and what it is about. */
 export const versionFields = ({ t }) => [

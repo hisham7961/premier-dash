@@ -287,7 +287,8 @@ final class JurisdictionRegistry
 
         $text = array_key_exists('legal_source_version_id', $attributes) ? $attributes['legal_source_version_id'] : $existing?->legal_source_version_id;
 
-        if (($attributes['legal_source_version_id'] ?? null) !== null) {
+        // One it already names is not named anew by somebody who corrects its website.
+        if (($attributes['legal_source_version_id'] ?? null) !== null && (int) $attributes['legal_source_version_id'] !== $existing?->legal_source_version_id) {
             $named = LegalSourceVersion::query()->whereKey($attributes['legal_source_version_id'])->first();
 
             if ($named === null) {

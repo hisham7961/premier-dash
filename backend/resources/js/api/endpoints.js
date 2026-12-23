@@ -1051,6 +1051,8 @@ export const legalPlaces = {
     /** Its law subject by subject, on the day in `params`. */
     law: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/coverage`, { params, signal }),
     inForce: (place, params, signal) => api.get('/legal/rules/in-force', { params: { jurisdiction_id: place, ...params }, signal }),
+    /** The forms a company may take there, and what its rules in force ask of each. */
+    forms: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/forms-of-company`, { params, signal }),
     add: (body) => api.post('/legal/jurisdictions', body),
     addFirst: () => api.post('/legal/jurisdictions/first-places'),
     correct: (place, body) => api.patch(`/legal/jurisdictions/${place}`, body),
@@ -1161,6 +1163,8 @@ const fileOf = (entity, holds, rest = '') => recordOf(entity, `/${FILES_AT[holds
 
 export const entityRecord = {
     factKinds: (signal) => api.get('/legal/fact-keys', { signal }),
+    /** What the law asks of the form this company has, and the forms its place knows. */
+    formOfCompany: (entity, signal) => api.get(recordOf(entity, '/form-of-company'), { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
     place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
     papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),

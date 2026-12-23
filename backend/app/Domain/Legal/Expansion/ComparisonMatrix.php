@@ -584,7 +584,7 @@ final class ComparisonMatrix
             'as_of' => $fact?->as_of?->toDateString(),
             'assumptions' => $fact?->assumptions ?? [],
             'applicability' => $fact?->conditions() ?? [],
-            'holds_under' => Conditions::inWords($fact, $this->called),
+            'holds_under' => Conditions::inWords($fact, $this->called, $this->forms[(int) $fact?->jurisdiction_id]['forms'] ?? []),
 
             /*
              * R19.5. A cell is `authoritative` only where somebody has looked: not a model's

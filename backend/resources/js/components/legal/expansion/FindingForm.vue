@@ -63,6 +63,12 @@ const penaltyRules = computed(() => {
     return (props.places.find((place) => String(place.id) === String(id))?.penalty_rules ?? [])
         .map((rule) => ({ value: rule.rule_id, label: words(rule, 'title') }));
 });
+/** The forms the rules of that place describe, by the name each has there. The code is kept, because a simulation compares it. */
+const forms = computed(() => {
+    const id = props.correcting?.place.id ?? typed.value.place;
+
+    return (props.places.find((place) => String(place.id) === String(id))?.forms_of_company ?? []).map((form) => ({ value: form.code, label: words(form, 'name') }));
+});
 const matters = computed(() => (props.places[0]?.topics ?? []).filter(({ topic }) => topic !== 'penalties').map((one) => ({ value: one.topic, label: words(one, 'label') })));
 const severities = computed(() => Object.keys(SEVERITY_TONES).filter((key) => key !== 'none').map((value) => ({ value, label: t(`legal.risk.severity.${value}`) })));
 
@@ -150,7 +156,7 @@ const fields = computed(() => [
         ],
     },
     { key: 'zone', type: 'choice', label: t('legal.expansion.form.zone'), hint: t('legal.expansion.form.zoneHint'), options: ['mainland', 'free_zone'].map((value) => ({ value, label: t(`legal.expansion.zone.${value}`) })), placeholder: t('legal.expansion.zone.either') },
-    { key: 'entity_form', type: 'text', label: t('legal.expansion.form.entityForm') },
+    { key: 'entity_form', type: 'text', label: t('legal.expansion.form.entityForm'), ...(forms.value.length > 0 ? { options: forms.value, hint: t('legal.place.form.suggested') } : {}) },
     { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
     { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), start: today(), required: true },
     { key: 'provenance', type: 'choice', label: t('legal.expansion.form.standing'), options: ['observed', 'asserted'].map((value) => ({ value, label: t(`legal.expansion.standing.${value}`) })), required: true },

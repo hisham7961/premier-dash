@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import DataTable from '../../components/DataTable.vue';
+import DiscoveryTabs from '../../components/legal/duty/DiscoveryTabs.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -73,6 +74,7 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 
 <template>
   <LegalPage :title="t('legal.applies.title')" :subtitle="t('legal.applies.subtitle')" :follows="['place', 'activity']">
+    <DiscoveryTabs />
     <ResourceState :resource="found" :rows="8">
       <StateBlock
         v-if="companies.length === 0"
