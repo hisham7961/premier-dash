@@ -241,7 +241,7 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
         RecordHead(
           key: _top,
           title: legalEntityName(strings, mapOf(begun['entity'])),
-          lines: [strings('legal.onboarding.stepsBody')],
+          lines: [if (begun['finished_at'] == null) strings('legal.onboarding.stepsBody')],
         ),
         _Parts(begun, step, onChosen: _go),
         if (lacks.isNotEmpty)

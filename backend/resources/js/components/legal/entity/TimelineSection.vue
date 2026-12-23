@@ -61,7 +61,7 @@ const meta = computed(() => timeline.data.value.meta);
         </li>
       </ol>
       <p v-else class="timeline__none">{{ t('legal.timeline.none') }}</p>
-      <UiButton v-if="!all && events.length > FIRST" size="sm" class="timeline__more" @click="all = true">{{ t('legal.timeline.more', { n: formatNumber(events.length - FIRST, { locale }) }) }}</UiButton>
+      <UiButton v-if="!all && events.length > FIRST" size="sm" class="timeline__more" @click="all = true">{{ tn('legal.timeline.more', events.length - FIRST) }}</UiButton>
       <p v-if="meta.taxes_withheld_because" class="timeline__left">{{ t('legal.timeline.taxesLeftOut', { why: saidIn(meta.taxes_withheld_because, locale) }) }}</p>
       <p v-if="all && meta.total > meta.shown" class="timeline__none timeline__cut">{{ t('legal.timeline.cut', { shown: formatNumber(meta.shown, { locale }), total: formatNumber(meta.total, { locale }) }) }}</p>
     </ResourceState>

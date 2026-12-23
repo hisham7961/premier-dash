@@ -95,7 +95,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="t('legal.onboarding.stepsBody')">
+  <LegalPage :title="title" :subtitle="data && data.finished_at === null ? t('legal.onboarding.stepsBody') : null">
     <StateBlock v-if="missing" state="empty" :title="t('legal.onboarding.notHere')" :body="t('legal.onboarding.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="onboarding" :rows="8">
       <div v-if="step" class="entering">

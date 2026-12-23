@@ -412,7 +412,7 @@ class _TimelineState extends State<_Timeline> {
                 ),
                 onPressed: () => setState(() => _all = true),
                 child: Text(
-                  strings('legal.timeline.more', {'n': formats.count(events.length - _first)}),
+                  strings.plural('legal.timeline.more', events.length - _first),
                 ),
               ),
             )
