@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Exceptions\CircuitOpenException;
+use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\Repository as Cache;
 
@@ -19,11 +20,11 @@ use Illuminate\Contracts\Cache\Repository as Cache;
  */
 final class CircuitBreaker
 {
-    private const STATE_CLOSED = 'closed';
+    public const STATE_CLOSED = 'closed';
 
-    private const STATE_OPEN = 'open';
+    public const STATE_OPEN = 'open';
 
-    private const STATE_HALF_OPEN = 'half_open';
+    public const STATE_HALF_OPEN = 'half_open';
 
     public function __construct(
         private readonly Cache $cache,
@@ -32,6 +33,23 @@ final class CircuitBreaker
         private readonly int $cooldownSeconds = 60,
         private readonly int $maxCooldownSeconds = 900,
     ) {}
+
+    /**
+     * The breaker of one account, keyed by its id.
+     *
+     * Whoever calls Odoo, and whoever says on a screen whether an account is paused, comes through
+     * here. There is no second place where that is kept that could say something else.
+     */
+    public static function of(OdooConnection $connection, ?Cache $cache = null): self
+    {
+        return new self(
+            cache: $cache ?? app(Cache::class),
+            key: (string) $connection->id,
+            failureThreshold: (int) config('odoo.circuit.failure_threshold', 5),
+            cooldownSeconds: (int) config('odoo.circuit.cooldown_seconds', 60),
+            maxCooldownSeconds: (int) config('odoo.circuit.max_cooldown_seconds', 900),
+        );
+    }
 
     public function state(): string
     {
@@ -104,6 +122,20 @@ final class CircuitBreaker
     public function failures(): int
     {
         return (int) $this->cache->get($this->failuresKey(), 0);
+    }
+
+    /** When it stopped calling, or null while it is calling. */
+    public function openedAt(): ?CarbonImmutable
+    {
+        $openedAt = $this->state() === self::STATE_CLOSED ? null : $this->cache->get($this->openedAtKey());
+
+        return $openedAt === null ? null : CarbonImmutable::parse($openedAt);
+    }
+
+    /** From when on it lets a request through again, or null where nothing is being held back. */
+    public function retryAt(): ?CarbonImmutable
+    {
+        return $this->state() === self::STATE_OPEN ? $this->openedAt()?->addSeconds($this->currentCooldown()) : null;
     }
 
     public function reset(): void

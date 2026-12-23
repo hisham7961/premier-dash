@@ -112,7 +112,9 @@ final class MultiConnectionScheduleTest extends TestCase
             ->doesntExpectOutputToContain('── Connection #')
             ->assertSuccessful();
 
-        self::assertSame('healthy', $only->fresh()->health_state);
+        // The demonstration data answered, and no connection is called healthy before an
+        // authenticated read has worked.
+        self::assertSame('unknown', $only->fresh()->health_state);
     }
 
     #[Test]
@@ -223,7 +225,8 @@ final class MultiConnectionScheduleTest extends TestCase
             ->expectsOutputToContain("Connection #{$beta->id}")
             ->assertSuccessful();
 
-        self::assertSame('healthy', $alpha->fresh()->health_state);
-        self::assertSame('healthy', $beta->fresh()->health_state);
+        // Neither has been asked anything but demonstration data.
+        self::assertSame('unknown', $alpha->fresh()->health_state);
+        self::assertSame('unknown', $beta->fresh()->health_state);
     }
 }

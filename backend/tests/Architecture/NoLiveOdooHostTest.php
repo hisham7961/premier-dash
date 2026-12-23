@@ -305,7 +305,6 @@ final class NoLiveOdooHostTest extends TestCase
     {
         config()->set('odoo.allowed_hosts', []);
         config()->set('odoo.resolve_dns', false);
-        AuthorizedHosts::forget();
 
         self::assertSame([], AuthorizedHosts::all(), 'no host may be authorised by default');
 
@@ -329,8 +328,6 @@ final class NoLiveOdooHostTest extends TestCase
             'host' => 'authorised.odoo.example',
             'authorized_at' => now(),
         ]);
-
-        AuthorizedHosts::forget();
 
         HostGuard::fromConfig()->assertSafe('https://authorised.odoo.example/');
 
