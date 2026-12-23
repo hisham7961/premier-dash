@@ -431,13 +431,13 @@ class _ActRowState extends State<ActRow> with Acts {
 /// Fetches a file and hands it to the phone's own sheet, to open or to keep. The copy on this phone
 /// goes with the session. Without a [name] it keeps the one it has on the server.
 Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? name]) async {
-  await handOver(context, desk.auth, path, name);
+  await shareDownload(context, desk.auth, path, name);
 
   return null;
 }
 
 /// The same for a page that is not about papers.
-Future<void> handOver(
+Future<void> shareDownload(
   BuildContext context,
   AuthController auth,
   String path, [

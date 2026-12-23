@@ -395,12 +395,13 @@ class _Account extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    String word(String key) => strings('consolidation.coverage.$key');
     final type = account['type'];
 
     return AmountRow(
       accountIn(account),
       Metric.from(account['amount']),
-      note: type == null ? strings('consolidation.coverage.noType') : said(strings, type),
+      note: '${word('type')}: ${type == null ? word('noType') : said(strings, type)}',
     );
   }
 }
