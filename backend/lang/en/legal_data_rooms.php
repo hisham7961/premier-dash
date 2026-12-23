@@ -107,8 +107,8 @@ return [
             'advice' => 'Legal advice',
             'other' => 'Something else',
         ],
-        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands, inside a longer word too. Read the copy before you share it: only what you named is gone.',
-        'look_twice' => 'The same name may be spelled in more than one way here, and only the spelling you choose is removed. Read the copy to its end before you share it, and compare its figures with the original.',
+        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands: inside a longer word, parted at the end of a line, and with other spaces or signs between its letters and digits too. Read the copy before you share it: only what you named is gone.',
+        'look_twice' => 'The same name may be spelled in more than one way here, and only the letters you choose are removed. Read the copy to its end before you share it, and compare its figures with the original.',
     ],
 
     'problems' => [
@@ -161,7 +161,7 @@ return [
         'passage_not_found' => 'One of the passages does not stand in the text as it was read. Copy it from there.',
         'passage_in_the_title' => 'The title of the copy, or the reason, still says one of the passages to be removed.',
         'nothing_left' => 'Nothing would be left of the text.',
-        'still_there' => 'A passage could still be read in the finished copy, so it was not kept.',
+        'still_there' => 'A passage could still be read in the finished copy, so it was not kept. Look for the place where the text has it another way, and name that too.',
         'cannot_be_checked' => 'The malware scan has not cleared the finished copy, so it could not be checked and was not kept. Try again in a few minutes.',
         'why_missing' => 'Say why the passages are removed.',
         'words_withheld' => 'The document can name people you may not see, so its words are not shown to you.',

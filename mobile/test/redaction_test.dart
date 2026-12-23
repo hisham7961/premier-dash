@@ -1,6 +1,10 @@
 /// What the page shows as taken out is what the server takes out: every place a passage stands,
-/// whatever way it is written there. The web's cases are in `resources/js/lib/redaction.test.mjs`.
+/// whatever way it is written there. The server and the web are asked for the same list
+/// (`HoweverWrittenTest`, `resources/js/lib/redaction.test.mjs`).
 library;
+
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/core/redaction.dart';
@@ -26,6 +30,52 @@ List<String> _sheets(String words) => [
 ];
 
 void main() {
+  final given = jsonDecode(
+    File('../backend/tests/Fixtures/passages.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+
+  for (final Map<String, dynamic> one in given['cases'] as List) {
+    test('a passage is found however the paper writes it: ${one['name']}', () {
+      final words = one['words'] as String;
+      final passages = (one['passages'] as List).cast<String>();
+      final read = Redaction(words);
+
+      expect(_found(words, passages), one['found']);
+      // A page that ended inside a passage still ends there: the server's copy keeps the sign for it.
+      expect(
+        [
+          for (final (:text, :out) in read.pieces(read.partsOf(passages)))
+            out ? redactionMark + text.replaceAll(RegExp(r'[^\f]'), '') : text,
+        ].join(),
+        one['left'],
+      );
+      expect(says(words, passages), (one['found'] as List).any((times) => times != 0));
+    });
+  }
+
+  test('every other form of a letter is the plain one', () {
+    final wrong = <String>[];
+
+    for (final MapEntry(key: first, value: forms) in (given['letters'] as Map).entries) {
+      var code = int.parse(first as String, radix: 16);
+
+      for (final form in (forms as String).split(' ')) {
+        final said = RegExp(r'^(.+?)(?:\*(\d+))?$', unicode: true).firstMatch(form)!;
+        final plain = said[1] == '\u2205' ? '' : said[1]!.replaceAll('\u2423', ' ');
+
+        for (var left = int.parse(said[2] ?? '1'); left > 0; left -= 1, code += 1) {
+          final one = String.fromCharCode(code);
+          final (words, passage) = plain.isEmpty ? ('a${one}b', 'ab') : (one * 2, plain * 2);
+          if (!says(words, [passage]) || plain.isNotEmpty && !says(passage, [words])) {
+            wrong.add('${code.toRadixString(16)} is not $plain');
+          }
+        }
+      }
+    }
+
+    expect(wrong, isEmpty);
+  });
+
   test(
     'a passage is found wherever it stands, whatever the case, the spacing or the word around it',
     () {
@@ -78,7 +128,7 @@ void main() {
   test('a dash is found however long it was drawn', () {
     expect(
       _found('Al-Example, Al\u2013Example and AL \u2014 EXAMPLE', ['al-example', 'al - example']),
-      [2, 3],
+      [3, 3],
     );
   });
 
