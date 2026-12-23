@@ -321,6 +321,10 @@ assumption on top of the first. The date and the amount are reported instead, as
 `expected_before_the_as_of_date` with a warning, so a reader who believes the bill is coming can add
 it themselves.
 
+**Depreciation is never projected.** It is an expense and no payment, whether Odoo gives the account that
+type or somebody here filed it under depreciation. A posting whose kind is not known stays in the
+projection, and the figure is marked with how many there are.
+
 ### Why there are two chains and not a switch
 
 §35 asks for assumed cash flow to be **distinguished** from the confirmed and expected kind, not
@@ -330,7 +334,8 @@ figures with only a stratum word to explain the difference.
 
 So `CashFlowStatement` keeps two `BalanceChain`s over the same buckets. `closing` counts only what is
 on a document. `closing_with_assumptions` adds the recurring costs. Both appear in every bucket and
-in the statement's summary, and `has_assumptions` says outright whether they can differ, so a client
+in the statement's summary. A balance that rests on an assumption, on one it carries from an earlier
+bucket as well, is an **estimate** and names it. `has_assumptions` says outright whether they can differ, so a client
 never has to infer it from two figures happening to match.
 
 The one comparison worth making between them has a field of its own:

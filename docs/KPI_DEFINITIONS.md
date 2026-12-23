@@ -152,6 +152,11 @@ Converted at transaction-date rates, then summed.
 > on its chart of accounts), net profit is `unavailable` with reason
 > `account_classification_missing`.
 
+Net profit is income less **every** expense, so it does not ask whether a cost of sales is known:
+that decides on **gross** profit and gross margin only. Where no cost of sales was posted net profit is
+stated and `cost_of_sales_posted` is false; where goods were invoiced in that period all the same, it is
+an estimate that says so.
+
 ---
 
 ## Total expenses
@@ -387,6 +392,10 @@ required_daily    = remaining / remaining_days_in_period   (unavailable after pe
 `actual` uses the metric the target names (confirmed orders or net invoiced sales), the
 target's own company/brand/salesperson scope, and the reporting currency the target is
 stored in.
+
+Targets in different figures are never added. `by_metric` carries one progress per figure, and the
+sales of a company are set against a target only where that company has one: the others are listed in
+`without_target`. Percentages are divided once, from amounts that were not rounded before.
 
 ---
 

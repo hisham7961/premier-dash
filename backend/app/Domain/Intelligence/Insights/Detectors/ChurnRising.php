@@ -393,6 +393,7 @@ final class ChurnRising implements Detector
                     'ar' => 'ومعدّل مقيس على نافذة المقارنة وحدها. فمدّتان مقارنةٌ لا اتجاه، '
                         .'والمدة الأسبق هي التي يُرجَّح ألا يبلغها السجلّ.',
                 ],
+                ...($now['is_complete'] ? [] : [['en' => (string) $now['incomplete'], 'ar' => (string) $now['incomplete_ar']]]),
                 /*
                  * The window MEASURED, not the window asked for. The two are the same now that
                  * a truncated earlier window is refused above, and this reads from the bridge

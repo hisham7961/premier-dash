@@ -242,6 +242,20 @@ void main() {
       expect(window.unconvertible.single.subscriptions, 1);
     });
 
+    test('an amount no rate converts is read in its own currency', () {
+      final named = UnconvertibleCurrency.from(const {
+        'currency': 'SAR',
+        'subscriptions': 1,
+        'amount': '300.00',
+      });
+
+      expect(
+        (named.currency, named.subscriptions, named.amount, named.places),
+        ('SAR', 1, '300.00', 2),
+      );
+      expect(UnconvertibleCurrency.from(const {'currency': 'SAR', 'count': 2}).amount, isNull);
+    });
+
     test('a cohort is followed only as far as somebody was looking', () {
       final cohorts = SubscriptionCohorts.from(
         _fixture('subscriptions-cohorts-observed')['data'] as Map<String, dynamic>,

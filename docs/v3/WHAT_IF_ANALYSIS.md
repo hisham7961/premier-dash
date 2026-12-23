@@ -233,7 +233,9 @@ Break-even revenue is the operating expenses divided by the contribution margin,
 one sensible reading of each: **operating expenses are the fixed costs, cost of sales is wholly
 variable with revenue**. With the fixture's 25,000 of expenses at a 40% margin that is 62,500 — and
 the month sold 100,000, so `distance` is +37,500, read as revenue above break-even; a negative
-distance is the shortfall.
+distance is the shortfall. It is worked out in one division from the amounts themselves, never from a
+margin that was rounded to be shown. Where no cost of sales is posted the whole of the revenue is there to
+carry the expenses, so break-even is the expenses themselves, and the answer says what that rests on.
 
 Both halves of that reading are approximations. Rent and sales commission sit in the same operating
 expenses and only one of them is fixed; some cost of sales is a fixed purchase. So the assumption

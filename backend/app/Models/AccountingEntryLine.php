@@ -43,6 +43,9 @@ class AccountingEntryLine extends Model
     /** Cost-of-revenue account types used for the anglo-saxon COGS basis. */
     public const COGS_TYPES = ['expense_direct_cost'];
 
+    /** The charge for what was bought before: an expense in the books and never a payment. */
+    public const DEPRECIATION_TYPE = 'expense_depreciation';
+
     protected $guarded = ['id'];
 
     protected function casts(): array

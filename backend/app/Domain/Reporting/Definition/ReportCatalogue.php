@@ -1705,7 +1705,7 @@ final class ReportCatalogue
                     ReportColumn::status('state', 'State', 'الحالة', StatusLabels::FIGURE_STATE),
                     ReportColumn::money('value', 'Value', 'القيمة'),
                     ReportColumn::text('unit', 'Unit', 'الوحدة'),
-                    ReportColumn::localisedText('reason', 'If unavailable, why', 'سبب عدم التوفر'),
+                    ReportColumn::localisedText('reason', 'If unavailable or partly measured, why', 'سبب عدم التوفر أو نقص القياس'),
                 ],
                 requires: ['subscriptions'],
                 sort: null,

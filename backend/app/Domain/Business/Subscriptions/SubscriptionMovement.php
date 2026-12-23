@@ -116,7 +116,16 @@ final class SubscriptionMovement
         $from = max($range->startDate(), (string) $coverage['observed_from']);
         $to = $range->endDate();
 
-        $opening = $this->snapshot($companies, $from);
+        /*
+         * A period opens with what the day before it closed with, so that what changes on its first
+         * day is a change of this period and not of none. Where nothing was observed before it, the
+         * first observation is what there is to open with.
+         */
+        $openedOn = (string) $coverage['observed_from'] < $range->startDate()
+            ? CarbonImmutable::parse($range->startDate())->subDay()->toDateString()
+            : $from;
+
+        $opening = $this->snapshot($companies, $openedOn);
         $closing = $this->snapshot($companies, $to);
 
         $totals = [
@@ -288,6 +297,8 @@ final class SubscriptionMovement
             }
         }
 
+        $incomplete = $unconvertible === [] ? null : self::shortOf($unconvertible);
+
         $reconciles = $totals['opening']
             ->plus($totals['new'])
             ->plus($totals['expansion'])
@@ -302,6 +313,7 @@ final class SubscriptionMovement
             'currency' => $currency,
             'currency_decimals' => CurrencyPrecision::for($currency),
             'measured_from' => $from,
+            'opened_on' => $openedOn,
             'measured_to' => $to,
             'opening' => $totals['opening']->toResponseString(),
             'closing' => $totals['closing']->toResponseString(),
@@ -329,10 +341,33 @@ final class SubscriptionMovement
             ],
             ...$this->rates($totals, $customers, $counts),
             'unconvertible' => self::listUnconvertible($unconvertible),
-            'basis' => 'Measured from what this platform observed on '.PeriodName::day($from, 'en').' and on '.PeriodName::day($to, 'en')
-                .', both converted at the closing date\'s exchange rate so that currency movement is not reported as expansion.',
-            'basis_ar' => 'مقيس مما لاحظته هذه المنصة في '.PeriodName::day($from, 'ar').' وفي '.PeriodName::day($to, 'ar')
-                .'، وكلاهما محوَّل بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة على أنه توسّع.',
+            // Every amount and every rate above is short of those contracts, and says so.
+            'is_complete' => $incomplete === null,
+            'incomplete' => $incomplete['en'] ?? null,
+            'incomplete_ar' => $incomplete['ar'] ?? null,
+            'basis' => 'Measured from what this platform observed on '.PeriodName::day($openedOn, 'en').' and on '.PeriodName::day($to, 'en')
+                .', both converted at the closing date\'s exchange rate so that currency movement is not reported as expansion.'
+                .($incomplete === null ? '' : ' '.$incomplete['en']),
+            'basis_ar' => 'مقيس مما لاحظته هذه المنصة في '.PeriodName::day($openedOn, 'ar').' وفي '.PeriodName::day($to, 'ar')
+                .'، وكلاهما محوَّل بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة على أنه توسّع.'
+                .($incomplete === null ? '' : ' '.$incomplete['ar']),
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $unconvertible
+     * @return array{en: string, ar: string}
+     */
+    private static function shortOf(array $unconvertible): array
+    {
+        $contracts = array_sum($unconvertible);
+        $currencies = array_keys($unconvertible);
+
+        return [
+            'en' => 'The amounts and the rates leave out '.($contracts === 1 ? 'one contract' : $contracts.' contracts').' in '.implode(', ', $currencies)
+                .', for which no exchange rate was found.',
+            'ar' => 'المبالغ والمعدّلات لا تشمل '.($contracts === 1 ? 'عقداً واحداً' : 'عقوداً عددها '.$contracts).' بعملة '.implode('، ', $currencies)
+                .'، إذ لم يوجد سعر صرف لها.',
         ];
     }
 

@@ -128,8 +128,8 @@ final class SubscriptionIntelligenceController extends Controller
                 'company_scope' => $context->companyIds,
                 'max_days' => RenewalSchedule::MAX_DAYS,
                 'states' => ['billing' => SubscriptionState::BILLING],
-                'note' => 'A billing date is the date Odoo expects to invoice on, not a promise that the contract will be renewed. The amount is each contract\'s monthly figure, which is not what the next invoice will come to unless it bills monthly.',
-                'note_ar' => 'تاريخ الفوترة هو التاريخ الذي يتوقّع أودو أن يُصدر فيه الفاتورة، لا وعداً بتجديد العقد. والمبلغ هو الرقم الشهري لكل عقد، وليس ما ستبلغه الفاتورة القادمة إلا إن كان يُفوتر شهرياً.',
+                'note' => implode(' ', [...array_column($window['notes'], 'en'), 'A billing date is the date Odoo expects to invoice on, not a promise that the contract will be renewed. The amount is each contract\'s monthly figure, which is not what the next invoice will come to unless it bills monthly.']),
+                'note_ar' => implode(' ', [...array_column($window['notes'], 'ar'), 'تاريخ الفوترة هو التاريخ الذي يتوقّع أودو أن يُصدر فيه الفاتورة، لا وعداً بتجديد العقد. والمبلغ هو الرقم الشهري لكل عقد، وليس ما ستبلغه الفاتورة القادمة إلا إن كان يُفوتر شهرياً.']),
             ],
         ]);
     }

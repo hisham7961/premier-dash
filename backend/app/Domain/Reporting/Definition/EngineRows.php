@@ -145,6 +145,11 @@ final class EngineRows
         $reasonEn = $bridge['detail'] ?? $reason;
         $reasonAr = $bridge['detail_ar'] ?? $reason;
 
+        // What no rate could convert is in none of the figures, and each of them says so.
+        $measured = ($bridge['is_complete'] ?? true) ? 'ok' : 'partial';
+        $shortOf = $bridge['incomplete'] ?? null;
+        $shortOfAr = $bridge['incomplete_ar'] ?? null;
+
         /*
          * The figure is a code, not a sentence: `StatusLabels::BRIDGE_FIGURE` holds the words,
          * so the Arabic export says «الإيراد المتكرر في البداية» where the English says
@@ -153,12 +158,12 @@ final class EngineRows
         $money = static fn (string $id): array => [
             'id' => $id,
             'figure' => $id,
-            'state' => $available ? 'ok' : 'unavailable',
+            'state' => $available ? $measured : 'unavailable',
             'value' => $available ? ($bridge[$id] ?? null) : null,
             'currency' => $currency,
             'unit' => $currency,
-            'reason' => $available ? null : $reasonEn,
-            'reason_ar' => $available ? null : $reasonAr,
+            'reason' => $available ? $shortOf : $reasonEn,
+            'reason_ar' => $available ? $shortOfAr : $reasonAr,
         ];
 
         $rows = [
@@ -201,12 +206,12 @@ final class EngineRows
             $rows[] = [
                 'id' => $id,
                 'figure' => $id,
-                'state' => $value === null ? 'unavailable' : 'ok',
+                'state' => $value === null ? 'unavailable' : $measured,
                 'value' => $value,
                 'currency' => '',
                 'unit' => '%',
-                'reason' => $value === null ? $why : null,
-                'reason_ar' => $value === null ? $whyAr : null,
+                'reason' => $value === null ? $why : $shortOf,
+                'reason_ar' => $value === null ? $whyAr : $shortOfAr,
             ];
         }
 

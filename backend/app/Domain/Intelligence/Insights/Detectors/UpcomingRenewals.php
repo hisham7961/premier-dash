@@ -367,23 +367,8 @@ final class UpcomingRenewals implements Detector
             ],
         ];
 
-        /** @var list<array{currency: string, subscriptions: int}> $unconvertible */
-        $unconvertible = $window['unconvertible'];
-
-        if ($unconvertible !== []) {
-            $named = implode(', ', array_map(
-                static fn (array $row): string => $row['subscriptions'].' in '.$row['currency'],
-                $unconvertible,
-            ));
-
-            $limitations[] = [
-                'en' => 'No exchange rate was available for some contracts on their own billing '
-                    .'date ('.$named.'), so they are counted in the number due and left out of '
-                    .'the amount rather than converted at a rate nobody recorded.',
-                'ar' => 'ولم يتوفّر سعر صرف لبعض العقود في تاريخ فوترتها ('.Figures::inline($named)
-                    .')، فهي محسوبة في العدد المستحق ومستبعَدة من المبلغ بدل تحويلها بسعر لم يسجّله أحد.',
-            ];
-        }
+        // Whose rate the amounts are at, and what the total is short of.
+        array_push($limitations, ...$window['notes']);
 
         return $limitations;
     }

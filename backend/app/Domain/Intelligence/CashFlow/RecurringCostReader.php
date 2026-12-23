@@ -6,8 +6,11 @@ namespace App\Domain\Intelligence\CashFlow;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
@@ -110,6 +113,9 @@ final class RecurringCostReader
 
         $series = [];
         $irregular = 0;
+        // Postings of unknown kind behind the series that fall due, in each bucket and in the whole window.
+        $unknown = [];
+        $unknownKind = 0;
         $buckets = array_fill_keys($horizon->buckets(), Money::zero($context->reportingCurrency));
         $missed = Money::zero($context->reportingCurrency);
         $broken = null;
@@ -167,8 +173,10 @@ final class RecurringCostReader
 
             foreach ($due as $bucket => $count) {
                 $buckets[$bucket] = $buckets[$bucket]->plus($amount->multipliedBy($count));
+                $unknown[$bucket] = ($unknown[$bucket] ?? 0) + (int) $candidate->{ExpenseBasis::UNKNOWN};
             }
 
+            $unknownKind += $due === [] ? 0 : (int) $candidate->{ExpenseBasis::UNKNOWN};
             $missed = $missed->plus($amount->multipliedBy($skipped));
 
             $series[] = [
@@ -202,23 +210,34 @@ final class RecurringCostReader
             );
         }
 
+        $figures = [];
+
+        foreach ($buckets as $bucket => $money) {
+            $figures[$bucket] = self::estimate($money, $unknown[$bucket] ?? 0);
+        }
+
         return [
             'series' => $series,
-            'buckets' => array_map(static fn (Money $m): Metric => self::estimate($m), $buckets),
+            'buckets' => $figures,
             'total' => self::estimate(array_reduce(
                 $buckets,
                 static fn (Money $carry, Money $m): Money => $carry->plus($m),
                 Money::zero($context->reportingCurrency),
-            )),
+            ), $unknownKind),
             'expected_before_the_as_of_date' => self::estimate($missed),
             'irregular' => $irregular,
         ];
     }
 
-    /** Every figure this class publishes is an estimate, and says what it was estimated from. */
-    private static function estimate(Money $money): Metric
+    /**
+     * Every figure this class publishes is an estimate, and says what it was estimated from.
+     *
+     * @param  int  $unknown  postings behind it whose kind of expense is not known: one of them may be a
+     *                        charge nobody pays
+     */
+    private static function estimate(Money $money, int $unknown = 0): Metric
     {
-        return Metric::estimated($money, self::BASIS, basisAr: self::BASIS_AR);
+        return ExpenseBasis::decide(Metric::estimated($money, self::BASIS, basisAr: self::BASIS_AR), [ExpenseBasis::UNKNOWN => $unknown]);
     }
 
     /**
@@ -227,8 +246,10 @@ final class RecurringCostReader
      * The dates come back as one ordered, comma-separated string rather than as a row per
      * occurrence, so that a company with two years of weekly costs is a few dozen rows rather than
      * a few thousand. Cost of sales is excluded: it moves with what was sold rather than on a
-     * cadence, and `operatingExpenses` excludes it for the same reason. So is an entry that somebody
-     * said is a tax, where the statement names the next period of that tax: it would be there twice.
+     * cadence, and `operatingExpenses` excludes it for the same reason. Depreciation is excluded as
+     * well: it is charged every month and paid never. So is an entry that somebody said is a tax,
+     * where the statement names the next period of that tax: it would be there twice. A posting whose
+     * kind is not known stays in, and the figure says so.
      *
      * @param  list<string>  $taxes
      * @return Collection<int, object>
@@ -237,16 +258,24 @@ final class RecurringCostReader
     {
         $since = $horizon->from->subMonths(self::LOOKBACK_MONTHS)->toDateString();
 
-        $perDate = AccountingEntryLine::query()
-            ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $context->companyIds)
-            ->posted()
-            ->operatingExpense()
+        $paid = AccountingEntryLine::whereKindIsNot(
+            AccountingEntryLine::query()
+                ->withoutGlobalScope(CompanyScope::class)
+                ->whereIn('company_id', $context->companyIds)
+                ->posted()
+                ->operatingExpense(),
+            [AccountingEntryLine::DEPRECIATION_TYPE],
+        );
+        // What the books do not call depreciation and somebody here did.
+        ExpenseClassification::constrain($paid, 'accounting_entry_lines', [ExpenseCategory::DEPRECIATION], negate: true);
+        $ofUnknownKind = ExpenseBasis::UNKNOWN;
+
+        $perDate = $paid
             ->whereBetween('date', [$since, $horizon->from->toDateString()])
             ->when($taxes !== [], static fn ($lines) => $lines->whereNotIn(DB::raw("odoo_connection_id || ':' || move_odoo_id"), $taxes))
             ->selectRaw('company_id, odoo_connection_id, company_currency_code, account_odoo_id,
                 COALESCE(partner_odoo_id, 0) as partner_key, date,
-                SUM(debit - credit) as amount')
+                SUM(debit - credit) as amount, '.ExpenseBasis::columns('accounting_entry_lines')[$ofUnknownKind].' as '.$ofUnknownKind)
             ->groupBy('company_id', 'odoo_connection_id', 'company_currency_code',
                 'account_odoo_id', 'partner_key', 'date')
             // A credit note or a correction can leave a date summing to nothing or less. It is not
@@ -269,7 +298,8 @@ final class RecurringCostReader
                 COUNT(*) as occurrences,
                 STRING_AGG(o.date::text, ',' ORDER BY o.date) as dates,
                 (PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o.amount))::numeric(20,6) as median_amount,
-                (ARRAY_AGG(o.amount ORDER BY o.date DESC))[1] as last_amount")
+                (ARRAY_AGG(o.amount ORDER BY o.date DESC))[1] as last_amount,
+                SUM(o.{$ofUnknownKind}) as {$ofUnknownKind}")
             ->groupBy('o.company_id', 'o.odoo_connection_id', 'o.company_currency_code',
                 'o.account_odoo_id', 'o.partner_key', 'a.code', 'a.name', 'p.name')
             ->havingRaw('COUNT(*) >= '.self::MIN_OCCURRENCES)

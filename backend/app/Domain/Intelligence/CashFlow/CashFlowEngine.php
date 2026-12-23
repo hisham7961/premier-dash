@@ -388,7 +388,7 @@ final class CashFlowEngine
 
             $out[$bucket] = Metric::ok(
                 ($moneyA ?? Money::zero($currency))->plus($moneyB ?? Money::zero($currency)),
-            );
+            )->asSureAs($a, $b);
         }
 
         return $out;

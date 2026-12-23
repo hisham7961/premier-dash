@@ -42,6 +42,10 @@ use Illuminate\Support\Facades\DB;
  * billed yearly renews once for twelve times this figure. `billing_cycle_key` travels so a reader
  * can tell the two apart, and the detector says so on its card rather than multiplying up, because
  * the amount Odoo will actually invoice is on the invoice and not in this field.
+ *
+ * **An amount in another currency is at today's rate.** No rate exists for a day that has not come,
+ * so what falls due later is valued as every other figure to come is, and the answer says so. An
+ * amount no rate can convert is named in its own currency, and the total says that it is short of it.
  */
 final class RenewalSchedule
 {
@@ -84,7 +88,12 @@ final class RenewalSchedule
      *     count: int,
      *     customers: int,
      *     renewals: list<array<string, mixed>>,
-     *     unconvertible: list<array{currency: string, subscriptions: int}>,
+     *     unconvertible: list<array{currency: string, subscriptions: int, amount: string}>,
+     *     without_amount: int,
+     *     is_complete: bool,
+     *     overdue_is_complete: bool,
+     *     converted_on: ?string,
+     *     notes: list<array{en: string, ar: string}>,
      *     overdue: int,
      *     overdue_count: int,
      *     overdue_total: string,
@@ -108,6 +117,11 @@ final class RenewalSchedule
             'customers' => 0,
             'renewals' => [],
             'unconvertible' => [],
+            'without_amount' => 0,
+            'is_complete' => true,
+            'overdue_is_complete' => true,
+            'converted_on' => null,
+            'notes' => [],
             'overdue' => 0,
             'overdue_count' => 0,
             'overdue_total' => Money::zero($currency)->toResponseString(),
@@ -178,6 +192,9 @@ final class RenewalSchedule
         $total = Money::zero($currency);
         $overdueTotal = Money::zero($currency);
         $unconvertible = [];
+        $withoutAmount = 0;
+        $isComplete = $overdueIsComplete = true;
+        $convertedOn = null;
         $customers = [];
         $overdueCustomers = [];
         $renewals = [];
@@ -214,13 +231,18 @@ final class RenewalSchedule
                 $amount = Money::fromDatabase((string) $row->recurring_monthly, (string) $row->currency_code);
 
                 try {
-                    // Converted at the day it bills, which is the day the money is expected.
+                    // At the rate of the day it was due, and of today for a day that has not come.
                     $converted = $this->converter->convert(
                         $amount,
                         $currency,
-                        CarbonImmutable::parse($due),
+                        $isOverdue ? CarbonImmutable::parse($due) : $today,
                         (int) $row->company_id,
                     );
+
+                    if (! $isOverdue && $amount->currency !== $currency) {
+                        $convertedOn = $todayDate;
+                    }
+
                     if ($isOverdue) {
                         $overdueTotal = $overdueTotal->plus($converted);
                     } else {
@@ -228,8 +250,16 @@ final class RenewalSchedule
                     }
                 } catch (MissingExchangeRateException) {
                     $code = (string) $row->currency_code;
-                    $unconvertible[$code] = ($unconvertible[$code] ?? 0) + 1;
+                    $unconvertible[$code] ??= ['subscriptions' => 0, 'amount' => Money::zero($code)];
+                    $unconvertible[$code]['subscriptions']++;
+                    $unconvertible[$code]['amount'] = $unconvertible[$code]['amount']->plus($amount);
                 }
+            } else {
+                $withoutAmount++;
+            }
+
+            if ($converted === null) {
+                $isOverdue ? $overdueIsComplete = false : $isComplete = false;
             }
 
             $renewal = [
@@ -271,6 +301,12 @@ final class RenewalSchedule
             'customers' => count($customers),
             'renewals' => $limit === null ? $renewals : array_slice($renewals, 0, $limit),
             'unconvertible' => self::listUnconvertible($unconvertible),
+            'without_amount' => $withoutAmount,
+            'is_complete' => $isComplete,
+            'overdue_is_complete' => $overdueIsComplete,
+            // The day whose rate the amounts to come in another currency are at; null where there is none.
+            'converted_on' => $convertedOn,
+            'notes' => self::notes($convertedOn !== null, $unconvertible, $withoutAmount),
             // The older name for `overdue_count`, kept so a client reading it reads a true number.
             'overdue' => count($overdueRenewals),
             'overdue_count' => count($overdueRenewals),
@@ -281,21 +317,62 @@ final class RenewalSchedule
     }
 
     /**
-     * Currencies no rate could convert, and how many contracts sit in each.
+     * What the totals rest on and what they are short of, in the words every reader is given.
+     *
+     * @param  array<string, array{subscriptions: int, amount: Money}>  $unconvertible
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function notes(bool $atTodaysRate, array $unconvertible, int $withoutAmount): array
+    {
+        $notes = [];
+
+        if ($atTodaysRate) {
+            $notes[] = [
+                'en' => 'Amounts to come in another currency are converted at today\'s rate, because there is none yet for the day they fall due.',
+                'ar' => 'المبالغ القادمة بعملة أخرى محوَّلة بسعر اليوم، إذ لا سعر بعد ليوم استحقاقها.',
+            ];
+        }
+
+        if ($unconvertible !== []) {
+            $named = static fn (string $many, string $between): string => implode($between, array_map(
+                static fn (array $of): string => sprintf($many, $of['subscriptions'], $of['amount']->currency, $of['amount']->toResponseString()),
+                array_values($unconvertible),
+            ));
+
+            $notes[] = [
+                'en' => 'The total is incomplete: no exchange rate was found for '.$named('%d in %s (%s a month)', ', ').'.',
+                'ar' => 'المجموع غير مكتمل: لم يوجد سعر صرف لعقود عددها '.$named('%d بعملة %s (%s شهرياً)', '، ').'.',
+            ];
+        }
+
+        if ($withoutAmount > 0) {
+            $notes[] = [
+                'en' => 'The total is incomplete: Odoo gives no monthly amount for '.($withoutAmount === 1 ? 'one contract' : $withoutAmount.' contracts').'.',
+                'ar' => $withoutAmount === 1
+                    ? 'المجموع غير مكتمل: لا يذكر أودو مبلغاً شهرياً لعقد واحد.'
+                    : 'المجموع غير مكتمل: عدد العقود التي لا يذكر أودو مبلغها الشهري '.$withoutAmount.'.',
+            ];
+        }
+
+        return $notes;
+    }
+
+    /**
+     * Currencies no rate could convert, how many contracts sit in each and what they come to a month.
      *
      * `subscriptions`, not `count`: the movement and series answers already spell it that way,
      * and a client reading all three should not have to know which endpoint it is holding to
      * read the same fact out of it.
      *
-     * @param  array<string, int>  $counts
-     * @return list<array{currency: string, subscriptions: int}>
+     * @param  array<string, array{subscriptions: int, amount: Money}>  $found
+     * @return list<array{currency: string, subscriptions: int, amount: string}>
      */
-    private static function listUnconvertible(array $counts): array
+    private static function listUnconvertible(array $found): array
     {
         $listed = [];
 
-        foreach ($counts as $code => $count) {
-            $listed[] = ['currency' => $code, 'subscriptions' => $count];
+        foreach ($found as $code => $of) {
+            $listed[] = ['currency' => (string) $code, 'subscriptions' => $of['subscriptions'], 'amount' => $of['amount']->toResponseString()];
         }
 
         return $listed;
