@@ -60,7 +60,7 @@ function saved(letter) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.reply.title')" :subtitle="letter.state === 'internal_draft' ? t('legal.letter.reply.notAdvice') : null">
+  <PageSection :title="t(letter.replies_to_id === null ? 'legal.letter.reply.titleOwn' : 'legal.letter.reply.title')" :subtitle="letter.state === 'internal_draft' ? t('legal.letter.reply.notAdvice') : null">
     <template #actions>
       <div v-if="!writing" class="acts">
         <SegmentedTabs v-if="latest && !latest.masked" v-model="language" :options="languages" :aria-label="t('legal.letter.reply.language')" />
@@ -98,6 +98,7 @@ function saved(letter) {
             })) }}</router-link>
           </li>
         </ul>
+        <p v-if="letter.enclosures_not_read > 0" class="with__unread">{{ isolateFigures(tn('legal.letter.approval.enclosuresNotRead', letter.enclosures_not_read)) }}</p>
       </div>
 
       <details v-if="latest && latest.versions.length > 1" class="older">
@@ -122,6 +123,7 @@ function saved(letter) {
 .with { margin-block-start: 14px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .with h3 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
 .with p { margin: 0; }
+.with .with__unread { margin-block-start: 4px; max-width: 46rem; color: var(--warning-text); }
 .with ul, .older ul { margin: 0; padding: 0; list-style: none; }
 .with a { font-weight: 600; color: var(--brand-ink); overflow-wrap: anywhere; }
 .older { margin-block-start: 12px; font-size: 13.5px; }

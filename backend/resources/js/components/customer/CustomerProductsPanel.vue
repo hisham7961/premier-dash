@@ -35,6 +35,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import UiSelect from '../UiSelect.vue';
 import DataTable from '../DataTable.vue';
+import EstimateMark from '../EstimateMark.vue';
+import RowNotes from '../RowNotes.vue';
 import StateBlock from '../StateBlock.vue';
 import MoneyText from '../MoneyText.vue';
 import CompanyChip from '../CompanyChip.vue';
@@ -45,8 +47,8 @@ import { useFilterStore } from '../../stores/filters.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatPercent, moneyDecimals } from '../../lib/money.js';
-import { formatDate, formatNumber } from '../../lib/format.js';
-import { basisText, isAvailable, isEstimate, unavailableText } from '../../lib/metric.js';
+import { formatDate, formatNumber, quantityDecimals } from '../../lib/format.js';
+import { isAvailable, unavailableText } from '../../lib/metric.js';
 
 const props = defineProps({
     /** The commercial identity in the URL, `<connectionId>:<odooId>`. */
@@ -112,20 +114,14 @@ const columns = computed(() => {
     return list;
 });
 
+/** For the notes beneath: the two figures of a row that may be an estimate or may not be there. */
+const figures = computed(() => [
+    { label: t('customers.products.quantity'), of: (row) => row.quantity },
+    { label: t('customers.products.value'), of: (row) => row.value },
+]);
+
 /** The money total under the column it totals; `DataTable` renders it in a `tfoot`. */
 const totals = computed(() => (meta.value?.total ? { value: meta.value.total } : null));
-
-/**
- * How many decimals a quantity prints.
- *
- * The server trims a quantity's trailing zeros, so a whole number arrives as "8" and a fractional
- * one as "2.5". Printing a fixed two places would put ".00" on every row of a catalogue sold by
- * the piece; printing none would turn two and a half kilograms into two. So the figure itself
- * decides, which it can because it was trimmed.
- */
-function quantityPlaces(value) {
-    return String(value ?? '').includes('.') ? 2 : 0;
-}
 
 /** The unit a quantity is counted in, where it is honestly in one. See `UnitBasis` on the server. */
 function unitOf(metric) {
@@ -266,18 +262,13 @@ watch(() => filters.query, () => load(), { deep: true });
                          is no total quantity. -->
                     <template v-if="!isTotal">
                         <template v-if="isAvailable(row.quantity)">
-                            {{ formatNumber(row.quantity.value, { locale, decimals: quantityPlaces(row.quantity.value) }) }}
+                            {{ formatNumber(row.quantity.value, { locale, decimals: quantityDecimals(row.quantity.value) }) }}
                             <span v-if="unitOf(row.quantity)" class="unit">{{ unitOf(row.quantity) }}</span>
                             <!-- An estimate is never printed bare. A mirror part-way through the
                                  full resynchronisation answers `estimated` for a product whose
                                  rows are only partly classified, and the figure can be up to
-                                 three times the truth — so the badge carries the server's own
-                                 sentence about why. -->
-                            <abbr
-                                v-if="isEstimate(row.quantity)"
-                                class="quantity__estimate"
-                                :title="basisText(row.quantity, t, locale)"
-                            >{{ t('metric.estimate') }}</abbr>
+                                 three times the truth. Why is said beneath the table as well. -->
+                            {{ ' ' }}<EstimateMark :metric="row.quantity" />
                         </template>
                         <span v-else class="unavailable" :title="unavailableText(row.quantity, t, locale)">—</span>
                     </template>
@@ -286,8 +277,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 <template #cell-value="{ row }">
                     <MoneyText
                         v-if="isAvailable(row.value)"
-                        :value="row.value.value"
-                        :currency="row.value.currency"
+                        :metric="row.value"
                         :decimals="moneyDecimals(row.value.decimals, meta?.currency_decimals)"
                         :show-currency="false"
                     />
@@ -309,6 +299,8 @@ watch(() => filters.query, () => load(), { deep: true });
                     <template v-if="!isTotal">{{ formatDate(row.last_invoice_date, locale) }}</template>
                 </template>
             </DataTable>
+
+            <RowNotes class="products__notes" :figures="figures" :rows="rows" :name-of="(row) => row.name" missing />
         </template>
     </div>
 </template>
@@ -323,6 +315,7 @@ watch(() => filters.query, () => load(), { deep: true });
     padding: 0 20px 14px;
     border-bottom: 1px solid var(--border);
 }
+.products__notes { padding: 14px 20px; }
 .note {
     margin: 10px 0 0;
     font-size: 12.5px;
@@ -341,14 +334,6 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 /* The unit sits with the figure rather than in a column of its own: most catalogues have one
    unit, and a column that reads "Unit" forty times down a table earns nothing. */
-.quantity__estimate {
-    margin-inline-start: 4px;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    text-decoration: none;
-    cursor: help;
-}
-
 .unit {
     margin-inline-start: 4px;
     font-size: 11.5px;

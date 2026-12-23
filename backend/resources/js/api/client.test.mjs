@@ -156,6 +156,16 @@ test('what a policy said about an operation that went ahead reaches the shell, f
     setAdviceHandler(() => {});
 });
 
+test('advice cut short on the way does not make what went ahead look as if it had failed', async () => {
+    const said = [];
+    setAdviceHandler((message) => said.push(message));
+    scriptFetch([{ ...respond(200, { data: 1 }), headers: new Headers({ 'X-Guardrail-Message': '%D8%AA%D9' }) }]);
+
+    assert.deepEqual(await api.post('/exports', {}), { data: 1 });
+    assert.deepEqual(said, []);
+    setAdviceHandler(() => {});
+});
+
 test('a refusal is heard of before the page is told, and being asked for the password is not one', async () => {
     const order = [];
     setForbiddenHandler(async ({ error }) => { order.push(`heard ${error}`); });

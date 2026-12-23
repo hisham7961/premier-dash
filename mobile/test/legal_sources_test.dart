@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/ui/screens/legal/change_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -1118,6 +1119,158 @@ void main() {
     await nobody.tap('What it would cost');
     expect(nobody.says('Nobody has recorded a new rate for this change.'), isTrue);
     expect(nobody.says('0.000'), isFalse);
+  });
+
+  testWidgets('a tax that is not on sales shows both wordings, and a limit why it has no amount', (
+    tester,
+  ) async {
+    Json word(String code, String en, String ar) => {'code': code, 'en': en, 'ar': ar};
+    const year = {'from': '2026-01-01', 'to': '2026-12-31'};
+    final figure = {
+      'period': year,
+      'law_of': '2027-01-10',
+      'currency': 'KWD',
+      'total': estimate('25.000'),
+      'taxes': [
+        {
+          'tax': 'corporate_income',
+          'label': 'Corporate income tax',
+          'label_ar': 'ضريبة دخل الشركات',
+          'place': {'id': 4, 'name': 'Fixtureland', 'name_ar': 'بلاد التجربة'},
+          'period': year,
+          'currency': 'KWD',
+          'now': estimate('100.000'),
+          'then': estimate('125.000'),
+          'difference': estimate('25.000'),
+          'on_sales': false,
+        },
+      ],
+      'rules': [
+        {
+          'rule_key': 'profit.upper',
+          'title': 'Upper rate (example)',
+          'title_ar': 'النسبة العليا (مثال)',
+          'rule_version_id': 81,
+          'move': word('changes', 'New wording', 'صياغة جديدة'),
+          'rate_now': '20',
+          'rate_proposed': '25',
+          'said_now': word('', '20%, the profit above 500 KWD', '20%، ما زاد من الربح على 500 KWD'),
+          'said_proposed': word(
+            '',
+            '25%, the profit above 500 KWD',
+            '25%، ما زاد من الربح على 500 KWD',
+          ),
+          'base': money('300.000'),
+          'difference': estimate('12.500'),
+          'whole': true,
+          'by_itself': true,
+        },
+        {
+          'rule_key': 'profit.relief',
+          'title': 'Relief (example)',
+          'title_ar': 'إعفاء (مثال)',
+          'rule_version_id': 82,
+          'move': word('ends', 'Ends', 'تنتهي'),
+          'rate_now': null,
+          'rate_proposed': null,
+          'said_now': word('', 'Exempt', 'معفى'),
+          'said_proposed': null,
+          'base': money('100.000'),
+          'difference': estimate('10.000'),
+          'whole': true,
+          'by_itself': true,
+        },
+      ],
+      'without_an_amount': [
+        {
+          'rule_key': 'vat.limit',
+          'title': 'Limit for registering (example)',
+          'title_ar': 'حد التسجيل (مثال)',
+          'rule_version_id': 83,
+          'kind': word('registration_threshold', 'Limit', 'حد'),
+          'move': word('changes', 'New wording', 'صياغة جديدة'),
+          'why': word(
+            'limit',
+            'A limit costs nothing until it is passed.',
+            'لا يكلّف الحد شيئًا قبل تجاوزه.',
+          ),
+        },
+      ],
+    };
+    // No rule of this change has a rate: what is proposed is another limit.
+    final limit = step(
+      kind: 'amend_rule',
+      over: {
+        'rule': {
+          'id': 9,
+          'key': 'vat.limit',
+          'title': 'Limit for registering (example)',
+          'title_ar': 'حد التسجيل (مثال)',
+          'version_id': 83,
+          'version_label': '2026.01',
+          'status': 'active',
+          'rate': null,
+        },
+      },
+    );
+    Future<LegalScreen> asked(Json answer, {String locale = 'en'}) => _changed(
+      tester,
+      locale: locale,
+      answer: wholeChange(
+        steps: [
+          step(kind: 'record_text'),
+          limit,
+        ],
+      ),
+      more: {
+        '$_change/impact': (Asked request) =>
+            request.query.containsKey('entity') ? impact(answer) : impact(),
+      },
+    );
+
+    final page = await asked(figure);
+    await page.tap('What it would cost');
+    expect(page.says('25.000'), isTrue);
+    expect(page.says('On what is recorded, '), isTrue);
+    expect(page.says('Every other rule is taken as it stands on 10 Jan 2027.'), isTrue);
+    expect(page.says('Corporate income tax, Fixtureland'), isTrue);
+    expect(page.says('100.000'), isTrue);
+    expect(page.says('125.000'), isTrue);
+    expect(
+      page.says(
+        'Now: 20%, the profit above 500 KWD. Under the new wording: 25%, the profit above 500 KWD.',
+      ),
+      isTrue,
+    );
+    expect(page.says('Now: Exempt. Under the new wording: none.'), isTrue);
+    expect(page.says('Amount it applies to'), isTrue);
+    expect(page.says('Sales it applies to'), isFalse);
+    expect(page.says('Each of these is worked out by itself'), isTrue);
+    expect(
+      page.reads([
+        'No amount is worked out for these',
+        'Limit for registering (example)',
+        'A limit costs nothing until it is passed.',
+      ]),
+      isTrue,
+    );
+
+    final alone = await asked({
+      ...figure,
+      'law_of': null,
+      'currency': null,
+      'taxes': <dynamic>[],
+      'rules': <dynamic>[],
+      'total': unavailable(
+        'nothing_to_compare',
+        'No amount is worked out for what changes here. That is not a cost of nought: each change is listed with the reason.',
+        'لا يُحتسب مبلغ لما يتغير هنا. وليس ذلك تكلفة صفراً، فكل تغيير مذكور مع سببه.',
+      ),
+    }, locale: 'ar');
+    await alone.tap('كم يكلّف');
+    expect(alone.says('وليس ذلك تكلفة صفراً'), isTrue);
+    expect(alone.says('لا يكلّف الحد شيئًا قبل تجاوزه.'), isTrue);
+    expect(alone.says('0.000'), isFalse);
   });
 
   testWidgets('what an assistant makes of a change is never shown as the reading of it', (

@@ -182,7 +182,7 @@ final class LegalSearch
 
                     return [
                         ...$this->hit($row, $row->legalEntity, $duty['en'] ?? $row->form_code, $duty['ar'] ?? null, $row->period_to->toDateString(), $row->status),
-                        'company_id' => (int) $row->company_id,
+                        'company_id' => $row->book()->companyId,
                     ];
                 })->all(),
             ],

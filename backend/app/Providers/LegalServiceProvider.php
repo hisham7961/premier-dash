@@ -11,6 +11,7 @@ use App\Domain\Ai\Executives\ReviewsInMemory;
 use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Research\RuleDrafter;
+use App\Domain\Ai\Research\SourceFinder;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
@@ -36,6 +37,7 @@ use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Fetch\Search\FindsOfficialPages;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -47,6 +49,7 @@ use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Guardrails\FindingReader;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
+use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
@@ -60,6 +63,7 @@ use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -100,6 +104,8 @@ use App\Providers\Legal\LinesOfTrade;
 use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\RuleWorkings;
+use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
@@ -181,6 +187,8 @@ class LegalServiceProvider extends ServiceProvider
         // What takes something off a tax liability may not take off more than is owed, and what is owed
         // is worked out where the returns, the payments and the books are read together.
         $this->app->bind(OutstandingTax::class, TaxBalances::class);
+        // What a tax on profit comes to rests on the profit, which the finance module states.
+        $this->app->bind(ProfitTaxOfBooks::class, RuleWorkings::class);
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
@@ -254,6 +262,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        $this->app->bind(FindsOfficialPages::class, SourceFinder::class);
+        // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
+        $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);

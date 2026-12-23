@@ -486,6 +486,7 @@ class RecordRow extends StatelessWidget {
   const RecordRow({
     super.key,
     required this.title,
+    this.company,
     this.end,
     this.lines = const [],
     this.chips = const [],
@@ -495,6 +496,9 @@ class RecordRow extends StatelessWidget {
   });
 
   final String title;
+
+  /// Whose it is, in a list of several companies.
+  final String? company;
 
   /// Its figure or its state, at the end of its first line.
   final Widget? end;
@@ -521,6 +525,7 @@ class RecordRow extends StatelessWidget {
       onTap: onTap,
       children: [
         if (end case final last?) FigureRow(start: name, end: last) else name,
+        if (company case final whose?) WhoseLine(whose),
         for (final line in lines.nonNulls)
           if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
         if (chips.isNotEmpty) Wrap(spacing: 8, runSpacing: 5, children: chips),

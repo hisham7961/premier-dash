@@ -33,18 +33,25 @@ export const heldLeave = (leave, operations) => (leave?.stands
     ? { operations: leave.operations, cadence: leave.cadence.code, weekday: leave.weekday === null ? null : String(leave.weekday), hour: String(leave.hour) }
     : { operations: operations.filter(isAlone).map(({ key }) => key) });
 
-/** What taking up a suggestion asks: how bad and how likely for a risk, who and by when for work. */
-export function acceptFields(suggestion, { severities, likelihoods, people }, { t }) {
+/** What taking up a suggestion asks: for a risk what any risk on record says of itself, for work who and by when. */
+export function acceptFields(suggestion, { severities, likelihoods, evidence_kinds: papers = [], people }, { t }) {
     const words = (key) => t(`legal.officer.suggestions.${key}`);
+    const ofRisk = (key) => t(`legal.risk.form.${key}`);
     const from = (codes, family) => codes.map((value) => ({ value, label: t(`legal.risk.${family}.${value}`) }));
+    const persons = people.map((person) => ({ value: String(person.id), label: calledApart(person) }));
 
     return suggestion?.kind.code === 'risk'
         ? [
             { key: 'severity', type: 'choice', label: words('severity'), required: true, options: from(severities, 'severity') },
             { key: 'likelihood', type: 'choice', label: words('likelihood'), required: true, options: from(likelihoods, 'likelihood') },
+            { key: 'confidence', type: 'share', label: t('legal.risk.confidenceLabel'), hint: ofRisk('confidenceHint') },
+            { key: 'assigned_to', type: 'choice', label: ofRisk('responsible'), options: persons, placeholder: t('legal.risk.unassigned') },
+            { key: 'statutory_deadline', type: 'date', label: t('legal.risk.deadline'), hint: ofRisk('deadlineHint') },
+            { key: 'remediation_plan', type: 'long', label: ofRisk('plan') },
+            { key: 'required_closure_documents', type: 'several', label: ofRisk('neededToClose'), options: from(papers, 'evidenceKind') },
         ]
         : [
-            { key: 'assigned_to', type: 'choice', label: words('who'), options: people.map((person) => ({ value: String(person.id), label: calledApart(person) })) },
+            { key: 'assigned_to', type: 'choice', label: words('who'), options: persons },
             { key: 'target_on', type: 'date', label: words('by') },
         ];
 }

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, progressWidth, formatDateRange, formatList, formatBucket } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatDateRange, formatList, formatBucket } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -47,6 +47,13 @@ test('quantities are trimmed to the places asked for, not reformatted from a flo
     // never grows on its way to the screen. Money arrives already rounded by the server.
     assert.equal(formatNumber('3269.456000', { locale: 'en', decimals: 2 }), '3,269.45');
     assert.equal(formatNumber(null, { locale: 'en' }), '—');
+});
+
+test('a quantity is written with the places that carry a digit', () => {
+    assert.equal(quantityDecimals('3269.000000'), 0);
+    assert.equal(quantityDecimals('2.500000'), 1); // two and a half kilograms, which read as two
+    assert.equal(quantityDecimals('0.123456'), 3);
+    assert.equal(quantityDecimals(null), 0);
 });
 
 test('a progress bar cannot be dragged past either end', () => {

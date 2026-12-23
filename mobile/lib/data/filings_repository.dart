@@ -5,6 +5,7 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 
 class FilingsRepository {
   const FilingsRepository(this._api);
@@ -24,9 +25,12 @@ class FilingsRepository {
 
   // ─── The register ───
 
-  /// One page of an entity's filings, and what is said about all of them.
-  Future<Json> list(int entity, Json query) =>
-      _api.get(_filings, query: {...query, 'legal_entity_id': entity});
+  /// One page of an entity's filings, and what is said about all of them. Of every company the reader
+  /// may open where [entity] is null, with what is said about each apart.
+  Future<Json> list(int? entity, Json query) => _api.get(
+    _filings,
+    query: {...query, if (entity == null) ...everyCompany else 'legal_entity_id': entity},
+  );
 
   /// What the entity owes and has not opened a filing for, with who takes each and on which forms.
   Future<Json> options(int entity) => _data(_api.get('/legal/entities/$entity/filing-options'));

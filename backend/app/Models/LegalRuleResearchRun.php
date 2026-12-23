@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One time somebody asked a model to draft the rules of a place on a subject.
+ * One time a model was asked to draft the rules of a place on a subject, by somebody or by the legal
+ * officer at the cost of whoever stands in `asked_by`.
  *
  * The law belongs to nobody, so the row names no company and everybody who may read the law may read it.
  */
@@ -32,6 +33,7 @@ class LegalRuleResearchRun extends Model
     {
         return [
             'left_out' => 'array',
+            'begun_by_officer' => 'boolean',
             'asked_at' => 'immutable_datetime',
             'started_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',

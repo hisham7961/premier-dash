@@ -37,6 +37,7 @@ import UiField from '../components/UiField.vue';
 import UiSelect from '../components/UiSelect.vue';
 import UiInput from '../components/UiInput.vue';
 import UiModal from '../components/UiModal.vue';
+import { isolateFigures } from '../components/figureText.js';
 import {
     exportsApi,
     reports as reportsApi,
@@ -117,6 +118,8 @@ const inLocale = (object, key) => (object ? (locale.value === 'ar' ? object[`${k
 const label = (entry) => inLocale(entry, 'label') ?? entry?.id ?? '';
 const unavailableReason = computed(() => inLocale(meta.value, 'unavailable_reason'));
 const methodology = computed(() => inLocale(meta.value, 'methodology'));
+/* What is not known about the rows of this period, which no column of theirs can say. */
+const remarks = computed(() => (meta.value?.remarks ?? []).map((said) => said[locale.value === 'ar' ? 'ar' : 'en']));
 
 /*
  * A column this reader's role does not open, named rather than silently absent. The server
@@ -812,6 +815,7 @@ watch(() => filters.analyticsQuery, () => {
                             </UiField>
                         </div>
 
+                        <p v-for="said in remarks" :key="said" class="t-body-sm note">{{ isolateFigures(said) }}</p>
                         <p v-if="methodology" class="t-body-sm note">{{ methodology }}</p>
                         <p v-for="entry in withheldDimensions" :key="entry.id" class="t-body-sm note">{{ entry.text }}</p>
                         <p v-for="(line, index) in columnNotes" :key="index" class="t-body-sm note">{{ line }}</p>

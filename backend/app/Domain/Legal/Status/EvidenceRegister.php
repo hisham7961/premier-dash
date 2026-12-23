@@ -226,6 +226,8 @@ final readonly class EvidenceRegister
             'valid_until' => $evidence->valid_until?->toDateString(),
             'file_sha256' => $evidence->sha256,
             'source_version_id' => $evidence->legal_source_version_id === null ? null : (int) $evidence->legal_source_version_id,
+            // Only where it names one, so that what was put forward before pieces could still reads as it did.
+            ...array_filter(['payment_id' => $evidence->payment_id, 'invoice_id' => $evidence->invoice_id]),
             'said_sha256' => ApprovalDigest::of([
                 'reference' => (string) $evidence->reference,
                 'description' => (string) $evidence->description,

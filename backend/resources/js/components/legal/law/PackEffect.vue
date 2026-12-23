@@ -1,12 +1,13 @@
 <script setup>
 /*
  * What a version would change for the reader's companies: the duties that begin, end or move, and
- * what a new rate would have come to on a company's own past sales.
+ * what each tax would have come to on what a company has on record.
  *
  * Worked out when it is asked for and kept nowhere. Each company stands on its own, and nothing is
  * added up across them.
  */
 import { computed, ref } from 'vue';
+import CostOfChange from './CostOfChange.vue';
 import FigureValue from '../../FigureValue.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
@@ -79,11 +80,15 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
       <section v-for="one in rows" :key="one.key" class="one">
         <h3><bdi>{{ one.name }}</bdi></h3>
         <RowList v-if="one.duties.length > 0" :rows="one.duties" />
-        <p v-if="one.figure" class="money">
-          <span>{{ isolateFigures(t('legal.law.effectMoney', { period: formatDateRange(one.figure.period.from, one.figure.period.to, locale) })) }}</span>
-          <strong><FigureValue :metric="one.figure.total" signed /></strong>
-        </p>
-        <p v-if="one.figure && !hasFigure(one.figure.total)" class="why">{{ isolateFigures(unavailableText(one.figure.total, t, locale)) }}</p>
+        <CostOfChange v-if="one.figure" :figure="one.figure" class="came">
+          <template #total>
+            <p class="money">
+              <span>{{ isolateFigures(t('legal.law.effectMoney', { period: formatDateRange(one.figure.period.from, one.figure.period.to, locale) })) }}</span>
+              <strong><FigureValue :metric="one.figure.total" signed /></strong>
+            </p>
+            <p v-if="!hasFigure(one.figure.total)" class="why">{{ isolateFigures(unavailableText(one.figure.total, t, locale)) }}</p>
+          </template>
+        </CostOfChange>
       </section>
       <NothingYet v-if="rows.length === 0" :text="t('legal.law.effectNone')" />
     </ResourceState>
@@ -94,7 +99,8 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
 .looked { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .one + .one { margin-block-start: 14px; }
 .one h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
-.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 8px 4px 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.came { margin-block-start: 8px; }
+.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 0 4px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .money strong { color: var(--text); }
-.why { margin: 2px 4px 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.why { margin: 0 4px; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

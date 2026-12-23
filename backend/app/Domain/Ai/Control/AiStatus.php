@@ -113,6 +113,11 @@ final class AiStatus
                 // Three answers, not two: null is "nobody has established this", which is why
                 // the router will not route confidential audio to it.
                 'supports_transcription' => $model->supports_transcription,
+                'supports_web_search' => $model->supports_web_search,
+                // As recorded, or saving the form for another reason would empty them.
+                'cost_input_per_million' => $model->cost_input_per_million,
+                'cost_output_per_million' => $model->cost_output_per_million,
+                'cost_per_web_search' => $model->cost_per_web_search,
             ])->all(),
             'profiles' => AiRoutingProfile::query()
                 ->withCount('steps')

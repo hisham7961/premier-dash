@@ -48,6 +48,7 @@ const steps = computed(() => readiness.value.checklist.items.map((step) => ({
             ? t('legal.closing.work.doneBy', { name: asWritten(step.completed_by), date: formatDate(step.completed_at, locale.value) })
             : inLocale(step, 'evidence', locale.value),
         step.evidence_reference && t('legal.closing.work.evidence', { what: asWritten(step.evidence_reference) }),
+        step.held_by && { text: t('legal.closing.work.heldBy', { what: inLocale(step.held_by, 'detail', locale.value) }), tone: 'danger' },
     ],
     quote: step.note,
     state: !step.blocking && !step.complete ? t('legal.closing.work.optional') : null,
@@ -87,7 +88,8 @@ const undo = (step) => ({
   <PageSection :title="t('legal.closing.work.checklist')" :subtitle="progress">
     <RowList :rows="steps">
       <template #acts="{ row }">
-        <UiButton v-if="mayRecord(row.step) && !row.done" variant="secondary" size="sm" @click="dialog.ask(complete(row.step))">{{ t('legal.closing.work.markDone') }}</UiButton>
+        <router-link v-if="mayRecord(row.step) && !row.done && row.step.held_by" :to="{ query: { ...route.query, view: 'figures' } }" replace class="more">{{ t('legal.closing.work.seeChecks') }}</router-link>
+        <UiButton v-else-if="mayRecord(row.step) && !row.done" variant="secondary" size="sm" @click="dialog.ask(complete(row.step))">{{ t('legal.closing.work.markDone') }}</UiButton>
         <UiButton v-else-if="mayRecord(row.step)" variant="ghost" size="sm" @click="dialog.ask(undo(row.step))">{{ t('legal.closing.work.undo') }}</UiButton>
       </template>
     </RowList>

@@ -17,12 +17,25 @@ class Freshness {
   const Freshness({
     required this.state,
     required this.demo,
+    this.name,
+    this.read = true,
     this.dataAsOf,
     this.ageSeconds,
     this.staleModels = const [],
     this.failingModels = const [],
     this.neverSyncedModels = const [],
+    this.accounts = const [],
   });
+
+  /// The Odoo account this is about, or null where it is about the whole answer.
+  final String? name;
+
+  /// False for an account somebody switched off: nothing is due from it, and its figures stand
+  /// as they were last read.
+  final bool read;
+
+  /// The accounts the figures came out of, each for itself.
+  final List<Freshness> accounts;
 
   /// 'fresh' | 'stale' | 'failing' | 'never_synced' | 'unknown', as the API states it.
   final String state;
@@ -45,6 +58,9 @@ class Freshness {
     return Freshness(
       state: '${map['state'] ?? 'unknown'}',
       demo: map['demo'] == true,
+      name: map['name'] as String?,
+      read: map['read'] != false,
+      accounts: ((map['accounts'] as List?) ?? const []).map(Freshness.from).toList(),
       dataAsOf: DateTime.tryParse('${map['data_as_of']}')?.toUtc(),
       ageSeconds: map['age_seconds'] is int ? map['age_seconds'] as int : null,
       staleModels: ((map['stale_models'] as List?) ?? const []).map((m) => '$m').toList(),
@@ -67,6 +83,54 @@ class Freshness {
   /// How many datasets have never been read, when the server named them; null when it only
   /// said the state. Never written as zero — an unnamed count is not a count of none.
   int? get neverSyncedCount => neverSyncedModels.isEmpty ? null : neverSyncedModels.length;
+
+  /// A dataset the server named as late always counts: it was read once and is older than its own
+  /// cadence allows. Where only the state says so, the two graver ones speak for it.
+  bool get isLate => staleModels.isNotEmpty || (state == 'stale' && !isFailing && !isNeverSynced);
+
+  /// What a reader has to be told before they read the figures, in the order it is read.
+  ///
+  /// Together the figures are as old as the oldest account and as reliable as the worst, and that
+  /// alone would let a reader take the fault of one account for a fault of the other. So each
+  /// account speaks for itself, and is named where the figures came out of several. The web draws
+  /// the same ones (`lib/freshness.js`).
+  List<FreshnessWarning> get warnings {
+    final behind = accounts.isEmpty ? [this] : accounts;
+    final demo = [
+      for (final account in behind)
+        if (account.demo) account,
+    ];
+    String? named(Freshness account) => accounts.length > 1 ? account.name ?? '' : null;
+
+    return [
+      if (demo.length == behind.length)
+        FreshnessWarning(FreshnessTrouble.demo, this)
+      else
+        for (final account in demo)
+          FreshnessWarning(FreshnessTrouble.demo, account, account: named(account)),
+      for (final account in behind) ...[
+        if (account.isNeverSynced)
+          FreshnessWarning(FreshnessTrouble.neverSynced, account, account: named(account)),
+        if (account.isFailing)
+          FreshnessWarning(FreshnessTrouble.failing, account, account: named(account)),
+        if (!account.read && account.dataAsOf != null)
+          FreshnessWarning(FreshnessTrouble.switchedOff, account, account: named(account)),
+        if (account.read && account.isLate)
+          FreshnessWarning(FreshnessTrouble.stale, account, account: named(account)),
+      ],
+    ];
+  }
+}
+
+enum FreshnessTrouble { demo, neverSynced, failing, switchedOff, stale }
+
+/// One thing to know about the figures, and the account it is about where there are several.
+class FreshnessWarning {
+  const FreshnessWarning(this.trouble, this.of, {this.account});
+
+  final FreshnessTrouble trouble;
+  final Freshness of;
+  final String? account;
 }
 
 /// The rest of the envelope every analytics response carries.

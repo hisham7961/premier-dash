@@ -8,6 +8,7 @@ import '../../../core/api_client.dart';
 import '../../../core/formats.dart';
 import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -343,10 +344,12 @@ FormSheet detailsSheet(Strings strings, Desk desk, PaperWords words, Json paper)
 FormSheet correctSheet(Strings strings, Desk desk, Json paper, Json row) {
   final read = mapOf(row['value']);
 
-  // Which of its parts a person writes: a number, a day, a name, or a period in its three parts.
+  // Which of its parts a person writes: a number, a day, a name, a period in its three parts, or an
+  // amount with its currency.
   final part = const [
     'date',
     'days',
+    'amount',
     'number',
     'name',
   ].firstWhere(read.containsKey, orElse: () => 'number');
@@ -377,18 +380,27 @@ FormSheet correctSheet(Strings strings, Desk desk, Json paper, Json row) {
           required: true,
         ),
       ],
+      'amount' => [
+        FormAsk.words('amount', shouldBe, required: true, number: true),
+        FormAsk.words('currency', strings('legal.letter.form.currency'), required: true),
+      ],
       _ => [FormAsk.words(part, shouldBe, required: true)],
     },
     send: (answers) =>
         desk.papers.onDocument(idOf(paper['id']), 'values/${row['id']}/confirmation', {
           'value_sha256': row['value_sha256'],
-          'corrected': part == 'days'
-              ? {
-                  'days': int.tryParse('${answers['days']}'.trim()) ?? answers['days'],
-                  'day_type': answers['day_type'],
-                  'runs_from': answers['runs_from'],
-                }
-              : {part: '${answers[part]}'.trim()},
+          'corrected': switch (part) {
+            'days' => {
+              'days': int.tryParse('${answers['days']}'.trim()) ?? answers['days'],
+              'day_type': answers['day_type'],
+              'runs_from': answers['runs_from'],
+            },
+            'amount' => {
+              'amount': figureTyped(answers['amount']),
+              'currency': '${answers['currency']}'.trim().toUpperCase(),
+            },
+            _ => {part: '${answers[part]}'.trim()},
+          },
         }),
   );
 }

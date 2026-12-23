@@ -130,8 +130,9 @@ final class FilingRegisterTest extends TestCase
         $this->opening(['legal_obligation_id' => $inTheNorth->id, 'authority_id' => $northern->id])->assertCreated();
     }
 
+    /** One that is not on Odoo files from its own books, and what their entries do not say is typed by hand. */
     #[Test]
-    public function an_entity_with_no_books_of_its_own_has_nothing_to_file_here(): void
+    public function an_entity_that_is_not_on_odoo_files_from_its_own_books(): void
     {
         // Only an owner sees an entity that no company is linked to.
         $owner = $this->userWith([], [], true);
@@ -139,12 +140,39 @@ final class FilingRegisterTest extends TestCase
         $duty = $this->dutyIn($this->jurisdiction, $planned);
         $this->opening(['legal_obligation_id' => $duty->id], $owner)->assertUnprocessable()->assertJsonPath('problems', ['entity_is_planned']);
 
-        $bare = $this->entityCalled('Formed and not connected');
+        $bare = $this->entityCalled('Formed and not connected', ['functional_currency' => 'KWD']);
         $duty = $this->dutyIn($this->jurisdiction, $bare);
-        $refused = $this->opening(['legal_obligation_id' => $duty->id], $owner)->assertUnprocessable();
-        self::assertSame(['entity_has_no_books'], $refused->json('problems'));
-        self::assertNotEmpty($refused->json('details.0.ar'));
-        self::assertNotSame($refused->json('details.0.ar'), $refused->json('details.0.en'));
+        $books = $this->callAs($owner, 'GET', '/api/v1/legal/entities/'.$bare->id.'/filing-options')->assertOk()->json('data.books');
+        self::assertSame([[null, 'Formed and not connected']], array_map(static fn (array $one): array => [$one['id'], $one['name']], $books));
+
+        // A company's books are no books of an entity that it is not linked to.
+        $this->opening(['legal_obligation_id' => $duty->id, 'company_id' => $this->company->id], $owner)
+            ->assertUnprocessable()->assertJsonPath('problems', ['unknown:company']);
+
+        $filing = $this->opening(['legal_obligation_id' => $duty->id], $owner)->assertCreated()->json('data');
+        self::assertSame([null, 'Formed and not connected'], [$filing['company_id'], $filing['company']]);
+
+        // No entry was ever kept: the lines are unknown, never nought, and a person may type them.
+        $lines = array_column($filing['lines'], null, 'key');
+        self::assertSame([['unavailable', null, true], ['unavailable', null, false]], array_map(
+            static fn (string $key): array => [$lines[$key]['state'], $lines[$key]['value'], $lines[$key]['may_be_typed']], ['output_tax_recorded', 'net_tax_recorded'],
+        ));
+        self::assertNotSame($lines['output_tax_recorded']['why'], $lines['output_tax_recorded']['why_ar']);
+
+        $answers = self::FILINGS.'/'.$filing['id'].'/answers';
+        $this->callAs($owner, 'PUT', $answers, ['answers' => ['net_tax_recorded' => '1']])
+            ->assertUnprocessable()->assertJsonPath('problems', ['not_typed_here:net_tax_recorded']);
+        $this->callAs($owner, 'PUT', $answers, ['answers' => ['output_tax_recorded' => '45.0001']])
+            ->assertUnprocessable()->assertJsonPath('problems', ['answer_not_readable:output_tax_recorded']);
+        $typed = $this->callAs($owner, 'PUT', $answers, ['answers' => ['output_tax_recorded' => '45', 'input_tax_recorded' => '6']])->assertOk()->json('data.lines');
+        $lines = array_column($typed, null, 'key');
+
+        self::assertSame(['45.000', '6.000', '39.000'], array_map(static fn (string $key) => $lines[$key]['value'], ['output_tax_recorded', 'input_tax_recorded', 'net_tax_recorded']));
+        self::assertStringStartsWith('Typed by hand.', $lines['output_tax_recorded']['basis']);
+        self::assertStringStartsWith('مكتوب يدوياً.', $lines['output_tax_recorded']['basis_ar']);
+
+        // Somebody with a company and no word about this entity is not told that it is there.
+        $this->callAs($this->owner, 'GET', self::FILINGS.'/'.$filing['id'])->assertNotFound();
     }
 
     /** Two sets of books are two filings. Nothing here adds them together to make one. */

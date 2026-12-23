@@ -1,6 +1,5 @@
-/// What a person does about a risk from a sheet: records it, adds what shows it, confirms it, gives
-/// somebody the work, works out its penalty from a rule, and asks for it to be closed or answers
-/// whoever asked.
+/// What a person does about a risk from a sheet: confirms it, gives somebody the work, works out its
+/// penalty from a rule, and asks for it to be closed or answers whoever asked.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -19,135 +18,10 @@ import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'risk_words.dart';
 
-RisksRepository risksOf(Desk desk) => RisksRepository(desk.auth.api, desk.entityId);
+RisksRepository risksOf(Desk desk) => RisksRepository(desk.auth.api, desk.listed);
 
 /// Several lines somebody writes, long enough to be read as they are written.
 const _lines = 3;
-
-// ─── A risk ───
-
-/// Something has gone wrong or may: what, how bad, and who is on it.
-FormSheet recordRiskSheet(
-  Strings strings,
-  Desk desk, {
-  required List<Json> places,
-  required List<Json> people,
-  required String currency,
-}) => FormSheet(
-  title: strings('legal.risk.record'),
-  body: strings('legal.risk.form.intro'),
-  action: strings('legal.risk.form.save'),
-  held: {'provenance': 'observed', 'detected_on': today()},
-  asks: (answers) => [
-    ...bothAsks(strings, 'title', strings('legal.risk.form.title'), required: true),
-    ...bothAsks(
-      strings,
-      'description',
-      strings('legal.risk.form.description'),
-      required: true,
-      lines: _lines,
-    ),
-    FormAsk.choice(
-      'severity',
-      strings('legal.risk.form.severity'),
-      worded(severities, (one) => strings('legal.risk.severity.$one')),
-      required: true,
-    ),
-    FormAsk.choice(
-      'likelihood',
-      strings('legal.risk.form.likelihood'),
-      worded(likelihoods, (one) => strings('legal.risk.likelihood.$one')),
-      required: true,
-    ),
-    FormAsk.choice(
-      'provenance',
-      strings('legal.risk.form.source'),
-      worded(evidenceSources, (one) => strings('legal.risk.source.$one')),
-      required: true,
-    ),
-    FormAsk.day('detected_on', strings('legal.risk.form.detectedOn'), required: true),
-    FormAsk.day(
-      'statutory_deadline',
-      strings('legal.risk.deadline'),
-      hint: strings('legal.risk.form.deadlineHint'),
-    ),
-    FormAsk.choice(
-      'responsible_user_id',
-      strings('legal.risk.form.responsible'),
-      peopleChoices(people),
-    ),
-    FormAsk.yes('more', strings('legal.risk.form.more')),
-    if (answers['more'] == true) ...[
-      FormAsk.choice('jurisdiction_id', strings('legal.risk.place'), placeChoices(strings, places)),
-      FormAsk.words(
-        'confidence',
-        strings('legal.risk.confidenceLabel'),
-        hint: strings('legal.risk.form.confidenceHint'),
-        number: true,
-      ),
-      FormAsk.choice(
-        'penalty_basis',
-        strings('legal.risk.form.amountKnown'),
-        worded(const [
-          'actual',
-          'confirmed',
-          'assumed',
-        ], (one) => strings('legal.risk.penaltyBasis.$one')),
-        hint: strings('legal.risk.form.amountHint'),
-      ),
-      if (answers['penalty_basis'] != null)
-        amountAsk(
-          strings,
-          'penalty_amount',
-          strings('legal.risk.penalty'),
-          currency: currency,
-          required: true,
-        ),
-      FormAsk.words('remediation_plan', strings('legal.risk.form.plan'), lines: _lines),
-      pickAsk(
-        'required_closure_documents',
-        strings('legal.risk.form.neededToClose'),
-        worded(evidenceKinds, (one) => strings('legal.risk.evidenceKind.$one')),
-      ),
-    ],
-  ],
-  send: (answers) {
-    // What was written behind "more" and then put away again is not sent.
-    final more = answers['more'] == true;
-    final sure = more ? figureTyped(answers['confidence']) : '';
-
-    return risksOf(desk).record({
-      ...saidOf(answers, const [
-        'title',
-        'title_ar',
-        'description',
-        'description_ar',
-        'severity',
-        'likelihood',
-        'provenance',
-        'detected_on',
-        'statutory_deadline',
-      ]),
-      ...numbersOf(answers, const ['responsible_user_id']),
-      if (more) ...{
-        ...numbersOf(answers, const ['jurisdiction_id']),
-        ...saidOf(answers, const [
-          'penalty_basis',
-          'remediation_plan',
-          'required_closure_documents',
-        ]),
-        if (answers['penalty_basis'] != null)
-          ...amountOf(answers, 'penalty_amount', 'penalty_currency'),
-        // Asked for as a percentage and kept as a part of one.
-        if (sure.isNotEmpty)
-          'confidence': switch (num.tryParse(sure)) {
-            final percent? => percent / 100,
-            null => sure,
-          },
-      },
-    });
-  },
-);
 
 /// Where a risk that is still open stands. Ending it is a request of its own.
 FormSheet handleRiskSheet(Strings strings, Desk desk, Json risk) => FormSheet(
@@ -175,42 +49,7 @@ FormSheet handleRiskSheet(Strings strings, Desk desk, Json risk) => FormSheet(
   },
 );
 
-// ─── What shows it, and who confirms it ───
-
-FormSheet evidenceSheet(Strings strings, Desk desk, Json risk) => FormSheet(
-  title: strings('legal.risk.evidence.add'),
-  action: strings('legal.risk.evidence.attach'),
-  held: const {'provenance': 'observed'},
-  asks: (_) => [
-    FormAsk.choice(
-      'kind',
-      strings('legal.risk.evidence.kind'),
-      worded(evidenceKinds, (one) => strings('legal.risk.evidenceKind.$one')),
-      required: true,
-    ),
-    FormAsk.choice(
-      'provenance',
-      strings('legal.risk.evidence.source'),
-      worded(evidenceSources, (one) => strings('legal.risk.source.$one')),
-      required: true,
-    ),
-    FormAsk.words(
-      'reference',
-      strings('legal.risk.evidence.reference'),
-      hint: strings('legal.risk.evidence.referenceHint'),
-      required: true,
-    ),
-    FormAsk.words('description', strings('legal.risk.evidence.says'), lines: _lines),
-  ],
-  send: (answers) async {
-    await risksOf(desk).addEvidence(
-      idOf(risk['id']),
-      saidOf(answers, const ['kind', 'provenance', 'reference', 'description']),
-    );
-
-    return true;
-  },
-);
+// ─── Who confirms it ───
 
 /// Saying that it is so, or that an authority has decided it. [standing] is `established` or
 /// `determined`.
@@ -359,18 +198,20 @@ String closingSentence(Strings strings, Json risk) {
 /// What this reader can do about the closing of a risk now.
 ///
 /// What a second person agrees to is the evidence as it stood, so an answer the evidence has moved
-/// away from closes nothing and has to be asked for again.
+/// away from closes nothing and has to be asked for again. Whoever lowered a confirmed breach from
+/// critical neither asks for its closing nor closes it.
 ({bool ask, bool answer, bool close}) closingSteps(Desk desk, Json risk) {
   final closure = mapOf(risk['closure']);
   final (state, moved) = (closure['state'], closure['moved'] != null);
+  final mayEnd = desk.mayOblige && closure['you_lowered_it'] != true;
 
   return (
     ask:
-        desk.mayOblige &&
+        mayEnd &&
         state != 'closed' &&
         (moved || const {'not_asked', 'refused', 'lapsed'}.contains(state)),
     answer: closure['may_decide'] == true && state == 'waiting' && !moved,
-    close: desk.mayOblige && state == 'approved' && !moved,
+    close: mayEnd && state == 'approved' && !moved,
   );
 }
 

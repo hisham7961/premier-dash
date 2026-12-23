@@ -105,6 +105,17 @@ export const stillNeeded = (fields, values) => shownFields(fields, values)
     .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
     .map(({ label }) => label);
 
+/** One value as it is compared: `1000`, `"1000.000"` and `1000.0` are one amount. */
+function plainly(value) {
+    if (Array.isArray(value)) return [...value].map(String).sort().join();
+    const said = String(value ?? '').trim();
+
+    return /^[+-]?\d+\.\d+$/.test(said) ? said.replace(/\.?0+$/, '') : said;
+}
+
+/** What of a body differs from what the form opened with, for a request that leaves the rest as it is. */
+export const whatChanged = (body, held) => Object.fromEntries(Object.entries(body).filter(([key, value]) => plainly(value) !== plainly(held[key])));
+
 /** A percentage as a part of one, or as it was typed where it is no figure. */
 const partOfOne = (percent) => (percent === '' || !Number.isFinite(Number(percent)) ? percent : Number(percent) / 100);
 

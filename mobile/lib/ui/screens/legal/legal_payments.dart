@@ -1,5 +1,5 @@
 /// The legal costs a cash-flow statement knows of: an adviser's fee, a renewal, a court fee somebody
-/// agreed to and has not paid.
+/// agreed to and has not paid, and a fine an authority set that is still to be paid.
 ///
 /// They are on no bill, so they are counted with the assumptions. One that is listed and not counted
 /// says why.
@@ -75,7 +75,8 @@ class _Cost extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final amount = Metric.from(one['amount']);
-    final day = {'date': dayOf(strings, one['on'])};
+    // One nobody recorded a day for is owed all the same, and stands in no balance.
+    final day = one['on'] == null ? strings('legal.risk.noDeadline') : dayOf(strings, one['on']);
     final entity = inLanguage(strings, one['entity'], one['entity_ar']);
 
     return RecordRow(
@@ -86,8 +87,8 @@ class _Cost extends StatelessWidget {
         Fact(
           strings('cashFlow.tax.due'),
           one['placement'] == 'before_the_statement_begins'
-              ? strings('cashFlow.supposed.before', day)
-              : day['date']!,
+              ? strings('cashFlow.supposed.before', {'date': day})
+              : day,
         ),
         AmountLine(strings('cashFlow.tax.amount'), amount),
         AmountLine(

@@ -32,7 +32,9 @@
 /// alone, as a parity exception recorded in `docs/v3/FEATURE_PARITY_MATRIX.md`. Odoo
 /// itself is read-only platform-wide and nothing here changes that: not one request this screen
 /// makes causes an outbound call to the owner's server. The only reads that do — `test` and the
-/// capability probe — are deliberately not offered.
+/// capability probe — are deliberately not offered. What Odoo changed since the last reading, and a
+/// comparison with what is kept here, are begun from the two screens the synchronisation card leads
+/// to: they use the key the server holds and send none.
 ///
 /// So what a reader gets on a phone is the answer to the questions the owner actually asked:
 /// what is connected, which companies are under which account, whose key is about to expire,
@@ -61,6 +63,11 @@ import '../../theme/app_theme.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'account_pieces.dart';
+import 'account_sync_screen.dart';
+import 'comparison_screen.dart';
+import 'legal/act_sheet.dart' show openPage;
+import 'legal/compliance_pieces.dart' show LinkLine;
 
 class OdooAccountsScreen extends StatefulWidget {
   const OdooAccountsScreen({super.key, required this.auth, this.requestedAccountId});
@@ -297,14 +304,11 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           // P2: which protocol and which Odoo version this account speaks. Read-only here —
           // choosing one decides how this server talks to somebody else's accounting system,
           // and that decision costs the password again, which this screen does not ask for.
-          _ProtocolCard(
-            account: selected,
-            diagnosis: _detailsFor == selected.id ? _diagnosis : null,
-          ),
+          _ProtocolCard(account: selected),
           const SizedBox(height: 14),
           _CapabilityCard(diagnosis: _diagnosis),
           const SizedBox(height: 14),
-          _SyncCard(account: selected, diagnosis: _diagnosis),
+          _SyncCard(account: selected, diagnosis: _diagnosis, auth: widget.auth),
           const SizedBox(height: 14),
           _ModelsCard(
             // Only ever this account's own answer: `_detailsFor` is the account the two
@@ -592,9 +596,19 @@ class _HostCard extends StatelessWidget {
           // The server's own sentence, in the reader's own language. A wording of this app's own
           // would be a second sentence free to drift from the rule it describes.
           Text(
-            Localizations.localeOf(context).languageCode == 'ar' ? host.messageAr : host.message,
+            strings.isArabic ? host.messageAr : host.message,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
           ),
+          // The other yes: whether this installation may reach the address at all, and who said so.
+          if ((strings.isArabic ? host.reachAr : host.reach) case final reach
+              when reach.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ProseText(
+              reach,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: host.reachable == false ? colors.warning : colors.muted),
+            ),
+          ],
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,70 +683,18 @@ class _KeyCard extends StatelessWidget {
   }
 }
 
-/// What the last check said, and whether this account's breaker is open.
+/// How this account is doing, what it last met with, and until when it is left alone after failures.
 class _HealthCard extends StatelessWidget {
   const _HealthCard({required this.account});
 
   final OdooAccount account;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final health = account.health;
-    final state = health.state;
-
-    final tone = switch (state) {
-      'healthy' => colors.positive,
-      'degraded' => colors.warning,
-      'failing' => colors.negative,
-      _ => colors.muted,
-    };
-
-    return SectionCard(
-      title: strings('odoo.health'),
-      trailing: StatusChip(
-        // The server's own word where this app has a sentence for it, and the word itself
-        // where it does not — a state nobody has translated should read as the state, not as
-        // `odoo.states.whatever`.
-        state == null ? strings('odoo.healthUnchecked') : strings.or('odoo.states.$state', state),
-        tone: tone,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            health.checkedAt == null
-                ? strings('odoo.healthUnchecked')
-                : strings('odoo.healthCheckedAt', {'date': formats.dateTime(health.checkedAt)}),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          if (health.consecutiveFailures > 0) ...[
-            const SizedBox(height: 8),
-            _Fact(
-              label: strings('odoo.healthFailures'),
-              value: formats.count(health.consecutiveFailures),
-            ),
-          ],
-          if (health.circuitState == 'open') ...[
-            const SizedBox(height: 8),
-            StatusChip(strings('odoo.circuitOpen'), tone: colors.negative),
-          ],
-          if (health.lastError case final error? when error.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            // Already through `Redactor::string` on the server, which is what makes it
-            // printable at all: it is the one line on the card that says why an account
-            // stopped reading, and without it a failing account is a red chip and a shrug.
-            Text(
-              error,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.negative),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SectionCard(
+    title: Strings.of(context)('odoo.health'),
+    trailing: AccountHealthChip(account.health.state),
+    child: AccountHealthNote(account.health, evidence: true),
+  );
 }
 
 /// What this account was last SHOWN to be able to do, rung by rung.
@@ -754,19 +716,15 @@ class _HealthCard extends StatelessWidget {
 /// asked, and what the owner pinned — because the state worth seeing is the three disagreeing. A
 /// single line saying "Odoo 19" would hide whether that was detected or assumed.
 class _ProtocolCard extends StatelessWidget {
-  const _ProtocolCard({required this.account, required this.diagnosis});
+  const _ProtocolCard({required this.account});
 
   final OdooAccount account;
-  final Map<String, dynamic>? diagnosis;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
-
-    // The series the server reported about itself, where a test has read one.
-    final detectedSeries = mapOf(diagnosis?['server'])['series'] as String?;
 
     final rows = <(String, String)>[
       (
@@ -787,7 +745,7 @@ class _ProtocolCard extends StatelessWidget {
       ),
       (
         strings('odoo.protocol.detectedSeries'),
-        detectedSeries ?? strings('odoo.protocol.neverProbed'),
+        account.series ?? strings('odoo.protocol.neverProbed'),
       ),
       (
         strings('odoo.protocol.configuredSeries'),
@@ -1014,9 +972,10 @@ class _CompaniesCard extends StatelessWidget {
 /// languages, because the alternative is a second place to keep the Arabic in step with the rule
 /// it describes.
 class _SyncCard extends StatelessWidget {
-  const _SyncCard({required this.account, this.diagnosis});
+  const _SyncCard({required this.account, required this.auth, this.diagnosis});
 
   final OdooAccount account;
+  final AuthController auth;
 
   /// The server's answer to *what is wrong with this account*, or null where none arrived.
   final Map<String, dynamic>? diagnosis;
@@ -1088,11 +1047,14 @@ class _SyncCard extends StatelessWidget {
               strings.plural('odoo.diagnosis.nDatasets', (worst['datasets'] as num?)?.toInt() ?? 0),
               style: text.bodySmall?.copyWith(color: colors.muted),
             ),
-            const SizedBox(height: 4),
-            Text(
-              '${strings('odoo.diagnosis.whatToDo')}: ${_said(context, worst['fix'])}',
-              style: text.bodySmall,
-            ),
+            // Said once: what stands in the way of the whole account is on its health already.
+            if (mapOf(worst['title'])['en'] != account.health.title['en']) ...[
+              const SizedBox(height: 4),
+              Text(
+                '${strings('odoo.diagnosis.whatToDo')}: ${_said(context, worst['fix'])}',
+                style: text.bodySmall,
+              ),
+            ],
             if (evidence.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(evidence, style: text.bodySmall?.copyWith(color: colors.muted)),
@@ -1114,6 +1076,17 @@ class _SyncCard extends StatelessWidget {
               color: account.unresolvedErrors == 0 ? colors.muted : colors.warning,
             ),
           ),
+          if (mayWatchAccounts(auth.user)) ...[
+            const SizedBox(height: 6),
+            LinkLine(
+              strings('accountSync.open'),
+              () => openPage<void>(context, AccountSyncScreen(auth: auth, accountId: account.id)),
+            ),
+            LinkLine(
+              strings('accountSync.compare'),
+              () => openPage<void>(context, ComparisonScreen(auth: auth, accountId: account.id)),
+            ),
+          ],
         ],
       ),
     );

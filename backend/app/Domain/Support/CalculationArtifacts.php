@@ -48,7 +48,7 @@ final class CalculationArtifacts
         array $recordReferences = [],
         ?User $by = null,
     ): CalculationArtifact {
-        $book = self::whose($book);
+        $book = Book::of($book);
         $key = self::key($kind, $book, $subject, $metricIds, $scope, $engineVersion, $rulePackVersions, $asOf);
         $bytes = CanonicalJson::encode($payload);
         $digest = hash('sha256', $bytes);
@@ -89,7 +89,7 @@ final class CalculationArtifacts
      */
     public function holding(Book|int $book, string $subject, string $payloadDigest): ?CalculationArtifact
     {
-        return self::whose($book)->narrow(CalculationArtifact::query())
+        return Book::of($book)->narrow(CalculationArtifact::query())
             ->where('subject', '=', $subject)
             ->where('payload_digest', '=', $payloadDigest)
             ->orderByDesc('id')
@@ -115,7 +115,7 @@ final class CalculationArtifacts
         return CanonicalJson::digest([
             'kind' => $kind,
             // Of a company what it always said, so that nothing already stored has another key.
-            ...self::whose($book)->named(),
+            ...Book::of($book)->named(),
             'subject' => $subject,
             'metric_ids' => $metricIds,
             'scope' => $scope,
@@ -123,10 +123,5 @@ final class CalculationArtifacts
             'rule_pack_versions' => $rulePackVersions,
             'as_of' => $asOf?->getTimestamp(),
         ]);
-    }
-
-    private static function whose(Book|int $book): Book
-    {
-        return is_int($book) ? Book::ofCompany($book) : $book;
     }
 }
