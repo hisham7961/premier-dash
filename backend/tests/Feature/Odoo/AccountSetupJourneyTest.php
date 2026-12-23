@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Sync\AccountCheck;
 use App\Jobs\RunOdooSyncCycle;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use Closure;
@@ -222,28 +223,43 @@ final class AccountSetupJourneyTest extends TestCase
     {
         $this->odoo = self::seventeen();
         $id = $this->anAccountWithAKey();
-        $ask = fn (array $with = []): TestResponse => $this->postJson("/api/v1/admin/odoo/$id/protocol", ['detect' => true] + $with)->assertOk();
-        $said = static fn (TestResponse $answer): array => array_column($answer->json('data.protocol_answers'), 'state', 'protocol');
-
-        $this->tested($id)->assertStatus(502)->assertJsonPath('meta.failure.category', 'protocol_not_there');
-        self::assertSame(['17.0', 17], [$this->account($id)->server_series, $this->account($id)->server_major]);
+        $answers = static fn (TestResponse $said): array => array_column($said->json('data.protocol_answers'), 'state', 'protocol');
 
         // Without what the older ones sign in with they are not asked, and what is missing is said.
-        $answer = $ask();
-        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'not_asked', 'xmlrpc' => 'not_asked'], $said($answer));
-        self::assertSame(['database_name', 'auth_login'], $answer->json('data.protocol_answers.1.missing'));
-        self::assertNull($answer->json('meta.detection.detected'));
-        self::assertSame('json2', $this->account($id)->protocol);
+        $said = $this->tested($id)->assertStatus(502)->assertJsonPath('meta.failure.category', 'protocol_not_there');
+        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'not_asked', 'xmlrpc' => 'not_asked'], $answers($said));
+        self::assertSame(['database_name', 'auth_login'], $said->json('data.protocol_answers.1.missing'));
+        self::assertSame(['json2', '17.0'], [$this->account($id)->protocol, $this->account($id)->server_series]);
+        self::assertSame('credential', $this->next($id));
 
+        $this->postJson("/api/v1/admin/odoo/$id/protocol", ['auth_login' => 'reader@example.test'])->assertOk()
+            ->assertJsonPath('data.protocol_answers', []);
+        self::assertSame('database_name', $this->next($id));
         $this->patchJson("/api/v1/admin/odoo/$id", ['database_name' => 'books'])->assertOk();
-        $answer = $ask(['auth_login' => 'reader@example.test']);
-        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'answers', 'xmlrpc' => 'refuses'], $said($answer));
-        $answer->assertJsonPath('meta.detection.switched', true)->assertJsonPath('data.protocol', 'jsonrpc')->assertJsonPath('data.protocol_mode', 'automatic');
 
-        $this->tested($id)->assertOk()->assertJsonPath('meta.capabilities_verified', true)->assertJsonPath('meta.read_only_verified', false);
-        // Its user was asked of what it may do in the words this version has for it.
+        // Nobody chose the protocol, so the test finds the one this server has and goes on in it.
+        $said = $this->tested($id)->assertOk()->assertJsonPath('meta.capabilities_verified', true);
+        self::assertSame(['json2' => 'not_there', 'jsonrpc' => 'answers', 'xmlrpc' => 'refuses'], $answers($said));
+        self::assertSame(['jsonrpc', 'automatic'], [$this->account($id)->protocol, $this->account($id)->protocol_mode]);
+        self::assertStringContainsString('JSON-RPC', (string) $said->json('meta.note'));
+        self::assertSame('jsonrpc', AuditLog::query()->where('action', 'odoo.connection_tested')->latest('id')->firstOrFail()->context['protocol_to']);
+
+        // And its user was asked what it may do in the words this version has for it.
         self::assertNotNull($this->account($id)->verified_at);
         self::assertSame('activated', $this->next($id));
+    }
+
+    /** Whoever chose a protocol is told that it is not there. Nobody's choice is changed for them. */
+    #[Test]
+    public function a_protocol_that_was_chosen_is_left_as_it_was_chosen(): void
+    {
+        $this->odoo = self::seventeen();
+        $id = $this->anAccountWithAKey();
+        $this->patchJson("/api/v1/admin/odoo/$id", ['database_name' => 'books'])->assertOk();
+        $this->postJson("/api/v1/admin/odoo/$id/protocol", ['protocol' => 'json2', 'protocol_mode' => 'manual', 'auth_login' => 'reader@example.test'])->assertOk();
+
+        $this->tested($id)->assertStatus(502)->assertJsonPath('meta.failure.category', 'protocol_not_there');
+        self::assertSame('json2', $this->account($id)->protocol);
     }
 
     #[Test]

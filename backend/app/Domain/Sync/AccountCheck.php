@@ -8,6 +8,8 @@ use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\OdooProtocol;
+use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
 use App\Domain\Odoo\ServerIdentity;
@@ -39,18 +41,26 @@ final readonly class AccountCheck
 
     public const DONE = 'done';
 
-    public function __construct(private ProviderFactory $providers) {}
+    public function __construct(private ProviderFactory $providers, private ProtocolProbe $protocols) {}
 
     /**
      * Ask, and keep what was answered.
      *
-     * @return array{ladder: CapabilityLadder, result: ?array<string, mixed>, demo: bool} the transcript is null where nobody was signed in
+     * @return array{ladder: CapabilityLadder, result: ?array<string, mixed>, demo: bool, moved_from: ?string} the transcript is null where nobody was signed in, and the last one is the protocol the account spoke before, where this moved it
      */
     public function run(OdooConnection $connection): array
     {
         $provider = $this->providers->for($connection->towardsItsServer());
         $demo = $provider->isDemo();
-        $ladder = CapabilityLadder::probe($provider)->withSynchronisation(self::hasSynchronised($connection));
+        $ladder = CapabilityLadder::probe($provider);
+        $movedFrom = $demo ? null : $this->movedFrom($connection, $ladder);
+
+        if ($movedFrom !== null) {
+            $provider = $this->providers->for($connection->towardsItsServer());
+            $ladder = CapabilityLadder::probe($provider);
+        }
+
+        $ladder = $ladder->withSynchronisation(self::hasSynchronised($connection));
         $result = $ladder->signedIn() ? $provider->testConnection() : null;
         $now = CarbonImmutable::now();
 
@@ -84,7 +94,34 @@ final readonly class AccountCheck
             RefreshOdooCapabilities::dispatch($connection->id, null, true);
         }
 
-        return ['ladder' => $ladder, 'result' => $result, 'demo' => $demo];
+        return ['ladder' => $ladder, 'result' => $result, 'demo' => $demo, 'moved_from' => $movedFrom];
+    }
+
+    /**
+     * An account in automatic mode is read in what its server has. Where the protocol it was asked in is
+     * not there, the others are asked, and it moves to the first that lets it in. Where none does, what
+     * each of them lacks is on record for whoever looks next.
+     *
+     * @return ?string the protocol it spoke until now, or null where it stays
+     */
+    private function movedFrom(OdooConnection $connection, CapabilityLadder $ladder): ?string
+    {
+        if ($ladder->category() !== 'protocol_not_there' || $connection->protocol_mode !== OdooProtocol::AUTOMATIC) {
+            return null;
+        }
+
+        $was = (string) $connection->protocol;
+
+        if (! $this->protocols->refresh($connection)['switched']) {
+            return null;
+        }
+
+        self::forget($connection, onlyTheProtocol: true);
+        Log::channel('odoo')->info('account.moved_to_another_protocol', [
+            'connection_id' => $connection->id, 'from' => $was, 'to' => $connection->protocol,
+        ]);
+
+        return $was;
     }
 
     /** Whether there is a server at the address, whatever it said: also one that did not know the question. */

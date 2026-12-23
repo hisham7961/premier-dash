@@ -55,6 +55,7 @@ return [
     // What the connection test says beside its answer.
     'test' => [
         'answered_by_the_demo' => 'No API key is installed for this account, so the demo data answered. Your Odoo server was not contacted.',
+        'moved' => 'This Odoo does not have :from, so the account is now read over :to.',
         'reading' => 'Odoo answered. Its companies and what this account\'s user may do are being read now, which takes a minute or two.',
         'unfinished' => 'What should have been read after the last test has not arrived. Check that the background work of this platform is running, then test the connection again.',
     ],
@@ -103,9 +104,11 @@ return [
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',
             'the_installed_key_has_expired' => 'The installed key has expired. Odoo 19 issues keys for at most three months; install a new one.',
+            'this_odoo_signs_in_with_a_login' => 'This version of Odoo is read with the login of the user the key belongs to, and none is on record. Give it under Protocol and version.',
             'a_database_name_is_set' => 'A database name is set and will be sent with each request.',
+            'this_odoo_signs_in_with_a_database_name' => 'This version of Odoo is read with the name of its database, and none is on record. Enter it in this account\'s settings.',
             'this_installation_needs_no_database_name' => 'No database name is needed. Most Odoo installations serve one database and do not ask for it.',
-            'no_successful_live_call_has_been_made' => 'No live call has succeeded yet, so the server’s version is unknown.',
+            'no_successful_live_call_has_been_made' => 'No test of this connection has succeeded yet.',
             'what_this_server_exposes_has_not_been_detected' => 'What this server offers, model by model, has not been read yet.',
             'read_only_access_has_not_been_confirmed_against_this_server' => 'Odoo has not said yet what this account\'s user may do. Test the connection: the answer is read right after it.',
             'the_odoo_user_may_change_records' => 'The Odoo user of this account may change records. This platform changes nothing in Odoo, but anybody who had the key could. Take the rights to write, create and delete away from that user in Odoo, then test the connection again.',

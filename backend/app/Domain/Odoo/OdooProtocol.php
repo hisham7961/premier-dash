@@ -71,6 +71,9 @@ final class OdooProtocol
      */
     public const ALL = [self::JSON2, self::JSONRPC, self::XMLRPC];
 
+    /** What each is called, in either language. */
+    public const NAMES = [self::JSON2 => 'JSON-2', self::JSONRPC => 'JSON-RPC', self::XMLRPC => 'XML-RPC'];
+
     /** The protocol used when nobody has chosen and nothing has been detected. */
     public const DEFAULT = self::JSON2;
 
@@ -199,6 +202,22 @@ final class OdooProtocol
             self::existsIn($protocol, $said ?? $typed) ? null : 'the_endpoint_does_not_exist_in_this_series:'.$protocol.':'.($said ?? $typed),
             $said === null || $typed === null || $said === $typed ? null : 'the_version_typed_is_not_the_one_the_server_says:'.$typed.':'.$said,
         ]));
+    }
+
+    /**
+     * What this account signs in with, by the protocol it speaks. Where its server says it does not have
+     * that one, it can only be read over an older one, so what those need is what is missing. A version
+     * that was typed does not count here: a mistyped one must not hold up an account that is being read.
+     *
+     * @return list<string>
+     */
+    public static function signsInWith(OdooConnection $connection): array
+    {
+        $protocol = $connection->protocol ?? self::DEFAULT;
+
+        return self::requires(
+            self::existsIn($protocol, $connection->server_series) ? $protocol : self::JSONRPC,
+        );
     }
 
     /** Whether a pairing is refused outright rather than merely untested. */

@@ -850,7 +850,7 @@ final class OdooConnectionController extends Controller
         $request->validate(['confirm' => ['required', 'accepted']]);
 
         try {
-            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo] = $check->run($connection);
+            ['ladder' => $ladder, 'result' => $result, 'demo' => $demo, 'moved_from' => $movedFrom] = $check->run($connection);
         } catch (Throwable $e) {
             $said = Redactor::string($e->getMessage());
             $connection->forceFill([
@@ -877,6 +877,7 @@ final class OdooConnectionController extends Controller
             'series' => $identity->series,
             'support' => $identity->support(),
             ...($demo ? ['answered_by' => 'demo'] : []),
+            ...($movedFrom === null ? [] : ['protocol_from' => $movedFrom, 'protocol_to' => $connection->protocol]),
         ]);
 
         return response()->json([
@@ -884,9 +885,13 @@ final class OdooConnectionController extends Controller
             'meta' => [
                 'result' => $result,
                 'read_only_verified' => $connection->isVerified(),
-                // Said in the reader's language: nobody was asked, or the rest is being read now.
+                // Said in the reader's language: nobody was asked, the account is read over another
+                // protocol than before, or the rest is being read now.
                 'warning' => $demo ? __('odoo.test.answered_by_the_demo') : null,
-                'note' => AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                'note' => implode(' ', array_filter([
+                    $movedFrom === null ? null : __('odoo.test.moved', ['from' => OdooProtocol::NAMES[$movedFrom], 'to' => OdooProtocol::NAMES[$connection->protocol]]),
+                    AccountCheck::progress($connection) === AccountCheck::READING ? __('odoo.test.reading') : null,
+                ])) ?: null,
                 'server' => $identity->toArray(),
                 // What was actually shown to work, rung by rung, and which rung stopped it. Nothing of
                 // the kind where the demo dataset answered: it shows nothing about a server.
@@ -1649,6 +1654,7 @@ final class OdooConnectionController extends Controller
             // What each of them answered then, and what stands against the present choice.
             'protocol_answers' => ProtocolAnswers::of($connection),
             'protocol_problems' => OdooProtocol::problemsOf($connection),
+            'signs_in_with' => OdooProtocol::signsInWith($connection),
             'configured_series' => $connection->configured_series,
             'auth_login' => $connection->auth_login,
             'is_demo' => $connection->isMock(),
