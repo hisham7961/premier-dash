@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\DocumentsThere;
@@ -18,12 +19,15 @@ use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxComputation;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\User;
 use InvalidArgumentException;
 
 /**
@@ -84,6 +88,13 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
     public function onProfit(Company $book, string $from, string $to): TaxComputation
     {
         return $this->of(CorporateTaxComputation::KIND, $book, $from, $to);
+    }
+
+    public function withheldFrom(User $reader): ?Metric
+    {
+        $missing = ReportCatalogue::get(CorporateTaxComputation::KIND)->whatIsMissing($reader);
+
+        return $missing === null ? null : TaxDisclosure::withheld($missing, $reader);
     }
 
     /**
