@@ -65,7 +65,8 @@ class EntitiesScreen extends StatelessWidget {
       if (subject.every) return [CompaniesFound(auth: auth, filters: filters, every: true)];
 
       final desk = CompanyDesk.of(auth, filters, subject);
-      final list = fromTheList
+      // One company is no list.
+      final list = fromTheList || listOf(subject.directory['data']).length < 2
           ? null
           : () => openAndReturn(context, CompaniesScreen(auth: auth, filters: filters));
 
@@ -87,8 +88,7 @@ class EntitiesScreen extends StatelessWidget {
                     label: nameOf(Strings.of(context), desk.company) ?? '',
                   ),
                 ),
-                // One company is no list.
-                if (list != null && listOf(subject.directory['data']).length > 1)
+                if (list != null)
                   TextButton.icon(
                     onPressed: list,
                     icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
@@ -641,7 +641,7 @@ class _Everyone extends StatelessWidget {
 
   final Json meta;
 
-  /// The list of them. Null where it is behind this page already.
+  /// The list of them. Null where there is none, or where it is behind this page already.
   final VoidCallback? onList;
 
   /// Null where this reader enters no company.
