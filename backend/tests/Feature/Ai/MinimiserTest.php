@@ -94,6 +94,20 @@ final class MinimiserTest extends TestCase
         }
     }
 
+    /** A number that names somebody is taken where it stands by itself, and never out of the middle of a figure. */
+    #[Test]
+    public function a_number_that_names_somebody_leaves_the_figures_whole(): void
+    {
+        $minimiser = new Minimiser;
+        $minimiser->learn('registration', 1, '100234');
+
+        $outbound = $minimiser->apply('Number 100234 owes 100234.500 of 1002345.000 KWD, on file as "100234".');
+
+        $this->assertSame('Number [[R1]] owes 100234.500 of 1002345.000 KWD, on file as "[[R1]]".', $outbound);
+        $this->assertSame([], $minimiser->surviving($outbound));
+        $this->assertSame(['100234'], $minimiser->surviving('on file as 100234.'));
+    }
+
     #[Test]
     public function the_same_entity_is_always_the_same_token(): void
     {
