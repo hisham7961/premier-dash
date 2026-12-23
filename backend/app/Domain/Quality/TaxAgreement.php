@@ -47,12 +47,14 @@ interface TaxAgreement
      * be empty: then whatever was compared agrees. In `without` are the companies nothing could be asked
      * about, `turned_off` counts those of whose taxes one or more were left aside because the page that shows
      * it is turned off, and `left_out` the taxes there was no room for in one answer. `companies` leaves out
-     * those with nothing else but what is turned off.
+     * those with nothing else but what is turned off. `withheld` counts those whose tax this reader may not
+     * be told, though they may see it of another: they stand in none of the others.
      *
      * @param  list<int>  $companyIds
      * @return array{
      *     companies: int,
      *     turned_off: int,
+     *     withheld: int,
      *     taxes: list<array{
      *         company: array{name: string, name_ar: string}, company_id: int|null,
      *         tax: array{name: string, name_ar: string}, place: array{name: string, name_ar: string},
