@@ -51,6 +51,8 @@ class LegalTaxCreditController extends LegalTaxLedgerController
                 'statuses' => LegalTaxCredit::STATUSES,
                 'eligibilities' => LegalTaxCredit::ELIGIBILITIES,
                 'taxed_on' => LegalTaxCredit::TAXED_ON,
+                // A credit for tax paid in another country comes off a tax on a profit and off no other.
+                'taxes_on_a_profit' => array_values(array_filter($this->taxes(), TaxType::bearsLosses(...))),
             ],
         ]);
     }

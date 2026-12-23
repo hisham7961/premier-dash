@@ -1,6 +1,7 @@
 <script setup>
 /*
- * What is withheld from one payment, how it was reached, and what a treaty changed about it.
+ * What is withheld from one payment, how it was reached, and what a treaty changed about it. Of a
+ * payment this entity receives, also what its own country gives back.
  *
  * A rate is never quoted without the rule it came from, and a payment with no approved rule has no
  * figures at all.
@@ -8,6 +9,7 @@
 import { computed } from 'vue';
 import AnswerBlock from './AnswerBlock.vue';
 import FactList from '../FactList.vue';
+import ReliefHere from './ReliefHere.vue';
 import { isolateFigures } from '../../figureText.js';
 import { amountText, percentText } from '../../../lib/agreements.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -42,9 +44,10 @@ const treaty = computed(() => {
         one.standing === 'applied'
             ? word('treaty.applied', { title: asWritten(inLocale(one, 'title', locale.value)), v: asWritten(one.version_label), article: asWritten(one.article) })
             : word(`treaty.${one.standing}`),
-        one.residence_relief && word(`relief.${one.residence_relief.method}`, { article: asWritten(one.residence_relief.article) }),
+        one.residence_relief?.method && word(`relief.${one.residence_relief.method}`, { article: asWritten(one.residence_relief.article) }),
     ].filter(Boolean);
 });
+const here = computed(() => props.answer.treaty?.residence_relief?.at_home ?? null);
 </script>
 
 <template>
@@ -53,6 +56,7 @@ const treaty = computed(() => {
     <p v-if="answer.figures_withheld" class="line">{{ t('legal.shared.estimatesWithheld') }}</p>
     <p v-for="line in treaty" :key="line" class="line">{{ isolateFigures(line) }}</p>
     <p class="line">{{ isolateFigures(word('asOf', { on: formatDate(answer.as_of, locale) })) }}</p>
+    <ReliefHere v-if="here" :relief="here" />
   </AnswerBlock>
 </template>
 

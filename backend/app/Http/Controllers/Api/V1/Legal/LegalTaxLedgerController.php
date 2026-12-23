@@ -83,7 +83,7 @@ abstract class LegalTaxLedgerController extends Controller
         'only_against_a_tax_on_a_profit' => ['Tax paid in another country comes off a tax on profit only.', 'لا تُخصم الضريبة المدفوعة في دولة أخرى إلا من ضريبة على الربح.'],
         'the_tax_is_more_than_the_income' => ['The tax is more than the income it was taken from. Write the income before any tax or cost.', 'الضريبة أكبر من الدخل الذي أُخذت منه. اكتب الدخل قبل أي ضريبة أو تكلفة.'],
         TaxCredits::ALREADY_ON_THE_REGISTER => ['One of these documents is already on the register of credits. Look at the list again.', 'أحد هذه المستندات موجود في سجل الائتمانات. راجع القائمة من جديد.'],
-        TaxCredits::NOT_WITHHELD_THERE => ['One of these documents is not in this period and country with a tax held back. Look at the list again.', 'أحد هذه المستندات ليس في هذه الفترة والدولة بضريبة محتجزة. راجع القائمة من جديد.'],
+        TaxCredits::NOT_WITHHELD_THERE => ['One of these documents is not in this period and country with a tax held back. Look at the list again.', 'أحد هذه المستندات ليس في هذه الفترة والدولة بضريبة مستقطعة. راجع القائمة من جديد.'],
         TaxCredits::COUNTRY_NOT_ON_RECORD => ['This country is not among the places on record. Add it there first.', 'هذه الدولة ليست بين الأماكن المسجَّلة. أضفها هناك أولاً.'],
     ];
 
