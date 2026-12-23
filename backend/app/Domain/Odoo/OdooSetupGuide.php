@@ -6,6 +6,7 @@ namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
+use App\Models\OdooAuthorizedHost;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
@@ -147,6 +148,17 @@ final class OdooSetupGuide
     public const OPTIONAL = [self::DATABASE_NAME];
 
     /**
+     * What a test of the account answers, and what an earlier release did not wait for.
+     *
+     * An account that was carried over is not held up by these: it was being read already, and the
+     * platform puts the questions itself with its next reading. The guide goes on showing them open
+     * until they are answered. `AccountCheck` says when the exception ends.
+     *
+     * @var list<string>
+     */
+    private const ANSWERED_BY_A_TEST = [self::CONNECTION_TESTED, self::CAPABILITIES_VERIFIED, self::CAPABILITIES, self::READ_ONLY_VERIFIED];
+
+    /**
      * The whole sequence for one account.
      *
      * @return array{
@@ -156,6 +168,7 @@ final class OdooSetupGuide
      *     next: ?string,
      *     done: int,
      *     total: int,
+     *     carried_over: bool,
      *     steps: list<array{key: string, state: string, optional: bool, reason: string, action: ?string}>
      * }
      */
@@ -213,6 +226,8 @@ final class OdooSetupGuide
             // eleven. The optional step still appears in `steps` with its own state.
             'done' => $done,
             'total' => count(self::STEPS) - count(self::OPTIONAL),
+            // Read before the last upgrade and still read: what is open below does not stop it.
+            'carried_over' => $connection->carried_over_at !== null,
             'steps' => $steps,
         ];
     }
@@ -271,7 +286,11 @@ final class OdooSetupGuide
         $host = HostApprovals::hostOf((string) $connection->base_url);
         $facts = self::facts($connection, $host);
 
-        foreach (self::prerequisitesOfSynchronisation() as $key) {
+        $heldUpBy = $connection->carried_over_at === null
+            ? self::prerequisitesOfSynchronisation()
+            : array_diff(self::prerequisitesOfSynchronisation(), self::ANSWERED_BY_A_TEST);
+
+        foreach ($heldUpBy as $key) {
             if (in_array($key, self::OPTIONAL, true)) {
                 continue;
             }
@@ -334,9 +353,10 @@ final class OdooSetupGuide
      */
     private static function facts(OdooConnection $connection, string $host): array
     {
-        // The list the owner keeps on the page, and not `ODOO_ALLOWED_HOSTS` beside it: somebody with a
-        // name has to have said yes to this address, and a line in a server's file has no name.
-        $authorized = $host !== '' && in_array($host, AuthorizedHosts::all(), true);
+        // The page's list and the server's own, which are the two that `HostGuard` asks before every
+        // request. Counting only one of them stopped an account that worked, for an address its own
+        // server allows. Which of them said yes is the reason, because only one of them has a name.
+        $allowedBy = AuthorizedHosts::saidBy($host);
         $approved = HostApprovals::isApproved($connection);
 
         $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
@@ -354,17 +374,25 @@ final class OdooSetupGuide
         $discovered = (int) ($companies->all_of_them ?? 0);
         $kept = (int) ($companies->kept ?? 0);
 
-        // The test reads the list of companies by itself, so that one alone is no synchronisation.
+        // The test reads the list of companies by itself, so that one alone is no synchronisation. And
+        // what was read from the demo data is not from this account: going live takes its place in the
+        // reading away and leaves the time.
         $read = SyncCheckpoint::query()
             ->where('odoo_connection_id', $connection->id)
             ->whereNotNull('last_success_at')
+            ->whereNotNull('cursor_write_date')
             ->pluck('step_key');
         $onlyTheCompanies = $read->isNotEmpty() && $read->every(static fn (?string $step): bool => $step === 'companies');
 
         return [
             self::HOST_AUTHORIZED => [
-                $authorized,
-                $host === '' ? 'the_base_url_names_no_host' : 'the_host_is_not_on_this_installations_list',
+                $allowedBy !== null,
+                match (true) {
+                    $host === '' => 'the_base_url_names_no_host',
+                    $allowedBy === OdooAuthorizedHost::BY_A_PERSON => 'somebody_authorised_this_host_here',
+                    $allowedBy === OdooAuthorizedHost::BY_THE_SERVER => 'the_server_itself_allows_this_host',
+                    default => 'the_host_is_not_on_this_installations_list',
+                },
             ],
 
             self::HOST_APPROVED => [
@@ -447,9 +475,10 @@ final class OdooSetupGuide
                 $connection->provider === 'mock' ? 'this_account_is_still_reading_the_demo_dataset' : self::SWITCHED_OFF,
             ],
 
+            // What has come across has come across, also while the account is refused today.
             self::SYNCHRONISED => [
-                $connection->last_health_check_at !== null && $discovered > 0 && $kept > 0
-                    && $connection->health_state === 'healthy' && ! $onlyTheCompanies,
+                $discovered > 0 && $kept > 0 && ! $onlyTheCompanies
+                    && ($read->isNotEmpty() || ($connection->last_health_check_at !== null && $connection->health_state === 'healthy')),
                 'nothing_has_come_across_from_this_account_yet',
             ],
         ];

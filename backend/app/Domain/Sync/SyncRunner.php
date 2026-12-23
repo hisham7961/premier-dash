@@ -227,6 +227,8 @@ final class SyncRunner
             } else {
                 $this->finish($job, 'succeeded', $startedAt, null, $window);
             }
+
+            AccountHealth::readingWorked($this->connection, $this->provider);
         } catch (OdooPermissionException $e) {
             // Taken away since it was last asked about. Being refused because of the companies the
             // user may see is another matter: that is wrong for every dataset, and stays a failure.
@@ -238,16 +240,18 @@ final class SyncRunner
 
             // A permission failure says NOTHING about whether records were deleted. The
             // checkpoint is left untouched and nothing is removed.
-            $this->recordError($job, $model, 'permission', $e);
+            $this->recordError($job, $model, $e->kind(), $e);
             $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey, OdooErrorDiagnostics::DETERMINISTIC, 'permission');
+            $this->bumpFailure($stepKey, OdooErrorDiagnostics::DETERMINISTIC, $e->kind());
+            AccountHealth::readingFailed($this->connection, $this->provider, $e);
         } catch (OdooException $e) {
-            $this->recordError($job, $model, $e->errorCode, $e);
+            $this->recordError($job, $model, $e->kind(), $e);
             // Records written before the failure stay: every write is an idempotent upsert
             // of something Odoo really returned. The checkpoint does NOT move, so the next
             // run reads the same window again and nothing between is skipped.
             $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey, self::failureKind($e), $e->errorCode);
+            $this->bumpFailure($stepKey, self::failureKind($e), $e->kind());
+            AccountHealth::readingFailed($this->connection, $this->provider, $e);
         } catch (\Throwable $e) {
             /*
              * Not an `OdooException`, which means Odoo is not the one refusing: something in this
@@ -1179,7 +1183,10 @@ final class SyncRunner
             'last_failure_kind' => null,
             'last_error_code' => null,
             'total_records' => $checkpoint->total_records + $this->recordsWritten,
-            'backfill_complete' => in_array($mode, ['initial', 'backfill'], true) ? true : $checkpoint->backfill_complete,
+            // The nightly reading brings back every record too, so it ends a dataset's first reading as
+            // well as an import does. Somebody who only waited would otherwise wait for a mode that
+            // the schedule never uses.
+            'backfill_complete' => $full ? true : $checkpoint->backfill_complete,
             // The last read that walked the WHOLE model, every page, from this provider. An
             // incremental run never sets it: a window of recent edits says nothing about
             // the history before it.
@@ -1311,7 +1318,7 @@ final class SyncRunner
             // migration 2026_01_01_000900 and nothing wrote it, so every mapper failure was
             // recorded — once recorded at all — without saying which record it was about.
             'odoo_id' => $odooId,
-            'severity' => $code === 'permission' || $code === 'auth' ? 'critical' : 'error',
+            'severity' => in_array($code, ['permission', 'company_scope', 'auth'], true) ? 'critical' : 'error',
             'error_code' => mb_substr($code, 0, 48),
             'message' => Redactor::string($e->getMessage()),
             // The structured diagnosis — model, method, HTTP status, Odoo's exception type,

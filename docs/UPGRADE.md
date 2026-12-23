@@ -147,10 +147,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 
 ## 5. What is left for a person
 
-- **Odoo accounts.** From this release on an account synchronises only after its user was asked what it
-  may do, for every kind of record. `premier:upgrade` names each account that stands still for it. One
-  press of Test the connection brings it back, with the workers running:
-  [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
+  in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
+  with every kind of record, the platform asks by itself with the next readings, with the workers running.
+  It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
+  that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
   again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
   the quantities counted from them are shown as not available. The same document, §6.

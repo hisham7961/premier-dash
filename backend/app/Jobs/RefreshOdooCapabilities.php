@@ -11,6 +11,7 @@ use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\SubscriptionSource;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\AccountCheck;
+use App\Domain\Sync\AccountHealth;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
@@ -122,7 +123,7 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
                     'odoo_connection_id' => $connection->id,
                     'model' => $model,
                     'severity' => $odoo && in_array($e->errorCode, ['auth', 'permission'], true) ? 'critical' : 'error',
-                    'error_code' => mb_substr($odoo ? $e->errorCode : 'internal_error', 0, 48),
+                    'error_code' => mb_substr($odoo ? $e->kind() : 'internal_error', 0, 48),
                     'message' => Redactor::string($e->getMessage()),
                     'context' => Redactor::array([
                         ...($odoo ? $e->context : ['exception' => class_basename($e)]),
@@ -131,6 +132,10 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
                     ]),
                     'occurred_at' => now(),
                 ]);
+
+                if ($odoo) {
+                    AccountHealth::readingFailed($connection, $provider, $e);
+                }
 
                 Log::channel('odoo')->warning('capabilities.refresh_failed', [
                     'model' => $model,
