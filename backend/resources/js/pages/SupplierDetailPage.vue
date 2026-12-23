@@ -170,7 +170,7 @@ watch(() => route.params.id, () => load());
 <template>
     <PageBody>
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!supplier" state="loading" :rows="6" />
+        <StateBlock v-else-if="!supplier" state="loading" page :rows="6" />
 
         <template v-else>
             <PageHeader

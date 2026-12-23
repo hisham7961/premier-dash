@@ -68,6 +68,9 @@ const _finger = 44.0;
 /// Of one page no more than this is pressed.
 const _mostPresses = 80;
 
+/// How many of the choices of one menu are made.
+const _mostChoices = 6;
+
 /// How far what was pressed is followed: a row, what its page opens, and what that opens.
 const _deepest = 4;
 
@@ -162,8 +165,10 @@ class _Tour {
   /// What went wrong since it was last read, by the framework's own account and by what nobody caught.
   final _wrong = <Json>[];
 
-  /// What was pressed, and the pages whose answers were held back.
+  /// What was pressed, how many choices were made of each menu, and the pages whose answers were held
+  /// back.
   final _pressed = <String>{};
+  final _choices = <String, int>{};
   final _held = <String>{};
 
   /// Where each part was made, once it was asked: every press asks it of everything on the page.
@@ -420,6 +425,7 @@ class _Tour {
     // A guest is at one of the pages before the app, and is there still after most presses.
     final stage = _auth.stage;
     var seen = const <String>{};
+    final menus = <String>{};
 
     for (var count = 0; count < _mostPresses; count++) {
       // As tall as all that is on it, so that nothing to press lies outside the window.
@@ -429,6 +435,13 @@ class _Tour {
         seen = _words();
       }
       final place = _places().where(_isNew).firstOrNull;
+      if (place == null && menus.isNotEmpty) {
+        // What the last choice brought was pressed, and the next is made.
+        menus
+          ..forEach(_notYet)
+          ..clear();
+        continue;
+      }
       if (place == null) {
         await _dress(height: _high);
         return count > 0;
@@ -443,7 +456,14 @@ class _Tour {
       await tester.tapAt(place.at);
       await _settle();
 
-      if (_layers.open.length > depth) {
+      if (_layers.open.length > depth && _classes.isEmpty) {
+        await _dress(height: _high);
+        if (_isFirst('menu ${place.way}')) await _look(now);
+        // It closes on the first choice, and is opened anew for the next.
+        if (await _choose(stop, now, depth: depth, far: far, seen: seen)) {
+          menus.addAll([place.way, '${place.line} ${place.words}']);
+        }
+      } else if (_layers.open.length > depth) {
         await _dress(height: _high);
         final page = await _look(now);
         if (page.isNotEmpty && _isFirst('page $page')) _notYet(place.way);
@@ -468,6 +488,50 @@ class _Tour {
       _auth.setApiLocale(_language);
     }
     await _dress(height: _high);
+    return true;
+  }
+
+  /// Makes the first choice of the menu that is open that nobody made yet, and looks at what comes
+  /// of it. [depth] is how many layers lie beneath the menu, [seen] what could be read on the last of
+  /// them. Hands back whether there was such a choice.
+  Future<bool> _choose(
+    _Stop stop,
+    _Called called, {
+    required int depth,
+    required int far,
+    required Set<String> seen,
+  }) async {
+    await _stretch();
+    final choice = _places().where(_isChoice).firstOrNull;
+    if (choice == null) return false;
+    final now = (
+      name: called.name,
+      address: called.address,
+      pressed: [...called.pressed, choice.words],
+      by: choice.line.startsWith('mobile/') ? choice.line : called.by,
+    );
+    await tester.tapAt(choice.at);
+    await _settle();
+    await _dress(height: _high);
+    if (_layers.open.length <= depth) {
+      if (_layers.open.length == depth && !setEquals(_words(), seen)) await _look(now);
+    } else {
+      final page = await _look(now);
+      if (page.isNotEmpty) _isFirst('page $page');
+      if (page.isNotEmpty && far < _deepest) {
+        await _pressAll(stop, now, _layers.open.length, far + 1);
+      }
+    }
+
+    return true;
+  }
+
+  /// Whether nobody made this choice yet, of as many as a person would try in one menu.
+  bool _isChoice(_Place place) {
+    final made = _choices[place.way] ?? 0;
+    if (made >= _mostChoices || !_isFirst('${place.way} ${place.words}')) return false;
+    _choices[place.way] = made + 1;
+
     return true;
   }
 
@@ -572,6 +636,13 @@ class _Tour {
     (_layers.open.last as ModalRoute<dynamic>).subtreeContext! as Element,
     skipOffstage: true,
   );
+
+  /// The pages, forms and dialogs that what is open is made of. A menu is none of them.
+  List<String> get _classes => _parts
+      .map((element) => element.widget.runtimeType.toString())
+      .where((name) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name))
+      .toSet()
+      .toList();
 
   Iterable<Element> _drawn(Finder what) => what.evaluate();
 
@@ -740,11 +811,7 @@ class _Tour {
     }
 
     take(width: 'phone');
-    final classes = _parts
-        .map((element) => element.widget.runtimeType.toString())
-        .where((name) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name))
-        .toSet()
-        .toList();
+    final classes = _classes;
     final tall = await _stretch();
     _wrong.clear(); // A window as tall as this one is nobody's.
 

@@ -26,11 +26,12 @@ defineEmits(['retry']);
 
 const { t } = useI18n();
 
-if (props.page) useWindowName(() => [props.title ?? t(`states.${props.state}Title`)]);
+if (props.page) useWindowName(() => [props.title ?? t(props.state === 'loading' ? 'states.loading' : `states.${props.state}Title`)]);
 </script>
 
 <template>
     <div v-if="state === 'loading'" class="state state--loading" aria-busy="true" :aria-label="t('states.loading')">
+        <h1 v-if="page" class="sr-only">{{ title ?? t('states.loading') }}</h1>
         <div v-for="n in rows" :key="n" class="skeleton state__row" :style="{ width: `${100 - n * 7}%` }" />
     </div>
 

@@ -573,6 +573,12 @@ final class DimensionRegistry
                     FactSource::SALES_LINES => ['key' => 'h.invoice_status', 'label' => 'h.invoice_status'],
                     FactSource::SALES_ORDERS => ['key' => 'f.invoice_status', 'label' => 'f.invoice_status'],
                 ],
+                valueLabels: [
+                    'upselling' => ['en' => 'Upselling opportunity', 'ar' => 'فرصة بيع إضافي'],
+                    'invoiced' => ['en' => 'Fully invoiced', 'ar' => 'مفوتر بالكامل'],
+                    'to invoice' => ['en' => 'To invoice', 'ar' => 'بانتظار الفوترة'],
+                    'no' => ['en' => 'Nothing to invoice', 'ar' => 'لا شيء للفوترة'],
+                ],
             ),
             new DimensionDefinition(
                 id: 'delivery_status', label: 'Delivery status', labelAr: 'حالة التسليم', group: 'status',
@@ -580,12 +586,25 @@ final class DimensionRegistry
                     FactSource::SALES_LINES => ['key' => 'h.delivery_status', 'label' => 'h.delivery_status'],
                     FactSource::SALES_ORDERS => ['key' => 'f.delivery_status', 'label' => 'f.delivery_status'],
                 ],
+                valueLabels: [
+                    'pending' => ['en' => 'Not delivered', 'ar' => 'لم يُسلَّم'],
+                    'started' => ['en' => 'Started', 'ar' => 'بدأ التسليم'],
+                    'partial' => ['en' => 'Partially delivered', 'ar' => 'سُلِّم جزئياً'],
+                    'full' => ['en' => 'Fully delivered', 'ar' => 'سُلِّم بالكامل'],
+                ],
             ),
             new DimensionDefinition(
                 id: 'order_status', label: 'Order status', labelAr: 'حالة الطلب', group: 'status',
                 expressions: [
                     FactSource::SALES_LINES => ['key' => 'h.state', 'label' => 'h.state'],
                     FactSource::SALES_ORDERS => ['key' => 'f.state', 'label' => 'f.state'],
+                ],
+                valueLabels: [
+                    'draft' => ['en' => 'Quotation', 'ar' => 'عرض سعر'],
+                    'sent' => ['en' => 'Quotation sent', 'ar' => 'عرض سعر مُرسل'],
+                    'sale' => ['en' => 'Confirmed', 'ar' => 'مؤكد'],
+                    'done' => ['en' => 'Locked', 'ar' => 'مقفل'],
+                    'cancel' => ['en' => 'Cancelled', 'ar' => 'ملغى'],
                 ],
             ),
             new DimensionDefinition(
@@ -676,12 +695,29 @@ final class DimensionRegistry
                     FactSource::INVOICES => ['key' => 'f.payment_state', 'label' => 'f.payment_state'],
                     FactSource::INVOICE_LINES => ['key' => 'h.payment_state', 'label' => 'h.payment_state'],
                 ],
+                valueLabels: [
+                    'not_paid' => ['en' => 'Not paid', 'ar' => 'غير مدفوعة'],
+                    'in_payment' => ['en' => 'In payment', 'ar' => 'قيد السداد'],
+                    'partial' => ['en' => 'Partially paid', 'ar' => 'مدفوعة جزئياً'],
+                    'paid' => ['en' => 'Paid', 'ar' => 'مدفوعة'],
+                    'reversed' => ['en' => 'Reversed', 'ar' => 'معكوسة'],
+                    'invoicing_legacy' => ['en' => 'Legacy invoicing', 'ar' => 'فوترة قديمة'],
+                    'blocked' => ['en' => 'Blocked', 'ar' => 'محجوبة'],
+                ],
             ),
             new DimensionDefinition(
                 id: 'document_type', label: 'Document type', labelAr: 'نوع المستند', group: 'status',
                 expressions: [
                     FactSource::INVOICES => ['key' => 'f.move_type', 'label' => 'f.move_type'],
                     FactSource::INVOICE_LINES => ['key' => 'f.move_type', 'label' => 'f.move_type'],
+                ],
+                valueLabels: [
+                    'out_invoice' => ['en' => 'Invoice', 'ar' => 'فاتورة'],
+                    'out_refund' => ['en' => 'Credit note', 'ar' => 'إشعار دائن'],
+                    'out_receipt' => ['en' => 'Receipt', 'ar' => 'إيصال'],
+                    'in_invoice' => ['en' => 'Supplier bill', 'ar' => 'فاتورة مورّد'],
+                    'in_refund' => ['en' => 'Supplier credit note', 'ar' => 'إشعار دائن من مورّد'],
+                    'in_receipt' => ['en' => 'Purchase receipt', 'ar' => 'إيصال شراء'],
                 ],
             ),
             // Odoo records the warehouse on the sales order, but this mirror does not yet carry

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Requirements\InputWords;
@@ -143,6 +144,9 @@ final readonly class ModuleApplicability
         $activities = array_values(array_unique(array_merge(...array_values($this->rules->activityCodes($entity, $asOf)))));
         sort($activities);
         $called = $this->rules->activityNames($entity, $asOf);
+        // A name out of our own list has its Arabic there. Whoever wrote one of their own is quoted in both.
+        $ours = app(ActivityNames::class)->of(array_map(strval(...), $activities));
+        $inArabic = static fn (string $code, string $name): string => ($ours[$code]['en'] ?? null) === $name ? $ours[$code]['ar'] : $name;
 
         $answers = $this->byModule($this->rules->answersFor($entity, $asOf))[$module->key] ?? [];
         $names = Jurisdiction::query()->whereIn('id', $jurisdictions)->get(['id', 'name', 'name_ar'])->keyBy('id');
@@ -164,6 +168,7 @@ final readonly class ModuleApplicability
                     'jurisdiction_ar' => $names[$jurisdictionId]?->name_ar,
                     'activity_code' => $activity,
                     'activity' => $activity === null ? null : $called[$activity],
+                    'activity_ar' => $activity === null ? null : $inArabic((string) $activity, $called[$activity]),
                     ...($this->byRule($about, 1, $contested) ?? [
                         'state' => self::UNKNOWN,
                         'basis' => 'No approved rule covers this here.',

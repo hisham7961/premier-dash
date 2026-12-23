@@ -46,6 +46,15 @@ class LiveStore extends SecureStore {
 
   @override
   Future<void> writeDeviceId(String id) async {}
+
+  @override
+  Future<String?> readRecovery() async => null;
+
+  @override
+  Future<void> writeRecovery(String kept) async {}
+
+  @override
+  Future<void> clearRecovery() async {}
 }
 
 /// Asks the server with `curl`, and waits. Always `SHOT_BASE`, whichever address the app was given:
@@ -128,7 +137,9 @@ class LiveClient extends http.BaseClient {
     final body = end < 0 ? const <int>[] : bytes.sublist(end + 4);
 
     if (status >= 400) refused.add('$status $asked');
-    answers[asked] = utf8.decode(body, allowMalformed: true);
+    // Two questions go to one address and differ only in what they carry.
+    final about = isQuestion ? '?${(request as http.Request).body.hashCode}' : '';
+    answers['$asked$about'] = utf8.decode(body, allowMalformed: true);
 
     return http.StreamedResponse(
       Stream.value(body),

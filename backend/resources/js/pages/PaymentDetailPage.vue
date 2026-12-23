@@ -83,7 +83,7 @@ onMounted(load);
 <template>
     <PageBody>
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
-        <StateBlock v-else-if="!payment" state="loading" :rows="4" />
+        <StateBlock v-else-if="!payment" state="loading" page :rows="4" />
 
         <template v-else>
             <PageHeader :title="payment.number" :subtitle="payment.partner?.name">

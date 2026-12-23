@@ -372,6 +372,11 @@ function bandFor(cuts, score, descending) {
     overflow: hidden;
 }
 .bar--chosen .bar__track { background: var(--surface); }
+/* On a phone the bar goes, and the figure it draws stays whole. */
+@media (max-width: 639px) {
+    .bars__head, .bar { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .bars__head span:nth-child(2), .bar__track { display: none; }
+}
 .bar__fill {
     display: block;
     height: 100%;

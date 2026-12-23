@@ -103,7 +103,9 @@ class ScreenTitle extends StatelessWidget {
                   ].reduce(math.min).ceilToDouble(),
                   child: Text(text, maxLines: 2),
                 )
-              : Text(text, maxLines: 1),
+              // Room of its own: laid out without any, a line that runs both ways is measured a hair
+              // too narrow, and loses its last figures to an ellipsis.
+              : SizedBox(width: wide(words).ceilToDouble() + 1, child: Text(text, maxLines: 1)),
         ),
       );
     },
