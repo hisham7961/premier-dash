@@ -120,6 +120,7 @@ return [
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'limit_passed' => [
+        'elsewhere' => ':limit، :place',
         'on' => ':limit، جرى تجاوزه في :day',
         'by' => ':limit، جرى تجاوزه في :day أو قبله',
         'register' => ':passed، وآخر يوم للتسجيل :day',
@@ -589,6 +590,7 @@ return [
     'not_looked' => [
         'the_books_could_not_be_read' => 'تعذّرت قراءة دفاتر هذه الشركة.',
         'a_limit_could_not_be_compared' => 'تعذّرت مقارنة حد واحد على الأقل برقم.',
+        'a_limit_elsewhere_may_be_missing' => 'لا تُظهر الدفاتر كل مكان تبيع فيه الشركة، فقد يكون هناك حد في مكان آخر لم يُنظر فيه.',
         'two_versions_of_a_limit_claim_today' => 'نسختان معتمدتان من حد واحد تشملان اليوم نفسه، فلم تُستخدم أي منهما.',
         'some_ledger_checks_could_not_run' => 'بعض الفحوص الدفترية لا يكفيها المسجَّل.',
         'orders_were_never_read' => 'لم تُقرأ طلبات هذه الشركة من Odoo قط.',

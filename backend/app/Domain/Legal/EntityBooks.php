@@ -16,6 +16,7 @@ use App\Domain\Support\ReadOnce;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -169,6 +170,19 @@ final class EntityBooks
         return DB::table('companies')->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
             ->distinct()->orderBy('odoo_connection_id')->pluck('odoo_connection_id')
             ->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    /**
+     * The same companies, those of each account together, for whoever may read them one after the other.
+     *
+     * @param  list<int>  $companies
+     * @return list<list<int>>
+     */
+    public static function byAccount(array $companies): array
+    {
+        return array_values(DB::table('companies')->whereIn('id', $companies)->orderBy('odoo_connection_id')->orderBy('id')
+            ->get(['id', 'odoo_connection_id'])->groupBy('odoo_connection_id')
+            ->map(static fn (Collection $some): array => $some->pluck('id')->map(intval(...))->all())->all());
     }
 
     /**

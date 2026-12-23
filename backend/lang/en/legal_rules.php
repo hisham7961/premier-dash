@@ -512,6 +512,7 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'where_it_sells_is_not_fully_known' => 'Where the entity sells is not fully known from its books, so a rule of another place about selling there may not have been put to it.',
         'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'facts_of_then_are_missing' => 'What “:rule” asks about is not on record for some earlier periods, so nobody can say whether it applied then.',
         'its_periods_are_days' => '“:rule” asks for something every day. Earlier days are not listed one by one.',

@@ -10,7 +10,6 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
-use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -108,7 +107,7 @@ final class ThresholdPosition
     public const POSITIONS = [self::BELOW, self::APPROACHING, self::CROSSED, self::UNKNOWN];
 
     public function __construct(
-        private readonly LawOfAPlace $rules = new LawOfAPlace,
+        private readonly RulesInForce $rules = new RulesInForce,
         private readonly ?DerivedFigures $figures = null,
     ) {}
 
@@ -128,7 +127,8 @@ final class ThresholdPosition
     }
 
     /**
-     * Every threshold in force for this entity's jurisdiction, with where it stands.
+     * Every threshold in force in the places of this entity, with where it stands: where it is, where it
+     * has a branch or a registration, and where it only sells.
      *
      * @param  bool  $sinceWhen  whether to look in the documents for the day each limit was passed as well
      * @return array{
@@ -138,6 +138,8 @@ final class ThresholdPosition
      *     companies_excluded_unverified: int,
      *     books: array{read_from: string, said: ?string, said_ar: ?string, entries_from: ?string, entries_to: ?string},
      *     thresholds: list<array<string, mixed>>,
+     *     left_out: list<array<string, mixed>>,
+     *     may_miss: array{code: string, en: string, ar: string}|null,
      *     rules_ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      *     problem: ?string,
      *     problem_ar: ?string,
@@ -160,28 +162,31 @@ final class ThresholdPosition
             'books' => OwnBooks::standing($entity, $mayReadFigures),
         ];
 
-        if ($entity->jurisdiction_id === null) {
+        $figures = $this->figures ?? new DerivedFigures;
+        $places = LimitPlaces::of($entity, $asOf, self::THRESHOLD_KINDS, $figures, $mayReadFigures);
+        $mayMiss = $places->mayMiss === null ? null : self::worded($places->mayMiss, 'limits_may_be_missing', [
+            'because' => self::said('rule_gap_'.$places->mayMiss),
+        ]);
+
+        if ($places->because === []) {
             return $answer + [
                 'thresholds' => [],
+                'left_out' => [],
+                'may_miss' => $mayMiss,
                 'rules_ambiguous' => [],
                 'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
                 'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
             ];
         }
 
-        ['governing' => $inForce, 'ambiguous' => $ambiguous] = $this->rules->governingOn(
-            (int) $entity->jurisdiction_id,
-            $asOf->toDateString(),
-            self::THRESHOLD_KINDS,
-        );
-
+        ['held' => $inForce, 'left_out' => $leftOut, 'ambiguous' => $ambiguous] = $this->limitsOf($places, $asOf->toDateString());
         $thresholds = [];
-        $figures = $this->figures ?? new DerivedFigures;
         $passages = new LimitPassages($figures);
         $registrations = new FilingCycles($entity);
 
         foreach ($inForce as [$rule, $version]) {
             $row = $this->stand($rule, $version, $entity, $asOf, $figures);
+            $row['known_from'] = self::knownFrom($places, $version);
             $row['registered'] = self::registered($registrations, $rule, $version, $asOf);
 
             if ($sinceWhen && $mayReadFigures && $row['figure']?->isAvailable() === true) {
@@ -213,19 +218,89 @@ final class ThresholdPosition
         // one row short reads as the whole of the law.
         [$problem, $problemAr] = match (true) {
             $ambiguous !== [] => RulesInForce::whyAmbiguous($ambiguous),
+            $thresholds === [] && $leftOut !== [] => self::said('limits_on_file_are_all_left_out'),
             $thresholds === [] => [
-                'No approved rule states a registration threshold for this jurisdiction on this date.',
-                'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في هذا التاريخ.',
+                'No approved rule states a registration threshold for a place this entity is in or sells into on this date.',
+                'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل في مكان يوجد فيه هذا الكيان أو يبيع فيه في هذا التاريخ.',
             ],
             default => [null, null],
         };
 
         return $answer + [
             'thresholds' => $thresholds,
+            // The limits on file for places on the list that say nothing about this entity, so that none
+            // is left out without a word.
+            'left_out' => array_map(static fn (array $limit): array => self::leftOut($places, ...$limit), $leftOut),
+            'may_miss' => $mayMiss,
             'rules_ambiguous' => $ambiguous,
             'problem' => $problem,
             'problem_ar' => $problemAr,
         ];
+    }
+
+    /**
+     * The limits in force in these places, those of the nearest place first: the ones held against the
+     * entity, the ones left out, and the ones nobody can settle.
+     *
+     * @return array{
+     *     held: list<array{0: LegalRule, 1: LegalRuleVersion}>,
+     *     left_out: list<array{0: LegalRule, 1: LegalRuleVersion}>,
+     *     ambiguous: list<array<string, mixed>>,
+     * }
+     */
+    private function limitsOf(LimitPlaces $places, string $date): array
+    {
+        $ids = array_keys($places->because);
+        $isHeld = static fn (LegalRule $rule, LegalRuleVersion $version): bool => $places->whyNot($version) === null;
+        $byPlace = array_fill_keys($ids, []);
+
+        foreach ($this->rules->governingOn($ids, $date, self::THRESHOLD_KINDS)['governing'] as $limit) {
+            $byPlace[LimitPlaces::placeOf($limit[1])][] = $limit;
+        }
+
+        $limits = array_merge(...array_values($byPlace));
+
+        return [
+            'held' => array_values(array_filter($limits, static fn (array $limit): bool => $isHeld(...$limit))),
+            'left_out' => array_values(array_filter($limits, static fn (array $limit): bool => ! $isHeld(...$limit))),
+            'ambiguous' => $this->rules->governingOn($ids, $date, self::THRESHOLD_KINDS, $isHeld)['ambiguous'],
+        ];
+    }
+
+    /** @return array{code: string, en: string, ar: string} what puts the place of a limit on the list */
+    private static function knownFrom(LimitPlaces $places, LegalRuleVersion $version): array
+    {
+        $because = $places->because[LimitPlaces::placeOf($version)];
+
+        return self::worded($because, 'limit_place_'.$because);
+    }
+
+    /** @return array<string, mixed> a limit that is not held against the entity, with why */
+    private static function leftOut(LimitPlaces $places, LegalRule $rule, LegalRuleVersion $version): array
+    {
+        $why = (string) $places->whyNot($version);
+
+        return [
+            'rule_key' => (string) $rule->key,
+            'rule_id' => (int) $rule->id,
+            'rule_version_id' => (int) $version->id,
+            'title' => $rule->title,
+            'title_ar' => $rule->title_ar,
+            'jurisdiction' => self::placeOf($version),
+            'known_from' => self::knownFrom($places, $version),
+            'because' => self::worded($why, 'limit_left_out_'.$why),
+        ];
+    }
+
+    /**
+     * @param  array<string, array{0: string, 1: string}>  $with  what is put into the sentence, in both languages
+     * @return array{code: string, en: string, ar: string}
+     */
+    private static function worded(string $code, string $key, array $with = []): array
+    {
+        $in = static fn (string $locale, int $of): string => (string) __('legal.'.$key, array_map(static fn (array $said): string => $said[$of], $with), $locale);
+
+        return ['code' => $code, 'en' => $in('en', 0), 'ar' => $in('ar', 1)];
     }
 
     /**
@@ -254,6 +329,8 @@ final class ThresholdPosition
             'title_ar' => $rule->title_ar,
             'tax' => self::taxOf($rule, $outcome),
             'jurisdiction' => self::placeOf($version),
+            // What puts that place on the list: the company is there, or only sells there.
+            'known_from' => null,
             'amount' => isset($outcome['amount']) ? (string) $outcome['amount'] : null,
             'unit' => isset($outcome['unit']) ? (string) $outcome['unit'] : null,
             // The limit is the statute's own number, stored as the curator typed it — `375000`,

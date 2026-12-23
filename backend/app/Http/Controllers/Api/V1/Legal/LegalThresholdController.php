@@ -225,6 +225,8 @@ class LegalThresholdController extends Controller
             'pack_version' => $row['pack_version'] ?? null,
             'title' => $row['title'] ?? null,
             'title_ar' => $row['title_ar'] ?? null,
+            'jurisdiction' => $row['jurisdiction'] ?? null,
+            'known_from' => $row['known_from'] ?? null,
             'measures' => $row['measures'] ?? null,
             'measures_name' => $row['measures_name'] ?? null,
             'measured_over' => $row['measured_over'] ?? null,

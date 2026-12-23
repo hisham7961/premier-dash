@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\LimitPlaces;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\LimitDuties;
@@ -28,6 +29,8 @@ final class LimitWatcher implements Watcher
     public const UNDECIDED = 'a_limit_could_not_be_compared';
 
     public const CONTESTED = 'two_versions_of_a_limit_claim_today';
+
+    public const ELSEWHERE = 'a_limit_elsewhere_may_be_missing';
 
     public function __construct(private readonly ThresholdPosition $limits) {}
 
@@ -54,6 +57,8 @@ final class LimitWatcher implements Watcher
             // What is certain can be near a limit while nobody knows whether the rest passed it.
             match (true) {
                 $limit['crossed'] === true => $passed[] = $about + [
+                    // A place it only has a branch or customers in, which whoever is told has to be told of.
+                    'is_elsewhere' => $limit['known_from']['code'] !== LimitPlaces::HOME,
                     'passed_on' => $limit['passed']['on'] ?? null,
                     'is_exact' => $limit['passed']['is_exact'] ?? false,
                     'register_by' => ($duties[$limit['rule_id']] ?? null)?->due_on?->toDateString(),
@@ -65,6 +70,10 @@ final class LimitWatcher implements Watcher
 
         if ($position['rules_ambiguous'] !== []) {
             $seen->couldNotLook(self::CONTESTED);
+        }
+
+        if ($position['may_miss'] !== null) {
+            $seen->couldNotLook(self::ELSEWHERE);
         }
 
         foreach ([self::PASSED => $passed, self::NEAR => $near] as $code => $about) {

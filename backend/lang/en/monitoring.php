@@ -125,6 +125,7 @@ return [
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'limit_passed' => [
+        'elsewhere' => ':limit, :place',
         'on' => ':limit, passed on :day',
         'by' => ':limit, passed on :day or before',
         'register' => ':passed, last day to register :day',
@@ -599,6 +600,7 @@ return [
     'not_looked' => [
         'the_books_could_not_be_read' => 'The books of this company could not be read.',
         'a_limit_could_not_be_compared' => 'At least one limit could not be compared with a figure.',
+        'a_limit_elsewhere_may_be_missing' => 'Where the company sells is not fully known from its books, so a limit of another place may not have been looked at.',
         'two_versions_of_a_limit_claim_today' => 'Two approved versions of a limit claim the same day, so neither was used.',
         'some_ledger_checks_could_not_run' => 'Some ledger checks could not run on what is recorded.',
         'orders_were_never_read' => 'Orders have never been read from Odoo for this company.',
