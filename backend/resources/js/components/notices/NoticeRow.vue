@@ -46,6 +46,7 @@ const severity = computed(() => props.item.severity ?? 'info');
            it would read as nothing having happened. -->
       <p v-if="item.data?.threshold_applied === false" class="notice__note">{{ item.data.threshold_note }}</p>
       <p v-if="item.level > 1" class="notice__quiet">{{ t('notifications.raised') }}</p>
+      <p v-else-if="item.data?.asked_first" class="notice__quiet">{{ t('notifications.askedFirst') }}</p>
       <p v-if="item.acknowledged_by" class="notice__quiet">{{ isolateFigures(t('notifications.takenOn', { name: asWritten(item.acknowledged_by), date: when(item.acknowledged_at) })) }}</p>
       <div v-if="item.needs_answer" class="notice__act">
         <UiButton size="sm" :loading="busy" :aria-label="t('notifications.takeOnOf', { what: say('title') })" @click="$emit('take-on')">{{ t('notifications.takeOn') }}</UiButton>

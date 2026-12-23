@@ -163,7 +163,7 @@ void main() {
         },
       },
     );
-    expect(page.says('It was raised to you because nobody had taken it on.'), isTrue);
+    expect(page.says('It was raised to you because nobody had answered.'), isTrue);
     expect(page.times('Take it on'), 3);
 
     await tester.tap(find.text('Take it on').first);
@@ -270,7 +270,7 @@ void main() {
         'موعد يقترب',
         'تحذير',
         'المتبقي 7 أيام.',
-        'رُفع إليك لأن أحدًا لم يتولَّه.',
+        'رُفع إليك لأن أحدًا لم يُجب.',
         'تولَّ الأمر',
       ]),
       isTrue,

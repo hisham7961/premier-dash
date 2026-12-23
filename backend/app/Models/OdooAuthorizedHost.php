@@ -18,6 +18,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class OdooAuthorizedHost extends Model
 {
+    /** Somebody authorised it on the page. This is the permission itself. */
+    public const BY_A_PERSON = 'person';
+
+    /**
+     * Carried over from the server's own list, for an account that was already here.
+     *
+     * A record of where the permission came from and no permission of its own: the server's list still
+     * decides, and a host taken out of it there is closed.
+     */
+    public const BY_THE_SERVER = 'server';
+
     protected $table = 'odoo_authorized_hosts';
 
     protected $guarded = ['id'];
@@ -40,7 +51,7 @@ final class OdooAuthorizedHost extends Model
         return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
     }
 
-    /** Hosts that authorise something right now. */
+    /** Hosts nobody has withdrawn. */
     public function scopeLive(Builder $query): Builder
     {
         return $query->whereNull('revoked_at');

@@ -1840,6 +1840,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalCaseController::class, 'store'])->name('store');
                             Route::patch('{case}', [LegalCaseController::class, 'update'])
                                 ->whereNumber('case')->name('update');
+                            Route::post('{case}/corrections', [LegalCaseController::class, 'correct'])
+                                ->whereNumber('case')->name('corrections');
                             Route::post('{case}/stage', [LegalCaseController::class, 'moveStage'])
                                 ->whereNumber('case')->name('stage');
                             Route::post('{case}/risks', [LegalCaseController::class, 'linkRisk'])
@@ -1853,6 +1855,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalRiskController::class, 'store'])->name('store');
+                            Route::post('{risk}/corrections', [LegalRiskController::class, 'correct'])
+                                ->whereNumber('risk')->name('corrections');
                             Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
                                 ->whereNumber('risk')->name('evidence.store');
                             Route::put('{risk}/rule', [LegalRiskRuleController::class, 'update'])

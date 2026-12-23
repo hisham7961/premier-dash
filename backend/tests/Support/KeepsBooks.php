@@ -243,6 +243,8 @@ trait KeepsBooks
             'invoice_date' => $date,
             'sign' => $sign,
             'display_type' => 'product',
+            // Odoo answers this for every line, and a line without the answer makes a quantity an estimate.
+            'is_downpayment' => false,
             'synced_at' => now(),
         ]);
 

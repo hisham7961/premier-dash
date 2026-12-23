@@ -67,7 +67,7 @@ const form = computed(() => {
             size: 'lg',
             said: t('legal.source.recorded'),
             // The words are taken from the copy that was compared. Without one they are asked for.
-            fields: textFields({ wordsKept: change.after?.state.code === 'read', mayCopy: change.after?.state.code !== 'not_kept', states: choicesOf(meta.verification_states, locale.value) }, t),
+            fields: textFields({ wordsKept: change.after?.state.code === 'read', mayCopy: change.after?.state.code !== 'not_kept', authoritative: change.source.is_authoritative, states: choicesOf(meta.verification_states, locale.value) }, { t, locale: locale.value }),
             held: { effective_from: change.takes_effect_on },
             send: (body) => api.recordText(change.id, body),
         }),

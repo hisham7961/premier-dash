@@ -63,12 +63,18 @@ final class MissingFacts
 
     public const NAME_THE_PARTY = 'name_the_party';
 
+    /** For a company that is not on Odoo: its books are here once somebody brings them. */
+    public const BRING_ENTRIES = 'bring_in_its_entries';
+
+    public const ASK_WHO_KEEPS_THEM = 'ask_who_keeps_its_books';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
+        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -77,7 +83,7 @@ final class MissingFacts
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
-        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -111,6 +117,9 @@ final class MissingFacts
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'part_of_the_window_has_not_been_read' => self::WAIT_FOR_ODOO,
         'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
+        'some_months_have_no_entry_in_its_own_books' => self::BRING_ENTRIES,
+        'its_own_entries_are_in_several_currencies' => self::STATE_CURRENCY,
+        'an_entry_of_its_own_books_does_not_say_this' => self::ASK_WHO_KEEPS_THEM,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
         // Who owns the entity, and from where.
@@ -290,6 +299,7 @@ final class MissingFacts
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
+                    $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
                     in_array($remedy, self::ELSEWHERE, true) => null,
                     $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
                     $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',

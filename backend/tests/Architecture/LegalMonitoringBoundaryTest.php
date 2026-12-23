@@ -110,7 +110,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
     private const COUNTED_BY_HAND = ['Console/Commands/UpgradeInstallation.php'];
 
     /** Works out for the scheduler what there is to say. Who may be told is asked of each person after that. */
-    private const WORKS_OUT_NOTICES = ['Providers/Legal/CentreNotices.php', 'Providers/Legal/ClosingDeadlineDetector.php'];
+    private const WORKS_OUT_NOTICES = ['Providers/Legal/CentreNotices.php', 'Providers/Legal/ClosingDeadlineDetector.php', 'Providers/Legal/GuardrailDetector.php'];
 
     /**
      * Holds itself to one entity without being a job, and a page may not ask it to.

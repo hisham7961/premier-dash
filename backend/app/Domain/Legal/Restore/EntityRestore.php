@@ -39,11 +39,27 @@ final class EntityRestore
         'notifications' => 'an old notice would be sent a second time',
     ];
 
-    /** A row that would let somebody do something today. An old copy is no authority. */
-    private const STILL_USABLE = [
-        'approvals' => "status = 'pending' or (status = 'approved' and consumed_at is null)",
-        'legal_data_room_links' => 'revoked_at is null and expires_at > now()',
-        'legal_guardrail_releases' => 'revoked_at is null and expires_at > now()',
+    /** Said in the place of a reason wherever something is closed by coming back. */
+    private const AS_A_RECORD = 'Put back from a copy, as a record. أُعيد من نسخة محفوظة، كسجلّ فقط.';
+
+    /**
+     * What would let somebody do something today comes back closed, because an old copy is no authority.
+     * It does come back: a signature under a year that was closed is part of that year, and a record
+     * that names its request could not come back without it.
+     *
+     * An agreement keeps who gave it and when. Only its time is over, so nothing more is done on it.
+     */
+    private const COMES_BACK_CLOSED = [
+        'approvals: a request nobody had answered comes back withdrawn' => "update restoring_approvals set status = 'withdrawn', decided_at = :now, decision_note = :why where status = 'pending'",
+        'approvals: an agreement nobody had used comes back with its time over' => "update restoring_approvals set expires_at = least(expires_at, :now::timestamptz) where status = 'approved' and consumed_at is null",
+        'legal_data_room_links: a link that still opened a room comes back taken back' => 'update restoring_legal_data_room_links set revoked_at = :now where revoked_at is null and expires_at > :now::timestamptz',
+        'legal_guardrail_releases: a release that still stood comes back taken back' => 'update restoring_legal_guardrail_releases set revoked_at = :now, revoked_reason = :why where revoked_at is null and expires_at > :now::timestamptz',
+        'user_legal_entity_access: an engagement that still ran comes back ended' => <<<'SQL'
+            update restoring_user_legal_entity_access r set revoked_reason = :why, revoked_at = least(:now::timestamp, (
+                select min(coalesce(l.starts_at, l.created_at)) from user_legal_entity_access l
+                where l.user_id = r.user_id and l.legal_entity_id = r.legal_entity_id and coalesce(l.starts_at, l.created_at) >= coalesce(r.starts_at, r.created_at)))
+            where r.revoked_at is null and r.expires_at > :now::timestamp
+            SQL,
     ];
 
     /** What an adviser answered and asked hangs from the engagement it was done under. */
@@ -91,8 +107,7 @@ final class EntityRestore
             if ($this->isTheSameEntity($copy, $legalEntityId, $report) && $this->isTheSameVersion($copy, $report)) {
                 $this->bring($copy, $legalEntityId, $report);
                 $this->setAsideWhatIsHere($report);
-                $this->leaveOutWhatIsStillUsable($report);
-                $this->endEveryEngagement($report);
+                $this->closeWhatCouldStillBeUsed($live, $report);
                 $this->followTheLinks($copy, $legalEntityId, $report);
 
                 if ($report->refused === []) {
@@ -262,28 +277,26 @@ final class EntityRestore
         }
     }
 
-    private function leaveOutWhatIsStillUsable(RestoreReport $report): void
-    {
-        foreach (self::STILL_USABLE as $table => $condition) {
-            $left = DB::affectingStatement("delete from \"restoring_{$table}\" where {$condition}");
-            $report->count($table, 'left_out', $left);
-            $report->note("{$table}: left out, because it could still be used", $left);
-        }
-    }
-
     /**
-     * An engagement that stood in the copy comes back as one that is over: on the day another was given
-     * to the same adviser since, or now. It says who was asked and by whom, and lets nobody in.
+     * An engagement ends on the day another was given to the same adviser since, or now. It says who was
+     * asked and by whom, and lets nobody in.
      */
-    private function endEveryEngagement(RestoreReport $report): void
+    private function closeWhatCouldStillBeUsed(Connection $live, RestoreReport $report): void
     {
-        $ended = DB::affectingStatement(<<<'SQL'
-            update restoring_user_legal_entity_access r set revoked_reason = ?, revoked_at = least(?::timestamp, (
-                select min(coalesce(l.starts_at, l.created_at)) from user_legal_entity_access l
-                where l.user_id = r.user_id and l.legal_entity_id = r.legal_entity_id and coalesce(l.starts_at, l.created_at) >= coalesce(r.starts_at, r.created_at)))
-            where r.revoked_at is null and r.expires_at > ?::timestamp
-            SQL, ['Put back from a copy, as a record. أُعيد من نسخة محفوظة، كسجلّ فقط.', now(), now()]);
-        $report->note('user_legal_entity_access: an engagement that still ran comes back ended', $ended);
+        // With its offset, because some of these columns keep one and some do not.
+        $said = [':now' => $live->getPdo()->quote(now()->toIso8601String()), ':why' => $live->getPdo()->quote(self::AS_A_RECORD)];
+
+        // The history of a request says how each of its states came about.
+        $this->numberPast($live, 'approval_events', 'restoring_approval_events');
+        $live->statement(strtr(<<<'SQL'
+            insert into restoring_approval_events (id, approval_id, action, from_status, to_status, payload_digest, note, occurred_at)
+            select nextval(pg_get_serial_sequence('approval_events', 'id')), id, 'withdrawn', 'pending', 'withdrawn', payload_digest, :why, :now::timestamptz
+            from restoring_approvals where status = 'pending'
+            SQL, $said));
+
+        foreach (self::COMES_BACK_CLOSED as $what => $closing) {
+            $report->note($what, DB::affectingStatement(strtr($closing, $said)));
+        }
     }
 
     /** Until every row names only what is here or comes back with it. */
@@ -391,11 +404,16 @@ final class EntityRestore
             $live->statement("alter table \"{$table}\" enable trigger user");
 
             if (in_array('id', $this->columns[$table], true)) {
-                // A number that came back is never handed out again.
-                $live->statement("select setval(s.name::regclass, m.top) from (select pg_get_serial_sequence('\"{$table}\"', 'id') as name) s, (select max(id) as top from \"{$table}\") m
-                    where s.name is not null and m.top > coalesce((select last_value from pg_sequences where quote_ident(schemaname)||'.'||quote_ident(sequencename) = s.name), 0)");
+                $this->numberPast($live, $table, $table);
             }
         }
+    }
+
+    /** A number that came back is never handed out again. */
+    private function numberPast(Connection $live, string $table, string $in): void
+    {
+        $live->statement("select setval(s.name::regclass, m.top) from (select pg_get_serial_sequence('\"{$table}\"', 'id') as name) s, (select max(id) as top from \"{$in}\") m
+            where s.name is not null and m.top > coalesce((select last_value from pg_sequences where quote_ident(schemaname)||'.'||quote_ident(sequencename) = s.name), 0)");
     }
 
     /**

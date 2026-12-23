@@ -27,7 +27,7 @@ const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
 const choices = useChoices();
-const textOf = (one) => (one.text ? { ...one.text, label: asWritten(inLocale(one.text, 'name', locale.value)), to: `/legal/sources/${one.text.source_version_id}` } : null);
+const textOf = (one) => (one.text ? { ...one.text, label: asWritten(inLocale(one.text, 'name', locale.value)), to: { name: 'legal.source', params: { source: one.text.source_id } } } : null);
 const rows = computed(() => props.place.authorities.map((one) => ({
     key: one.id,
     name: inLocale(one, 'name', locale.value),

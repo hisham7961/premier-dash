@@ -7,10 +7,12 @@ namespace App\Console\Commands;
 use App\Console\Commands\Concerns\TargetsOdooConnections;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\AccountCheck;
+use App\Domain\Sync\AccountHealth;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use App\Models\SyncJob;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
 /**
@@ -52,9 +54,15 @@ class OdooSyncStatus extends Command
     {
         $this->line("Connection: {$connection->name} ({$connection->provider})");
         $this->line("Endpoint:   {$connection->base_url}");
-        $this->line('Health:     '.$connection->health_state
+        $health = AccountHealth::of($connection);
+        $this->line('Health:     '.$health['state']
             .($connection->last_health_check_at ? ' as of '.$connection->last_health_check_at->diffForHumans() : ' (never checked)'));
-        $this->line('Circuit:    '.$connection->circuit_state);
+
+        if ($health['reason'] !== null) {
+            $this->line('Because:    '.$health['reason']['title']['en'].'. '.$health['reason']['fix']['en']);
+        }
+
+        $this->line('Circuit:    '.$health['circuit_state'].($health['retry_at'] === null ? '' : ', asked again at '.CarbonImmutable::parse($health['retry_at'])->toDateTimeString()));
         $this->line('Verified read-only: '.($connection->verified_at?->toDateTimeString() ?? 'NO'));
         $this->line('API key:    '.($connection->api_key_last_four
             ? "…{$connection->api_key_last_four}".($connection->api_key_expires_at ? ', expires '.$connection->api_key_expires_at->toDateString() : '')
@@ -64,6 +72,10 @@ class OdooSyncStatus extends Command
         $this->line('Synchronises: '.($left === null
             ? 'yes'
             : 'NO, '.__('odoo.setup.step.'.$left['key'], [], 'en').'. '.__('odoo.setup.reason.'.$left['reason'], [], 'en')));
+
+        if ($connection->carried_over_at !== null) {
+            $this->line('Note:       '.__('odoo.setup.carried_over', [], 'en'));
+        }
 
         if (($state = AccountCheck::progress($connection)) === AccountCheck::READING || $state === AccountCheck::UNFINISHED) {
             $this->line('Last test:  '.__('odoo.test.'.$state, [], 'en'));

@@ -116,6 +116,7 @@ Future<LegalScreen> _list(
     },
     '/legal/changes/forthcoming': _nothing,
     '/legal/sources/requests': _nothing,
+    '/legal/sources/uncompared': _nothing,
     '/legal/rules/conflicts': _nothing,
     '/legal/restatements': _nothing,
     '/legal/sources/coverage': {
