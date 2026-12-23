@@ -11,6 +11,7 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'bank_requests.dart';
 import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_pieces.dart';
@@ -18,6 +19,7 @@ import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
+import 'share_transfer.dart';
 
 typedef _Read = ({
   Json section,
@@ -105,6 +107,7 @@ class _Part {
       'ownership' => [HoldingsPanel(mapOf(read.section['register'])), ..._facts()],
       'people' => [..._facts(), SignersPanel(forms, onWritten: _written)],
       'activities' => [..._facts(), BooksFootprint(page.desk)],
+      'money' => [..._facts(), BankRequests(forms, onWritten: _written)],
       _ => _facts(),
     },
   ];
@@ -139,6 +142,17 @@ class _Part {
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))
           : null,
+      // Whoever moves somebody's shares has to be able to see whose they are.
+      more: [
+        if (_mayWrite &&
+            kind['key'] == 'shareholder' &&
+            page.desk.may('legal.view_sensitive_parties') &&
+            holdersNow(read.facts).isNotEmpty)
+          RecordAct(
+            strings('legal.owners.transfer.title'),
+            () => forms.transferShare(context, read.facts),
+          ),
+      ],
     );
   }
 
