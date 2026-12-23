@@ -14835,6 +14835,8 @@ export default {
                     },
                     governance: {
                         outcome_linked: 'سُجّل ما نتج عن تصرف في الحوكمة',
+                        dividend_paid: 'دُوّنت دفعة من توزيع أرباح',
+                        dividend_payment_withdrawn: 'سُحبت دفعة مدوَّنة من توزيع أرباح',
                     },
                     filing_opened: 'فُتح إقرار',
                     filing_answered: 'سُجّلت إجابات في إقرار',

@@ -14161,6 +14161,8 @@ export default {
                     },
                     governance: {
                         outcome_linked: 'What a governance act led to recorded',
+                        dividend_paid: 'Payment of a dividend recorded',
+                        dividend_payment_withdrawn: 'Recorded payment of a dividend taken back',
                     },
                     filing_opened: 'Filing opened',
                     filing_answered: 'Answers on a filing recorded',

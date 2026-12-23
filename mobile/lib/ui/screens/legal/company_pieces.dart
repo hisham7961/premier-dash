@@ -285,7 +285,10 @@ class RecordFold extends StatelessWidget {
     );
     final about = FigureRow(
       start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
-      end: StandingChip(row.standing),
+      end: switch (row.standing) {
+        final standing? => StandingChip(standing),
+        null => const SizedBox.shrink(),
+      },
     );
 
     // There is no more to it for this reader, so it offers nothing to open.

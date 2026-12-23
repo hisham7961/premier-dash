@@ -21,6 +21,7 @@ import 'company_links.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'decision_dividend.dart' show DividendsPanel;
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
 import 'share_transfer.dart';
@@ -115,6 +116,11 @@ class CompanyPartScreen extends StatelessWidget {
               builder: (context, register) => BehindOwners(desk, register),
             ),
             ...records.panels(),
+            AsyncSection<List<Json>>(
+              title: Strings.of(context)('legal.owners.dividends'),
+              load: desk.record.decisions,
+              builder: (context, acts) => DividendsPanel(records.forms, acts, onWritten: written),
+            ),
           ],
           'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
