@@ -22,6 +22,7 @@ import 'letter_acts.dart';
 import 'letter_screen.dart';
 import 'letter_words.dart';
 import 'paper_pieces.dart';
+import 'work_pieces.dart';
 
 /// One letter while its page is open, and what its reader may do there.
 class OpenLetter {
@@ -531,24 +532,31 @@ class LetterTasks extends LetterPart {
             task['completion_note'],
           ].nonNulls)
             Text(named(words), style: theme.textTheme.bodyMedium),
-        if (mayFinish && !masked && !settled)
+        if (!settled)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: ActRow([
-              RecordAct.asking(
-                w(context, 'tasks.finish'),
-                () => finishWorkSheet(
-                  strings,
-                  title: w(context, 'tasks.finish'),
-                  body: w(context, 'tasks.finishBody'),
-                  action: w(context, 'tasks.finish'),
-                  desk: open.desk,
-                  words: open.words.papers,
-                  needed: true,
-                  send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+              if (mayFinish && !masked)
+                RecordAct.asking(
+                  w(context, 'tasks.finish'),
+                  () => finishWorkSheet(
+                    strings,
+                    title: w(context, 'tasks.finish'),
+                    body: w(context, 'tasks.finishBody'),
+                    action: w(context, 'tasks.finish'),
+                    desk: open.desk,
+                    words: open.words.papers,
+                    needed: true,
+                    send: (told) => open.desk.papers.finishTask(open.id, idOf(task['id']), told),
+                  ),
                 ),
+              handOn(
+                strings,
+                open.desk.auth,
+                task['hand_on'],
+                title: masked ? null : '${task['title'] ?? ''}',
               ),
-            ]),
+            ], done: (answer) => workDone(context, answer)),
           ),
       ],
     );

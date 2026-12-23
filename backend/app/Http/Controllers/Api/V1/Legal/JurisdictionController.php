@@ -226,7 +226,7 @@ class JurisdictionController extends Controller
             'coverage_status' => ['sometimes'],
         ]);
 
-        $wasInUse = (bool) $row->is_active;
+        $wasInUse = $row->is_active !== false;
         [$updated, $problems] = $this->registry->update($row, $data, $request->user());
 
         if ($updated === null) {
@@ -303,12 +303,12 @@ class JurisdictionController extends Controller
     {
         return response()->json([
             'data' => LegalAuthority::query()
-                ->with(['jurisdiction:id,code,name,name_ar', 'sourceVersion.source'])
+                ->with(['jurisdiction:id,code,level,country_code,name,name_ar', 'sourceVersion.source'])
                 ->orderBy('jurisdiction_id')
                 ->orderBy('name')
                 ->get()
                 ->map(fn (LegalAuthority $authority): array => $this->presentAuthority($authority) + [
-                    'jurisdiction' => $authority->jurisdiction?->only(['id', 'code', 'name', 'name_ar']),
+                    'jurisdiction' => $authority->jurisdiction?->only(['id', 'code', 'level', 'country_code', 'name', 'name_ar']),
                 ])
                 ->all(),
         ]);

@@ -12,6 +12,7 @@ use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
+use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -42,6 +43,24 @@ final class ProfitTax
      */
     public function on(ScenarioRun $run, int $place, Metric $profit, CarbonImmutable $from, CarbonImmutable $to): array
     {
+        return $this->chargedTo($run, $run->entity, new Supposition, $place, $profit, $from, $to);
+    }
+
+    /**
+     * The same, of whoever would pay it: the other side of a move, a company under another legal
+     * form, or one nobody has formed, for which only what is supposed answers.
+     *
+     * @return array{tax: Metric, trace: list<array<string, mixed>>}
+     */
+    public function chargedTo(
+        ScenarioRun $run,
+        ?LegalEntity $payer,
+        Supposition $shape,
+        int $place,
+        Metric $profit,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+    ): array {
         $money = $profit->money();
 
         if (! $profit->isAvailable() || $money === null) {
@@ -53,7 +72,7 @@ final class ProfitTax
         $undecided = [];
 
         $found = $run->read(
-            $place, [RuleOutcome::RATE], $this->profitOf($money), $run->entity, about: self::isARateOnProfit(...),
+            $place, [RuleOutcome::RATE], $shape->with($this->profitOf($money)), $payer, about: self::isARateOnProfit(...),
         );
 
         foreach ($found as $reading) {

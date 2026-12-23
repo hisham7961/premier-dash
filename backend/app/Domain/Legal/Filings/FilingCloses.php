@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Filings;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Support\PeriodName;
@@ -30,12 +31,11 @@ final class FilingCloses
      * @param  ?User  $reader  whose words the reasons are for; null where only the answer matters
      * @return array{met: bool, reasons: list<Reason>, periods: list<array<string, mixed>>}
      */
-    public function covering(int $companyId, string $from, string $to, ?User $reader = null): array
+    public function covering(Book $book, string $from, string $to, ?User $reader = null): array
     {
-        $periods = ClosingPeriod::query()
+        $periods = $book->narrow(ClosingPeriod::query())
             // What a period's readiness reads of it.
-            ->with(['company', 'reviewer', 'reviewerAssigner'])
-            ->where('company_id', '=', $companyId)
+            ->with(['company', 'legalEntity', 'reviewer', 'reviewerAssigner'])
             ->where('period_start', '<=', $to)
             ->where('period_end', '>=', $from)
             ->orderBy('period_start')

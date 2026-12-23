@@ -46,7 +46,10 @@ export function kindText(row, kind, t) {
 export const fileKey = (row) => (row?.bytes_discarded_at ? 'removed' : row?.extraction_state ?? 'none');
 
 /** How a banner announces a file nobody can read, where it is not a warning. One whose time ended is as it should be. */
-export const FILE_NOTE = { quarantined: { tone: 'danger' }, removed: { tone: 'info', icon: 'i' } };
+export const FILE_NOTE = { quarantined: { tone: 'danger' }, waiting: { tone: 'info', icon: 'i' }, removed: { tone: 'info', icon: 'i' } };
+
+/** Shut for everybody: the malware scan found something in it, or has not looked at it yet. */
+export const isShut = (row) => ['quarantined', 'waiting'].includes(row?.scan_state);
 
 /** Days to a day, as a whole number, or null where no day is counted to. */
 export function daysTo(metric) {

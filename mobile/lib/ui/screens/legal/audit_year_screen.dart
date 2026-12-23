@@ -13,6 +13,7 @@ import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'account_roles_screen.dart';
 import 'audit_check_screen.dart';
 import 'audit_pieces.dart';
 
@@ -243,7 +244,9 @@ class AuditYearScreen extends StatelessWidget {
           AuditOutcomes(
             checks: checks,
             withheld: rowsOf(run['withheld']),
-            mayClassify: mapOf(history['may'])['classify'] == true,
+            onClassify: mapOf(history['may'])['classify'] == true
+                ? () => nameAccounts(context, books.auth, books.filters, books.companyId)
+                : null,
             onOpen: (check) => openPage<void>(
               context,
               AuditCheckScreen(books: books, check: '${check['check']}', year: year),

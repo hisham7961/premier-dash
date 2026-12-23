@@ -377,7 +377,7 @@ final class CountryPackRegistry
      *
      * @return array{0: ?CountryPackVersion, 1: list<string>}
      */
-    public function markVersion(CountryPackVersion $version, string $status, User $by): array
+    public function markVersion(CountryPackVersion $version, string $status, User $by, ?string $note = null): array
     {
         $reachable = [
             CountryPackVersion::RESEARCHED,
@@ -406,6 +406,7 @@ final class CountryPackRegistry
 
         $version->forceFill([
             'status' => $status,
+            'status_note' => $note,
             'reviewed_by' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
                 ? $by->id
                 : $version->reviewed_by,

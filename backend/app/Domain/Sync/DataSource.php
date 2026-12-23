@@ -114,6 +114,15 @@ final class DataSource
     }
 
     /**
+     * What one account holds: `demo`, `live`, or `mixed` where it reads a live Odoo and records of the
+     * demo data are still among its own.
+     */
+    public static function stateOf(OdooConnection $connection): string
+    {
+        return self::describeOne($connection)['state'];
+    }
+
+    /**
      * One account's own answer.
      *
      * @return array{id:int, name:string, provider:string, state:string, live_since:?string}

@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
+import HandOn from '../../components/legal/work/HandOn.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
@@ -175,7 +176,10 @@ const taskTone = { done: 'positive', blocked: 'warning' };
             <bdi>{{ row.title }}</bdi>
             <span v-if="row.detail" class="under"><bdi>{{ row.detail }}</bdi></span>
           </template>
-          <template #cell-responsible="{ value }"><bdi>{{ value }}</bdi></template>
+          <template #cell-responsible="{ row, value }">
+            <bdi>{{ value ?? t('legal.duty.work.unheld') }}</bdi>
+            <HandOn :work="row.hand_on" :title="row.title" @done="resource.load()" />
+          </template>
           <template #cell-target_on="{ value }">{{ value ? formatDate(value, locale) : t('legal.shared.notRecorded') }}</template>
           <template #cell-state="{ value }"><StatusChip :tone="taskTone[value] ?? 'info'" :label="t(`legal.products.recalls.taskState.${value}`)" /></template>
         </DataTable>

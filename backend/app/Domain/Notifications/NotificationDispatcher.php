@@ -6,6 +6,7 @@ namespace App\Domain\Notifications;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyConverter;
@@ -63,6 +64,9 @@ final class NotificationDispatcher
 
     /** @var array<int, list<int>> user id => the legal entities they may reach */
     private array $entitiesByUser = [];
+
+    /** @var array<int, list<int>> user id => the Odoo accounts they may be told of by name */
+    private array $accountsByUser = [];
 
     public function __construct(
         private readonly RuleResolver $rules,
@@ -300,6 +304,11 @@ final class NotificationDispatcher
             }
         }
 
+        // The name of an account is a thing of the owner's business, and it is told where its page opens.
+        if ($candidate->odooAccountId !== null && ! in_array($candidate->odooAccountId, $this->accountsFor($user), true)) {
+            return false;
+        }
+
         // What several companies' books say together is told to whoever holds all of them. The owner
         // holds them all, the ones they have archived or taken out of view as well.
         foreach ($user->is_owner ? [] : $candidate->needsCompanies as $company) {
@@ -332,6 +341,12 @@ final class NotificationDispatcher
             $candidate->companyId !== null => CompanyAuthority::holds($user, $one, $candidate->companyId),
             default => false,
         }) === [];
+    }
+
+    /** @return list<int> */
+    private function accountsFor(User $user): array
+    {
+        return $this->accountsByUser[(int) $user->id] ??= CompanyContext::accountsKnownTo($user);
     }
 
     /** @return list<int> */

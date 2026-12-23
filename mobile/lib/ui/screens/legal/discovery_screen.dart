@@ -169,7 +169,9 @@ class _Everybody extends StatelessWidget {
         Counted(
           strings('legal.applies.rules'),
           spoken == 0
-              ? strings('legal.tower.hasNoRules')
+              ? strings(
+                  row['is_switched_off'] == true ? 'legal.place.off.is' : 'legal.tower.hasNoRules',
+                )
               : strings('legal.applies.spokenFor', {
                   'count': formats.count(spoken),
                   'all': formats.count(_of(data, 'subjects')),

@@ -17,6 +17,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
+use App\Http\Support\ListAcross;
 use App\Models\Currency;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
@@ -78,10 +79,17 @@ final class LegalCorrespondenceController extends Controller
         ]);
     }
 
-    /** Every letter this reader reaches, whichever entity it belongs to. */
-    public function search(Request $request): JsonResponse
+    /**
+     * Every letter this reader reaches, whichever entity it belongs to. Asked of all their companies in
+     * `entities`, each line names its company and the counts are kept company by company.
+     */
+    public function search(Request $request, ListAcross $lists): JsonResponse
     {
-        return $this->listing($request, null);
+        if (! $request->filled('entities')) {
+            return $this->listing($request, null);
+        }
+
+        return $lists->over($request, fn (array $companies, int $off): JsonResponse => $this->listing($request, null, $companies, $off));
     }
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -245,7 +253,8 @@ final class LegalCorrespondenceController extends Controller
         return $delivery->hand($document, $request->user(), ['correspondence_id' => (int) $correspondence->id]);
     }
 
-    private function listing(Request $request, ?LegalEntity $entity): JsonResponse
+    /** @param  list<LegalEntity>|null  $several  where several companies were asked about by name */
+    private function listing(Request $request, ?LegalEntity $entity, ?array $several = null, int $off = 0): JsonResponse
     {
         $filters = $request->validate([
             'q' => ['sometimes', 'nullable', 'string', 'min:2', 'max:100'],
@@ -290,18 +299,24 @@ final class LegalCorrespondenceController extends Controller
         $next = $this->search->next($companies, $entityId, $place);
         // Read once for the page: many letters count by the weekend and holidays of one place.
         $calendar = new WorkingDays;
+        $first = $next === null ? null : array_intersect_key(
+            $this->view->row($next, $reader, $calendar),
+            array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
+        );
+
+        $rows = $found['rows']
+            ->load(LegalCorrespondenceView::RELATIONS)
+            ->map(function (LegalCorrespondence $letter) use ($reader, $filters, $calendar): array {
+                $row = $this->view->row($letter, $reader, $calendar);
+
+                return isset($filters['q']) && ! isset($row['withheld'])
+                    ? $row + ['matched_in' => self::matchedIn($letter)]
+                    : $row;
+            })
+            ->all();
 
         return response()->json([
-            'data' => $found['rows']
-                ->load(LegalCorrespondenceView::RELATIONS)
-                ->map(function (LegalCorrespondence $letter) use ($reader, $filters, $calendar): array {
-                    $row = $this->view->row($letter, $reader, $calendar);
-
-                    return isset($filters['q']) && ! isset($row['withheld'])
-                        ? $row + ['matched_in' => self::matchedIn($letter)]
-                        : $row;
-                })
-                ->all(),
+            'data' => $several === null ? $rows : ListAcross::naming($several, $rows),
             'meta' => [
                 'legal_entity_id' => $entityId,
                 'total' => $found['total'],
@@ -312,11 +327,10 @@ final class LegalCorrespondenceController extends Controller
                 'not_searched_count' => $found['not_searched'],
                 'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
-                'summary' => $this->search->summary($companies, $entityId, $place),
-                'next_to_answer' => $next === null ? null : array_intersect_key(
-                    $this->view->row($next, $reader, $calendar),
-                    array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
-                ),
+                ...($several === null
+                    ? ['summary' => $this->search->summary($companies, $entityId, $place)]
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
+                'next_to_answer' => $first === null || $several === null ? $first : ListAcross::naming($several, [$first])[0],
                 'transmission' => 'blocked',
             ],
         ]);

@@ -10,18 +10,27 @@ import OpeningRows from '../OpeningRows.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from '../../../i18n/index.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatList } from '../../../lib/format.js';
 import { COVERAGE_TONES, STANDING_TONES } from '../../../lib/legalIndustries.js';
+import { legalNavigation } from '../../../lib/legalModules.js';
+import { opensPage } from '../../../lib/outsider.js';
 
 const props = defineProps({
     /** The answer's `activities`, `requirements` and `jurisdictions`. */
     scope: { type: Object, required: true },
+    /** The subjects of law by their names, in both languages. */
+    topics: { type: Object, default: () => ({}) },
     mayWrite: { type: Boolean, default: false },
 });
 defineEmits(['record', 'confirm', 'end']);
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const router = useRouter();
 
 const placeOf = (id) => inLocale(props.scope.jurisdictions.find((place) => place.id === id), 'name', locale.value);
 
@@ -37,6 +46,22 @@ const rows = computed(() => props.scope.activities.map((one) => ({
 })));
 
 const said = (one) => props.scope.requirements.filter((row) => one.requirement_ids.includes(row.obligation_id) && row.applicability !== 'no');
+
+/** Where an approved rule speaks on a subject, and where none does yet. It never says that one applies. */
+function spokenOn(topic) {
+    const [held, open] = [true, false].map((has) => props.scope.jurisdictions
+        .filter((place) => place.topics_in_force.includes(topic) === has)
+        .map((place) => inLocale(place, 'name', locale.value)));
+
+    return [
+        held.length > 0 && t('legal.industries.topicHeld', { places: formatList(held, locale.value) }),
+        open.length > 0 && t('legal.industries.topicOpen', { places: formatList(open, locale.value) }),
+    ].filter(Boolean).join(' ');
+}
+
+const mayOpen = ({ to }) => !auth.isFromOutside || opensPage(auth.engagement, router.resolve(to).name);
+const opened = computed(() => legalNavigation(auth.canSomewhere, '', auth.user?.legal_parts_off, auth.user?.legal_parts_resting, mayOpen).flatMap(({ pages }) => pages));
+const pagesOf = (row) => opened.value.filter(({ key }) => (row.pages ?? []).includes(key));
 
 const licence = (fact) => ({
     ...fact,
@@ -81,6 +106,24 @@ const practice = (fact) => ({ ...fact, says: t('legal.industries.carriedOn'), no
             </li>
           </ul>
         </section>
+        <section v-if="row.topics?.length > 0">
+          <h4>{{ t('legal.industries.topics') }}</h4>
+          <p class="none">{{ t('legal.industries.topicsNote') }}</p>
+          <ul class="lines topics">
+            <li v-for="topic in row.topics" :key="topic">
+              {{ inLocale({ name: topics[topic]?.en, name_ar: topics[topic]?.ar }, 'name', locale) }}
+              <span class="none">{{ spokenOn(topic) }}</span>
+            </li>
+          </ul>
+          <p v-if="!auth.isFromOutside && scope.jurisdictions.length > 0" class="links">
+            <span class="none">{{ t('legal.industries.researchedAt') }}</span>
+            <router-link v-for="place in scope.jurisdictions" :key="place.id" :to="{ name: 'legal.jurisdiction', params: { place: place.id } }"><bdi>{{ inLocale(place, 'name', locale) }}</bdi></router-link>
+          </p>
+        </section>
+        <section v-if="pagesOf(row).length > 0">
+          <h4>{{ t('legal.industries.pages') }}</h4>
+          <p class="links"><router-link v-for="page in pagesOf(row)" :key="page.key" :to="page.to">{{ t(`legal.modules.${page.key}`) }}</router-link></p>
+        </section>
       </div>
       <p v-if="!row.code" class="none why">{{ t('legal.industries.notOnTheList') }}</p>
       <UiButton v-if="mayWrite && !row.code" size="sm" @click="$emit('record', { kind: 'licensed_activity', label: row.label })">{{ t('legal.industries.match') }}</UiButton>
@@ -99,4 +142,8 @@ h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted
 .why { margin-block-end: 8px; }
 .lines { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
 .lines li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 5px; }
+.topics li { display: block; line-height: 1.6; }
+.topics .none { display: block; }
+.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 6px 0 0; font-size: 13.5px; }
+.links a { font-weight: 600; color: var(--brand-ink); }
 </style>

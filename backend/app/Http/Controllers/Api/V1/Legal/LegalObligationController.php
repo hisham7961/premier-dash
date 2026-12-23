@@ -152,6 +152,7 @@ class LegalObligationController extends Controller
         }
 
         $rows = $query
+            ->untoldLast()
             ->orderByRaw('due_on is null, due_on asc')
             ->orderBy('id')
             ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
@@ -687,7 +688,7 @@ class LegalObligationController extends Controller
      */
     private function isOverdue(LegalObligation $obligation): bool
     {
-        if ($obligation->due_on === null || $obligation->wasFiled()) {
+        if ($obligation->due_on === null || $obligation->wasFiled() || $obligation->isUntold()) {
             return false;
         }
 

@@ -98,6 +98,9 @@ return [
         'it_was_reported_before_it_happened' => 'The report is dated before the event.',
         'a_report_does_not_move_from_there_to_there' => 'A report cannot move to that step from where it is.',
         'an_assessment_needs_its_conclusion' => 'Write the conclusion first, or why the report is being closed without one.',
+        'the_report_is_closed' => 'This report is closed. Record a new one if there is news.',
+        'nothing_was_changed' => 'Nothing is different from what is on record. Change what was wrong first.',
+        'these_words_say_something_about_the_person' => 'These words repeat something the report keeps about a person. Leave out the name, the contact details and what was said about their health.',
         'say_whether_it_is_a_recall_or_a_field_action' => 'Say whether the product is being taken back or corrected where it is.',
         'a_recall_needs_a_title_and_a_reason' => 'Give the case a title and a reason.',
         'the_report_is_about_another_product' => 'That report is about another product.',
@@ -162,6 +165,57 @@ return [
         'no_batch_has_been_read_from_this_account' => 'No batch has been read from this account yet.',
         'this_product_has_no_batches' => 'This account tracks batches and has none for this product.',
         'the_moves_of_a_batch_are_not_mirrored' => 'Where a batch has been is not copied here. This is where it is now.',
+    ],
+
+    // What the people responsible are told at once. It says which case and how serious. The product, the
+    // country and the person are read on the page.
+    'notice' => [
+        'report' => [
+            'title' => 'Serious harm was reported',
+            'body' => ':whose: report :reference of :on. Severity: :how. A law can leave little time to tell an authority. Open the report, give the work to somebody and see whether a duty follows from it.',
+        ],
+        'recall' => [
+            'title' => 'A recall was opened',
+            'body' => ':whose: case :reference, opened on :on. What is to be done: :kind. A law can ask for an authority to be told. Open the case, give the work to somebody and see whether a duty follows from it.',
+        ],
+    ],
+
+    // What follows from a case, where there is no duty to show
+    'follows' => [
+        'it_is_still_being_worked_out' => 'What follows from this is still being worked out. Look again in a few minutes.',
+        'the_rules_that_speak_of_it_do_not_reach_it' => 'The approved rules that speak of such a case do not reach this one. The list of duties says why.',
+        'no_approved_rule_names_an_authority_or_a_day' => 'No approved rule names an authority or a number of days for this. That does not mean nobody has to be told. Have it checked for the countries concerned.',
+    ],
+
+    // What can be put right about a report of harm
+    'report_field' => [
+        'severity' => 'Severity',
+        'jurisdiction_id' => 'Country',
+        'reported_on' => 'Reported on',
+        'occurred_on' => 'Happened on',
+        'source' => 'Who reported it',
+        'batch' => 'Batch',
+    ],
+
+    'source' => [
+        'consumer' => 'Consumer',
+        'healthcare_professional' => 'Healthcare professional',
+        'distributor' => 'Distributor',
+        'authority' => 'Authority',
+        'other' => 'Other',
+    ],
+
+    'severity' => [
+        'not_serious' => 'Not serious',
+        'serious' => 'Serious',
+        'life_threatening' => 'Life-threatening',
+        'fatal' => 'Fatal',
+        'not_known' => 'Not known',
+    ],
+
+    'recall_kind' => [
+        'recall' => 'Take back',
+        'field_corrective_action' => 'Correct where it is',
     ],
 
     // Whose missing paper comes first

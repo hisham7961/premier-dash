@@ -14,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/states.dart';
+import 'account_roles_screen.dart';
 import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
 import 'audit_pieces.dart';
@@ -277,7 +278,9 @@ class _NowState extends State<_Now> with Acts {
             checks: checks,
             withheld: rowsOf(data['withheld']),
             standing: true,
-            mayClassify: widget.may['classify'] == true,
+            onClassify: widget.may['classify'] == true
+                ? () => nameAccounts(context, _books.auth, _books.filters, _books.companyId)
+                : null,
             onOpen: (check) => openPage<void>(
               context,
               AuditCheckScreen(

@@ -12,6 +12,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\WrittenAmount;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Models\AiAttachment;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -185,15 +186,16 @@ final readonly class DocumentDisclosure
             'removal_waits_for' => DocumentRegister::removalWaitsFor($document),
             'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
-            'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),
+            'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $attachment->awaitsAScan() && ! $document->bytesAreGone(),
 
             // R22.10: the hash is published so a holder of the original can check the platform's
             // copy against their own, which is the only form of byte verification a client can do.
             'sha256' => $attachment?->sha256,
             'original_name' => $words ? $attachment?->original_name : ($attachment === null ? null : self::MASK),
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
+            // How reading it ended, which a paper keeps while its file is held for the scan.
             'extraction_state' => $attachment?->state,
-            'scan_state' => $attachment?->scan_state,
+            'scan_state' => $attachment?->awaitsAScan() === true ? AiAttachment::WAITING : $attachment?->scan_state,
             // How the file is stored, where there is one. A file that was removed is not stored at all.
             'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
 

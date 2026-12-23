@@ -16,6 +16,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Workspace\Acts\ActsWanted;
 use App\Domain\Legal\Workspace\Acts\ActWords;
+use App\Domain\Legal\Workspace\Acts\WorkWanted;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Models\Approval;
 use App\Models\Company;
@@ -27,6 +28,7 @@ use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 
 /**
@@ -180,6 +182,7 @@ final class ReviewRead
                 $with['tax'][$locale] ?? null,
                 $with['place'][$locale] ?? null,
                 isset($with['from'], $with['to']) ? $with['from'].' – '.$with['to'] : null,
+                isset($with['days_from']) ? (string) __('executives.days_from', ['on' => $with['days_from']], $locale) : null,
             ]);
             $about[$locale] = implode($locale === 'ar' ? '، ' : ', ', $parts);
         }
@@ -293,6 +296,18 @@ final class ReviewRead
     }
 
     /**
+     * A task is kept in the language of whoever it was given to. What a review called it is said in both.
+     *
+     * @return array{en: string, ar: string}
+     */
+    private static function workCalled(Task $task): array
+    {
+        $said = $task->subject instanceof LegalObligation ? WorkWanted::called($task->subject, (string) $task->kind) : [];
+
+        return in_array($task->title, $said, true) ? $said : ['en' => (string) $task->title, 'ar' => (string) $task->title];
+    }
+
+    /**
      * What it opened, as each of them stands now and for this reader.
      *
      * @param  list<array<string, mixed>>  $made
@@ -300,8 +315,13 @@ final class ReviewRead
      */
     private function made(array $made): array
     {
+        if ($made === []) {
+            return [];
+        }
+
         $ids = static fn (string $kind): array => array_column(array_filter($made, static fn (array $one): bool => $one['kind'] === $kind), 'id');
-        $tasks = Task::query()->whereKey($ids('task'))->get()->keyBy('id');
+        $tasks = Task::query()->with(['subject' => static fn (MorphTo $about): MorphTo => $about->morphWith([LegalObligation::class => ['jurisdiction']])])
+            ->whereKey($ids('task'))->get()->keyBy('id');
         $approvals = Approval::query()->whereKey($ids('approval'))->get()->keyBy('id');
 
         return array_map(function (array $one) use ($tasks, $approvals): array {
@@ -317,7 +337,7 @@ final class ReviewRead
 
             return $told + match (true) {
                 $row instanceof Task => [
-                    'title' => ['en' => (string) $row->title, 'ar' => (string) $row->title],
+                    'title' => self::workCalled($row),
                     'state' => Worded::of('work_state', (string) $row->state),
                     'href' => '/legal/inbox?task='.$row->id,
                 ],

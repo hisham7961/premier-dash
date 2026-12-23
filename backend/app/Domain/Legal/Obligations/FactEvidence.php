@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
@@ -299,7 +300,7 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? DerivedFigures::forARule());
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ??= DerivedFigures::forARule());
 
                 // Both, for a figure that is certain up to a point: the gap says why there may be more.
                 if ($gap !== null) {
@@ -392,8 +393,8 @@ final class FactEvidence
      * wrong number.
      *
      * The value is handed to the evaluator in the shape a decimal input takes — `['value' =>
-     * ..., 'unit' => ...]` — and the unit is the figure's **own** currency, not the one the rule
-     * declared. A threshold stated in dirhams against a figure in dinars is refused by the
+     * ..., 'unit' => ...]` — and the unit is the figure's **own** currency, or a count, not the one
+     * the rule declared. A threshold stated in dirhams against a figure in dinars is refused by the
      * evaluator rather than converted here, which is the whole reason units are declared: a
      * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
      * engine invented.
@@ -428,13 +429,13 @@ final class FactEvidence
         }
 
         if ((string) ($input['type'] ?? '') !== RuleInputs::DECIMAL) {
-            // Every figure in the catalogue is money. An input asking for a count or a date from
-            // one would be comparing a sum against something it is not.
+            // Every figure in the catalogue is an amount or a number of sales. An input asking for a
+            // word or a date from one would be comparing it against something it is not.
             return [null, 'no_computed_figure_answers_this_type'];
         }
 
-        $country = $input['country'] ?? null;
-        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null);
+        [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
+        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null, is_string($state) ? $state : null);
 
         /** @var Metric $metric */
         $metric = $answer['metric'];
@@ -444,7 +445,7 @@ final class FactEvidence
         }
 
         if (isset($answer['known'])) {
-            return [$answer['known']->toEvidence((string) $answer['currency']), $answer['gap']];
+            return [$answer['known']->toEvidence(DealingFigure::unitOf($key, $answer['currency'])), $answer['gap']];
         }
 
         return [

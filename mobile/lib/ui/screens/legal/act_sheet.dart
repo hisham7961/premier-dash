@@ -120,6 +120,46 @@ mixin Acts<W extends StatefulWidget> on State<W> {
   }
 }
 
+/// A page something is written on. While what was [changed] is not saved, leaving it asks first.
+class AsksBeforeLeaving extends StatelessWidget {
+  const AsksBeforeLeaving({super.key, required this.changed, required this.child});
+
+  final bool changed;
+  final Widget child;
+
+  Future<void> _ask(BuildContext context) async {
+    final strings = Strings.of(context);
+    final leaves = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(strings('legal.letter.write.leave')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings('legal.letter.write.discard')),
+          ),
+        ],
+      ),
+    );
+
+    // Not by the way back, which would ask again.
+    if (leaves == true && context.mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object>(
+    canPop: !changed,
+    onPopInvokedWithResult: (left, _) {
+      if (!left) _ask(context);
+    },
+    child: child,
+  );
+}
+
 /// Words that change how the rest of a page is read, or say why something was not done.
 class NoteBox extends StatelessWidget {
   const NoteBox({super.key, this.tone, this.title, this.lines = const [], this.action});
@@ -169,6 +209,23 @@ class RefusalNote extends StatelessWidget {
           liveRegion: true,
           child: NoteBox(tone: Urgency.danger, lines: reasons),
         );
+}
+
+/// Something that takes longer than a moment, while it does.
+class UnderWay extends StatelessWidget {
+  const UnderWay(this.doing, {super.key});
+
+  final String doing;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      const LinearProgressIndicator(),
+      Text(doing, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 }
 
 /// A sheet a person acts from, and what it answered with. Null when it was put away.
@@ -235,12 +292,7 @@ class ActSheet extends StatelessWidget {
           const SizedBox(height: 16),
           for (final child in children) ...[child, const SizedBox(height: 12)],
           if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-          if (doing case final words? when busy) ...[
-            const LinearProgressIndicator(),
-            const SizedBox(height: 6),
-            Text(words, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-          ],
+          if (doing case final words? when busy) ...[UnderWay(words), const SizedBox(height: 12)],
           FilledButton(
             style: danger
                 ? FilledButton.styleFrom(

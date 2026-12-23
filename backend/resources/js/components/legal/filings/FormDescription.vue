@@ -10,7 +10,7 @@ import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { filingForms as api } from '../../../api/endpoints.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { boxesOf, nameOf, namesOf, withField, withoutField } from '../../../lib/formDefinition.js';
+import { boxesOf, groupOf, nameOf, namesOf, twoStepChoice, withField, withoutField } from '../../../lib/formDefinition.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -41,7 +41,7 @@ const filledFrom = (line) => ({
     answer: () => t('legal.filing.forms.byAnswer'),
     none: () => t('legal.filing.forms.fromNowhere'),
 }[line.source]());
-const whence = (line) => (line.source === 'figure' ? names.value.figures.find(({ value }) => value === line.from)?.group : line.source === 'fact' ? t('legal.filing.forms.onRecord') : null);
+const whence = (line) => (line.source === 'figure' ? groupOf(names.value, line.from) : line.source === 'fact' ? t('legal.filing.forms.onRecord') : null);
 
 /* ── One field ─────────────────────────────────────────────────────────────────────────── */
 
@@ -60,11 +60,11 @@ function ask(at = null) {
             { key: 'section', type: 'both', label: t('legal.filing.forms.section') },
             { key: 'source', type: 'choice', label: t('legal.filing.forms.source'), required: true, options: props.vocabulary.sources.map((value) => ({ value, label: t(`legal.filing.forms.sources.${value}`) })) },
             { key: 'type', type: 'choice', label: t('legal.filing.forms.type'), required: true, options: props.vocabulary.types.map((value) => ({ value, label: t(`legal.filing.forms.types.${value}`) })), when: only('answer', 'none') },
-            { key: 'figure', type: 'choice', label: t('legal.filing.forms.figure'), required: true, wide: true, options: names.value.figures.map(({ value, label, group }) => ({ value, label: `${group}: ${label}` })), when: only('figure') },
+            ...twoStepChoice(names.value.figures, { key: 'figure', group: t('legal.filing.forms.figureOf'), label: t('legal.filing.forms.figure'), when: only('figure') }),
             { key: 'fact', type: 'choice', label: t('legal.filing.forms.fact'), required: true, wide: true, options: names.value.facts, when: only('fact') },
             { key: 'required', type: 'yes_no', label: t('legal.filing.forms.required') },
         ],
-        held: boxesOf(fields, at),
+        held: { ...boxesOf(fields, at), figure_of: groupOf(names.value, fields[at]?.from) },
         send: (field) => api.change(props.one.id, { fields: withField(fields, at, field) }),
     });
 }

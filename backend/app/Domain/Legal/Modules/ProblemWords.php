@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
 
 /**
@@ -81,6 +82,7 @@ final class ProblemWords
         'file' => ['File', 'الملف'],
         'list_key' => ['List name', 'اسم القائمة'],
         'control_key' => ['Short name', 'الاسم المختصر'],
+        'test_frequency' => ['How often it is tested', 'تكرار اختباره'],
         'examined' => ['What was looked at', 'ما جرى الاطلاع عليه'],
         'remediation_document_id' => ['Proof it was put right', 'ما يثبت المعالجة'],
         'remediation_plan' => ['How it will be put right', 'خطة المعالجة'],
@@ -167,9 +169,13 @@ final class ProblemWords
         'needs_a_second_person' => ['Somebody else has to do this.', 'يجب أن يقوم بذلك شخص آخر.'],
         'tester_cannot_close' => ['Whoever ran the test cannot also close the failure it found.', 'لا يجوز لمن أجرى الاختبار أن يغلق الإخفاق الذي كشفه.'],
         'already_closed' => ['It is already closed.', 'هو مغلق من قبل.'],
+        'a_review_is_open' => ['Somebody was already asked to review it and has not finished. Give that review to somebody else instead.', 'طُلبت مراجعته من شخص آخر ولم ينتهِ منها بعد. أسند تلك المراجعة إلى غيره بدلاً من طلب مراجعة جديدة.'],
         'control_is_retired' => ['This control is no longer used.', 'لم يعد هذا الضابط مستخدماً.'],
         'already_decided' => ['A decision has already been recorded.', 'سُجّل قرار من قبل.'],
         'an_assessment_keeps_its_evidence' => ['An assessment relied on this document, so it stays. Record a new assessment instead.', 'استند تقييم إلى هذا المستند، فيبقى مرفقاً. سجّل تقييماً جديداً بدلاً من ذلك.'],
+        'a_fine_is_paid_as_a_penalty' => ['This paid a fine that is on record, so it stays a penalty.', 'سُدِّدت به غرامة مسجَّلة، فيبقى غرامة.'],
+        'not_the_currency_of_the_fine' => ['Give what was paid in the currency of the fine.', 'اذكر ما سُدِّد بعملة الغرامة.'],
+        'more_than_is_left_of_the_fine' => ['This is more than is left of the fine it pays.', 'هذا أكثر من المتبقي من الغرامة التي يسددها.'],
         'nobody_on_file' => ['This legal entity\'s file names no shareholder, beneficial owner, director or bank yet.', 'لا يذكر ملف هذا الكيان أي مساهم أو مستفيد فعلي أو مدير أو بنك بعد.'],
     ];
 
@@ -197,6 +203,13 @@ final class ProblemWords
             ];
         }
 
+        $gates = ApprovalWords::SENTENCES[$field === null ? $what : $what.':'.$field] ?? null;
+
+        // The gate names what it did not find in words. Here it would be named by its key.
+        if ($gates !== null && $field !== null && ! isset(self::FIELDS[$field])) {
+            return $gates;
+        }
+
         if (isset(self::ABOUT_A_FIELD[$what]) && $field !== null) {
             [$en, $ar] = self::nameOf($field, $kind);
 
@@ -204,7 +217,7 @@ final class ProblemWords
             return [sprintf(self::ABOUT_A_FIELD[$what][0], '“'.$en.'”'), sprintf(self::ABOUT_A_FIELD[$what][1], '«'.$ar.'»')];
         }
 
-        return self::ALONE[$what] ?? [
+        return self::ALONE[$what] ?? $gates ?? [
             'This could not be saved. Check what you entered and try again.',
             'تعذّر الحفظ. راجع ما أدخلته ثم حاول مرة أخرى.',
         ];

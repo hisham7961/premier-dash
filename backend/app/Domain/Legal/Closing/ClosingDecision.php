@@ -66,7 +66,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
 
         return $period !== null
             && (int) $period->reviewer_id === (int) $by->id
-            && ClosingReviewers::canReview($by, (int) $period->company_id);
+            && ClosingReviewers::canReview($by, $period->book());
     }
 
     /** Whoever prepared the period decides nothing about it, whether they asked for the decision or not. */
@@ -161,7 +161,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
         $this->audit->log(ClosingExceptions::ENDED, $exception, [
             'closing_period_id' => (int) $exception->closing_period_id,
             'because' => ClosingException::WITHDRAWN,
-        ], actor: $by, companyId: (int) $exception->company_id);
+        ], actor: $by, companyId: $exception->book()->companyId);
     }
 
     public function mustStay(Approval $given): array
@@ -237,7 +237,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'superseded_approvals' => $dropped,
             'period_status' => (string) $period->status,
             ...($version === null ? [] : ['version' => $version->number]),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     /** @return list<string> */
@@ -303,7 +303,8 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
                 'signs_operation' => (string) $given->operation,
                 'signed_first_at' => $given->decided_at?->toIso8601String(),
             ],
-            companyId: (int) $period->company_id,
+            companyId: $period->book()->companyId,
+            legalEntityId: $period->book()->entityId,
             subjectType: (string) $given->subject_type,
             subjectId: (int) $given->subject_id,
             subjectVersion: (string) $given->subject_version,
@@ -319,7 +320,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'approval_id' => (int) $given->id,
             'about' => (string) $given->operation,
             'second_approval_id' => (int) $second->id,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     private function reviewed(Approval $decided, ClosingPeriod $period, User $by): void
@@ -380,7 +381,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
         $this->audit->log(ClosingReopening::REFUSED, $period, [
             'approval_id' => (int) $decided->id,
             'period_status' => (string) $period->status,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     private function accepted(Approval $decided, ClosingPeriod $period, User $by): void
@@ -401,7 +402,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'subject' => (string) $exception->hold_subject,
             'until' => $exception->until->toDateString(),
             'approval_id' => (int) $decided->id,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     /** What was accepted no longer is, and a period that was signed on the strength of it is not signed. */
@@ -437,7 +438,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'approval_id' => (int) $given->id,
             'period_status' => (string) $period->status,
             ...($version === null ? [] : ['version' => $version->number]),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     /** The period is no longer signed. What was signed stays on record with how it ended. */
@@ -464,7 +465,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             'figures_digest' => $decided->payload['figures_digest'] ?? null,
             'period_status' => (string) $period->status,
             ...$more,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     private function firstStands(Approval $second): bool

@@ -23,7 +23,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'entity_file_screen.dart' show FileRows, WrongLine;
+import 'entity_file_pieces.dart' show FileRows, WrongLine;
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 
@@ -274,6 +274,10 @@ class _Stands extends StatelessWidget {
             ),
           ])
             if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
+          if (countOf(book['typed_entries']) case final typed when typed > 0) ...[
+            const SizedBox(height: 8),
+            NoteBox(tone: Urgency.warning, lines: [strings.plural('legal.books.typedToo', typed)]),
+          ],
           if (book['state'] == 'read' && book['may_be_accepted'] != true) ...[
             const SizedBox(height: 8),
             NoteBox(
@@ -323,15 +327,15 @@ class _Entries extends StatelessWidget {
               ),
             ],
           ),
-        for (final line in lines) _Entry(line),
+        for (final line in lines) BookedLine(line),
       ],
     );
   }
 }
 
-/// One entry: the account and what was put to it, over the day and the side.
-class _Entry extends StatelessWidget {
-  const _Entry(this.line);
+/// One line of the books: the account and what was put to it, over the day and the side.
+class BookedLine extends StatelessWidget {
+  const BookedLine(this.line, {super.key});
 
   final Json line;
 

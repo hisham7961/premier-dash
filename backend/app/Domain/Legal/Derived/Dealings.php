@@ -12,6 +12,7 @@ use App\Models\LegalEntity;
 use App\Models\RelatedParty;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -20,12 +21,21 @@ use Illuminate\Database\Eloquent\Builder;
  * Whose books they are, whether they may be added and how far back they were read is settled before
  * this is asked: `DerivedFigures` does that for a rule and `DealingsShown` for a page, both through
  * `EntityBooks`.
+ *
+ * Sales are read once for the same books and days, however many of the figures are asked for: a rule
+ * about each of fifty states asks about one reading of them.
  */
-final readonly class Dealings
+final class Dealings
 {
     public const NOT_OPEN = 'the_reader_may_not_see_this_part_of_the_books';
 
     public const NO_COUNTRY_ON_SOME = 'some_customers_have_no_country_on_record';
+
+    public const NO_STATE_ON_SOME = 'some_customers_have_no_state_on_record';
+
+    public const NO_CHARACTER_ON_SOME = 'odoo_does_not_say_of_some_customers_whether_they_are_businesses';
+
+    public const NO_SUCH_STATE = 'the_state_is_not_on_the_register_of_places';
 
     public const ONLY_WHAT_WAS_RECORDED = 'only_payments_recorded_in_odoo_are_counted';
 
@@ -35,8 +45,11 @@ final readonly class Dealings
 
     public const ONLY_THOSE_NAMED = 'only_entities_named_among_the_related_parties_are_counted';
 
+    /** @var array<string, list<array<string, mixed>>|Metric> */
+    private array $sales = [];
+
     /** @param  User|null  $reader  who is to be shown the figure, or null where a rule asks */
-    public function __construct(private DealingsInTheBooks $books, private ?User $reader = null) {}
+    public function __construct(private readonly DealingsInTheBooks $books, private readonly ?User $reader = null) {}
 
     /** What each part of the books costs to be shown. */
     public static function permissionFor(string $reads, ?string $side = null): string
@@ -51,13 +64,20 @@ final readonly class Dealings
     /**
      * @param  list<int>  $companies  the entity's verified companies, in one Odoo account
      * @param  string|null  $country  the one a rule names, where the figure is of one country
+     * @param  string|null  $state  the code of the one a rule names, where the figure is of one state
      */
-    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null): KnownAmount
+    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null): KnownAmount
     {
         $asked = DealingFigure::catalogue()[$figure];
 
         if ($this->reader !== null && ! $this->reader->hasPermission(self::permissionFor($asked['reads'], $asked['side']))) {
             return KnownAmount::unknown(Metric::unavailable(Unavailable::NOT_PERMITTED), self::NOT_OPEN);
+        }
+
+        if ($asked['reads'] === DealingFigure::FROM_SALES) {
+            return self::outOfSales(
+                $this->sales($companies, $from, $to, $currency, $asked['where'] === 'state'), self::isMeant($asked, $entity, $country, $state), $currency, $asked['takes'] === 'number',
+            );
         }
 
         $isThere = match ($asked['where']) {
@@ -66,10 +86,84 @@ final readonly class Dealings
             default => static fn (?string $where): bool => true,
         };
 
-        return match ($asked['reads']) {
-            DealingFigure::FROM_SALES => self::outOfSales($this->books->sales($companies, $from, $to, $currency, $this->reader), $isThere, $currency),
-            DealingFigure::FROM_PAYMENTS => self::outOfPayments($this->books->payments($companies, $from, $to, $currency), $asked, $isThere, $currency),
-            default => $this->withOwn($asked, $entity, $companies, $from, $to, $currency),
+        return $asked['reads'] === DealingFigure::FROM_PAYMENTS
+            ? self::outOfPayments($this->books->payments($companies, $from, $to, $currency), $asked, $isThere, $currency)
+            : $this->withOwn($asked, $entity, $companies, $from, $to, $currency);
+    }
+
+    /**
+     * A figure of sales month by month, or why there is none. A month in which some of the sales may or
+     * may not have been there has none, because nothing can be drawn through a figure that is a guess.
+     *
+     * @param  list<int>  $companies
+     * @return array<string, KnownAmount>|Metric by month, for the months with a sale in them
+     */
+    public function byMonth(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null): array|Metric
+    {
+        $asked = DealingFigure::catalogue()[$figure];
+        $rows = $this->books->sales(
+            $companies, $from, $to, $currency, $this->reader, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER, true,
+        );
+
+        if ($rows instanceof Metric) {
+            return $rows;
+        }
+
+        $isMeant = self::isMeant($asked, $entity, $country, $state);
+        $months = [];
+
+        foreach ($rows as $row) {
+            $months[$row['month']][] = $row;
+        }
+
+        return array_map(static fn (array $of): KnownAmount => self::outOfSales($of, $isMeant, $currency, $asked['takes'] === 'number'), $months);
+    }
+
+    /**
+     * @param  list<int>  $companies
+     * @return list<array<string, mixed>>|Metric
+     */
+    private function sales(array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, bool $byState): array|Metric
+    {
+        $by = $byState ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER;
+
+        return $this->sales[implode('|', [$by, $from->toDateString(), $to->toDateString(), $currency, ...$companies])]
+            ??= $this->books->sales($companies, $from, $to, $currency, $this->reader, $by);
+    }
+
+    /**
+     * Whether a row of sales is part of a figure: yes, no, or why nobody can say.
+     *
+     * @param  array{where: string, who: string|null, ...}  $asked
+     * @return Closure(array<string, mixed>): (bool|string)
+     */
+    public static function isMeant(array $asked, LegalEntity $entity, ?string $country = null, ?string $state = null): Closure
+    {
+        $home = strtoupper(trim((string) $entity->country_code));
+        $country = strtoupper((string) $country);
+        $place = $asked['where'] === 'state' ? StateInTheBooks::of((string) $state) : null;
+
+        $where = static fn (array $row): bool|string => match (true) {
+            $asked['where'] === 'any' => true,
+            $row['country'] === null => self::NO_COUNTRY_ON_SOME,
+            $asked['where'] === 'abroad' => $row['country'] !== $home,
+            $asked['where'] === 'country' => $row['country'] === $country,
+            $place === null => self::NO_SUCH_STATE,
+            $row['country'] !== $place->country => false,
+            $row['state'] === null => self::NO_STATE_ON_SOME,
+            default => $place->is($row['state']),
+        };
+
+        $who = static fn (array $row): bool|string => match (true) {
+            $asked['who'] === null => true,
+            $row['customer'] === DealingFigure::NOT_KNOWN => self::NO_CHARACTER_ON_SOME,
+            default => $row['customer'] === $asked['who'],
+        };
+
+        return static function (array $row) use ($where, $who): bool|string {
+            [$there, $them] = [$where($row), $who($row)];
+
+            return $there === false || $them === false ? false : ($there === true ? $them : $there);
         };
     }
 
@@ -86,24 +180,46 @@ final readonly class Dealings
     }
 
     /**
-     * Sales to the countries asked about. Any of the sales to a customer with no country may have
-     * been there as well, so they set how far off the figure can be, both ways.
+     * The sales asked about, or how many there were. Any of those nobody can place may belong to them as
+     * well, so they set how far off the figure can be, both ways.
      *
-     * @param  list<array{country: string|null, invoiced: Metric, credited: Metric, ...}>|Metric  $rows  what {@see DealingsInTheBooks::sales()} answered
-     * @param  callable(string|null): bool  $isThere
+     * A sale is an invoice, and a credit note takes back money and not the sale. So a number of sales is
+     * the number of invoices, whatever was credited afterwards.
+     *
+     * @param  list<array{invoices: int, invoiced: Metric, credited: Metric, ...}>|Metric  $rows  what {@see DealingsInTheBooks::sales()} answered
+     * @param  Closure(array<string, mixed>): (bool|string)  $isMeant  as {@see self::isMeant()} makes it
      */
-    public static function outOfSales(array|Metric $rows, callable $isThere, string $currency): KnownAmount
+    public static function outOfSales(array|Metric $rows, Closure $isMeant, string $currency, bool $counted = false): KnownAmount
     {
         if ($rows instanceof Metric) {
             return KnownAmount::unknown($rows, 'the_figures_could_not_be_stated_in_one_currency');
         }
 
-        $there = array_filter($rows, static fn (array $row): bool => $isThere($row['country']));
-        $nowhere = array_filter($rows, static fn (array $row): bool => $row['country'] === null);
+        [$there, $unplaced, $because] = [[], [], []];
+
+        foreach ($rows as $row) {
+            $is = $isMeant($row);
+
+            if ($is === true) {
+                $there[] = $row;
+            } elseif (is_string($is)) {
+                $unplaced[] = $row;
+                $because[$is] = true;
+            }
+        }
+
+        // One reason is told at a time, and the widest comes first: a customer with no country has no state either.
+        $why = array_values(array_filter([self::NO_COUNTRY_ON_SOME, self::NO_STATE_ON_SOME, self::NO_CHARACTER_ON_SOME, self::NO_SUCH_STATE], static fn (string $one): bool => isset($because[$one])))[0] ?? '';
+
+        if ($counted) {
+            [$certain, $more] = [array_sum(array_column($there, 'invoices')), array_sum(array_column($unplaced, 'invoices'))];
+
+            return $more === 0 ? KnownAmount::exactly(Metric::ok($certain)) : KnownAmount::orMore(Metric::ok($certain), $why, $certain + $more);
+        }
 
         $known = self::added([...array_column($there, 'invoiced'), ...array_column($there, 'credited')], $currency);
-        $invoiced = self::added(array_column($nowhere, 'invoiced'), $currency);
-        $credited = self::added(array_column($nowhere, 'credited'), $currency);
+        $invoiced = self::added(array_column($unplaced, 'invoiced'), $currency);
+        $credited = self::added(array_column($unplaced, 'credited'), $currency);
 
         foreach ([$known, $invoiced, $credited] as $part) {
             if (! $part->isAvailable()) {
@@ -116,7 +232,7 @@ final readonly class Dealings
 
         return $least->compareTo($most) === 0
             ? KnownAmount::exactly($known)
-            : KnownAmount::orMore(Metric::ok($least), self::NO_COUNTRY_ON_SOME, $most);
+            : KnownAmount::orMore(Metric::ok($least), $why, $most);
     }
 
     /**
@@ -134,7 +250,7 @@ final readonly class Dealings
 
         // Not one of them is known to be with somebody. Saying "none" would be a nought nobody read.
         if ($thatWay === [] && $unsorted[$asked['side']] > 0) {
-            return KnownAmount::unknown(Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, ...self::notSorted()), self::NONE_IS_SORTED);
+            return KnownAmount::unknown(self::notSorted(), self::NONE_IS_SORTED);
         }
 
         $there = array_filter($thatWay, static fn (array $row): bool => $isThere($row['country']) && (! $asked['cash'] || $row['in_cash']));
@@ -190,14 +306,13 @@ final readonly class Dealings
             ->exists();
     }
 
-    /** @return array{0: string, 1: array<string, mixed>, 2: string} */
-    public static function notSorted(): array
+    private static function notSorted(): Metric
     {
-        return [
+        return Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
             'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
-            [],
-            'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها، فلم يُحتسب أيٌّ منها.',
-        ];
+            detailAr: 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها، فلم يُحتسب أيٌّ منها.',
+        );
     }
 
     /**

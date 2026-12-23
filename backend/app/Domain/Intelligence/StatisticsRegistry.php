@@ -374,6 +374,18 @@ final class StatisticsRegistry
                 visualisation: 'line',
             ),
 
+            new StatisticsPanel(
+                id: 'revenue_by_customer_kind',
+                section: 'customer',
+                label: 'Businesses and individuals',
+                labelAr: 'المنشآت والأفراد',
+                description: 'A customer marked as a company in Odoo is a business. A person with a country and no tax number is an individual. For the rest Odoo does not say, and they stand apart.',
+                descriptionAr: 'العميل المسجّل شركةً في أودو منشأة، والشخص الذي له دولة وليس له رقم ضريبي فرد. وما عداهم لا يبيّن أودو صفتهم فيُعرضون على حدة.',
+                metrics: ['revenue', 'order_count', 'customer_count'],
+                dimensions: ['customer_kind'],
+                visualisation: 'bar',
+            ),
+
             // ── Financial ────────────────────────────────────────────────────────────
             new StatisticsPanel(
                 id: 'invoicing_trend',
@@ -471,6 +483,18 @@ final class StatisticsRegistry
                 metrics: ['revenue', 'order_count', 'customer_count'],
                 dimensions: ['country'],
                 visualisation: 'bar',
+            ),
+            new StatisticsPanel(
+                id: 'revenue_by_state',
+                section: 'geography',
+                label: 'By state or governorate',
+                labelAr: 'حسب الولاية أو المحافظة',
+                description: 'From the address on the customer, in the names Odoo has for them. Customers without one are grouped as unrecorded.',
+                descriptionAr: 'من عنوان العميل، بالأسماء التي يحملها أودو. العملاء بلا عنوان كهذا يُجمعون كغير مسجّلين.',
+                metrics: ['revenue', 'order_count', 'customer_count'],
+                dimensions: ['customer_state'],
+                visualisation: 'table',
+                limit: 20,
             ),
             new StatisticsPanel(
                 id: 'revenue_by_city',

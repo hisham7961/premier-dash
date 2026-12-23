@@ -48,7 +48,7 @@ final readonly class ClosingReopening
     {
         $problems = [];
 
-        if (! $this->companies->isGranted((int) $period->company_id)) {
+        if (! $period->book()->isHeld()) {
             $problems[] = 'unknown:company';
         }
 
@@ -60,7 +60,7 @@ final readonly class ClosingReopening
             $problems[] = 'missing:reason';
         }
 
-        if (! ClosingExceptions::mayAsk($by, (int) $period->company_id)) {
+        if (! ClosingExceptions::mayAsk($by, $period)) {
             $problems[] = 'not_permitted';
         }
 
@@ -84,7 +84,7 @@ final readonly class ClosingReopening
             by: $by,
             payload: [
                 'closing_period_id' => (int) $period->id,
-                'company_id' => (int) $period->company_id,
+                ...$period->book()->named(),
                 'scope' => (string) $period->scope,
                 'label' => (string) $period->label,
                 'period_start' => $period->period_start?->toDateString(),
@@ -96,7 +96,8 @@ final readonly class ClosingReopening
                 'because' => trim($reason),
                 'approvers' => ClosingApproval::approversFor(ClosingApproval::REOPEN, $period),
             ],
-            companyId: (int) $period->company_id,
+            companyId: $period->book()->companyId,
+            legalEntityId: $period->book()->entityId,
             subjectType: $period->approvalSubjectType(),
             subjectId: (int) $period->id,
             subjectVersion: $version?->source_fingerprint ?? (string) $period->source_fingerprint,
@@ -110,7 +111,7 @@ final readonly class ClosingReopening
         $this->audit->log(self::ASKED, $period, [
             'approval_id' => (int) $approval->id,
             'version' => $version?->number,
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$approval, []];
     }
@@ -140,7 +141,7 @@ final readonly class ClosingReopening
             'approval_id' => (int) $request->id,
             'version' => $version?->number,
             'superseded_approvals' => $this->dropWhatWaits($period, $by, 'closing_period_reopened'),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
     }
 
     /** Whether one is waiting for its first or for its second yes. */

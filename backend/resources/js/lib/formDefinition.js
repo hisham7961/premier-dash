@@ -62,5 +62,15 @@ export function namesOf(vocabulary, { t, locale }) {
     };
 }
 
+/**
+ * Two boxes for one choice out of a hundred names: what it is a part of, and then which. Whoever sends
+ * them sends only the second.
+ */
+export const twoStepChoice = (names, { key, group, label, when }) => [
+    { key: `${key}_of`, type: 'choice', label: group, required: true, options: [...new Set(names.map((one) => one.group))].map((one) => ({ value: one, label: one })), when },
+    { key, type: 'choice', label, required: true, options: (values) => names.filter((one) => one.group === values[`${key}_of`]), when },
+];
+export const groupOf = (names, key) => [...names.figures, ...names.facts, ...names.answers].find(({ value }) => value === key)?.group ?? null;
+
 /** The name of one of them. What nobody lists any more is called by its key. */
 export const nameOf = (names, key) => [...names.figures, ...names.facts, ...names.answers].find(({ value }) => value === key)?.label ?? key;

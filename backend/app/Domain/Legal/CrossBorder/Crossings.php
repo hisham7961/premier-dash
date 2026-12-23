@@ -99,6 +99,17 @@ final class Crossings
     }
 
     /**
+     * Documents named by number, for a caller that has already settled whose they are.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Supply>
+     */
+    public function named(LegalEntity $entity, array $ids): Collection
+    {
+        return $this->supplies($entity, Invoice::query()->withoutCompanyScope()->whereKey($ids)->with(self::parties())->orderBy('id')->get());
+    }
+
+    /**
      * The classes of supply and the transfers of data somebody described, as they stand on a day.
      *
      * @return Collection<int, CrossBorderFact>

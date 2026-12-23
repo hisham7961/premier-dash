@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Money\Money;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -70,6 +71,17 @@ class LegalCost extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
+    }
+
+    /** @return BelongsTo<LegalRiskFine, $this> the decision about a fine it pays, where it pays one */
+    public function fine(): BelongsTo
+    {
+        return $this->belongsTo(LegalRiskFine::class, 'legal_risk_fine_id');
+    }
+
+    public function money(): Money
+    {
+        return Money::of((string) $this->amount, (string) $this->currency);
     }
 
     /** Whether this money is already gone, as opposed to owed. */

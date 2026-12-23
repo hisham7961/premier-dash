@@ -29,10 +29,9 @@ final class ReadinessWatcher implements Watcher
     {
         $seen = new Sightings;
 
-        foreach ($at->companyIds as $company) {
-            $periods = ClosingPeriod::query()
-                ->withoutGlobalScope(CompanyScope::class)
-                ->where('company_id', $company);
+        foreach ($at->books() as $book) {
+            $company = $book->companyId;
+            $periods = $book->narrow(ClosingPeriod::query()->withoutGlobalScope(CompanyScope::class));
 
             if ($periods->clone()->doesntExist()) {
                 // Nobody closes this company's books here, so a close that was not opened is a
@@ -55,7 +54,7 @@ final class ReadinessWatcher implements Watcher
             $seen
                 ->saw(new Sighting(
                     self::NOT_OPENED,
-                    $ended->isEmpty() ? Sighting::records('company', [$company]) : [],
+                    $ended->isEmpty() ? Sighting::records($book->isOwn() ? 'legal_entity' : 'company', [$company ?? $book->entityId]) : [],
                     $company,
                     [Permissions::FINANCE_VIEW],
                     '/legal/closing',

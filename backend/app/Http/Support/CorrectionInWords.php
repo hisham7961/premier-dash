@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Legal\Risk\RiskDisclosure;
+use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Support\Figures;
 use App\Http\Support\Requests\Said;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalCaseChange;
+use App\Models\LegalCost;
 use App\Models\LegalRiskChange;
+use App\Models\LegalRiskFine;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 
@@ -57,6 +60,57 @@ final class CorrectionInWords
                 'why' => $disclosure->parties ? $change->reason : null,
                 'why_withheld' => ! $disclosure->parties,
                 'papers' => $change instanceof LegalCaseChange ? $this->papers($change, $disclosure, $reader) : [],
+            ];
+        }, $entries);
+    }
+
+    /**
+     * The entries of a risk's history, those about its fine with the amount, the days and the paper, and
+     * those about a payment with what was paid.
+     *
+     * @param  list<array<string, mixed>>  $entries
+     * @param  iterable<LegalRiskFine>  $fines  those of this one risk
+     * @return list<array<string, mixed>>
+     */
+    public function toldOfFines(array $entries, iterable $fines, RiskDisclosure $disclosure, User $reader): array
+    {
+        $byId = collect($fines)->keyBy('id');
+        $paid = array_filter(array_map(static fn (array $entry): ?int => $entry['context']['legal_cost_id'] ?? null, $entries));
+        $payments = $paid === [] ? collect() : LegalCost::query()->whereKey(array_values($paid))->get()->keyBy('id');
+
+        return array_map(function (array $entry) use ($byId, $payments, $disclosure, $reader): array {
+            $fine = $byId->get((int) ($entry['context']['legal_risk_fine_id'] ?? 0));
+
+            if ($fine === null) {
+                return $entry;
+            }
+
+            if (in_array($entry['action'], [RiskRegister::FINE_PAID, RiskRegister::FINE_PAYMENT_LOOSENED], true)) {
+                return [
+                    ...$entry,
+                    'said' => self::payment($payments->get((int) ($entry['context']['legal_cost_id'] ?? 0)), $entry['context']['paid_on'] ?? null, $disclosure),
+                ];
+            }
+
+            $was = $fine->was;
+            $penalty = static fn (array $as): ?array => self::penalty([$as['basis'] ?? null, $as['amount'] ?? null, $as['low'] ?? null, $as['high'] ?? null, $as['currency'] ?? null]);
+            $paper = $fine->document_id ?? $fine->correspondence_id;
+
+            return [
+                ...$entry,
+                'changes' => [],
+                'said' => [
+                    self::line('fine', ...($disclosure->exposure
+                        ? [$penalty(['basis' => 'actual', 'amount' => $fine->amount, 'currency' => $fine->currency]), $penalty($was)]
+                        : [self::withheld(), null])),
+                    self::line('decided_on', ['kind' => 'day', 'on' => $fine->decided_on->toDateString()], null),
+                    ...($fine->due_on === null ? [] : [self::line('due_on', ['kind' => 'day', 'on' => $fine->due_on->toDateString()], null)]),
+                ],
+                'why' => $disclosure->parties ? $fine->reason : null,
+                'why_withheld' => ! $disclosure->parties,
+                'papers' => $paper === null
+                    ? [[...($disclosure->parties ? self::same((string) $fine->paper) : Said::listed('legal_matters', 'withheld')), 'href' => null]]
+                    : [$this->record($fine->document_id === null ? 'letter' : 'document', (int) $paper, $reader) ?? [...self::outOfReach(), 'href' => null]],
             ];
         }, $entries);
     }
@@ -178,7 +232,7 @@ final class CorrectionInWords
     }
 
     /**
-     * @param  array<string, mixed>  $impact
+     * @param  array<array-key, mixed>  $impact
      * @return array<string, mixed>|null
      */
     private static function impact(array $impact): ?array
@@ -198,6 +252,21 @@ final class CorrectionInWords
     private static function line(string $field, ?array $now, ?array $was): array
     {
         return ['label' => Said::listed('legal_matters.field', $field), 'now' => $now, 'was' => $was];
+    }
+
+    /**
+     * What was paid and when. A payment that was taken off the costs since keeps its day.
+     *
+     * @return list<array{label: array{en: string, ar: string}, now: array<string, mixed>|null, was: array<string, mixed>|null}>
+     */
+    private static function payment(?LegalCost $cost, ?string $on, RiskDisclosure $disclosure): array
+    {
+        $amount = $cost === null ? null : ($disclosure->exposure ? self::impact([$cost->amount, $cost->currency]) : self::withheld());
+
+        return [
+            ...($amount === null ? [] : [self::line('paid', $amount, null)]),
+            ...($on === null ? [] : [self::line('paid_on', ['kind' => 'day', 'on' => $on], null)]),
+        ];
     }
 
     /** @param array{en: string, ar: string} $words

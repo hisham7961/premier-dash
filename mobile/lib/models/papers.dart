@@ -104,9 +104,12 @@ String fileKey(Json row) =>
 /// How a file nobody can read is announced. One whose time ended is as it should be.
 Urgency fileTone(String key) => switch (key) {
   'quarantined' => Urgency.danger,
-  'removed' => Urgency.info,
+  'waiting' || 'removed' => Urgency.info,
   _ => Urgency.warning,
 };
+
+/// Shut for everybody: the malware scan found something in it, or has not looked at it yet.
+bool isShut(Json row) => const {'quarantined', 'waiting'}.contains(row['scan_state']);
 
 /// Whether nobody can read its file, so that its words are missing wherever they would be used.
 bool isUnread(Json row) => !const {'extracted', 'none', 'withheld'}.contains(fileKey(row));

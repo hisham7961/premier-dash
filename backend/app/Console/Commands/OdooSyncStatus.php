@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\TargetsOdooConnections;
+use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\AccountCheck;
 use App\Domain\Sync\AccountHealth;
@@ -75,6 +76,20 @@ class OdooSyncStatus extends Command
 
         if ($connection->carried_over_at !== null) {
             $this->line('Note:       '.__('odoo.setup.carried_over', [], 'en'));
+        }
+
+        $first = FirstReading::of($connection);
+        $this->line('First reading: '.match ($first['state']) {
+            FirstReading::ENDED => 'ended '.$connection->initial_sync_completed_at?->toDateTimeString(),
+            FirstReading::UNDER_WAY => "under way, {$first['arrived']} of {$first['datasets']} datasets have arrived",
+            default => 'not begun',
+        });
+
+        foreach ($first['missing'] as $one) {
+            // While it is under way most of them are simply still to come.
+            if ($one['state'] !== FirstReading::ON_ITS_WAY) {
+                $this->line("  Not read: {$one['dataset']}. {$one['reason']['title']['en']}. {$one['reason']['fix']['en']}");
+            }
         }
 
         if (($state = AccountCheck::progress($connection)) === AccountCheck::READING || $state === AccountCheck::UNFINISHED) {

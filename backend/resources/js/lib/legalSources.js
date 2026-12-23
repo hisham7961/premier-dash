@@ -4,7 +4,7 @@
 import { formatDate, formatDateRange, formatList } from './format.js';
 import { asWritten, inLocale } from './bilingual.js';
 import { decimalsOf, formatPercent } from './money.js';
-import { said } from './legalDuty.js';
+import { inOneLine, said } from './legalDuty.js';
 
 export const HEALTH_TONES = {
     current: 'positive', overdue: 'warning', out_of_reach: 'warning', withdrawn: 'danger', never_read: 'neutral', not_watched: 'neutral',
@@ -73,14 +73,27 @@ function nameOfCode(type, code, locale) {
 }
 
 /**
+ * The authorities that can publish the law of a place, as the choices of a menu: those of its country,
+ * and those of a union it belongs to. One that is of another place than this names it.
+ */
+export const authoritiesFor = (place, authorities, locale) => (place ? authorities : [])
+    .filter(({ jurisdiction: of }) => of.level === 'economic_bloc' || of.country_code === place.country_code)
+    .map((one) => ({
+        value: String(one.id),
+        label: inOneLine([inLocale(one, 'name', locale), one.jurisdiction.id !== place.id && inLocale(one.jurisdiction, 'name', locale)], locale),
+    }));
+
+/**
  * The form that adds a source, and the one that corrects it.
  *
  * @param {object} worded what a source can be: `{ kinds, trust_tiers }`
  * @param {Array<{id: number, code: string}>} places the jurisdictions it may speak for
+ * @param {Array} authorities every authority on record, from `GET /legal/authorities`
  */
-export const sourceFields = (worded, places, { t, locale }) => [
+export const sourceFields = (worded, places, authorities, { t, locale }) => [
     { key: 'name', type: 'both', label: t('legal.source.itsName'), required: true },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.source.place'), required: true, options: places.map((place) => ({ value: String(place.id), label: inLocale(place, 'name', locale) })) },
+    { key: 'authority_id', type: 'choice', label: t('legal.source.authority'), hint: t('legal.source.authorityHint'), options: ({ jurisdiction_id: place }) => authoritiesFor(places.find(({ id }) => String(id) === String(place)), authorities, locale) },
     { key: 'kind', type: 'choice', label: t('legal.source.kind'), required: true, options: choicesOf(worded.kinds, locale) },
     { key: 'url', type: 'text', wide: true, label: t('legal.source.address'), hint: t('legal.source.addressHint'), placeholder: 'https://' },
     { key: 'document_identifier', type: 'text', label: t('legal.source.document') },
@@ -95,7 +108,11 @@ export const sourceFields = (worded, places, { t, locale }) => [
 export function sourceBody(body, places) {
     const place = places.find(({ id }) => String(id) === String(body.jurisdiction_id));
 
-    return place ? { ...body, jurisdiction_id: place.id, country_code: place.country_code } : body;
+    return {
+        ...body,
+        ...(place && { jurisdiction_id: place.id, country_code: place.country_code }),
+        ...(body.authority_id && { authority_id: Number(body.authority_id) }),
+    };
 }
 
 /** A translation is a copy in other words, so it is asked for only where a copy may be kept. */
