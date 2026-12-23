@@ -12,7 +12,9 @@ declare(strict_types=1);
  *
  *   php tools/bench/every-address.php --database=premier_bench
  *   php tools/bench/every-address.php --database=premier_bench --path=entities --over=40
+ *   php tools/bench/every-address.php --database=premier_bench --of=platform
  *
+ * `--of=platform` asks the business pages and the administration too.
  * `--over` is how many statements one address may run before it is named, `--kb` how large its answer
  * may be. Only what reads is asked, never what changes anything.
  *
@@ -39,6 +41,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 $backend = dirname(__DIR__, 2).'/backend';
 
@@ -49,7 +53,7 @@ $app->make(Kernel::class)->bootstrap();
 // Laravel's own prints what broke and lets the script end with 0, as if nothing had.
 restore_exception_handler();
 
-$options = ['database' => 'premier_bench', 'path' => '', 'user' => 0, 'over' => 60, 'kb' => 500];
+$options = ['database' => 'premier_bench', 'of' => 'legal', 'path' => '', 'user' => 0, 'over' => 60, 'kb' => 500];
 
 foreach (array_slice($argv, 1) as $argument) {
     if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {
@@ -121,6 +125,9 @@ $above = static function (string $table, object $row, string $wanted) use ($keys
     return null;
 };
 
+// Whoever is bought from or sold to is named by the account and the number it has there.
+$tradedWith = static fn (string $table): ?string => $one("select '=' || odoo_connection_id || ':' || partner_odoo_id as x from {$table} where company_id = {$company} and partner_odoo_id is not null order by id desc limit 1");
+
 /**
  * What a name stands for where the action takes a number or a word and looks it up itself: a table, a
  * column of one, or a word as it is. Where a name has several meanings, the piece of the address it
@@ -137,6 +144,10 @@ $looked = [
     'study' => 'expansion_studies', 'scenario' => 'what_if_scenarios', 'simulations|run' => 'what_if_scenario_runs',
     'check' => 'books_audit_findings.check_key', 'finding' => 'books_audit_findings', 'sweep' => 'books_audit_sweeps',
     'module' => 'compliance_records.module_key', 'invoice' => 'invoices',
+    'customer' => $tradedWith('invoices'), 'supplier' => $tradedWith('purchase_orders'), 'v1/orders|order' => 'sales_orders', 'connection' => 'odoo_connections',
+    'v1/exports|export' => 'report_exports', 'errors|group' => 'platform_error_groups', 'consolidation|group' => 'consolidation_groups',
+    'recovery' => 'account_recoveries', 'locales|code' => '=ar', 'v1/reports/{report}/schema|report' => '=profit_and_loss', 'v1/reports|report' => '=sales_by_customer', 'format' => '=json',
+    'panels|panel' => '=customer_ranking',
 ];
 
 /**
@@ -149,7 +160,10 @@ $looked = [
  */
 $fillings = static function (Address $route) use ($candidates, $above, $looked, $entity): array|string {
     $kinds = [];
-    $action = new ReflectionMethod($route->getControllerClass(), str_contains($route->getActionName(), '@') ? $route->getActionMethod() : '__invoke');
+    $class = $route->getControllerClass();
+    $action = $class === null
+        ? new ReflectionFunction($route->getAction('uses'))
+        : new ReflectionMethod($class, str_contains($route->getActionName(), '@') ? $route->getActionMethod() : '__invoke');
 
     foreach ($action->getParameters() as $parameter) {
         $type = $parameter->getType();
@@ -166,6 +180,9 @@ $fillings = static function (Address $route) use ($candidates, $above, $looked, 
             [$piece, $of] = str_contains($where, '|') ? explode('|', $where) : ['', $where];
             $told ??= $of === $name && str_contains($route->uri(), $piece) ? $stands : null;
         }
+
+        // A page of the business calls a record by the name of its table.
+        $told ??= Schema::hasTable($table = Str::snake(Str::plural($name))) ? $table : null;
 
         if ($told === null) {
             return $name;
@@ -217,7 +234,7 @@ $until = new DateTimeImmutable((string) ($one('select max(invoice_date) as x fro
 $place = (int) $one("select jurisdiction_id as x from legal_entities where id = {$entity}");
 $asked = [
     'from' => $first, 'to' => $last, 'period_from' => $first, 'period_to' => $last, 'start' => $first, 'end' => $last,
-    'year' => $until->format('Y'), 'date' => $last, 'on' => $last, 'as_of' => $last, 'q' => 'licence', 'search' => 'customer',
+    'year' => $until->format('Y'), 'month' => $until->format('Y-m'), 'date' => $last, 'on' => $last, 'as_of' => $last, 'q' => 'licence', 'search' => 'customer',
     'jurisdiction_id' => $place, 'jurisdiction_ids' => [$place], 'country' => 'KW', 'company_id' => $company, 'entity' => $entity,
     'ids' => array_column(DB::select("select id from what_if_scenarios where legal_entity_id = {$entity} order by id limit 2"), 'id'),
     'tax_type' => TaxType::CORPORATE_INCOME, 'askable|kind' => array_key_first(AdviceSubject::AREA), 'link-targets|kind' => array_key_first(LegalDocumentLink::KINDS),
@@ -261,6 +278,18 @@ $ask = static function (string $uri, array $query, string $token) use ($app, $ke
     ];
 };
 
+/** @return list<string> what an answer says is missing, by the names of the fields */
+$wants = static function (string $body): array {
+    $told = json_decode($body, true);
+    $missing = array_filter($told['problems'] ?? [], static fn (mixed $one): bool => is_string($one) && str_starts_with($one, 'missing:'));
+
+    return array_values(array_unique([
+        ...array_map(static fn (string|int $field): string => explode('.', (string) $field)[0], array_keys($told['errors'] ?? [])),
+        ...array_map(static fn (string $one): string => substr($one, strlen('missing:')), $missing),
+    ]));
+};
+
+$under = $options['of'] === 'platform' ? 'api/v1/' : 'api/v1/legal/';
 $broken = 0;
 $notAsked = [];
 $refused = [];
@@ -269,11 +298,11 @@ $lines = [];
 foreach (Route::getRoutes()->getRoutes() as $route) {
     $uri = $route->uri();
 
-    if (! in_array('GET', $route->methods(), true) || ! str_starts_with($uri, 'api/v1/legal') || ($options['path'] !== '' && ! str_contains($uri, (string) $options['path']))) {
+    if (! in_array('GET', $route->methods(), true) || ! str_starts_with($uri, $under) || ($options['path'] !== '' && ! str_contains($uri, (string) $options['path']))) {
         continue;
     }
 
-    $short = substr($uri, strlen('api/v1/legal/'));
+    $short = substr($uri, strlen($under));
     $filled = $fillings($route);
 
     if (is_string($filled)) {
@@ -282,7 +311,7 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         continue;
     }
 
-    $outside = str_starts_with($short, 'portal/') && $adviser !== null;
+    $outside = str_starts_with($uri, 'api/v1/legal/portal/') && $adviser !== null;
     $query = match (true) {
         // An adviser is held to one company already, and may not put several together.
         $outside => [],
@@ -297,13 +326,19 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
         $answer = $ask($address, $query, $as);
 
         // An address that says what it needs is asked again with it.
-        if ($answer['status'] === 422 && is_array($errors = json_decode($answer['body'], true)['errors'] ?? null)) {
-            foreach (array_unique(array_map(static fn (string $field): string => explode('.', $field)[0], array_keys($errors))) as $field) {
+        if ($answer['status'] === 422) {
+            foreach ($wants($answer['body']) as $field) {
                 $here = array_values(array_filter(array_keys($asked), static fn (string $of): bool => str_ends_with($of, '|'.$field) && str_contains($uri, explode('|', $of)[0])))[0] ?? $field;
                 $query = isset($asked[$here]) ? [$field => $asked[$here]] + $query : $query;
             }
 
             $answer = $ask($address, $query, $as);
+        }
+
+        // Without a company the books asked for are the entity's own, and one that is on Odoo has none.
+        if ($answer['status'] === 404 && str_contains($uri, '{entity}') && ! $outside && $company > 0) {
+            $named = $ask($address, ['company_id' => $company] + $query, $as);
+            $answer = $named['status'] === 404 ? $answer : $named;
         }
 
         if (in_array($answer['status'], [404, 422], true) && ($query['entities'] ?? null) === 'all') {

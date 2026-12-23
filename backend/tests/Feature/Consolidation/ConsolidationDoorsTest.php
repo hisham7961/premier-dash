@@ -93,7 +93,7 @@ final class ConsolidationDoorsTest extends TestCase
             self::assertSame(str_ends_with($short, '.approve'), in_array('reauth', $route->gatherMiddleware(), true), $short.' asks for the password again where something is approved, and nowhere else');
         }
 
-        self::assertSame(60, $seen);
+        self::assertSame(62, $seen);
     }
 
     #[Test]
@@ -102,7 +102,7 @@ final class ConsolidationDoorsTest extends TestCase
         $keys = [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION];
         $stranger = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), $keys)), $this->all());
 
-        self::assertTrue($stranger->can(Permissions::REPORTS_VIEW_COMBINED));
+        self::assertTrue($stranger->hasPermission(Permissions::REPORTS_VIEW_COMBINED));
         $this->actingAs($stranger)->getJson(self::BASE.'/groups')->assertForbidden();
         $this->actingAs($stranger)->getJson($this->at())->assertForbidden();
         $this->actingAs($stranger)->postJson($this->at('/reports'), $this->quarter())->assertForbidden();
@@ -373,6 +373,23 @@ final class ConsolidationDoorsTest extends TestCase
         $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'A third'])->assertUnprocessable()->assertJsonPath('problems', ['group_is_put_away']);
     }
 
+    /** The trail is read by the companies of its reader as well, and a group is known to nobody who holds none of its own. */
+    #[Test]
+    public function what_a_group_is_called_is_on_the_trail_of_its_own_companies_only(): void
+    {
+        $this->actingAs($this->preparer)->putJson($this->at(), ['name' => 'Another name', 'name_ar' => 'اسم آخر'])->assertOk();
+        $trail = fn (Company $of): TestResponse => $this->actingAs($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_AUDIT_LOG], [$of->id]))
+            ->getJson('/api/v1/admin/audit-log')->assertOk();
+
+        $theirs = $trail($this->head);
+        self::assertEqualsCanonicalizing(['finance.consolidation.group_opened', 'finance.consolidation.group_renamed'], $theirs->json('meta.actions'));
+        self::assertStringContainsString('Another name', $theirs->getContent());
+
+        $strangers = $trail($this->otherCompany());
+        self::assertSame([], $strangers->json('meta.actions'));
+        self::assertStringNotContainsString('Another name', $strangers->getContent());
+    }
+
     /**
      * Both documents are of companies they hold, so they see the two beside each other. What is said of
      * them changes the report of all three.
@@ -387,19 +404,23 @@ final class ConsolidationDoorsTest extends TestCase
         $match = ConsolidationMatch::query()->withoutGlobalScopes()->sole();
         $part = $this->holderOfTwo();
 
-        $this->actingAs($part)->getJson($this->at('/matches/'.$match->id))->assertOk();
+        $seen = $this->actingAs($part)->getJson($this->at('/matches/'.$match->id))->assertOk()->json('data.digest');
 
+        // Whether what was sent is whole or not, they are told the same.
         foreach ([
             '/matches/find' => $quarter,
             '/matches' => ['sold_id' => $sold->id, 'bought_id' => $bought->id],
-            '/matches/'.$match->id.'/decision' => ['state' => ConsolidationMatch::VERIFIED],
-            '/matches/decisions' => ['ids' => [$match->id], 'state' => ConsolidationMatch::VERIFIED],
+            '/matches/'.$match->id.'/decision' => ['state' => ConsolidationMatch::VERIFIED, 'seen_digest' => $seen],
+            '/matches/decisions' => ['ids' => [$match->id], 'state' => ConsolidationMatch::VERIFIED, 'seen_digests' => [$match->id => $seen]],
         ] as $address => $sent) {
             $this->actingAs($part)->postJson($this->at($address), $sent)->assertNotFound();
         }
 
+        $this->actingAs($part)->postJson($this->at('/matches/'.$match->id.'/decision'), [])->assertNotFound();
+        $this->actingAs($part)->postJson($this->at('/matches/decisions'), [])->assertNotFound();
+
         self::assertSame(ConsolidationMatch::CANDIDATE, $match->fresh()->state);
-        $this->actingAs($this->preparer)->postJson($this->at('/matches/'.$match->id.'/decision'), ['state' => ConsolidationMatch::VERIFIED])->assertOk();
+        $this->actingAs($this->preparer)->postJson($this->at('/matches/'.$match->id.'/decision'), ['state' => ConsolidationMatch::VERIFIED, 'seen_digest' => $seen])->assertOk();
     }
 
     /** The policy is of the whole group and a combined view of some of it, so what the rates came from may not be theirs to know. */
@@ -479,9 +500,15 @@ final class ConsolidationDoorsTest extends TestCase
     #[Test]
     public function the_keys_of_consolidation_open_no_other_record_and_no_other_company(): void
     {
-        $holder = $this->userWith([Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], [$this->head->id]);
+        $keys = [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION];
+        $alone = $this->userWith($keys, [$this->head->id]);
 
-        $this->actingAs($holder)->getJson('/api/v1/invoices')->assertForbidden();
+        // They rest on the key of the finance pages, and open nothing without it.
+        $this->actingAs($alone)->getJson('/api/v1/invoices')->assertForbidden();
+        $this->actingAs($alone)->getJson('/api/v1/exports')->assertForbidden();
+        $this->actingAs($alone)->getJson(self::BASE.'/options')->assertForbidden();
+
+        $holder = $this->userWith([...$keys, Permissions::FINANCE_VIEW], [$this->head->id]);
         $this->actingAs($holder)->getJson('/api/v1/exports')->assertForbidden();
         self::assertSame([$this->head->id], array_column($this->actingAs($holder)->getJson(self::BASE.'/options')->assertOk()->json('data.companies'), 'id'));
         $this->actingAs($holder)->postJson(self::BASE.'/groups', ['name' => 'Another', 'head_company_id' => $this->head->id, 'company_ids' => [$this->dollars->id]])->assertNotFound();

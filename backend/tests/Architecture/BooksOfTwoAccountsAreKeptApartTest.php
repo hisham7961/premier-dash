@@ -48,6 +48,7 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
     /** Those of its callers that hold one set of books, or stand between it and a reader that asks. */
     private const CALLS_WITHOUT_ASKING = [
         'Domain/Legal/Derived/Dealings.php' => 'It is asked by `DerivedFigures`, which has asked.',
+        'Domain/Legal/Derived/Traded.php' => 'It is asked by `DerivedFigures` and by `TradeShown`, which have asked.',
         'Domain/Legal/Tax/PostedTax.php' => self::HANDED,
         'Domain/Legal/Tax/RateDecision.php' => self::HANDED,
         'Domain/Legal/Tax/ReliefOnSales.php' => self::ONE_BOOK,

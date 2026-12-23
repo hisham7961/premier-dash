@@ -14,6 +14,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import LimitsLeftOut from '../../components/legal/tax/LimitsLeftOut.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -59,9 +60,12 @@ function whose({ tax, jurisdiction: place }) {
 }
 /** Why a limit of another place than the company's own is listed. */
 const whyHere = ({ known_from: from }) => (from && from.code !== 'the_entity_answers_to_it' ? inThisLanguage(from.en, from.ar) : null);
-const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({ ...row, why: inThisLanguage(row.because.en, row.because.ar) })));
-/** That a limit may be missing, which a list without the sentence would hide. */
-const mayMiss = computed(() => [payload.value?.may_miss].filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
+const leftOut = computed(() => (payload.value?.left_out ?? []).map((row) => ({
+    rule_version_id: row.rule_version_id, title: titleOf(row), of: whose(row), why: inThisLanguage(row.because.en, row.because.ar),
+})));
+/** That a limit may be missing, and that a registration may be on record: the page would hide both without the sentence. */
+const notSaid = computed(() => [payload.value?.may_miss, payload.value?.registrations_withheld]
+    .filter(Boolean).map(({ en, ar }) => inThisLanguage(en, ar)));
 
 /** One stretch of days over the limit. A day in the books' dark is the first or the last one known. */
 const stretch = ({ from, to, from_is_exact: starts, to_is_exact: ends }) => (starts && ends
@@ -129,11 +133,6 @@ const columns = computed(() => [
     { key: 'limit', label: t('legal.threshold.limit'), numeric: true },
     { key: 'share', label: t('legal.threshold.used'), numeric: true },
     { key: 'state', label: t('legal.threshold.stateLabel') },
-]);
-
-const leftOutColumns = computed(() => [
-    { key: 'title', label: t('legal.threshold.limitName'), primary: true, prose: true },
-    { key: 'why', label: t('legal.threshold.why'), prose: true },
 ]);
 
 const method = computed(() => {
@@ -236,16 +235,9 @@ const method = computed(() => {
         </PageSection>
       </template>
 
-      <ListNotes :notes="mayMiss" />
+      <ListNotes :notes="notSaid" />
 
-      <PageSection v-if="leftOut.length > 0" :title="t('legal.threshold.leftOut')" framed>
-        <DataTable :columns="leftOutColumns" :rows="leftOut" row-key="rule_version_id">
-          <template #cell-title="{ row }">
-            <bdi>{{ titleOf(row) }}</bdi>
-            <p v-if="whose(row)" class="note">{{ whose(row) }}</p>
-          </template>
-        </DataTable>
-      </PageSection>
+      <LimitsLeftOut :rows="leftOut" />
 
       <ExplainNotes
         :notes="[

@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Which duties the approved rules put on the companies in view: how many apply, how many nobody can
- * decide, by place and by company. Each row opens the step below it.
+ * decide, by place, by company and by what each of them does. Each row opens the step below it.
  *
  * A place nobody has rules for and a company nobody has gone through have no counts. A nought there
  * would say that nothing is owed.
@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import DataTable from '../../components/DataTable.vue';
 import DiscoveryTabs from '../../components/legal/duty/DiscoveryTabs.vue';
+import DutiesByActivity from '../../components/legal/duty/DutiesByActivity.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -123,6 +124,8 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
             </template>
           </DataTable>
         </PageSection>
+
+        <DutiesByActivity :view="view" />
 
         <ExplainNotes :notes="notes" />
       </div>

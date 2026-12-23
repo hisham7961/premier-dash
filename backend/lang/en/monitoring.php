@@ -36,6 +36,7 @@ return [
         'the_rule_names_everybody' => 'The rule sets no condition. It applies to every entity in this place.',
         'its_conditions_are_met' => 'What is recorded about this entity meets the conditions of the rule.',
         'its_conditions_are_not_met' => 'What is recorded about this entity does not meet the conditions of the rule.',
+        'it_is_asked_for_only_from_the_first_period_after_registration' => 'This return is asked for from the first period after registration for its tax. By the registrations on record, this period is not one of those.',
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
         'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
@@ -271,6 +272,7 @@ return [
         'its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
         'the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
         'it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
+        'it_is_recorded_only_for_a_part_of_the_period' => 'It is recorded for a part of this period only, and nothing is on record about its other days.',
         'this_entity_records_no_country' => 'No country is recorded for this entity, so nothing can be told to be abroad.',
         'nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
         'the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
@@ -288,6 +290,15 @@ return [
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
         'no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties with its contact in Odoo.',
         'only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, so there may be more.',
+        'some_lines_do_not_say_what_was_traded' => 'Some of the lines name no product and nobody described their document, so part of the amount may be of what the rule asks about.',
+        'nobody_said_which_services_are_supplied_online' => 'Nobody has said of some of the services whether they are supplied online, so part of the amount may be of what the rule asks about.',
+        'some_lines_have_no_product_category' => 'Some of the lines have no product category in Odoo, so part of the amount may be of what the rule asks about.',
+        'nobody_said_where_some_goods_were_sent_from' => 'Nobody has said where some of the goods were sent from and where they arrived, so more of them may be imports.',
+        'some_suppliers_have_no_country_on_record' => 'Some of the suppliers have no country on record, so part of these purchases may be of what the rule asks about.',
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
+        'some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
+        'only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
+        'this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     ],
 
     // Why a duty that applies has no due date.
@@ -315,7 +326,7 @@ return [
         'the_day_it_was_passed_turns_on_an_exchange_rate' => 'An exchange rate is missing for some of the days before, so the day the limit was passed cannot be told.',
         'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'No sale of the time before carries a tax, so how much of it counted towards the limit is not known.',
         'the_law_of_the_days_before_is_not_settled' => 'Two approved versions of this limit cover the days before, so the day it was passed cannot be told.',
-        'a_registration_ended_after_the_limit_was_passed' => 'The entity was registered for this tax after it passed the limit, and that registration has ended. From which day the time to register runs again is not recorded.',
+        'its_registrations_leave_the_first_day_open' => 'What is on record of its registrations for this tax leaves open from which day the time to register runs. Whoever may see them finds them on the page of the entity.',
     ],
 
     // Whose move it is.
@@ -341,6 +352,12 @@ return [
         'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
         'ask_who_keeps_its_books' => 'Ask whoever keeps the entity\'s books, or a tax adviser, and add the duty by hand where it applies.',
         'ask_the_authority' => 'Ask the authority that suspended it, or an adviser, what is still asked of it.',
+        'say_what_it_sells' => 'Say of each of these services whether it is supplied online.',
+        'describe_the_documents' => 'Describe these documents: what they were for, and where the goods were sent from and arrived. A line without a product can also be given one in Odoo.',
+        'file_the_products_in_odoo' => 'Give these lines a product in Odoo, and each product its category.',
+        'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
+        'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
+        'complete_the_case' => 'Open the case this duty follows from, and complete it.',
     ],
 
     // How far a source can still be relied on.
@@ -476,7 +493,7 @@ return [
     'text_state' => [
         'read' => 'The words were read and are kept.',
         'not_kept' => 'The words were read. The source does not allow a copy, so only their fingerprint is kept.',
-        'no_text_layer' => 'The file is a picture of a page, so there are no words to read in it.',
+        'no_text_layer' => 'The file is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'The file holds text that cannot be made out.',
         'empty' => 'The file holds no words.',
         'unsupported' => 'There is no reader here for this kind of file.',
@@ -500,7 +517,7 @@ return [
         'too_large' => 'The page is larger than this platform reads.',
         'not_a_document' => 'What came back is not a document.',
         'did_not_complete' => 'The reading did not finish.',
-        'no_text_layer' => 'What came back is a picture of a page, with no words to read.',
+        'no_text_layer' => 'What came back is a picture of a page. No law is read from a picture, because one digit read wrong would change what it says.',
         'unreadable_text' => 'What came back holds text that cannot be made out.',
         'empty' => 'What came back holds no words.',
         'unsupported' => 'There is no reader here for what came back.',
@@ -651,6 +668,9 @@ return [
         'invoices_were_never_read' => 'Invoices or contacts have never been read from Odoo for this company.',
         'the_sales_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the two stretches of sales could not be compared.',
         'there_were_no_sales_to_compare_with' => 'There were no confirmed orders in the days before to compare with.',
+        'its_entries_name_no_document' => 'This entity is not on Odoo. The entries of its own books name no order, invoice, bank line or party, so what rests on one could not be looked at.',
+        'there_are_no_books_to_read' => 'No company on Odoo is confirmed as this entity\'s and no entry of its own books is on record, so there were no books to look at.',
+        'a_month_of_its_own_books_is_unknown' => 'A month of these days has no entry in its own books and nobody said it was quiet, so what happened in it is not known.',
     ],
 
     'left_out' => [
@@ -688,6 +708,7 @@ return [
         'case' => 'Case',
         'letter' => 'Letter',
         'registration' => 'Registration or licence',
+        'product' => 'Product',
         'register' => 'Register entry',
         'requirement' => 'Requirement',
         'control' => 'Internal control',

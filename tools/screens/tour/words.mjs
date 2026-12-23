@@ -66,9 +66,13 @@ function bookOf(sentences, { whole: isWhole = false } = {}) {
     };
 }
 
-/** Both dictionaries and the server's sentences, read once for a whole tour. */
-export async function vocabulary() {
-    const load = async (language) => flat((await import(pathToFileURL(join(BACKEND, `resources/js/i18n/${language}.js`)).href)).default);
+/**
+ * Both dictionaries and the server's sentences, read once for a whole tour.
+ *
+ * @param {{ ar: object, en: object }?} dictionaries those of the web where no others are given
+ */
+export async function vocabulary(dictionaries = null) {
+    const load = async (language) => flat(dictionaries?.[language] ?? (await import(pathToFileURL(join(BACKEND, `resources/js/i18n/${language}.js`)).href)).default);
     const words = { ar: await load('ar'), en: await load('en') };
     const { stdout } = await run('php', [join(BACKEND, '../tools/screens/tour/sentences.php')], { maxBuffer: 256e6 });
     const { server, typed, labels } = JSON.parse(stdout);
@@ -79,6 +83,9 @@ export async function vocabulary() {
         ofDictionary: { ar: bookOf(sentences(words.ar)), en: bookOf(sentences(words.en)) },
         ofServer: bookOf(Object.entries(server)),
         ofPeople: bookOf(Object.entries(typed), { whole: true }),
+        typed: new Set(Object.keys(typed)),
+        // A word alone is looked up however it is written: "light" on a button is "Light" of the dictionary.
+        folded: Object.fromEntries(Object.entries(words).map(([language, dictionary]) => [language, new Map([...dictionary].map(([key, value]) => [clean(value).toLowerCase(), key]))])),
         labels,
     };
 }
@@ -108,8 +115,8 @@ export function textsOf(answers) {
 /** Whether a text came with an answer, whole or as a part of one. */
 export const isSaid = (text, texts) => texts.has(clean(text)) || [...texts.keys()].some((one) => one.includes(clean(text)));
 
-/** Names of files and of machines, and lists of the kinds of files, are in no language. */
-const NO_LANGUAGE = /^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g)\b)+$/i;
+/** Addresses, names of files and of machines, and lists of the kinds of files, are in no language. */
+const NO_LANGUAGE = /^[a-z]+:\/\/\S+$|^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g)\b)+$/i;
 
 /**
  * What is wrong with a text in the other language, or null where nothing is.
@@ -135,8 +142,13 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
     const given = places.length > 0 ? [places[0].text] : [...texts.keys()].filter((one) => one.includes(text));
     if (few) {
         const label = alone ? places.find(({ path }) => /(^|[._])(label|title|status|state|kind|type|subject|unit)$/.test(path)) : null;
+        // A record can be called by a word that the server has too.
+        if (label && /(^|[._])(label|title)$/.test(label.path) && book.typed.has(text)) return null;
         if (label && book.labels[text]) return { kind: 'language', what: `${called[foreign]} from the server: ${quoted} (${label.path}, and ${book.labels[text]} has the word)` };
-        const key = given.length === 0 && alone ? book.values[foreign].get(text) : null;
+        // A word in small letters that the dictionary writes with a large one is the value of a field. Units are typed so.
+        const value = alone && locale === 'ar' && /^[a-z]{3,}$/.test(text) && places.length > 0 && !places.some(({ path }) => /unit|uom|name/.test(path)) ? book.folded.en.get(text) : null;
+        if (value) return { kind: 'code', what: `a code where a person reads: ${quoted}` };
+        const key = given.length === 0 && alone ? book.folded[foreign].get(text.toLowerCase()) : null;
 
         return key ? { kind: 'language', what: `${called[foreign]} of the dictionary, ${key}: ${quoted}` } : null;
     }

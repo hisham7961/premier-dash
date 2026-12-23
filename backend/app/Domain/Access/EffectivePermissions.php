@@ -139,6 +139,7 @@ final class EffectivePermissions
                 // row, so that an edit not saved yet can be judged as the application would judge it.
                 'refines' => Permissions::parentsOf($key),
                 'by_company' => in_array($key, Permissions::givenByCompany(), true),
+                'by_an_owner_only' => in_array($key, Permissions::givenByAnOwnerOnly(), true),
                 'companies' => array_map(static fn (int $id): array => ['id' => $id, 'name' => $names[$id]?->displayName()], $companies),
                 'source' => match (true) {
                     $user->is_owner => self::FROM_OWNER,

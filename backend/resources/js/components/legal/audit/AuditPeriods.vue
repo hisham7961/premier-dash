@@ -1,6 +1,7 @@
 <script setup>
 /*
- * A legal entity's past tax periods, each against the approved rule of its own dates.
+ * A legal entity's past periods, each against the approved rules of its own dates: a tax, or what the
+ * law of each year asked for.
  *
  * Not the checks on the books, and kept apart from them: those ask whether a company's records agree
  * with each other, and this asks what the law said a past period should have come to.
@@ -40,7 +41,8 @@ const rows = computed(() => (comparisons.data.value?.data ?? []).map((run) => ({
 const latest = computed(() => rows.value[0] ?? null);
 
 const columns = computed(() => [
-    { key: 'range', label: t('legal.audit.law.range'), primary: true },
+    { key: 'subject', label: t('legal.audit.law.what'), primary: true },
+    { key: 'range', label: t('legal.audit.law.range') },
     { key: 'by', label: t('legal.audit.law.frequency') },
     { key: 'compared', label: t('legal.audit.law.compared'), numeric: true },
     { key: 'notCompared', label: t('legal.audit.law.notCompared'), numeric: true },
@@ -49,6 +51,7 @@ const columns = computed(() => [
 ]);
 
 const scope = computed(() => (latest.value === null ? [] : [
+    t(`legal.audit.law.subject.${latest.value.subject}`),
     t(`legal.audit.law.by.${latest.value.period_frequency}`),
     latest.value.formation_on_record === null
         ? t('legal.audit.law.noFormation')
@@ -92,9 +95,10 @@ const asking = ref(false);
 
     <PageSection v-if="rows.length > 0" :title="t('legal.audit.law.runs')" framed>
       <DataTable :columns="columns" :rows="rows" :row-to="page">
-        <template #cell-range="{ row }">
-          <router-link :to="page(row)" class="range" @click.stop>{{ range(row) }}</router-link>
+        <template #cell-subject="{ row }">
+          <router-link :to="page(row)" class="subject" @click.stop>{{ t(`legal.audit.law.subject.${row.subject}`) }}</router-link>
         </template>
+        <template #cell-range="{ row }"><span class="figures">{{ range(row) }}</span></template>
         <template #cell-by="{ row }">{{ t(`legal.audit.law.by.${row.period_frequency}`) }}</template>
         <template #cell-compared="{ value }">{{ number(value) }}</template>
         <template #cell-notCompared="{ value }">{{ number(value) }}</template>
@@ -122,6 +126,6 @@ const asking = ref(false);
 .days { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.range { font-weight: 600; color: var(--text); }
-.range:hover { color: var(--brand-ink); }
+.subject { font-weight: 600; color: var(--text); }
+.subject:hover { color: var(--brand-ink); }
 </style>

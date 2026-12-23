@@ -55,15 +55,31 @@ final class EntityBooks
 
     public const PAYMENTS = 'payments';
 
+    /** The lines of every entry, which is where an expense is that no supplier invoiced. */
+    public const LEDGER = 'ledger';
+
+    public const PURCHASE_ORDERS = 'purchase_orders';
+
+    public const SUBSCRIPTIONS = 'subscriptions';
+
     /** What is read from Odoo before each is whole. The first is the record itself, and its table. */
     private const READ_IN = [
         self::DOCUMENTS => ['invoices', 'invoice_items', 'invoice_taxes'],
         self::PAYMENTS => ['payments'],
+        self::LEDGER => ['ledger_lines'],
+        self::PURCHASE_ORDERS => ['purchase_orders', 'purchase_order_lines'],
+        self::SUBSCRIPTIONS => ['sales_orders', 'subscription_plans'],
     ];
+
+    /** The table of a record whose reading goes by another name. */
+    private const KEPT_IN = [self::LEDGER => 'accounting_entry_lines'];
 
     private const CALLED = [
         self::DOCUMENTS => ['en' => 'Sales and purchase documents', 'ar' => 'مستندات البيع والشراء'],
         self::PAYMENTS => ['en' => 'Payments', 'ar' => 'المدفوعات'],
+        self::LEDGER => ['en' => 'Accounting entries', 'ar' => 'القيود المحاسبية'],
+        self::PURCHASE_ORDERS => ['en' => 'Purchase orders', 'ar' => 'أوامر الشراء'],
+        self::SUBSCRIPTIONS => ['en' => 'Sales orders and subscriptions', 'ar' => 'أوامر البيع والاشتراكات'],
     ];
 
     /**
@@ -181,16 +197,33 @@ final class EntityBooks
             return OwnBooks::currencyOf($entity);
         }
 
-        $currencies = DB::table('companies')
+        $currencies = ReadOnce::of('currencies of companies '.implode(',', $companies), static fn (): Collection => DB::table('companies')
             ->whereIn('id', $companies)
             ->distinct()
             ->pluck('currency_code')
             ->filter()
             ->map(static fn ($code): string => strtoupper((string) $code))
             ->unique()
-            ->values();
+            ->values());
 
         return $currencies->count() === 1 ? (string) $currencies->first() : null;
+    }
+
+    /**
+     * Why there is no one currency to say something in, where {@see self::currencyFor()} names none.
+     *
+     * @param  list<int>  $companies
+     * @return array{en: string, ar: string}
+     */
+    public static function whyNoCurrency(LegalEntity $entity, array $companies): array
+    {
+        $why = 'legal.no_one_currency.'.match (true) {
+            $companies !== [] => 'of_its_companies',
+            OwnBooks::areKept($entity) => 'of_its_own_entries',
+            default => 'no_books',
+        };
+
+        return ['en' => (string) __($why, [], 'en'), 'ar' => (string) __($why, [], 'ar')];
     }
 
     /**
@@ -227,9 +260,10 @@ final class EntityBooks
      */
     public static function connectionsOf(array $companies): array
     {
-        return DB::table('companies')->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
+        return ReadOnce::of('accounts of companies '.implode(',', $companies), static fn (): array => DB::table('companies')
+            ->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
             ->distinct()->orderBy('odoo_connection_id')->pluck('odoo_connection_id')
-            ->map(static fn ($id): int => (int) $id)->all();
+            ->map(static fn ($id): int => (int) $id)->all());
     }
 
     /**
@@ -371,7 +405,7 @@ final class EntityBooks
      * of that period adds up to less than happened, and nothing in the sum would say so.
      *
      * @param  list<int>  $companies
-     * @param  string  $what  what the figure is made of: {@see self::DOCUMENTS} or {@see self::PAYMENTS}
+     * @param  string  $what  what the figure is made of: {@see self::DOCUMENTS} or another of the five above
      */
     public static function whyNotReadBackTo(array $companies, string $from, string $what = self::DOCUMENTS): ?Metric
     {
@@ -416,7 +450,7 @@ final class EntityBooks
             return null;
         }
 
-        $days = DB::table('sync_checkpoints as s')
+        $days = ReadOnce::of('how far back '.$what.' of companies '.implode(',', $companies), static fn (): mixed => DB::table('sync_checkpoints as s')
             // A document needs its lines and its tax lines to have arrived with it.
             ->whereIn('s.step_key', self::READ_IN[$what])
             ->where('s.backfill_complete', false)
@@ -427,7 +461,7 @@ final class EntityBooks
                 ->whereColumn('c.odoo_connection_id', 's.odoo_connection_id')
                 // A checkpoint with no company speaks for every company on its connection.
                 ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))
-            ->max('s.backfill_oldest_date');
+            ->max('s.backfill_oldest_date'));
 
         // In business time, as every other calendar date here is read.
         return $days === null ? null : CarbonImmutable::parse(substr((string) $days, 0, 10), BusinessTime::zone())->startOfDay();
@@ -450,15 +484,15 @@ final class EntityBooks
             ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
             ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id'));
 
-        return DB::table('companies as c')
+        return ReadOnce::of('whether '.$what.' was ever read of companies '.implode(',', $companies), static fn (): bool => DB::table('companies as c')
             ->whereIn('c.id', $companies)
             ->where(static fn ($unproven) => $unproven
                 ->whereNotExists(static fn ($held) => $held
-                    ->from($step.' as held')
+                    ->from((self::KEPT_IN[$what] ?? $step).' as held')
                     ->whereColumn('held.company_id', 'c.id'))
                 ->orWhereExists($onRecord))
             ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))
-            ->exists();
+            ->exists());
     }
 
     /**

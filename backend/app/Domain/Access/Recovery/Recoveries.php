@@ -8,9 +8,11 @@ use App\Domain\Access\LinkSecret;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Reauthentication;
 use App\Domain\Access\StrongReauthentication;
+use App\Domain\Access\TwoPeople;
 use App\Models\AccountRecovery;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -62,20 +64,37 @@ final class Recoveries
     }
 
     /**
-     * How many people could be the second person: neither the one who opens it nor the one it is about.
+     * How many people could be the second person: neither the one who opens it nor the one it is about,
+     * and nobody whose account whoever opens it could sign in to.
      */
     private function couldAgree(User $subject, User $by): int
     {
-        return count(array_diff($this->whoCan(), [(int) $subject->id, (int) $by->id]));
+        return $this->whoCan()
+            ->reject(static fn (User $one): bool => $one->is($subject) || $one->is($by) || TwoPeople::whyNot($one, [(int) $by->id]) !== null)
+            ->count();
+    }
+
+    /**
+     * How many others could let this one back in: one opens it and another agrees. Two accounts of
+     * which one is the other's to sign in to are one person here as well.
+     */
+    public function couldLetBackIn(User $person): int
+    {
+        $others = $this->whoCan()->reject(static fn (User $one): bool => $one->is($person));
+        $twoOfThem = $others->contains(static fn (User $opens): bool => $others->contains(
+            static fn (User $agrees): bool => ! $agrees->is($opens) && TwoPeople::whyNot($agrees, [(int) $opens->id]) === null,
+        ));
+
+        return $twoOfThem ? $others->count() : min(1, $others->count());
     }
 
     /**
      * Everybody who can let somebody back in or agree to it now: they have the permission, and a second
      * factor to prove themselves with.
      *
-     * @return list<int>
+     * @return Collection<int, User>
      */
-    public function whoCan(): array
+    private function whoCan(): Collection
     {
         return User::query()
             ->where('is_active', true)
@@ -84,9 +103,7 @@ final class Recoveries
             ->with(['role.permissions', 'permissionOverrides'])
             ->get()
             ->filter(self::may(...))
-            ->map(static fn (User $one): int => (int) $one->id)
-            ->values()
-            ->all();
+            ->values();
     }
 
     /** Whether this person can let somebody back in now. */
@@ -149,9 +166,10 @@ final class Recoveries
                 'password_mode' => $passwordMode,
                 'second_person_because' => $because,
                 'usable_from' => $usable,
+                // However long the wait after it is, the second person answers within the same time.
                 'stands_until' => $because === []
                     ? $usable->addHours(RecoveryTerms::STANDS_HOURS)
-                    : $now->addHours(RecoveryTerms::SECOND_PERSON_HOURS)->max($usable),
+                    : $now->addHours(RecoveryTerms::SECOND_PERSON_HOURS),
                 'links_made' => 0,
                 'wrong_attempts' => 0,
             ])->setRelation('user', $held);
@@ -242,6 +260,19 @@ final class Recoveries
         });
     }
 
+    /**
+     * Why no link of it works any more, whoever has it, or nothing. Said to everybody who reads it, since
+     * any of them can withdraw it.
+     */
+    public function noLongerGood(AccountRecovery $recovery): ?string
+    {
+        return match (true) {
+            ! $recovery->isOpen() || $recovery->state === AccountRecovery::WAITING => null,
+            $recovery->openedBy === null || ! self::may($recovery->openedBy) => 'opener_left',
+            default => $this->privileged->noLongerCovers($recovery),
+        };
+    }
+
     /** Why this person cannot make a link for it now, or nothing. */
     public function againstALink(AccountRecovery $recovery, User $by): ?string
     {
@@ -249,6 +280,7 @@ final class Recoveries
             ! $recovery->isOpen() || $recovery->stands_until->isPast() => 'already_over',
             (int) $recovery->opened_by !== (int) $by->id => 'only_who_opened_it',
             $recovery->state === AccountRecovery::WAITING => 'waits_for_second_person',
+            ($gone = $this->noLongerGood($recovery)) !== null => $gone,
             $recovery->state === AccountRecovery::BEGUN && $recovery->session_expires_at->isFuture() => 'being_used',
             $recovery->links_made >= RecoveryTerms::LINKS_AT_MOST => 'links_used_up',
             default => null,

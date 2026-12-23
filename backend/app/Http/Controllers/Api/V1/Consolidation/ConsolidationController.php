@@ -20,7 +20,7 @@ abstract class ConsolidationController extends Controller
     protected const DAY = ['date_format:Y-m-d'];
 
     /** A company, an Odoo account or a group the reader does not hold is answered like one that is not there. */
-    private const NOT_THERE = ['unknown:company', 'unknown:connection', 'unknown:consolidation_group', 'unknown:approval', 'unknown:paper'];
+    private const NOT_THERE = ['unknown:company', 'unknown:connection', 'unknown:consolidation_group', 'unknown:approval', 'unknown:paper', 'unknown:contact'];
 
     /** @param  list<string>  $problems */
     protected static function refused(array $problems): JsonResponse

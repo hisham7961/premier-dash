@@ -37,7 +37,7 @@ import 'adviser_doors.dart';
 import 'fonts.dart';
 
 /// One request the page made.
-typedef Asked = ({String method, String path, Map<String, String> query, Object? body});
+typedef Asked = ({String method, String path, Map<String, String> query, Object? body, Uri url});
 
 /// `GET /legal/entities`: the entities the reader may choose between. The first has books.
 Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const [{}]]) => {
@@ -187,10 +187,12 @@ var _fontsAreLoaded = false;
 ///
 /// [answers] maps a path, or a method and a path, to what the server sends: a payload, a status, a
 /// status and the payload it arrived with, or a function of the request that returns any of them.
+/// [otherwise] is the answer to everything they leave out, for a test of what no answer tells.
 Future<LegalScreen> openLegalScreen(
   WidgetTester tester,
   LegalModule module, {
   required Map<String, Object> answers,
+  Object? otherwise,
   Widget Function(AuthController auth, FiltersController filters)? page,
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
@@ -224,7 +226,7 @@ Future<LegalScreen> openLegalScreen(
     // Where the app reports a failure, so that a failing test says one thing and not two.
     'POST /client-errors': <String, dynamic>{},
     ...answers,
-  });
+  }, otherwise);
   final auth = AuthController(store: _Store(), httpClient: server);
   final filters = FiltersController();
   auth.companiesOnShow = () => filters.companiesOnShow;
@@ -379,9 +381,10 @@ class LegalScreen {
 }
 
 class _Server extends http.BaseClient {
-  _Server(this._answers);
+  _Server(this._answers, this._otherwise);
 
   final Map<String, Object> _answers;
+  final Object? _otherwise;
   final asked = <Asked>[];
   final unanswered = <String>{};
 
@@ -401,11 +404,14 @@ class _Server extends http.BaseClient {
         },
         _ => null,
       },
+      url: request.url,
     );
     asked.add(question);
 
     final known =
-        _answers['${request.method} $path'] ?? (request.method == 'GET' ? _answers[path] : null);
+        _answers['${request.method} $path'] ??
+        (request.method == 'GET' ? _answers[path] : null) ??
+        _otherwise;
     final answer = known is Function
         ? await (known as FutureOr<Object> Function(Asked))(question)
         : known;

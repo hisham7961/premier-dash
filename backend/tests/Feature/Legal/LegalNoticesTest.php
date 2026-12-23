@@ -658,6 +658,26 @@ final class LegalNoticesTest extends TestCase
         self::assertStringContainsString('Fixture Trading Co', (string) Notification::query()->value('body'));
     }
 
+    /** A professional who stands behind a text says so themselves. Whoever approves rules cannot do it for them. */
+    #[Test]
+    public function what_only_the_person_it_names_can_answer_is_told_to_nobody_else(): void
+    {
+        $asks = $this->reader([Permissions::LEGAL_MANAGE_ADVISORS]);
+        $this->reader([Permissions::LEGAL_APPROVE_RULES]);
+        $named = $this->reader([Permissions::LEGAL_APPROVE_RULES]);
+
+        app(CompanyContext::class)->resolve($asks);
+        app(LegalEntityContext::class)->resolve($asks);
+        [, $problems] = app(ApprovalGate::class)->request(
+            ApprovalOperation::ADVISER_RULE_SIGN_OFF, $asks, ['adviser_id' => (int) $named->id], legalEntityId: (int) $this->entity->id,
+        );
+        self::assertSame([], $problems);
+
+        $this->tell('2026-12-21', NotificationTypes::LEGAL_APPROVAL_PENDING);
+
+        self::assertSame([$named->id], Notification::query()->pluck('user_id')->all());
+    }
+
     #[Test]
     public function a_source_nobody_can_read_is_told_once_to_those_who_look_after_sources_and_again_when_it_is_lost_again(): void
     {

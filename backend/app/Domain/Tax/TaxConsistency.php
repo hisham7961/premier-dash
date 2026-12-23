@@ -15,6 +15,7 @@ use App\Models\FiscalPosition;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Where the owner's statement about tax and Odoo's record of it disagree.
@@ -182,8 +183,8 @@ final class TaxConsistency
                         self::RECORDED_WHERE_NOT_REGISTERED, 'high', $companyId, $name,
                         'Tax is recorded for a country with no registration on record',
                         'توجد ضريبة مسجَّلة لدولة لا يوجد فيها تسجيل',
-                        "Odoo posted {$found['lines']} tax line(s) of {$country} for {$name} in this period, and its legal record holds no tax registration there. Either the registration is missing from the record or the tax was charged by mistake.",
-                        "سجَّل أودو {$found['lines']} سطراً ضريبياً يخص {$country} لـ«{$name}» في هذه الفترة، ولا يتضمن سجلها القانوني تسجيلاً ضريبياً هناك. فإما أن التسجيل ناقص من السجل وإما أن الضريبة حُمِّلت خطأً.",
+                        "Odoo posted {$this->lines($found)} of {$country} for {$name} in this period, and its legal record holds no tax registration there. Either the registration is missing from the record or the tax was charged by mistake.",
+                        "سجَّل أودو لـ«{$name}» سطوراً ضريبية تخص {$country} في هذه الفترة، وعددها {$found['lines']}، ولا يتضمن سجلها القانوني تسجيلاً ضريبياً هناك. فإما أن التسجيل ناقص من السجل وإما أن الضريبة حُمِّلت خطأً.",
                         [...$found, 'currency' => $currency, 'country' => $country, ...self::scanned($range)],
                     );
                 }
@@ -202,8 +203,8 @@ final class TaxConsistency
                     self::RECORDED_OUTSIDE_REGISTRATION_THERE, 'high', $companyId, $name,
                     'Tax is recorded outside the dates of the registration there',
                     'توجد ضريبة مسجَّلة خارج مدة التسجيل في تلك الدولة',
-                    "Odoo posted {$outside['lines']} tax line(s) of {$country} for {$name} on days its registration there does not cover ({$spans}). Either the dates or the documents need review.",
-                    "سجَّل أودو {$outside['lines']} سطراً ضريبياً يخص {$country} لـ«{$name}» في أيام لا يغطيها تسجيلها هناك ({$spans}). تحتاج التواريخ أو المستندات إلى مراجعة.",
+                    "Odoo posted {$this->lines($outside)} of {$country} for {$name} on days its registration there does not cover ({$spans}). Either the dates or the documents need review.",
+                    "سجَّل أودو لـ«{$name}» سطوراً ضريبية تخص {$country} في أيام لا يغطيها تسجيلها هناك ({$spans})، وعددها {$outside['lines']}. تحتاج التواريخ أو المستندات إلى مراجعة.",
                     [
                         ...$outside, 'currency' => $currency, 'country' => $country,
                         'scanned' => 'every mirrored document, not only this period',
@@ -371,6 +372,12 @@ final class TaxConsistency
         return ['lines' => array_sum(array_column($days, 'lines')), 'amount' => (string) $amount];
     }
 
+    /** @param  array{lines: int, amount: string}  $tax  how many lines, inside an English sentence */
+    private function lines(array $tax): string
+    {
+        return $tax['lines'].' tax '.Str::plural('line', $tax['lines']);
+    }
+
     /** @return array{scanned: string, scanned_ar: string} */
     private static function scanned(DateRange $range): array
     {
@@ -395,8 +402,8 @@ final class TaxConsistency
                 self::RECORDED_WHILE_NOT_REGISTERED, 'high', $companyId, $name,
                 'Tax is recorded for a company marked as not registered',
                 'توجد ضريبة مسجَّلة على شركة محدَّدة كغير مسجَّلة ضريبياً',
-                "Odoo posted {$recorded['lines']} tax line(s) in this period for {$name}, which the settings describe as not registered for tax. The recorded amounts are shown as posted; the setting has not been applied to them.",
-                "سجَّل أودو {$recorded['lines']} سطراً ضريبياً في هذه الفترة لـ«{$name}»، وهي محدَّدة في الإعدادات كغير مسجَّلة ضريبياً. تُعرض المبالغ كما سُجِّلت، ولم يُطبَّق الإعداد عليها.",
+                "Odoo posted {$this->lines($recorded)} in this period for {$name}, which the settings describe as not registered for tax. The recorded amounts are shown as posted; the setting has not been applied to them.",
+                "سجَّل أودو في هذه الفترة سطوراً ضريبية لـ«{$name}»، وعددها {$recorded['lines']}، وهي محدَّدة في الإعدادات كغير مسجَّلة ضريبياً. تُعرض المبالغ كما سُجِّلت، ولم يُطبَّق الإعداد عليها.",
                 $recorded,
             );
         }
@@ -421,8 +428,8 @@ final class TaxConsistency
                     self::RECORDED_BEFORE_REGISTRATION, 'high', $companyId, $name,
                     'Tax is recorded before the registration date',
                     'توجد ضريبة مسجَّلة قبل تاريخ التسجيل',
-                    "Odoo posted {$before['lines']} tax line(s) dated before ".PeriodName::day($registered, 'en').", the date the settings give for {$name}'s registration. Either the date or the documents need review.",
-                    "سجَّل أودو {$before['lines']} سطراً ضريبياً بتاريخ سابق لـ".PeriodName::day($registered, 'ar')."، وهو تاريخ التسجيل المحدَّد لـ«{$name}» في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
+                    "Odoo posted {$this->lines($before)} dated before ".PeriodName::day($registered, 'en').", the date the settings give for {$name}'s registration. Either the date or the documents need review.",
+                    "سجَّل أودو سطوراً ضريبية، عددها {$before['lines']}، بتاريخ سابق لـ".PeriodName::day($registered, 'ar')."، وهو تاريخ التسجيل المحدَّد لـ«{$name}» في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
                     $before,
                 );
             }
@@ -450,8 +457,8 @@ final class TaxConsistency
                     self::RECORDED_AFTER_REGISTRATION_LAPSED, 'high', $companyId, $name,
                     'Tax is recorded after the registration ended',
                     'توجد ضريبة مسجَّلة بعد انتهاء التسجيل',
-                    "Odoo posted {$after['lines']} tax line(s) dated after ".PeriodName::day($lapsed, 'en').", the date the settings give for the end of {$name}'s registration. Either the date or the documents need review.",
-                    "سجَّل أودو {$after['lines']} سطراً ضريبياً بتاريخ لاحق لـ".PeriodName::day($lapsed, 'ar')."، وهو تاريخ انتهاء تسجيل «{$name}» المحدَّد في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
+                    "Odoo posted {$this->lines($after)} dated after ".PeriodName::day($lapsed, 'en').", the date the settings give for the end of {$name}'s registration. Either the date or the documents need review.",
+                    "سجَّل أودو سطوراً ضريبية، عددها {$after['lines']}، بتاريخ لاحق لـ".PeriodName::day($lapsed, 'ar')."، وهو تاريخ انتهاء تسجيل «{$name}» المحدَّد في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
                     $after,
                 );
             }

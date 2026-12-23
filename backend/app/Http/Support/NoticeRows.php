@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Notifications\NotificationTypes;
 use App\Models\Notification;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 /** What both clients are told of a notice, wherever one is listed. */
@@ -17,9 +18,10 @@ final class NoticeRows
      * @param  list<int>  $allowed  the companies the reader may see right now
      * @return list<array<string, mixed>>
      */
-    public static function of(Collection $notices, array $allowed): array
+    public static function of(Collection $notices, array $allowed, User $reader): array
     {
         $locale = app()->getLocale();
+        $answers = ! $reader->isFromOutside();
         $companiesFor = LegalEntityContext::companiesFor(
             $notices->pluck('legal_entity_id')->filter()->map(intval(...))->unique()->values()->all(),
             $allowed,
@@ -39,13 +41,15 @@ final class NoticeRows
             'deep_link' => $n->deep_link,
             'company_id' => $n->company_id,
             'legal_entity_id' => $n->legal_entity_id,
-            // One of these has to be selected for the page it opens to show what it is about.
-            'companies' => $n->legal_entity_id === null
+            // One of these has to be selected for the page it opens to show what it is about. What one
+            // company keeps or has in its books opens on that company, and on no other of the same entity.
+            'companies' => $n->legal_entity_id === null || $n->company_decides
                 ? array_values(array_filter([$n->company_id]))
                 : ($companiesFor[$n->legal_entity_id] ?? []),
             'level' => $n->level,
-            // A notice somebody has to take on, and has not yet. Reading it is not answering it.
-            'needs_answer' => $n->acknowledged_at === null
+            // A notice somebody has to take on, and has not yet. Reading it is not answering it, and nobody
+            // from outside takes on what the business has to do.
+            'needs_answer' => $answers && $n->acknowledged_at === null
                 && NotificationTypes::escalatesTo((string) $n->type) !== null,
             'acknowledged_at' => $n->acknowledged_at?->toIso8601String(),
             'acknowledged_by' => $n->acknowledger?->name,

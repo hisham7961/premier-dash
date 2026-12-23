@@ -30,12 +30,13 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        // Queue internals expose job payloads, so access follows the permission system
-        // rather than a hardcoded list of addresses.
+        // Queue internals expose job payloads, and a job can be started again from there, so access
+        // follows the permission system rather than a hardcoded list of addresses, and takes a
+        // permission that administers. Seeing how old the figures are is not one.
         Gate::define('viewHorizon', function (?User $user = null): bool {
             return $user !== null
                 && ! $user->trashed()
-                && $user->hasPermission(Permissions::ADMIN_VIEW_SYNC_HEALTH);
+                && $user->hasPermission(Permissions::ADMIN_MANAGE_SETTINGS);
         });
     }
 }

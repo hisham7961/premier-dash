@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Which countries this entity sold to, was paid from and paid into, and what it did with the owner's
- * other legal entities.
+ * Which countries this entity sold to, was paid from and paid into, what it did with the owner's
+ * other legal entities, and beneath that what it sold and bought over the same days.
  *
  * It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there is
  * one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was paid is
@@ -23,6 +23,7 @@ import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import WhatIsTraded from '../../components/legal/crossBorder/WhatIsTraded.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useListQuery } from '../../composables/useListQuery.js';
@@ -42,6 +43,9 @@ const dealings = useEntityResource(
     (entity, signal) => api.dealings(entity, { from: period.value.from, to: period.value.to, company: query.company ?? undefined }, signal),
     () => period.value.key,
 );
+
+/* What it traded is asked for beside this, and not where this was refused: one refusal is said once. */
+const isAsked = computed(() => ['idle', 'loading', 'ready'].includes(dealings.state.value));
 
 const data = computed(() => dealings.data.value?.data ?? null);
 const meta = computed(() => dealings.data.value?.meta ?? null);
@@ -103,7 +107,8 @@ const notes = computed(() => {
     const unsorted = ['received', 'paid'].reduce((sum, part) => sum + (parts.value[part]?.unsorted ?? 0), 0);
 
     return [
-        inLocale(meta.value, 'note', locale.value),
+        // How a country was found, where one was: a company that is not on Odoo has no contacts there.
+        columns.value.length > 1 ? inLocale(meta.value, 'note', locale.value) : null,
         unsorted > 0 ? tn('legal.crossBorder.dealing.unsorted', unsorted) : null,
         ...missingAmounts([...countries.value, ...own.value], say.value),
         partsClosed(parts.value, say.value),
@@ -125,7 +130,7 @@ const notes = computed(() => {
       <NothingYet v-if="lead === null" :text="t('legal.crossBorder.dealing.closed')" />
       <LeadFigure v-else :label="leadLabel" :metric="leading.why ?? leading.abroad.amount">
         <p class="scope">{{ isolateFigures(formatDateRange(meta.from, meta.to, locale)) }}</p>
-        <p class="scope">{{ inLocale(leading, 'source', locale) }}</p>
+        <p v-if="!leading.why" class="scope">{{ inLocale(leading, 'source', locale) }}</p>
         <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least" class="scope">{{ saidIn(leading.abroad.because, locale) }}</p>
       </LeadFigure>
 
@@ -198,6 +203,8 @@ const notes = computed(() => {
         </NothingYet>
       </PageSection>
     </ResourceState>
+
+    <WhatIsTraded v-if="isAsked" :company="query.company" />
   </LegalPage>
 </template>
 

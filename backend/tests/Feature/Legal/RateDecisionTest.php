@@ -15,6 +15,7 @@ use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
@@ -464,6 +465,35 @@ final class RateDecisionTest extends TestCase
                 'vat.standard' => ['rate' => '5', 'base' => '300.000', 'version' => null]],
             $this->decidedByRule(withVersion: false),
         );
+    }
+
+    /** Odoo files the people of a business as people, and an invoice is often made out to one of them. */
+    #[Test]
+    public function an_invoice_to_a_person_of_a_business_bears_the_rate_of_a_business(): void
+    {
+        $person = fn (?string $taxNumber = null): int => $this->aCustomer($this->connectionId, $this->companyId, 'KW', isCompany: false, taxNumber: $taxNumber);
+        $business = $this->aCustomer($this->connectionId, $this->companyId, 'KW');
+
+        $this->sale('700.000', ['customer' => $person()]);
+        DB::table('invoices')->update(['commercial_partner_odoo_id' => $business]);
+        $this->sale('200.000', ['customer' => $person()]);
+        // Somebody with a tax number may well be in business, and the books do not say.
+        $this->sale('100.000', ['customer' => $person('SYN-1')]);
+
+        foreach (['vat.to.businesses' => ['0', true], 'vat.to.people' => ['5', false]] as $key => [$rate, $isABusiness]) {
+            $this->rateRuleOn($rate, SaleAttribute::CUSTOMER_IS_A_BUSINESS, RuleInputs::BOOLEAN,
+                ['compare' => ['input' => 'where', 'op' => '=', 'value' => $isABusiness]], $key, publish: ! $isABusiness);
+        }
+
+        self::assertSame(
+            ['vat.to.businesses' => ['rate' => '0', 'base' => '700.000', 'version' => null],
+                'vat.to.people' => ['rate' => '5', 'base' => '200.000', 'version' => null]],
+            $this->decidedByRule(withVersion: false),
+        );
+        self::assertSame(['100.000'], array_values(array_map(
+            static fn (array $group): string => (string) $group['base']->decimal(),
+            array_filter($this->shapes(), static fn (array $group): bool => $group['state'] === RateDecision::NOT_SETTLED),
+        )));
     }
 
     /**

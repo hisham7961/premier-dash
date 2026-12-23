@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Concerns\RenewedByAnother;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ProductComplianceRecord extends Model
 {
     use LegalEntityScoped;
+    use RenewedByAnother;
 
     protected $guarded = ['id'];
 
@@ -58,6 +60,26 @@ class ProductComplianceRecord extends Model
             ProductComplianceVocabulary::RECORD_STATUSES,
             ProductComplianceVocabulary::isDecidedInFavour(...),
         )));
+    }
+
+    protected static function forTheSame(): array
+    {
+        return ['@.product_compliance_profile_id', '@.kind', '@.authority_id', self::plainly('@.standard_reference')];
+    }
+
+    protected static function firstDay(): string
+    {
+        return 'coalesce(@.effective_from, @.decided_on)';
+    }
+
+    protected static function lastDay(): string
+    {
+        return '@.expires_on';
+    }
+
+    protected static function holds(): string
+    {
+        return "@.status = '".ProductComplianceVocabulary::APPROVED."'";
     }
 
     public function profile(): BelongsTo

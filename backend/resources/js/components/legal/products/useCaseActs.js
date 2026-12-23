@@ -82,9 +82,10 @@ export function useCaseActs(dialog) {
     /**
      * Something to do about one record, given to one of the people who can open it.
      *
-     * @param {{ kind: string, record: object, send: (body: object) => Promise, held?: object }} work `held` is what is proposed.
+     * @param {{ kind: string, record: object, send: (body: object) => Promise, held?: object, name?: string }} work
+     *     `held` is what is proposed, and `name` the button that asks.
      */
-    const giveWork = ({ kind, record, send, held = {} }) => dialog.ask(async () => ({
+    const giveWork = ({ kind, record, send, held = {}, name = 'task' }) => dialog.ask(async () => ({
         title: t('legal.products.recalls.addTask'),
         fields: [
             { key: 'title', type: 'text', label: t('legal.products.recalls.task'), required: true, wide: true },
@@ -97,7 +98,7 @@ export function useCaseActs(dialog) {
         ],
         held,
         send,
-    }), 'task');
+    }), name);
 
     return { recordReport, openRecall, giveWork };
 }

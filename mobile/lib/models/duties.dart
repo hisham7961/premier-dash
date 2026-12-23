@@ -126,6 +126,9 @@ String wayOut(Strings strings, String path) => strings(switch (path) {
   _ when path.startsWith('/legal/entities') => 'legal.duty.openEntity',
   _ when path.startsWith('/legal/jurisdictions') => 'legal.duty.openPlaces',
   _ when path.startsWith('/legal/rules') => 'legal.duty.openRules',
+  _ when path.startsWith('/legal/cross-border/classifications') => 'legal.duty.openKinds',
+  _ when path.startsWith('/legal/cross-border/related-parties') => 'legal.duty.openParties',
+  _ when path.startsWith('/legal/cross-border') => 'legal.duty.openSupplies',
   _ => 'legal.duty.openSources',
 });
 

@@ -25,6 +25,7 @@ import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
 import 'legal/control_tower_screen.dart';
+import 'legal/legal_modules.dart';
 import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
@@ -238,6 +239,15 @@ class _ShellScreenState extends State<ShellScreen> {
     };
   }
 
+  /// The first page of the legal center that is this reader's, which is where its one entry leads.
+  LegalModule? get _center {
+    final user = widget.auth.user;
+
+    return user == null || user.fromOutside
+        ? null
+        : wayIntoTheCenter(user.canSomewhere, off: user.partsOff);
+  }
+
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
   /// a reader who has learned one client has learned the other, and of that what this reader may open.
   List<(String, List<_Entry>)> _menu() {
@@ -306,10 +316,10 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
         ],
       ),
+      // One entry for the whole Legal & Compliance Center, directly under the overview, as on the web.
+      // Its other pages are reached from inside it, by the navigation `LegalNav` draws at the top of
+      // each. [_leadsTo] says where the entry leads for this reader.
       (
-        // One entry for the whole Legal & Compliance Center, directly under the overview, as on the
-        // web. Its other pages are reached from inside it, by the navigation `LegalNav` draws at the
-        // top of each.
         'nav.groupCompliance',
         [
           (
@@ -544,15 +554,24 @@ class _ShellScreenState extends State<ShellScreen> {
     // left with nothing in it takes its heading with it — the web navigation does the same.
     return [
       for (final (heading, entries) in groups)
-        if (entries.any((entry) => _allowed(entry.$3)))
-          (
-            heading,
-            [
-              for (final entry in entries)
-                if (_allowed(entry.$3)) entry,
-            ],
-          ),
+        if ([for (final entry in entries) ?_leadsTo(entry)] case final own when own.isNotEmpty)
+          (heading, own),
     ];
+  }
+
+  /// An entry as it is for this reader, or null where it is not theirs.
+  ///
+  /// The legal center is one entry for whoever may open any page of it. It leads to the first of those
+  /// that is theirs, which for whoever may read the center is its overview, as the row says.
+  _Entry? _leadsTo(_Entry entry) {
+    final (icon, key, permission, _) = entry;
+    if (key != 'nav.legal') return _allowed(permission) ? entry : null;
+
+    return switch (_center) {
+      null => null,
+      LegalModule.overview => entry,
+      final center => (icon, key, null, () => center.screen(widget.auth, widget.filters)),
+    };
   }
 
   /// All there is beside an adviser's own page. Whatever else this app has would refuse them.
@@ -608,14 +627,15 @@ class _ShellScreenState extends State<ShellScreen> {
       return PortalScreen(auth: widget.auth, filters: widget.filters);
     }
     if (!_allowed('dashboard.view')) {
-      if (_allowed('legal.view')) {
-        return ControlTowerScreen(auth: widget.auth, filters: widget.filters);
+      if (_center == LegalModule.overview) {
+        return LegalModule.overview.screen(widget.auth, widget.filters);
       }
       if (const ['sales.view', 'finance.view', 'inventory.view'].any(_allowed)) return null;
 
       for (final (_, entries) in _menu()) {
-        for (final (_, _, permission, page) in entries) {
-          if (permission != null) return page();
+        for (final (_, key, permission, page) in entries) {
+          // What everybody may open is nowhere to start.
+          if (permission != null || key == 'nav.legal') return page();
         }
       }
     }
@@ -687,8 +707,8 @@ class _ShellScreenState extends State<ShellScreen> {
     );
   }
 
-  /// The tabs and the menu by their names, in the words of this business where it has its own. The
-  /// search does not find itself.
+  /// The tabs, the menu and what only Settings leads to by their names, in the words of this business
+  /// where it has its own. The search does not find itself.
   List<NamedPage> _named() {
     final strings = Strings.of(context);
     NamedPage called(String key, String group, void Function(BuildContext context) open) {
@@ -703,21 +723,26 @@ class _ShellScreenState extends State<ShellScreen> {
       );
     }
 
+    void Function(BuildContext) to(Widget Function() page) =>
+        (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page()));
+    final menu = _menu();
+    // Two of them have a row of their own in the menu, under the same name.
+    final inTheMenu = {
+      for (final (_, entries) in menu)
+        for (final (_, key, _, _) in entries) strings(key),
+    };
+
     return [
       for (final (name, _, _, _) in _tabs())
         called(name, 'nav.groupAnalytics', (_) {
           Navigator.of(context).popUntil((route) => route.isFirst);
           setState(() => _tab = name);
         }),
-      for (final (group, entries) in _menu())
+      for (final (group, entries) in menu)
         for (final (_, key, _, page) in entries)
-          if (key != 'nav.search')
-            called(
-              key,
-              group,
-              (context) =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
-            ),
+          if (key != 'nav.search') called(key, group, to(page)),
+      for (final (_, name, _, page) in administrationPages(widget.auth))
+        if (!inTheMenu.contains(strings(name))) called(name, 'settings.administration', to(page)),
     ];
   }
 

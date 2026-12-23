@@ -146,7 +146,7 @@ final readonly class ArrangementEvidence
 
         if ($what === self::DOCUMENT) {
             return $open === null
-                ? LegalDocument::query()->where('legal_entity_id', $entity->id)->find($id)
+                ? LegalDocument::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->find($id)
                 : $this->sides->document((int) $whose->id, $id);
         }
 

@@ -16,7 +16,7 @@ import UiButton from '../../UiButton.vue';
 import UiSelect from '../../UiSelect.vue';
 import { currencyOptions } from '../../../lib/entityForms.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { formatBucket, formatDate } from '../../../lib/format.js';
+import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { inLanguage, nameIn, today } from '../../../lib/legalRisk.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
@@ -64,6 +64,10 @@ const factsOf = (word) => [
 const SIDES = ['debit', 'credit'];
 const ANOTHER = 'another';
 const keyOf = ({ code, name, type }) => JSON.stringify([code, name, type]);
+/** Where the list ends before the accounts do: how many it holds, and what to do about the others. */
+const listed = () => (meta.value.accounts_in_all > meta.value.accounts.length
+    ? t('legal.books.entry.listed', { n: formatNumber(meta.value.accounts.length, { locale: locale.value }), all: formatNumber(meta.value.accounts_in_all, { locale: locale.value }) })
+    : null);
 
 /** The accounts anything was booked to, and a new one. The first entry of all names both. */
 function accountBoxes(side) {
@@ -72,7 +76,7 @@ function accountBoxes(side) {
 
     return [
         ...(used.length === 0 ? [] : [{
-            key: `${side}_account`, type: 'choice', label: t(`legal.books.entry.${side}`), hint: t(`legal.books.entry.${side}Hint`), required: true, wide: true,
+            key: `${side}_account`, type: 'choice', label: t(`legal.books.entry.${side}`), hint: [t(`legal.books.entry.${side}Hint`), listed()].filter(Boolean).join(' '), required: true, wide: true,
             options: [
                 ...used.map((one) => ({ value: keyOf(one), label: t('legal.books.entry.account', { name: [one.code, one.name].filter(Boolean).join(' '), kind: nameOf(one.type_name, locale.value) }) })),
                 { value: ANOTHER, label: t('legal.books.entry.another') },

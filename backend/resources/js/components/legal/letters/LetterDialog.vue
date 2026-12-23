@@ -36,7 +36,7 @@ const first = computed(() => [
     { key: 'classification', type: 'choice', label: t('legal.letter.kind'), required: true, options: words.options('letters', 'classifications', 'classification_labels') },
     { key: 'authority_id', type: 'choice', label: t('legal.letter.form.authority'), placeholder: t('legal.document.noAuthority'), options: authorities.value.map((row) => ({ value: row.id, label: nameOf(row, locale.value) })) },
     { key: 'received_on', type: 'date', label: t('legal.letter.form.received'), when: (held) => held.direction !== 'outgoing' },
-    { key: 'subject', type: 'both', label: t('legal.letter.form.subject'), required: false },
+    { key: 'subject', type: 'both', label: t('legal.letter.form.subject'), required: 'either' },
 ]);
 const rest = computed(() => [
     { key: 'authority_reference', type: 'text', label: t('legal.letter.form.number') },

@@ -89,6 +89,8 @@ return [
         'paper_is_not_the_one_kept' => 'The file on record is not the one put in the room',
         'paper_locked' => 'The file opens with a password',
         'paper_damaged' => 'The file is damaged',
+        'paper_too_large' => 'A picture or a page of the file is too large to be drawn with the stamp',
+        'paper_hides_a_layer' => 'Part of the file is switched off and could be switched on by whoever has it',
         'no_printer' => 'This server could not put the stamp on it',
     ],
 
@@ -131,6 +133,7 @@ return [
         'needs_a_limit' => 'Say how many copies may be taken, from 1 to 100.',
         'paper_privileged' => 'This paper is marked privileged. It leaves only after somebody has lifted the marker and said why.',
         'paper_retired' => 'This paper has been taken out of use.',
+        'paper_is_a_draft' => 'This is the draft of a contract nobody has signed. A person takes a draft outside, once its words are approved.',
         'paper_has_no_file' => 'There is no file with this paper, so there is nothing to share.',
         'paper_set_aside' => 'The file of this paper was set aside by the virus check.',
         'paper_awaits_a_scan' => 'The file of this paper is waiting for the virus check. It can be shared once that is done.',
@@ -138,7 +141,9 @@ return [
         'paper_takes_no_stamp' => 'Only a PDF, a picture or a plain text can carry the stamp. Save this file as a PDF, record that and share it.',
         'paper_is_not_the_one_kept' => 'The file on record is not the one that arrived, so it is not shared.',
         'paper_locked' => 'This PDF opens with a password or forbids changes, so the stamp cannot be put on it. Record a copy without that.',
-        'paper_damaged' => 'This PDF is damaged, so the stamp cannot be put on it. Save it again and record that.',
+        'paper_damaged' => 'This file is damaged, so the stamp cannot be put on it. Save it again and record that.',
+        'paper_too_large' => 'A picture or a page of this file is too large for the stamp to be put on it. Record a smaller copy and share that.',
+        'paper_hides_a_layer' => 'This PDF has a layer that is switched off, and whoever is sent it could switch it on. Print it to a new PDF as it should be seen, record that and share it.',
 
         'not_released_yet' => 'Nobody has agreed to this room yet, so a link to it would open nothing.',
         'holder_missing' => 'Say who the link is for.',

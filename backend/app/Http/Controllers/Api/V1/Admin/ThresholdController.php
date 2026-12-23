@@ -13,6 +13,7 @@ use App\Domain\Support\RefusedInBoth;
 use App\Http\Controllers\Controller;
 use App\Http\Support\SpokenValidator;
 use App\Models\InventoryThreshold;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -167,9 +168,9 @@ final class ThresholdController extends Controller
 
         $data = $request->validate([
             'company_id' => ['nullable', Rule::in($this->companies->ids())],
-            'product_id' => ['nullable', Rule::exists('products', 'id')],
+            'product_id' => ['nullable', $this->seenIn('products')],
             'product_brand_id' => ['nullable', Rule::exists('product_brands', 'id')],
-            'supplier_id' => ['nullable', $this->supplierRule()],
+            'supplier_id' => ['nullable', $this->seenIn('partners')->where('is_supplier', true)],
             'low_stock_qty' => [$saysSomething, 'nullable', 'numeric', 'min:0', 'max:99999999'],
             'expiry_warning_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
 
@@ -198,19 +199,20 @@ final class ThresholdController extends Controller
     }
 
     /**
-     * A partner the caller can see, which this mirror records as a supplier.
+     * A product or a partner the caller can see, by the two questions {@see CompanyScope} asks.
      *
-     * Scoped for the same reason every other read is: `partners` is mirrored per connection, and a
-     * rule naming a partner the caller cannot see would be a rule they could neither read back nor
-     * explain. A null `company_id` on a partner means shared across that connection's companies.
+     * Scoped for the same reason every other read is: a rule naming a record the caller cannot see
+     * would be a rule they could neither read back nor explain. A null `company_id` means shared across
+     * the companies of the Odoo account it came from, so the account is asked about as well: without
+     * it, what every other account shares would be on offer too.
      */
-    private function supplierRule(): Exists
+    private function seenIn(string $table): Exists
     {
-        return Rule::exists('partners', 'id')
-            ->where('is_supplier', true)
-            ->where(fn ($scope) => $scope
+        return Rule::exists($table, 'id')->where(fn ($scope) => $scope
+            ->whereIn('company_id', $this->companies->ids())
+            ->orWhere(fn ($shared) => $shared
                 ->whereNull('company_id')
-                ->orWhereIn('company_id', $this->companies->ids()));
+                ->whereIn('odoo_connection_id', $this->companies->connectionIds())));
     }
 
     /**

@@ -18,6 +18,7 @@ use App\Models\LegalDocument;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -77,12 +78,7 @@ final class AdviceRequests
             // Two presses of the same button meet here, and the second finds what the first wrote.
             OutsideAdvisers::engagementsFor((int) $engagement->legal_entity_id)->whereKey($engagement->id)->lockForUpdate()->first();
 
-            $before = LegalAdviceRequest::query()
-                ->where('legal_entity_id', $engagement->legal_entity_id)
-                ->where('engagement_id', $engagement->id)
-                ->where('dedupe_key', $key)
-                ->live()
-                ->first();
+            $before = self::asked($engagement, $key)->first();
 
             if ($before !== null) {
                 return [$before, []];
@@ -151,7 +147,11 @@ final class AdviceRequests
             return $problems;
         }
 
-        DB::transaction(function () use ($by, $request, $answer, $paper, $closing): void {
+        return DB::transaction(function () use ($by, $request, $answer, $paper, $closing): array {
+            if (self::stateNow($request) !== LegalAdviceRequest::OPEN) {
+                return ['request_is_settled'];
+            }
+
             $worked = $closing === null ? [] : $this->closings->worked($closing, $by);
 
             $this->settle($by, $request, [
@@ -161,9 +161,9 @@ final class AdviceRequests
                 'answered_by' => $by->id,
                 'answered_at' => now(),
             ], Task::DONE, self::ANSWERED, $worked);
-        });
 
-        return [];
+            return [];
+        });
     }
 
     /**
@@ -173,30 +173,50 @@ final class AdviceRequests
      */
     public function close(User $adviser, LegalAdviceRequest $request): array
     {
-        if ($request->state === LegalAdviceRequest::ANSWERED) {
-            $this->settle($adviser, $request, ['state' => LegalAdviceRequest::CLOSED, 'closed_at' => now()], null, self::CLOSED);
+        return DB::transaction(function () use ($adviser, $request): array {
+            $state = self::stateNow($request);
 
-            return [];
-        }
+            if ($state === LegalAdviceRequest::ANSWERED) {
+                $this->settle($adviser, $request, ['state' => LegalAdviceRequest::CLOSED, 'closed_at' => now()], null, self::CLOSED);
+            }
 
-        if ($request->state === LegalAdviceRequest::OPEN) {
-            $this->settle($adviser, $request, ['state' => LegalAdviceRequest::WITHDRAWN, 'closed_at' => now()], Task::CANCELLED, self::WITHDRAWN);
+            if ($state === LegalAdviceRequest::OPEN) {
+                $this->settle($adviser, $request, ['state' => LegalAdviceRequest::WITHDRAWN, 'closed_at' => now()], Task::CANCELLED, self::WITHDRAWN);
+            }
 
-            return [];
-        }
-
-        return ['request_is_settled'];
+            return in_array($state, LegalAdviceRequest::LIVE, true) ? [] : ['request_is_settled'];
+        });
     }
 
-    /** Nobody waits for an answer to somebody who no longer comes. */
-    public function endAllUnder(UserLegalEntityAccess $engagement, User $by): void
+    /**
+     * Put everything this adviser is waiting for here under the engagement that stands, unless it is about a
+     * record that one does not open. Nobody waits for the others any longer: what was answered is finished
+     * with, and what was not says why. Inside the caller's transaction.
+     */
+    public function settleWith(User $adviser, int $legalEntityId, ?UserLegalEntityAccess $now, ?User $by): void
     {
         LegalAdviceRequest::query()
-            ->where('legal_entity_id', $engagement->legal_entity_id)
-            ->where('engagement_id', $engagement->id)
+            ->where('legal_entity_id', $legalEntityId)
+            ->where('asked_by', $adviser->id)
             ->live()
+            ->orderBy('id')
+            ->lockForUpdate()
             ->get()
-            ->each(fn (LegalAdviceRequest $request) => $this->close($by, $request));
+            ->each(function (LegalAdviceRequest $request) use ($now, $by): void {
+                $area = $request->subject_kind === null ? null : AdviceSubject::AREA[$request->subject_kind];
+                $isOpened = $now !== null && ($area === null || in_array($area, $now->areas ?? [], true));
+
+                match (true) {
+                    $isOpened && (int) $request->engagement_id === (int) $now->id => null,
+                    $isOpened && self::asked($now, (string) $request->dedupe_key)->doesntExist() => $request->update(['engagement_id' => $now->id]),
+                    $request->isOpen() => $this->settle($by, $request, [
+                        'state' => LegalAdviceRequest::WITHDRAWN,
+                        'closed_at' => now(),
+                        'withdrawn_because' => $now === null || $isOpened ? LegalAdviceReview::ENGAGEMENT_ENDED : LegalAdviceReview::NOT_OPENED,
+                    ], Task::CANCELLED, self::WITHDRAWN),
+                    default => $this->settle($by, $request, ['state' => LegalAdviceRequest::CLOSED, 'closed_at' => now()], null, self::CLOSED),
+                };
+            });
     }
 
     /**
@@ -228,7 +248,7 @@ final class AdviceRequests
      * @param  array<string, mixed>  $columns
      * @param  array<string, mixed>  $worked  what it did to the closing that waited for it
      */
-    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act, array $worked = []): void
+    private function settle(?User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act, array $worked = []): void
     {
         DB::transaction(function () use ($by, $request, $columns, $taskState, $act, $worked): void {
             $request->update($columns);
@@ -243,8 +263,31 @@ final class AdviceRequests
                 }
             }
 
-            $this->audit->log($act, $request, $worked, self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
+            $this->audit->log($act, $request, $worked, self::said($request) + array_filter([
+                'document_id' => $columns['answer_document_id'] ?? null,
+                'because' => $columns['withdrawn_because'] ?? null,
+            ]), $by);
         });
+    }
+
+    /** What has become of it by now, with nobody else changing that until this is done. The first to settle it counts. */
+    private static function stateNow(LegalAdviceRequest $request): string
+    {
+        return (string) LegalAdviceRequest::query()
+            ->where('legal_entity_id', $request->legal_entity_id)
+            ->lockForUpdate()
+            ->findOrFail($request->id)
+            ->state;
+    }
+
+    /** @return Builder<LegalAdviceRequest> the same question where it was asked under this engagement and is not finished with */
+    private static function asked(UserLegalEntityAccess $engagement, string $key): Builder
+    {
+        return LegalAdviceRequest::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)
+            ->where('engagement_id', $engagement->id)
+            ->where('dedupe_key', $key)
+            ->live();
     }
 
     /**

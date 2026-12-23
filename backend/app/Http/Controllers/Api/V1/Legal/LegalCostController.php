@@ -63,12 +63,14 @@ class LegalCostController extends Controller
         // Scoped read: an entity outside this reader's scope is not found rather than refused.
         $entity = LegalEntity::query()->whereKey($legalEntity)->firstOrFail();
 
-        $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
 
         if ($currency === null) {
-            // No verified company means no books, and no books means no currency to report in.
             // Reported as its own answer rather than defaulted to the group's currency: a figure
             // in a currency nobody's books are kept in is a figure about nothing.
+            $why = EntityBooks::whyNoCurrency($entity, $companies);
+
             return response()->json([
                 'data' => [
                     'legal_entity_id' => (int) $entity->id,
@@ -78,8 +80,8 @@ class LegalCostController extends Controller
                     'forecast' => null,
                 ],
                 'meta' => [
-                    'reason' => __('legal.costs_need_verified_books'),
-                    'reason_ar' => __('legal.costs_need_verified_books', [], 'ar'),
+                    'reason' => $why['en'],
+                    'reason_ar' => $why['ar'],
                 ],
             ]);
         }

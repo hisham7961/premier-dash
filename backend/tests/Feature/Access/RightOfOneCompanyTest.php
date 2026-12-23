@@ -6,6 +6,7 @@ namespace Tests\Feature\Access;
 
 use App\Domain\Access\CompanyAuthorityDesk;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Approval;
 use App\Models\Company;
@@ -17,14 +18,15 @@ use App\Models\LegalObligation;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxRefundStep;
 use App\Models\User;
+use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ClosesBooks;
 use Tests\Support\LinksALegalEntity;
-use Tests\Support\SignsInAfresh;
 use Tests\TestCase;
 
 /**
@@ -37,9 +39,9 @@ use Tests\TestCase;
  */
 final class RightOfOneCompanyTest extends TestCase
 {
+    use ClosesBooks;
     use LinksALegalEntity;
     use RefreshDatabase;
-    use SignsInAfresh;
 
     /** A number that belongs to nothing. What is somebody else's has to be answered the same way. */
     private const NOBODYS = 999999;
@@ -107,6 +109,8 @@ final class RightOfOneCompanyTest extends TestCase
 
         foreach ([(int) $this->second->id, self::NOBODYS] as $company) {
             $this->ask('POST', $this->at($this->firstEntity, 'tax-workings'), ['company_id' => $company] + $working)->assertNotFound();
+            $this->ask('GET', $this->at($this->firstEntity, 'tax-withheld-abroad').'&from=2026-11-01&to=2026-11-30&company_id='.$company)->assertNotFound();
+            $this->ask('POST', $this->at($this->firstEntity, 'tax-withheld-abroad'), ['company_id' => $company, 'country' => 'YY', 'documents' => [1]])->assertNotFound();
         }
     }
 
@@ -124,6 +128,15 @@ final class RightOfOneCompanyTest extends TestCase
             );
 
             self::assertSame($answers[1]->json(), $answers[0]->json(), $register);
+        }
+
+        // A credit is refused for each thing that is wrong with it, and names the paper by its field.
+        foreach ([$theirs, self::NOBODYS] as $paper) {
+            $this->ask('POST', $this->at($this->firstEntity, 'tax-credits'), [
+                'jurisdiction_id' => $this->place->id, 'tax_type' => TaxType::CORPORATE_INCOME, 'period_from' => '2026-11-01', 'period_to' => '2026-11-30',
+                'amount' => '10.00', 'currency_code' => 'KWD', 'eligibility' => 'eligible', 'eligibility_basis' => self::REASON, 'eligibility_basis_ar' => 'مكتوب في خطاب الهيئة المختلقة.',
+                'document_id' => $paper,
+            ])->assertUnprocessable()->assertJsonPath('problems', ['unknown:document_id']);
         }
 
         $paid = $this->ask('POST', $this->at($this->firstEntity, 'tax-payments'), ['company_id' => $this->first->id] + $entries['tax-payments'])->assertCreated()->json('data.id');
@@ -180,9 +193,7 @@ final class RightOfOneCompanyTest extends TestCase
         $this->give($outside, $this->first);
 
         foreach ($kept as $register => $id) {
-            [$verb, $after, $sent] = $register === 'tax-refund-claims'
-                ? ['POST', '/steps', ['state' => LegalTaxRefundStep::CLAIMED, 'happened_on' => '2026-12-09']]
-                : ['DELETE', '', ['reason' => 'It was written down for the wrong company.']];
+            [$verb, $after, $sent] = self::toChange($register);
 
             foreach ([(string) $this->first->id, (string) $this->second->id, 'all', $this->first->id.'&entities='.$this->firstEntity->id] as $chosen) {
                 // Out of view it is not there, and in view it is closed.
@@ -248,6 +259,57 @@ final class RightOfOneCompanyTest extends TestCase
         self::assertSame($this->person->id, $waits()->decided_by);
     }
 
+    // ------------------------------------------------------------------ in books no company stands behind
+
+    /**
+     * An entity that is not on Odoo keeps its own books. No company is behind them, so a right that was
+     * given for a company is held nowhere in them, whatever else its holder may open there.
+     */
+    #[Test]
+    public function what_was_given_for_a_company_opens_nothing_in_the_own_books_of_an_entity_without_one(): void
+    {
+        $own = $this->legalEntity(null, ['jurisdiction_id' => $this->place->id, 'functional_currency' => 'KWD', 'formation_date' => '2026-11-01']);
+        UserLegalEntityAccess::query()->create(['user_id' => $this->person->id, 'legal_entity_id' => $own->id, 'granted_by' => $this->owner->id]);
+        $this->give($this->person, $this->first, [P::LEGAL_PREPARE_CLOSING, P::LEGAL_REVIEW_CLOSING]);
+        $this->ask('GET', 'legal/entities/'.$own->id)->assertOk();
+
+        foreach ($this->entries() as $register => $sent) {
+            $this->ask('POST', $this->at($own, $register), $sent)->assertForbidden();
+
+            if ($register !== 'tax-book-entries') {
+                $kept = (int) $this->callAs($this->owner, 'POST', '/api/v1/'.$this->at($own, $register), $sent)->assertCreated()->json('data.id');
+                [$verb, $after, $body] = self::toChange($register);
+                $this->ask($verb, "legal/{$register}/{$kept}{$after}", $body)->assertForbidden();
+            }
+        }
+
+        $this->ask('GET', $this->at($own, 'tax-settlements').'&from=2026-11-01&to=2026-11-30')->assertForbidden();
+
+        // The close of a month, from its beginning to its review.
+        $month = ['scope' => ClosingScope::MONTH, 'as_of' => '2026-11-15'];
+        $this->ask('POST', 'legal/closing/periods', ['legal_entity_id' => $own->id] + $month)->assertForbidden()->assertJsonPath('problems', ['not_a_preparer']);
+        $this->callAs($this->owner, 'POST', "/api/v1/legal/entities/{$own->id}/books/entries", [
+            'entry_date' => '2026-11-03', 'amount' => '1250.50', 'description' => 'Consulting', 'debit_name' => 'Bank', 'debit_type' => 'asset',
+            'credit_name' => 'Fees', 'credit_type' => 'income', 'credit_code' => '4000', 'evidence_document_id' => $this->paperOf($own)->id,
+        ])->assertCreated();
+        $period = $this->readiedPeriod($this->owner, $own, ClosingScope::MONTH, '2026-11-15');
+        $this->ask('POST', "legal/closing/periods/{$period}/review")->assertForbidden();
+        $this->callAs($this->owner, 'POST', "/api/v1/legal/closing/periods/{$period}/review")->assertCreated();
+        $waiting = $this->approvalWaitingOn($period);
+
+        foreach (["legal/closing/periods/{$period}/review/decision" => ['decision' => 'approve'], "legal/approvals/{$waiting->id}/approval" => []] as $address => $said) {
+            $this->ask('POST', $address, $said + ['seen_digest' => $waiting->payload_digest, 'qualification' => 'Accountant'])
+                ->assertForbidden()->assertJsonPath('problems', ['not_permitted']);
+        }
+
+        self::assertSame(Approval::PENDING, $waiting->fresh()?->status);
+
+        // At the company it was given for, the same right opens the same door.
+        $this->ask('POST', 'legal/closing/periods', ['company_id' => $this->first->id] + $month)->assertCreated();
+        $this->ask('GET', 'legal/closing/periods?companies=all')->assertOk()
+            ->assertJsonPath('meta.may_open_for', [(int) $this->first->id])->assertJsonPath('meta.may_open_own_books_of', []);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /**
@@ -266,7 +328,16 @@ final class RightOfOneCompanyTest extends TestCase
             'tax-liability-events' => [...$november, ...$amount, 'kind' => LegalTaxLiabilityEvent::PENALTY, 'happened_on' => '2026-12-08', 'reason' => self::REASON],
             'tax-book-entries' => [...$november, 'number' => 'BILL/2026/0001'],
             'tax-adjustments' => [...$november, 'direction' => 'added_back', 'name' => 'A fine', 'basis' => self::REASON],
+            'tax-place-figures' => [...$november, 'measure' => 'profit', 'here' => '10.00', 'basis' => self::REASON],
         ];
+    }
+
+    /** @return array{0: string, 1: string, 2: array<string, string>} how something that is kept in it is changed */
+    private static function toChange(string $register): array
+    {
+        return $register === 'tax-refund-claims'
+            ? ['POST', '/steps', ['state' => LegalTaxRefundStep::CLAIMED, 'happened_on' => '2026-12-09']]
+            : ['DELETE', '', ['reason' => 'It was written down for the wrong company.']];
     }
 
     private function worksFor(Company ...$companies): User

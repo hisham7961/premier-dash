@@ -135,6 +135,12 @@ final class RevenueClassification
         );
     }
 
+    /** Whether any account of this company's books was given this kind. */
+    public static function hasAccounts(int $companyId, string $category): bool
+    {
+        return AccountsGiven::to($category, $companyId, RevenueAccountCategory::class, 'income');
+    }
+
     /**
      * Narrow a journal-line query to lines whose account is, or is not, in these categories.
      *

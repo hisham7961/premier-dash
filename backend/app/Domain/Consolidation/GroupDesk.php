@@ -19,6 +19,7 @@ final readonly class GroupDesk
         'consolidation_mappings' => 'company_id',
         'consolidation_adjustment_lines' => 'company_id',
         'consolidation_matches' => ['seller_company_id', 'buyer_company_id'],
+        'consolidation_contacts' => 'is_company_id',
         'consolidation_run_companies' => 'company_id',
     ];
 
@@ -155,6 +156,7 @@ final readonly class GroupDesk
             'consolidation_adjustment_lines' => ['consolidation_adjustment_id', $of('consolidation_adjustments')],
             'consolidation_run_companies' => ['consolidation_run_id', $of('consolidation_runs')],
             'consolidation_matches' => ['id', $of('consolidation_matches')],
+            'consolidation_contacts' => ['id', $of('consolidation_contacts')],
         ];
 
         foreach (self::NAMED_IN as $table => $columns) {

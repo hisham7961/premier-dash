@@ -50,12 +50,15 @@ const said = (one) => word(one, locale.value);
 /* ── Where it stands ────────────────────────────────────────────────────────────────────── */
 
 const next = computed(() => {
-    const { state, may, link, no_link_because: held, usable_from: from } = recovery.value;
+    const { state, may, link, no_link_because: held, no_longer_good_because: gone, no_agreement_because: notTheirs, usable_from: from } = recovery.value;
     const say = (key, more = {}) => t(`recovery.one.next.${key}`, { name: name.value, ...more });
     const until = at(link.expires_at);
 
+    // The link somebody has opens nothing any more, so nothing is said of when it works.
+    if (gone) return [said(gone)];
+
     switch (state.code) {
-        case 'waiting': return [say('waiting'), may.answer ? say('answer') : null];
+        case 'waiting': return [say('waiting'), may.agree ? say('answer') : null, notTheirs ? said(notTheirs) : null];
         case 'ready': return [may.make_link ? say(link.made > 0 ? 'again' : 'make') : said(held)];
         case 'issued': return [new Date(from) > new Date() ? say('later', { from: at(from), until }) : say('now', { until })];
         case 'begun': return [say('begun')];
@@ -73,7 +76,7 @@ const facts = computed(() => {
         { key: 'password', label: t('recovery.one.password'), value: said(one.password_mode), sentence: true },
         { key: 'opened_by', label: t('recovery.openedBy'), value: one.opened_by },
         { key: 'opened_at', label: t('recovery.openedAt'), value: at(one.opened_at) },
-        { key: 'until', label: t('recovery.one.standsUntil'), value: one.is_open ? at(one.stands_until) : null },
+        { key: 'until', label: t(one.state.code === 'waiting' ? 'recovery.one.agreeBy' : 'recovery.one.standsUntil'), value: one.is_open ? at(one.stands_until) : null },
         { key: 'ended_at', label: t('recovery.ended'), value: at(one.ended_at) },
         { key: 'ended_by', label: t('recovery.one.endedBy'), value: one.ended_by },
         { key: 'because', label: t('recovery.one.because'), value: one.second_person_because.map(said).join(' ') || null, sentence: true },
@@ -161,7 +164,7 @@ async function end() {
             {{ t(recovery.link.made > 0 ? 'recovery.one.makeAnother' : 'recovery.one.make') }}
           </UiButton>
           <template v-if="recovery.may.answer">
-            <UiButton variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
+            <UiButton v-if="recovery.may.agree" variant="primary" :loading="busy && doing === 'agree'" @click="agree">{{ t('recovery.one.agree') }}</UiButton>
             <UiButton @click="askToEnd('decline')">{{ t('recovery.one.decline') }}</UiButton>
           </template>
           <UiButton v-if="recovery.may.withdraw" variant="ghost" @click="askToEnd('withdraw')">{{ t('recovery.one.withdraw') }}</UiButton>

@@ -85,6 +85,12 @@ final class ApprovalOperation
     /** Send official correspondence outside Premier. */
     public const CORRESPONDENCE_SEND = 'legal.correspondence.send';
 
+    /**
+     * The words of a contract, one version of them: a template contracts are drafted from, or a draft
+     * of one contract. Nobody signs or sends anything by it. It says that these words may be used.
+     */
+    public const CONTRACT_TEXT_APPROVE = 'legal.contract_text.approve';
+
     /** Share a document outside the platform, through a scoped expiring link. */
     public const DOCUMENT_SHARE_EXTERNAL = 'legal.document.share_external';
 
@@ -603,6 +609,14 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24,
                 'qualified_reviewer' => false,
             ],
+            // It stands for as long as the words do. Changing them ends it, and time does not.
+            self::CONTRACT_TEXT_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
             self::DOCUMENT_SHARE_EXTERNAL => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
@@ -1052,6 +1066,25 @@ final class ApprovalOperation
     {
         return (self::catalogue()[$operation]['second_person'] ?? true)
             || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
+    }
+
+    /**
+     * The permissions whose holders decide what takes two people here, the business's own additions
+     * among them. Whoever has one of these accounts in hand has the second yes in hand.
+     *
+     * @return list<string>
+     */
+    public static function permissionsOfASecondPerson(): array
+    {
+        $permissions = [];
+
+        foreach (self::catalogue() as $operation => $declared) {
+            if ($declared['permission'] !== null && self::needsASecondPerson($operation)) {
+                $permissions[] = $declared['permission'];
+            }
+        }
+
+        return array_values(array_unique($permissions));
     }
 
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */

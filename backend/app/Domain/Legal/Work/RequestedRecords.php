@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\RecordPage;
 use App\Models\Approval;
 use App\Models\ComplianceNotice;
@@ -69,12 +70,16 @@ final class RequestedRecords
     public static function pagesOf(iterable $requests, ?array $records = null): array
     {
         $records ??= self::recordsOf($requests);
+        // What one company of an entity keeps opens on that company alone, so the address says which.
+        $companies = app(ProductRequests::class)->companiesOf($requests);
         $pages = [];
 
         foreach ($requests as $request) {
             $record = $records[(int) $request->id];
+            $company = $companies[(int) $request->id] ?? null;
+            $page = $record === null ? null : self::READ_ON[(string) $request->operation] ?? RecordPage::about($record);
             $pages[(int) $request->id] = RecordPage::of(
-                $record === null ? null : self::READ_ON[(string) $request->operation] ?? RecordPage::about($record),
+                $page === null || $company === null ? $page : $page.'?company='.$company,
                 $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
             );
         }

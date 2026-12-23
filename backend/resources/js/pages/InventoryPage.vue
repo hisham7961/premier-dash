@@ -47,6 +47,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
+import { emptyText } from '../lib/metric.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -58,6 +59,8 @@ const { data, state, load, blocked } = useResource((signal) => analytics.invento
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);
 const attention = computed(() => payload.value?.attention ?? {});
+/** Whether there is stock to say anything about: the lists below are made of what this figure counts. */
+const stock = computed(() => payload.value?.position?.products_in_stock ?? null);
 const unconfigured = computed(() => attention.value.thresholds_not_set ?? null);
 
 /*
@@ -200,7 +203,7 @@ watch(() => filters.query, () => load(), { deep: true });
                             </span>
                         </li>
                     </ul>
-                    <p v-else class="t-body-sm empty">{{ t('inventory.noLowStock') }}</p>
+                    <p v-else class="t-body-sm empty">{{ emptyText(stock, t('inventory.noLowStock'), t, locale) }}</p>
                 </UiCard>
 
                 <UiCard :title="t('inventory.expiringLots')">
@@ -224,7 +227,7 @@ watch(() => filters.query, () => load(), { deep: true });
                             </span>
                         </li>
                     </ul>
-                    <p v-else class="t-body-sm empty">{{ t('inventory.noExpiring') }}</p>
+                    <p v-else class="t-body-sm empty">{{ emptyText(stock, t('inventory.noExpiring'), t, locale) }}</p>
                 </UiCard>
             </div>
 

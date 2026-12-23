@@ -10,11 +10,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import UiButton from '../components/UiButton.vue';
 import UiField from '../components/UiField.vue';
 import UiInput from '../components/UiInput.vue';
+import AuthenticatorSetup from '../components/access/AuthenticatorSetup.vue';
+import RecoveryCodes from '../components/access/RecoveryCodes.vue';
 import { formatDateTime } from '../lib/format.js';
-import CopyButton from './CopyButton.vue';
 import NewPassword from './NewPassword.vue';
 import OutsideFrame from './OutsideFrame.vue';
-import QrPicture from './QrPicture.vue';
 import SignsInAs from './SignsInAs.vue';
 import { either, locale, say, suggest } from './language.js';
 import { ask } from './request.js';
@@ -142,8 +142,7 @@ function finish() {
     }, 'codes');
 }
 
-/** In fours, which is how somebody reads it over to another screen. */
-const key = computed(() => enrolment.value?.secret.match(/.{1,4}/g).join(' '));
+const word = (name) => say(`recover.${name}`);
 
 const lead = computed(() => {
     if (done.value) return null;
@@ -157,28 +156,12 @@ const lead = computed(() => {
     <OutsideFrame :title="say('recover.title')" :lead="lead" :waiting="looking" :refused="refused" :passes="refusal?.passes" @retry="open">
         <div v-if="done" class="recover">
             <p class="t-body" role="status">{{ either(done.meta.message, done.meta.message_ar) }}</p>
-            <section class="recover__codes" aria-labelledby="codes">
-                <h2 id="codes" class="t-label" tabindex="-1">{{ say('recover.keep') }}</h2>
-                <p class="t-body-sm">{{ say('recover.keepLead') }}</p>
-                <ul dir="ltr" class="mono">
-                    <li v-for="one in done.data.recovery_codes" :key="one">{{ one }}</li>
-                </ul>
-                <CopyButton :text="done.data.recovery_codes.join('\n')" :label="say('recover.copyCodes')" />
-            </section>
+            <RecoveryCodes :codes="done.data.recovery_codes" :say="word" heading="h2" />
             <SignsInAs :name="done.data.signs_in_as" go />
         </div>
 
         <form v-else-if="enrolment" class="recover" @submit.prevent="finish">
-            <div class="recover__add">
-                <h2 id="scan" class="t-label" tabindex="-1">{{ say('recover.scan') }}</h2>
-                <QrPicture :svg="enrolment.qr_svg" :alt="say('recover.picture')" />
-            </div>
-            <div class="recover__add">
-                <h2 class="t-label">{{ say('recover.key') }}</h2>
-                <p class="mono recover__key" dir="ltr">{{ key }}</p>
-                <p class="t-body-sm recover__quiet">{{ say('recover.keyHint') }}</p>
-                <CopyButton :text="enrolment.secret" :label="say('recover.copyKey')" />
-            </div>
+            <AuthenticatorSetup :enrolment="enrolment" :say="word" heading="h2" />
 
             <UiField :label="say('recover.code')" for-id="code" :hint="say('recover.codeHint')" :error="wrong?.sentence" required>
                 <UiInput id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" numeric :invalid="Boolean(wrong)" />
@@ -227,49 +210,13 @@ const lead = computed(() => {
 </template>
 
 <style scoped>
-.recover,
-.recover__codes,
-.recover__add {
+.recover {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
-.recover__codes,
-.recover__add {
-    align-items: flex-start;
-    gap: 8px;
-}
-.recover p,
-.recover h2,
-.recover ul {
+.recover p {
     margin: 0;
-}
-.recover h2:focus {
-    outline: none;
-}
-.recover__codes {
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-}
-.recover__codes ul {
-    align-self: stretch;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 6px 16px;
-    margin-block: 4px;
-    padding: 0;
-    list-style: none;
-    font-size: 15px;
-}
-.recover__key {
-    align-self: stretch;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
-    font-size: 15px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
 }
 .recover__quiet {
     color: var(--text-muted);

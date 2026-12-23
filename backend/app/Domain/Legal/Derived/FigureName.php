@@ -55,7 +55,7 @@ final class FigureName
     }
 
     /**
-     * The same for what a rule declares it reads.
+     * The same for what a rule declares it reads, with the part of it the rule keeps to.
      *
      * @param  array<string, mixed>  $input
      * @return array{en: string, ar: string}|null
@@ -64,7 +64,9 @@ final class FigureName
     {
         $key = $input['derived_key'] ?? null;
         [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
+        $what = is_string($key) ? self::of($key, is_string($country) ? $country : null, is_string($state) ? $state : null) : null;
+        $only = PartOfTrade::read($input);
 
-        return is_string($key) ? self::of($key, is_string($country) ? $country : null, is_string($state) ? $state : null) : null;
+        return $what === null || $only === null ? $what : RuleWords::saying('kept_to.named', ['what' => $what, 'only' => $only->called()]);
     }
 }

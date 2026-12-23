@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\DataRooms;
 
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Support\Pdf\PdfFile;
 use App\Domain\Support\Pdf\PdfRefused;
+use App\Domain\Support\Pdf\StampedPdf;
 use App\Models\AiAttachment;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDocument;
@@ -28,10 +28,13 @@ final class PaperFitness
 
     public const TEXTS = ['txt', 'md'];
 
+    /** Most dots of a picture that is put on a page of its own. */
+    public const MOST_DOTS = 64_000_000;
+
     /** @return list<string> why this paper cannot be put in a room, or nothing */
     public function problemsAdding(LegalDocument $paper): array
     {
-        $problems = $this->problemsNow($paper);
+        $problems = [...$this->problemsNow($paper), ...($paper->isADraft() ? ['paper_is_a_draft'] : [])];
 
         return $problems !== [] ? $problems : self::problemsWithTheFile($paper);
     }
@@ -93,7 +96,7 @@ final class PaperFitness
         }
 
         if (in_array($paper->attachment?->extension, self::PICTURES, true)) {
-            return getimagesizefromstring($bytes) === false ? ['paper_damaged'] : [];
+            return ($why = self::whyNotDrawn($bytes)) === null ? [] : ['paper_'.$why->why];
         }
 
         if (in_array($paper->attachment?->extension, self::TEXTS, true)) {
@@ -101,9 +104,26 @@ final class PaperFitness
         }
 
         try {
-            return PdfFile::open($bytes)->pages() === [] ? ['paper_damaged'] : [];
+            StampedPdf::tryOn($bytes);
+
+            return [];
         } catch (PdfRefused $refused) {
             return ['paper_'.$refused->why];
         }
+    }
+
+    /**
+     * Why a picture cannot be put on a page, or nothing. A small file can hold a picture that takes more
+     * room to be drawn than the server has, and what it measures is read without drawing it.
+     */
+    public static function whyNotDrawn(string $picture): ?PdfRefused
+    {
+        $measured = getimagesizefromstring($picture);
+
+        return match (true) {
+            $measured === false => PdfRefused::damaged(),
+            $measured[0] * $measured[1] > self::MOST_DOTS => PdfRefused::tooLarge(),
+            default => null,
+        };
     }
 }

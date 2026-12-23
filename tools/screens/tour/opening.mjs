@@ -89,7 +89,7 @@ async function settled(page, pending, { heedful = true, patience = PATIENCE, eno
 const place = (url) => { const { pathname, search } = new URL(url); return `${pathname}${decodeURIComponent(search).slice(0, 90)}`; };
 
 /** Why the server failed, as it says while the application is not in production. */
-function failure({ debug } = {}) {
+export function failure({ debug } = {}) {
     if (!debug) return null;
     const [, file, line] = /^(.*):(\d+)$/.exec(debug.at ?? '') ?? [];
     const own = file?.startsWith(`${BACKEND}/app/`) ? relative(join(BACKEND, '..'), file) : null;
@@ -230,22 +230,32 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                 return undefined;
             });
 
+            /** Marks what is pressed next, or once more what was marked before, and hands back its name. */
+            const mark = (again = null) => page.evaluate(({ openers, before, again }) => {
+                const dialog = [...document.querySelectorAll('[role="dialog"]')].filter((el) => el.checkVisibility()).at(-1);
+                const called = new Map();
+                for (const el of document.querySelectorAll(openers)) {
+                    if (!el.checkVisibility() || el.matches(':disabled, [aria-disabled="true"], [aria-selected="true"], details[open] > summary') || (dialog && !dialog.contains(el))) continue;
+                    const words = (el.getAttribute('aria-label') || el.textContent).replace(/\s+/g, ' ').trim().slice(0, 60);
+                    const key = `${el.tagName} ${words}`;
+                    called.set(key, (called.get(key) ?? 0) + 1);
+                    // Of the same button on every row, the first two say what there is to say.
+                    if (again ? again.key !== key || again.time !== called.get(key) : called.get(key) > 2 || called.get(key) <= (before[key] ?? 0)) continue;
+                    el.setAttribute('data-press', '');
+                    return { key, words, time: called.get(key) };
+                }
+                return null;
+            }, { openers, before: Object.fromEntries(tried), again });
+            /** Presses what is marked, and hands back what lies over it where it cannot be pressed. */
+            const click = async () => {
+                const failed = await page.locator('[data-press]').first().click({ timeout: 4000 }).catch(({ message }) => message);
+                await page.evaluate(() => document.querySelector('[data-press]')?.removeAttribute('data-press')).catch(() => {});
+
+                return /<([^>]+)>.*intercepts pointer events/.exec(failed ?? '')?.[1] ?? null;
+            };
+
             for (let count = 0; count < MOST_PRESSES; count++) {
-                const next = await page.evaluate(({ openers, before }) => {
-                    const dialog = [...document.querySelectorAll('[role="dialog"]')].filter((el) => el.checkVisibility()).at(-1);
-                    const called = new Map();
-                    for (const el of document.querySelectorAll(openers)) {
-                        if (!el.checkVisibility() || el.matches(':disabled, [aria-disabled="true"], [aria-selected="true"], details[open] > summary') || (dialog && !dialog.contains(el))) continue;
-                        const words = (el.getAttribute('aria-label') || el.textContent).replace(/\s+/g, ' ').trim().slice(0, 60);
-                        const key = `${el.tagName} ${words}`;
-                        called.set(key, (called.get(key) ?? 0) + 1);
-                        // Of the same button on every row, the first two say what there is to say.
-                        if (called.get(key) > 2 || called.get(key) <= (before[key] ?? 0)) continue;
-                        el.setAttribute('data-press', '');
-                        return { key, words };
-                    }
-                    return null;
-                }, { openers, before: Object.fromEntries(tried) });
+                const next = await mark();
                 if (next === null) {
                     if (!await closeDialog()) break;
                     continue;
@@ -253,16 +263,16 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
                 tried.set(next.key, (tried.get(next.key) ?? 0) + 1);
                 [pressed, wrote] = [next.words || 'a button without a name', false];
-                const mark = faults.length;
-                const before = await stand(page);
-                const askedBefore = asked.size;
-                try {
-                    await page.locator('[data-press]').first().click({ timeout: 4000 });
-                } catch (error) {
-                    const over = /<([^>]+)>.*intercepts pointer events/s.exec(error.message)?.[1];
-                    if (over) note('hand', `"${pressed}" cannot be pressed: <${over.slice(0, 90)}> lies over it`);
+                const sofar = faults.length;
+                let before = await stand(page);
+                let askedBefore = asked.size;
+                let over = await click();
+                if (over && !before.dialog) {
+                    // What an earlier press opened may lie over the page. Whoever comes to it anew has nothing in the way.
+                    await arrive();
+                    if (await mark(next)) [before, askedBefore, over] = [await stand(page), asked.size, await click()];
                 }
-                await page.evaluate(() => document.querySelector('[data-press]')?.removeAttribute('data-press')).catch(() => {});
+                if (over) note('hand', `"${pressed}" cannot be pressed: <${over.slice(0, 90)}> lies over it`);
                 await settled(page, pending, { patience: 15_000, enough: () => wrote !== false });
                 await Promise.allSettled(bodies);
                 const after = await stand(page);
@@ -272,14 +282,14 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                     if (wrote === 'DELETE' && !before.dialog && !/^(Cancel|إلغاء)$/.test(pressed)) note('state', `"${pressed}" deletes at one press, and asks nobody first`);
                     if (!wrote && after.url !== before.url) links.push(after.url);
                     if (new URL(after.url, base).pathname !== new URL(before.url, base).pathname || wrote || after.look !== before.look) { await arrive(); continue; }
-                } else if (after.page === before.page && after.kept === before.kept && asked.size === askedBefore && after.focus === before.focus) {
+                } else if (!over && after.page === before.page && after.kept === before.kept && asked.size === askedBefore && after.focus === before.focus) {
                     note('dead', `a button that does nothing when it is pressed: "${pressed}"`);
                     continue;
                 }
                 if (after.dialog && !before.dialog) await walkRound(after);
                 await look();
                 // What was so before the press was said before it.
-                const fresh = faults.splice(mark).filter((fault) => !known.has(alike(fault)));
+                const fresh = faults.splice(sofar).filter((fault) => !known.has(alike(fault)));
                 for (const fault of fresh) known.add(alike(fault));
                 faults.push(...fresh);
             }
@@ -335,7 +345,7 @@ const stand = (page) => page.evaluate(() => {
 });
 
 /** What a page has to say while its answers are held back, and what it may not. */
-function heldBack(state, seen, note) {
+export function heldBack(state, seen, note) {
     const said = seen.said.map((one) => one.state);
     for (const { state: one, words, file, at } of seen.said) {
         if (one === 'empty') note('state', `${state === 'loading' ? 'says that there is nothing while the answer is on its way' : `says that there is nothing where the answer did not come (${state})`}: "${words}"`, { file, at });

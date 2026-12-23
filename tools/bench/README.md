@@ -15,7 +15,9 @@ BEFORE=d61d8c7 PUBLISH=1 bash tools/bench/all.sh large    # the size V3 was meas
 ```
 
 `BEFORE` asks the release at that commit the same questions on the same data, and `PUBLISH=1` writes
-the tables into the document. Its other switches stand at the top of the script.
+the tables into the document. Most of the hours go into loading. `KEEP=1` leaves the database of a run
+where it is, and `LOADED=premier_bench_all` measures it again without loading. Its other switches stand at
+the top of the script.
 
 The scripts are separate on purpose. One builds a dataset big enough for the question to mean
 anything, one copies it into a second Odoo connection, one puts a legal centre's records over both, and
@@ -203,7 +205,7 @@ stopped last year is still measured over months that have something in them. The
 is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
 benchmark case that measures a validation failure measures nothing.
 
-### Reading `p50` and `p95`
+### Reading `p50`, `p95` and `work`
 
 `p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
 run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
@@ -212,6 +214,14 @@ passes** — it is the figure that moves when the code moves. **Compare `p95` ag
 a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
 more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
 and not on `p95`.
+
+`work` is how long the processors were busy with a request: this script, a program it starts and the process
+of the database that answers it, together. Of the counted requests it is the least, because what else runs on
+the machine makes a processor slower and never faster. A request that waits behind somebody else's work takes
+longer and works no longer. **So compare `work` between two releases on a machine that others use**, where
+the times say as much about them. It does not say how long the disk was waited for, a query that the database
+divides among several processes is counted in part, and there is none where the database runs on another
+machine.
 
 ---
 
@@ -224,13 +234,16 @@ the second over the second, `--depth` times inside each, and `--package` times d
 whose package of evidence is timed. How to fill a world stands at the top of that script; `all.sh` does it.
 
 `legal-cases.php` holds the cases and a budget for each, which `api.php --part=legal` asks like any other:
-the control tower, the registers, the calendar, search, what is found of law, rules and papers on a question, the tax
-pages of each account, the files and a large package of evidence. A case that makes a file is timed to the
-answer, and what it wrote is taken back.
+the control tower, the registers, the calendar, products and their markets, search, what is found of law,
+rules and papers on a question, the tax pages and the audit of the books of each account, the files and a
+large package of evidence. A case that makes a file is timed to the answer, and what it wrote is taken
+back.
 
 `every-address.php` asks every address of the centre once, with a record found for each number in it, and
 names those that break, that ask the database more often than `--over`, or that answer with more than
-`--kb`. What it names as not asked had no record to be asked about.
+`--kb`. What it names as not asked had no record to be asked about. With `--of=platform` it asks the
+business pages and the administration too: what a join of two branches leaves behind breaks one page
+altogether, and `php -l` says nothing about it.
 
 `beside-evaluation.php` asks the business pages alone, beside `premier:evaluate-obligations` over every
 company with as many workers as production has, and alone again. A page is called slowed only where that

@@ -162,7 +162,7 @@ Schedule::command('premier:escalate-guardrail-holds')
 // given something to do hears of it within the hour. Serious harm, a recall and a party confirmed to be on
 // a sanctions list are told when they are recorded; one whose notice did not get through then is told here.
 // So is what an authority's system answered about a filing when this platform asked it.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match --type=legal_filing_answered')
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=decision_waiting --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case --type=legal_sanctions_match --type=legal_filing_answered')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
@@ -502,6 +502,17 @@ Schedule::command('premier:licence-renewals')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Put the renewal of every licence that is about to end on the register of duties');
+
+// An engagement ends with its last day and nobody does anything then. It is looked for every hour, so that
+// what was asked under it does not stand open for a day. It is done while the advisers' pages are turned off
+// as well: an engagement ends all the same.
+Schedule::command('premier:settle-adviser-questions')
+    ->hourlyAt(4)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-adviser-questions')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Take back what was asked under an adviser\'s engagement that has ended, or hand it on to the next');
 
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();

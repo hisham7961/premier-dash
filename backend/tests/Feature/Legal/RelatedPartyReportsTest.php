@@ -302,6 +302,15 @@ final class RelatedPartyReportsTest extends TestCase
         $reader = $this->reader([$this->company, $this->otherCompany], [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]);
         $rows = $this->report(LegalReports::TRANSFER_PRICING, $reader, from: '2026-01-01', to: '2026-12-31')['rows'];
         self::assertSame(['100000.000', null, 'Your permissions do not include figures worked out here.'], [$rows[2]['amount'], $rows[4]['amount'], $rows[4]['note']]);
+
+        // What an agreement is called often names the other side, and goes with that name.
+        $nameless = $this->reader([$this->company, $this->otherCompany], [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+
+        foreach ([$nameless, $this->reader([$this->company])] as $reader) {
+            $rows = $this->report(LegalReports::TRANSFER_PRICING, $reader, from: '2026-01-01', to: '2026-12-31')['rows'];
+            self::assertSame('100000.000', $rows[2]['amount'], 'the agreement itself is there');
+            self::assertStringNotContainsString('A synthetic', (string) json_encode($rows));
+        }
     }
 
     /** A file drawn up on the whole entity says how much of it this reader is not shown. */

@@ -21,6 +21,7 @@ use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -289,6 +290,14 @@ final class ClosingInformationAskedTest extends TestCase
         self::assertSame([$question, null, false], [$theirs['id'], $theirs['closing'], $theirs['is_for_a_closing']]);
         // The close still waits: what was asked for is still not there.
         self::assertContains('adviser_request_unanswered', $this->holds($period));
+
+        // And it says for whom, also where the books are no longer on record as this business's.
+        DB::table('legal_entity_companies')->where('legal_entity_id', $this->entity->id)->update(['link_state' => 'unlinked', 'unlinked_at' => now()]);
+        self::assertContains('adviser_request_unanswered', $this->holds($period));
+        self::assertSame([[$question, null, true, $this->adviser->name]], array_map(
+            static fn (array $one): array => [$one['id'], $one['title'], $one['is_title_withheld'], $one['asked_by']],
+            $this->page($this->preparer, $period)['readiness']['adviser_requests'],
+        ));
     }
 
     #[Test]

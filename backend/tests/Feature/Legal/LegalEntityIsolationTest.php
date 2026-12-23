@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Audit\AuditPeriod;
@@ -15,6 +16,7 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Closing\ChecklistRegistry;
+use App\Domain\Legal\Documents\Contracts\ContractVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\Clause;
@@ -33,7 +35,9 @@ use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
+use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -94,6 +98,8 @@ use App\Models\LegalCaseChange;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
+use App\Models\LegalContractText;
+use App\Models\LegalContractTextVersion;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceDraft;
 use App\Models\LegalCorrespondenceEvent;
@@ -181,6 +187,7 @@ use App\Models\LegalTaxonomyFile;
 use App\Models\LegalTaxonomyMapping;
 use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxPeriodResult;
+use App\Models\LegalTaxPlaceFigure;
 use App\Models\LegalTaxProvision;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\LegalTaxRefundStep;
@@ -190,6 +197,7 @@ use App\Models\ProductAdverseEvent;
 use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
@@ -231,6 +239,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
@@ -304,6 +313,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax adjustment' => [LegalTaxAdjustment::class, 'legal_entity_id'];
+        yield 'figure of a place that taxes the profit' => [LegalTaxPlaceFigure::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
@@ -318,6 +328,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+        yield 'product classification' => [ProductClassification::class, 'legal_entity_id'];
         yield 'product party' => [ProductParty::class, 'legal_entity_id'];
         yield 'product site' => [ProductSite::class, 'legal_entity_id'];
         yield 'product market party' => [ProductMarketParty::class, 'legal_entity_id'];
@@ -359,6 +370,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
         yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
         yield 'words of a reply' => [LegalCorrespondenceDraft::class, 'legal_entity_id'];
+        yield 'draft or template of a contract' => [LegalContractText::class, 'legal_entity_id'];
+        yield 'words of such a draft' => [LegalContractTextVersion::class, 'legal_entity_id'];
         yield 'item a letter asks for' => [LegalCorrespondenceRequirement::class, 'legal_entity_id'];
         yield 'document reading' => [LegalDocumentExtraction::class, 'legal_entity_id'];
         yield 'document clause' => [LegalDocumentFinding::class, 'legal_entity_id'];
@@ -988,6 +1001,7 @@ final class LegalEntityIsolationTest extends TestCase
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
         'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'adviceRequest' => LegalAdviceRequest::class,
     ];
 
     /**
@@ -1004,6 +1018,7 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'statement' => FinancialStatements::PROFIT_AND_LOSS,
             'format' => 'xml',
             'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
@@ -1122,6 +1137,7 @@ final class LegalEntityIsolationTest extends TestCase
         'legal_documents' => ['title', 'title_ar', 'reference'],
         'legal_governance_acts' => ['title', 'title_ar', 'particulars', 'body_detail', 'minute_reference'],
         'legal_correspondence' => ['subject', 'subject_ar', 'authority_reference', 'requested_action', 'requested_action_ar'],
+        'legal_contract_texts' => ['title', 'title_ar'],
         'legal_tax_provisions' => ['amount'],
         'legal_tax_credits' => ['amount'],
         'legal_costs' => ['amount'],
@@ -1137,6 +1153,8 @@ final class LegalEntityIsolationTest extends TestCase
     private const WITHHELD_ONLY = [
         'legal_entity_facts' => ['fact_key' => LegalFactKey::SHAREHOLDER],
         'legal_documents' => ['classification' => DocumentCategory::NAMES_A_PARTY[0]],
+        // A template names nobody. A draft is called after its contract.
+        'legal_contract_texts' => ['kind' => ContractVocabulary::DRAFT],
         'legal_governance_acts' => ['record_state' => 'drafted'],
     ];
 
@@ -1269,7 +1287,6 @@ final class LegalEntityIsolationTest extends TestCase
 
                 $said = function (int $with) use ($reader, $record, $route, $name): string {
                     [$answer] = array_values($this->everyAnswer($reader, $record, "?from=2026-01-01&to=2026-06-30&tax=vat&{$name}={$with}", $route->uri()));
-                    self::assertLessThan(500, $answer[0], "{$route->uri()} breaks when it is narrowed by {$name}");
 
                     return str_replace((string) $with, 'the number asked for', json_encode($answer, JSON_THROW_ON_ERROR));
                 };
@@ -1326,6 +1343,59 @@ final class LegalEntityIsolationTest extends TestCase
 
             $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
             self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * A legal form chooses which companies such a list is of. That somebody else's company has it is
+     * told no differently from a form no company has.
+     */
+    #[Test]
+    public function a_legal_form_keeps_a_list_to_the_companies_that_have_it(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$partnership, $limited] = array_keys($mine);
+
+        foreach ([$partnership => 'General Partnership', $limited => 'Limited Liability', $theirs->id => 'Holding'] as $entity => $form) {
+            LegalEntity::query()->withoutLegalEntityScope()->whereKey($entity)->update(['entity_form' => $form]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $of = static fn (string $form): array => $reader->getJson("{$list}?companies=all&entities=all&legal_form={$form}&from=2026-01-01&to=2026-12-31")->assertOk()->json();
+            $answer = $of('limited%20LIABILITY');
+
+            self::assertSame([$limited], array_column($answer['meta']['companies'], 'legal_entity_id'), $list);
+            self::assertSame([$limited], array_values(array_unique(array_column($answer['data'], 'legal_entity_id'))), $list);
+            self::assertSame([[], []], [$of('Holding')['data'], $of('Holding')['meta']['companies']], $list);
+            self::assertSame($of('Trust'), $of('Holding'), $list);
+        }
+    }
+
+    /** A register over several companies is narrowed by its own closed lists, and by nothing it does not declare as one. */
+    #[Test]
+    public function a_register_over_several_companies_is_narrowed_by_its_own_closed_lists(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$both, $english] = array_keys($mine);
+
+        foreach ([[$both, 'ar'], [$both, 'en'], [$english, 'en'], [(int) $theirs->id, 'ar']] as [$entity, $language]) {
+            ComplianceRecord::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity, 'module_key' => 'e_commerce', 'kind' => 'published_policy',
+                'label' => 'A policy in '.$language, 'data' => ['policy_type' => 'privacy', 'locale' => $language],
+            ]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+        $ask = static fn (string $by): TestResponse => $reader->getJson('/api/v1/legal/compliance-records?companies=all&entities=all&kind=published_policy&'.$by);
+
+        self::assertSame([$both], array_column($ask('filter[locale]=ar')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertEqualsCanonicalizing([$both, $english], array_column($ask('filter[locale]=en&filter[policy_type]=privacy')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertSame([], $ask('filter[locale]=en&filter[policy_type]=terms')->assertOk()->json('data'));
+
+        foreach (['filter[locale]=fr', 'filter[approved_by]=Somebody', 'filter[of]=ar'] as $no) {
+            $ask($no)->assertUnprocessable();
         }
     }
 
@@ -1569,7 +1639,7 @@ final class LegalEntityIsolationTest extends TestCase
 
         $answers = [];
         // What belongs to nobody still has to be there: a page about a country can count what is on file in it.
-        $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')];
+        $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')] + self::words();
 
         foreach (Route::getRoutes() as $route) {
             if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/') || ($of !== null && $of !== $route->uri())) {
@@ -1578,6 +1648,8 @@ final class LegalEntityIsolationTest extends TestCase
 
             $address = self::address($route, ($private[$route->uri()] ?? []) + $public).$asked;
             $answer = $this->actingAs($reader)->getJson($address);
+            // Two pages that broke are the same whatever either of them would have told.
+            self::assertLessThan(500, $answer->status(), $address.' breaks, so nothing can be learned from it');
             $said = str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null;
 
             if (is_array($said['data'] ?? null)) {
@@ -1791,7 +1863,8 @@ final class LegalEntityIsolationTest extends TestCase
                 'span' => 'recent', 'covers_from' => '2026-01-01', 'covers_to' => '2026-01-31', 'starts_at' => 'usual_window', 'opened_at' => now(),
             ]),
             BooksAuditFinding::class => DB::table('books_audit_findings')->insertGetId($books + [
-                'books_audit_method_id' => $method, 'check_key' => 'fixture', 'fingerprint' => $digest, 'kind' => 'fixture', 'reference' => 'Fixture', 'starts_on' => '2026-01-01', 'ends_on' => '2026-01-31',
+                // Of a check there is, or nobody could open it, whosever books it is about.
+                'books_audit_method_id' => $method, 'check_key' => self::words()['check'], 'fingerprint' => $digest, 'kind' => 'fixture', 'reference' => 'Fixture', 'starts_on' => '2026-01-01', 'ends_on' => '2026-01-31',
                 'evidence' => '{}', 'first_seen_at' => now(), 'last_seen_at' => now(),
             ]),
             Product::class => DB::table('products')->insertGetId($books + $mirrored + ['name' => 'Fixture']),
@@ -1831,7 +1904,8 @@ final class LegalEntityIsolationTest extends TestCase
             'working' => DB::table('calculation_artifacts')->insertGetId([
                 'company_id' => $company->id, 'kind' => TaxWorkingRecords::KIND, 'subject' => 'legal_entity:'.$entity->id.':'.CorporateTaxComputation::KIND.':2026-01-01:2026-01-31',
                 'artifact_key' => hash('sha256', 'working:'.$entity->id), 'metric_ids' => '[]', 'scope_fingerprint' => $digest, 'engine_version' => 'fixture', 'rule_pack_versions' => '[]',
-                'payload' => '{}', 'payload_digest' => $digest, 'record_references' => '[]', 'created_at' => now(),
+                'payload' => json_encode((new TaxComputation(CorporateTaxComputation::KIND, '2026-01-01', '2026-01-31', 'KWD'))->kept()),
+                'payload_digest' => $digest, 'record_references' => '[]', 'created_at' => now(),
                 'inputs' => json_encode(['kind' => CorporateTaxComputation::KIND, 'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'from' => '2026-01-01', 'to' => '2026-01-31']),
             ]),
             WhatIfScenarioRun::class => DB::table('what_if_scenario_runs')->insertGetId([
@@ -1883,11 +1957,13 @@ final class LegalEntityIsolationTest extends TestCase
         $this->taxCreditFor($entity);
         $this->taxPeriodResultFor($entity);
         $this->taxAdjustmentFor($entity);
+        $this->taxPlaceFigureFor($entity);
         $this->taxSettlementsFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $company);
         $paper = $this->documentFor($entity);
         $this->correspondenceEventFor($this->correspondenceFor($entity));
+        $this->contractTextsFor($entity);
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
         $this->legalCostFor($entity);
@@ -1975,7 +2051,7 @@ final class LegalEntityIsolationTest extends TestCase
             'because' => '[]', 'open' => '[]', 'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
         ]);
         DB::table('legal_executive_steps')->insert($its + [
-            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => 'internal_auditor', 'agent_key' => 'fixture',
+            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => ExecutiveRoles::INTERNAL_AUDITOR, 'agent_key' => 'fixture',
             'state' => LegalExecutiveStep::DONE, 'engine' => 'quality_center', 'engine_version' => 'fixture', 'basis' => LegalExecutiveStep::MEASURED,
             'permissions' => json_encode([Permissions::LEGAL_VIEW]), 'started_at' => now(), 'finished_at' => now(),
         ]);
@@ -2246,6 +2322,27 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
 
         return $thread;
+    }
+
+    /** A template, and a draft made from it. */
+    private function contractTextsFor(LegalEntity $entity): void
+    {
+        $its = ['legal_entity_id' => $entity->id, 'contract_type' => 'other', 'language' => ContractVocabulary::ENGLISH];
+        $words = [
+            'clauses' => [['key' => 'c1', 'heading' => 'Subject', 'heading_ar' => null, 'text' => 'Synthetic words '.$entity->id, 'text_ar' => null, 'rests_on' => null, 'by' => 'person', 'model' => null, 'taken_over' => null]],
+            'filled' => [], 'how' => ContractVocabulary::WRITTEN, 'text_sha256' => hash('sha256', 'synthetic '.$entity->id), 'written_at' => now(),
+        ];
+        $written = static fn (LegalContractText $text): LegalContractTextVersion => LegalContractTextVersion::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $text->legal_entity_id, 'legal_contract_text_id' => $text->id, 'version' => 1, ...$words,
+        ]);
+
+        $template = LegalContractText::query()->withoutLegalEntityScope()->create($its + [
+            'kind' => ContractVocabulary::TEMPLATE, 'title' => 'Written by the isolation fixture', 'title_ar' => 'كتبه الاختبار',
+        ]);
+        $draft = LegalContractText::query()->withoutLegalEntityScope()->create($its + [
+            'kind' => ContractVocabulary::DRAFT, 'title' => 'Draft '.$entity->id, 'title_ar' => 'مسودة '.$entity->id, 'template_version_id' => $written($template)->id,
+        ]);
+        $written($draft);
     }
 
     private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration
@@ -2585,6 +2682,23 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
+    /** What was earned in one of the places it is in. */
+    private function taxPlaceFigureFor(LegalEntity $entity): LegalTaxPlaceFigure
+    {
+        return LegalTaxPlaceFigure::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => Company::query()->withoutGlobalScopes()->value('id'),
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'period_from' => '2026-01-01',
+            'period_to' => '2026-12-31',
+            'measure' => 'profit',
+            'here' => '100.000000',
+            'currency_code' => 'KWD',
+            'basis' => 'Written by the isolation fixture.',
+            'recorded_at' => now(),
+        ]);
+    }
+
     /** What that entity's taxable result came to for one period — R10.17's recorded half. */
     private function taxPeriodResultFor(LegalEntity $entity): LegalTaxPeriodResult
     {
@@ -2784,7 +2898,7 @@ final class LegalEntityIsolationTest extends TestCase
         CrossBorderDetermination::query()->withoutGlobalScopes()->firstOrCreate($entity + [
             'question' => 'permanent_establishment', 'subject_type' => 'country', 'subject_id' => $profile->jurisdiction_id,
         ], [
-            'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => [], 'case_put' => [],
+            'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => ['reasons' => []], 'case_put' => ['asked' => []],
             'rule_version_ids' => [], 'as_of' => '2026-01-01', 'engine_version' => '1', 'fingerprint' => str_repeat('0', 64),
             'reviewer_permission' => 'legal.manage_obligations', 'determined_at' => now(),
         ]);
@@ -2845,6 +2959,10 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
         $write(ProductSiteCertificateCoverage::class, $ofTheFile + [
             'product_site_certificate_id' => $certificate->id, 'recorded_at' => now(),
+        ]);
+
+        $write(ProductClassification::class, $ofTheFile + [
+            'scheme' => 'fixture scheme', 'code' => 'F-1', 'legal_source_version_id' => $this->textForIsolation()->id,
         ]);
 
         $formulation = $write(ProductFormulation::class, $ofTheProduct + ['version' => 1]);
@@ -3183,6 +3301,20 @@ final class LegalEntityIsolationTest extends TestCase
      * contribution only needs a row to point at, and `draft` is the honest status for one nobody
      * reviewed.
      */
+    /** A text of nobody's, for whatever names the one it was read in. */
+    private function textForIsolation(): LegalSourceVersion
+    {
+        $source = LegalSource::query()->firstOrCreate(
+            ['url' => 'https://tax.example.gov/isolation'],
+            ['country_code' => 'AE', 'kind' => 'tax_authority', 'name' => 'Isolation', 'original_language' => 'ar', 'trust_tier' => 'official'],
+        );
+
+        return LegalSourceVersion::query()->firstOrCreate(['legal_source_id' => $source->id, 'version_label' => 'iso'], [
+            'status' => LegalSourceVersion::PENDING_REVIEW, 'original_language' => 'ar', 'recorded_at' => now(),
+            'content_digest' => hash('sha256', 'iso'), 'normalised_digest' => hash('sha256', 'iso'), 'original_text' => 'iso',
+        ]);
+    }
+
     private function ruleVersionForIsolation(): LegalRuleVersion
     {
         /** @var CountryPack $pack */
@@ -3256,7 +3388,8 @@ final class LegalEntityIsolationTest extends TestCase
         $document = LegalFilingArtifact::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
             ...$of, 'legal_filing_id' => $filing->id, 'report_export_id' => $file, 'kind' => LegalFilingArtifact::STATEMENT,
             'format' => 'csv', 'language' => 'en', 'calculation_artifact_id' => $lines, 'figures_digest' => str_repeat('d', 64),
-            'content_sha256' => str_repeat('e', 64), 'validation' => ['outcome' => 'complete'], 'made_from' => [],
+            'content_sha256' => str_repeat('e', 64), 'made_from' => [],
+            'validation' => ['outcome' => 'complete', 'validator' => 'fixture', 'validator_version' => '1', 'findings' => []],
         ]);
         LegalFilingSubmission::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
             ...$of, 'legal_filing_id' => $filing->id, 'artifact_id' => $document->id,

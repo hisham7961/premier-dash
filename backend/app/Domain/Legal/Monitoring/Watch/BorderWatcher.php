@@ -35,6 +35,12 @@ final class BorderWatcher implements Watcher
     public function look(Look $at): Sightings
     {
         $seen = new Sightings;
+        $why = $at->whyNoDocuments();
+
+        if ($why !== null) {
+            return $seen->couldNotLook($why);
+        }
+
         $home = strtoupper((string) $at->entity->country_code);
 
         if ($home === '') {

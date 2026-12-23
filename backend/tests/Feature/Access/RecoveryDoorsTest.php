@@ -156,6 +156,7 @@ final class RecoveryDoorsTest extends TestCase
             self::assertSame($never, $this->begin($word, 'Another-Horse-Battery-9!')->assertNotFound()->getContent(), $since);
             self::assertSame(AccountRecovery::ISSUED, $recovery->refresh()->state, $since);
             self::assertSame($before, [$subject->refresh()->password, $subject->two_factor_secret], $since);
+            $this->by($this->token, 'GET', "/admin/recoveries/{$recovery->id}")->assertJsonPath('data.no_longer_good_because.code', 'opener_left');
         }
 
         // Nor is one finished that was begun before.
@@ -167,6 +168,57 @@ final class RecoveryDoorsTest extends TestCase
 
         $this->finish((string) $started['session'], $this->codeOf((string) $started['secret']))->assertNotFound();
         self::assertNotSame($started['secret'], $subject->refresh()->two_factor_secret);
+    }
+
+    /**
+     * Whether one person may open it alone, and whether whoever agreed still may, is asked again for
+     * every link and each time one is used.
+     */
+    #[Test]
+    public function a_link_is_worth_nothing_once_somebody_else_would_have_to_agree(): void
+    {
+        $never = $this->begin(str_repeat('a', 64))->assertNotFound()->getContent();
+        $permission = static fn (string $key): int => (int) Permission::query()->where('key', $key)->value('id');
+        $noLinkFor = function (AccountRecovery $recovery, string $because): void {
+            foreach ([$this->token, $this->confirmed($this->administrator()[1])] as $reader) {
+                $this->by($reader, 'GET', "/admin/recoveries/{$recovery->id}")->assertOk()
+                    ->assertJsonPath('data.may.make_link', false)->assertJsonPath('data.no_longer_good_because.code', $because);
+            }
+
+            $this->by($this->token, 'GET', "/admin/recoveries/{$recovery->id}")->assertJsonPath('data.no_link_because.code', $because);
+            $this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$recovery->id}/link")
+                ->assertUnprocessable()->assertJsonPath('problems', [$because]);
+            // The way out that the refusal names.
+            $this->by($this->token, 'POST', "/admin/recoveries/{$recovery->id}/withdrawal")->assertOk();
+        };
+
+        // The account was given a yes that counts for the business, before the link was used and after.
+        [$subject] = $this->somebody();
+        [$recovery, $word] = $this->withALink($this->token, $subject);
+        $subject->permissionOverrides()->attach($permission(Permissions::LEGAL_APPROVE_ACTIONS));
+        self::assertSame($never, $this->begin($word)->assertNotFound()->getContent());
+        $noLinkFor($recovery, 'takes_two_people_now');
+
+        [$another] = $this->somebody();
+        [$recovery, $word] = $this->withALink($this->token, $another);
+        $started = $this->begin($word)->assertOk()->json('data');
+        $another->permissionOverrides()->attach($permission(Permissions::LEGAL_APPROVE_ACTIONS));
+        $this->finish((string) $started['session'], $this->codeOf((string) $started['secret']))->assertNotFound();
+        self::assertNotSame($started['secret'], $another->refresh()->two_factor_secret);
+        $noLinkFor($recovery, 'takes_two_people_now');
+
+        // Two people let the first one in now, and the second of them loses the right to.
+        [$second, $seconds] = $this->administrator();
+        $opened = $this->opened($this->token, $subject)->assertJsonPath('data.state.code', AccountRecovery::WAITING);
+        $recovery = AccountRecovery::query()->findOrFail($opened->json('data.id'));
+        $this->by($this->confirmed($seconds), 'POST', "/admin/recoveries/{$recovery->id}/approval", ['seen_digest' => $opened->json('data.digest')])->assertOk();
+        $word = self::wordIn($this->by($this->confirmed($this->token), 'POST', "/admin/recoveries/{$recovery->id}/link")->assertCreated());
+        $this->travelTo(CarbonImmutable::parse($recovery->refresh()->usable_from)->addMinute());
+        $this->by(null, 'POST', '/auth/recovery/look', ['token' => $word])->assertOk()->assertJsonPath('data.works_now', true);
+
+        $second->permissionOverrides()->detach($permission(Permissions::ADMIN_RECOVER_ACCOUNTS));
+        self::assertSame($never, $this->begin($word)->assertNotFound()->getContent());
+        $noLinkFor($recovery, 'second_person_left');
     }
 
     #[Test]
@@ -298,10 +350,10 @@ final class RecoveryDoorsTest extends TestCase
     #[Test]
     public function a_link_is_not_tried_at_without_end(): void
     {
-        $answers = array_map(fn (): int => $this->by(null, 'POST', '/auth/recovery/look', ['token' => str_repeat('b', 64)])->status(), range(1, 11));
+        $answers = array_map(fn (): TestResponse => $this->by(null, 'POST', '/auth/recovery/look', ['token' => str_repeat('b', 64)]), range(1, 11));
 
-        self::assertSame(404, $answers[0]);
-        self::assertSame(429, $answers[10]);
+        $answers[0]->assertNotFound();
+        $answers[10]->assertStatus(429)->assertHeader('Retry-After');
     }
 
     // ------------------------------------------------------------------ "I did not ask for this"
@@ -338,6 +390,67 @@ final class RecoveryDoorsTest extends TestCase
         $this->administrator();
         $next = $this->opened($this->token, $subject)->assertJsonPath('data.state.code', AccountRecovery::WAITING);
         self::assertContains(PrivilegedAccount::CONTESTED, array_column($next->json('data.second_person_because'), 'code'));
+    }
+
+    /** Whoever knows the name of somebody can type it anywhere, and it keeps nobody from this door. */
+    #[Test]
+    public function what_others_type_at_the_sign_in_page_keeps_nobody_from_stopping_it(): void
+    {
+        [$subject] = $this->somebody();
+        [$recovery] = $this->withALink($this->token, $subject);
+        $from = function (string $address, string $where, array $sent) use ($subject): TestResponse {
+            $this->withServerVariables(['REMOTE_ADDR' => $address]);
+
+            return $this->by(null, 'POST', '/auth/'.$where, $sent + ['email' => $subject->email]);
+        };
+
+        for ($i = 0; $i < 5; $i++) {
+            $from('203.0.113.7', 'login', ['password' => 'a guess', 'device_name' => 'somewhere'])->assertUnprocessable();
+            $from('203.0.113.7', 'recovery/contest', ['password' => 'a guess', 'code' => '000000'])->assertUnprocessable();
+        }
+
+        // There it is too much, and the answer says what is left to do, because the recovery goes on.
+        $from('203.0.113.7', 'login', ['password' => 'a guess', 'device_name' => 'somewhere'])->assertStatus(429);
+        $tooMany = $from('203.0.113.7', 'recovery/contest', ['password' => 'a guess', 'code' => '000000'])
+            ->assertStatus(429)->assertJsonPath('error', 'too_many_tries')->assertHeader('Retry-After')
+            ->assertJsonPath('message', __('account_recovery.stop_tried_too_often', locale: 'en'))
+            ->assertJsonPath('message_ar', __('account_recovery.stop_tried_too_often', locale: 'ar'));
+        self::assertStringContainsString('withdraw', (string) $tooMany->json('message'));
+        self::assertTrue($subject->refresh()->isLocked());
+
+        $from('198.51.100.4', 'recovery/contest', ['password' => self::PASSWORD, 'code' => $this->codeOf($subject)])
+            ->assertOk()->assertJsonPath('data.stopped', true);
+        self::assertSame(AccountRecovery::CONTESTED, $recovery->refresh()->state);
+    }
+
+    /** The account is shut from the opening on, so what nobody answers does not keep it so for long. */
+    #[Test]
+    public function an_account_is_not_kept_shut_by_openings_that_nobody_agrees_to(): void
+    {
+        [$owner] = $this->somebody(isOwner: true);
+        $this->administrator();
+        $opened = $this->opened($this->token, $owner)->assertJsonPath('data.state.code', AccountRecovery::WAITING);
+        $this->signIn($owner)->assertForbidden()->assertJsonPath('error', 'account_in_recovery');
+
+        self::assertSame(24, RecoveryTerms::SECOND_PERSON_HOURS);
+        $this->travel(RecoveryTerms::SECOND_PERSON_HOURS)->hours();
+        $this->signIn($owner)->assertOk();
+        self::assertSame(AccountRecovery::EXPIRED, AccountRecovery::query()->findOrFail($opened->json('data.id'))->state);
+    }
+
+    /** The longest wait there can be is for the link. Whoever has to agree answers in a day all the same. */
+    #[Test]
+    public function a_long_wait_gives_nobody_longer_to_agree(): void
+    {
+        [$owner, $owners] = $this->somebody(isOwner: true);
+        $this->administrator();
+        $this->by($this->confirmed($owners), 'PUT', '/admin/recoveries/terms', ['wait_minutes' => RecoveryTerms::LEAST_WAIT, 'wait_minutes_privileged' => RecoveryTerms::LONGEST_WAIT])->assertOk();
+
+        $opened = $this->opened($this->token, $owner);
+        $recovery = AccountRecovery::query()->findOrFail($opened->json('data.id'));
+
+        self::assertEqualsWithDelta(RecoveryTerms::SECOND_PERSON_HOURS * 60, $recovery->created_at->diffInMinutes($recovery->stands_until), 1);
+        self::assertTrue($recovery->usable_from->isAfter($recovery->stands_until));
     }
 
     // ------------------------------------------------------------------ who hears of it

@@ -38,12 +38,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show named;
 import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'access_pieces.dart';
 import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
@@ -124,6 +126,27 @@ class _UsersScreenState extends State<UsersScreen> {
     if (ok) _reload();
   }
 
+  /// It comes back with a password that nobody has yet, so whoever brought it back is shown it.
+  Future<void> _restore(AdminUser user) async {
+    String? password;
+    await _act(
+      user.id,
+      () async => password = await _repository.restore(user.id),
+      'users.restored',
+    );
+    if (password == null || !mounted) return;
+
+    // Put away by its own button, so that a slip of the finger does not lose it.
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      useSafeArea: true,
+      builder: (_) => _OneTimePassword(name: user.name, password: password!),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -155,6 +178,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   // believed this searched addresses would conclude the colleague the owner
                   // just created does not exist.
                   helperText: strings('users.searchHint'),
+                  helperMaxLines: 3,
                 ),
                 onSubmitted: (_) => _reload(),
               ),
@@ -200,11 +224,7 @@ class _UsersScreenState extends State<UsersScreen> {
                           () => _repository.deactivate(directory.users[index].id),
                           'users.deactivated.done',
                         ),
-                        onRestore: () => _act(
-                          directory.users[index].id,
-                          () => _repository.restore(directory.users[index].id),
-                          'users.restored',
-                        ),
+                        onRestore: () => _restore(directory.users[index]),
                         onSetPassword: () =>
                             _openPassword(directory.users[index], directory.options),
                         onPermissions: () => _openPermissions(directory.users[index]),
@@ -330,11 +350,7 @@ class _UserRow extends StatelessWidget {
               // A colleague's name is typed in whichever language the owner typed it, so it
               // takes its direction from itself and its alignment from the screen. See
               // `isolated` — an Arabic name in a Latin list otherwise jumps to the far side.
-              child: Text(
-                isolated(user.name),
-                style: Theme.of(context).textTheme.titleSmall,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(isolated(user.name), style: Theme.of(context).textTheme.titleSmall),
             ),
             if (user.isOwner) ...[
               const SizedBox(width: 6),
@@ -366,6 +382,15 @@ class _UserRow extends StatelessWidget {
               user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
               companies,
             ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
+            // Whoever gave somebody their password is no second person beside them until they have
+            // chosen another.
+            if (user.passwordGivenBy != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                strings('users.passwordGivenBy', {'name': named(user.passwordGivenBy)}),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ],
             if (user.mustChangePassword || user.twoFactorEnabled) ...[
               const SizedBox(height: 4),
               Wrap(
@@ -415,6 +440,44 @@ class _UserRow extends StatelessWidget {
                     PopupMenuItem(value: 'restore', child: Text(strings('users.restore'))),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// What a restored account is signed in to with, once.
+class _OneTimePassword extends StatelessWidget {
+  const _OneTimePassword({required this.name, required this.password});
+
+  final String name;
+  final String password;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          ProseText(
+            strings('users.restoredTitle', {'name': named(name)}),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          CarryOver(
+            title: strings('users.oneTimePassword'),
+            note: strings('users.oneTimePasswordHint'),
+            copied: password,
+            copy: strings('users.copyPassword'),
+            child: Letters(password),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(strings('app.close')),
+          ),
+        ],
       ),
     );
   }

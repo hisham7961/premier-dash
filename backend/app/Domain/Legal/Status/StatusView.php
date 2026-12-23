@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Worded;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
@@ -35,7 +36,7 @@ final class StatusView
 
     /** Why a rule's answer is what it is, in one sentence. The trace beside it holds every step. */
     public const APPLIES_BECAUSE = [
-        'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met',
+        'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met', FirstPeriod::OUTSIDE,
         'something_it_reads_is_missing', 'an_exemption_lets_it_go', 'recorded_by_hand', 'added_against_the_rule', 'added_where_the_rule_cannot_tell',
     ];
 
@@ -53,7 +54,7 @@ final class StatusView
                 default => 'recorded_by_hand',
             },
             $applicability === 'yes' => ($trace['trace']['reason'] ?? null) === 'always' ? 'the_rule_names_everybody' : 'its_conditions_are_met',
-            $applicability === 'no' => 'its_conditions_are_not_met',
+            $applicability === 'no' => ($trace[LegalObligation::NOT_ASKED] ?? null) === FirstPeriod::OUTSIDE ? FirstPeriod::OUTSIDE : 'its_conditions_are_not_met',
             $applicability === 'exempt' => 'an_exemption_lets_it_go',
             default => 'something_it_reads_is_missing',
         });
@@ -95,7 +96,7 @@ final class StatusView
             ->sortByDesc(static fn (LegalObligationEvidence $record): array => [
                 $record->occurred_on?->toDateString() ?? $record->recorded_at?->toDateString(), $record->id,
             ])
-            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + $opens($record) + [
+            ->map(static fn (LegalObligationEvidence $record): array => self::proof($record, $obligation, $today) + ($to = $opens($record)) + [
                 'reference' => $record->reference,
                 'description' => $record->description,
                 'recorded_at' => $record->recorded_at?->toJSON(),
@@ -106,7 +107,8 @@ final class StatusView
                 'accepted_rule_version_id' => $record->accepted_rule_version_id === null ? null : (int) $record->accepted_rule_version_id,
                 // Not for a reader who is not told that this paper exists.
                 'legal_document_id' => $record->document === null ? null : (int) $record->document->id,
-                'sha256' => $record->sha256,
+                // By it somebody with a file in hand could tell that this is the paper, so it goes with the paper.
+                'sha256' => $record->legal_document_id !== null && ($to['document']['withheld'] ?? true) ? null : $record->sha256,
                 'source_version' => $record->sourceVersion === null ? null : [
                     'id' => (int) $record->sourceVersion->id,
                     'version_label' => $record->sourceVersion->version_label,

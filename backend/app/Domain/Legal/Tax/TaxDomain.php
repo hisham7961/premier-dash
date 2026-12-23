@@ -199,6 +199,12 @@ final class TaxDomain
         return self::KINDS[$kind] ?? null;
     }
 
+    /** @return list<string> the kinds of registration that are for a tax, the one it usually goes by first */
+    public static function kindsFor(string $tax): array
+    {
+        return array_keys(self::KINDS, $tax, true);
+    }
+
     public static function atLevel(?string $level): ?string
     {
         return self::LEVEL_OF[$level] ?? null;
@@ -221,6 +227,7 @@ final class TaxDomain
             RuleOutcome::EXEMPTION => [self::EXEMPTIONS],
             RuleOutcome::REGISTRATION_THRESHOLD => [self::REGISTRATION_MONITORING],
             RuleOutcome::LOSS_RELIEF => [self::LOSSES],
+            RuleOutcome::DOUBLE_TAX_RELIEF => [($outcome['relief_method'] ?? null) === DoubleTaxRelief::CREDIT ? self::CREDITS : self::EXEMPTIONS],
             RuleOutcome::FILING_REQUIREMENT => [self::FILING],
             RuleOutcome::PENALTY => [self::PENALTIES],
             RuleOutcome::CROSS_BORDER_TREATMENT => [$question === false ? null : $question],

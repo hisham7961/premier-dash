@@ -8,6 +8,7 @@ use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\TaxLedgerEntry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Something this business claims against a tax — V4 §10, R10.16.
@@ -28,7 +29,14 @@ use Illuminate\Database\Eloquent\Model;
  * ## The evidence is pointed at and not copied
  *
  * `evidence_kind` and `evidence_reference` say what proves the claim and where somebody can find
- * it. The document itself is usually an authority's letter, and it stays where it is.
+ * it. The document itself is usually an authority's letter, and it stays where it is, unless somebody
+ * put it on file here: `document_id` then leads to it.
+ *
+ * ## Tax paid in another country says where, on what and out of how much
+ *
+ * `taxed_in_id`, `taxed_on` and `income_amount` are what a law measures such a credit by. A credit
+ * without them counts as it always did. One made from tax a customer held back carries the documents
+ * of the books it was held back on in `withheld_from`, so that none is claimed twice.
  */
 class LegalTaxCredit extends Model
 {
@@ -48,6 +56,15 @@ class LegalTaxCredit extends Model
     /** @var list<string> */
     public const ELIGIBILITIES = [self::ELIGIBLE, self::UNCERTAIN, self::INELIGIBLE];
 
+    /** Tax a branch or another presence paid on what it earned there. */
+    public const ON_BRANCH_PROFIT = 'branch_profit';
+
+    /** Tax held back from money somebody there paid to the business. */
+    public const ON_INCOME_RECEIVED = 'income_received';
+
+    /** @var list<string> */
+    public const TAXED_ON = [self::ON_BRANCH_PROFIT, self::ON_INCOME_RECEIVED];
+
     protected $fillable = [
         'legal_entity_id',
         'jurisdiction_id',
@@ -61,6 +78,11 @@ class LegalTaxCredit extends Model
         'eligibility_basis_ar',
         'evidence_kind',
         'evidence_reference',
+        'taxed_in_id',
+        'taxed_on',
+        'income_amount',
+        'document_id',
+        'withheld_from',
         'status',
         'content_digest',
         'proposed_by',
@@ -71,6 +93,27 @@ class LegalTaxCredit extends Model
         'supersedes_id',
         'superseded_by_id',
     ];
+
+    protected function casts(): array
+    {
+        return ['income_amount' => 'decimal:6', 'withheld_from' => 'array'];
+    }
+
+    /**
+     * The country the tax was paid in, where it was paid in another one.
+     *
+     * @return BelongsTo<Jurisdiction, $this>
+     */
+    public function taxedIn(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class, 'taxed_in_id');
+    }
+
+    /** @return BelongsTo<LegalDocument, $this> */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'document_id');
+    }
 
     public static function figureColumn(): string
     {
@@ -86,5 +129,10 @@ class LegalTaxCredit extends Model
             'evidence_kind',
             'evidence_reference',
         ];
+    }
+
+    public static function claimedWhereSaid(): array
+    {
+        return ['taxed_in_id', 'taxed_on', 'income_amount', 'document_id', 'withheld_from'];
     }
 }

@@ -371,7 +371,12 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        // Faint enough that every tone can be read on it at 4.5:1, and laid over a card, so that it
+        // is read so on a tinted row too.
+        color: Color.alphaBlend(
+          color.withValues(alpha: 0.05),
+          Theme.of(context).colorScheme.surfaceContainer,
+        ),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),

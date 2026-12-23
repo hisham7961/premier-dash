@@ -124,11 +124,44 @@ final class WorkflowsTest extends TestCase
         $this->startFor($workflow, ['legal_obligation_id' => $mine, 'compliance_record_id' => $person])->assertUnprocessable()->assertJsonPath('problems', ['one_subject_only']);
         $this->startFor($workflow, ['compliance_record_id' => $person])->assertCreated()->assertJsonPath('data.about.withheld', false)->assertJsonPath('data.about.id', $person);
 
-        $closed = ['subject' => 'record', 'id' => null, 'module' => null, 'title' => LegalFactKey::MASK, 'title_ar' => LegalFactKey::MASK, 'period_start' => null, 'period_end' => null, 'withheld' => true];
+        $closed = ['subject' => 'record', 'id' => null, 'module' => null, 'title' => LegalFactKey::MASK, 'title_ar' => LegalFactKey::MASK, 'link' => null, 'period_start' => null, 'period_end' => null, 'withheld' => true];
         self::assertSame($closed, $this->actingAs($this->reader())->getJson($this->url('compliance-workflows'))->json('data.0.runs.0.about'));
 
         $writer = $this->person('writer', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
         $this->startFor($workflow, ['compliance_record_id' => $person], $writer)->assertUnprocessable()->assertJsonPath('problems', ['unknown:compliance_record_id']);
+    }
+
+    #[Test]
+    public function steps_begun_about_an_incident_or_a_requirement_stand_on_its_page_with_whose_turn_it_is(): void
+    {
+        $doer = $this->person('doer', [Permissions::LEGAL_VIEW]);
+        $workflow = $this->define(['steps' => [
+            ['title' => 'Close the way in', 'due_offset_days' => 1, 'owner_user_id' => $doer->id],
+            ['title' => 'Write down what was learnt', 'due_offset_days' => 7],
+        ]])->json('data.id');
+        $incident = $this->record('breach', 'Laptop left behind', ['detected_at' => '2026-06-14T08:00:00+04:00']);
+        $duty = $this->actingAs($this->manager())->postJson($this->url('compliance-requirements'), [
+            'module_key' => 'privacy', 'source_class' => 'guidance', 'title' => 'Fixture duty', 'issuer' => 'Fixture body',
+        ])->assertCreated()->json('data.id');
+
+        // The day left empty counts from today.
+        $this->startFor($workflow, ['compliance_record_id' => $incident, 'started_on' => null])->assertCreated()->assertJsonPath('data.started_on', '2026-06-15');
+        $this->startFor($workflow, ['compliance_requirement_id' => $duty])->assertCreated()->assertJsonPath('data.about.title', 'Fixture duty');
+        $this->startFor($workflow, ['compliance_record_id' => $incident, 'compliance_requirement_id' => $duty])->assertUnprocessable()->assertJsonPath('problems', ['one_subject_only']);
+
+        foreach (["compliance-records/{$incident}", "compliance-requirements/{$duty}"] as $page) {
+            $begun = $this->actingAs($doer)->getJson($this->url($page))->assertOk()->json('data.runs');
+            self::assertCount(1, $begun, $page);
+            self::assertSame(['Month end check', 0, 2], [$begun[0]['title'], $begun[0]['done'], $begun[0]['of']]);
+            self::assertSame(['Close the way in', $doer->name, '2026-06-16', false], [$begun[0]['now']['title'], $begun[0]['now']['owner'], $begun[0]['now']['due_on'], $begun[0]['now']['overdue']]);
+        }
+
+        // Neither is reached from another company, and what is about one entry does not stand on the next.
+        $neighbour = $this->entityIn($this->country(), 'Neighbour Fixture LLC');
+        $this->grant($this->manager(), $neighbour);
+        $elsewhere = $this->record('breach', 'Another laptop', ['detected_at' => '2026-06-14T08:00:00+04:00'], [], $neighbour);
+        $this->startFor($workflow, ['compliance_record_id' => $elsewhere])->assertUnprocessable()->assertJsonPath('problems', ['unknown:compliance_record_id']);
+        $this->actingAs($this->manager())->getJson($this->url("compliance-records/{$elsewhere}", $neighbour))->assertOk()->assertJsonPath('data.runs', []);
     }
 
     #[Test]

@@ -141,6 +141,123 @@ Future<LegalScreen> _provisions(
       TaxRegisterScreen(auth: auth, filters: filters, register: TaxRegister.provisions),
 );
 
+/// An invented country, an invented customer and invented amounts.
+const _exampleland = {'id': 20, 'code': 'YY', 'name': 'Exampleland', 'name_ar': 'بلد المثال'};
+
+Json _credit(int id, [Json over = const {}]) => {
+  ..._provision(id, const {}),
+  'tax_type': 'corporate_income',
+  'amount': estimate(
+    '${id}50.000',
+    basis: 'The certificate of the customer.',
+    basisAr: 'شهادة العميل.',
+  ),
+  'eligibility': 'eligible',
+  'evidence_kind': null,
+  'evidence_is_referenced': false,
+  'taxed_in': null,
+  'taxed_on': null,
+  'income': null,
+  'paper': null,
+  'documents': 0,
+  'withheld_from': <Json>[],
+  ...over,
+};
+
+Json _document(int id, [Json over = const {}]) => {
+  'id': id,
+  'name': 'INV/2026/00$id',
+  'on': '2026-08-04',
+  'customer': {'name': 'Example Buyer LLC', 'name_withheld': false},
+  'held_back': '50.000',
+  'income': '1000.000',
+  'currency': 'KWD',
+  'credit_id': null,
+  ...over,
+};
+
+Json _abroad([Json over = const {}]) => {
+  'code': 'YY',
+  'name': 'Exampleland',
+  'name_ar': 'بلد المثال',
+  'is_on_record': true,
+  'waiting': 2,
+  'held_back': money('100.000'),
+  'income': money('2000.000'),
+  'documents': [_document(11), _document(12)],
+  ...over,
+};
+
+/// What customers in other countries held back in one period.
+Json _heldBack([Json over = const {}]) => {
+  'data': {
+    'period': {
+      'from': '2026-07-01',
+      'to': '2026-09-30',
+      'name': 'Quarter 3, 2026',
+      'name_ar': 'الربع الثالث 2026',
+    },
+    'why': null,
+    'claimed_in': [_kuwait],
+    'countries': <Json>[],
+    'not_listed': 0,
+    'unplaced': 0,
+    'unsorted': 0,
+    'incomplete': null,
+    ...over,
+  },
+  'meta': {
+    'names_withheld': false,
+    'may_propose': true,
+    'eligibilities': ['eligible', 'uncertain', 'ineligible'],
+    'note': 'Nothing here comes off a tax before it is approved.',
+    'note_ar': 'لا يُنقص شيء هنا ضريبةً قبل اعتماده.',
+  },
+};
+
+const _list = '/legal/entities/1/tax-withheld-abroad';
+
+/// The register of credits, to somebody who may read the tax recorded in the books as well.
+Future<LegalScreen> _credits(
+  WidgetTester tester,
+  List<Json> entries, {
+  Json? heldBack,
+  Map<String, Object> more = const {},
+  List<String> permissions = const [
+    ..._records,
+    'finance.view',
+    'finance.view_tax',
+    'tax.view_registrations',
+  ],
+  String locale = 'en',
+}) => openLegalScreen(
+  tester,
+  LegalModule.taxLedger,
+  answers: {
+    '/legal/entities/1/tax-credits': {
+      'data': {
+        'credits': entries,
+        'counts': {'carried': entries.length, 'awaiting_decision': 0, 'to_review': 0},
+      },
+      'meta': {
+        'tax_types': ['vat', 'corporate_income'],
+        'taxed_on': ['branch_profit', 'income_received'],
+        'taxes_on_a_profit': ['corporate_income'],
+      },
+    },
+    _list: heldBack ?? _heldBack(),
+    ...more,
+  },
+  permissions: permissions,
+  locale: locale,
+  page: (auth, filters) => TaxRegisterScreen(
+    auth: auth,
+    filters: filters
+      ..setAvailable(const [Company(id: 1, name: 'First Trading', displayName: 'First Trading')]),
+    register: TaxRegister.credits,
+  ),
+);
+
 const _steps = [
   'Ask for approval',
   'Put it in force',
@@ -247,6 +364,258 @@ void main() {
         );
       }
     }
+  });
+
+  group('Tax paid in another country', () {
+    testWidgets('says where, on what, and what proves it', (tester) async {
+      final page = await _credits(tester, [
+        _credit(1, {
+          'taxed_in': _exampleland,
+          'taxed_on': 'income_received',
+          'income': '3000.000',
+          'documents': 2,
+          'paper': {
+            'id': 61,
+            'title': 'Certificate of the authority',
+            'title_ar': 'شهادة الجهة',
+            'withheld': false,
+          },
+          'withheld_from': [
+            {'name': 'INV/2026/0011', 'on': '2026-08-04', 'tax': '50.000', 'income': '1000.000'},
+            {'name': 'INV/2026/0012', 'on': '2026-08-04', 'tax': '100.000', 'income': '2000.000'},
+          ],
+        }),
+        _credit(2, {
+          'taxed_in': _exampleland,
+          'taxed_on': 'branch_profit',
+          'documents': 3,
+          'paper': {'id': null, 'title': null, 'title_ar': null, 'withheld': true},
+        }),
+      ]);
+
+      expect(page.says('Held back in Exampleland on money received from there.'), isTrue);
+      expect(page.says('It was paid on 3,000.000 KWD before costs.'), isTrue);
+      expect(page.lines, contains('Certificate of the authority'));
+      expect(page.says('INV/2026/0011'), isFalse, reason: 'they are read when they are asked for');
+      await page.tap('2 documents');
+      expect(page.says('INV/2026/0011'), isTrue);
+      expect(page.says('On 1,000.000 KWD before tax.'), isTrue);
+
+      expect(page.says('Paid in Exampleland on the profit of a branch there.'), isTrue);
+      expect(page.says('Made from 3 documents in the books.'), isTrue);
+      expect(page.says('The paper that proves it is not open to you.'), isTrue);
+    });
+
+    testWidgets('is asked for only where the tax is one on a profit', (tester) async {
+      final page = await _credits(
+        tester,
+        const [],
+        more: {
+          '/legal/jurisdictions': {
+            'data': [
+              {..._kuwait, 'code': 'KW', 'level': 'country'},
+              {..._exampleland, 'level': 'country'},
+              {'id': 21, 'code': 'YY-1', 'name': 'North Province', 'level': 'province'},
+            ],
+          },
+        },
+      );
+
+      await page.tap('Record a credit');
+      await page.tap('Tax');
+      await page.tap('Value added tax');
+      expect(page.says('Country it was paid in'), isFalse);
+
+      await page.tap('Tax');
+      await page.tap('Corporate income tax');
+      expect(page.says('What was taxed there'), isFalse, reason: 'most credits are paid at home');
+      await page.tap('Country it was paid in');
+      expect(page.says('North Province'), isFalse, reason: 'it was paid in a country');
+      await page.tap('Exampleland');
+      expect(page.says('What was taxed there'), isTrue);
+      expect(page.says('Income it was paid on'), isTrue);
+    });
+  });
+
+  group('Tax a customer in another country held back', () {
+    testWidgets('is listed by country, with what no line holds beneath', (tester) async {
+      final page = await _credits(
+        tester,
+        const [],
+        heldBack: _heldBack({
+          'countries': [
+            _abroad({
+              'waiting': 1,
+              'documents': [
+                _document(11),
+                _document(12, {
+                  'credit_id': 71,
+                  'customer': {'name': null, 'name_withheld': true},
+                }),
+              ],
+            }),
+            _abroad({
+              'code': 'QQ',
+              'name': 'Sampleland',
+              'is_on_record': false,
+              'waiting': 1,
+              'held_back': null,
+              'income': null,
+              'documents': [_document(13)],
+            }),
+          ],
+          'not_listed': 3,
+          'unplaced': 1,
+          'unsorted': 2,
+          'incomplete': unavailable('missing_exchange_rate', 'A rate for one day is missing.'),
+        }),
+      );
+
+      final asked = page.last(_list).query;
+      expect(asked['company_id'], '1');
+      expect(asked['from'], matches(RegExp(r'^\d{4}-\d{2}-01$')));
+      expect(asked['to']!.compareTo(asked['from']!), greaterThan(0));
+
+      expect(page.says('Exampleland'), isTrue);
+      expect(page.says('100.000 KWD'), isTrue);
+      expect(page.times('1 document is not on the register yet.'), 2);
+      expect(page.says('This country is not among the places on record'), isTrue);
+      expect(page.says('3 more documents are not listed. Choose a shorter period.'), isTrue);
+      expect(page.says('1 document with tax held back names a customer with no country'), isTrue);
+      expect(page.says('2 documents to customers abroad have a tax taken off them'), isTrue);
+      expect(page.lines, contains('Sort taxes'));
+      expect(page.says('A rate for one day is missing.'), isTrue);
+      expect(page.times('Put it on the register'), 1, reason: 'a credit has to name its country');
+
+      await page.tap('2 documents');
+      expect(page.says('Example Buyer LLC'), isTrue);
+      expect(page.says('On the register'), isTrue);
+    });
+
+    testWidgets('is put on the register with its paper, for the documents somebody chose', (
+      tester,
+    ) async {
+      final page = await _credits(
+        tester,
+        const [],
+        heldBack: _heldBack({
+          'countries': [_abroad()],
+        }),
+        more: {
+          '/legal/entities/1/documents': {
+            'data': [
+              {'id': 61, 'title': 'Certificate of the authority', 'title_ar': 'شهادة الجهة'},
+            ],
+          },
+          'POST $_list': {
+            'data': {'id': 73},
+          },
+        },
+      );
+
+      await page.tap('Put it on the register');
+      expect(page.says('Put tax held back in Exampleland on the register'), isTrue);
+      expect(page.says('The amounts are taken from the documents.'), isTrue);
+      expect(page.says('Comes off the tax in'), isFalse, reason: 'one place is no choice');
+      await page.tap('Documents');
+      await page.tap('INV/2026/0012');
+      await page.tap('Apply');
+      await page.tap('May it be taken?');
+      await page.tap('It may be taken');
+      await page.tap('The paper that proves it');
+      await page.enter('Search', 'cert');
+      await tester.pump(const Duration(seconds: 1));
+      await page.settle();
+      await page.tap('Certificate of the authority');
+      await page.enter('What it rests on (In English)', 'The certificate names the payment.');
+      await page.enter('What it rests on (In Arabic)', 'الشهادة تسمّي الدفعة.');
+      await page.tap('Put it on the register');
+
+      expect(page.asked.lastWhere((one) => one.method == 'POST').body, {
+        'documents': [11],
+        'eligibility': 'eligible',
+        'document_id': 61,
+        'eligibility_basis': 'The certificate names the payment.',
+        'eligibility_basis_ar': 'الشهادة تسمّي الدفعة.',
+        'company_id': 1,
+        'country': 'YY',
+        'period_from': '2026-07-01',
+        'period_to': '2026-09-30',
+      });
+      expect(
+        page.asked.where((one) => one.path == '/legal/entities/1/tax-credits'),
+        hasLength(2),
+        reason: 'the register is read again',
+      );
+    });
+
+    testWidgets('is not shown without the right to recorded tax, nor put down by a reader', (
+      tester,
+    ) async {
+      final estimates = await _credits(tester, [_credit(1)], permissions: _records);
+      expect(estimates.says('Tax held back abroad'), isFalse);
+      expect(estimates.asked.where((one) => one.path == _list), isEmpty);
+
+      final reader = await _credits(
+        tester,
+        const [],
+        heldBack: _heldBack({
+          'countries': [_abroad()],
+        }),
+        permissions: const [..._reads, 'finance.view', 'finance.view_tax'],
+      );
+      expect(reader.says('2 documents are not on the register yet.'), isTrue);
+      expect(reader.says('Put it on the register'), isFalse);
+    });
+
+    testWidgets('says why where the books cannot be read, and none only where there is none', (
+      tester,
+    ) async {
+      final closed = await _credits(
+        tester,
+        const [],
+        heldBack: _heldBack({
+          'why': unavailable('no_company_in_scope', 'Its books hold no documents.'),
+        }),
+      );
+      expect(closed.says('Its books hold no documents.'), isTrue);
+      expect(
+        closed.says('No document of this period shows'),
+        isFalse,
+        reason: 'unknown is not none',
+      );
+
+      expect(
+        (await _credits(
+          tester,
+          const [],
+        )).says('No document of this period shows tax held back in another country.'),
+        isTrue,
+      );
+    });
+
+    testWidgets('reads in Arabic with its figures where they were written', (tester) async {
+      final page = await _credits(
+        tester,
+        [
+          _credit(1, {
+            'taxed_in': _exampleland,
+            'taxed_on': 'income_received',
+            'income': '3000.000',
+          }),
+        ],
+        heldBack: _heldBack({
+          'countries': [_abroad()],
+          'not_listed': 3,
+          'unplaced': 1,
+          'unsorted': 2,
+        }),
+        locale: 'ar',
+      );
+
+      expect(page.says('بلد المثال'), isTrue);
+      expect(page.driftingFigures(), isEmpty);
+    });
   });
 
   group('An entry of a register', () {

@@ -122,9 +122,9 @@ final class ReportController extends ConsolidationController
 
         $line = ConsolidationRunLine::query()->findOrFail($part->consolidation_run_line_id);
         $of = ConsolidationRunCompany::query()->where('consolidation_run_id', $run->id)->where('company_id', $part->company_id)->firstOrFail();
-        $from = in_array($line->section, Sections::OF_THE_PERIOD, true) ? (string) ($of->coverage['counted_from'] ?? $run->period_from->toDateString()) : null;
+        [$from, $to] = GroupReportView::daysOf($part, (string) $line->section, $run, $of);
         $page = (int) ($asked['page'] ?? 1);
-        $found = $entries->of((int) $part->company_id, (int) $part->account_odoo_id, $part->account_code, $part->account_type, $from, $run->period_to->toDateString(), $page, self::PARTS_PER_PAGE);
+        $found = $entries->of((int) $part->company_id, (int) $part->account_odoo_id, $part->account_code, $part->account_type, $from, $to, $page, self::PARTS_PER_PAGE);
         // The way round the report states it: what is owed or earned without a minus sign.
         $net = BigDecimal::of($found['net'])->multipliedBy(Sections::signIn($line->section));
 
@@ -134,7 +134,7 @@ final class ReportController extends ConsolidationController
             ], $found['rows']),
             'meta' => [
                 'total' => $found['total'], 'per_page' => self::PARTS_PER_PAGE, 'current_page' => $page, 'last_page' => max(1, (int) ceil($found['total'] / self::PARTS_PER_PAGE)),
-                'from' => $from, 'to' => $run->period_to->toDateString(),
+                'from' => $from, 'to' => $to,
                 // What the entries come to now, and whether that is still what the report took of them.
                 'net' => (new Figures(ReasonsInWords::among()))->of((string) $net, (string) $part->local_currency),
                 'agrees' => $part->local_amount !== null && $net->isEqualTo((string) $part->local_amount),

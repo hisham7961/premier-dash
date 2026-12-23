@@ -59,6 +59,19 @@ trait TaxLedgerEntry
      */
     abstract public static function claimColumns(): array;
 
+    /**
+     * What only some entries of a register say, and is signed where it is said.
+     *
+     * Left out of the signature where it is empty, so that an entry proposed before the column existed
+     * still answers to the value it was signed with.
+     *
+     * @return list<string>
+     */
+    public static function claimedWhereSaid(): array
+    {
+        return [];
+    }
+
     public function initializeTaxLedgerEntry(): void
     {
         $this->mergeCasts([
@@ -170,6 +183,14 @@ trait TaxLedgerEntry
         foreach (static::claimColumns() as $column) {
             $value = $this->getAttribute($column);
             $claim[$column] = $value === null ? null : (string) $value;
+        }
+
+        foreach (static::claimedWhereSaid() as $column) {
+            $value = $this->getAttribute($column);
+
+            if ($value !== null) {
+                $claim[$column] = is_array($value) ? $value : (string) $value;
+            }
         }
 
         return ApprovalDigest::of([

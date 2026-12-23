@@ -9,8 +9,11 @@ use App\Domain\Access\Reauthentication;
 use App\Domain\Access\Recovery\PrivilegedAccount;
 use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
+use App\Domain\Access\Roles;
 use App\Domain\Access\StrongReauthentication;
 use App\Domain\Access\TwoFactor;
+use App\Domain\Access\TwoPeople;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Models\AccountRecovery;
 use App\Models\Approval;
 use App\Models\AuditLog;
@@ -264,6 +267,38 @@ final class AccountRecoveryTest extends TestCase
         self::assertNotSame((int) $opener->id, (int) $entry->user_id);
     }
 
+    /** An account the opener made, or whose password they gave, is one they could agree with themselves. */
+    #[Test]
+    public function whoever_agrees_is_nobody_the_opener_can_sign_in_as(): void
+    {
+        [$opener, $opening] = $this->administrator();
+        [$owner, $owners] = $this->somebody(isOwner: true);
+        [$second, $seconds] = $this->administrator();
+        $second->forceFill(['created_by' => $opener->id])->save();
+
+        // Nobody else could agree, so it does not begin, and an owner is told that these two are one.
+        $others = fn () => $this->by($owners, 'GET', '/admin/recoveries')->assertOk()->json('meta.others_who_can');
+        $this->by($this->confirmed($opening), 'POST', '/admin/recoveries', self::form($owner))
+            ->assertUnprocessable()->assertJsonFragment(['code' => 'nobody_to_approve']);
+        self::assertSame(1, $others());
+
+        $this->administrator();
+        self::assertSame(3, $others());
+        $answer = $this->opened($opening, $owner);
+        $id = $answer->json('data.id');
+
+        $this->by($seconds, 'GET', "/admin/recoveries/{$id}")->assertOk()
+            ->assertJsonPath('data.may.answer', true)
+            ->assertJsonPath('data.may.agree', false)
+            ->assertJsonPath('data.no_agreement_because.code', TwoPeople::THEY_MADE_YOUR_ACCOUNT);
+        $this->by($this->confirmed($seconds), 'POST', "/admin/recoveries/{$id}/approval", ['seen_digest' => $answer->json('data.digest')])
+            ->assertUnprocessable()->assertJsonPath('problems', [TwoPeople::THEY_MADE_YOUR_ACCOUNT]);
+
+        // A no lets nobody in, so it is theirs to say.
+        $this->by($seconds, 'POST', "/admin/recoveries/{$id}/refusal", ['seen_digest' => $answer->json('data.digest')])
+            ->assertOk()->assertJsonPath('data.state.code', AccountRecovery::REFUSED);
+    }
+
     #[Test]
     public function a_right_for_one_company_takes_a_second_person_as_well(): void
     {
@@ -333,7 +368,8 @@ final class AccountRecoveryTest extends TestCase
         $request = (int) DB::table('approvals')->value('id');
 
         [, $reader] = $this->somebody(array_keys(Permissions::catalogue()));
-        self::assertStringNotContainsString('admin.account.recover', (string) $this->by($reader, 'GET', '/legal/approvals')->assertOk()->getContent());
+        // The answer also says which kinds of request there are at all, and this is one of them.
+        self::assertNotContains(ApprovalOperation::ACCOUNT_RECOVER, array_column($this->by($reader, 'GET', '/legal/approvals')->assertOk()->json('data'), 'operation'));
         $this->by($reader, 'GET', "/legal/approvals/{$request}")->assertNotFound();
         $this->by($this->confirmed($reader), 'POST', "/legal/approvals/{$request}/approval", ['seen_digest' => str_repeat('0', 64)])->assertNotFound();
         self::assertSame(AccountRecovery::WAITING, AccountRecovery::query()->findOrFail($id)->state);
@@ -449,5 +485,49 @@ final class AccountRecoveryTest extends TestCase
         $this->by($owner, 'PUT', "/admin/users/{$subject->id}/password", ['password' => 'Another-Password-1!'])
             ->assertConflict()->assertJsonPath('error', 'account_in_recovery');
         self::assertSame($subject->password, User::query()->findOrFail($subject->id)->password);
+
+        // Nor by closing it and bringing it back, which gives it one as well.
+        $this->by($owner, 'DELETE', "/admin/users/{$subject->id}")->assertOk();
+        $this->by($owner, 'POST', "/admin/users/{$subject->id}/restore")->assertConflict()->assertJsonPath('error', 'account_in_recovery');
+        self::assertTrue(User::onlyTrashed()->whereKey($subject->id)->exists());
+    }
+
+    /** What they sign in with is how they stop it, and what they may do is why one person or two had to agree. */
+    #[Test]
+    public function nothing_of_the_account_changes_while_it_is_recovered(): void
+    {
+        [, $token] = $this->administrator();
+        [$subject] = $this->somebody();
+        $id = $this->opened($token, $subject)->json('data.id');
+        [, $owner] = $this->somebody(isOwner: true);
+        Reauthentication::stamp($this->rowOf($owner));
+        $change = fn (array $sent) => $this->by($owner, 'PATCH', "/admin/users/{$subject->id}", $sent);
+        $stands = static fn (): array => [
+            $subject->refresh()->only(['name', 'email', 'username', 'role_id']),
+            $subject->companies()->count(),
+            $subject->permissionOverrides()->count(),
+        ];
+        $before = $stands();
+
+        foreach ([
+            'name' => 'Somebody Else',
+            'email' => 'somebody.else@premier-dash.test',
+            'username' => 'somebody.else',
+            'role_id' => Role::query()->where('key', Roles::MANAGER)->value('id'),
+            'company_ids' => [Company::query()->value('id')],
+            'permission_overrides' => [['key' => Permissions::SALES_VIEW, 'granted' => true]],
+        ] as $field => $other) {
+            $change([$field => $other])->assertConflict()->assertJsonPath('error', 'account_in_recovery')
+                ->assertJsonPath('message_ar', __('account_recovery.account_waits', locale: 'ar'));
+            self::assertSame($before, $stands(), $field);
+        }
+
+        // A form that leaves all of it as it was is saved, and an account can be turned off at any time.
+        $change(['name' => $subject->name, 'email' => $subject->email, 'role_id' => $subject->role_id, 'company_ids' => [], 'timezone' => 'Asia/Dubai'])->assertOk();
+        $change(['is_active' => false])->assertOk();
+        self::assertSame($before, $stands());
+
+        $this->by($this->confirmed($token), 'POST', "/admin/recoveries/{$id}/withdrawal")->assertOk();
+        $change(['email' => 'somebody.else@premier-dash.test'])->assertOk();
     }
 }

@@ -28,7 +28,10 @@ use Illuminate\Support\Collection;
  */
 class ProductMetrics
 {
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly WhatWasRead $read,
+    ) {}
 
     /**
      * Top sellers by revenue or by quantity.
@@ -108,7 +111,11 @@ class ProductMetrics
             return $guard;
         }
 
-        return self::inItsUnit($this->ordered($context)->toBase()->first());
+        return $this->read->marked(
+            self::inItsUnit($this->ordered($context)->toBase()->first()),
+            $context,
+            WhatWasRead::ORDER_LINES,
+        );
     }
 
     /**
@@ -227,6 +234,6 @@ class ProductMetrics
             return Metric::unavailable(Unavailable::NOT_PERMITTED);
         }
 
-        return null;
+        return $this->read->missing($context, WhatWasRead::ORDER_LINES);
     }
 }

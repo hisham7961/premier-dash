@@ -11,6 +11,7 @@ use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
+use App\Domain\Legal\Officer\Steps\Contracts;
 use App\Domain\Legal\Officer\Steps\Duties;
 use App\Domain\Legal\Officer\Steps\Filings;
 use App\Domain\Legal\Officer\Steps\LawCoverage;
@@ -49,6 +50,7 @@ final class OfficerCycle
         Risks::class,
         Filings::class,
         Letters::class,
+        Contracts::class,
         Remedies::class,
         Work::class,
         Stages::class,

@@ -293,6 +293,8 @@ export const workflowPayload = (values) => ({
         due_offset_days: String(step.due_offset_days ?? '').trim() === '' ? null : Number(step.due_offset_days),
         evidence_wanted: step.evidence_wanted?.trim() || null,
         needs_approval: step.needs_approval === true,
+        // Nobody named: the step is done by whoever is responsible for the whole workflow.
+        ...(step.owner_user_id ? { owner_user_id: Number(step.owner_user_id) } : {}),
     })),
 });
 
@@ -303,13 +305,38 @@ export const workflowHeld = (workflow) => starting({
     recurrence: workflow.recurrence,
     starts_on: workflow.starts_on,
     owner_user_id: workflow.owner?.id,
-    steps: workflow.steps.map((step) => ({ ...step, title_ar: step.title_ar === step.title ? null : step.title_ar })),
+    steps: workflow.steps.map((step) => ({ ...step, title_ar: step.title_ar === step.title ? null : step.title_ar, owner_user_id: String(step.owner?.id ?? '') })),
 });
 
-/** What this time through is for, and the day its steps are counted from. */
-export const startFields = (t) => [
-    { key: 'legal_obligation_id', type: 'duty', label: t('legal.compliance.workflow.duty'), wide: true },
-    { key: 'started_on', type: 'date', label: t('legal.compliance.workflow.countedFrom'), help: t('legal.compliance.workflow.fromToday') },
+/** What a run of steps can be about, one thing at most. */
+const SUBJECTS = ['legal_obligation_id', 'compliance_record_id', 'compliance_requirement_id'];
+
+const countedFrom = (t) => ({ key: 'started_on', type: 'date', label: t('legal.compliance.workflow.countedFrom'), help: t('legal.compliance.workflow.fromToday') });
+
+/**
+ * What this time through is for, and the day its steps are counted from. Once one thing is chosen
+ * the other two are not asked for.
+ *
+ * @param {string|null} module the area the workflow belongs to, whose entries and requirements are offered
+ */
+export function startFields(t, module) {
+    const word = (key) => t(`legal.compliance.workflow.${key}`);
+    const about = (key, type, label, over = {}) => ({
+        key, type, module, label: word(label), wide: true, when: (values) => SUBJECTS.every((other) => other === key || !values[other]), ...over,
+    });
+
+    return [
+        about('legal_obligation_id', 'duty', 'duty'),
+        about('compliance_record_id', 'entry', 'entry', { help: word('entryHelp') }),
+        about('compliance_requirement_id', 'requirement', 'requirement'),
+        countedFrom(t),
+    ];
+}
+
+/** Which steps are begun about the entry or the requirement that is on the page. */
+export const beginFields = (t) => [
+    { key: 'workflow', type: 'workflow', label: t('legal.compliance.workflow.which'), help: t('legal.compliance.workflow.whichHelp'), required: true, wide: true },
+    countedFrom(t),
 ];
 
 export const stepFields = (t) => [{ key: 'note', type: 'note', label: t('legal.compliance.workflow.note') }];
@@ -373,3 +400,30 @@ export const costHeld = (entry) => starting({
 
 /** The amount and its currency are two columns there and one thing to a person. */
 export const costPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency: written?.currency ?? null });
+
+/* ── The budget for them ──────────────────────────────────────────────────────────────── */
+
+/** A share of it that leaves time to act, where nobody chose one. */
+const WARNED_AT = 80;
+
+export const budgetAmount = (t, called) => ({ key: 'amount', type: 'amount', label: t(`legal.compliance.cost.budget.${called}`), required: true });
+
+/** @param {string|null|undefined} cadence `monthly` where the amount is for each month and not for the year */
+export function budgetFields(t, cadence) {
+    const word = (key) => t(`legal.compliance.cost.budget.${key}`);
+
+    return [
+        budgetAmount(t, cadence === 'monthly' ? 'amountMonthly' : 'amount'),
+        { key: 'alert_at_percent', type: 'number', label: word('alert'), help: word('alertHint'), required: true },
+        { key: 'note', type: 'note', rows: 2, label: word('note') },
+    ];
+}
+
+/** @param {object|null} set what is written down already */
+export const budgetHeld = (set, currency) => starting({
+    amount: { amount: set?.amount ?? '', currency: set?.currency ?? currency },
+    alert_at_percent: set?.alert_at_percent ?? WARNED_AT,
+    note: set?.note ?? '',
+});
+
+export const budgetPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency_code: written?.currency ?? null });

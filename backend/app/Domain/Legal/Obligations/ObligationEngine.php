@@ -13,6 +13,7 @@ use App\Domain\Legal\Derived\SoldInto;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\DutyEvent;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
@@ -589,7 +590,12 @@ final class ObligationEngine
 
         $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
-        $gaps = $ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence);
+        // One that begins with a registration is asked for no period before it, whatever its conditions say.
+        $begun = FirstPeriod::of($rule, $version)?->beside($verdict, $entity, $jurisdiction, $period->start ?? $asOf, $period->end ?? $asOf);
+        $verdict = $begun['verdict'] ?? $verdict;
+
+        $gaps = ($ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence)) + ($begun['gaps'] ?? []);
+        $doubts = [...$ofRecords['left_open_by'] ?? [], ...$begun['left_open_by'] ?? []];
         $recurrence = ObligationPeriod::recurrenceFor($frequency, $period);
 
         // A return is dated from its period and a registration from the day its limit was passed. A
@@ -608,6 +614,9 @@ final class ObligationEngine
             ...($ofRecords === null ? [] : ['records' => $ofRecords['records']]),
             // And which registration its period was read off, where an authority gave one of its own.
             ...($period->cycle === null ? [] : [LegalObligation::PERIOD_GIVEN => $period->cycle->toArray()]),
+            // What decided it beside the conditions of the rule, so that the answer can be given again as it was.
+            ...($doubts === [] ? [] : [LegalObligation::LEFT_OPEN_BY => $doubts]),
+            ...(isset($begun['not_asked']) ? [LegalObligation::NOT_ASKED => $begun['not_asked']] : []),
         ];
 
         return new AskedDuty(
@@ -618,7 +627,7 @@ final class ObligationEngine
             ], $asOf, $verdict, $gaps, $deadline, $behind, [
                 // Which rows were read, by id, and what they said, sealed. The first is served; the
                 // second only ever answers the same question again.
-                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf, $jurisdiction),
+                'facts_read' => FactEvidence::rowsRead($entity, $declared + ($begun['asked'] ?? []), $ofRecords['on'] ?? $asOf, $jurisdiction),
                 'inputs' => $ofRecords['read'] ?? $evidence,
             ], $evidence,
         );
@@ -667,8 +676,9 @@ final class ObligationEngine
         return [
             match (true) {
                 ! $passed->isExact() => Deadline::none($passed->whyNoDay()),
-                // The one who was registered in between did what the limit asked for at the time.
-                $registered->contains($wasInBetween) => Deadline::none('a_registration_ended_after_the_limit_was_passed'),
+                // The one who was registered in between did what the limit asked for at the time. That a
+                // registration ended is told where registrations are, and a duty is read by more people.
+                $registered->contains($wasInBetween) => Deadline::none('its_registrations_leave_the_first_day_open'),
                 default => $this->deadlines->ofPassedLimit($entity, $jurisdiction, $rule, (array) $passed->law?->outcome, $passed->on),
             },
             ['event' => ['code' => $passed->isExact() ? Happening::LIMIT_PASSED : Happening::LIMIT_PASSED_BY, 'on' => $on]],
@@ -722,9 +732,11 @@ final class ObligationEngine
      * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see RuleReach::reaches()}
      * @param  list<Happening>  $happened  what happened between them
      * @param  array<string, mixed>  $summary
+     * @param  bool  $renewedToo  whether a licence that was renewed since is asked about, for whoever compares
+     *                            with the records instead of saying what is left to do
      * @return list<AskedDuty>
      */
-    public function askedForWhatHappenedBetween(CarbonImmutable $from, CarbonImmutable $to, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, array $happened, array &$summary): array
+    public function askedForWhatHappenedBetween(CarbonImmutable $from, CarbonImmutable $to, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, array $happened, array &$summary, bool $renewedToo = false): array
     {
         $asked = [];
         $after = $to->addDay();
@@ -739,7 +751,7 @@ final class ObligationEngine
                 }
 
                 $those = $rule->kind === RuleOutcome::RENEWAL_CYCLE
-                    ? array_values(array_filter($this->happenings->endings($entity, (array) $version->outcome, $after, $from), $within))
+                    ? array_values(array_filter($this->happenings->endings($entity, (array) $version->outcome, $after, $from, $renewedToo), $within))
                     : $happened;
                 $asked = [...$asked, ...$this->askOfEach($those, null, $entity, $jurisdiction, $pack, $rule, $version, $key, $after, $through !== null, $summary)];
             }

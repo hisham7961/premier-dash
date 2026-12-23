@@ -67,7 +67,7 @@ final class WorkInScope
                     'on' => $task->target_on?->toDateString(),
                     'holder' => $task->assignee?->name,
                     'company' => $entity === null ? null : TowerScope::named($entity),
-                    'link' => RecordPage::of(RecordPage::about($task->subject), $entityId),
+                    'link' => RecordPage::of(RecordPage::ofWork($task), $entityId),
                 ];
             })->all();
     }

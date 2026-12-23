@@ -204,8 +204,8 @@ final class CapabilityLadder
                     'لا يرى مستخدم التكامل أي شركة، فلا يمكن قراءة شيء في سياق أي شركة.',
                 )
                 : self::pass(
-                    count($companies->records).' company(ies) are visible to the integration user.',
-                    'يرى مستخدم التكامل '.count($companies->records).' شركة.',
+                    'Companies the integration user can see: '.count($companies->records).'.',
+                    'الشركات التي يراها مستخدم التكامل: '.count($companies->records).'.',
                 );
         } catch (OdooException $e) {
             return new self(self::stopAt($rungs, self::COMPANY_ACCESS, $e));
@@ -219,8 +219,8 @@ final class CapabilityLadder
             $count = $provider->searchCount(self::BUSINESS_MODEL, []);
 
             $rungs[self::DATA_ACCESS] = self::pass(
-                'A read of '.self::BUSINESS_MODEL.' was answered: '.$count.' record(s).',
-                'أُجيبت قراءة '.self::BUSINESS_MODEL.': '.$count.' سجل.',
+                'A read of '.self::BUSINESS_MODEL.' was answered. Records: '.$count.'.',
+                'أُجيبت قراءة '.self::BUSINESS_MODEL.'. عدد السجلات: '.$count.'.',
             );
         } catch (OdooException $e) {
             return new self(self::stopAt($rungs, self::DATA_ACCESS, $e));

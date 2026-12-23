@@ -22,7 +22,7 @@ import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { ApiError } from '../../api/client.js';
+import { linesOf } from '../../lib/refusals.js';
 
 const ui = useUiStore();
 const { t, locale } = useI18n();
@@ -43,6 +43,10 @@ const catalogue = computed(() => {
     });
     return out;
 });
+
+/* What this reader may write into a role. What it holds already may stay, and may be taken away. */
+const grantable = computed(() => new Set(data.value?.meta?.grantable ?? []));
+const mayChoose = (key) => grantable.value.has(key) || (editing.value?.permissions.includes(key) ?? false);
 
 const open = ref(false);
 const editing = ref(null);
@@ -106,13 +110,7 @@ async function submit() {
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
-        if (cause instanceof ApiError && cause.isValidation) {
-            errors.value = Object.fromEntries(
-                Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
-            );
-        } else {
-            errors.value = { _: cause.message };
-        }
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -196,11 +194,13 @@ onMounted(load);
                                 <UiSwitch
                                     :model-value="form.permissions.includes(item.key)"
                                     :label="nameOf(item.key)"
+                                    :disabled="!mayChoose(item.key)"
                                     @update:model-value="togglePermission(item.key)"
                                 />
                                 <StatusChip v-if="item.sensitive" tone="warning" :label="t('admin.roles.sensitive')" />
                             </label>
                             <p v-if="says(item)" class="perm__what" dir="auto">{{ says(item) }}</p>
+                            <p v-if="item.by_an_owner_only && !grantable.has(item.key)" class="perm__what perm__what--strong">{{ t('permissions.byAnOwner') }}</p>
                         </div>
                     </div>
                 </div>
@@ -236,6 +236,7 @@ onMounted(load);
 }
 .perm { display: flex; align-items: center; gap: 8px; }
 .perm__what { margin: 2px 0 0; max-width: 44rem; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.perm__what--strong { font-weight: 600; color: var(--text); }
 .link {
     border: 0;
     background: transparent;

@@ -340,21 +340,26 @@ const workflowWords = {
     recurrences: [], run_states: [{ value: 'running', label: 'Under way', label_ar: 'جارٍ' }],
     step_states: [{ value: 'waiting', label: 'Not its turn yet', label_ar: 'لم يحن دورها' }, { value: 'current', label: 'Now', label_ar: 'الآن' }],
 };
-const duty = { id: 9, rule_title: 'Quarterly return', rule_title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31' };
+const duty = {
+    id: 9, title: { en: 'Quarterly return', ar: 'الإقرار الربعي' }, rule_title: 'Quarterly return', rule_title_ar: 'الإقرار الربعي',
+    period_start: '2026-10-01', period_end: '2026-12-31', due_on: '2027-01-28',
+};
+// Nobody's rule describes it, so it is called what somebody called it, and has a day and no period.
+const byHand = { id: 10, title: { en: 'Renew the lease', ar: 'تجديد عقد الإيجار' }, rule_title: null, rule_title_ar: null, period_start: null, period_end: null, due_on: '2027-01-31' };
 const step = (id, title, titleAr, state, over = {}) => ({
     id, position: id, title, title_ar: titleAr, detail: null, state, due_on: '2026-12-25', due_offset_days: 3, owner: null, evidence_wanted: null, needs_approval: false,
     evidence: [], note: null, carried_out_by: null, carried_out_at: null, approval: null, done_at: null, ...over,
 });
 const runOf = (id, about) => ({
-    id, state: 'running', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
-    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', due_on: '2026-12-25', overdue: false },
+    id, state: 'running', state_label: 'Under way', state_label_ar: 'جارٍ', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
+    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', owner: null, due_on: '2026-12-25', overdue: false },
 });
-const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
-const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', period_start: null, period_end: null, withheld: true };
+const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', link: '/legal/status/9?entity=1', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
+const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', link: null, period_start: null, period_end: null, withheld: true };
 const workflowAnswers = (under) => ({
     [`${OF}/compliance-modules/compliance_workflows`]: areaPage({ ...workflowTool, requirements: {}, entries: {}, waiting: {} }),
-    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
-    '/legal/obligations': { data: [duty] },
+    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(), [`${OF}/compliance-records`]: records(),
+    '/legal/obligations': { data: [duty, byHand] },
     [`${OF}/compliance-workflows`]: () => ({
         data: [{
             id: 2, module: 'licences_permits', title: 'Before a return', title_ar: 'قبل الإقرار', purpose: null, status: 'active', recurrence: null, starts_on: null, owner: null,
@@ -375,6 +380,8 @@ test('a workflow is started for one duty, counted from a day, and says which dut
         ...workflowAnswers(() => under), [`POST ${OF}/compliance-workflows/2/runs`]: () => { under = [runOf(4, forDuty)]; return { data: { ...under[0], steps: [] } }; },
     }, {}, async (page) => {
         await page.click('Start it');
+        const offered = page.all('option').map((option) => option.text().replace(/[\u2068\u2069]/g, ''));
+        assert.deepEqual(['Quarterly return, Oct 1 – Dec 31, 2026', 'Renew the lease, Jan 31, 2027'].filter((name) => !offered.includes(name)), [], 'each is offered by what it is called');
         await page.fill('The duty it is for', '9');
         assert.match(page.text(), /Left empty, it counts from today\./);
         await page.fire(page.all('button').findLast((button) => button.text().trim() === 'Start it'), 'click');
@@ -565,6 +572,7 @@ const costAnswers = (forecast) => ({
     [`${OF}/compliance-modules/legal_cost_forecast`]: areaPage({ ...costs, requirements: {}, entries: {}, waiting: {} }), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
     [`${OF}/legal-costs`]: { data: { currency: 'KWD', window: { from: '2026-01-01', to: '2026-12-22' }, incurred: kwd('18196.250'), committed: kwd('320.000'), forecast }, meta: { horizon_months: 3 } },
     [`${OF}/legal-cost-entries`]: { data: [], meta: { total: 0, page: 1, per_page: 50, pages: 1, categories: [], states: [] } },
+    [`${OF}/cost-budget`]: { data: { year: 2026, subject: {}, books: [], expected: null, note: null }, meta: { years: [2025, 2026, 2027] } },
 });
 const estimated = kwd('2100.000', {
     state: 'estimated', basis: 'Worked out from ten recorded months.', basis_ar: 'محسوب من عشرة أشهر مسجَّلة.',

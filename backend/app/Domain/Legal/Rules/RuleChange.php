@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Simulation\ChargeBasis;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Jurisdiction;
@@ -113,6 +114,8 @@ final readonly class RuleChange
         $said = $this->now ?? $this->was;
         $outcome = (array) $said?->outcome;
         $isRelief = $this->rule->kind === RuleOutcome::EXEMPTION;
+        $isARate = $this->rule->kind === RuleOutcome::RATE;
+        $reliefs = [$this->was?->outcome['relief_method'] ?? null, $this->now?->outcome['relief_method'] ?? null];
 
         return match (true) {
             $this->rule->kind === RuleOutcome::REGISTRATION_THRESHOLD => 'limit',
@@ -120,12 +123,14 @@ final readonly class RuleChange
             $this->rule->kind === RuleOutcome::DEDUCTIBLE_COST => 'deductible_cost',
             $this->rule->kind === RuleOutcome::LOSS_RELIEF => 'loss_relief',
             $this->rule->kind === RuleOutcome::CROSS_BORDER_TREATMENT => 'across_a_border',
-            ! $isRelief && $this->rule->kind !== RuleOutcome::RATE => 'no_money',
+            ! $isRelief && ! $isARate && ! in_array($this->rule->kind, [RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF], true) => 'no_money',
             $this->now === null && ! $this->ends => 'no_wording',
+            // A credit comes off after the tax is worked out, and the tax is what is worked out twice.
+            in_array(DoubleTaxRelief::CREDIT, $reliefs, true) => in_array(DoubleTaxRelief::EXEMPTION, $reliefs, true) ? 'credit_or_exemption' : 'credit_for_tax_abroad',
             // What takes the place of a rate that ends is not written anywhere.
-            $this->ends && ! $isRelief => 'the_rate_ends',
+            $this->ends && $isARate => 'the_rate_ends',
             $isRelief && TaxRelief::of($this->rule, $said) === null => 'relief_from_a_duty',
-            ! $isRelief && (($outcome['unit'] ?? null) !== 'percent' || ! is_numeric($outcome['rate'] ?? null)) => 'not_a_percentage',
+            $isARate && (($outcome['unit'] ?? null) !== 'percent' || ! is_numeric($outcome['rate'] ?? null)) => 'not_a_percentage',
             $this->tax() === TaxType::UNKNOWN => 'no_tax_named',
             ChargeBasis::isAtTheBorder($outcome['basis'] ?? null) => 'at_the_border',
             default => null,

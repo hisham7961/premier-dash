@@ -1,12 +1,13 @@
 /*
- * Whom an entity dealt with, as its page shows it: which parts of the books the reader may open, the
- * figures beside the first, and where the records behind a line are.
+ * Whom an entity dealt with and in what, as its page shows it: which parts of the books the reader may
+ * open, the figures beside the first, where the records behind a line are, and what was sold and bought.
  *
  * `say` is `{ t, tn, locale }` with the locale as a string.
  */
 import { countryName } from './countries.js';
+import { figureNotes } from './figureNotes.js';
 import { formatList } from './format.js';
-import { inLocale } from './bilingual.js';
+import { inLocale, saidIn } from './bilingual.js';
 import { unavailableText } from './metric.js';
 
 /** The parts that are cut by country, in the order a reader is shown them. */
@@ -112,3 +113,36 @@ export function titleOf({ of, side, country, state, customer }, entity, { t, loc
         ? t(`legal.crossBorder.dealing.behind.${what}`, { country: countryName(country, locale) })
         : t(`legal.crossBorder.dealing.behindAll.${what}`);
 }
+
+const lineNames = (lines, { locale }) => formatList(lines.map((line) => saidIn(line.called, locale)), locale);
+
+/**
+ * Why none of what was sold and bought can be told, or null where some of it can: one reason that holds
+ * for all of it, or that this reader's role opens none of it.
+ */
+export function whyNothingIsTraded(lines, { t, locale }) {
+    const open = lines.filter((line) => line.is_open);
+    const reasons = new Set(open.map(({ amount }) => (amount.state === 'unavailable' ? unavailableText(amount, t, locale) : null)));
+
+    return open.length === 0 ? t('legal.crossBorder.traded.closed') : reasons.size === 1 ? [...reasons][0] : null;
+}
+
+/** What stands beneath some lines of it: why a figure is missing, each reason once, and what is not open to this reader. */
+export function tradedNotes(lines, say) {
+    const missing = lines.filter(({ amount }) => amount?.state === 'unavailable')
+        .map((line) => ({ label: saidIn(line.called, say.locale), metric: line.amount }));
+    // A part is closed with the line it is a part of, which says so for both.
+    const closed = lines.filter((line) => line.is_open === false && !line.is_part);
+
+    return [
+        ...figureNotes(missing, say).map(({ labels, text }) => say.t('legal.crossBorder.traded.about', { name: formatList(labels, say.locale), what: text })),
+        ...(closed.length > 0 ? [say.t('legal.crossBorder.dealing.withheld', { names: lineNames(closed, say) })] : []),
+    ];
+}
+
+/** Sales by category as rows: each category, then the smaller ones together, then what is filed under none. */
+export const categoryRows = ({ rows, others, none }, { t, tn }) => [
+    ...rows.map(({ category, amount }) => ({ id: `in ${category}`, called: { en: category }, amount })),
+    ...(others ? [{ id: 'others', called: { en: tn('legal.crossBorder.traded.otherCategories', others.count) }, amount: others.amount }] : []),
+    ...(none ? [{ id: 'none', called: { en: t('legal.crossBorder.traded.noCategory') }, amount: none.amount, to_do: none.to_do }] : []),
+];

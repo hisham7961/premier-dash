@@ -400,6 +400,15 @@ class _PapersState extends State<_Papers> {
 
   Future<void> _again(Object _) async => _section.currentState?.refresh();
 
+  Future<void> _isMarked(Object answer) async {
+    final copies = answer is Json ? answer['redacted_copies_marked'] : null;
+    if (copies is int && copies > 0) {
+      sayDone(context, Strings.of(context)('legal.case.papers.copiesToo', {'count': '$copies'}));
+    }
+
+    return _again(answer);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -425,6 +434,8 @@ class _PapersState extends State<_Papers> {
                   caseName(strings, paper),
                   style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
+                if (paper['is_redacted_copy'] == true)
+                  Text(strings('legal.room.paper.redacted'), style: theme.textTheme.bodyMedium),
                 if (paper['privilege_reason'] case final why?)
                   Text(written('$why'), style: theme.textTheme.bodyMedium),
                 Text(
@@ -465,7 +476,7 @@ class _PapersState extends State<_Papers> {
                     ]);
                   }),
                 ),
-              ], done: _again)
+              ], done: _isMarked)
             : null,
       ),
     );

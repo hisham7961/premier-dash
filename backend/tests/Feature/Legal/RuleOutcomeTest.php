@@ -163,6 +163,61 @@ final class RuleOutcomeTest extends TestCase
             'notice_days' => 45,
             'days_before_end' => 5,
         ]];
+
+        yield 'a profit nothing divides' => [RuleOutcome::PROFIT_DIVISION, ['tax' => 'corporate_income', 'divided_by' => 'whole_profit']];
+
+        yield 'a profit divided by the accounts of the place' => [RuleOutcome::PROFIT_DIVISION, [
+            'tax' => 'corporate_income',
+            'divided_by' => 'own_result',
+            'what_counts' => 'The profit of the branch by its own accounts, in an invented law',
+            'what_counts_ar' => 'ربح الفرع بحسب حساباته، في قانون مُختلَق',
+        ]];
+
+        yield 'a profit divided by shares' => [RuleOutcome::PROFIT_DIVISION, self::division(['for_its_parts' => true])];
+
+        yield 'a profit from abroad that is left out' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => 'corporate_income', 'relief_method' => 'exemption', 'left_out_percent' => '95', 'losses_too' => false,
+        ]];
+
+        yield 'tax paid abroad that comes off without a limit' => [RuleOutcome::DOUBLE_TAX_RELIEF, [
+            'tax' => 'corporate_income', 'relief_method' => 'credit', 'credit_limit' => 'none', 'over_a_treaty' => true,
+        ]];
+
+        yield 'tax paid abroad that comes off up to a limit' => [RuleOutcome::DOUBLE_TAX_RELIEF, self::creditAbroad()];
+    }
+
+    /**
+     * A credit for tax paid abroad that says everything it has to, by an invented law.
+     *
+     * @param  array<string, mixed>  $with
+     * @return array<string, mixed>
+     */
+    private static function creditAbroad(array $with = []): array
+    {
+        return [
+            'tax' => 'corporate_income',
+            'relief_method' => 'credit',
+            'credit_limit' => 'share_of_the_tax',
+            'income_counted' => 'after_costs',
+            'limited_for' => 'each_country',
+            ...$with,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @return array<string, mixed>
+     */
+    private static function division(array $with = []): array
+    {
+        return [
+            'tax' => 'corporate_income',
+            'divided_by' => 'shares',
+            'sales_parts' => 2,
+            'wages_parts' => 1,
+            'divided_when' => 'after_adjustments',
+            ...$with,
+        ];
     }
 
     /**
@@ -631,6 +686,86 @@ final class RuleOutcomeTest extends TestCase
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::DEDUCTIBLE_COST, self::cost($with)));
     }
 
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function divisionsThatSayTooLittleOrTooMuch(): iterable
+    {
+        $without = ['sales_parts' => null, 'wages_parts' => null];
+
+        yield 'no tax' => [['tax' => null], ['missing:tax']];
+        yield 'a tax on what is sold' => [['tax' => 'vat'], ['only_a_tax_on_a_profit_is_divided:profit_division']];
+        yield 'no word on how' => [
+            ['divided_by' => null],
+            ['missing:divided_by', 'a_weight_is_for_a_share:profit_division', 'a_moment_is_for_a_share:profit_division'],
+        ];
+
+        // A share of nothing would tax nothing, and nobody approved that.
+        yield 'a share of nothing' => [$without, ['a_share_needs_a_weight:profit_division']];
+        yield 'a share with a weight of nought' => [['sales_parts' => 0, 'wages_parts' => 0], ['a_share_needs_a_weight:profit_division']];
+        yield 'a third written as a decimal' => [['sales_parts' => '33.33'], ['malformed:sales_parts']];
+        yield 'a weight below nought' => [['sales_parts' => -1], ['malformed:sales_parts']];
+
+        // Dividing first and adjusting first come to different taxes.
+        yield 'no word on when' => [['divided_when' => null], ['a_share_needs_its_moment:profit_division']];
+        yield 'the whole of it, by sales' => [
+            ['divided_by' => 'whole_profit', 'divided_when' => null],
+            ['a_weight_is_for_a_share:profit_division'],
+        ];
+        yield 'what was earned there, after the adjustments' => [[...$without, 'divided_by' => 'own_result'], ['a_moment_is_for_a_share:profit_division']];
+
+        yield 'what counts, in one language' => [['what_counts' => 'Invented sales'], ['needs_both_languages:what_counts']];
+        // The share is worked out from what was recorded, and a rule never states the answer.
+        yield 'the share itself' => [['share' => '40'], ['unknown_field:share']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('divisionsThatSayTooLittleOrTooMuch')]
+    public function a_division_of_a_profit_says_by_what_and_when(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::PROFIT_DIVISION, self::division($with)));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function reliefsFromDoubleTaxationSaidWrongly(): iterable
+    {
+        $unlimited = ['income_counted' => null, 'limited_for' => null];
+        $exemption = [...$unlimited, 'relief_method' => 'exemption', 'credit_limit' => null];
+
+        yield 'no tax' => [['tax' => null], ['missing:tax']];
+        yield 'a tax on what is sold' => [['tax' => 'vat'], ['only_a_tax_on_a_profit_is_relieved:double_tax_relief']];
+        yield 'no word on which way' => [['relief_method' => null], ['missing:relief_method']];
+
+        // Every term is one somebody would otherwise have to assume.
+        yield 'a credit that is silent about a limit' => [[...$unlimited, 'credit_limit' => null], ['a_credit_says_its_limit:double_tax_relief']];
+        yield 'a limit nobody can measure' => [$unlimited, ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'a limit measured by half' => [['limited_for' => null], ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'no limit, and how it is measured' => [['credit_limit' => 'none'], ['a_limit_says_how_it_is_measured:double_tax_relief']];
+        yield 'a credit that leaves something out' => [['left_out_percent' => '50'], ['this_is_asked_of_an_exemption:double_tax_relief']];
+
+        yield 'an exemption of nobody knows how much' => [$exemption, ['an_exemption_says_how_much:double_tax_relief']];
+        yield 'more than the whole of it' => [[...$exemption, 'left_out_percent' => '101'], ['a_part_left_out_is_up_to_a_hundred:double_tax_relief']];
+        yield 'an exemption with the limit of a credit' => [
+            [...$exemption, 'left_out_percent' => '100', 'credit_limit' => 'none'], ['this_is_asked_of_a_credit:double_tax_relief'],
+        ];
+
+        // What comes off is worked out from what was recorded, and a rule never states the answer.
+        yield 'the credit itself' => [['amount' => '500'], ['unknown_field:amount']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('reliefsFromDoubleTaxationSaidWrongly')]
+    public function a_relief_from_double_taxation_says_every_term_it_is_worked_out_by(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::DOUBLE_TAX_RELIEF, self::creditAbroad($with)));
+    }
+
     /** A rule about a kind no company can give an account would match nothing, and say so nowhere. */
     #[Test]
     public function the_costs_a_rule_may_name_are_the_kinds_an_account_is_sorted_into(): void
@@ -672,7 +807,7 @@ final class RuleOutcomeTest extends TestCase
         // One table, so what a curator is shown and what the validator accepts cannot drift.
         $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
 
-        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'tax', 'dated_by'], array_keys($fields));
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'conversion_basis', 'conversion_day', 'tax', 'dated_by'], array_keys($fields));
         self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
         self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -81,6 +82,36 @@ final class IntercompanyArrangementTest extends TestCase
         self::assertSame([['2026-01-01', '2026-02-28', 59], ['2026-03-01', '2026-03-31', 31]], array_map(
             static fn (array $one): array => [$one['from'], $one['to'], $one['days']], $after['stretches'],
         ));
+    }
+
+    /**
+     * A loan that comes back late is recorded on the day it came back. What was agreed says nothing of
+     * the days in between, so they bear no interest here and the figure says so.
+     */
+    #[Test]
+    public function a_loan_may_be_repaid_after_its_last_day_and_no_interest_is_made_up_for_those_days(): void
+    {
+        $loan = $this->agree('loan', ['effective_to' => '2026-01-31']);
+        $seen = fn (string $to): array => $this->ask($this->both, 'GET', $this->agreements((string) $loan)."?from=2026-01-01&to={$to}")->assertOk()->json('data.worked_out');
+        $isSaid = static fn (array $figure): array => [
+            str_contains($figure['basis'], 'still owed after the last day of the agreement'),
+            str_contains($figure['basis_ar'], 'بعد آخر يوم في الاتفاق'),
+        ];
+
+        $inTime = $seen('2026-01-31');
+        self::assertSame([false, false], $isSaid($inTime['total']));
+
+        $this->enter($loan, 'repayment', '2026-02-10', '100000');
+
+        $stillOwed = $seen('2026-02-09');
+        self::assertSame($inTime['total']['value'], $stillOwed['total']['value']);
+        self::assertSame([true, true], $isSaid($stillOwed['total']));
+        self::assertSame('100000.000', $stillOwed['outstanding']['value']);
+
+        $repaid = $seen('2026-02-28');
+        self::assertSame($inTime['total']['value'], $repaid['total']['value']);
+        self::assertSame([true, true], $isSaid($repaid['total']), 'it was owed for ten days that nothing was agreed about');
+        self::assertSame('0.000', $repaid['outstanding']['value']);
     }
 
     #[Test]
@@ -219,6 +250,46 @@ final class IntercompanyArrangementTest extends TestCase
         self::assertSame('Synthetic Sister', $noEstimates['party']['name']);
     }
 
+    /** Whoever typed it often named the other side in it, so it goes by the rule for that name wherever it stands. */
+    #[Test]
+    public function what_an_agreement_is_called_is_told_to_whoever_may_be_told_who_it_is_with(): void
+    {
+        $loan = $this->agree('loan', ['title' => 'Loan from Synthetic Sister']);
+        $this->agree('shared_expense', ['title' => 'One floor for everybody', 'related_party_id' => null]);
+        $files = "entities/{$this->entity->id}/transfer-pricing";
+        $file = (int) $this->ask($this->both, 'POST', $files, [
+            'intercompany_arrangement_id' => $loan, 'period_from' => '2026-01-01', 'period_to' => '2026-12-31',
+        ])->assertCreated()->json('data.id');
+
+        $read = fn (User $reader, string $path): array => $this->ask($reader, 'GET', $path)->assertOk()->json('data');
+        $called = static fn (array $rows): array => array_column($rows, 'title', 'kind');
+        $noNames = $this->holderOf([$this->company, $this->otherCompany], [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+        // May see names, and does not hold the entity of the owner's own that the loan is from.
+        $oneSide = $this->holderOf([$this->company]);
+
+        foreach ([$this->agreements(), "arrangements?entities={$this->entity->id}"] as $list) {
+            self::assertEquals(['loan' => 'Loan from Synthetic Sister', 'shared_expense' => 'One floor for everybody'], $called($read($this->both, $list)), $list);
+            self::assertEquals(['loan' => null, 'shared_expense' => null], $called($read($noNames, $list)), $list);
+            // A cost that several share is with nobody in particular.
+            self::assertEquals(['loan' => null, 'shared_expense' => 'One floor for everybody'], $called($read($oneSide, $list)), $list);
+        }
+
+        foreach ([$noNames, $oneSide] as $reader) {
+            $page = $read($reader, $this->agreements((string) $loan));
+            $paper = $read($reader, "{$files}/{$file}");
+
+            self::assertSame(['loan', null, true, null], [$page['kind'], $page['title'], $page['title_withheld'], $page['party']['name']]);
+            self::assertSame(['id' => $loan, 'title' => null, 'title_withheld' => true], $paper['arrangement']);
+            self::assertStringNotContainsString('Synthetic Sister', (string) json_encode([$page, $paper, $read($reader, $files)]));
+        }
+
+        self::assertSame(['id' => $loan, 'title' => 'Loan from Synthetic Sister', 'title_withheld' => false], $read($this->both, "{$files}/{$file}")['arrangement']);
+
+        // What somebody is not told stays as it is when they correct the rest.
+        $this->ask($noNames, 'PATCH', $this->agreements((string) $loan), ['annual_rate_percent' => '6'])->assertOk()->assertJsonPath('data.title', null);
+        self::assertSame('Loan from Synthetic Sister', $read($this->both, $this->agreements((string) $loan))['title']);
+    }
+
     #[Test]
     public function what_does_not_fit_the_agreement_is_refused_with_its_reason(): void
     {
@@ -242,15 +313,24 @@ final class IntercompanyArrangementTest extends TestCase
         $entry = static fn (string $kind, string $on, string $amount): array => ['kind' => $kind, 'entry_on' => $on, 'amount' => $amount];
 
         $refused("{$loan}/entries", $entry('fixed_fee', '2026-02-01', '10'), 'this_is_not_recorded_under_that_kind');
-        $refused("{$loan}/entries", $entry('repayment', '2027-02-01', '10'), 'it_is_outside_the_dates_of_the_agreement');
+        $refused("{$loan}/entries", $entry('draw', '2027-02-01', '10'), 'it_is_outside_the_dates_of_the_agreement');
+        $refused("{$loan}/entries", $entry('repayment', '2025-12-31', '10'), 'it_is_outside_the_dates_of_the_agreement');
         $refused("{$loan}/entries", $entry('repayment', '2026-02-01', '100000.001'), 'more_is_repaid_than_was_owed');
         $refused("{$loan}/entries", $entry('draw', '2026-02-01', '0.001'), 'more_is_drawn_than_was_agreed');
 
         // Repaid in full in June, so a sum repaid in March would leave less than nothing in June.
         $this->enter($loan, 'repayment', '2026-06-01', '100000');
         $refused("{$loan}/entries", $entry('repayment', '2026-03-01', '1'), 'more_is_repaid_than_was_owed');
-        $this->ask($this->both, 'PATCH', $this->agreements((string) $loan), ['effective_to' => '2026-05-31'])
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $loan), ['effective_from' => '2026-05-31'])
             ->assertStatus(422)->assertJsonPath('problems', ['something_was_recorded_outside_those_dates']);
+
+        // An end that comes before money was drawn is refused. One that comes before it was repaid says it came back late.
+        $later = $this->agree('loan', ['drawn_on' => null]);
+        $this->enter($later, 'draw', '2026-03-01', '100');
+        $this->enter($later, 'repayment', '2026-06-01', '100');
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $later), ['effective_to' => '2026-02-28'])
+            ->assertStatus(422)->assertJsonPath('problems', ['something_was_recorded_outside_those_dates']);
+        $this->ask($this->both, 'PATCH', $this->agreements((string) $later), ['effective_to' => '2026-05-31'])->assertOk();
 
         $shared = $this->agree('shared_expense');
         $refused("{$shared}/entries", $entry('pooled_cost', '2026-02-01', '10'), 'say_who_shares_it_and_how_much');

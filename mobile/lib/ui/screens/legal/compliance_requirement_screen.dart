@@ -17,6 +17,7 @@ import 'act_sheet.dart';
 import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
+import 'compliance_workflows.dart' show RunsAbout, beginSteps;
 import 'work_pieces.dart';
 
 class ComplianceRequirementScreen extends StatelessWidget {
@@ -47,7 +48,9 @@ class ComplianceRequirementScreen extends StatelessWidget {
             lines: [said(strings, asked, 'source_label'), desk.entityName(strings)],
           ),
           _Stands(desk, asked, words),
-          WorkOn(rowsOf(asked['work']), auth: desk.auth),
+          if (rowsOf(asked['work']) case final work when work.isNotEmpty)
+            WorkOn(work, auth: desk.auth),
+          if (rowsOf(asked['runs']) case final runs when runs.isNotEmpty) RunsAbout(desk, runs),
           _WhereItSays(desk, asked, words),
           _Assessments(desk, asked),
           _Controls(desk, asked),
@@ -174,6 +177,7 @@ class _Stands extends StatelessWidget {
         // One review at a time. The one that is open is given to somebody else beneath.
         if (!rowsOf(asked['work']).any(isOpenReview))
           reviewAct(desk, strings, 'compliance-requirements/$_id'),
+        beginSteps(desk, strings, {'compliance_requirement_id': _id}),
         if (asked['status'] == 'blocked')
           move('unblock', const {'status': 'unknown'})
         else if (applies)

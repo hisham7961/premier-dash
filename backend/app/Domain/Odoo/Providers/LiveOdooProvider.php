@@ -81,7 +81,7 @@ final class LiveOdooProvider implements OdooProvider
                 'version' => $version,
                 'database' => $this->connection->database_name,
                 'user' => null,
-                'message' => "Connected. {$count} company(ies) visible to the integration user.",
+                'message' => "Connected. Companies the integration user can see: {$count}.",
                 'companies' => $companies->records,
             ];
         } catch (OdooException $e) {

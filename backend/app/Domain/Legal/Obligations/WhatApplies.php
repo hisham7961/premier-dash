@@ -170,9 +170,7 @@ final readonly class WhatApplies
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
             // This page is about the rules of today. What was looked back at is on the company's own.
             ->exceptUntold()
-            ->when($activity !== null, static fn (Builder $duties): Builder => $duties->whereHas(
-                'contributions', static fn (Builder $lines): Builder => $lines->where('activity_code', $activity),
-            ));
+            ->when($activity !== null, static fn (Builder $duties): Builder => DutiesOfAnActivity::narrow($duties, $activity));
     }
 
     /**

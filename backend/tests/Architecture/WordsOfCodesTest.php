@@ -7,7 +7,11 @@ namespace Tests\Architecture;
 use App\Domain\Ai\Executives\StepTold;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\AuditSubject;
+use App\Domain\Legal\Audit\ComparedLine;
 use App\Domain\Legal\Audit\FindingType;
+use App\Domain\Legal\Audit\TaxBesideItsRecord;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Closing\ClosingDuties;
 use App\Domain\Legal\Closing\ClosingOffers;
@@ -54,7 +58,6 @@ use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Domain\Legal\Products\ProductRequirements;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Profile\ActivityComparison;
-use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Domain\Legal\Profile\Gap;
 use App\Domain\Legal\Profile\Onboarding;
 use App\Domain\Legal\Profile\OwnershipRegister;
@@ -153,6 +156,7 @@ final class WordsOfCodesTest extends TestCase
         // One of several sentences, chosen by looking at more than one thing.
         'legal.tower',
         'legal.compliance.requirement',
+        'legal.contractText.none',
         'legal.crossBorder.supply',
         'legal.crossBorder.supply.titled',
         'legal.decision.near',
@@ -172,6 +176,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.shared',
         'legal.source',
         'legal.taxEntry.status',
+        'legal.threshold',
         'legal.threshold.state',
         // What a button does.
         'legal.duty.work',
@@ -241,7 +246,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
             'legal.change.*By' => array_diff(LegalSourceChange::STATES, [LegalSourceChange::OPEN]),
-            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration)\'/'),
+            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration|product_paper|site_certificate)\'/'),
             'legal.twin.duty' => LegalObligation::STATUSES,
 
             // Approvals and guardrails
@@ -265,7 +270,10 @@ final class WordsOfCodesTest extends TestCase
             // The audit of the books
             'legal.audit.check.empty' => self::kept(AuditFindingsView::class, 'STATES'),
             'legal.audit.confidence' => self::kept(AuditFindingsView::class, 'CONFIDENCES'),
-            'legal.audit.law.by' => FiscalCalendar::GRAINS,
+            'legal.audit.law.beside' => [TaxBesideItsRecord::RETURNS, TaxBesideItsRecord::DOCUMENTS],
+            'legal.audit.law.by' => [...AuditPeriod::FREQUENCIES, AuditPeriod::FINANCIAL_YEAR],
+            'legal.audit.law.stands' => ComparedLine::ALL,
+            'legal.audit.law.subject' => AuditSubject::ALL,
             'legal.audit.law.type' => FindingType::ALL,
             'legal.audit.severity' => self::kept(AuditFindingsView::class, 'SEVERITIES'),
             'legal.audit.state' => self::kept(AuditFindingsView::class, 'STATES'),

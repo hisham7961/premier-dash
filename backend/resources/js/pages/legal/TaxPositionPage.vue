@@ -24,6 +24,7 @@ import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import CreditsTaken from '../../components/legal/tax/CreditsTaken.vue';
 import TaxAbroad from '../../components/legal/tax/TaxAbroad.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import TaxReports from '../../components/legal/tax/TaxReports.vue';
@@ -37,7 +38,6 @@ import { countryName } from '../../lib/countries.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { isNotOnOdoo } from '../../lib/legalEntities.js';
-import { creditFigures } from '../../lib/otherTaxes.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
 
@@ -76,8 +76,6 @@ const modelled = computed(() => strip([
     ...(has('base_relieved') ? [['base_relieved', 'baseRelieved']] : []),
     ['base_without_a_decided_rate', 'baseUndecided'],
 ]));
-
-const credits = computed(() => creditFigures(payload.value.credits, t));
 
 /** The same figures in the reader's own currency, where the law works the tax out in another. */
 const NAMES = { tax_collected: 'collected', tax_paid: 'paid', tax_net: 'netLabel', tax_estimated: 'estimated', estimate_difference: 'difference' };
@@ -165,7 +163,7 @@ function remarksOn(shape) {
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
     <TaxPositionTabs />
     <ResourceState :resource="position">
-      <LeadFigure :label="t('legal.tax.netLabel')" :metric="saysTax ? payload.figures?.tax_net : payload.figures?.tax_collected">
+      <LeadFigure :label="t('legal.tax.netLabel')" :metric="payload.figures?.tax_net">
         <template v-if="!saysTax" #answer>
           <p class="typed">{{ t('legal.tax.own.body') }}</p>
           <p class="typed typed--ways">
@@ -184,7 +182,7 @@ function remarksOn(shape) {
       <template v-if="saysTax">
         <PageSection :title="t('legal.tax.whatWasRecorded')"><FigureStrip :figures="recorded" /></PageSection>
         <PageSection :title="t('legal.tax.whatARuleSays')"><FigureStrip :figures="modelled" basis /></PageSection>
-        <PageSection v-if="credits.length > 0" :title="t('legal.otherTax.credits')"><FigureStrip :figures="credits" basis /></PageSection>
+        <CreditsTaken :held="payload.credits" />
       </template>
 
       <PageSection v-if="inYours" :title="t('legal.tax.inYours.title', { currency: inYours.currency })" :subtitle="t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })"><FigureStrip :figures="inYours.figures" /></PageSection>

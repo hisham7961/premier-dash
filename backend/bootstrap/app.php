@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Validation\ValidationException;
@@ -261,6 +262,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            // One that brings its own answer is answered with that, wherever it was stopped.
+            if ($e instanceof HttpResponseException) {
+                return $e->getResponse();
+            }
+
             [$status, $error, [$english, $arabic]] = match (true) {
                 // An illegal analytical question is the caller's mistake, and saying which part of
                 // it was illegal is the whole value of the message. These are written for a person to
@@ -315,6 +321,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ];
             }
 
-            return response()->json($payload, $status);
+            // How long to wait, where a limit was met, and whatever else goes with the status.
+            return response()->json($payload, $status, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
         });
     })->create();

@@ -6,7 +6,9 @@ namespace App\Domain\Consolidation;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Consolidation\Working\DayByDay;
 use App\Domain\Consolidation\Working\Prerequisites;
+use App\Domain\Consolidation\Working\Taken;
 use App\Domain\Support\CanonicalJson;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationMember;
@@ -51,10 +53,12 @@ final readonly class RunDesk
             return [null, $problems, false];
         }
 
-        $rests = $this->prerequisites->of((int) $group->id, (int) $group->company_id, $kind, $companies, $to);
+        $rests = $this->prerequisites->of((int) $group->id, (int) $group->company_id, $kind, $companies, $to, $from);
+        $isFormal = $kind === ConsolidationRun::FORMAL;
         $asked = [
             'group' => (int) $group->id, 'kind' => $kind, 'reach' => $reach, 'companies' => $companies, 'from' => $from, 'to' => $to,
-            'structure' => $kind === ConsolidationRun::FORMAL ? $rests['structure']?->id : null, 'policy' => $rests['policy']?->id, 'chart' => $rests['chart']?->id,
+            'structure' => $isFormal ? $rests['structure']?->id : null, 'policy' => $rests['policy']?->id, 'chart' => $rests['chart']?->id,
+            'structures' => $isFormal ? array_map(static fn (array $one): ?int => $one['structure']?->id, $rests['versions']) : [],
         ];
         $digest = CanonicalJson::digest($asked);
 
@@ -80,7 +84,7 @@ final readonly class RunDesk
                 'requested_by' => $by->id, 'finished_at' => $rests['missing'] === [] ? null : now(),
             ]);
 
-            foreach ($this->taken($kind, $companies, $rests, $to) as $row) {
+            foreach ($this->taken($kind, $companies, $rests, $from, $to) as $row) {
                 ConsolidationRunCompany::query()->create(['consolidation_run_id' => $run->id, ...$row]);
             }
 
@@ -133,18 +137,19 @@ final readonly class RunDesk
 
     /**
      * How each company goes in. A combined view takes all of each, and leaves out the copy of one that is
-     * kept twice. A formal one follows the structure.
+     * kept twice. A formal one follows the structure, and keeps what its earlier versions said of the
+     * other days of the period.
      *
      * @param  list<int>  $companies
      * @param  array<string, mixed>  $rests
      * @return list<array<string, mixed>>
      */
-    private function taken(string $kind, array $companies, array $rests, string $to): array
+    private function taken(string $kind, array $companies, array $rests, string $from, string $to): array
     {
         $members = $rests['structure']?->members->keyBy(static fn (ConsolidationMember $one): int => (int) $one->company_id) ?? collect();
         $isFormal = $kind === ConsolidationRun::FORMAL;
 
-        return array_map(static function (int $company) use ($members, $rests, $to, $isFormal): array {
+        return array_map(static function (int $company) use ($members, $rests, $from, $to, $isFormal): array {
             $member = $isFormal ? $members->get($company) : null;
             $copied = isset($rests['copies'][$company]) ? Reason::of('counted_through_the_other', ['company' => $company, 'other' => $rests['copies'][$company]]) : null;
             $out = $copied ?? match (true) {
@@ -154,17 +159,17 @@ final readonly class RunDesk
                 default => Prerequisites::whyLeftOut($member, $to),
             };
             $method = $out !== null ? ConsolidationMember::EXCLUDED : ($member?->method ?? ConsolidationMember::FULL);
+            $about = [
+                ...$out === null ? [] : ['left_out' => $out],
+                ...$member === null || $copied !== null ? [] : DayByDay::of($rests['versions'], $member, $out === null, $from, $to),
+            ];
 
             return [
                 'company_id' => $company,
                 'method' => $method,
                 'ownership' => $member?->ownership,
-                'share' => match (true) {
-                    $out !== null => '0',
-                    in_array($method, [ConsolidationMember::PROPORTIONATE, ConsolidationMember::EQUITY], true) => (string) $member?->ownership,
-                    default => '100',
-                },
-                'coverage' => $out === null ? null : ['left_out' => $out],
+                'share' => Taken::shareBy($method, $member?->ownership),
+                'coverage' => $about === [] ? null : $about,
             ];
         }, $companies);
     }

@@ -11,6 +11,7 @@ use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RuleChange;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -57,7 +58,7 @@ final readonly class PackImpact
     /** The kinds of rule that say what is paid, or what has to be paid once something else has happened. */
     private const BEARS_ON_MONEY = [
         RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::REGISTRATION_THRESHOLD, RuleOutcome::PENALTY,
-        RuleOutcome::DEDUCTIBLE_COST, RuleOutcome::LOSS_RELIEF,
+        RuleOutcome::DEDUCTIBLE_COST, RuleOutcome::LOSS_RELIEF, RuleOutcome::PROFIT_DIVISION, RuleOutcome::DOUBLE_TAX_RELIEF,
     ];
 
     public function __construct(
@@ -139,8 +140,11 @@ final readonly class PackImpact
                 continue;
             }
 
-            $old = $before === null ? null : self::answer($before, self::record($entity, $today, $before));
+            $old = $before === null ? null : self::begun(self::answer($before, self::record($entity, $today, $before)), $before, $entity, $version, $cycles, $today)[0];
             [$new, $kept] = $after === null ? [null, []] : self::underTheDraft($after, $before, $entity, $today, $draft);
+            // Which registration a return follows was chosen by the writer of the draft, unless the rule in force follows the same.
+            [$new, $keptToo] = $new === null ? [null, []] : self::begun($new, $after, $entity, $version, $cycles, $today, self::follows($after) === self::follows($before) ? null : $draft);
+            $kept = [...$kept, ...$keptToo];
             [$dueWas, $dueNow] = [null, null];
 
             if ($new?->isYes() === true && $old?->isYes() === true) {
@@ -194,6 +198,37 @@ final readonly class PackImpact
         });
 
         return [$verdict, $verdict->isUnknown() ? self::named(array_values(array_intersect($verdict->missing, $kept)), $version) : []];
+    }
+
+    /**
+     * The same answer with what a return that begins with a registration asks beside its conditions,
+     * of the period today falls in.
+     *
+     * @param  DraftEvidence|null  $told  given where what is asked is the reader's to be told or not
+     * @return array{0: RuleVerdict, 1: list<array{en: string, ar: string}>} and what of it is kept from the reader
+     */
+    private static function begun(RuleVerdict $verdict, LegalRuleVersion $filing, LegalEntity $entity, CountryPackVersion $version, FilingCycles $cycles, CarbonImmutable $today, ?DraftEvidence $told = null): array
+    {
+        $place = $version->pack?->jurisdiction;
+        $begins = $place === null || $filing->rule === null || $verdict->isNo() ? null : FirstPeriod::of($filing->rule, $filing);
+
+        if ($begins === null) {
+            return [$verdict, []];
+        }
+
+        foreach ($told === null ? [] : $begins->asks() as $name => $asked) {
+            if (! $told->mayRead($asked, $entity)) {
+                return [$verdict->leftOpenBecause(self::WITHHELD), [RuleWords::input($name, $asked)]];
+            }
+        }
+
+        return [$begins->besideOn($verdict, $entity, $place, $today, $cycles)['verdict'], []];
+    }
+
+    /** @return array<string, array<string, mixed>> what a return asks beside its conditions, where it asks anything */
+    private static function follows(?LegalRuleVersion $filing): array
+    {
+        return $filing?->rule === null ? [] : FirstPeriod::of($filing->rule, $filing)?->asks() ?? [];
     }
 
     /** @return Closure(array<string, mixed>): array<string, mixed> everything on record that a rule asks */
