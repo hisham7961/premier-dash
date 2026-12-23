@@ -2,13 +2,15 @@
 /// back, and what was signed so far.
 ///
 /// A closing period and a government filing are signed in the same way, each in its own words, which
-/// are under `<words>.` in the string tables.
+/// are under `<words>.` in the string tables. What only a closing has, two approvers and taking a
+/// signature back, is in `closing_acts.dart`.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal, daysUntil;
+import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -34,6 +36,23 @@ Future<void> askOver(BuildContext context, Widget sheet) async {
   final answer = await showSheet<Object>(context, sheet);
   if (answer != null && context.mounted) await RecordPage.of(context).again();
 }
+
+/// What a signature is given with: in what capacity, and what goes on the record beside it.
+List<FormAsk> signatureAsks(Strings strings, String words) => [
+  FormAsk.words(
+    'qualification',
+    strings('$words.standing'),
+    hint: strings('$words.standingHint'),
+    required: true,
+  ),
+  FormAsk.words('note', strings('$words.note'), lines: 2),
+];
+
+/// The answers to it, without a box that was left empty.
+Json signatureOf(Json answers) => {
+  for (final name in ['qualification', 'note'])
+    if ('${answers[name] ?? ''}'.trim().isNotEmpty) name: '${answers[name]}'.trim(),
+};
 
 /// The forms of a review and of a final approval.
 class SigningActs {
@@ -70,21 +89,9 @@ class SigningActs {
       title: _act('do', stage),
       action: _act('do', stage),
       body: _said('${stage}Body'),
-      asks: (_) => [
-        FormAsk.words(
-          'qualification',
-          _said('standing'),
-          hint: _said('standingHint'),
-          required: true,
-        ),
-        FormAsk.words('note', _said('note'), lines: 2),
-      ],
-      send: (answers) => decide(stage, {
-        'decision': 'approve',
-        'seen_digest': digest,
-        for (final name in ['qualification', 'note'])
-          if ('${answers[name] ?? ''}'.trim().isNotEmpty) name: '${answers[name]}'.trim(),
-      }),
+      asks: (_) => signatureAsks(strings, words),
+      send: (answers) =>
+          decide(stage, {'decision': 'approve', 'seen_digest': digest, ...signatureOf(answers)}),
     ),
     primary: true,
   );
@@ -107,7 +114,14 @@ class SigningActs {
 
 /// One thing that was asked of somebody and what they answered.
 class SignatureRow extends StatelessWidget {
-  const SignatureRow(this.row, {super.key, required this.name, required this.words, this.stands});
+  const SignatureRow(
+    this.row, {
+    super.key,
+    required this.name,
+    required this.words,
+    this.stands,
+    this.acts = const [],
+  });
 
   final Json row;
 
@@ -117,6 +131,7 @@ class SignatureRow extends StatelessWidget {
 
   /// Whether it covers what is signed as it is now. Null where that is not asked of it.
   final bool? stands;
+  final List<RecordAct?> acts;
 
   @override
   Widget build(BuildContext context) {
@@ -128,10 +143,13 @@ class SignatureRow extends StatelessWidget {
       'date': isolated(formats.dateTime('${row[when]}')),
     };
     final status = '${row['status']}';
+    // It was given, and no longer counts.
+    final undone = mapOrNull(row['taken_back']);
 
     return RecordRow(
       title: name,
-      end: StateChip(said('status.$status'), switch (status) {
+      end: StateChip(said('status.${undone == null ? status : 'taken_back'}'), switch (status) {
+        _ when undone != null => Signal.none,
         'pending' => Signal.warning,
         'approved' => Signal.positive,
         'rejected' => Signal.danger,
@@ -142,10 +160,18 @@ class SignatureRow extends StatelessWidget {
         if (row['decided_at'] != null && row['decided_by'] != null)
           said('by.$status', by('decided_by', 'decided_at')),
         if (row['qualification'] case final standing?) said('as', {'standing': named(standing)}),
-        if (stands case final now? when status == 'approved') said(now ? 'now' : 'earlier'),
+        if (stands case final now? when status == 'approved' && undone == null)
+          said(now ? 'now' : 'earlier'),
+        if (undone != null)
+          said('takenBack', {
+            'name': named(undone['by']),
+            'date': isolated(formats.dateTime('${undone['at']}')),
+            'reason': written('${undone['why'] ?? ''}'),
+          }),
       ],
       children: [
         if (row['note'] case final note? when '$note'.trim().isNotEmpty) QuoteText('$note'),
+        if (acts.nonNulls.isNotEmpty) ActRow(acts),
       ],
     );
   }

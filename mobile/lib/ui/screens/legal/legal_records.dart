@@ -16,6 +16,7 @@ import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 import 'case_screen.dart';
 import 'change_screen.dart';
+import 'closing_people_screen.dart';
 import 'closing_period_screen.dart';
 import 'company_life_screen.dart';
 import 'company_pieces.dart';
@@ -124,6 +125,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   if (asked('document') case final paper? when address.path == LegalModule.dataRoom.address) {
     return DataRoomsScreen(auth: auth, filters: filters, document: paper);
+  }
+
+  if (address.path == '${LegalModule.closing.address}/people') {
+    return ClosingPeopleScreen(auth: auth, filters: filters);
   }
 
   if (address.path == '${LegalModule.discovery.address}/duties') {

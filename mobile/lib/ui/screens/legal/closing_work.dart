@@ -1,5 +1,5 @@
-/// What is left of one closing: what the books themselves still need, the steps, and what other
-/// people were asked for.
+/// What is left of one closing: what the books themselves still need, the steps, what other people were
+/// asked for, and what it may be closed without.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +13,7 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
+import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
 import 'compliance_pieces.dart' show StateChip;
 import 'market_pieces.dart' show NothingYet, RecordRow;
@@ -53,6 +54,7 @@ class ClosingWork extends StatelessWidget {
           Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
         _Steps(desk: desk, one: one),
         _Missing(desk: desk, one: one),
+        if (ClosingExceptions.isThere(one)) ClosingExceptions(desk: desk, one: one),
       ],
     );
   }
