@@ -55,6 +55,14 @@ const meta = computed(() => settings.data.value?.meta ?? {});
 const selected = ref(null);
 const current = computed(() => companies.value.find(({ company_id }) => company_id === selected.value) ?? companies.value[0] ?? null);
 const tab = computed({ get: () => current.value?.company_id ?? null, set: (id) => { selected.value = id; } });
+/** A notice brings somebody here to decide on a change, so the page opens on a company that has one for them. */
+watch(companies, (all) => {
+    selected.value ??= (all.find(({ waiting }) => waiting?.some((one) => one.may_decide)) ?? all[0])?.company_id ?? null;
+});
+/** Each with the number of changes that wait on it, where any do. */
+const tabs = computed(() => companies.value.map(({ company_id: value, company: label, waiting }) => ({
+    value, label: waiting?.length > 0 ? `${label} (${formatNumber(waiting.length, { locale: locale.value })})` : label,
+})));
 const may = computed(() => current.value?.may ?? {});
 const mayChange = computed(() => may.value.registrations === true || may.value.settings === true);
 /** Companies whose tax settings are not for this reader, named beside those that are, with what it takes. */
@@ -191,7 +199,7 @@ const decide = (row) => dialog.ask({
       <StateBlock v-if="!current && notShown" state="forbidden" :body="isolateFigures(notShown)" :retryable="false" />
       <StateBlock v-else-if="!current" state="empty" />
       <template v-else>
-        <SegmentedTabs v-if="companies.length > 1" v-model="tab" :options="companies.map((one) => ({ value: one.company_id, label: one.company }))" :aria-label="t('admin.tax.company')" />
+        <SegmentedTabs v-if="companies.length > 1" v-model="tab" :options="tabs" :aria-label="t('admin.tax.company')" />
 
         <PageSection :title="current.company" :subtitle="`${t('admin.tax.companyCurrency')}: ${current.currency}`">
           <template #actions>

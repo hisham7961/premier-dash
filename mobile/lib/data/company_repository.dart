@@ -35,7 +35,8 @@ class CompanyRepository {
   /// Its places of work, closed ones included, and the warehouses one can stand for.
   Future<Json> places() => _api.get('$_company/establishments', query: {'history': '1'});
 
-  /// What it is registered for, what this reader may keep of it, and what was asked for and waits.
+  /// Whom it is registered with, those that ended included. `meta` says which of them this reader
+  /// keeps, and which changes wait for somebody else to agree.
   Future<Json> registrations() => _api.get('$_company/registrations', query: {'history': '1'});
 
   /// Who owns it, how much of it is accounted for, and who is behind the owners.
@@ -50,8 +51,8 @@ class CompanyRepository {
   /// Being formed, being closed, and what a bank was asked.
   Future<Json> lifecycle() => _api.get('$_company/lifecycle');
 
-  Future<List<Json>> successions() async =>
-      rowsOf((await _api.get('$_company/successions'))['data']);
+  /// Whose business passed to whom, and in `meta` the ways in which it can.
+  Future<Json> successions() => _api.get('$_company/successions');
 
   /// Everything that happened to it, newest first.
   Future<Json> timeline() => _api.get('$_company/timeline');
@@ -80,12 +81,29 @@ class CompanyRepository {
     (await _api.get('$_company/documents', query: {if (words.isNotEmpty) 'q': words}))['data'],
   );
 
+  // ─── Entering it ───
+
+  /// How far its record has been gone through, part by part, and what each part still lacks.
+  Future<Json> entering() => _data(_api.get('$_company/onboarding'));
+
+  /// Says of one part that it was gone through, or that it waits for something.
+  Future<Json> sayOfPart(String part, String state, {String? note}) =>
+      _data(_api.patch('$_company/onboarding', body: {'step': part, 'state': state, 'note': note}));
+
+  Future<Json> finishEntering() => _data(_api.post('$_company/onboarding/finish'));
+
   // ─── What is written ───
 
   Future<Json> changeParticulars(Json said) => _api.patch(_company, body: said);
 
+  /// Names an Odoo company as this one. Nothing is read from it before somebody confirms that.
+  Future<Json> linkCompany(int id) => _api.post('$_company/companies', body: {'company_id': id});
+
   /// Says that an Odoo company is this one.
   Future<Json> confirmCompany(int link) => _api.post('$_company/companies/$link/verify');
+
+  Future<Json> unlinkCompany(int link, String reason) =>
+      _api.delete('$_company/companies/$link', body: {'reason': reason});
 
   Future<Json> writeFact(Json said) => _api.post('$_company/facts', body: said);
   Future<Json> endFact(int id, Json said) => _api.post('$_company/facts/$id/end', body: said);
@@ -104,4 +122,62 @@ class CompanyRepository {
   Future<Json> changeRegistration(int id, Json said) =>
       _api.patch('$_company/registrations/$id', body: said);
   Future<Json> checkRegistration(int id) => _api.post('$_company/registrations/$id/verify');
+
+  // ─── Forming it, closing it, and who has it ───
+
+  Future<Json> openCase(Json said) => _api.post('$_company/lifecycle/cases', body: said);
+  Future<Json> giveUpCase(int id, Json said) =>
+      _api.post('$_company/lifecycle/cases/$id/give-up', body: said);
+  Future<Json> assignStep(int id, Json said) =>
+      _api.patch('$_company/lifecycle/stages/$id', body: said);
+  Future<Json> settleStep(int id, Json said) =>
+      _api.post('$_company/lifecycle/stages/$id/outcome', body: said);
+
+  /// Enters a planned company as one that exists.
+  Future<Json> promote(Json said) => _api.post('$_company/promotion', body: said);
+
+  Future<Json> askBank(Json said) => _api.post('$_company/bank-openings', body: said);
+  Future<Json> changeBankRequest(int id, Json said) =>
+      _api.patch('$_company/bank-openings/$id', body: said);
+  Future<Json> bankAnswered(int id, Json said) =>
+      _api.post('$_company/bank-openings/$id/answer', body: said);
+
+  Future<Json> transferShare(Json said) => _api.post('$_company/ownership/transfers', body: said);
+  Future<Json> succeed(Json said) => _api.post('$_company/successions', body: said);
+  Future<Json> takeBackSuccession(int id, Json said) =>
+      _api.post('$_company/successions/$id/withdraw', body: said);
+
+  // ─── What its bodies decide ───
+
+  String _act(int id, [String what = '']) => '$_company/governance-acts/$id$what';
+
+  /// The kinds of decision with the details each asks for, and the words a form chooses from.
+  Future<Json> decisionKinds() => _api.get('/legal/governance-act-kinds');
+
+  Future<Json> draftDecision(Json said) =>
+      _data(_api.post('$_company/governance-acts', body: said));
+  Future<Json> reviseDecision(int id, Json said) => _api.patch(_act(id), body: said);
+  Future<Json> discardDecision(int id) => _api.delete(_act(id));
+
+  /// Each of these needs a second person: the first request asks for it, and the second does it with
+  /// the number of what they agreed to.
+  Future<Json> askToRecord(int id) => _api.post(_act(id, '/recording'));
+  Future<Json> recordDecision(int id, int approval) =>
+      _api.post(_act(id, '/record'), body: {'approval_id': approval});
+  Future<Json> askToWithdraw(int id, Json said) => _api.post(_act(id, '/withdrawal'), body: said);
+  Future<Json> withdrawDecision(int id, int approval) =>
+      _api.post(_act(id, '/withdraw'), body: {'approval_id': approval});
+  Future<Json> askToAttest(int id, Json said) =>
+      _api.post(_act(id, '/registrations/attestation'), body: said);
+  Future<Json> attest(int id, int approval) =>
+      _api.post(_act(id, '/registrations/attest'), body: {'approval_id': approval});
+  Future<Json> askToWithdrawProof(int id, int proof, Json said) =>
+      _api.post(_act(id, '/registrations/$proof/withdrawal'), body: said);
+  Future<Json> withdrawProof(int id, int proof, int approval) =>
+      _api.post(_act(id, '/registrations/$proof/withdraw'), body: {'approval_id': approval});
+
+  /// Says that [successor] stands in the place of this one.
+  Future<Json> markReplaced(int id, int successor, Json said) =>
+      _api.post(_act(id, '/supersession'), body: {'successor_act_id': successor, ...said});
+  Future<Json> ledTo(int id, Json said) => _api.post(_act(id, '/outcome'), body: said);
 }

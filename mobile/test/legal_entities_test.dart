@@ -553,6 +553,46 @@ void main() {
       expect(page.says('excise_duty_2031'), isTrue);
     });
 
+    testWidgets('one for a tax that is withheld is on the list, and says why no more is', (
+      tester,
+    ) async {
+      final page = await part(
+        tester,
+        'registrations',
+        registrations: [
+          registrationWithheld(const {
+            'en': 'Seeing which tax it is for takes a permission you do not hold.',
+            'ar': 'تتطلب معرفة الضريبة المقصودة صلاحية لا تملكها.',
+          }),
+        ],
+        open: 'Tax registration',
+      );
+
+      page.inOrder([
+        'Tax registration',
+        'Withheld',
+        'Seeing which tax it is for takes a permission you do not hold.',
+      ]);
+      expect(page.says('null'), isFalse);
+      expect(page.says('Value added tax'), isFalse);
+    });
+
+    testWidgets('a tax number that is withheld is not said to be missing', (tester) async {
+      const why = 'Reading the tax number takes a permission you do not hold.';
+      const company = {
+        'tax_identification_number': null,
+        'tax_number_withheld_because': {'en': why, 'ar': why},
+      };
+      final page = await openCompany(
+        tester,
+        recordOf(company: company, sections: [sectionOf('identity', 'This part', 'unknown')]),
+        company: company,
+        then: ['This part'],
+      );
+
+      page.inOrder(['Tax number', why]);
+    });
+
     testWidgets('a registration nobody compared with its document is not drawn as settled', (
       tester,
     ) async {

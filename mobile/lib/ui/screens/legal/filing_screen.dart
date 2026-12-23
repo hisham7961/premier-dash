@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -510,7 +511,7 @@ class _Documents extends StatelessWidget {
             ),
           if (document['withheld'] == true)
             ProseText(
-              [said('withheld'), ?wordsIn(strings, document['withheld_because'])].join('. '),
+              [said('withheld'), ?saidOf(strings, document['withheld_because'])].join('. '),
               style: Theme.of(context).textTheme.bodySmall,
             )
           else if (document['download_url'] == null)
@@ -538,7 +539,7 @@ class _Documents extends StatelessWidget {
         if (documents.isEmpty) NothingYet(said('none')),
         for (final document in documents) row(document),
       ],
-      foot: switch (wordsIn(strings, one['document_needs'])) {
+      foot: switch (saidOf(strings, one['document_needs'])) {
         final why? => ProseText(
           said('needs', {'why': why}),
           style: Theme.of(context).textTheme.bodySmall,

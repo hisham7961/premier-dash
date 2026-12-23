@@ -234,7 +234,7 @@ List<TowerRow> paperRows(Strings strings, List<Json> papers) {
               ]),
             ),
             ends(paper),
-            _plain(wordsIn(strings, paper['withheld_because'])),
+            _plain(saidOf(strings, paper['withheld_because'])),
             // Whether a paper backs it is itself withheld from whoever may not read papers.
             if (evidence['state'] == 'none') _plain(strings('legal.tower.noPaper')),
             if (evidence['state'] == 'withheld')

@@ -291,7 +291,7 @@ class CashFlowController extends Controller
         [$problems, $asked] = $this->planned->decide($plan, $request->status(), $request->user(), $request->seenDigest(), $request->note());
 
         if ($problems !== []) {
-            return GateWords::refusal($problems, 'planning', $request->seenDigest(), $asked?->payload_digest);
+            return GateWords::refusal($problems, 'planning', $request->seenDigest(), $asked);
         }
 
         return response()->json([

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
@@ -210,7 +211,7 @@ class _Registrations extends StatelessWidget {
               ),
             if (!compared)
               NothingYet(
-                wordsIn(strings, meta['recorded_withheld_because']) ?? said('findings.withheld'),
+                saidOf(strings, meta['recorded_withheld_because']) ?? said('findings.withheld'),
               )
             else if (findings.isEmpty && unsaid.isEmpty)
               NothingYet(

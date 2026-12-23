@@ -195,41 +195,51 @@ void main() {
     // A company is read on the page that lists them, which opens on the one that is named.
     expect(without, ['LegalEntity']);
     expect(LegalModule.at('/legal/entities/41'), LegalModule.entities);
-    expect(
-      legalRecord(Uri.parse('/legal/entities/7/lifecycle'), auth, FiltersController()),
-      isNotNull,
-    );
+    for (final address in const [
+      '/legal/entities/7/lifecycle',
+      '/legal/onboarding/7',
+      '/legal/onboarding/7/ownership',
+    ]) {
+      expect(
+        legalRecord(Uri.parse(address), auth, FiltersController()),
+        isNotNull,
+        reason: address,
+      );
+    }
   });
 
-  testWidgets('figures worked out from rules open only for whoever may read them', (tester) async {
-    const everybody = [
-      '/legal/tax-position/reconciliation',
-      '/legal/other-taxes/withholding',
-      '/legal/tax-registrations/standing',
-      '/legal/tax-registrations/matters',
-    ];
+  testWidgets('a page about tax opens only for whoever holds each of its permissions', (
+    tester,
+  ) async {
+    const registrations = ['/legal/tax-registrations/standing', '/legal/tax-registrations/matters'];
+    const amounts = ['/legal/tax-position/reconciliation', '/legal/other-taxes/withholding'];
     const modelled = [
-      '/legal/tax-position/workings',
-      '/legal/tax-position/workings/5',
       '/legal/tax-position/alternatives',
       '/legal/tax-ledger/credits',
       '/legal/tax-ledger/provisions',
       '/legal/tax-ledger/results',
     ];
+    const workings = ['/legal/tax-position/workings', '/legal/tax-position/workings/5'];
     Future<List<String>> opened(List<String> permissions) async {
       final link = await reader(tester, permissions: permissions);
 
       return [
-        for (final address in [...everybody, ...modelled])
+        for (final address in [...registrations, ...amounts, ...modelled, ...workings])
           if (legalRecord(Uri.parse(address), signedIn, filters) != null && link(address) != null)
             address,
       ];
     }
 
-    expect(await opened(const ['legal.view']), everybody);
-    expect(await opened(const ['legal.view', 'legal.view_financial_exposure']), [
-      ...everybody,
+    expect(await opened(const ['legal.view']), isEmpty);
+    expect(await opened(const ['legal.view', 'tax.view_registrations']), registrations);
+    expect(await opened(const ['legal.view', 'legal.view_financial_exposure']), isEmpty);
+    expect(await opened(const ['legal.view', 'finance.view_tax', 'tax.view_exposure']), amounts);
+    const estimates = ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'];
+    expect(await opened(estimates), [...amounts, ...modelled]);
+    expect(await opened([...estimates, 'finance.view_tax']), [
+      ...amounts,
       ...modelled,
+      ...workings,
     ]);
   });
 
@@ -280,7 +290,7 @@ void main() {
         tester,
         LegalModule.overview,
         locale: locale,
-        permissions: const ['legal.view'],
+        permissions: const ['legal.view', 'tax.view_exposure'],
         page: (auth, chosen) {
           filters = chosen..setAvailable(const [harbour, saltmarsh], landing: const [1]);
           auth.api.readCompanies = () => chosen.companyIds;

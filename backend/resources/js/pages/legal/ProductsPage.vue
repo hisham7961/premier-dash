@@ -16,6 +16,7 @@ import PageSection from '../../components/PageSection.vue';
 import ProductTabs from '../../components/legal/products/ProductTabs.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
+import SeeToFirst from '../../components/legal/products/SeeToFirst.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
@@ -105,6 +106,8 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
         </p>
       </PageSection>
     </ResourceState>
+
+    <SeeToFirst />
 
     <PageSection :title="t('legal.products.all')" :subtitle="t('legal.products.allNote')">
       <FilterBar class="filters">

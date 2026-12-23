@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Sync;
+namespace App\Domain\Reconciliation;
 
 use App\Domain\Odoo\ServerIdentity;
 use App\Models\Company;

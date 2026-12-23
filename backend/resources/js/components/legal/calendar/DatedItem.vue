@@ -50,6 +50,7 @@ const fallsOn = computed(() => (props.entry.moved_from
         <template v-else>{{ title }}</template>
       </p>
       <p class="dated__line">{{ about }}</p>
+      <p v-if="entry.withheld_because" class="dated__line">{{ said(entry.withheld_because, locale) }}</p>
       <p v-if="entry.on === null && entry.because" class="dated__line">{{ isolateFigures(said(entry.because, locale)) }}</p>
       <p v-if="entry.holder" class="dated__line">{{ t('legal.calendar.heldBy', { name: asWritten(entry.holder.name) }) }}</p>
       <p v-if="fallsOn" class="dated__line dated__day">

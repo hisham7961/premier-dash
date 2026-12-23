@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\RecordPage;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
@@ -16,7 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * The day a licence or a registration stops covering the entity.
  *
- * It is called by its kind and never by its number, which belongs on the entity's own file.
+ * It is called by its kind and never by its number, which belongs on the entity's own file. Where the kind
+ * is a tax it says so, because not everybody who reads a calendar may be told which.
  */
 final class RegistrationDates implements DatedRecords
 {
@@ -67,6 +69,7 @@ final class RegistrationDates implements DatedRecords
             jurisdictionId: $held->jurisdiction_id === null ? null : (int) $held->jurisdiction_id,
             link: RecordPage::PAGES[LegalEntity::class].$held->legal_entity_id.'/who',
             settled: in_array($held->status, ['deregistered', 'expired'], true),
+            namesATax: LegalRegistrationKind::isTax((string) $held->kind),
         );
     }
 

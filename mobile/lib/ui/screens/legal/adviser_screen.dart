@@ -81,7 +81,7 @@ class AdviserScreen extends StatelessWidget {
             ),
             if (invitation['accepted_at'] case final at?)
               ProseText(t('acceptedAt', {'at': moment(at)}))
-            else if (const {'open', 'expired', 'withdrawn'}.contains(state))
+            else if (const {'open', 'expired', 'withdrawn', 'ended'}.contains(state))
               ProseText(t('$state', {'at': moment(invitation['expires_at'])})),
           ],
         ),

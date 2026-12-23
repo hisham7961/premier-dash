@@ -1,0 +1,188 @@
+/// What one person may do, read and decided on the phone: a decision about one permission keeps the
+/// others, one given for a company names it, and what an owner or an adviser may do is not decided
+/// here.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/models/user_admin.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/person_permissions_screen.dart';
+
+import 'legal_papers.dart' show Reading;
+import 'legal_screen.dart';
+
+const _at = '/admin/users/7';
+
+Json _permission(String key, String label, [Json over = const {}]) => {
+  'key': key,
+  'group': key.split('.').first,
+  'label': label,
+  'label_ar': '$label (بالعربية)',
+  'description': null,
+  'description_ar': null,
+  'sensitive': false,
+  'from_role': false,
+  'override': null,
+  'effective': false,
+  'inert': null,
+  'refines': <String>[],
+  'by_company': true,
+  'companies': <Json>[],
+  'source': 'none',
+  'conflict': false,
+  ...over,
+};
+
+final _held = [
+  _permission('finance.view', 'View finance', {
+    'from_role': true,
+    'effective': true,
+    'source': 'role',
+  }),
+  _permission('tax.view_exposure', 'View amounts of tax', {
+    'override': 'granted',
+    'effective': true,
+    'source': 'override',
+    'conflict': true,
+  }),
+  _permission('tax.prepare_returns', 'Prepare tax returns', {
+    'companies': [
+      {'id': 1, 'name': 'First Trading'},
+    ],
+    'source': 'companies',
+  }),
+  _permission('tax.export', 'Export tax', {'override': 'revoked', 'source': 'override'}),
+  _permission('tax.approve_returns', 'Approve tax returns'),
+];
+
+Future<LegalScreen> _open(WidgetTester tester, {Json who = const {}, List<Json>? rows}) =>
+    openLegalScreen(
+      tester,
+      LegalModule.overview,
+      permissions: const ['admin.view', 'admin.manage_users'],
+      page: (auth, filters) => PersonPermissionsScreen(
+        auth: auth,
+        person: AdminUser.from({'id': 7, 'name': 'Example colleague', ...who}),
+      ),
+      answers: {
+        '$_at/permissions': {
+          'data': {
+            'user': {
+              'id': 7,
+              'name': 'Example colleague',
+              'is_owner': false,
+              'from_outside': false,
+              'role': null,
+              ...who,
+            },
+            'permissions': rows ?? _held,
+            'reach': {
+              'companies': [
+                {'id': 1, 'name': 'First Trading'},
+                {'id': 2, 'name': 'Second Trading'},
+              ],
+              'connections': <Json>[],
+              'implicit': false,
+            },
+          },
+          'meta': {
+            'counts': {'total': 5, 'held': 2, 'sensitive': 0, 'overridden': 2, 'conflicts': 1},
+            'groups': ['finance', 'tax'],
+            'grantable': ['finance.view', 'tax.approve_returns'],
+            'note': null,
+            'note_ar': null,
+          },
+        },
+        '$_at/company-permissions': {
+          'data': {'user': <String, dynamic>{}, 'grants': <Json>[]},
+          'meta': {
+            'can_give': [
+              {
+                'key': 'tax.approve_returns',
+                'label': 'Approve tax returns',
+                'label_ar': 'اعتماد الإقرارات',
+                'companies': [
+                  {'id': 2, 'name': 'Second Trading'},
+                ],
+              },
+            ],
+          },
+        },
+        'PATCH $_at': {
+          'data': {'id': 7, 'name': 'Example colleague'},
+        },
+        'POST $_at/company-permissions': (201, {'data': <Json>[]}),
+      },
+    );
+
+void main() {
+  testWidgets('a decision about one permission is sent with every earlier one', (tester) async {
+    final page = await _open(tester);
+
+    await page.tap('Tax');
+    expect(page.says('Only for First Trading'), isTrue);
+
+    await page.tap('Approve tax returns');
+    await page.tap('For this person');
+    await page.tap('Always allow');
+    await page.tap('Save changes');
+
+    // What the role answers for, and what was given for one company, is no decision and is not sent.
+    expect(page.last(_at).body, {
+      'permission_overrides': [
+        {'key': 'tax.view_exposure', 'granted': true},
+        {'key': 'tax.export', 'granted': false},
+        {'key': 'tax.approve_returns', 'granted': true},
+      ],
+    });
+  });
+
+  testWidgets('a permission the reader does not hold is not theirs to give', (tester) async {
+    final page = await _open(tester);
+
+    await page.tap('Tax');
+    await page.tap('Prepare tax returns');
+    await page.tap('For this person');
+
+    expect(page.lines, contains('Always deny'));
+    expect(page.lines, isNot(contains('Always allow')));
+  });
+
+  testWidgets('one is given for the only company it may be given for', (tester) async {
+    final page = await _open(tester);
+
+    await page.tap('Give one for some companies');
+    await page.tap('Permission');
+    await page.tap('Approve tax returns');
+    await page.enter('What it is for', 'Approves the returns of this company.');
+    await page.tap('Give it');
+
+    final sent = page.last('$_at/company-permissions').body! as Map;
+    expect(sent['permission'], 'tax.approve_returns');
+    expect(sent['company_ids'], [2]);
+    expect(sent['purpose'], 'Approves the returns of this company.');
+  });
+
+  testWidgets('what an owner or an adviser may do is read, and decided elsewhere', (tester) async {
+    for (final (who, words) in const [
+      ({'is_owner': true}, 'The owner holds everything'),
+      ({'from_outside': true}, 'Their engagements decide this'),
+    ]) {
+      final page = await _open(
+        tester,
+        who: who,
+        rows: [
+          _permission('tax.view_exposure', 'View amounts of tax', {'effective': true}),
+        ],
+      );
+      expect(page.says(words), isTrue);
+      expect(page.says('Give one for some companies'), isFalse);
+
+      await page.tap('Tax');
+      expect(page.says('Allowed'), isTrue);
+      await page.tap('View amounts of tax');
+      expect(page.says('Save changes'), isFalse, reason: words);
+    }
+  });
+}
