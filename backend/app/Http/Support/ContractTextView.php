@@ -37,7 +37,7 @@ final readonly class ContractTextView
 {
     public const WORDS = 'legal_contracts';
 
-    private const ALWAYS_WITH = [...ContractStanding::WITH, 'latestVersion.writer:id,name,deleted_at', 'templateVersion.text:id,legal_entity_id,title,title_ar'];
+    private const ALWAYS_WITH = [...ContractStanding::WITH, 'latestVersion.writer:id,name,deleted_at', 'templateVersion.text:id,legal_entity_id,title,title_ar', 'officerItem'];
 
     /** What a list has to load with its rows. */
     public const LISTED_WITH = [...self::ALWAYS_WITH, 'record:id,legal_entity_id,module_key,kind,label,label_ar'];
@@ -120,7 +120,7 @@ final readonly class ContractTextView
             'version_in_use' => $inUse === null ? null : (int) $inUse->version,
             'open_places' => (int) $latest?->open_places,
             'by_model' => (int) $latest?->by_model,
-            'written_by' => $latest?->writer?->name,
+            ...self::whoWrote($text, $latest),
             'written_at' => $latest?->written_at?->toIso8601String(),
             'template' => $text->templateVersion === null ? null : [
                 'id' => (int) $text->templateVersion->legal_contract_text_id,
@@ -147,12 +147,13 @@ final readonly class ContractTextView
 
         return [
             ...$this->row($text, $reader),
+            'from_the_officer' => OfficerTrace::of('contract_text', (int) $text->id),
             ...($latest === null ? [] : $this->said($text, $latest, $reader)),
             // What is on record by now for the places that are still open.
             'on_record' => $writes && $text->isDraft() ? $this->onRecord($text, $latest, $reader) : [],
             'in_the_way' => $text->ended_at === null ? Refusal::notes($this->texts->unfinished($text), self::WORDS) : [],
             'approval' => $this->approval($text, $reader),
-            'versions' => $text->versions->sortByDesc('version')->map(fn (LegalContractTextVersion $one): array => $this->versionInAList($one))->values()->all(),
+            'versions' => $text->versions->sortByDesc('version')->map(static fn (LegalContractTextVersion $one): array => self::versionInAList($text, $one))->values()->all(),
             // The newest paper there is, which can be of an earlier version than the words above.
             'paper' => $printed === null ? null : [...(array) self::paperOf($printed->paper), 'of_version' => (int) $printed->version],
             'may_make_its_paper' => $writes && $text->isDraft() && $latest->legal_document_id === null,
@@ -160,7 +161,7 @@ final readonly class ContractTextView
             'ended_at' => $text->ended_at?->toIso8601String(),
             'ended_by' => $text->ender?->name,
             'ended_because' => $names && $latest?->erased_at === null ? $text->ended_because : null,
-            'made_by' => $text->creator?->name,
+            'made_by' => $text->isTheOfficers() ? null : $text->creator?->name,
             'may_write' => $writes,
             'rules' => $writes ? array_values($this->clauses->rulesOf($entity)) : [],
             'model' => $writes ? ['can_be_asked' => $why === null, 'why_not' => $why] : null,
@@ -170,7 +171,7 @@ final readonly class ContractTextView
     /** @return array<string, mixed> an earlier version, as it was written */
     public function version(LegalContractText $text, LegalContractTextVersion $version, User $reader): array
     {
-        return $this->versionInAList($version->loadMissing(['writer:id,name,deleted_at', 'approval']))
+        return self::versionInAList($text, $version->loadMissing(['writer:id,name,deleted_at', 'approval']))
             + $this->said($text->loadMissing(['legalEntity', 'record']), $version, $reader);
     }
 
@@ -271,14 +272,26 @@ final readonly class ContractTextView
         return $said;
     }
 
+    /**
+     * Whoever wrote a version. Of a draft the officer drew up the first is its own, and each later one is a person's.
+     *
+     * @return array{written_by: ?string, by_the_officer: bool}
+     */
+    private static function whoWrote(LegalContractText $text, ?LegalContractTextVersion $version): array
+    {
+        $itsOwn = (int) $version?->version === 1 && $text->isTheOfficers();
+
+        return ['written_by' => $itsOwn ? null : $version?->writer?->name, 'by_the_officer' => $itsOwn];
+    }
+
     /** @return array<string, mixed> */
-    private function versionInAList(LegalContractTextVersion $version): array
+    private static function versionInAList(LegalContractText $text, LegalContractTextVersion $version): array
     {
         return [
             'version' => (int) $version->version,
             'how' => (string) $version->how,
             'how_label' => Words::name(self::WORDS.'.how.'.$version->how),
-            'written_by' => $version->writer?->name,
+            ...self::whoWrote($text, $version),
             'written_at' => $version->written_at?->toIso8601String(),
             'open_places' => (int) $version->open_places,
             'by_model' => (int) $version->by_model,

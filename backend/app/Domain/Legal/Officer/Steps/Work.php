@@ -10,6 +10,7 @@ use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OfficerWords;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
@@ -31,7 +32,7 @@ final class Work implements OfficerStep
 
     public const RENEWAL_DAYS_AHEAD = 45;
 
-    public function __construct(private readonly TaskBoard $board) {}
+    public function __construct(private readonly TaskBoard $board, private readonly TaskTrail $trail) {}
 
     public function key(): string
     {
@@ -138,7 +139,14 @@ final class Work implements OfficerStep
                 $turn->couldNot($problem);
             }
 
-            return $task === null ? null : (int) $task->id;
+            // Somebody may have opened the same work since it was looked for. Theirs is not this run's.
+            if ($task === null || ! $task->wasRecentlyCreated) {
+                return null;
+            }
+
+            $this->trail->opened($task, $turn->by);
+
+            return (int) $task->id;
         });
 
         if ($made !== null && ! $holds) {

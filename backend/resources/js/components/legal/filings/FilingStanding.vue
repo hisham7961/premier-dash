@@ -78,7 +78,8 @@ const facts = computed(() => [
     { key: 'form', label: t('legal.filing.form'), value: inLocale(props.one, 'form', locale.value) ?? props.one.form_code ?? t('legal.filing.noForm') },
     { key: 'reference', label: t('legal.filing.reference'), value: last.value?.reference },
     { key: 'books', label: t('legal.filing.books'), value: inLocale(props.one, 'company', locale.value) },
-    { key: 'opened', label: t('legal.filing.opened'), value: t('legal.filing.openedBy', { date: day(props.one.opened_at), name: asWritten(props.one.opened_by) }), sentence: true },
+    // Nobody is named where the legal officer opened it. Its mark stands beside this.
+    { key: 'opened', label: t('legal.filing.opened'), value: props.one.opened_by ? t('legal.filing.openedBy', { date: day(props.one.opened_at), name: asWritten(props.one.opened_by) }) : day(props.one.opened_at), sentence: true },
 ].filter(Boolean));
 
 /** Its system answered something this platform could not take for a decision, and nobody has recorded what it says. */

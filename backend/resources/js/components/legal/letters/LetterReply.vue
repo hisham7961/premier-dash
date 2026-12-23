@@ -44,7 +44,7 @@ function read(one) {
 watch(() => latest.value?.version, () => { older.value = null; });
 
 const number = (value) => formatNumber(value, { locale: locale.value });
-const versionName = (one) => t('legal.letter.reply.version', { n: number(one.version), who: named(one.author), when: formatDate(one.authored_at, locale.value) });
+const versionName = (one) => t('legal.letter.reply.version', { n: number(one.version), who: one.by_the_officer ? t('legal.officer.mark.itself') : named(one.author), when: formatDate(one.authored_at, locale.value) });
 const state = computed(() => [
     shown.value.gaps > 0 && tn('legal.letter.reply.gaps', shown.value.gaps),
     shown.value.unsupported > 0 && tn('legal.letter.reply.unsupported', shown.value.unsupported),

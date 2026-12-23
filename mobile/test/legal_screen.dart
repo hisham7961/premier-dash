@@ -105,6 +105,23 @@ Map<String, dynamic> signedIn({
   },
 };
 
+/// What a record the legal officer made says of that, as every kind of record carries it.
+Map<String, dynamic> fromTheOfficer({
+  Map<String, String> because = const {
+    'code': 'letters',
+    'en': 'Letters to answer',
+    'ar': 'خطابات تنتظر الرد',
+  },
+  Map<String, String> standsAs = const {'code': 'draft', 'en': 'Draft', 'ar': 'مسودة'},
+}) => {
+  'part': const {'code': 'made', 'en': 'Made', 'ar': 'أنشأه'},
+  'stands_as': standsAs,
+  'because': because,
+  'rests_on': null,
+  'at': '2026-12-20T08:00:00+00:00',
+  'run': const {'id': 5, 'to': '/legal/officer/runs/5?entity=1'},
+};
+
 /// `GET /legal/choices/view`: the places and the activities a register can be narrowed to.
 Map<String, dynamic> legalChoices() => {
   'data': {

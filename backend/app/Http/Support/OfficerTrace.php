@@ -9,6 +9,10 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Models\LegalOfficerItem;
 use App\Models\LegalOfficerRun;
+use App\Models\LegalOfficerStep;
+use App\Models\Task;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * How something the legal officer made came to be there: in which run, under which entry of the list of
@@ -51,23 +55,56 @@ final class OfficerTrace
                 continue;
             }
 
-            $rests = $item->rests_on_kind === null ? null : LegalRecords::get((string) $item->rests_on_kind);
-            $traces[(int) $item->record_id] = [
-                'part' => OfficerWords::of('part', (string) $item->part),
-                'stands_as' => $item->stands_as === null ? null : OfficerWords::of('stands_as', (string) $item->stands_as),
-                // The entry of the list, what the list said of it then, and what it was doing at the time.
-                'operation' => OfficerWords::of('operation', (string) $step->operation),
-                'class' => OfficerWords::of('class', (string) $step->autonomy),
-                'because' => OfficerWords::of('step', (string) $step->step),
-                'rests_on' => $rests === null ? null : ['en' => $rests->label, 'ar' => $rests->labelAr],
-                'at' => $item->created_at?->toIso8601String(),
-                'run' => [
-                    'id' => (int) $item->legal_officer_run_id,
-                    'to' => RecordPage::PAGES[LegalOfficerRun::class].$item->legal_officer_run_id.'?entity='.$item->legal_entity_id,
-                ],
-            ];
+            $traces[(int) $item->record_id] = self::said($step, (string) $item->part, $item->stands_as, $item->rests_on_kind, $item->created_at);
+        }
+
+        return $kind === 'task' ? $traces + self::openedByTheReview(array_diff($ids, array_keys($traces))) : $traces;
+    }
+
+    /**
+     * Work the month's review opened. The review goes on after the run that began it has ended, so its work stands
+     * in no line of that run, and names the run itself.
+     *
+     * @param  array<int>  $ids
+     * @return array<int, array<string, mixed>>
+     */
+    private static function openedByTheReview(array $ids): array
+    {
+        $traces = [];
+
+        foreach (Task::query()
+            ->whereKey($ids)
+            ->where('origin', '=', Task::BY_THE_OFFICER)
+            ->with(['officerRun.steps' => static fn (HasMany $steps): HasMany => $steps->where('step', '=', 'review')])
+            ->get() as $task) {
+            $step = $task->officerRun?->steps->first();
+
+            if ($step !== null) {
+                $traces[(int) $task->id] = self::said($step, LegalOfficerItem::MADE, LegalOfficerItem::AS_OPEN_WORK, null, $task->created_at);
+            }
         }
 
         return $traces;
+    }
+
+    /** @return array<string, mixed> */
+    private static function said(LegalOfficerStep $step, string $part, ?string $standsAs, ?string $restsOn, ?DateTimeInterface $at): array
+    {
+        $rests = $restsOn === null ? null : LegalRecords::get($restsOn);
+
+        return [
+            'part' => OfficerWords::of('part', $part),
+            'stands_as' => $standsAs === null ? null : OfficerWords::of('stands_as', $standsAs),
+            // The entry of the list, what the list said of it then, and what it was doing at the time.
+            'operation' => OfficerWords::of('operation', (string) $step->operation),
+            'class' => OfficerWords::of('class', (string) $step->autonomy),
+            'because' => OfficerWords::of('step', (string) $step->step),
+            'rests_on' => $rests === null ? null : ['en' => $rests->label, 'ar' => $rests->labelAr],
+            'at' => $at?->format(DateTimeInterface::ATOM),
+            'run' => [
+                'id' => (int) $step->legal_officer_run_id,
+                'to' => RecordPage::PAGES[LegalOfficerRun::class].$step->legal_officer_run_id.'?entity='.$step->legal_entity_id,
+            ],
+        ];
     }
 }
