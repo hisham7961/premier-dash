@@ -319,7 +319,7 @@ class ChangeBadge extends StatelessWidget {
     if (!figure.isAvailable) {
       return Text(
         strings('metric.unavailable'),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
       );
     }
 
