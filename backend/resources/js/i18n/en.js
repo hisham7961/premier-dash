@@ -3171,7 +3171,7 @@ export default {
                 align: 'Where it stands in its room',
                 aligns: { left: 'At the start', right: 'At the end' },
                 filling: 'What fills the rest',
-                fillingHint: 'One character, such as 0. A space where this is empty.',
+                fillingHint: 'One character, such as 0. A space where this is empty. A number filled with noughts is put on the right.',
                 longest: 'The most characters it may have',
                 cut: 'Words that are longer are cut',
                 without: 'Where there is nothing to write',

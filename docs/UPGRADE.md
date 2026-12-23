@@ -442,6 +442,23 @@ what somebody asks for.
 - **Redacted copies that were made before** stay as they are. One that is to go out again is better made anew: a
   passage is found in more ways of writing it now, and the finished copy is read back in the same way.
 
+### Papers, documents for an authority, and the key
+
+- **Documents for an authority made before the upgrade.** Where a layout or a taxonomy puts a number or a name
+  on record beside the lines, a document from before cannot say what stood in it. A filing that is not handed in
+  yet asks for such a document once more, and for its review and approval with it. What was handed in stays as it is.
+- **Layouts that were approved before.** One that fills a place with a number in it with noughts after the number,
+  or with another figure or sign, makes no file and says which place. A new version of it puts the number on the
+  right, or fills with spaces, and is approved as any other.
+- **A sending that had no answer** keeps its filing from being sent again until its task is closed by whoever
+  found out what became of it. Whoever approves the next sending is told of the first.
+- **Papers read before.** A page nobody could unpack, and a table that was cut, are named once the paper is read
+  again, on its page. Until then its text says what it said.
+- **Papers held by the virus check** give their words to nobody while they wait, not on the page a copy is made
+  from and not to the assistant. Where many wait, `premier:scan-files` goes round every five minutes.
+- **The key.** `premier:reencrypt --check` looks at the files themselves and at those no record names, so it may
+  count more than it did. Run it once after the upgrade, before an older key is taken away: RUNBOOK §8.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new

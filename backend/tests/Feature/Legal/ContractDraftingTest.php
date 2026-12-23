@@ -169,8 +169,21 @@ final class ContractDraftingTest extends TestCase
         $this->on($draft['id'], 'places', ['based_on_version' => 2])->assertOk()->assertJsonPath('data.open_places', 0);
         $this->on($draft['id'], 'approval-request')->assertUnprocessable()->assertJsonPath('problems', ['by_a_model']);
 
+        // Taken out and put in again they are the model's words still, in the next version or in a later one.
+        $save = fn (int $on, array $clauses): array => $this->on($draft['id'], 'versions', ['based_on_version' => $on, 'clauses' => array_values($clauses)])->assertOk()->json('data');
+        $clauses = $this->read($draft['id'])['clauses'];
+        $sent = static fn (array $clause): array => array_intersect_key($clause, array_flip(['key', 'heading', 'heading_ar', 'text', 'text_ar']));
+        $bare = [...array_map($sent, $clauses), 1 => array_diff_key($sent($clauses[1]), ['key' => null])];
+        $bare[0]['heading'] = 'Another heading';
+        self::assertSame(1, $save(3, $bare)['by_model']);
+        self::assertSame(0, $save(4, array_diff_key($bare, [1 => null]))['by_model']);
+        $back = $save(5, $bare);
+        self::assertSame([1, 'model'], [$back['by_model'], $back['clauses'][1]['by']]);
+        $key = $back['clauses'][1]['key'];
+        $this->on($draft['id'], 'approval-request')->assertUnprocessable()->assertJsonPath('problems', ['by_a_model']);
+
         // Somebody who read it makes it the company's own, and it stays said where it came from.
-        $taken = $this->on($draft['id'], 'wording-accepted', ['based_on_version' => 3, 'clause' => $key])->assertOk()->json('data.clauses.1');
+        $taken = $this->on($draft['id'], 'wording-accepted', ['based_on_version' => 6, 'clause' => $key])->assertOk()->json('data.clauses.1');
         self::assertSame(['person', 'synthetic-model', $this->writer->name], [$taken['by'], $taken['model'], $taken['taken_over_by']]);
         $this->on($draft['id'], 'approval-request')->assertCreated();
     }
