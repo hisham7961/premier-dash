@@ -304,6 +304,8 @@ final class FilingSubmissions
                 $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
                 // An answer of its system that nobody could take for a decision is a paper of its own.
                 $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && $heard === null && $submission->heard === [] ? 'evidence_not_named' : null,
+                // And it is no paper for the opposite of what it says.
+                $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && $heard === null && self::saysOtherwise($submission->lastHeard(), $input['outcome']) ? 'its_system_said_otherwise' : null,
                 $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,
             ]));
 
@@ -406,6 +408,18 @@ final class FilingSubmissions
     {
         // The database keeps the keys in an order of its own.
         return $before !== null && array_diff_key($before, ['at' => true]) == array_diff_key($now, ['at' => true]);
+    }
+
+    /**
+     * Whether the last thing its system answered names the other decision. A word nobody here knows names none.
+     *
+     * @param  array<string, mixed>|null  $heard
+     */
+    private static function saysOtherwise(?array $heard, string $outcome): bool
+    {
+        $said = $heard['outcome'] ?? null;
+
+        return in_array($said, LegalFilingSubmission::OUTCOMES, true) && $said !== $outcome;
     }
 
     private static function isADay(mixed $said): bool
