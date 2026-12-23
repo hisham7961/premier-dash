@@ -232,11 +232,11 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 |---|---|
 | `php artisan premier:health` | `database and redis are reachable` |
 | `php artisan horizon:status` | `Horizon is running.` With Docker: `compose exec worker` |
-| `php artisan horizon:supervisors` | Five, each `running`: sync, notifications, exports, **legal** and default. The lane `legal` is new. An old unit file or an old worker that goes on running does not serve it, and then nothing in the legal centre is ever worked out |
+| `php artisan horizon:supervisors` | One line for each group of workers in section 5 of [LIMITS.md](../LIMITS.md), each `running`. **legal** is new. An old unit file or an old worker that goes on running does not serve it, and then nothing in the legal centre is ever worked out |
 | `php artisan schedule:list` | About forty lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
 | `php artisan premier:heartbeat --check` | How many seconds ago the clock ran. Answers 1 where it has stopped |
 | `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
-| `php artisan queue:monitor redis:sync,redis:notifications,redis:exports,redis:legal,redis:default` | `legal` goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
+| `php artisan queue:monitor redis:legal` | It goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
 | `php artisan premier:check-audit-trail` | `Nothing in the audit log was changed or removed.` The entries from before the upgrade are counted as such |
 | `php artisan premier:seal-files --check` | How many stored files are from before every stored file was encrypted. They stay readable. `php artisan premier:seal-files` encrypts them, once there is a backup, while people work. Do it when you are sure that you stay: the old release does not open what it has encrypted (7) |
 | `php artisan odoo:status --all` | For each account `Synchronises: yes`, also for one that was being read before, or `NO` with the step it stands at: see 5.1 |
