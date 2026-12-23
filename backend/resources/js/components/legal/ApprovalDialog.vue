@@ -27,7 +27,7 @@ import UiInput from '../UiInput.vue';
 import UiModal from '../UiModal.vue';
 import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../figureText.js';
-import { legal as api } from '../../api/endpoints.js';
+import { legal } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
@@ -37,13 +37,15 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** The number of the request to read, or null while the dialog is closed. */
     approval: { type: Number, default: null },
+    /** Where it is read and decided. A change of tax settings is reached outside the center as well. */
+    desk: { type: Object, default: () => legal },
 });
 const emit = defineEmits(['close', 'decided']);
 
 const { t, locale } = useI18n();
 const { busy, refusals, run, forget } = useAct();
 
-const detail = useResource((signal) => api.approval(props.approval, signal));
+const detail = useResource((signal) => props.desk.approval(props.approval, signal));
 const request = computed(() => detail.data.value?.data ?? null);
 const note = ref('');
 const qualification = ref('');
@@ -85,10 +87,10 @@ const about = computed(() => {
 });
 
 const decisions = {
-    approve: (row) => api.approveRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined, qualification: qualification.value || undefined }),
-    reject: (row) => api.rejectRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined }),
-    withdraw: (row) => api.withdrawRequest(row.id, { note: note.value || undefined }),
-    takeBack: (row) => api.takeBackApproval(row.id, note.value),
+    approve: (row) => props.desk.approveRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined, qualification: qualification.value || undefined }),
+    reject: (row) => props.desk.rejectRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined }),
+    withdraw: (row) => props.desk.withdrawRequest(row.id, { note: note.value || undefined }),
+    takeBack: (row) => legal.takeBackApproval(row.id, note.value),
 };
 async function decide(how) {
     doing.value = how;

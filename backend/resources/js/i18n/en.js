@@ -3254,6 +3254,7 @@ export default {
             conditions: 'Conditions',
         },
         timeline: {
+            taxesLeftOut: 'Tax registrations are left out here. {why}',
             title: 'Everything that happened',
             none: 'Nothing is on record yet.',
             noDate: 'No date',
@@ -4048,6 +4049,10 @@ export default {
             refused: 'This decision was not recorded:',
             needsSomebodyElse: 'This one needs a second person. You asked for it, so somebody else decides it.',
             youPreparedIt: 'You prepared this, so somebody else has to decide it.',
+            changes: {
+                title: 'Waiting for approval',
+                note: 'Nothing below has changed yet. Each change takes effect once somebody else who may approve it agrees.',
+            },
             notYours: 'Deciding this needs an authority you do not hold.',
             takeBack: 'Take the approval back',
             takeBackBody: 'It stops counting at once. What was approved, and why it was taken back, stays on the record.',
@@ -7322,6 +7327,7 @@ export default {
             change: 'Change',
             changeOf: 'Change {part}',
             changeBody: 'What is decided for a company holds before what is decided for its place, and that before what is decided for everybody.',
+            waitsFor: 'This register is turned off or on once somebody else who may approve changes to tax settings agrees to it.',
             why: 'Why',
             whyHint: 'Everybody who opens this register reads it, so name no other company in it.',
             whyRecorded: 'Why: {reason}',
@@ -12347,6 +12353,8 @@ export default {
             registeredFrom: 'Registered from',
             registeredUntil: 'Registered until',
             reportsVisible: 'Tax reports visible',
+            waitsFor: 'A change here takes effect once somebody else who may approve changes to tax settings agrees to it.',
+            notShown: 'Not shown here: {companies}. {why}',
             kept: {
                 title: 'On record about its tax',
                 kind: 'Registration now',

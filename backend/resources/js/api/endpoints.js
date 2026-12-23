@@ -479,6 +479,13 @@ export const tax = {
     consistency: (params) => api.get('/tax/consistency', { params }),
     updateSettings: (company, payload) => api.put(`/tax/settings/${company}`, payload),
     assignCategory: (taxId, payload) => api.put(`/tax/taxes/${taxId}/category`, payload),
+    /** A change that waits, read and decided by whoever works with tax and not in the compliance center. */
+    changes: {
+        approval: (id, signal) => api.get(`/tax/changes/${id}`, { signal }),
+        approveRequest: (id, payload) => api.post(`/tax/changes/${id}/approval`, payload),
+        rejectRequest: (id, payload) => api.post(`/tax/changes/${id}/refusal`, payload),
+        withdrawRequest: (id, payload) => api.post(`/tax/changes/${id}/withdrawal`, payload),
+    },
 };
 
 /*

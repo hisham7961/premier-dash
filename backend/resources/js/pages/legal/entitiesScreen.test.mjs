@@ -7,7 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
+import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, registrations, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 import { money, unavailable } from '../../testing/legal.mjs';
@@ -174,7 +174,7 @@ test('a licence that ends soon, one that ended, and a record nobody checked are 
 });
 
 test('how often a return is due is never guessed', async () => {
-    const read = (row) => visit('/legal/entities/1/who', recordOf({ '/registrations': { data: [row] } }));
+    const read = (row) => visit('/legal/entities/1/who', recordOf({ '/registrations': registrations([row]) }));
 
     const unknown = await read(registration());
     assert.match(unknown, /Nobody has said how often/);
@@ -183,14 +183,28 @@ test('how often a return is due is never guessed', async () => {
 });
 
 test('a registration nobody compared with its document is not drawn as settled', async () => {
-    const answers = recordOf({ '/registrations': { data: [
+    const answers = recordOf({ '/registrations': registrations([
         registration(), registration({ kind_name: { name: 'Withholding tax', name_ar: null }, verified_at: '2026-05-01T08:00:00Z', verified_by: 'Second clerk' }),
         registration({ kind_name: { name: 'Customs', name_ar: null }, status: 'suspended', status_name: { name: 'Suspended', name_ar: 'موقوف' } }),
-    ] } });
+    ]) });
 
     await visit('/legal/entities/1/who', answers, {}, (page) => {
         const said = tones(page);
         assert.deepEqual([said['Active, not checked'], said.Active, said.Suspended], ['neutral', 'positive', 'warning']);
+    });
+});
+
+test('a registration for a tax is kept by whoever may keep those, and withheld from whoever may not see them', async () => {
+    const licence = () => registration({ kind: 'trade_licence', kind_name: { name: 'Trade licence', name_ar: null }, is_tax: false });
+    const why = { en: 'It needs the permission “View tax registrations and settings”.', ar: 'يحتاج إلى صلاحية «عرض التسجيلات والإعدادات الضريبية».' };
+    const masked = Object.fromEntries(Object.keys(registration()).map((key) => [key, null]));
+    const change = (page) => page.all('button').filter((button) => button.text() === 'Change').length;
+
+    await visit('/legal/entities/1/who', recordOf({ '/registrations': registrations([registration(), licence()], { may: { keep: false, keep_taxes: true } }) }), { permissions: READER }, (page) => assert.equal(change(page), 1));
+    await visit('/legal/entities/1/who', recordOf({ '/registrations': registrations([{ ...masked, id: 4, is_tax: true, kind_is_known: true, kind_name: { name: 'Tax registration', name_ar: 'تسجيل ضريبي' }, masked: true, withheld_because: why }], { may: { keep: true, keep_taxes: false }, taxes_withheld_because: why }) }), { permissions: READER }, (page) => {
+        assert.match(page.text(), /Tax registration[\s\S]*Withheld[\s\S]*View tax registrations and settings/);
+        assert.doesNotMatch(page.text(), /Nobody has said how often/, 'withheld is not the same as unknown');
+        assert.equal(change(page), 0);
     });
 });
 
@@ -453,7 +467,7 @@ test('a registration that moves to another country leaves its authority behind',
     const authority = { id: 8, code: 'EXA', name: 'Example Tax Authority', name_ar: null };
     const held = registration({ authority_id: 8, authority });
     const answers = {
-        ...recordOf({ '/registrations': { data: [held] }, [`PATCH /legal/entities/1/registrations/${held.id}`]: { data: held } }),
+        ...recordOf({ '/registrations': registrations([held]), [`PATCH /legal/entities/1/registrations/${held.id}`]: { data: held } }),
         '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates')] },
         '/legal/jurisdictions/1': { data: { authorities: [authority] } },
         '/legal/jurisdictions/2': { data: { authorities: [] } },
@@ -537,7 +551,7 @@ test('a day the record itself holds is not mistaken for the day it changed', asy
 
 test('somebody who only reads is offered nothing to write', async () => {
     const facts = [fact('registered_address', { address: 'Example Street 1' })];
-    const answers = recordOf({ facts, '/establishments': { data: [place()], meta: { warehouses: [] } }, '/registrations': { data: [registration()] } });
+    const answers = recordOf({ facts, '/establishments': { data: [place()], meta: { warehouses: [] } }, '/registrations': registrations([registration()], { may: { keep: false, keep_taxes: false } }) });
     const text = await visit('/legal/entities/1/who', answers, { permissions: READER });
 
     for (const act of ['Add', 'Change', 'End this', 'Set aside', 'Mark as checked', 'Close this place', 'Separate', 'Fill in what is missing']) {

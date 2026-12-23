@@ -18,6 +18,7 @@ import MetricTile from '../components/MetricTile.vue';
 import MetricNotes from '../components/MetricNotes.vue';
 import UiCard from '../components/UiCard.vue';
 import MoneyText from '../components/MoneyText.vue';
+import OpenableLink from '../components/legal/OpenableLink.vue';
 import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
@@ -283,6 +284,8 @@ watch(() => filters.query, () => load(), { deep: true });
                 tone="neutral"
                 :label="meta.tax_basis === 'including_tax' ? t('filters.includingTax') : t('filters.excludingTax')"
             />
+            <!-- The way in for whoever works with tax and has nothing to do in the compliance center. -->
+            <OpenableLink class="page__go" :to="{ name: 'legal.tax' }">{{ t('admin.tax.title') }}</OpenableLink>
         </p>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
@@ -298,6 +301,7 @@ watch(() => filters.query, () => load(), { deep: true });
     margin: 0;
     color: var(--text-muted);
 }
+.page__go { color: var(--brand-ink); }
 
 .heading { margin: 0 0 10px; }
 .slowest__name { font-weight: 600; }

@@ -7,6 +7,7 @@
  */
 import { ref } from 'vue';
 import { formatList } from '../lib/format.js';
+import { inLocale } from '../lib/bilingual.js';
 import { notChosen, openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
 import { refusedFields } from '../lib/refusals.js';
 import { useAct } from './useAct.js';
@@ -48,7 +49,10 @@ export function useForm(form) {
             return null;
         }
 
-        if (form.said) useUiStore().toast(form.said, 'success');
+        // A change that waits for somebody else has not happened, so it is never called saved.
+        const waits = answer?.meta?.waits;
+        if (waits) useUiStore().toast(inLocale(waits, 'text', locale.value), 'info');
+        else if (form.said) useUiStore().toast(form.said, 'success');
 
         return { answer };
     }

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Governance\BankOpenings;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\Promotion;
 use App\Domain\Legal\Profile\ChangeLog;
+use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Http\Support\EntityActs;
 use App\Http\Support\EntityLifecycle;
 use App\Http\Support\Refusal;
@@ -140,7 +143,15 @@ class EntityLifecycleController extends EntityRecordController
     /** The planned company is registered: its registrar's paper is on file and a second person agreed. */
     public function promote(Request $request, int $entity): JsonResponse
     {
-        [$promoted, $problems, $moved] = $this->promotion->promote($entity, $request->all(), $this->actor($request));
+        [$row, $by, $given] = [$this->reach($entity), $this->actor($request), $request->all()];
+
+        // The number a tax authority gave it is written by whoever manages tax registrations, here as well.
+        if ($row !== null && $request->filled('tax_identification_number') && RegistrationChanges::movesTheNumber($row, $given)
+            && ! $by->hasPermission(Permissions::TAX_MANAGE_REGISTRATIONS)) {
+            throw MissingPermission::of(Permissions::TAX_MANAGE_REGISTRATIONS, $by);
+        }
+
+        [$promoted, $problems, $moved] = $this->promotion->promote($entity, $given, $by);
 
         if ($promoted === null) {
             return $this->refused($problems);

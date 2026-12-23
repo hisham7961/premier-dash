@@ -34,6 +34,8 @@ export function provideEntityRecord(entityId) {
 
     const may = {
         write: auth.can('legal.manage_entities'),
+        /** The number a tax authority gave it, and its registrations for a tax. */
+        taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
         papers: auth.can('legal.manage_documents'),

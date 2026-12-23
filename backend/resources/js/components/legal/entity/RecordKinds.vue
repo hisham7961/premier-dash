@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router';
 import { countryName } from '../../../lib/countries.js';
 import { nameOf } from '../../../lib/entityWords.js';
 import { partPath } from '../../../lib/entityParts.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -35,7 +36,9 @@ const SAYS = {
     establishment: (row) => [nameOf(row, locale.value), wordFor('establishment_kinds', row.use)],
     // A place where goods are counted is evidence of a place of work and is not one.
     warehouse: (row) => [row.name, t(row.stands_for === null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace')],
-    tax_registration: (row) => [wordFor('registration_kinds', row.kind), nameOf(row.where, locale.value) ?? countryName(row.where?.code, locale.value)],
+    tax_registration: (row) => (row.withheld_because
+        ? [t('legal.shared.withheld'), saidIn(row.withheld_because, locale.value)]
+        : [wordFor('registration_kinds', row.kind), nameOf(row.where, locale.value) ?? countryName(row.where?.code, locale.value)]),
     planned_scenario: (row) => [nameOf(row, locale.value)],
 };
 /** An adviser is not told of the plans, so the page does not say that there are none. */

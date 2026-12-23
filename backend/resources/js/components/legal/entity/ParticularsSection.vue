@@ -8,6 +8,7 @@ import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { placeName } from '../../../lib/legalPlaces.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRecordActs } from '../../../composables/useRecordActs.js';
@@ -31,7 +32,10 @@ const facts = computed(() => {
             it.kind === 'planned' ? { label: t('legal.entities.plannedIn') } : {}),
         line('entity_form', it.entity_form),
         line('registration_number', it.registration_number),
-        line('tax_identification_number', it.tax_identification_number),
+        // Withheld is not the same as nobody having recorded one.
+        it.tax_number_withheld_because
+            ? line('tax_identification_number', saidIn(it.tax_number_withheld_because, locale.value), { sentence: true })
+            : line('tax_identification_number', it.tax_identification_number),
         line('formation_date', it.formation_date ? formatDate(it.formation_date, locale.value) : null),
         line('dissolution_date', it.dissolution_date ? formatDate(it.dissolution_date, locale.value) : null),
         line('functional_currency', it.functional_currency),
