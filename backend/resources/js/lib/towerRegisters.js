@@ -2,7 +2,7 @@
  * What the control tower counted in the registers, worded a row each: open work, open cases, the
  * papers that run out and the changes in official texts.
  */
-import { asWritten, inLocale } from './bilingual.js';
+import { asWritten, inLocale, saidIn } from './bilingual.js';
 import { formatDate, formatList } from './format.js';
 import { howFar, inOneLine, said } from './legalDuty.js';
 import { howItDiffers } from './legalSources.js';
@@ -52,6 +52,7 @@ export const paperRows = (rows, { t, tn, locale }) => (rows ?? []).map((paper) =
             tone: paper.state === 'expired' ? 'danger' : undefined,
         },
         // Whether a paper backs it is itself withheld from whoever may not read papers.
+        saidIn(paper.withheld_because, locale),
         paper.evidence.state === 'none' && t('legal.tower.noPaper'),
         paper.evidence.state === 'withheld' && inLocale(paper.evidence, 'note', locale),
     ],

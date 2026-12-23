@@ -7,8 +7,8 @@ import { computed } from 'vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -17,20 +17,20 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
+const opens = useOpenable();
 const { entityId } = useLegalEntity();
 
 const PUT_RIGHT = {
     books: () => ({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }),
     registration: () => ({ name: 'legal.taxRegistrations' }),
     approved_rule: () => ({ name: 'legal.sources' }),
-    taxes: () => (auth.can('admin.manage_settings') ? { name: 'legal.tax' } : undefined),
+    taxes: () => ({ name: 'legal.tax' }),
 };
 
 const rows = computed(() => props.missing.map((one, at) => ({
     key: `${one.what} ${at}`,
     name: t(`legal.tax.missing.${one.what}`),
-    to: PUT_RIGHT[one.what]?.(),
+    to: opens(PUT_RIGHT[one.what]?.()),
     about: [one.company && asWritten(one.company), inLocale(one, 'detail', locale.value)],
 })));
 </script>

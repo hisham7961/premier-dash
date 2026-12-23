@@ -56,7 +56,8 @@ const versions = computed(() => props.one.versions.map((row) => ({
     tone: row.in_force ? 'positive' : 'neutral',
 })));
 
-const mayPack = computed(() => auth.can('reports.export'));
+/** It holds the tax of the period, which has a permission of its own for leaving in a file. */
+const mayPack = computed(() => auth.can('reports.export') && auth.can('tax.export'));
 /** The packages are listed where the period is signed, so that is where a new one leads. */
 const pack = (number) => ({
     title: t('legal.closing.versions.make'),

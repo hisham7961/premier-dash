@@ -11,9 +11,9 @@
 import { computed } from 'vue';
 import FigureStrip from '../../FigureStrip.vue';
 import FigureTable from '../scenario/FigureTable.vue';
+import OpenableLink from '../OpenableLink.vue';
 import UiCard from '../../UiCard.vue';
 import { isolateFigures } from '../../figureText.js';
-import { useAuthStore } from '../../../stores/auth.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange } from '../../../lib/format.js';
 import { isAvailable } from '../../../lib/metric.js';
@@ -27,7 +27,6 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const auth = useAuthStore();
 const word = (key, params) => t(`cashFlow.tax.${key}`, params);
 
 function whenOf({ on, placement }) {
@@ -74,9 +73,7 @@ const totals = computed(() => [
 
 <template>
   <UiCard :title="word('title')" :subtitle="word('subtitle')" padded>
-    <template v-if="auth.can('legal.view')" #actions>
-      <router-link class="open" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</router-link>
-    </template>
+    <template #actions><OpenableLink class="open" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
 
     <FigureStrip :figures="totals" />
     <FigureTable :table="table" class="payments" />

@@ -13,13 +13,11 @@ const PAGES = {
     filing: 'legal.filings',
     payments: 'legal.taxLedger', refunds: 'legal.taxLedger', penalties: 'legal.taxLedger',
 };
-/** The registers are for whoever may read modelled figures. */
 const REGISTERS = { credits: 'credits', losses: 'results', provisions: 'provisions' };
 
-/** @returns {object|null} what a `router-link` takes */
-export function pageOfMatter(domain, { mayReadModelled }) {
-    if (domain in REGISTERS) return mayReadModelled ? { name: 'legal.taxLedger.register', params: { register: REGISTERS[domain] } } : null;
-    if (domain === 'optimization' && !mayReadModelled) return null;
+/** @returns {object|null} what a `router-link` takes. Whether the reader may follow it is `useOpenable`'s to say. */
+export function pageOfMatter(domain) {
+    if (domain in REGISTERS) return { name: 'legal.taxLedger.register', params: { register: REGISTERS[domain] } };
 
     return domain in PAGES ? { name: PAGES[domain] } : null;
 }

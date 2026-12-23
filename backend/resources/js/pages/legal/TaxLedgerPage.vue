@@ -68,8 +68,7 @@ const late = computed(() => (lateness.data.value?.data ? lateness.data.value : n
 const dialog = useDialog(() => { ledger.load(); lateness.load(); });
 const act = useSettlementActs(dialog, { entityId, book, period, taxes: computed(() => found.value?.taxes ?? []), kinds: computed(() => found.value?.event_kinds ?? []) });
 // Nothing is written on a day that is over.
-const mayRecord = computed(() => asOf.value === null && auth.can('legal.manage_obligations'));
-const mayChange = computed(() => asOf.value === null && auth.can('tax.prepare_calculations'));
+const mayRecord = computed(() => asOf.value === null && auth.can('tax.prepare_calculations'));
 
 const comma = computed(() => (locale.value === 'ar' ? '، ' : ', '));
 const named = (row) => [inLocale(row, 'label', locale.value), inLocale(row.place, 'name', locale.value)].join(comma.value);
@@ -197,14 +196,14 @@ const claims = computed(() => found.value.claims.map((row) => ({
             <template #cell-name="{ row }">
               <span class="tax">{{ row.name }} <StatusChip v-if="row.kind" :tone="KIND_TONES[row.kind.key]" :label="inLocale(row.kind, 'label', locale)" /></span>
               <p v-for="remark in row.remarks" :key="remark" class="remark">{{ isolateFigures(remark) }}</p>
-              <p v-if="row.filing || mayRecord || mayChange" class="acts">
+              <p v-if="row.filing || mayRecord" class="acts">
                 <router-link v-if="row.filing" class="acts__go" :to="{ name: 'legal.filing', params: { filing: row.filing.id } }">{{ t('legal.taxLedger.balances.openFiling') }}</router-link>
                 <template v-if="mayRecord">
                   <UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
                   <UiButton v-if="row.in_books" size="sm" variant="ghost" @click="act.forgetEntry(row)">{{ t('legal.taxLedger.entry.forget') }}</UiButton>
                   <UiButton v-else size="sm" variant="ghost" @click="act.nameEntry(row)">{{ t('legal.taxLedger.entry.name') }}</UiButton>
+                  <UiButton size="sm" variant="ghost" @click="act.change(row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
                 </template>
-                <UiButton v-if="mayChange" size="sm" variant="ghost" @click="act.change(row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
               </p>
             </template>
             <template #cell-due_on="{ row }">
@@ -222,18 +221,18 @@ const claims = computed(() => found.value.claims.map((row) => ({
 
         <PageSection v-if="unknown.length > 0" :title="t('legal.taxLedger.balances.unknown')" :subtitle="t('legal.taxLedger.balances.unknownNote')">
           <RowList :rows="unknown">
-            <template v-if="mayRecord || mayChange" #acts="{ row }">
-              <UiButton v-if="mayRecord" size="sm" @click="act.pay(row.row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
-              <UiButton v-if="mayChange" size="sm" variant="ghost" @click="act.change(row.row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
+            <template v-if="mayRecord" #acts="{ row }">
+              <UiButton size="sm" @click="act.pay(row.row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
+              <UiButton size="sm" variant="ghost" @click="act.change(row.row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
             </template>
           </RowList>
         </PageSection>
 
         <PageSection v-if="found.events" :title="t('legal.taxLedger.event.title')" :subtitle="t('legal.taxLedger.event.note')">
-          <template v-if="mayChange && events.length > 0" #actions><UiButton size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton></template>
-          <TaxEvents v-if="events.length > 0" :events="events" :may="mayChange" @take-back="act.takeBackChange" />
+          <template v-if="mayRecord && events.length > 0" #actions><UiButton size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton></template>
+          <TaxEvents v-if="events.length > 0" :events="events" :may="mayRecord" @take-back="act.takeBackChange" />
           <NothingYet v-else :text="t('legal.taxLedger.event.none')">
-            <UiButton v-if="mayChange" size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton>
+            <UiButton v-if="mayRecord" size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton>
           </NothingYet>
         </PageSection>
 

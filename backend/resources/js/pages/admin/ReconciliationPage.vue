@@ -32,6 +32,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { saveResponse } from '../../lib/download.js';
 
 const { t, locale } = useI18n();
@@ -139,6 +140,8 @@ const byMeasure = computed(() => {
                 unverified: 0,
                 worst: null,
                 currency: row.currency,
+                /** Why the amounts are not for this reader. That the two sides differ is said either way. */
+                withheld: row.withheld_because ?? null,
                 rows: [],
             });
         }
@@ -178,8 +181,9 @@ watch(byMeasure, (groups) => {
     if (openMeasure.value === null) openMeasure.value = groups.find((group) => group.differs > 0)?.id ?? null;
 });
 
+const openGroup = computed(() => byMeasure.value.find((candidate) => candidate.id === openMeasure.value) ?? null);
 const openRows = computed(() => {
-    const group = byMeasure.value.find((candidate) => candidate.id === openMeasure.value);
+    const group = openGroup.value;
     if (!group) return [];
 
     return group.rows.map((row, index) => ({
@@ -361,8 +365,9 @@ onBeforeUnmount(() => {
                             </template>
 
                             <template #cell-worst="{ row }">
+                                <span v-if="row.worst && row.withheld" class="muted">{{ t('legal.shared.withheld') }}</span>
                                 <MoneyText
-                                    v-if="row.worst && measureUnit(row.measure) === 'money'"
+                                    v-else-if="row.worst && measureUnit(row.measure) === 'money'"
                                     :value="row.worst.difference"
                                     :currency="row.worst.currency"
                                     signed
@@ -378,6 +383,7 @@ onBeforeUnmount(() => {
                             {{ measureName(openMeasure) }}
                             <span class="periods__count">{{ t('reconciliation.periods', { n: openRows.length }) }}</span>
                         </h2>
+                        <p v-if="openGroup.withheld" class="periods__why">{{ t('reconciliation.withheld', { why: saidIn(openGroup.withheld, locale) }) }}</p>
 
                         <DataTable :columns="columns" :rows="openRows" row-key="id">
                             <template #cell-measure="{ row }">
@@ -391,8 +397,9 @@ onBeforeUnmount(() => {
                             <!-- Each side's own figure, at its own currency's precision. A quantity
                                  is not money and is not given a currency. -->
                             <template #cell-odoo_value="{ row }">
+                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
                                 <MoneyText
-                                    v-if="measureUnit(row.measure) === 'money'"
+                                    v-else-if="measureUnit(row.measure) === 'money'"
                                     :value="row.odoo_value"
                                     :currency="row.currency"
                                 />
@@ -400,8 +407,9 @@ onBeforeUnmount(() => {
                             </template>
 
                             <template #cell-mirror_value="{ row }">
+                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
                                 <MoneyText
-                                    v-if="measureUnit(row.measure) === 'money'"
+                                    v-else-if="measureUnit(row.measure) === 'money'"
                                     :value="row.mirror_value"
                                     :currency="row.currency"
                                 />
@@ -409,8 +417,9 @@ onBeforeUnmount(() => {
                             </template>
 
                             <template #cell-difference="{ row }">
+                                <span v-if="row.withheld_because" class="muted">{{ t('legal.shared.withheld') }}</span>
                                 <MoneyText
-                                    v-if="measureUnit(row.measure) === 'money'"
+                                    v-else-if="measureUnit(row.measure) === 'money'"
                                     :value="row.difference"
                                     :currency="row.currency"
                                     signed
@@ -510,6 +519,7 @@ onBeforeUnmount(() => {
     font-weight: 600;
 }
 .periods__count { color: var(--text-muted); font-weight: 400; font-size: 0.8125rem; }
+.periods__why { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 
 .footnotes { margin-block-start: 1rem; }
 .footnotes p { margin: 0; color: var(--text-muted); font-size: 0.875rem; }

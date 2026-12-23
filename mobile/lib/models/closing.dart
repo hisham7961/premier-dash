@@ -24,16 +24,57 @@ Signal readinessSignal(Object? state) => switch (state) {
   _ => Signal.none,
 };
 
-/// The signature a later change undid: the final approval where one was given, else the review.
+/// Everything asked and signed on one period, the latest first.
+List<Json> chainOf(Json readiness) => rowsOf(mapOf(readiness['approval'])['chain']);
+
+/// The signature a later change undid: the final approval where one was given, else the review. One
+/// taken back undid itself.
 Json? undoneBy(Json readiness) {
   final given = [
-    for (final row in rowsOf(mapOf(readiness['approval'])['chain']))
-      if (row['status'] == 'approved') row,
+    for (final row in chainOf(readiness))
+      if (row['status'] == 'approved' && row['taken_back'] == null) row,
   ];
 
   return given.where((row) => '${row['operation']}'.endsWith('approve')).firstOrNull ??
       given.firstOrNull;
 }
+
+/// A review and an approval cover the figures of the period. Agreeing to open it again covers none.
+bool coversTheFigures(Json row) => !'${row['about']}'.endsWith('reopen');
+
+/// The last signature somebody took back, for as long as nobody was asked again after it.
+Json? takenBackLast(Json readiness) {
+  final chain = chainOf(readiness);
+  final at = chain.indexWhere((row) => row['taken_back'] != null && coversTheFigures(row));
+  if (at < 0) return null;
+  final since = chain.take(at).where((row) => row['status'] != 'superseded');
+
+  // The other of two names stands beside it and says nothing new.
+  return since.every((row) => row['beside'] == chain[at]['id']) ? chain[at] : null;
+}
+
+/// Names a line can hold, and how many there are besides.
+const _onALine = 3;
+
+String someOf(Strings strings, Iterable<Object?> names) {
+  final all = [for (final name in names) named(name)];
+  final formats = Formats(strings.locale.languageCode);
+  final shown = formats.list(all.take(_onALine).toList());
+
+  return all.length > _onALine
+      ? strings('legal.closing.turn.andMore', {
+          'names': shown,
+          'n': formats.count(all.length - _onALine),
+        })
+      : shown;
+}
+
+/// A person to choose, told apart by what they sign in with where two have the same name.
+(String, String, String?) personChoice(Json person) => (
+  '${person['id']}',
+  '${person['name']}',
+  person['sign_in'] == person['name'] ? null : person['sign_in'] as String?,
+);
 
 /// The name of where it stands. A change can undo a review before anybody approves the close.
 String standingName(Json readiness) {
@@ -56,6 +97,23 @@ List<Json> heldByTheBooks(Json readiness) => [
   for (final hold in rowsOf(readiness['holding_the_close']))
     if (!_rows.contains(hold['reason'])) hold,
 ];
+
+/// What holds the close, may be accepted as missing for a time, and has not been asked about. Empty for
+/// somebody who may not ask.
+List<Json> mayGoWithout(Json one) {
+  final readiness = mapOf(one['readiness']);
+  final asked = {
+    for (final row in rowsOf(readiness['exceptions']))
+      if (row['state'] == 'asked') (row['about'], row['subject']),
+  };
+
+  return [
+    if (mapOf(one['may'])['ask_exception'] == true)
+      for (final hold in rowsOf(readiness['holding_the_close']))
+        if (hold['may_be_accepted'] == true && !asked.contains((hold['reason'], hold['subject'])))
+          hold,
+  ];
+}
 
 /// What is still to be done on one period: "3 steps and 1 answer missing". Null when nothing is.
 String? stillOpen(Strings strings, Object? work) {

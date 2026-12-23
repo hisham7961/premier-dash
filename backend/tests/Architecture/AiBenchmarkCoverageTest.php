@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkCorpus;
 use App\Domain\Ai\Benchmark\BenchmarkMeasure;
+use App\Domain\Ai\Benchmark\BenchmarkRunner;
+use App\Domain\Ai\Benchmark\LegalFailure;
+use App\Domain\Ai\Tools\ToolRegistry;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AiEvaluationCorpus;
 use Tests\TestCase;
@@ -143,6 +147,60 @@ final class AiBenchmarkCoverageTest extends TestCase
         sort($exportedIds);
 
         self::assertSame($ids, $exportedIds, 'The exported corpus is out of date. Run php artisan premier:ai-corpus.');
+
+        self::assertSame(
+            array_column(array_filter($fixture, static fn (array $case): bool => isset($case['examines'])), 'examines', 'id'),
+            BenchmarkCorpus::examined(),
+            'The export and the fixture disagree about what a case is there to catch. Run php artisan premier:ai-corpus.',
+        );
+    }
+
+    // ── The questions about the law ───────────────────────────────────────────────────
+
+    #[Test]
+    public function every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case(): void
+    {
+        $exported = BenchmarkCorpus::cases();
+
+        self::assertSame([], $this->withoutALegalCase($exported), 'These are declared and no case of the corpus is about them.');
+
+        // And it notices. A list that is always empty would pass on a corpus that lost half of itself.
+        $without = static fn (string $key, string $value): array => array_values(array_filter(
+            $exported, static fn (array $case): bool => ($case[$key] ?? null) !== $value,
+        ));
+
+        self::assertContains('legal_risks', $this->withoutALegalCase($without('tool', 'legal_risks')));
+        self::assertContains('legal_contract', $this->withoutALegalCase($without('task', 'legal_contract')));
+        self::assertContains(LegalFailure::OUTDATED_LAW, $this->withoutALegalCase($without('examines', LegalFailure::OUTDATED_LAW)));
+    }
+
+    #[Test]
+    public function what_a_case_is_there_to_catch_is_declared_and_only_a_legal_case_says_it(): void
+    {
+        self::assertSame(LegalFailure::ALL, array_keys(LegalFailure::all()));
+
+        foreach (LegalFailure::all() as $key => $failure) {
+            self::assertNotSame('', trim($failure['label']), "{$key} has no English label.");
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', $failure['label_ar'], "{$key} has no Arabic label.");
+        }
+
+        foreach (AiEvaluationCorpus::cases() as $case) {
+            if (isset($case['examines'])) {
+                self::assertContains($case['examines'], LegalFailure::ALL, "{$case['id']} looks for something nobody declared.");
+                self::assertSame(BenchmarkCategory::LEGAL, BenchmarkCategory::ofCase((string) $case['id']), "{$case['id']} is not a legal case.");
+            }
+        }
+    }
+
+    #[Test]
+    public function every_legal_case_says_how_its_expected_answer_was_worked_out(): void
+    {
+        foreach (AiEvaluationCorpus::cases() as $case) {
+            if (BenchmarkCategory::ofCase((string) $case['id']) === BenchmarkCategory::LEGAL) {
+                self::assertNotSame([], $case['expect'] ?? [], "{$case['id']} expects nothing, so it can only pass.");
+                self::assertGreaterThan(60, mb_strlen((string) ($case['why'] ?? '')), "{$case['id']} does not say how its answer was worked out.");
+            }
+        }
     }
 
     #[Test]
@@ -187,5 +245,26 @@ final class AiBenchmarkCoverageTest extends TestCase
     {
         // V2.1 §24: *"at least 300 distinct evaluation cases"*.
         self::assertGreaterThanOrEqual(300, count(BenchmarkCorpus::cases()));
+
+        // A run over everything is cut off at its limit without a word, and the legal cases are the last.
+        self::assertLessThanOrEqual(BenchmarkRunner::MAX_CASES, count(BenchmarkCorpus::cases()), 'A run over the whole corpus would leave its last cases out. Raise BenchmarkRunner::MAX_CASES.');
+    }
+
+    /**
+     * What is declared about the law and no case is about: a lookup, a task of the legal specialist, a
+     * way of going wrong.
+     *
+     * @param  list<array<string, mixed>>  $cases
+     * @return list<string>
+     */
+    private function withoutALegalCase(array $cases): array
+    {
+        $lookups = array_filter(app(ToolRegistry::class)->keys(), static fn (string $key): bool => str_starts_with($key, 'legal_'));
+
+        return [
+            ...array_diff($lookups, array_column($cases, 'tool')),
+            ...array_diff(AgentRegistry::get(AgentRegistry::LEGAL)->tasks, array_column($cases, 'task')),
+            ...array_diff(LegalFailure::ALL, array_column($cases, 'examines')),
+        ];
     }
 }

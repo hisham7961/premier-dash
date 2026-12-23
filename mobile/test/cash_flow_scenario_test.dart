@@ -132,6 +132,7 @@ Future<LegalScreen> _open(
     _path: (Asked asked) => asked.query['legal_scenario'] == null
         ? _statement()
         : instead ?? _statement(scenario ?? _plan()),
+    '$_path/assumptions': {'data': <Object>[], 'meta': <String, dynamic>{}},
   },
   permissions: const ['finance.view', 'legal.view'],
   locale: locale,

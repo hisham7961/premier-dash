@@ -9,6 +9,7 @@ import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameOf } from '../../../lib/entityWords.js';
+import { saidIn } from '../../../lib/bilingual.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -51,6 +52,7 @@ const meta = computed(() => timeline.data.value.meta);
       </ol>
       <p v-else class="timeline__none">{{ t('legal.timeline.none') }}</p>
       <UiButton v-if="!all && events.length > FIRST" size="sm" class="timeline__more" @click="all = true">{{ t('legal.timeline.more', { n: formatNumber(events.length - FIRST, { locale }) }) }}</UiButton>
+      <p v-if="meta.taxes_withheld_because" class="timeline__left">{{ t('legal.timeline.taxesLeftOut', { why: saidIn(meta.taxes_withheld_because, locale) }) }}</p>
       <p v-if="all && meta.total > meta.shown" class="timeline__none timeline__cut">{{ t('legal.timeline.cut', { shown: formatNumber(meta.shown, { locale }), total: formatNumber(meta.total, { locale }) }) }}</p>
     </ResourceState>
   </PageSection>
@@ -65,6 +67,7 @@ const meta = computed(() => timeline.data.value.meta);
 .timeline__about { display: block; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
 .timeline__about a { color: var(--brand-ink); }
 .timeline__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
-.timeline__more, .timeline__cut { margin-block-start: 10px; }
+.timeline__more, .timeline__cut, .timeline__left { margin-block-start: 10px; }
+.timeline__left { margin-block-end: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 @media (max-width: 480px) { .timeline__one { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 </style>

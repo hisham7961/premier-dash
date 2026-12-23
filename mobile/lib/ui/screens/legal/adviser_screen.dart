@@ -14,7 +14,7 @@ import 'act_sheet.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
 import 'compliance_pieces.dart';
-import 'engagement_screen.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class AdviserScreen extends StatelessWidget {
@@ -119,20 +119,26 @@ class AdviserScreen extends StatelessWidget {
             quiet: const {'ended', 'revoked'}.contains(row['state']),
             chips: [stateOf(strings, row, engagementSignals)],
             lines: [fieldAndDays(context, row), isolated('${row['purpose'] ?? ''}')],
-            onTap: () async {
-              await openPage<void>(
-                context,
-                EngagementScreen(
-                  desk: Desk(auth: auth, filters: filters, entity: mapOf(row['entity'])),
-                  id: idOf(row['id']),
-                ),
-              );
-              if (context.mounted) await RecordPage.of(context).again();
+            onTap: switch (_engagement(context, row)) {
+              final open? => () async {
+                await open();
+                if (context.mounted) await RecordPage.of(context).again();
+              },
+              null => null,
             },
           ),
       ],
     );
   }
+
+  /// Every entity that engaged them is on this page, those behind companies that are not on show
+  /// too, and a link brings the company of the one it leads to into view.
+  Future<void> Function()? _engagement(BuildContext context, Json row) => legalLink(
+    context,
+    '/legal/advisors/${idOf(mapOf(row['entity'])['id'])}/engagements/${idOf(row['id'])}',
+    auth: auth,
+    filters: filters,
+  );
 
   /// What somebody here was shown. No register is asked, so none of it is a confirmation.
   Widget _licences(BuildContext context, Json adviser) {

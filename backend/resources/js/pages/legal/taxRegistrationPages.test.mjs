@@ -39,7 +39,7 @@ const NOTES = {
 const register = (data = {}, meta = {}) => ({
     data: { registrations: [registration()], companies: [], domains: [matter()], us_classification: null, forms: [], determinations: [], findings: [], ...data },
     meta: {
-        as_of: '2026-12-22', reads_every_book: true, may_read_recorded: true, may_ask: true, may_conclude: true, rules_contested: [], us_classifications: [],
+        as_of: '2026-12-22', reads_every_book: true, may_read_recorded: true, may_ask: true, may_conclude: true, rules_contested: [], asks_us_classification: false, us_classifications: [],
         findings_period: { from: '2025-12-23', to: '2026-12-22' }, ...NOTES, ...meta,
     },
 });
@@ -235,7 +235,9 @@ test('each matter leads to where it is worked on, and to no page the reader may 
 
     const everybody = await links({});
     assert.ok(everybody.includes('/legal/tax-position') && everybody.includes('/legal/other-taxes') && everybody.includes('/legal/tax-ledger/credits'));
-    assert.ok(!(await links({ permissions: ['legal.view'] })).includes('/legal/tax-ledger/credits'));
+
+    const reader = await links({ permissions: ['legal.view', 'tax.view_registrations'] });
+    assert.ok(!reader.includes('/legal/tax-ledger/credits') && !reader.includes('/legal/tax-position'), 'an amount of tax takes another permission');
 });
 
 test('a form is named with the rule that asks for it, and one that cannot be answered says what is missing', async () => {
@@ -245,14 +247,15 @@ test('a form is named with the rule that asks for it, and one that cannot be ans
     assert.match(text, /Whether it applies is not known: How it is classified for US tax is not recorded\.\s+Not known/);
 });
 
-test('how the United States classifies it is asked of an American entity and of no other', async () => {
+test('how the United States classifies it is asked where the server says that it is, and nowhere else', async () => {
     const said = { key: 'us_c_corporation', label: 'C corporation', label_ar: 'شركة مساهمة (C)', since: '2024-05-01', verified: false, basis: 'Read from the certificate of formation.' };
-    const american = await read(MATTERS, register({ us_classification: said }), { entity: { country_code: 'US' } });
+    const american = await read(MATTERS, register({ us_classification: said }, { asks_us_classification: true }));
     assert.match(american, /C corporation\s+Since May 01, 2024\./);
     assert.match(american, /Read from the certificate of formation\./);
 
-    assert.match(await read(MATTERS, register(), { entity: { country_code: 'US' } }), /Not recorded/);
-    assert.doesNotMatch(await read(MATTERS, register()), /C corporation|United States/);
+    assert.match(await read(MATTERS, register({}, { asks_us_classification: true })), /Not recorded/);
+    // The country alone says nothing to a screen.
+    assert.doesNotMatch(await read(MATTERS, register(), { entity: { country_code: 'US' } }), /C corporation|Tax classification in the United States/);
 });
 
 /* ── In Arabic ────────────────────────────────────────────────────────────────────────── */

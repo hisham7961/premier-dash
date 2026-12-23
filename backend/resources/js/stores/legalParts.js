@@ -21,11 +21,20 @@ export const useLegalPartStore = defineStore('legalParts', () => {
     const load = () => (coming = list.load());
     const ensure = () => coming ?? load();
 
-    /** Turned one on or off. The menu and the entities say it from then on. */
+    /** The menu and the entities say which parts are on, so they are read again with them. */
+    const everywhere = () => Promise.all([useAuthStore().refresh(), useLegalEntityStore().load()]);
+
+    /** Turned one on or off, or asked for it where somebody else has to agree. The answer says which. */
     async function decide(key, body) {
-        list.data.value = await api.decide(key, body);
-        await Promise.all([useAuthStore().refresh(), useLegalEntityStore().load()]);
+        const answer = await api.decide(key, body);
+        list.data.value = answer;
+        if (!answer.meta?.waits) await everywhere();
+
+        return answer;
     }
+
+    /** What was asked for has been decided. */
+    const changed = () => Promise.all([load(), everywhere()]);
 
     function reset() {
         coming = null;
@@ -33,5 +42,5 @@ export const useLegalPartStore = defineStore('legalParts', () => {
     }
 
     // A store unwraps what it holds, and `ResourceState` reads the refs of a resource themselves.
-    return { parts, part, state: list.state, resource: markRaw(list), load, ensure, decide, reset };
+    return { parts, part, state: list.state, resource: markRaw(list), load, ensure, decide, changed, reset };
 });

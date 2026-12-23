@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router';
 import CustomReportForm from '../../components/legal/filings/CustomReportForm.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FileNeeds from '../../components/FileNeeds.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -109,8 +110,9 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
       <template v-else>
         <LeadFigure :label="t('legal.filing.period')" :statement="formatDateRange(meta.period.from, meta.period.to, locale)">
           <FactList :facts="facts" />
-          <template v-if="auth.can('reports.export') && rows.length > 0" #answer>
-            <UiButton variant="primary" class="take" :loading="fetching !== null" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
+          <template v-if="rows.length > 0" #answer>
+            <UiButton v-if="auth.can('reports.export') && !one.file_needs" variant="primary" class="take" :loading="fetching !== null" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
+            <FileNeeds v-else class="take" :needs="one.file_needs" />
           </template>
         </LeadFigure>
 

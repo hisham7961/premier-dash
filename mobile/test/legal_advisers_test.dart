@@ -8,6 +8,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
+import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/data_room_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/engagement_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -255,6 +258,73 @@ void main() {
     expect(page.lines, contains(en('legal.adviser.answer.title')));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
+  });
+
+  testWidgets('an engagement with a company that is not on show opens all the same', (
+    tester,
+  ) async {
+    const second = {'id': 2, 'name': 'Second Trading Company W.L.L.', 'name_ar': 'شركة الثانية'};
+    const companies = [
+      Company(id: 1, name: 'First Trading', displayName: 'First Trading'),
+      Company(id: 2, name: 'Second Trading', displayName: 'Second Trading'),
+    ];
+    late final FiltersController shown;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.advisors,
+      permissions: looksAfterAdvisers,
+      page: (auth, filters) {
+        shown = filters..setAvailable(companies, landing: const [1]);
+        auth.api.readCompanies = () => filters.companyIds;
+
+        return AdviserScreen(auth: auth, filters: filters, id: 41);
+      },
+      answers: {
+        '$_people/41': {
+          'data': adviser({
+            'engagements': [
+              engagement({'id': 8, 'entity': second}),
+            ],
+          }),
+          'meta': {'choices': choices, 'standing_note': worded('Nobody asked a register.', '')},
+        },
+        // The entities of the companies asked for, or the one asked for by its number.
+        '/legal/entities': (Asked request) => {
+          'data': [
+            if (request.query['entities[]'] == '2' || request.query['companies[]'] == '2')
+              {
+                ...second,
+                'kind': 'registered',
+                'company_links': const [
+                  {'company_id': 2, 'company_name': 'Second Trading', 'link_state': 'verified'},
+                ],
+              },
+          ],
+          'meta': {'registered': 1, 'planned': 0},
+        },
+        '/legal/entities/2/engagements/8': {
+          'data': _given({
+            'id': 8,
+            'entity': second,
+            for (final part in ['reviews', 'requests', 'notes', 'documents']) part: const <Json>[],
+          }),
+          'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+        },
+      },
+    );
+
+    await page.tap('Second Trading Company W.L.L.');
+
+    // The server looks for an entity among those of the companies a request names.
+    expect(shown.companyIds, {2});
+    expect(
+      [
+        for (final one in page.asked)
+          if (one.path.endsWith('/engagements/8')) one.query['companies[]'],
+      ],
+      ['2'],
+    );
+    expect(page.says('Now showing Second Trading'), isTrue);
   });
 
   // ─── A room for somebody without an account ───

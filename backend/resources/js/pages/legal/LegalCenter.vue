@@ -4,7 +4,7 @@
  *
  * Every `/legal` route is a child of this one, so moving between two of them changes the page and
  * leaves the navigation where it was. Each child states its own permission; this states none,
- * because the tax settings ask for administration access and not for `legal.view`.
+ * because the tax settings are finance's as well and do not ask for `legal.view`.
  *
  * A page opens once the entity its address names is among those on show, so none of them asks
  * about a record that the companies at the top would hide. A part of the center that is turned off for

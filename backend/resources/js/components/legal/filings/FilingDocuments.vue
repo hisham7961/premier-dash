@@ -4,6 +4,7 @@
  * file itself.
  */
 import { computed } from 'vue';
+import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
@@ -11,7 +12,7 @@ import UiButton from '../../UiButton.vue';
 import { filings as api } from '../../../api/endpoints.js';
 import { useCopies } from '../../../composables/useCopies.js';
 import { useDownload } from '../../../composables/useDownload.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { fileSize } from '../../../lib/closing.js';
 import { formatName, nextOf } from '../../../lib/filings.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -48,7 +49,7 @@ const rows = computed(() => props.one.documents.map((row) => {
             said(row, 'taxonomy') && t('legal.filing.documents.writtenIn', { taxonomy: asWritten(said(row, 'taxonomy')) }),
             { text: t('legal.filing.documents.checked', { outcome: said(row.validation, 'outcome_label'), by: asWritten(row.validation.checked_by) }), tone: failed ? 'danger' : null },
             ...(row.validation.findings ?? []).map((finding) => said(finding, 'message')),
-            row.withheld && t('legal.filing.documents.withheld'),
+            row.withheld && [t('legal.filing.documents.withheld'), saidIn(row.withheld_because, locale.value)].filter(Boolean).join('. '),
             !row.withheld && !row.download_url && t('legal.filing.documents.gone'),
         ],
         state: t(`legal.filing.documents.standing.${state}`),
@@ -66,5 +67,6 @@ const rows = computed(() => props.one.documents.map((row) => {
         <UiButton v-if="row.download_url && mayTake" variant="secondary" size="sm" :loading="fetching === row.id" @click="download(() => api.document(row.id), `filing-${one.id}-${row.id}.${row.format}`, row.id)">{{ t('legal.filing.documents.download') }}</UiButton>
       </template>
     </RowList>
+    <ListNotes v-if="one.document_needs" :notes="[t('legal.filing.documents.needs', { why: saidIn(one.document_needs, locale) })]" />
   </PageSection>
 </template>

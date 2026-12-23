@@ -134,6 +134,7 @@ class CashStatement {
     this.legalScenario,
     this.taxes,
     this.legalCosts,
+    this.countedAsTaxes = const [],
     this.buckets = const [],
     this.warnings = const [],
     this.currency,
@@ -196,6 +197,10 @@ class CashStatement {
   /// The legal costs that are agreed and still to pay: `{in_window, items, …}`. They are on no bill,
   /// so they are among the assumptions. Null where there is none.
   final Map<String, dynamic>? legalCosts;
+
+  /// The approved plans that pay a tax the statement counts already, so that they are left out, each
+  /// with its number and why: `{id, why, why_ar}`.
+  final List<Map<String, dynamic>> countedAsTaxes;
 
   final List<CashBucket> buckets;
   final List<PlanWarning> warnings;
@@ -278,6 +283,10 @@ class CashStatement {
         final costs? when listOf(costs['items']).isNotEmpty => costs,
         _ => null,
       },
+      countedAsTaxes: [
+        for (final plan in listOf(mapOf(mapOf(data['inputs'])['planning_assumptions'])['approved']))
+          if (mapOf(plan)['placement'] == 'counted_as_a_tax') mapOf(plan),
+      ],
       buckets: listOf(data['buckets']).map((raw) => CashBucket.from(mapOf(raw))).toList(),
       warnings: listOf(data['warnings']).map((raw) => PlanWarning.from(mapOf(raw))).toList(),
       currency: meta['currency']?.toString(),
@@ -364,6 +373,8 @@ class ReorderRow {
     this.costCurrency,
     this.leadTime,
     this.decision,
+    this.movedTo,
+    this.waiting,
   });
 
   final int productId;
@@ -396,8 +407,15 @@ class ReorderRow {
   final String? costCurrency;
   final LeadTime? leadTime;
 
-  /// What the owner has already decided about this product, where they have.
-  final String? decision;
+  /// What somebody decided about this product, where anybody has:
+  /// `{status, note, reference, decided_against, decided_by_name, decided_at}`.
+  final Map<String, dynamic>? decision;
+
+  /// The quantity suggested now, where it is no longer the one that was decided on.
+  final String? movedTo;
+
+  /// The decision that waits for an answer, as the list of approvals has it, with what it `asked`.
+  final Map<String, dynamic>? waiting;
 
   bool get assessable => risk != 'not_assessable';
 
@@ -423,7 +441,9 @@ class ReorderRow {
         mapOrNull(map['estimated_cost'])?['value']?.toString() ?? map['estimated_cost']?.toString(),
     costCurrency: map['cost_currency']?.toString(),
     leadTime: map['lead_time'] == null ? null : LeadTime.from(mapOf(map['lead_time'])),
-    decision: mapOrNull(map['decision'])?['status']?.toString(),
+    decision: mapOrNull(map['decision']),
+    movedTo: mapOrNull(map['decision_moved'])?['now']?.toString(),
+    waiting: mapOrNull(map['waiting']),
   );
 }
 
@@ -436,6 +456,7 @@ class ReorderList {
     this.actionable = 0,
     this.horizon = 0,
     this.canDecide = false,
+    this.needsSomebodyElse = false,
     this.byRisk = const {},
     this.positionDefinition,
     this.positionDefinitionAr,
@@ -452,6 +473,9 @@ class ReorderList {
   /// Whether this reader may record a decision. The server decides it from the permission,
   /// not the screen: the buttons are hidden when it is false so nobody presses a 403.
   final bool canDecide;
+
+  /// Whether what is decided waits for a second person.
+  final bool needsSomebodyElse;
 
   /// How many products fell into each risk band, including the ones nothing could be said
   /// about. A list that silently drops the unmeasurable reads as a clean bill of health.
@@ -483,6 +507,7 @@ class ReorderList {
       actionable: (meta['actionable'] as num?)?.toInt() ?? 0,
       horizon: (meta['horizon'] as num?)?.toInt() ?? 0,
       canDecide: meta['can_decide'] == true,
+      needsSomebodyElse: meta['needs_somebody_else'] == true,
       byRisk: {
         for (final entry in mapOf(meta['by_risk']).entries)
           entry.key: (entry.value as num?)?.toInt() ?? 0,

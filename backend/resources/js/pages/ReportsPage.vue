@@ -21,6 +21,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
+import FileNeeds from '../components/FileNeeds.vue';
 import AnalysisView from '../components/AnalysisView.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import DataTable from '../components/DataTable.vue';
@@ -273,6 +274,8 @@ const viewOptions = computed(() => {
 const savedList = computed(() => savedSetups.data.value?.data ?? []);
 const scheduleList = computed(() => schedules.data.value?.data ?? []);
 const canSchedule = computed(() => auth.can('reports.export'));
+/** Some reports are read here and not taken away, and the server says by which permission. */
+const mayTake = computed(() => canSchedule.value && !report.value?.file_needs);
 
 const formatOptions = computed(() =>
     (meta.value?.formats ?? ['pdf', 'xlsx', 'csv']).map((id) => ({ value: id, label: id.toUpperCase() })),
@@ -749,7 +752,7 @@ watch(() => filters.analyticsQuery, () => {
                                 {{ t('reports.saveSetup') }}
                             </UiButton>
                             <UiButton
-                                v-if="canSchedule"
+                                v-if="mayTake"
                                 variant="ghost"
                                 size="sm"
                                 :disabled="meta?.available === false"
@@ -762,14 +765,14 @@ watch(() => filters.analyticsQuery, () => {
                               whole group onto its own line rather than leaving one format
                               stranded below the other three.
                             -->
-                            <span class="export-group">
+                            <span v-if="!report?.file_needs" class="export-group">
                                 <span class="t-label export-label">{{ t('reports.export') }}</span>
                                 <UiButton
                                     v-for="format in (meta?.formats ?? [])"
                                     :key="format"
                                     variant="ghost"
                                     size="sm"
-                                    :disabled="!auth.can('reports.export') || meta?.available === false"
+                                    :disabled="!mayTake || meta?.available === false"
                                     :loading="exporting === format"
                                     @click="exportAs(format)"
                                 >
@@ -778,6 +781,7 @@ watch(() => filters.analyticsQuery, () => {
                             </span>
                         </template>
 
+                        <FileNeeds :needs="report?.file_needs" />
                         <AlertBanner
                             v-if="meta && meta.available === false"
                             tone="warning"

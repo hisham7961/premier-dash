@@ -881,6 +881,28 @@ final class Permissions
         );
     }
 
+    /**
+     * The names to show beside figures declared behind these permissions. A figure of tax takes two,
+     * and naming only the one it is declared behind would send a reader for the wrong key.
+     *
+     * @param  array<array-key, string>  $keys
+     * @return array<string, array{name: string, name_ar: string}> by the permission it is declared behind
+     */
+    public static function namesForFigures(array $keys): array
+    {
+        $names = [];
+
+        foreach (array_unique($keys) as $key) {
+            $needed = self::namesOf(self::figuresNeed($key));
+
+            if ($needed !== []) {
+                $names[$key] = ['name' => implode(', ', array_column($needed, 'name')), 'name_ar' => implode('، ', array_column($needed, 'name_ar'))];
+            }
+        }
+
+        return $names;
+    }
+
     /** @return list<string> */
     public static function sensitive(): array
     {

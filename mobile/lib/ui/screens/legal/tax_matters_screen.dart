@@ -136,7 +136,7 @@ class _Matters extends StatelessWidget {
               Fact(said('state.$state'), count(state)),
           ],
         ),
-        if (desk.subject.entity['country_code'] == 'US')
+        if (meta['asks_us_classification'] == true)
           Panel(
             title: said('us'),
             rows: [_American(mapOrNull(data['us_classification']), viewed: desk.subject.viewed)],

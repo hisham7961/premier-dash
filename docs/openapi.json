@@ -6031,7 +6031,7 @@
         "/api/v1/ai/conversations/attachments/{attachment}/download": {
             "get": {
                 "operationId": "aiConversationsAttachmentsDownload",
-                "summary": "The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, and served with `X-Content-Type-Options: nosniff`.",
+                "summary": "The stored file as it was uploaded, streamed, under the name the reader gave it. Authorised at download as well as at upload, compared with the hash taken when it arrived, and served with `X-Content-Type-Options: nosniff`. A stored copy that is no longer that file is refused with 409.",
                 "tags": [
                     "Analytics"
                 ],
@@ -6075,6 +6075,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -20303,6 +20306,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -47122,6 +47128,9 @@
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -56437,6 +56446,9 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"

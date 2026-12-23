@@ -80,8 +80,8 @@ const dialog = useDialog(() => { list.load(); losses.load(); });
 const acts = useEntryActs(dialog, { entity, entityId, register, taxTypes: computed(() => meta.value.tax_types ?? []) });
 // Turned off, the register is read and takes nothing new.
 const rests = useResting('taxLedger');
-const mayRecord = computed(() => !rests.value && auth.can('legal.manage_obligations'));
-const mayDecide = computed(() => !rests.value && auth.can('legal.approve_actions'));
+const mayRecord = computed(() => !rests.value && auth.can('tax.prepare_calculations'));
+const mayDecide = computed(() => !rests.value && auth.can('tax.review_calculations'));
 
 /* ── The entries ───────────────────────────────────────────────────────────────────────── */
 
