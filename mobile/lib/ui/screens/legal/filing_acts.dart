@@ -559,14 +559,21 @@ class FilingActs {
   );
 
   /// Asking the authority's own system what became of one that was sent from here. That it was asked
-  /// is written on the filing whatever came of it, so the filing is read again either way.
+  /// is written on the filing whatever came of it, so the filing is read again either way. Where the
+  /// filing then says itself why the answer was not taken, that is not said a second time.
   RecordAct askAbout(Json submission) => RecordAct(_said('authorityPart.asking.ask'), () async {
     final page = RecordPage.of(context);
 
     try {
       return await _api.askAbout(idOf(submission['id']));
-    } on ApiException {
-      if (page.mounted) await page.again();
+    } on ApiException catch (refusal) {
+      if (!page.mounted) rethrow;
+      await page.again();
+
+      final now = _find(rowsOf(page.record?['submissions']), submission['id']);
+      final told = now == null ? const <String>[] : notTakenBecause(strings, now);
+      if (refusalsOf(strings, refusal).every(told.contains)) return null;
+
       rethrow;
     }
   });

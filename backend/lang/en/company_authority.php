@@ -21,6 +21,7 @@ return [
 
     // The pages of the people and of the roles: what somebody wanted to do, then why they may not.
     'people' => [
+        'switched_off_account_has_it' => 'An account that was switched off already has this. Restore that account from the list, or enter something else.',
         'give' => [
             'permission_not_held' => 'You can only grant permissions you hold yourself.',
             'only_an_owner_gives_this' => 'Only an owner gives the permission “:name”.',

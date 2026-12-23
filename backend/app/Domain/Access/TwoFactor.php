@@ -6,6 +6,7 @@ namespace App\Domain\Access;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -55,7 +56,7 @@ class TwoFactor
     {
         $code = preg_replace('/\s+/', '', $code) ?? '';
 
-        if (! preg_match('/^\d{6}$/', $code)) {
+        if ($secret === '' || ! preg_match('/^\d{6}$/', $code)) {
             return false;
         }
 
@@ -84,24 +85,42 @@ class TwoFactor
     /**
      * Consume a recovery code. Returns true and removes the code when it matches, so each
      * code works exactly once.
+     *
+     * It is looked for in the list the caller read, which takes as long as it takes, and taken out of the
+     * one that is stored, with the account held. So of two requests with one code the first has it, and
+     * neither puts back a code the other used.
      */
     public function consumeRecoveryCode(User $user, string $candidate): bool
     {
         $candidate = strtoupper(trim($candidate));
-        $codes = (array) ($user->two_factor_recovery_codes ?? []);
 
-        foreach ($codes as $index => $hash) {
-            if (! is_string($hash) || ! Hash::check($candidate, $hash)) {
-                continue;
+        foreach ((array) ($user->two_factor_recovery_codes ?? []) as $hash) {
+            if (is_string($hash) && Hash::check($candidate, $hash)) {
+                return $this->takeOut($user, $hash);
             }
-
-            unset($codes[$index]);
-            $user->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
-
-            return true;
         }
 
         return false;
+    }
+
+    private function takeOut(User $user, string $hash): bool
+    {
+        return DB::transaction(function () use ($user, $hash): bool {
+            $held = User::query()->lockForUpdate()->find($user->getKey());
+            $stored = (array) ($held?->two_factor_recovery_codes ?? []);
+            $left = array_values(array_diff($stored, [$hash]));
+
+            if (count($left) === count($stored)) {
+                return false;
+            }
+
+            $held->forceFill(['two_factor_recovery_codes' => $left])->save();
+
+            // The caller says how many are left from the account it has in its hands, and may save it again.
+            $user->forceFill(['two_factor_recovery_codes' => $left])->syncOriginalAttribute('two_factor_recovery_codes');
+
+            return true;
+        });
     }
 
     public function remainingRecoveryCodes(User $user): int

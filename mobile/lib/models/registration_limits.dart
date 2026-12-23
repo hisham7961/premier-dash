@@ -56,10 +56,12 @@ class RegistrationLimit {
         ),
   ];
 
-  /// That a limit of a place this business only sells into may be missing. A list without the sentence
-  /// would look complete.
-  static String? mayMiss(Map<String, dynamic> data, bool arabic) =>
-      _worded(data['may_miss'], arabic);
+  /// That a limit of a place this business only sells into may be missing, and that a registration may be
+  /// on record which this reader is not told of. The page would hide both without the sentence.
+  static List<String> notSaid(Map<String, dynamic> data, bool arabic) => [
+    ?_worded(data['may_miss'], arabic),
+    ?_worded(data['registrations_withheld'], arabic),
+  ];
 
   static String? _worded(Object? said, bool arabic) =>
       ((arabic ? mapOf(said)['ar'] : null) ?? mapOf(said)['en']) as String?;

@@ -78,14 +78,15 @@ final class LedgerBalances
     /**
      * What named accounts moved by in each stretch of time up to `$to`, day by day or month by month.
      *
-     * For whoever has to take each stretch at its own rate. A month is cut at `$from`, so what came
-     * before a span that opens inside it is told apart from what is in it. Still one company, and in the
-     * currency its books are kept in.
+     * For whoever has to take each stretch at its own rate. A month is cut at every one of `$cuts`, so
+     * what came before a span that opens inside it is told apart from what is in it. Still one company,
+     * and in the currency its books are kept in.
      *
      * @param  list<int>  $accountOdooIds
+     * @param  non-empty-list<string>  $cuts  the days on which something begins, earliest first
      * @return list<AccountMovement>
      */
-    public function movements(int $companyId, array $accountOdooIds, string $from, string $to, string $by): array
+    public function movements(int $companyId, array $accountOdooIds, array $cuts, string $to, string $by): array
     {
         if ($accountOdooIds === []) {
             return [];
@@ -96,7 +97,7 @@ final class LedgerBalances
             ->where('l.date', '<=', $to)
             ->select('l.account_odoo_id', 'l.account_code', 'l.account_type', 'l.internal_group')
             ->selectRaw($by === self::BY_DAY ? 'l.date::text as stretch' : "to_char(l.date, 'YYYY-MM') as stretch")
-            ->selectRaw('(l.date >= ?) as within', [$from])
+            ->selectRaw(implode(' + ', array_fill(0, count($cuts), '(l.date >= ?)::int')).' as span', $cuts)
             ->selectRaw('sum(l.debit - l.credit) as net')
             ->groupByRaw('1, 2, 3, 4, 5, 6')
             ->orderByRaw('5, 1')
@@ -104,7 +105,7 @@ final class LedgerBalances
             ->map(static fn (object $row): AccountMovement => new AccountMovement(
                 AccountBalance::keyOf((int) $row->account_odoo_id, $row->account_code, $row->account_type, $row->internal_group),
                 (string) $row->stretch,
-                (bool) $row->within,
+                (int) $row->span,
                 BigDecimal::of((string) $row->net),
             ))
             ->values()

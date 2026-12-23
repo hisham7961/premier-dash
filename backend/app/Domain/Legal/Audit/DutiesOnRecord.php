@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Legal\Obligations\AskedDuty;
 use App\Domain\Legal\Obligations\LicencesOnRecord;
@@ -84,8 +85,8 @@ final readonly class DutiesOnRecord
         private array $taxes,
     ) {}
 
-    /** @param  list<int>  $companies  whose books are read for the payments of a tax */
-    public static function read(ObligationJudge $judge, TaxesOnRecord $known, LegalEntity $entity, array $companies, AuditPeriod $year, string $today): self
+    /** @param  list<Book|int>  $books  those a payment of a tax may have been recorded over */
+    public static function read(ObligationJudge $judge, TaxesOnRecord $known, LegalEntity $entity, array $books, AuditPeriod $year, string $today): self
     {
         [$from, $to] = [$year->start->toDateString(), $year->end->toDateString()];
         $duties = LegalObligation::query()
@@ -97,9 +98,9 @@ final readonly class DutiesOnRecord
             ->orderBy('id')->get();
         $taxes = [];
 
-        foreach ($companies as $companyId) {
+        foreach ($books as $book) {
             // What a place calls its tax on value added is asked for a return that could be of either.
-            $taxes = [...$taxes, ...array_values($known->of($entity, $companyId, $from, $to, static fn (): string => TaxType::VAT))];
+            $taxes = [...$taxes, ...array_values($known->of($entity, $book, $from, $to, static fn (): string => TaxType::VAT))];
         }
 
         return new self(

@@ -545,7 +545,12 @@ class _ProductRow extends StatelessWidget {
     final digits = const MoneyFormat().format(decimal, decimals: row.quantity.displayDecimals);
     final shown = _isolate(strings, digits);
     final unit = row.units.length == 1 ? row.units.first : null;
-    final figure = unit == null ? shown : '$shown $unit';
+    final figure = switch (unit) {
+      final unit? => '$shown $unit',
+      null when row.quantity.meta['units_unknown'] == true =>
+        '$shown (${strings('metric.unitUnknown')})',
+      null => shown,
+    };
 
     // An estimate is never printed bare — `Metric.isEstimate`'s own rule, which this panel was
     // not keeping. A mirror part-way through the full resynchronisation answers `estimated` for

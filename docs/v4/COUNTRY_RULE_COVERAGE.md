@@ -106,6 +106,8 @@ is worked out in `TAX_CALCULATION_AND_RECONCILIATION.md`.
 | A form of company (شكل قانوني للشركة) | What each form of company asks of its owners, its capital and its manager | Countries & places, Entities, Expansion |
 | A duty that starts with an event (التزام ينشأ عن حدث) | A duty that starts when something is written down, such as a change of owners | What applies, Compliance status |
 | How a licence is renewed (تجديد الرخصة) | When a licence has to be renewed, counted from its own last day | What applies, Compliance status, Calendar |
+| How a profit is divided between places (تقسيم الربح بين الأماكن) | How much of a profit each place taxes, where a business is in more than one, from what somebody recorded for the place | Tax position, Government filings |
+| How a profit taxed in two countries is relieved (رفع الازدواج الضريبي عن ربح خضع للضريبة في دولتين) | What becomes of a profit another country has taxed as well: it is left out, or the tax paid there comes off, up to the limit the rule states | Tax position, Government filings, Cross-border |
 
 ## 4. Forms of company, duties, periods and activities
 

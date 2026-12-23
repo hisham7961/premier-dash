@@ -22,6 +22,7 @@ use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
+use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EvidenceTargets;
@@ -375,45 +376,40 @@ class LegalObligationController extends Controller
     }
 
     /**
-     * What applies, per jurisdiction and per activity — §15's R15.13.
+     * Which duties each thing the companies in view do brings them, in each place.
      *
-     * The question an owner of several businesses in several countries actually asks: what does
-     * each thing I do, in each place I do it, make me owe? A flat list of a hundred obligations
-     * across four countries and three activities is a spreadsheet rather than an answer.
-     *
-     * Scoped by `LegalEntityScope` on the obligation, not by a clause here: an obligation belonging
-     * to an entity this reader does not reach was never in the query. §29 — a jurisdiction filter
-     * is not an authorization grant — so narrowing by jurisdiction narrows what is shown and never
-     * widens who may see it.
+     * Scoped by `LegalEntityScope` on every record it reads and not by a clause here, so narrowing it
+     * to a place or a company narrows what is shown and never widens who may see it.
      */
-    public function matrix(Request $request): JsonResponse
+    public function matrix(Request $request, ApplicabilityMatrix $matrix): JsonResponse
     {
-        $data = $request->validate([
+        $only = $request->validate([
             'legal_entity_ids' => ['sometimes', 'array', 'max:100'],
             'legal_entity_ids.*' => ['integer'],
             'jurisdiction_ids' => ['sometimes', 'array', 'max:100'],
             'jurisdiction_ids.*' => ['integer'],
+            // The place with everything inside it, which is how the center is narrowed to one.
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
-        $entityIds = array_values(array_map('intval', $data['legal_entity_ids'] ?? []));
-        $jurisdictionIds = array_values(array_map('intval', $data['jurisdiction_ids'] ?? []));
-
-        $matrix = new ApplicabilityMatrix;
-        $rows = $matrix->rows($entityIds, $jurisdictionIds);
+        $grid = $matrix->grid(
+            TowerScope::read(CarbonImmutable::now(), $request->user(), false, isset($only['jurisdiction_id']) ? (int) $only['jurisdiction_id'] : null),
+            array_values(array_map(intval(...), $only['legal_entity_ids'] ?? [])),
+            array_values(array_map(intval(...), $only['jurisdiction_ids'] ?? [])),
+            $only['activity_code'] ?? null,
+        );
 
         return response()->json([
-            'data' => $rows,
+            'data' => $grid['rows'],
             'meta' => [
                 'answers' => ApplicabilityMatrix::ANSWERS,
-                /*
-                 * R15.7, on the matrix. An activity with nothing researched against it is `unknown`
-                 * with a stated reason, not an empty cell: a cosmetics importer in a country whose
-                 * pack carries no cosmetics rules owes nothing *known*, which is a different
-                 * sentence from owing nothing.
-                 */
-                'activities_with_nothing_researched' => $matrix->activitiesWithNothingResearched($entityIds, $rows),
-                // Said rather than left to be inferred from a count of zero, which is what §9's
-                // "no implicit conversion of unknown to not applicable" comes down to on a grid.
+                // Asked only of businesses that do something nobody has confirmed for the company.
+                'not_confirmed' => $grid['not_confirmed'],
+                // An activity no approved rule names is told with its places and never as a line of
+                // noughts, which would say that it brings nothing.
+                'activities_with_nothing_researched' => $grid['not_researched'],
+                // Said, and not left to be read out of a count of nought.
                 'empty_note' => __('legal.obligation_list_is_what_is_known'),
             ],
         ]);

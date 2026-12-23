@@ -494,6 +494,27 @@ void main() {
     );
   });
 
+  testWidgets('whoever may not see tax registrations is told that it is not said here', (
+    tester,
+  ) async {
+    const kept =
+        'Whether the company is registered already is not said here. It needs a permission.';
+    final page = await open(
+      tester,
+      _position(
+        [
+          _limit({'registered': null}),
+        ],
+        {
+          'registrations_withheld': {'en': kept, 'ar': 'لا يُذكر هنا. يحتاج إلى صلاحية.'},
+        },
+      ),
+    );
+
+    expect(page.lines, contains(kept));
+    expect(page.says('Registered since'), isFalse);
+  });
+
   testWidgets('no limit on record says which of the reasons it is', (tester) async {
     final page = await open(
       tester,

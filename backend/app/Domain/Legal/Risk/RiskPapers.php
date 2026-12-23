@@ -62,7 +62,7 @@ final readonly class RiskPapers
             [$evidence, $problems] = $this->register->attachEvidence($risk, [
                 ...$said,
                 'legal_document_id' => (int) $document->id,
-                'reference' => self::numbered($document),
+                'reference' => DocumentLinks::numbered($document),
                 'content_digest' => $document->attachment?->sha256,
             ], $by);
 
@@ -118,18 +118,12 @@ final readonly class RiskPapers
         $letter = $fine->correspondence;
 
         return mb_substr(match (true) {
-            $document !== null => self::numbered($document),
+            $document !== null => DocumentLinks::numbered($document),
             $letter !== null => filled($letter->authority_reference)
                 ? (string) $letter->authority_reference
                 : sprintf('Letter %1$d / المراسلة %1$d', $letter->id),
             default => (string) $fine->paper,
         }, 0, 255);
-    }
-
-    /** A paper by its number. Its title may name somebody. */
-    private static function numbered(LegalDocument $document): string
-    {
-        return sprintf('Document %1$d, version %2$d / المستند %1$d، الإصدار %2$d', $document->id, $document->version);
     }
 
     private function isEvidence(LegalRisk $risk, int $documentId): bool

@@ -41,6 +41,9 @@ class AppTheme {
       surfaceContainer: isDark ? const Color(0xFF111A2B) : Colors.white,
       surfaceContainerHigh: isDark ? const Color(0xFF16213A) : Colors.white,
       error: isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C),
+      // Written on a button that is filled with the brand of the dark theme: 5.4:1. The colour that
+      // comes of the seed is 4.4:1 there.
+      onPrimary: isDark ? const Color(0xFF1E1B4B) : null,
     );
 
     final text = isDark ? const Color(0xFFE8EDF7) : const Color(0xFF0F172A);

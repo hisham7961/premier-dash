@@ -61,6 +61,9 @@ final class Prerequisite
     /** A model whose provider searches the web, which few of them do and each charges for. */
     public const WEB_SEARCH = 'web_search';
 
+    /** Books of either kind: an Odoo account, or the entries of a company that is not on Odoo. */
+    public const BOOKS = 'books';
+
     public const ODOO_ACCOUNT = 'odoo_account';
 
     public const MAIL_SERVICE = 'mail_service';
@@ -96,6 +99,7 @@ final class Prerequisite
         self::TAXONOMY_VALIDATOR => self::SUBSCRIPTION,
         self::LANGUAGE_MODEL => self::SUBSCRIPTION,
         self::WEB_SEARCH => self::SUBSCRIPTION,
+        self::BOOKS => self::CONNECTION,
         self::ODOO_ACCOUNT => self::CONNECTION,
         self::MAIL_SERVICE => self::CONNECTION,
         self::OUTGOING_MAIL => self::CONNECTION,

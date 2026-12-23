@@ -145,6 +145,9 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
         // A record can be called by a word that the server has too.
         if (label && /(^|[._])(label|title)$/.test(label.path) && book.typed.has(text)) return null;
         if (label && book.labels[text]) return { kind: 'language', what: `${called[foreign]} from the server: ${quoted} (${label.path}, and ${book.labels[text]} has the word)` };
+        // A word in small letters that the dictionary writes with a large one is the value of a field. Units are typed so.
+        const value = alone && locale === 'ar' && /^[a-z]{3,}$/.test(text) && places.length > 0 && !places.some(({ path }) => /unit|uom|name/.test(path)) ? book.folded.en.get(text) : null;
+        if (value) return { kind: 'code', what: `a code where a person reads: ${quoted}` };
         const key = given.length === 0 && alone ? book.folded[foreign].get(text.toLowerCase()) : null;
 
         return key ? { kind: 'language', what: `${called[foreign]} of the dictionary, ${key}: ${quoted}` } : null;

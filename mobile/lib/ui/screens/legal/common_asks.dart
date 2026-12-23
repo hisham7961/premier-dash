@@ -75,9 +75,12 @@ class Asking {
       holders.length == 1 ? {'holder': holders.single} : const {};
 
   /// Countries and the parts of them, as the center has them on record.
-  Future<List<Choice>> places() async => [
-    for (final place in await choices.places()) ('${place['id']}', placeName(strings, place), null),
-  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  Future<List<Choice>> places() async => among(await choices.places());
+
+  /// Some of them, for a form that asks for a country in one question and for any of them in another.
+  List<Choice> among(Iterable<Json> places) =>
+      [for (final place in places) ('${place['id']}', placeName(strings, place), null)]
+        ..sort((a, b) => a.$2.compareTo(b.$2));
 
   FormAsk country(String name, {String? label, bool required = false, String? hint}) => pickAsk(
     name,

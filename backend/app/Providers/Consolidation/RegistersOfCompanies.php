@@ -18,10 +18,10 @@ use Illuminate\Support\Facades\DB;
  * What the registers of legal entities say of the companies of a group, through the verified link
  * between a company and its entity.
  *
- * Here because it joins two modules that may not import each other. Three facts come out of it and
+ * Here because it joins two modules that may not import each other. Four facts come out of it and
  * nothing else of an entity does: when its financial year ends, whether two companies are one legal
- * person, and which contact in one company's books is another company of the group. Whoever asks holds
- * the companies already.
+ * person, whether two are related, and which contact in one company's books is another company of the
+ * group. Whoever asks holds the companies already.
  */
 final readonly class RegistersOfCompanies implements CompanyRegisters
 {
@@ -80,6 +80,24 @@ final readonly class RegistersOfCompanies implements CompanyRegisters
             ->filter(static fn ($rows): bool => $rows->pluck('other_id')->unique()->count() === 1)
             ->map(static fn ($rows): array => ['company' => (int) $rows[0]->company_id, 'partner' => (int) $rows[0]->partner, 'is' => (int) $rows[0]->other_id])
             ->values()->all();
+    }
+
+    /** Whichever of the two recorded it, and as above without asking whether it has ended. */
+    public function related(array $companyIds): array
+    {
+        return self::linked($companyIds)
+            ->join('related_parties as r', 'r.legal_entity_id', '=', 'l.legal_entity_id')
+            ->join('legal_entity_companies as o', static fn (JoinClause $join): JoinClause => $join
+                ->on('o.legal_entity_id', '=', 'r.counterparty_legal_entity_id')
+                ->where('o.link_state', LegalEntityCompany::VERIFIED))
+            ->whereIn('o.company_id', $companyIds)
+            ->whereColumn('o.company_id', '<>', 'l.company_id')
+            ->whereNull('r.superseded_by_id')
+            ->whereIn('r.provenance', LegalFactKey::AUTHORITATIVE)
+            ->orderBy('l.company_id')->orderBy('o.company_id')
+            ->get(['l.company_id', 'o.company_id as other_id'])
+            ->map(static fn (object $pair): array => [min((int) $pair->company_id, (int) $pair->other_id), max((int) $pair->company_id, (int) $pair->other_id)])
+            ->unique()->values()->all();
     }
 
     /** Asked inside the one entity and on nobody's behalf, and only the day comes out. */

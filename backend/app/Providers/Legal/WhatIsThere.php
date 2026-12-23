@@ -15,6 +15,7 @@ use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalRuleVersion;
@@ -75,6 +76,10 @@ final class WhatIsThere implements TellsWhatIsThere
             Prerequisite::TAXONOMY_VALIDATOR => ! $this->validator instanceof NoTaxonomyValidator,
             Prerequisite::LANGUAGE_MODEL => AiGateway::enabled(),
             Prerequisite::WEB_SEARCH => $this->web->whyNot() === null,
+            // Own entries are looked for among the companies of whoever reads this, so that it tells nobody
+            // that somebody else's have been brought in. A word that nothing was booked is no book.
+            Prerequisite::BOOKS => $this->has(Prerequisite::ODOO_ACCOUNT)
+                || LegalAccountingImport::query()->counts()->where('kind', '<>', LegalAccountingImport::NOTHING_BOOKED)->exists(),
             Prerequisite::ODOO_ACCOUNT => OdooConnection::query()->where('is_active', true)->whereNotNull('initial_sync_completed_at')->exists(),
             // The platform reads no mailbox: there is nothing to look at, and nothing to switch on.
             Prerequisite::MAIL_SERVICE => false,

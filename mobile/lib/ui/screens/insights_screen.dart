@@ -133,7 +133,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('insights.title')),
+        title: ScreenTitle(strings('insights.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<InsightsAnswer>(
@@ -286,7 +286,10 @@ class _Finding extends StatefulWidget {
 
 /// Figure keys the card does not print, kept in step with `PLUMBING` in `InsightsPage.vue`
 /// so the two screens show the owner the same rows.
-const _notForTheCard = {'customer_id', 'metric', 'grain', 'sort', 'view', 'direction'};
+const _notForTheCard = {
+  'customer_id', 'metric', 'grain', 'sort', 'view', 'direction', //
+  'basis', 'scenario', 'chain', 'spread_basis',
+};
 
 class _FindingState extends State<_Finding> {
   bool _method = false;
@@ -314,10 +317,18 @@ class _FindingState extends State<_Finding> {
     };
 
     // The figures a reader reads, which is not every figure the finding carries. The rest are
-    // the identifiers the drilldown needs and `direction`, the enum behind the arrow and the
-    // title: 'unusually_low' has no spelling in either dictionary and would print as itself,
-    // under a label that would print as itself too. The payload keeps them for an export.
+    // the identifiers the drilldown needs, `direction`, the enum behind the arrow and the
+    // title, and the names of how it was worked out, which the method says in a sentence:
+    // 'unusually_low' and 'records_only' have no spelling in either dictionary and would print
+    // as themselves. The payload keeps them for an export.
     final figures = insight.figures.where((f) => !_notForTheCard.contains(f.key)).toList();
+
+    /// A day as every other day of the app is written, a severity in its word, and nothing for the rest.
+    String? inWords(String value) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)
+        ? Formats(strings.locale.languageCode).date(value)
+        : const {'critical', 'high', 'medium', 'low'}.contains(value)
+        ? strings('quality.severity.$value')
+        : null;
 
     /*
      * A sentence the server composed, with its figures fenced off.
@@ -400,9 +411,11 @@ class _FindingState extends State<_Finding> {
                       // Left to right whichever way the page runs: without the isolation a
                       // currency code or a minus sign lands at the wrong end of the figure.
                       Directionality(
-                        textDirection: TextDirection.ltr,
+                        textDirection: inWords(figure.value) == null
+                            ? TextDirection.ltr
+                            : Directionality.of(context),
                         child: Text(
-                          figure.value,
+                          inWords(figure.value) ?? figure.value,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                         ),

@@ -7,6 +7,8 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\MethodAllowlist;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\OdooProtocol;
+use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\Providers\LiveOdooProvider;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Models\OdooConnection;
@@ -14,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -164,5 +167,48 @@ final class AccessCheckFallbackTest extends TestCase
         Http::fake(['*/has_access' => Http::response('true', 200), '*' => Http::response([], 200)]);
 
         self::assertTrue($this->provider()->checkAccessRights('sale.order', 'read'));
+    }
+
+    /**
+     * Odoo 20 has no `check_access_rights`, and `execute_kw` takes the records of `has_access` before
+     * its operation. Asked without them it answers with an error, and an account read over one of the
+     * two older protocols could never show that its user may only read.
+     */
+    #[Test]
+    #[DataProvider('olderProtocols')]
+    public function an_odoo_20_is_asked_over_the_older_protocols_in_the_form_it_takes(string $protocol): void
+    {
+        $this->connection->forceFill(['protocol' => $protocol, 'database_name' => 'books', 'auth_login' => 'reader@example.test'])->save();
+
+        $rpc = static fn (array $says): mixed => Http::response(['jsonrpc' => '2.0', 'id' => 1] + $says);
+        $xml = static fn (string $says): mixed => Http::response('<?xml version="1.0"?><methodResponse>'.$says.'</methodResponse>', 200, ['Content-Type' => 'text/xml']);
+        // No records first, and then the operation.
+        $asked = static fn (string $operation): string => '<value><string>has_access</string></value></param><param><value><array><data>'
+            .'<value><array><data></data></array></value><value><string>'.$operation.'</string></value></data></array></value></param>';
+
+        Http::fake(static fn (HttpRequest $request): mixed => match (true) {
+            str_ends_with($request->url(), '/jsonrpc') => match (true) {
+                $request->data()['params']['service'] === 'common' => $rpc(['result' => 7]),
+                array_slice($request->data()['params']['args'], 4, 2) === ['has_access', [[], 'read']] => $rpc(['result' => true]),
+                array_slice($request->data()['params']['args'], 4, 2) === ['has_access', [[], 'write']] => $rpc(['result' => false]),
+                default => $rpc(['error' => ['code' => 200, 'message' => 'Odoo Server Error', 'data' => ['name' => 'builtins.TypeError', 'message' => 'missing 1 required positional argument']]]),
+            },
+            str_ends_with($request->url(), '/xmlrpc/2/common') => $xml('<params><param><value><int>7</int></value></param></params>'),
+            str_contains($request->body(), $asked('read')) => $xml('<params><param><value><boolean>1</boolean></value></param></params>'),
+            str_contains($request->body(), $asked('write')) => $xml('<params><param><value><boolean>0</boolean></value></param></params>'),
+            default => $xml('<fault><value><struct><member><name>faultCode</name><value><int>1</int></value></member><member><name>faultString</name><value><string>TypeError</string></value></member></struct></value></fault>'),
+        });
+
+        $provider = app(ProviderFactory::class)->for($this->connection->fresh());
+
+        self::assertTrue($provider->checkAccessRights('sale.order', 'read'));
+        self::assertFalse($provider->checkAccessRights('sale.order', 'write'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function olderProtocols(): iterable
+    {
+        yield 'JSON-RPC' => [OdooProtocol::JSONRPC];
+        yield 'XML-RPC' => [OdooProtocol::XMLRPC];
     }
 }

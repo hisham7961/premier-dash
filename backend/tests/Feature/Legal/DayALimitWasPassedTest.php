@@ -115,17 +115,58 @@ final class DayALimitWasPassedTest extends TestCase
     {
         $this->limit(['dated_by' => 'fixture.last_day', 'tax' => TaxType::VAT]);
         $this->sold('1200', '2026-06-20');
-        LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->here->id, 'kind' => 'vat', 'number' => 'EXAMPLE-1',
-            'status' => 'active', 'provenance' => 'asserted', 'effective_from' => '2026-07-01',
-        ]);
+        $this->registered();
         $this->night();
 
-        $row = $this->row();
+        $row = $this->row($this->taxClerk());
         self::assertSame(['since' => '2026-07-01'], $row['registered']);
         self::assertSame([null, null], [$row['duty']['due_on'], $row['duty']['no_date']]);
         self::assertSame(MissingFacts::REGISTERED, $this->duty()->applicability_reason['deadline']);
         self::assertSame([], MissingFacts::of($this->duty()));
+    }
+
+    /** Nobody looks for the day further back than usual where there is a registration, so the day could give it away as well. */
+    #[Test]
+    public function whoever_may_not_see_tax_registrations_is_told_the_same_whether_there_is_one_or_not(): void
+    {
+        config(['premier.legal.look_back_months' => 3]);
+        $this->limit(['tax' => TaxType::VAT]);
+        $this->sold('9000', '2026-02-10');
+
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [(int) $this->company->id]);
+        $before = $this->page($reader);
+        $this->registered();
+        $after = $this->page($reader);
+
+        self::assertSame($before, $after);
+        self::assertSame(['2026-02-10', true], [$after['thresholds'][0]['passed']['on'], $after['thresholds'][0]['passed']['is_exact']]);
+        self::assertNull($after['thresholds'][0]['registered']);
+        self::assertStringContainsString('View tax registrations and settings', $after['registrations_withheld']['en']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $after['registrations_withheld']['ar']);
+
+        // Nor is it told to whoever may only open the centre, and it is to whoever may see registrations.
+        $visitor = $this->page($this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]));
+        self::assertNull($visitor['thresholds'][0]['registered']);
+        self::assertNotNull($visitor['registrations_withheld']);
+        $clerk = $this->page($this->taxClerk());
+        self::assertSame(['since' => '2026-07-01'], $clerk['thresholds'][0]['registered']);
+        self::assertFalse($clerk['thresholds'][0]['passed']['is_exact']);
+        self::assertNull($clerk['registrations_withheld']);
+    }
+
+    /** That a registration ended is told where registrations are. A duty is read by more people than those. */
+    #[Test]
+    public function a_registration_that_ended_leaves_the_last_day_open_without_saying_that_it_ended(): void
+    {
+        $this->limit(['dated_by' => 'fixture.last_day', 'tax' => TaxType::VAT]);
+        $this->sold('1200', '2026-06-20');
+        $this->registered(['status' => 'deregistered', 'effective_to' => '2026-09-30']);
+        $this->night();
+
+        $duty = $this->row()['duty'];
+        self::assertSame([null, 'its_registrations_leave_the_first_day_open'], [$duty['due_on'], $duty['no_date']['code']]);
+        self::assertStringNotContainsString('ended', $duty['no_date']['en']);
+        self::assertStringNotContainsString('2026-09-30', (string) json_encode($this->duty()->applicability_reason));
     }
 
     #[Test]
@@ -197,6 +238,21 @@ final class DayALimitWasPassedTest extends TestCase
         ]);
     }
 
+    /** @param  array<string, string>  $more */
+    private function registered(array $more = []): void
+    {
+        LegalEntityRegistration::query()->withoutLegalEntityScope()->create($more + [
+            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->here->id, 'kind' => 'vat', 'number' => 'EXAMPLE-1',
+            'status' => 'active', 'provenance' => 'asserted', 'effective_from' => '2026-07-01',
+        ]);
+    }
+
+    /** Reads the figures and the registrations beside them. */
+    private function taxClerk(): User
+    {
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
+    }
+
     private function night(): void
     {
         $this->inScope(fn () => app(ObligationEngine::class)->evaluateEntity($this->entity->refresh(), CarbonImmutable::parse('2026-12-22')));
@@ -210,8 +266,14 @@ final class DayALimitWasPassedTest extends TestCase
     /** @return array<string, mixed> the limit as the page is given it */
     private function row(?User $as = null): array
     {
-        return $this->ask($as ?? $this->both, 'GET', "entities/{$this->entity->id}/thresholds?companies={$this->company->id}")
-            ->assertOk()->json('data.thresholds.0');
+        return $this->page($as ?? $this->both)['thresholds'][0];
+    }
+
+    /** @return array<string, mixed> what the page of limits is given */
+    private function page(User $as): array
+    {
+        return $this->ask($as, 'GET', "entities/{$this->entity->id}/thresholds?companies={$this->company->id}")
+            ->assertOk()->json('data');
     }
 
     private function inScope(callable $ask): mixed

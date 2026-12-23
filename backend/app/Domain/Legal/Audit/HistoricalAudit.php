@@ -483,18 +483,12 @@ final class HistoricalAudit
         $isOfTheBooks = $run->subject !== AuditSubject::DUTIES;
         $isOfDocuments = AuditSubject::readsDocuments((string) $run->subject);
 
-        if ($isOfTheBooks && $companies === [] && OwnBooks::areKept($entity)) {
-            // Its books are here and say nothing of tax, which is what a period is examined for.
-            $unsaid = OwnBooks::doNotSay(OwnBooks::TAXES);
+        // The entries of a company that is not on Odoo say what its profit was, and nothing of a tax that was
+        // charged on a sale or a purchase, or held back from somebody.
+        if ($isOfTheBooks && $companies === [] && ($isOfDocuments || ! OwnBooks::areKept($entity))) {
+            $why = EntityBooks::whyNotOnOdoo($entity, $run->subject === AuditSubject::WITHHOLDING_TAX ? OwnBooks::DEALINGS : OwnBooks::TAXES);
 
-            return [(string) $unsaid->reason, ['en' => (string) $unsaid->detail, 'ar' => (string) $unsaid->detailAr]];
-        }
-
-        if ($isOfTheBooks && $companies === []) {
-            return [Unavailable::NO_COMPANY_IN_SCOPE, [
-                'en' => 'No company is linked to this legal entity with a verified link, so there are no books to examine for this period.',
-                'ar' => 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق، فلا دفاتر تُفحَص لهذه الفترة.',
-            ]];
+            return [(string) $why->reason, ['en' => (string) $why->detail, 'ar' => (string) $why->detailAr]];
         }
 
         if ($isOfDocuments && $run->currency_code === null) {

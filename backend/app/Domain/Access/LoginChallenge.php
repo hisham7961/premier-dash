@@ -20,7 +20,7 @@ class LoginChallenge
     private const TTL_SECONDS = 300;
 
     /** Each wrong code starts the five minutes again, so this is also how many times it can last them. */
-    private const MOST_TRIES = 5;
+    public const MOST_TRIES = 5;
 
     private const PREFIX = 'login-challenge:';
 

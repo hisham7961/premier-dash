@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\ExpenseBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\MetricRegistry;
@@ -104,25 +105,15 @@ final class DepreciationSplitTest extends TestCase
     }
 
     #[Test]
-    public function a_line_whose_account_type_odoo_has_not_told_us_is_in_none_of_the_three(): void
+    public function an_expense_whose_kind_odoo_does_not_say_is_counted_and_all_three_say_so(): void
     {
         /*
-         * Not the answer this test was written expecting, and the real one is better recorded than
-         * assumed.
+         * An account without a kind is one of Odoo 14 or 15 whose type the business named itself, or
+         * one this mirror has not reached yet. Its postings were in none of the three figures, here
+         * and on the dashboard alike, so profit stood too high by them and nothing beside it said why.
          *
-         * `accounting_entry_lines.account_type` is nullable: it is denormalised from the chart by
-         * `AccountingEntryLineMapper` and backfilled by `PostSyncPasses`, so a line posted to an
-         * account the mirror has not reached yet carries null until the next pass. Such a line
-         * never reaches any metric on this source, because the source's own cost-of-revenue
-         * exclusion is `whereNotIn('f.account_type', COGS_TYPES)` and `NOT IN` over a null is
-         * unknown. That is the §18 decision — the source is a clause-for-clause copy of the query
-         * the dashboard runs, and the dashboard behaves the same way — so the three figures stay
-         * consistent with each other and with the dashboard, and all three are short of the book by
-         * the same rows.
-         *
-         * Pinned here so that making that filter null-safe is a deliberate act with a failing test
-         * in front of it, rather than something a later edit does to the dashboard's headline
-         * figure by accident.
+         * They are expenses whatever their kind. They are counted, not as depreciation, and each
+         * figure is an estimate for as long as one of them is in its period.
          */
         $orphan = $this->account(7200, '6200', 'Utilities', 'expense');
         $this->entry(9004, $orphan, debit: '300.000');
@@ -133,9 +124,14 @@ final class DepreciationSplitTest extends TestCase
 
         $result = $this->ask(['operating_expenses', 'depreciation_expense', 'cash_operating_expenses']);
 
-        self::assertSame('2000.000', $this->money($result->totals['operating_expenses']));
-        self::assertSame('1200.000', $this->money($result->totals['cash_operating_expenses']));
+        self::assertSame('2300.000', $this->money($result->totals['operating_expenses']));
+        self::assertSame('1500.000', $this->money($result->totals['cash_operating_expenses']));
         self::assertSame('800.000', $this->money($result->totals['depreciation_expense']));
+
+        foreach ($result->totals as $figure) {
+            self::assertTrue($figure->isEstimated());
+            self::assertSame(1, $figure->meta[ExpenseBasis::UNKNOWN]);
+        }
     }
 
     #[Test]

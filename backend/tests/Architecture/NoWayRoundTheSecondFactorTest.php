@@ -31,6 +31,8 @@ final class NoWayRoundTheSecondFactorTest extends TestCase
         'app/Http/Controllers/Api/V1/Auth/TwoFactorChallengeController.php',
     ];
 
+    private const LOOKS_AT_A_CODE = 'app/Domain/Access/SecondFactorCheck.php';
+
     /** The only code that takes the second factor off an account, or puts another in its place. */
     private const CHANGES_IT = [
         'app/Domain/Access/Recovery/RecoveryUse.php',
@@ -58,7 +60,27 @@ final class NoWayRoundTheSecondFactorTest extends TestCase
         self::assertStringContainsString('hasTwoFactorEnabled()', $federated, 'a provider signs somebody in without the second factor');
 
         $challenge = $this->code('app/Http/Controllers/Api/V1/Auth/TwoFactorChallengeController.php');
-        self::assertLessThan(strpos($challenge, '->issueToken('), strpos($challenge, '->verify('), 'the code is not looked at first');
+        $looks = strpos($challenge, '$this->codes->whyNot(');
+        self::assertNotFalse($looks);
+        self::assertLessThan(strpos($challenge, '->issueToken('), $looks, 'the code is not looked at first');
+        self::assertLessThan($looks, strpos($challenge, '->assertNotLocked('), 'a locked account has its code looked at');
+    }
+
+    /**
+     * A door that looks at a code by itself would neither count a wrong one nor use a right one up. The
+     * two that do are setting up an authenticator, which is somebody's new one and opens nothing yet.
+     */
+    #[Test]
+    public function a_code_is_looked_at_in_one_place_which_counts_it(): void
+    {
+        self::assertSame([self::LOOKS_AT_A_CODE], $this->filesWith('/->consumeRecoveryCode\(/'));
+        self::assertSame([
+            'app/Domain/Access/Recovery/RecoveryUse.php',
+            self::LOOKS_AT_A_CODE,
+            'app/Domain/Access/TwoFactor.php',
+        ], $this->filesWith('/(?:twoFactor|this)->verify\(\s*(?:\(string\)\s*)?\$\w+(?:->\w+)?,\s*(?:\(string\)\s*)?\$code/'));
+        self::assertSame(1, preg_match_all('/->verify\(/', $this->code('app/Domain/Access/Recovery/RecoveryUse.php')));
+        self::assertStringContainsString('->verify((string) $recovery->new_secret', $this->code('app/Domain/Access/Recovery/RecoveryUse.php'));
     }
 
     #[Test]

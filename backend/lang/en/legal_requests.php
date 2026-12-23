@@ -61,6 +61,9 @@ return [
         'amount' => 'Amount',
         'result' => 'Taxable result',
         'may_be_taken' => 'Whether it may be taken',
+        'taxed_in' => 'Paid in',
+        'taxed_on' => 'What was taxed there',
+        'taken_from' => 'Income it was taken from',
         'replaces' => 'It replaces',
         'asked_for_now' => 'Asked for now',
         'asked_for_before' => 'Counted until now',
@@ -399,6 +402,10 @@ return [
             'eligible' => 'It may be taken',
             'uncertain' => 'Not settled',
             'ineligible' => 'It may not be taken',
+        ],
+        'taxed_on' => [
+            'branch_profit' => 'The profit of a presence there',
+            'income_received' => 'Money received from there',
         ],
         'audience' => [
             'authority' => 'Authority',

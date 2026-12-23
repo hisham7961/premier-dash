@@ -552,11 +552,12 @@ test('one year opens on what every check said about it', async () => {
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
 });
 
-/* ── Past tax periods ─────────────────────────────────────────────────────────────────── */
+/* ── The law of past periods ──────────────────────────────────────────────────────────── */
 
 const law = { law_in_force_note: 'Each period is judged on its own rule.', law_in_force_note_ar: 'تُقاس كل فترة بقاعدتها.' };
 const comparison = (over = {}) => ({
-    id: 9, state: 'complete', period_frequency: 'quarter', from_formation: true,
+    id: 9, subject: 'sales_tax', state: 'complete', period_frequency: 'quarter', from_formation: true,
+    is_carried: false, waits_for_somebody: false, time: { spent_seconds: 4, left_seconds: null },
     scope: { from: '2024-01-01', to: '2025-12-31', company_count: 1, currency: 'KWD' },
     formation_on_record: '2024-01-01', earliest_mirrored_document: '2024-10-02',
     period_counts: { total: 8, examined: 5, not_checked: 3, not_attempted: 0 }, opened_at: '2026-12-20T09:00:00Z', finished_at: '2026-12-20T09:01:00Z', ...over,
@@ -639,7 +640,7 @@ test('a comparison that was asked for goes on until every period is settled', as
         await page.fill('Up to', '2025-12-31');
         await page.fire(page.all('button').filter((button) => button.text() === 'Compare past periods').at(-1), 'click');
 
-        assert.deepEqual(page.asked.find((one) => one.path === COMPARISONS && one.method === 'POST').body, { frequency: 'year', to: '2025-12-31' });
+        assert.deepEqual(page.asked.find((one) => one.path === COMPARISONS && one.method === 'POST').body, { subject: 'sales_tax', frequency: 'year', to: '2025-12-31' });
         assert.equal(page.where().name, 'legal.audit.comparison');
         assert.equal(page.asked.filter((one) => one.path.endsWith('/passes')).length, 2);
         assert.match(page.text(), /Past periods compared\n8\n/);
@@ -655,6 +656,146 @@ test('an unfinished comparison opened later waits for somebody to carry it on', 
 
     const reader = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(open, { may: may({ run: false, act: false }) }) });
     assert.doesNotMatch(reader, /Carry on/);
+});
+
+/* What each year's law asked for, which the server works out by itself. */
+const exampleland = { id: 3, code: 'XA', name: 'Exampleland', name_ar: 'بلد المثال' };
+const duty = (over = {}) => ({
+    from: '2024-01-01', to: '2024-03-31', happened_on: null, due_on: '2024-04-28', shown_on: '2024-04-20', shown_by: 'return', stands: 'on_record',
+    rule_version_id: 9, followed: null, no_date: null, reason: null, missing: [], link: '/legal/status/31?entity=1', ...over,
+});
+const unshown = (over = {}) => differs({
+    id: 81, finding_type: 'nothing_shows_a_duty_was_met', finding_type_description: 'Nothing on record shows that it was done.', finding_type_description_ar: 'لا شيء في السجل يبيّن أنه أُنجز.',
+    affected_periods: ['2024'], remediation: 'Look for the return and put it to the duty.', remediation_ar: 'ابحث عن الإقرار وأرفقه بالالتزام.', figures: {}, currency: null, currency_decimals: null, ...over,
+});
+const inTheYear = {
+    key: '2024',
+    rules: [
+        {
+            rule_id: 5, kind: 'filing_requirement', title: 'Quarterly return', title_ar: 'الإقرار الربعي', jurisdiction: exampleland, counts: { on_record: 1, nothing_on_record: 1, after_its_day: 1 }, finding_ids: [81],
+            duties: [
+                duty(),
+                duty({ from: '2024-04-01', to: '2024-06-30', due_on: '2024-07-28', shown_on: '2024-08-02', stands: 'after_its_day' }),
+                duty({
+                    from: '2024-07-01', to: '2024-09-30', due_on: '2024-10-28', shown_on: null, shown_by: null, stands: 'nothing_on_record', link: null,
+                    reason: { code: 'a_return_was_prepared_and_not_handed_in', en: 'A return was prepared here, and nothing says that it was handed in.', ar: 'أُعدّ إقرار هنا، ولا شيء يقول إنه قُدّم.' },
+                }),
+            ],
+        },
+        {
+            rule_id: 6, kind: 'filing_requirement', title: 'Yearly statement', title_ar: 'البيان السنوي', jurisdiction: exampleland, counts: { not_settled: 1 }, finding_ids: [],
+            duties: [duty({
+                to: '2024-12-31', due_on: null, shown_on: null, shown_by: null, stands: 'not_settled', link: null,
+                no_date: { code: 'x', en: 'The rule counts from a day that is not recorded.', ar: 'تُحسب القاعدة من يوم غير مسجَّل.' },
+                reason: { code: 'what_decides_it_is_not_on_record', en: 'Whether it was asked for turns on something that is not on record.', ar: 'يتوقف طلبه على أمر غير مسجَّل.' },
+                missing: [{
+                    stops: 'applicability', input: 'headcount', fact_key: null, called: { en: 'Number of employees', ar: 'عدد الموظفين' }, country: null, state: null,
+                    why: { code: 'nobody_recorded_it', en: 'Nobody has recorded it.', ar: 'لم يسجّله أحد.' }, remediation: { code: 'y', en: 'Record it on the company.', ar: 'سجّله على الكيان.', path: '/legal/entities/1' },
+                }],
+            })],
+        },
+    ],
+    gaps: [{ code: 'z', en: 'No approved rule of Farland is on file for 2024.', ar: 'لا قاعدة معتمَدة لبلد بعيد محفوظة لسنة 2024.', jurisdiction: exampleland, from: '2024-01-01', to: '2024-12-31' }],
+};
+const asked = (over = {}, meta = {}) => ({ query }) => compared({
+    subject: 'duties', is_carried: true, period_frequency: 'year', period_counts: { total: 3, examined: 2, not_checked: 1, not_attempted: 0 }, time: { spent_seconds: 130, left_seconds: null },
+    periods: [
+        { key: '2023', start: '2023-01-01', end: '2023-12-31', state: 'not_checked', reason: 'No approved rule is on file for this year.', reason_ar: 'لا قاعدة معتمَدة محفوظة لهذه السنة.', findings_count: 0, compared: { counts: {}, gaps: 1, taxes: null } },
+        { key: '2024', start: '2024-01-01', end: '2024-12-31', state: 'examined', reason: null, reason_ar: null, findings_count: 2, compared: { counts: { on_record: 1, after_its_day: 1, nothing_on_record: 1, not_settled: 1 }, gaps: 1, taxes: null } },
+        { key: '2025', start: '2025-01-01', end: '2025-12-31', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: { on_record: 4 }, gaps: 0, taxes: null } },
+    ],
+    findings: [unshown()],
+    not_checked: [{ period_key: '2023', unavailable_reason: 'no_legal_coverage', reason: 'No approved rule is on file for this year.', reason_ar: 'لا قاعدة معتمَدة محفوظة لهذه السنة.' }],
+    opened: query.has('period') ? (query.get('period') === '2024' ? inTheYear : { key: query.get('period'), rules: [], gaps: [] }) : null,
+    ...over,
+}, meta);
+
+test('a year of duties is told by what its rules asked for, what is on record and what is not', async () => {
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: asked() }, {}, async (page) => {
+        assert.equal(page.asked.filter(({ path }) => path === `${COMPARISONS}/9`).at(-1).query.get('period'), '2024', 'the latest year with something to look at is the one that is open');
+        await page.click('What to do');
+        assert.match(page.text(), /Look for the return and put it to the duty\./);
+    });
+
+    assert.match(text, /Duties with nothing on record\n1\n1 period could not be compared\.\n/);
+    assert.match(text, /It took 2 minutes\./);
+    assert.match(text, /Year by year\nPeriod\nNothing on record\nAfter its last day\nNot settled\nOn record\nCould not be asked\n2025\n0\n0\n0\n4\n0\n2024\n1\n1\n1\n1\n1\n/);
+    assert.match(text, /What the law of 2024 asked for\nNothing on record does not mean that something was missed\./);
+    assert.match(text, /Quarterly return\s*Exampleland, Q1 2024\nApr 28, 2024\nApr 20, 2024\nOn record\n/);
+    assert.match(text, /Quarterly return\s*Exampleland, Q3 2024\nOct 28, 2024\n—\nNothing on record\s*A return was prepared here, and nothing says that it was handed in\.\nWhat to do\n/);
+    assert.match(text, /Yearly statement\s*Exampleland, 2024\nNo date\n—\nNot settled\s*Whether it was asked for turns on something that is not on record\.\s*The rule counts from a day that is not recorded\./);
+    assert.match(text, /No approved rule of Farland is on file for 2024\./);
+    assert.match(text, /What is missing\n[^\n]+\nNumber of employees\nNobody has recorded it\. Record it on the company\./);
+    assert.match(text, /Periods that were not compared\nNone of this is reported as right\.\n2023\nNo approved rule is on file for this year\./);
+    assert.doesNotMatch(text, /What was found|No difference was found/, 'a duty is no amount that differs');
+
+    const another = await read('/legal/audit/periods/9?period=2023', { [`${COMPARISONS}/9`]: asked() });
+    assert.match(another, /What the law of 2023 asked for\n[^\n]+\nNo approved rule is on file for this year\./, 'a year without a rule says so and not that nothing was asked for');
+});
+
+test('what a reader is not shown of a year is said, and never counted as nothing', async () => {
+    const reason = ['Whether a limit was passed is shown to whoever may see the sales.', 'يُعرض تجاوز الحد لمن يطّلع على المبيعات.'];
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: asked({ withheld: [{ what: 'registration_limits', needs: 'finance.view', reason: reason[0], reason_ar: reason[1] }] }) });
+    assert.equal(times(text, reason[0]), 1);
+
+    const none = asked({ period_counts: { total: 1, examined: 0, not_checked: 1, not_attempted: 0 }, periods: [asked()({ query: new URLSearchParams() }).data.periods[0]], findings: [] });
+    const empty = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: none });
+    assert.match(empty, /Duties with nothing on record\nThe period could not be compared\.\n/);
+    assert.doesNotMatch(empty, /Duties with nothing on record\n0/, 'none is a figure, and nobody has one here');
+});
+
+test('a comparison the server carries goes on without its page, and says when it waits for somebody', async () => {
+    const under = (over = {}) => ({ subject: 'withholding_tax', state: 'open', is_carried: true, findings: [], not_checked: [], periods: [], period_counts: { total: 8, examined: 2, not_checked: 0, not_attempted: 6 }, time: { spent_seconds: 40, left_seconds: 150 }, ...over });
+
+    await read('/legal/audit/periods/9?going=1', { [`${COMPARISONS}/9`]: compared(under()) }, {}, (page) => {
+        assert.match(page.text(), /Comparing: 2 of 8 periods done\.\nIt is worked out in the background and goes on when this page is closed\. It has worked for less than a minute so far\. At this pace it needs about 3 minutes more\./);
+        assert.doesNotMatch(page.text(), /Carry on/);
+        assert.ok(!page.asked.some(({ method }) => method === 'POST'), 'the page takes nothing forward');
+    });
+
+    let waits = true;
+    await read('/legal/audit/periods/9', {
+        [`${COMPARISONS}/9`]: () => compared(under({ waits_for_somebody: waits })),
+        [`POST ${COMPARISONS}/9/passes`]: () => { waits = false; return { data: comparison(under()), meta: said }; },
+    }, {}, async (page) => {
+        assert.match(page.text(), /It stopped before it was done\./);
+        await page.click('Carry on');
+        assert.equal(page.asked.filter((one) => one.path.endsWith('/passes')).length, 1);
+        assert.doesNotMatch(page.text(), /It stopped before it was done|Carry on/);
+    });
+
+    await read('/legal/audit?view=periods', { [COMPARISONS]: { data: [], meta: { ...said, ...law, may: may() } }, [`POST ${COMPARISONS}`]: { data: comparison(under()), meta: said }, [`${COMPARISONS}/9`]: compared(under()) }, {}, async (page) => {
+        await page.click('Compare past periods');
+        await page.fill('What to compare', 'duties');
+        assert.doesNotMatch(page.text(), /How long is a period/, 'a law is asked about year by year');
+        await page.fill('Up to', '2025-12-31');
+        await page.fire(page.all('button').filter((button) => button.text() === 'Compare past periods').at(-1), 'click');
+        assert.deepEqual(page.asked.find((one) => one.path === COMPARISONS && one.method === 'POST').body, { subject: 'duties', to: '2025-12-31' });
+    });
+});
+
+test('a tax that agrees with its record is told beside one that does not, and one that was not settled gives its reason', async () => {
+    const line = (over = {}) => ({ tax: 'corporate_income_tax', stands: 'on_record', beside: 'returns', reason: null, company: { id: 1, name: 'First Trading' }, jurisdiction: exampleland, ...over });
+    const second = { id: 7, name: 'Second Trading' };
+    const noRate = { code: 'x', en: 'No approved rule states a rate for this year.', ar: 'لا قاعدة معتمَدة تنص على نسبة لهذه السنة.' };
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({
+        subject: 'profit_tax', is_carried: true, period_frequency: 'financial_year', period_counts: { total: 3, examined: 2, not_checked: 1, not_attempted: 0 },
+        periods: [
+            { key: 'FY2023', start: '2022-07-01', end: '2023-06-30', state: 'not_checked', reason: noRate.en, reason_ar: noRate.ar, findings_count: 0, compared: { counts: { not_settled: 1 }, gaps: 0, taxes: [line({ stands: 'not_settled', beside: null, reason: noRate })] } },
+            { key: 'FY2024', start: '2023-07-01', end: '2024-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 1, compared: { counts: {}, gaps: 0, taxes: [line(), line({ company: second, stands: 'differs' })] } },
+            { key: 'FY2025', start: '2024-07-01', end: '2025-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: {}, gaps: 0, taxes: [line({ beside: null }), line({ company: second, stands: 'not_settled', beside: null, reason: { code: 'y', en: 'Its books are not whole.', ar: 'دفاترها غير كاملة.' } })] } },
+        ],
+        findings: [differs({ finding_type: 'tax_on_record_differs_from_the_rules_of_then', affected_periods: ['FY2024'], evidence: [{ company_id: 7, jurisdiction_id: 3 }], figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500' } })],
+        not_checked: [{ period_key: 'FY2023', unavailable_reason: 'x', reason: noRate.en, reason_ar: noRate.ar }],
+    }) });
+
+    assert.match(text, /Jul 0?1, 2023 – Jun 30, 2024\nSecond Trading, Exampleland\nThe amount on record differs from what the rules in force then give\.\n500\.000 ?KWD/, 'a financial year is known by its days, and the company is named where there are two');
+    assert.match(text, /How the rest stood\nAmounts that agree say nothing about whether the return itself was right\./);
+    assert.match(text, /Jun 30, 2024, First Trading, Exampleland\nIt agrees with the returns on record for the same days\./);
+    assert.match(text, /Jun 30, 2025, First Trading, Exampleland\nThe rules in force then give no tax for these days, and none is on record\./);
+    assert.match(text, /Second Trading, Exampleland\nIts books are not whole\./);
+    assert.equal(times(text, noRate.en), 1, 'what a whole period lacks is said where it is listed');
+    assert.doesNotMatch(text, /FY20/);
 });
 
 test('a finding, a comparison and the list of them open under the entity their address names', async () => {
@@ -691,6 +832,7 @@ const everyPage = [
     ['/legal/audit/checks/payment_status?year=2025', { [`${BOOKS}/findings`]: list([line(1), line(2)]) }],
     ['/legal/audit/findings/1', { [FINDING]: finding() }],
     ['/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared() }],
+    ['/legal/audit/periods/9?period=2024', { [`${COMPARISONS}/9`]: asked() }],
 ];
 
 test('every page reads in Arabic, with its figures whole', async () => {

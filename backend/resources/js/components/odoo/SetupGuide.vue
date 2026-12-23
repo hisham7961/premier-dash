@@ -43,12 +43,17 @@ const rights = computed(() => ['may_change', 'may_not_read', 'unanswered']
     .map((key) => ({ key, models: check.value[key] ?? [] }))
     .filter((group) => group.models.length > 0));
 
-/** What the button of the next step says. None while what it waits for is being read. */
+/** What the button of the next step leads to. A key that is there and lacks its login is not installed again. */
+const todo = computed(() => (next.value?.reason === 'this_odoo_signs_in_with_a_login' ? 'protocol' : next.value?.key));
+
+/** What it says. None while what it waits for is being read. */
 const act = computed(() => {
-    switch (next.value?.key) {
+    switch (todo.value) {
         case 'host_authorized': return t('admin.odoo.setup.act.authorise');
         case 'host_approved': return t('admin.odoo.approval.approve');
         case 'credential': return t('admin.odoo.installKey');
+        case 'protocol': return t('admin.odoo.setup.act.login');
+        case 'database_name': return t('admin.odoo.setup.act.database');
         case 'companies_selected': return t('admin.odoo.setup.act.companies');
         case 'activated': return t(props.account.provider === 'mock' ? 'admin.odoo.setup.act.goLive' : 'admin.odoo.setup.act.switchOn');
         case 'synchronised': return t('admin.odoo.setup.act.synchronise');
@@ -69,7 +74,12 @@ const act = computed(() => {
             icon="!"
             :title="locale === 'ar' ? failure.title.ar : failure.title.en"
             :body="locale === 'ar' ? failure.fix.ar : failure.fix.en"
-        />
+        >
+            <!-- Where the next step below does not lead there already. -->
+            <template v-if="failure.category === 'protocol_not_there' && todo !== 'protocol'" #actions>
+                <UiButton size="sm" @click="emit('act', 'protocol')">{{ t('admin.odoo.setup.act.protocol') }}</UiButton>
+            </template>
+        </AlertBanner>
         <AlertBanner v-if="guide.meta?.carried_over" tone="info" icon="i" :body="guide.meta.carried_over" />
         <AlertBanner v-if="check.says" :tone="reading ? 'info' : 'warning'" :icon="reading ? 'i' : '!'" :body="check.says" />
 
@@ -78,7 +88,7 @@ const act = computed(() => {
                 <p class="next__title">{{ next.title }}</p>
                 <p v-if="next.says && !reading" class="next__why">{{ next.says }}</p>
             </div>
-            <UiButton v-if="act" variant="primary" size="sm" :loading="busy" @click="emit('act', next.key)">{{ act }}</UiButton>
+            <UiButton v-if="act" variant="primary" size="sm" :loading="busy" @click="emit('act', todo)">{{ act }}</UiButton>
         </div>
 
         <dl v-if="rights.length" class="rights">

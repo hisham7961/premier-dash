@@ -34,6 +34,7 @@ final class Accounts
         'liability_current' => [self::LIABILITIES, 'Other current liabilities', 'التزامات متداولة أخرى'],
         'liability_non_current' => [self::LIABILITIES, 'Non-current liabilities', 'التزامات غير متداولة'],
         'equity' => [self::EQUITY, 'Capital and reserves', 'رأس المال والاحتياطيات'],
+        'equity_retained' => [self::EQUITY, 'Retained earnings', 'أرباح محتجزة'],
         'equity_unaffected' => [self::EQUITY, 'Undistributed profit account', 'حساب الأرباح غير الموزعة'],
     ];
 

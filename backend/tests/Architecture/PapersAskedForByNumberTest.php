@@ -36,6 +36,7 @@ final class PapersAskedForByNumberTest extends TestCase
         'Domain/Legal/Documents/CorrespondenceThread.php papersWith' => 'What left with a letter, from its approval. The page of a letter masks each.',
         'Domain/Legal/Documents/DocumentLinks.php documentsFor' => 'What is tied to a record. The page of a risk and that of a letter mask each.',
         'Domain/Legal/Documents/DocumentPrivilege.php inherited' => 'Carries the mark of a paper over to its next version, and tells nobody.',
+        'Domain/Legal/Documents/DocumentPrivilege.php mark' => 'Every version of a paper that was asked about at the door, and the copies made from it.',
         'Domain/Legal/Documents/DocumentPrivilege.php versionsOf' => 'Every version of a paper that was asked about at the door.',
         'Domain/Legal/Documents/DocumentPrivilege.php write' => 'Every version of a paper that was asked about at the door.',
         'Domain/Legal/Documents/DocumentRegister.php record' => 'Holds the version that is replaced, once the check of what was sent has asked about it.',
