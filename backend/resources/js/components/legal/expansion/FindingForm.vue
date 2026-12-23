@@ -175,7 +175,7 @@ const fields = computed(() => [
         of: [{ key: 'said', type: 'both', label: t('legal.expansion.form.assumption') }],
     },
     { key: 'source_locator', type: 'text', label: t('legal.expansion.form.where'), hint: t('legal.expansion.form.whereHint'), required: true, wide: true },
-    shared.acceptedText({ label: t('legal.expansion.form.text'), hint: t('legal.expansion.form.textHint'), options: named.value, wide: true }),
+    shared.acceptedText({ label: t('legal.expansion.form.text'), options: named.value, wide: true }),
     { key: 'as_of', type: 'date', label: t('legal.expansion.form.readOn'), start: today(), required: true },
     { key: 'provenance', type: 'choice', label: t('legal.expansion.form.standing'), options: ['observed', 'asserted'].map((value) => ({ value, label: t(`legal.expansion.standing.${value}`) })), required: true },
     { key: 'checked', type: 'yes_no', label: t('legal.expansion.form.checked'), start: 'no', required: true },

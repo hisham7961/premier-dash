@@ -8700,7 +8700,6 @@ export default {
                 where: 'Where it was read',
                 whereHint: 'The document and the page, or the address.',
                 text: 'Official text it was read in',
-                textHint: 'Choose it if it is on file here. Only texts a reviewer has accepted are offered.',
                 assumptions: 'What the answer assumes',
                 assumptionsHint: 'What has to be so for the answer to hold, such as a number of employees or a kind of licence.',
                 assumption: 'It assumes that',
