@@ -237,7 +237,7 @@ const Map<String, String> _en = {
   'nav.groupAnalytics': 'Overview',
   'nav.groupRecords': 'Records',
   'nav.groupCompliance': 'Compliance',
-  'nav.legal': 'Legal & Compliance',
+  'nav.legal': 'Legal & Compliance Center',
   'nav.waiting': '{n} wait for you',
   'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
@@ -13370,7 +13370,7 @@ const Map<String, String> _ar = {
   'nav.groupAnalytics': 'نظرة عامة',
   'nav.groupRecords': 'السجلات',
   'nav.groupCompliance': 'الامتثال',
-  'nav.legal': 'القانون والامتثال',
+  'nav.legal': 'مركز الشؤون القانونية والامتثال',
   'nav.waiting': '{n} بانتظارك',
   'nav.waitingOne': 'واحد بانتظارك',
   'nav.waitingTwo': 'اثنان بانتظارك',

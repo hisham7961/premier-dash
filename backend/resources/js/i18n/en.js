@@ -179,7 +179,7 @@ export default {
         adminQuality: 'Data quality',
         adminReconciliation: 'Source reconciliation',
         adminAccounts: 'Account categories',
-        legal: 'Legal & Compliance',
+        legal: 'Legal & Compliance Center',
         waiting: { one: '1 waits for you', other: '{n} wait for you' },
         groupAnalytics: 'Overview',
         groupRecords: 'Records',

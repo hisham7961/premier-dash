@@ -183,7 +183,7 @@ export default {
         adminQuality: 'جودة البيانات',
         adminReconciliation: 'مطابقة المصدر',
         adminAccounts: 'تصنيف الحسابات',
-        legal: 'القانون والامتثال',
+        legal: 'مركز الشؤون القانونية والامتثال',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
