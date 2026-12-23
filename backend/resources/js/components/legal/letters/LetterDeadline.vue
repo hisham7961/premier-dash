@@ -55,6 +55,9 @@ const offDays = computed(() => {
     ].filter(Boolean), locale.value);
 });
 const place = computed(() => nameOf(props.letter.jurisdiction, locale.value));
+/** Whose list of holidays is known not to be all of them, which can be that of a place above the letter's own. */
+const listsNotWhole = computed(() => (working.value?.missing?.what === 'holidays' && working.value.not_whole?.length
+    ? formatList(working.value.not_whole.map((one) => nameOf(one, locale.value)), locale.value) : null));
 /** Not where the letter names no country: that is put right on the letter itself. */
 const mayRecordDaysOff = computed(() => ['weekend', 'holidays'].includes(working.value?.missing?.what) && useAuthStore().can('legal.manage_jurisdictions'));
 /** The days off were put right after somebody confirmed the day, or the day was not the one they give. */
@@ -79,7 +82,7 @@ const why = computed(() => {
         }),
         period?.day_type === 'unstated' && t('legal.letter.deadline.unsure'),
         working.value && offDays.value && t('legal.letter.deadline.passedOver', { days: offDays.value }),
-        working.value?.missing && t(`legal.letter.deadline.missing.${working.value.missing.what}`, { place: place.value, year: working.value.missing.year }),
+        working.value?.missing && t(`legal.letter.deadline.missing.${working.value.missing.what}`, { place: listsNotWhole.value ?? place.value, year: working.value.missing.year }),
         countsOtherwise.value && t('legal.letter.deadline.countsOtherwise', { date: date(working.value.ends_on) }),
         on && zone && t('legal.letter.deadline.zone', { zone: nameOf(props.letter.jurisdiction, locale.value) ?? zone }),
         reviewed && t('legal.letter.deadline.confirmed', { when: date(reviewed) }),

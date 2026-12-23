@@ -112,7 +112,7 @@ final class ResponseDeadline
      *
      * Null for a letter that gives no such period, or whose first day is not known.
      *
-     * @return array{ends_on: ?string, weekend_days: int, holidays: list<array{on: string, name: string, name_ar: string}>, missing: array{what: string, year: ?int}|null}|null
+     * @return array{ends_on: ?string, weekend_days: int, holidays: list<array{on: string, name: string, name_ar: string}>, missing: array{what: string, year: ?int}|null, not_whole: list<array{id: int, name: string, name_ar: string}>}|null
      */
     public static function counting(LegalCorrespondence $letter, WorkingDays $calendar = new WorkingDays): ?array
     {
@@ -133,10 +133,12 @@ final class ResponseDeadline
                 'on' => $day->on, 'name' => (string) $day->holiday?->name, 'name_ar' => (string) $day->holiday?->name_ar,
             ], $holidays)),
             'missing' => $found['missing'],
+            // Whose list is known not to hold every holiday, which can be that of a place above the letter's own.
+            'not_whole' => $found['not_whole'] ?? [],
         ];
     }
 
-    /** @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: string, year: ?int}|null} */
+    /** @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: string, year: ?int}|null, not_whole?: list<array{id: int, name: string, name_ar: string}>} */
     private static function endOf(?int $jurisdictionId, string $from, int $days, WorkingDays $calendar): array
     {
         $place = $jurisdictionId === null ? null : Jurisdiction::query()->find($jurisdictionId);

@@ -783,7 +783,7 @@ test('a tax that agrees with its record is told beside one that does not, and on
         periods: [
             { key: 'FY2023', start: '2022-07-01', end: '2023-06-30', state: 'not_checked', reason: noRate.en, reason_ar: noRate.ar, findings_count: 0, compared: { counts: { not_settled: 1 }, gaps: 0, taxes: [line({ stands: 'not_settled', beside: null, reason: noRate })] } },
             { key: 'FY2024', start: '2023-07-01', end: '2024-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 1, compared: { counts: {}, gaps: 0, taxes: [line(), line({ company: second, stands: 'differs' })] } },
-            { key: 'FY2025', start: '2024-07-01', end: '2025-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: {}, gaps: 0, taxes: [line({ beside: null }), line({ company: second, stands: 'not_settled', beside: null, reason: { code: 'y', en: 'Its books are not whole.', ar: 'دفاترها غير كاملة.' } })] } },
+            { key: 'FY2025', start: '2024-07-01', end: '2025-06-30', state: 'examined', reason: null, reason_ar: null, findings_count: 0, compared: { counts: {}, gaps: 0, taxes: [line({ stands: 'no_tax_came_out', beside: null }), line({ company: second, stands: 'not_settled', beside: null, reason: { code: 'y', en: 'Its books are not whole.', ar: 'دفاترها غير كاملة.' } })] } },
         ],
         findings: [differs({ finding_type: 'tax_on_record_differs_from_the_rules_of_then', affected_periods: ['FY2024'], evidence: [{ company_id: 7, jurisdiction_id: 3 }], figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500' } })],
         not_checked: [{ period_key: 'FY2023', unavailable_reason: 'x', reason: noRate.en, reason_ar: noRate.ar }],

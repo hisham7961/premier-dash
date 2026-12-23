@@ -313,6 +313,7 @@ const Map<String, String> _en = {
       'A date that falls on one is marked. It moves only where the rule that sets it says so.',
   'legal.calendar.year.none': '{year}: nobody has recorded the official holidays.',
   'legal.calendar.year.part': '{year}: some official holidays are recorded, and there may be more.',
+  'legal.calendar.year.partAbove': '{year}: the official holidays recorded for {places} are not said to be all of them, so there may be more.',
   'legal.calendar.year.whole': '{year}: every official holiday is recorded.',
   'legal.change.accept': 'Accept as a change in the law',
   'legal.change.acceptedBy': 'Accepted by {name} on {date}',
@@ -14669,6 +14670,8 @@ const Map<String, String> _ar = {
       'يُشار إلى الموعد إذا وقع في إحداها، ولا يُنقل إلا إذا نصّت على ذلك القاعدة التي تحدده.',
   'legal.calendar.year.none': '{year}: لم يسجّل أحد العطل الرسمية.',
   'legal.calendar.year.part': '{year}: بعض العطل الرسمية مسجّل، وقد يكون هناك غيرها.',
+  'legal.calendar.year.partAbove':
+      '{year}: لم يُذكر أن العطل الرسمية المسجّلة لـ{places} هي جميعها، فقد يكون هناك غيرها.',
   'legal.calendar.year.whole': '{year}: جميع العطل الرسمية مسجّلة.',
   'legal.change.accept': 'اعتمده تغييرًا في القانون',
   'legal.change.acceptedBy': 'اعتمده {name} في {date}',

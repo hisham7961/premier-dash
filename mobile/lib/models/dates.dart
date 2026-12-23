@@ -81,10 +81,17 @@ int leftThere(List<Json> entries) =>
     entries.where((entry) => mapOf(entry['day_off'])['needs_a_look'] == true).length;
 
 /// What is on record about the days nobody works, a line for each place.
-List<({Json place, List<int>? weekend, List<({int year, bool? whole})> years})> byPlace(
-  List<Json> workingDays,
-) {
-  final places = <int, ({Json place, List<int>? weekend, List<({int year, bool? whole})> years})>{};
+List<({Json place, List<int>? weekend, List<({int year, bool? whole, List<Json> lacking})> years})>
+byPlace(List<Json> workingDays) {
+  final places =
+      <
+        int,
+        ({
+          Json place,
+          List<int>? weekend,
+          List<({int year, bool? whole, List<Json> lacking})> years,
+        })
+      >{};
   for (final one in workingDays) {
     final place = mapOf(one['jurisdiction']);
     places
@@ -97,7 +104,15 @@ List<({Json place, List<int>? weekend, List<({int year, bool? whole})> years})> 
           ),
         )
         .years
-        .add((year: idOf(one['year']), whole: one['is_complete'] as bool?));
+        .add((
+          year: idOf(one['year']),
+          whole: one['is_complete'] as bool?,
+          // The places above it whose list keeps the year open.
+          lacking: [
+            for (final other in rowsOf(one['not_whole']))
+              if (idOf(other['id']) != idOf(place['id'])) other,
+          ],
+        ));
   }
 
   return places.values.toList();

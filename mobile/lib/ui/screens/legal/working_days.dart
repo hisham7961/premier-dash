@@ -67,15 +67,20 @@ class WorkingDays extends StatelessWidget {
               ),
               () => _weekend(place, years.first.year),
             ),
-            for (final (:year, :whole) in years)
+            for (final (:year, :whole, :lacking) in years)
               line(
                 strings(
                   switch (whole) {
                     null => 'legal.calendar.year.none',
                     true => 'legal.calendar.year.whole',
+                    false when lacking.isNotEmpty => 'legal.calendar.year.partAbove',
                     false => 'legal.calendar.year.part',
                   },
-                  {'year': isolated('$year')},
+                  {
+                    'year': isolated('$year'),
+                    'places': formatsOf(context)
+                        .list([for (final one in lacking) isolated(nameOf(strings, one) ?? '')]),
+                  },
                 ),
                 strings(whole == null ? 'legal.calendar.recordYear' : 'legal.calendar.changeYear', {
                   'year': isolated('$year'),

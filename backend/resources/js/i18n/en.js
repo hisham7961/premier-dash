@@ -7418,6 +7418,7 @@ export default {
             year: {
                 whole: '{year}: every official holiday is recorded.',
                 part: '{year}: some official holidays are recorded, and there may be more.',
+                partAbove: '{year}: the official holidays recorded for {places} are not said to be all of them, so there may be more.',
                 none: '{year}: nobody has recorded the official holidays.',
             },
             record: 'Record',

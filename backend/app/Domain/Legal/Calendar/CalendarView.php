@@ -323,16 +323,18 @@ final class CalendarView
 
         foreach ($this->homes() as $home) {
             $lineage = array_map(static fn (Jurisdiction $step): int => (int) $step->id, $home->lineage());
-            $lists = LegalHolidayYear::query()->whereIn('jurisdiction_id', $lineage)
+            $lists = LegalHolidayYear::query()->with('jurisdiction:id,name,name_ar')->whereIn('jurisdiction_id', $lineage)
                 ->whereBetween('year', [$from->year, $to->year])->get()->groupBy('year');
 
             for ($year = $from->year; $year <= $to->year; $year++) {
+                $ofIt = $lists->get($year) ?? collect();
                 $known[] = [
                     'jurisdiction' => $home->only(['id', 'code', 'name', 'name_ar']),
                     'year' => $year,
                     'weekend' => collect($home->lineage())->first(static fn (Jurisdiction $step): bool => is_array($step->weekend_days))?->weekend_days,
                     // Null where nobody recorded a list at all, which is not a year without holidays.
-                    'is_complete' => $lists->get($year)?->contains('is_complete', true),
+                    'is_complete' => LegalHolidayYear::areWhole($ofIt),
+                    'not_whole' => LegalHolidayYear::notWhole($ofIt),
                 ];
             }
         }
