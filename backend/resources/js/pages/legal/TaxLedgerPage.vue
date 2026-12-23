@@ -31,7 +31,7 @@ import TaxLedgerTabs from '../../components/legal/tax/TaxLedgerTabs.vue';
 import UiButton from '../../components/UiButton.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { taxLedger as api } from '../../api/endpoints.js';
-import { balanceRemarks } from '../../components/legal/tax/balanceRemarks.js';
+import { balanceRemarks, KIND_TONES } from '../../components/legal/tax/balanceRemarks.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod, useLegalView } from '../../composables/useLegalScope.js';
@@ -78,7 +78,6 @@ const said = (metric) => amountOf(metric.value, metric.currency);
 
 /* ── Tax by tax ────────────────────────────────────────────────────────────────────────── */
 
-const KIND_TONES = { recorded_liability: 'warning', estimated_obligation: 'info', settled_liability: 'positive' };
 const owes = (row) => isAvailable(row.outstanding) && decimalSign(row.outstanding.value) > 0;
 
 const balances = computed(() => found.value.balances.map((row) => ({

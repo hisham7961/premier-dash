@@ -22,6 +22,7 @@ import 'filing_pieces.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead;
 import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
+import 'register_at_rest.dart';
 import 'signing_pieces.dart';
 
 const _views = ['says', 'documents', 'signing', 'authority'];
@@ -57,6 +58,8 @@ class FilingScreen extends StatelessWidget {
               inLanguage(strings, one['legal_entity'], one['legal_entity_ar']),
             ],
           ),
+          if (mapOrNull(one['register']) case final register?)
+            RestNotice(register, StillTakes.filed),
           if (one['from_the_officer'] case final trace?)
             OfficerMark(trace, link: linkerOf(context, desk)),
           _Standing(desk: desk, one: one),
@@ -692,7 +695,7 @@ class _Sending extends StatelessWidget {
       load: () => acts.desk.filings.sending(idOf(one['id'])),
       builder: (context, gate) {
         final missing = rowsOf(gate['missing']);
-        final approves = acts.desk.auth.may('tax.approve_returns');
+        final approves = one['register'] == null && acts.desk.auth.may('tax.approve_returns');
         // Everything but the approval that sending needs of its own is in place.
         final askable =
             approves &&

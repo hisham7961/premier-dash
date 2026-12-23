@@ -53,6 +53,9 @@ class CompanyDesk {
   bool get isPlanned => company['kind'] == 'planned';
   bool get mayWrite => auth.user?.can('legal.manage_entities') ?? false;
 
+  /// The number a tax authority gave it, and its registrations for a tax.
+  bool get mayWriteTaxNumber => auth.user?.can('tax.manage_registrations') ?? false;
+
   String name(Strings strings) => legalEntityName(strings, company);
 
   /// What another company on this platform is called, or that it is not among this reader's.
@@ -259,6 +262,20 @@ class RecordFold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final name = FigureRow(
+      start: Text(isolated(row.name), style: theme.textTheme.titleSmall),
+      end: switch (row.aside) {
+        final words? => Text(isolated(words), style: theme.textTheme.titleSmall),
+        null => const SizedBox.shrink(),
+      },
+    );
+    final about = FigureRow(
+      start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
+      end: StandingChip(row.standing),
+    );
+
+    // There is no more to it for this reader, so it offers nothing to open.
+    if (row.lines.isEmpty && acts.isEmpty) return PanelRow(children: [name, about]);
 
     return ExpansionTile(
       shape: const Border(),
@@ -266,20 +283,8 @@ class RecordFold extends StatelessWidget {
       tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: FigureRow(
-        start: Text(isolated(row.name), style: theme.textTheme.titleSmall),
-        end: switch (row.aside) {
-          final words? => Text(isolated(words), style: theme.textTheme.titleSmall),
-          null => const SizedBox.shrink(),
-        },
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: FigureRow(
-          start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
-          end: StandingChip(row.standing),
-        ),
-      ),
+      title: name,
+      subtitle: Padding(padding: const EdgeInsets.only(top: 3), child: about),
       children: [
         for (final line in row.lines)
           if (line.value case final value? when value.isNotEmpty) Fact(line.label, isolated(value)),

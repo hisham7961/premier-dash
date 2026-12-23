@@ -1011,7 +1011,11 @@ extension RegistrationForms on RecordForms {
     Box.long('notes', strings('legal.shared.note')),
   ];
 
-  Future<Object?> addRegistration(BuildContext context) => _open(
+  /// Only of the kinds this reader [keeps] the record of.
+  Future<Object?> addRegistration(
+    BuildContext context, {
+    required bool Function(Object? kind) keeps,
+  }) => _open(
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.registration.title'),
@@ -1021,7 +1025,10 @@ extension RegistrationForms on RecordForms {
           'kind',
           strings('legal.record.registration.kind'),
           required: true,
-          choices: _named(strings, _offers['registration_kinds']),
+          choices: _named(strings, [
+            for (final kind in rowsOf(_offers['registration_kinds']))
+              if (keeps(kind['key'])) kind,
+          ]),
         ),
         ..._registrationBoxes(strings, offered),
         ..._behind(strings, offered, _decided('registration')),
@@ -1107,7 +1114,9 @@ extension ParticularsForms on RecordForms {
         offers: [for (final name in forms) (name, name)],
       ),
       Box.words('registration_number', label('registration_number')),
-      Box.words('tax_identification_number', label('tax_identification_number')),
+      // Another number waits for somebody else, and is written by whoever manages tax registrations.
+      if (desk.mayWriteTaxNumber)
+        Box.words('tax_identification_number', label('tax_identification_number')),
       Box.day('formation_date', label('formation_date')),
       Box.choice(
         'functional_currency',

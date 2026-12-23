@@ -35,8 +35,8 @@ class CompanyRepository {
   /// Its places of work, closed ones included, and the warehouses one can stand for.
   Future<Json> places() => _api.get('$_company/establishments', query: {'history': '1'});
 
-  Future<List<Json>> registrations() async =>
-      rowsOf((await _api.get('$_company/registrations', query: {'history': '1'}))['data']);
+  /// What it is registered for, what this reader may keep of it, and what was asked for and waits.
+  Future<Json> registrations() => _api.get('$_company/registrations', query: {'history': '1'});
 
   /// Who owns it, how much of it is accounted for, and who is behind the owners.
   Future<Json> ownership() => _data(_api.get('$_company/ownership'));

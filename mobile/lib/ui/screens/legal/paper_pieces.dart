@@ -371,7 +371,16 @@ class _ActRowState extends State<ActRow> with Acts {
       answer = await showSheet<Object>(context, chosen.sheet!());
     }
 
-    if (answer case final answered? when mounted) await _take(answered);
+    if (answer case final answered? when mounted) {
+      // A change that waits for somebody else has not happened, and the answer to it says so.
+      final waits = answered is Json
+          ? mapOf(mapOf(answered['meta'])['waits'])
+          : const <String, dynamic>{};
+      if (inLanguage(Strings.of(context), waits['text'], waits['text_ar']) case final words?) {
+        sayDone(context, words);
+      }
+      await _take(answered);
+    }
   }
 
   @override

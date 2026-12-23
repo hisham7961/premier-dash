@@ -496,6 +496,11 @@ class _Kinds extends StatelessWidget {
           row['stands_for'] == null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace',
         ),
       ),
+      // That there is one is said, and which one only to whoever may see them.
+      'tax_registration' when row['withheld_because'] != null => (
+        strings('legal.shared.withheld'),
+        wordsIn(strings, row['withheld_because']),
+      ),
       'tax_registration' => (
         called('registration_kinds', row['kind']),
         nameOf(strings, row['where']),
