@@ -4304,7 +4304,7 @@ export default {
             // What the list of requests says of each one.
             forYou: 'بانتظار قرارك: {n}',
             forOthers: 'بانتظار قرار غيرك: {n}',
-            forOthersWhy: 'إما أنك من طلبها وتحتاج إلى شخص ثانٍ، أو أن القرار فيها يحتاج إلى صلاحية ليست لديك.',
+            forOthersWhy: 'إما أنك من طلبها وتحتاج إلى شخص ثانٍ، أو أن القرار فيها يحتاج إلى صلاحية لا تملكها.',
             decidedAlready: 'اتُّخذ القرار فيها: {n}',
             decide: 'اقرأ واتخذ القرار',
             everybody: 'لكل الكيانات',
