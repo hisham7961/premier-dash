@@ -268,7 +268,6 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
   List<Widget> _all(GroupDesk desk) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final day = {'from': 'from', 'to': 'to'};
 
     return [
       RecordHead(title: desk.nameIn(strings), lines: [_word('subtitle')]),
@@ -293,7 +292,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
       NarrowedBy(
         said: {
           for (final MapEntry(key: name, :value) in _narrowed.entries)
-            name: day.containsKey(name)
+            name: const {'from', 'to'}.contains(name)
                 ? '${_word(name)} ${isolated(formats.date(value))}'
                 : companyChoices(
                         strings,
