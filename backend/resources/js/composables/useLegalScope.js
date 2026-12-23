@@ -10,7 +10,10 @@ import { filingPeriodFor, filingPeriods } from '../lib/filingPeriods.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
-import { useResource } from './useResource.js';
+import { followed } from './useCompanyResource.js';
+
+/** Loaded in the one way every page of the application loads. */
+export { followed, useCompanyResource } from './useCompanyResource.js';
 
 /** The address of a list as it opens. The third page of one company's letters is no page of another's. */
 export const fromTheFirstPage = (query) => Object.fromEntries(Object.entries(query).filter(([name]) => !/(^|\.)page$/.test(name)));
@@ -159,28 +162,6 @@ export function useFilingPeriod() {
 }
 
 /**
- * A `useResource` that asks again whenever the question changes.
- *
- * The old answer goes first: one company's figures must never stand under another one's name, even
- * for the moment the new ones take. `load()` on what comes back asks the same question again and
- * leaves the answer on screen meanwhile.
- *
- * @param {() => boolean} ready whether there is a question to ask yet
- * @param {(signal: AbortSignal) => Promise<object>} loader
- * @param {Array<() => unknown>} question what the answer depends on
- */
-export function followed(ready, loader, question) {
-    const resource = useResource(loader);
-
-    watch(question, () => {
-        resource.clear();
-        if (ready()) resource.load();
-    }, { immediate: true });
-
-    return resource;
-}
-
-/**
  * Something about the chosen legal entity: `loader(entityId, signal)`.
  *
  * `also` returns whatever else the answer depends on — the period, a filter. On a page whose list can
@@ -197,13 +178,6 @@ export function useEntityResource(loader, also = () => null, { several = false, 
         (signal) => loader(whose.value, signal),
         [whose, also],
     );
-}
-
-/** Something about the companies selected at the top of the page: `loader(signal)`. */
-export function useCompanyResource(loader, also = () => null) {
-    const filters = useFilterStore();
-
-    return followed(() => true, loader, [() => filters.companies, also]);
 }
 
 /**

@@ -38,11 +38,15 @@ const filters = useFilterStore();
 
 const filterOpen = ref(false);
 const chosen = ref([]);
-const running = ref(false);
-const result = ref(null);
-const refusal = ref(null);
 
 const levers = useResource((signal) => api.levers(signal));
+const simulation = useResource((signal, assumptions) => api.run({
+    assumptions,
+    ...filters.query,
+    currency: filters.currency ?? undefined,
+}, signal));
+const running = simulation.isLoading;
+const refusal = computed(() => (simulation.error.value ? refusalsOf(simulation.error.value, t, locale.value).join(' ') : null));
 
 const all = computed(() => levers.data.value?.data ?? []);
 const modelled = computed(() => all.value.filter((lever) => lever.modelled));
@@ -94,28 +98,14 @@ function drop(index) {
 
 const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
 
-async function run() {
+function run() {
     if (!chosen.value.length) return;
 
-    running.value = true;
-    refusal.value = null;
-
-    try {
-        const payload = await api.run({
-            assumptions: chosen.value.map((row) => ({ lever: row.lever, change_percent: Number(row.change_percent) })),
-            ...filters.query,
-            currency: filters.currency ?? undefined,
-        });
-        result.value = payload;
-    } catch (cause) {
-        result.value = null;
-        refusal.value = refusalsOf(cause, t, locale.value).join(' ');
-    } finally {
-        running.value = false;
-    }
+    simulation.load(chosen.value.map((row) => ({ lever: row.lever, change_percent: Number(row.change_percent) })));
 }
 
-const simulated = computed(() => result.value?.data ?? null);
+// What was simulated before a refusal is not what was asked for.
+const simulated = computed(() => (simulation.blocked.value ? null : simulation.data.value?.data ?? null));
 
 const rows = computed(() => {
     const data = simulated.value;

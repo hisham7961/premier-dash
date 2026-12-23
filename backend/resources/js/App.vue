@@ -33,7 +33,8 @@ const minutes = computed(() => minutesLeft(auth.sessionRemainingMs));
 watch(
     () => auth.status,
     (status) => {
-        if (status !== 'guest' || route.meta.guest) return;
+        // Where the server did not answer, the page that says so goes on to the sign-in by itself.
+        if (status !== 'guest' || route.meta.guest || route.name === 'unreached') return;
         router.replace({
             name: 'login',
             query: route.fullPath === '/' ? {} : { next: route.fullPath },

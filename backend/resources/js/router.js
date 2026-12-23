@@ -788,6 +788,7 @@ export const routes = [
      * says a forbidden page "explains the missing permission instead of pretending the page is
      * missing". `next` carries what they asked for, so the explanation can name it.
      */
+    { path: '/unreached', name: 'unreached', component: () => import('./pages/UnreachedPage.vue'), meta: { layout: 'bare' } },
     { path: '/forbidden', name: 'forbidden', component: () => import('./pages/ForbiddenPage.vue') },
 
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
@@ -845,6 +846,16 @@ export async function permissionGuard(to) {
 
     if (to.meta.guest) {
         return auth.isAuthenticated ? { name: 'dashboard' } : true;
+    }
+
+    if (auth.status === 'unreached') {
+        return to.name === 'unreached' ? true : { name: 'unreached', query: to.fullPath === '/' ? {} : { next: to.fullPath } };
+    }
+
+    if (to.name === 'unreached') {
+        const { next } = to.query;
+
+        return typeof next === 'string' && /^\/(?!\/|unreached)/.test(next) ? next : '/';
     }
 
     if (!auth.isAuthenticated) {

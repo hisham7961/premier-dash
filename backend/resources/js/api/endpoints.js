@@ -1527,7 +1527,7 @@ export const reorder = {
 
 export const whatIf = {
     levers: (signal) => api.get('/analytics/what-if/levers', { signal }),
-    run: (payload) => api.post('/analytics/what-if', payload),
+    run: (payload, signal) => api.post('/analytics/what-if', payload, { signal }),
     scenarios: (params, signal) => api.get('/analytics/what-if/scenarios', { params, signal }),
     saveScenario: (payload) => api.post('/analytics/what-if/scenarios', payload),
     updateScenario: (id, payload) => api.patch(`/analytics/what-if/scenarios/${id}`, payload),

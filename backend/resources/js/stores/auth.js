@@ -38,6 +38,8 @@ export const useAuthStore = defineStore('auth', {
         status: 'unknown', // unknown | loading | authenticated | guest
         twoFactorChallenge: null, // { token, expiresIn }
         lastError: null,
+        /** Why the server could not be asked who is signed in, while the session is kept. */
+        unreached: null,
 
         /*
          * The session's own end, which the server told us at sign-in and nothing read (SEC-09).
@@ -120,8 +122,11 @@ export const useAuthStore = defineStore('auth', {
             this.status = 'loading';
             try {
                 await this.refresh();
-            } catch {
-                this.status = 'guest';
+                this.unreached = null;
+            } catch (error) {
+                // Only the server can end a session. One that does not answer has not done so.
+                this.unreached = error.isUnauthenticated ? null : error;
+                this.status = error.isUnauthenticated ? 'guest' : 'unreached';
             }
         },
 
@@ -262,6 +267,7 @@ export const useAuthStore = defineStore('auth', {
             this.twoFactorChallenge = null;
             this.endsAt = null;
             this.endedReason = reason;
+            this.unreached = null;
 
             /*
              * Anything else this reader's session put in a store goes with them.

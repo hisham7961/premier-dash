@@ -30,6 +30,7 @@ import { saveResponse } from '../lib/download.js';
 import { formatFacts } from '../lib/format.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, elapsed, record, recordingName, speak, spokenText, stopSpeaking } from '../lib/voice.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -39,6 +40,8 @@ const ui = useUiStore();
 const status = ref(null);
 const list = ref([]);
 const listFailed = ref(false);
+/** Nobody knows yet whether there is one, which is not the same as there being none. */
+const listComing = ref(true);
 const current = ref(null);
 const messages = ref([]);
 const question = ref('');
@@ -438,15 +441,26 @@ async function loadStatus() {
     }
 }
 
+/** Which conversation is on screen. What arrives for one that has been left is not drawn. */
+let turnOf = 0;
+let listsAsked = 0;
+
 async function loadList() {
+    listsAsked += 1;
+    const mine = listsAsked;
+
     try {
-        list.value = (await api.list()).data ?? [];
+        const { data } = await api.list();
+        if (mine !== listsAsked) return;
+        list.value = data ?? [];
         listFailed.value = false;
     } catch {
+        if (mine !== listsAsked) return;
         // What was asked before is not gone. It could not be read.
         list.value = [];
         listFailed.value = true;
     }
+    listComing.value = false;
 }
 
 async function open(id) {
@@ -458,9 +472,12 @@ async function open(id) {
     heardAs.value = null;
     loading.value = true;
     failed.value = false;
+    turnOf += 1;
+    const mine = turnOf;
 
     try {
         const body = await api.show(id);
+        if (mine !== turnOf) return;
         current.value = body.data;
         messages.value = body.data.messages ?? [];
         withheld.value = body.meta?.withheld ?? 0;
@@ -470,17 +487,26 @@ async function open(id) {
         carried.value = [];
         await scroll();
     } catch {
-        failed.value = true;
+        if (mine === turnOf) failed.value = true;
     } finally {
-        loading.value = false;
+        if (mine === turnOf) loading.value = false;
     }
 }
 
 function startNew() {
+    leaveConversation();
+    question.value = '';
+}
+
+/** What is being written stays where it is. */
+function leaveConversation() {
+    turnOf += 1;
+    sending.value = false;
+    loading.value = false;
+    failed.value = false;
     current.value = null;
     messages.value = [];
     withheld.value = 0;
-    question.value = '';
     files.value = [];
     carried.value = [];
     transcribed.value = false;
@@ -494,6 +520,7 @@ async function ask() {
     if (asked.length < 2 || sending.value) return;
 
     sending.value = true;
+    const mine = turnOf;
 
     // Shown immediately as the reader's own words. Replaced by the stored turn on the reply,
     // so a question that fails to send does not sit on screen looking answered.
@@ -514,6 +541,8 @@ async function ask() {
             ...(carried.value.length ? { attachment_ids: carried.value } : {}),
         });
 
+        if (mine !== turnOf) return;
+
         current.value = body.data.conversation;
         /*
          * The server's own record of both halves. The question is not rebuilt from the text
@@ -531,11 +560,12 @@ async function ask() {
         await loadList();
         await scroll();
     } catch (error) {
+        if (mine !== turnOf) return;
         messages.value = messages.value.filter((m) => m.id !== 'pending');
         question.value = asked;
         ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
     } finally {
-        sending.value = false;
+        if (mine === turnOf) sending.value = false;
     }
 }
 
@@ -609,6 +639,16 @@ onUnmounted(() => {
 });
 
 watch(locale, loadStatus);
+
+// An answer for one company is not left standing where another is being read.
+const filters = useFilterStore();
+watch(() => filters.companies, () => {
+    leaveConversation();
+    list.value = [];
+    listComing.value = true;
+    loadList();
+    loadLimits();
+}, { flush: 'sync' });
 </script>
 
 <template>
@@ -622,7 +662,7 @@ watch(locale, loadStatus);
                 </div>
 
                 <StateBlock v-if="listFailed" state="error" @retry="loadList" />
-                <p v-else-if="!list.length" class="rail__empty">{{ t('assistant.noConversations') }}</p>
+                <p v-else-if="!list.length && !listComing" class="rail__empty">{{ t('assistant.noConversations') }}</p>
 
                 <ul v-else class="rail__list">
                     <li v-for="item in list" :key="item.id">

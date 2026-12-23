@@ -58,6 +58,10 @@ export default {
         },
     },
     session: {
+        unreachedTitle: 'The server is not answering',
+        unreachedBody: 'You are still signed in. It is tried again every few seconds, and the page you asked for opens as soon as it answers.',
+        unreachedOffline: 'There is no connection. You are still signed in, and the page you asked for opens as soon as it is back.',
+        signInAgain: 'Sign in again',
         endingTitle: {
             one: 'This session ends in a minute',
             other: 'This session ends in {n} minutes',

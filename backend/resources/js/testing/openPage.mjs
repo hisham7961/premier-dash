@@ -292,6 +292,9 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
 
             const body = typeof answer === 'function' ? await answer(request) : answer;
 
+            // It answered the first company, and is still thinking about the second.
+            if (body === NOT_YET) return new Promise(() => {});
+
             return body instanceof Response ? body : new Response(JSON.stringify(body), { status: 200 });
         } finally {
             waiting -= 1;

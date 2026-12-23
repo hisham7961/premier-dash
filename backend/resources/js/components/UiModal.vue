@@ -9,6 +9,10 @@ const props = defineProps({
     size: { type: String, default: 'md' }, // sm | md | lg
     /** Asked for by another dialog, which stays open beneath it. */
     above: { type: Boolean, default: false },
+    /** Something in it would be lost, besides what the dialog itself sees typed. */
+    holds: { type: Boolean, default: false },
+    /** What is chosen in it is no writing, and goes without a question. */
+    lightly: { type: Boolean, default: false },
 });
 const emit = defineEmits(['close']);
 
@@ -17,13 +21,30 @@ const panel = ref(null);
 const dialog = {};
 let cameFrom = null;
 
+/** Somebody typed or chose something since it opened. */
+const typed = ref(false);
+
+/** The ways out that nobody may have meant, or that take what was written with them. */
+function mayGo() {
+    return props.lightly || !(typed.value || props.holds) || window.confirm(t('legal.letter.write.leave'));
+}
+
+function goAway() {
+    if (mayGo()) emit('close');
+}
+
+/** A press beside it is more often a slip than a wish, so what is written is not even asked about. */
+function pressedBeside() {
+    if (props.lightly || !(typed.value || props.holds)) emit('close');
+}
+
 // One press closes one dialog. The one above is already gone when the next one hears of the same press.
 function onKeydown(event) {
     if (!props.open || event.defaultPrevented || !isOnTop(dialog)) return;
 
     if (event.key === 'Escape') {
         event.preventDefault();
-        emit('close');
+        goAway();
     } else if (panel.value) {
         keepTabInside(event, panel.value);
     }
@@ -32,6 +53,7 @@ function onKeydown(event) {
 // The keyboard goes into the dialog when it opens, so that nobody is left behind it, unless a field
 // inside asked for it already. When it closes the keyboard is back where it was.
 async function enter() {
+    typed.value = false;
     cameFrom = document.activeElement;
     standsOver(dialog);
     document.body.style.overflow = 'hidden';
@@ -61,7 +83,7 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <div v-if="open" class="overlay" :class="{ 'overlay--above': above }" @click.self="$emit('close')">
+        <div v-if="open" class="overlay" :class="{ 'overlay--above': above }" @click.self="pressedBeside">
             <div
                 ref="panel"
                 class="panel"
@@ -70,13 +92,15 @@ onBeforeUnmount(() => {
                 aria-modal="true"
                 :aria-label="title"
                 tabindex="-1"
+                @input="typed = true"
+                @change="typed = true"
             >
                 <header class="panel__head">
                     <h2 class="t-h3 panel__title">{{ title }}</h2>
-                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="$emit('close')">&times;</button>
+                    <button type="button" class="panel__close" :aria-label="t('app.close')" @click="goAway">&times;</button>
                 </header>
                 <div class="panel__body"><slot /></div>
-                <footer v-if="$slots.footer" class="panel__footer"><slot name="footer" /></footer>
+                <footer v-if="$slots.footer" class="panel__footer"><slot name="footer" :go-away="goAway" /></footer>
             </div>
         </div>
     </Teleport>

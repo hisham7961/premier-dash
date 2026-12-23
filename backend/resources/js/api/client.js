@@ -260,10 +260,18 @@ async function request(method, path, { body = null, params = null, signal = null
 
     if (response.ok) passOnAdvice(response);
 
+    /** A refusal ends the session it was sent with, and none that somebody has opened since. */
+    const endsTheSession = (error) => {
+        if (!error.isUnauthenticated || getToken() !== token) return;
+        setToken(null);
+        onUnauthenticated(error);
+    };
+
     if (raw) {
         if (response.ok) return response;
 
         const error = new ApiError(response.status, await safeJson(response));
+        endsTheSession(error);
 
         if (error.needsReauth && !retried && (await onReauthRequired(error))) {
             return request(method, path, { body, params, signal, raw, retried: true });
@@ -276,10 +284,7 @@ async function request(method, path, { body = null, params = null, signal = null
 
     if (!response.ok) {
         const error = new ApiError(response.status, payload);
-        if (error.isUnauthenticated) {
-            setToken(null);
-            onUnauthenticated(error);
-        }
+        endsTheSession(error);
         if (error.needsReauth && !retried) {
             const confirmed = await onReauthRequired(error);
             if (confirmed) {

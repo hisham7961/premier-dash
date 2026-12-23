@@ -8,6 +8,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { useAddressFilters } from './useAddressFilters.js';
 import { useCompanyResource, useLegalView } from './useLegalScope.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
@@ -31,6 +32,8 @@ export function useAcrossEntities(loader, names, follows = []) {
     /** The last whole answer. What was on screen stays there while a filter brings another. */
     const answer = shallowRef(null);
     watch(resource.data, (value) => { if (value) answer.value = value; }, { immediate: true });
+    const chosen = useFilterStore();
+    watch(() => chosen.companies, () => { answer.value = null; }, { flush: 'sync' });
 
     directory.ensure();
 
