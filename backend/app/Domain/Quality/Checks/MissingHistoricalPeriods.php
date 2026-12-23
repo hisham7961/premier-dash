@@ -7,6 +7,7 @@ namespace App\Domain\Quality\Checks;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
+use App\Domain\Support\PeriodName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -112,13 +113,14 @@ final class MissingHistoricalPeriods extends MirrorCheck
                 ? null
                 : (int) CarbonImmutable::parse($target)->diffInDays(CarbonImmutable::parse($oldest));
 
+            $name = self::called((string) $row->step_key);
             $evidence = [
                 'step' => $row->step_key,
                 'model' => $row->model,
                 'reaches_back_to' => $oldest,
                 'asked_to_reach' => $target,
                 'short_by_days' => $shortBy,
-                'last_success_at' => $row->last_success_at === null ? null : (string) $row->last_success_at,
+                'last_success_at' => self::moment($row->last_success_at),
                 'records_held' => (int) ($row->total_records ?? 0),
             ];
 
@@ -130,8 +132,8 @@ final class MissingHistoricalPeriods extends MirrorCheck
                 ? $this->confirmed(
                     Finding::MEDIUM,
                     [
-                        'en' => $row->step_key.' stopped short of the history it was asked for',
-                        'ar' => 'توقّفت '.$row->step_key.' دون التاريخ المطلوب منها',
+                        'en' => $name['en'].': the history stops short of what was asked for',
+                        'ar' => $name['ar'].': التاريخ المستورد أقصر من المطلوب',
                     ],
                     [
                         'en' => 'It reaches back to '.($oldest ?? 'no date at all').' against a '
@@ -148,8 +150,8 @@ final class MissingHistoricalPeriods extends MirrorCheck
                 : $this->warning(
                     Finding::LOW,
                     [
-                        'en' => $row->step_key.' is still importing its history',
-                        'ar' => $row->step_key.' ما تزال تستورد تاريخها',
+                        'en' => $name['en'].': the history is still arriving',
+                        'ar' => $name['ar'].': ما زال التاريخ يُستورد',
                     ],
                     [
                         'en' => 'It reaches back to '.($oldest ?? 'no date yet').' and is aiming for '
@@ -202,8 +204,8 @@ final class MissingHistoricalPeriods extends MirrorCheck
                 : $this->warning(
                     Finding::LOW,
                     [
-                        'en' => 'Subscription history begins on '.$history->subscription_history_from,
-                        'ar' => 'يبدأ تاريخ الاشتراكات في '.$history->subscription_history_from,
+                        'en' => 'Subscription history begins on '.PeriodName::day((string) $history->subscription_history_from, 'en'),
+                        'ar' => 'يبدأ تاريخ الاشتراكات في '.PeriodName::day((string) $history->subscription_history_from, 'ar'),
                     ],
                     [
                         'en' => 'Nothing before that date exists anywhere: Odoo records what a '
@@ -227,9 +229,9 @@ final class MissingHistoricalPeriods extends MirrorCheck
         if ($complete > 0) {
             $findings[] = $this->clean(
                 [
-                    'en' => $complete.' step'.($complete === 1 ? '' : 's').' have imported the whole '
-                        .'history they were asked for.',
-                    'ar' => $complete.' خطوة استوردت كامل التاريخ المطلوب منها.',
+                    'en' => $complete.' '.($complete === 1 ? 'step has' : 'steps have').' imported the whole '
+                        .'history asked for.',
+                    'ar' => 'خطوات استوردت كامل التاريخ المطلوب منها، وعددها '.$complete.'.',
                 ],
                 ['steps_backfilled' => $complete],
                 $this->mirrorWrittenAt($connections),

@@ -49,6 +49,9 @@ final class StepTold
     /** @var array<string, int> how much of what was found open */
     public array $open = [];
 
+    /** @var list<string> what it was read under beyond what the step itself names */
+    public array $permissions = [];
+
     /** @var array<string, int> */
     private array $listed = [];
 

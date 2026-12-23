@@ -192,7 +192,7 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
 
         // What somebody is paid is not on the row, and the value beside it asks for its own permission.
         self::assertNull($rows['610000 Fixture wages']['amount']);
-        self::assertStringNotContainsString('5000', self::written(array_diff_key($rows['610000 Fixture wages'], ['values' => true])));
+        self::assertFigureNowhere('5000', array_diff_key($rows['610000 Fixture wages'], ['values' => true]));
         self::assertSame([[], [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES]], [$rows['620000 Fixture rent']['values'][1]['needs'], $rows['610000 Fixture wages']['values'][1]['needs']]);
 
         foreach ($result->evidence as $row) {

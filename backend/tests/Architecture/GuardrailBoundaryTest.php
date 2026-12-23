@@ -97,6 +97,7 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Domain/Legal/Monitoring/SourceChanges.php' => ['api.v1.legal.changes.accept' => ApprovalOperation::SOURCE_CHANGE_ACCEPT],
         'app/Domain/Legal/Monitoring/SourceCoverage.php' => ['api.v1.legal.sources.coverage.certify' => ApprovalOperation::JURISDICTION_CERTIFY],
         'app/Domain/Legal/SourceRegistry.php' => ['api.v1.legal.sources.versions.accept' => ApprovalOperation::SOURCE_ACCEPT],
+        'app/Domain/Legal/Exchange/RateLists.php' => ['api.v1.legal.jurisdictions.exchange-rates.approve' => ApprovalOperation::EXCHANGE_RATES_APPROVE],
         'app/Providers/Access/RecoveryApproval.php' => ['api.v1.admin.recoveries.approve' => ApprovalOperation::ACCOUNT_RECOVER],
     ];
 

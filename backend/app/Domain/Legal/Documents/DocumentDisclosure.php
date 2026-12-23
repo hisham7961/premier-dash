@@ -238,6 +238,7 @@ final readonly class DocumentDisclosure
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
             // How reading it ended, which a paper keeps while its file is held for the scan.
             'extraction_state' => $attachment?->state,
+            'read_from_a_picture' => $attachment?->readFromAPicture() === true,
             'scan_state' => $attachment?->awaitsAScan() === true ? AiAttachment::WAITING : $attachment?->scan_state,
             // How the file is stored, where there is one. A file that was removed is not stored at all.
             'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
@@ -361,6 +362,7 @@ final readonly class DocumentDisclosure
             'reader_version' => $extraction->reader_version,
             'recogniser' => $extraction->recogniser,
             'recogniser_version' => $extraction->recogniser_version,
+            'recognition' => $extraction->recognition,
             'pages' => $extraction->pages,
             'characters' => (int) $extraction->characters,
             'truncated' => (bool) $extraction->truncated,

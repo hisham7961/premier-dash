@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Approvals\ApprovalGate;
@@ -70,7 +71,7 @@ final readonly class TaxLiabilityEvents
     /**
      * Write down what happened. A penalty counts at once. The rest is asked of somebody else.
      *
-     * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, kind: string, amount: string, currency: string, happened_on: string, due_on?: ?string, reference?: ?string, reason: string, document_id?: ?int, correspondence_id?: ?int}  $input
+     * @param  array{company_id?: ?int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, kind: string, amount: string, currency: string, happened_on: string, due_on?: ?string, reference?: ?string, reason: string, document_id?: ?int, correspondence_id?: ?int}  $input
      * @param  LegalRiskFine|null  $for  the fine of a risk, where that is what is put here
      * @return array{0: ?LegalTaxLiabilityEvent, 1: list<string>}
      */
@@ -85,16 +86,16 @@ final readonly class TaxLiabilityEvents
             return [null, $problems];
         }
 
-        $company = (int) $input['company_id'];
+        $book = isset($input['company_id']) ? Book::ofCompany((int) $input['company_id']) : Book::ofEntity($entity);
         $kind = (string) $input['kind'];
 
-        return $this->books->opened([$company], fn (): array => DB::transaction(function () use ($entity, $input, $company, $kind, $by, $for): array {
+        return $this->books->opened($book->companyIds(), fn (): array => DB::transaction(function () use ($entity, $input, $book, $kind, $by, $for): array {
             // Two people taking one liability off at once are judged one after the other.
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first(['id']);
 
             $row = new LegalTaxLiabilityEvent([
                 'legal_entity_id' => (int) $entity->id,
-                'company_id' => $company,
+                'company_id' => $book->companyId,
                 'jurisdiction_id' => (int) $input['jurisdiction_id'],
                 'authority_id' => $input['authority_id'] ?? null,
                 'tax_domain' => $input['tax'],
@@ -142,7 +143,7 @@ final readonly class TaxLiabilityEvents
      */
     public function takeBack(LegalTaxLiabilityEvent $event, string $reason, User $by): array
     {
-        return $this->books->opened([(int) $event->company_id], fn (): array => DB::transaction(function () use ($event, $reason, $by): array {
+        return $this->books->opened($event->book()->companyIds(), fn (): array => DB::transaction(function () use ($event, $reason, $by): array {
             $held = LegalTaxLiabilityEvent::query()->whereKey($event->id)->lockForUpdate()->first();
 
             if ($held === null || ! in_array($held->state, [LegalTaxLiabilityEvent::WAITING, LegalTaxLiabilityEvent::STANDS], true)) {
@@ -260,7 +261,7 @@ final readonly class TaxLiabilityEvents
                 'act' => $act,
                 'event_id' => (int) $row->id,
                 'legal_entity_id' => (int) $row->legal_entity_id,
-                'company_id' => (int) $row->company_id,
+                'company_id' => $row->book()->companyId,
                 'jurisdiction_id' => (int) $row->jurisdiction_id,
                 'tax_type' => (string) $row->tax_domain,
                 'period_from' => $row->period_from->toDateString(),
@@ -300,7 +301,7 @@ final readonly class TaxLiabilityEvents
         [$paper, $letters] = [$input['document_id'] ?? null, $input['correspondence_id'] ?? null];
 
         return [
-            ...(in_array((int) $input['company_id'], $this->books->of($entity), true) ? [] : ['not_these_books']),
+            ...($this->books->chosen($entity, $input['company_id'] ?? null) !== null ? [] : ['not_these_books']),
             ...(in_array($kind, LegalTaxLiabilityEvent::KINDS, true) ? [] : ['not_a_kind']),
             ...(in_array($input['tax'], TaxDomain::CHARGED, true) ? [] : ['not_a_tax']),
             ...($input['period_to'] < $input['period_from'] ? ['period_runs_backwards'] : []),
@@ -332,7 +333,7 @@ final readonly class TaxLiabilityEvents
         }
 
         $left = $this->owed->left(
-            $entity, (int) $row->company_id, (int) $row->jurisdiction_id, (string) $row->tax_domain, $row->period_from->toDateString(), $row->period_to->toDateString(), $by,
+            $entity, $row->book(), (int) $row->jurisdiction_id, (string) $row->tax_domain, $row->period_from->toDateString(), $row->period_to->toDateString(), $by,
         );
 
         if ($left->reason === Unavailable::NOT_PERMITTED) {
@@ -364,7 +365,7 @@ final readonly class TaxLiabilityEvents
         }
 
         try {
-            return BigDecimal::of(CurrencyConverter::make()->convert($row->money(), $owed->currency, $row->happened_on, (int) $row->company_id)->toDecimalString());
+            return BigDecimal::of(CurrencyConverter::make()->convert($row->money(), $owed->currency, $row->happened_on, $row->book()->companyId)->toDecimalString());
         } catch (MissingExchangeRateException) {
             return null;
         }
@@ -373,8 +374,8 @@ final readonly class TaxLiabilityEvents
     /** @return Collection<int, LegalTaxLiabilityEvent> */
     private function waitingBeside(LegalTaxLiabilityEvent $row): Collection
     {
-        return LegalTaxLiabilityEvent::query()
-            ->where('legal_entity_id', $row->legal_entity_id)->where('company_id', $row->company_id)
+        return $row->book()->narrow(LegalTaxLiabilityEvent::query())
+            ->where('legal_entity_id', $row->legal_entity_id)
             ->where('jurisdiction_id', $row->jurisdiction_id)->where('tax_domain', $row->tax_domain)
             ->whereDate('period_from', $row->period_from->toDateString())->whereDate('period_to', $row->period_to->toDateString())
             ->where('state', LegalTaxLiabilityEvent::WAITING)->whereIn('kind', LegalTaxLiabilityEvent::EXITS)
@@ -383,8 +384,8 @@ final readonly class TaxLiabilityEvents
 
     private function isThereAlready(LegalTaxLiabilityEvent $row): bool
     {
-        return LegalTaxLiabilityEvent::query()
-            ->where('company_id', $row->company_id)->where('jurisdiction_id', $row->jurisdiction_id)
+        return $row->book()->narrow(LegalTaxLiabilityEvent::query())
+            ->where('jurisdiction_id', $row->jurisdiction_id)
             ->where('tax_domain', $row->tax_domain)->where('kind', $row->kind)
             ->whereDate('period_from', $row->period_from->toDateString())->whereDate('period_to', $row->period_to->toDateString())
             ->whereDate('happened_on', $row->happened_on->toDateString())

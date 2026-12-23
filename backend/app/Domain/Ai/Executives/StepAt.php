@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Executives;
 
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -43,5 +44,11 @@ final readonly class StepAt
     public function until(): string
     {
         return $this->today->addDays((int) $this->run->days_ahead)->toDateString();
+    }
+
+    /** Whether the entity is not on Odoo and keeps books of its own, which is where its figures come from then. */
+    public function readsOwnBooks(): bool
+    {
+        return OwnBooks::areRead($this->entity);
     }
 }

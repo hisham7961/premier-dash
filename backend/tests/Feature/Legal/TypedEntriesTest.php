@@ -131,7 +131,7 @@ final class TypedEntriesTest extends TestCase
         // The trail says that it was booked. What was booked is said in the books.
         $trail = AuditLog::query()->where('action', 'legal.books.entry_typed')->sole();
         $this->assertSame((int) $this->entity->id, (int) $trail->legal_entity_id);
-        $this->assertStringNotContainsString('1250', $trail->toJson());
+        self::assertFigureNowhere('1250', $trail->toJson());
         $this->assertStringNotContainsString('Consulting', $trail->toJson());
     }
 

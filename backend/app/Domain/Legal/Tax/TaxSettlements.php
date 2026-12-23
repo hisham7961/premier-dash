@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Money\CurrencyPrecision;
@@ -46,11 +47,13 @@ final readonly class TaxSettlements
     ) {}
 
     /** @return Collection<int, LegalTaxPayment> */
-    public function payments(LegalEntity $entity, int $companyId, string $from, string $to): Collection
+    public function payments(LegalEntity $entity, Book|int $book, string $from, string $to): Collection
     {
-        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxPayment::query()
+        $book = Book::of($book);
+
+        return $this->books->opened($book->companyIds(), static fn (): Collection => $book->narrow(LegalTaxPayment::query())
             ->with(['recorder', 'document'])
-            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
+            ->where('legal_entity_id', $entity->id)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->standing()
             ->orderBy('paid_on')->orderBy('id')
@@ -58,11 +61,13 @@ final readonly class TaxSettlements
     }
 
     /** @return Collection<int, LegalTaxRefundClaim> */
-    public function claims(LegalEntity $entity, int $companyId, string $from, string $to): Collection
+    public function claims(LegalEntity $entity, Book|int $book, string $from, string $to): Collection
     {
-        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxRefundClaim::query()
+        $book = Book::of($book);
+
+        return $this->books->opened($book->companyIds(), static fn (): Collection => $book->narrow(LegalTaxRefundClaim::query())
             ->with(['recorder', 'steps.recorder', 'steps.document', 'correspondence'])
-            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
+            ->where('legal_entity_id', $entity->id)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->orderBy('id')
             ->get());
@@ -71,7 +76,7 @@ final readonly class TaxSettlements
     /**
      * Write down that a payment was made.
      *
-     * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, amount: string, currency: string, paid_on: string, reference: string, document_id?: ?int, note?: ?string}  $input
+     * @param  array{company_id?: ?int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, amount: string, currency: string, paid_on: string, reference: string, document_id?: ?int, note?: ?string}  $input
      * @return array{0: ?LegalTaxPayment, 1: list<string>}
      */
     public function recordPayment(LegalEntity $entity, array $input, User $by): array
@@ -88,14 +93,15 @@ final readonly class TaxSettlements
         }
 
         $about = $this->liability($entity, $input);
+        $book = $about['company_id'] === null ? Book::ofEntity($entity) : Book::ofCompany($about['company_id']);
         $reference = trim($input['reference']);
 
-        return $this->books->opened([$about['company_id']], fn (): array => DB::transaction(function () use ($entity, $about, $input, $paidOn, $reference, $by): array {
+        return $this->books->opened($book->companyIds(), fn (): array => DB::transaction(function () use ($entity, $book, $about, $input, $paidOn, $reference, $by): array {
             // Two people writing one payment down at once wait for each other here.
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first(['id']);
 
-            $twice = LegalTaxPayment::query()->standing()
-                ->where('company_id', $about['company_id'])->where('jurisdiction_id', $about['jurisdiction_id'])
+            $twice = $book->narrow(LegalTaxPayment::query())->standing()
+                ->where('jurisdiction_id', $about['jurisdiction_id'])
                 ->where('tax_domain', $about['tax_domain'])
                 ->whereDate('period_from', $about['period_from'])->whereDate('period_to', $about['period_to'])
                 ->whereDate('paid_on', $paidOn->toDateString())
@@ -130,7 +136,7 @@ final readonly class TaxSettlements
     /** Taken off because it was recorded wrongly. The row stays, with who took it off and why. */
     public function withdrawPayment(LegalTaxPayment $payment, string $reason, User $by): bool
     {
-        return $this->books->opened([(int) $payment->company_id], fn (): bool => DB::transaction(function () use ($payment, $reason, $by): bool {
+        return $this->books->opened($payment->book()->companyIds(), fn (): bool => DB::transaction(function () use ($payment, $reason, $by): bool {
             $held = LegalTaxPayment::query()->whereKey($payment->id)->lockForUpdate()->first();
 
             if ($held === null || $held->withdrawn_at !== null) {
@@ -175,7 +181,7 @@ final readonly class TaxSettlements
     /**
      * Open a claim. It is being prepared until somebody records that the authority was asked.
      *
-     * @param  array{company_id: int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, amount: string, currency: string, basis: string, correspondence_id?: ?int}  $input
+     * @param  array{company_id?: ?int, jurisdiction_id: int, authority_id?: ?int, tax: string, period_from: string, period_to: string, amount: string, currency: string, basis: string, correspondence_id?: ?int}  $input
      * @return array{0: ?LegalTaxRefundClaim, 1: list<string>}
      */
     public function openClaim(LegalEntity $entity, array $input, User $by): array
@@ -186,9 +192,11 @@ final readonly class TaxSettlements
             return [null, $problems];
         }
 
-        return [$this->books->opened([(int) $input['company_id']], fn (): LegalTaxRefundClaim => DB::transaction(function () use ($entity, $input, $by): LegalTaxRefundClaim {
+        $about = $this->liability($entity, $input);
+
+        return [$this->books->opened(array_values(array_filter([$about['company_id']])), fn (): LegalTaxRefundClaim => DB::transaction(function () use ($entity, $about, $input, $by): LegalTaxRefundClaim {
             $claim = LegalTaxRefundClaim::query()->create([
-                ...$this->liability($entity, $input),
+                ...$about,
                 'basis' => trim($input['basis']),
                 'correspondence_id' => $input['correspondence_id'] ?? null,
                 'recorded_by' => $by->id,
@@ -213,7 +221,7 @@ final readonly class TaxSettlements
      */
     public function recordStep(LegalTaxRefundClaim $claim, array $input, User $by): array
     {
-        return $this->books->opened([(int) $claim->company_id], fn (): array => DB::transaction(function () use ($claim, $input, $by): array {
+        return $this->books->opened($claim->book()->companyIds(), fn (): array => DB::transaction(function () use ($claim, $input, $by): array {
             // Locked, so two steps recorded at once are judged one after the other.
             $claim = LegalTaxRefundClaim::query()->whereKey($claim->id)->lockForUpdate()->firstOrFail()->load('steps');
             /** @var LegalEntity $entity */
@@ -303,7 +311,8 @@ final readonly class TaxSettlements
     {
         return [
             'legal_entity_id' => $entity->id,
-            'company_id' => (int) $input['company_id'],
+            // Of a company on Odoo, or of the books this entity keeps itself.
+            'company_id' => isset($input['company_id']) ? (int) $input['company_id'] : null,
             'jurisdiction_id' => (int) $input['jurisdiction_id'],
             'authority_id' => $input['authority_id'] ?? null,
             'tax_domain' => $input['tax'],
@@ -323,7 +332,7 @@ final readonly class TaxSettlements
         $authority = $input['authority_id'] ?? null;
 
         return [
-            ...(in_array((int) $input['company_id'], $this->books->of($entity), true) ? [] : ['not_these_books']),
+            ...($this->books->chosen($entity, $input['company_id'] ?? null) !== null ? [] : ['not_these_books']),
             ...(in_array($input['tax'], TaxDomain::CHARGED, true) ? [] : ['not_a_tax']),
             ...($input['period_to'] < $input['period_from'] ? ['period_runs_backwards'] : []),
             ...($authority !== null && ! LegalAuthority::query()->whereKey($authority)->where('jurisdiction_id', $input['jurisdiction_id'])->exists()

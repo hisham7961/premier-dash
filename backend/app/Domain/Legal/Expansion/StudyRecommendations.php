@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Expansion;
 
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Records\Places;
 use App\Models\ExpansionStudy;
 use App\Models\LegalEntityFact;
 use Carbon\CarbonImmutable;
@@ -115,23 +116,13 @@ final readonly class StudyRecommendations
         }
 
         $entityId = (int) $study->legal_entity_id;
-        $asOf ??= (new EntityClock)->date($study->loadMissing('legalEntity')->legalEntity);
-
+        $asOf ??= self::today($study);
+        $byKind = self::onFile($study, self::KINDS, $asOf);
         $considered = [];
-        $byKind = [];
 
-        foreach (self::KINDS as $kind) {
-            $rows = LegalEntityFact::query()
-                ->where('legal_entity_id', $entityId)
-                ->ofKind($kind)
-                ->conclusive($kind)
-                ->standingOn($asOf)
-                ->get(['id', 'fact_key', 'provenance']);
-
-            $byKind[$kind] = $rows;
-
+        foreach ($byKind as $rows) {
             foreach ($rows as $row) {
-                $considered[] = $this->cite($row);
+                $considered[] = self::cite($row);
             }
         }
 
@@ -143,7 +134,7 @@ final readonly class StudyRecommendations
             ->proposals()
             ->current()
             ->get(['id', 'fact_key', 'provenance'])
-            ->map(fn (LegalEntityFact $fact): array => $this->cite($fact))
+            ->map(self::cite(...))
             ->values()
             ->all();
 
@@ -158,7 +149,7 @@ final readonly class StudyRecommendations
             );
 
             $answer['facts_excluded'] = $excluded;
-            $answer['recommendations'] = $this->proposalRecommendation($excluded);
+            $answer['recommendations'] = [...$this->activityRecommendation($entityId, $asOf), ...$this->proposalRecommendation($excluded)];
 
             return $answer;
         }
@@ -176,6 +167,40 @@ final readonly class StudyRecommendations
             'facts_considered' => $considered,
             'facts_excluded' => $excluded,
         ];
+    }
+
+    /**
+     * The facts of these kinds that stand on the company's own file and may be reasoned from: none
+     * a model proposed, and none of its activities or markets that nobody checked.
+     *
+     * @param  list<string>  $kinds
+     * @return array<string, Collection<int, LegalEntityFact>> by kind. Nothing about a company nobody has formed
+     */
+    public static function onFile(ExpansionStudy $study, array $kinds = self::KINDS, ?CarbonImmutable $asOf = null): array
+    {
+        if ($study->legal_entity_id === null) {
+            return [];
+        }
+
+        $asOf ??= self::today($study);
+        $byKind = [];
+
+        foreach ($kinds as $kind) {
+            $byKind[$kind] = LegalEntityFact::query()
+                ->where('legal_entity_id', (int) $study->legal_entity_id)
+                ->ofKind($kind)
+                ->conclusive($kind)
+                ->standingOn($asOf)
+                ->get(['id', 'fact_key', 'provenance', 'value']);
+        }
+
+        return $byKind;
+    }
+
+    /** The day it is where the company is. */
+    private static function today(ExpansionStudy $study): CarbonImmutable
+    {
+        return (new EntityClock)->date($study->loadMissing('legalEntity')->legalEntity);
     }
 
     /**
@@ -207,50 +232,44 @@ final readonly class StudyRecommendations
                 .'on it stays unknown.',
             'statement_ar' => 'ذكر أحدهم نشاطاً أو سوقاً لهذه الشركة ولم يُطابَق مع الرخصة. وحتى '
                 .'يُتحقَّق منه يبقى كل جواب يقوم عليه غير معروف.',
-            'rests_on' => $claimed->map(fn (LegalEntityFact $fact): array => $this->cite($fact))
+            'rests_on' => $claimed->map(self::cite(...))
                 ->values()->all(),
         ]];
     }
 
     /**
-     * A market the study asks about and the entity has no fact for.
+     * The markets the study asks about that are not on the company's file, each by name.
      *
-     * The comparison between what was typed into the question and what is on file. Neither is wrong
-     * — a study is allowed to ask about somewhere new — but a reader comparing the two should be
-     * told which of their target markets this platform has no record of.
+     * One market on file settles nothing about another. Neither is wrong, because a study may ask
+     * about somewhere new, but the duties of a country are answered from what is on file.
      *
      * @param  array<string, Collection<int, LegalEntityFact>>  $byKind
      * @return list<array<string, mixed>>
      */
     private function marketRecommendation(ExpansionProfile $profile, array $byKind): array
     {
-        if ($profile->targetMarkets === []) {
+        $onFile = [...$byKind[LegalFactKey::MARKET] ?? [], ...$byKind[LegalFactKey::CUSTOMER_COUNTRY] ?? []];
+        $missing = array_values(array_filter($profile->targetMarkets, static fn (string $market): bool => ! array_any(
+            $onFile,
+            // A region on file does not say which of its countries is meant.
+            static fn (LegalEntityFact $fact): bool => Places::within(mb_strtoupper((string) ($fact->value['country'] ?? '')), [$market]) === true,
+        )));
+
+        if ($missing === []) {
             return [];
         }
 
-        $onRecord = [];
-
-        foreach ([LegalFactKey::MARKET, LegalFactKey::CUSTOMER_COUNTRY] as $kind) {
-            if (($byKind[$kind] ?? null)?->isNotEmpty() === true) {
-                $onRecord[$kind] = $byKind[$kind];
-            }
-        }
-
-        if ($onRecord !== []) {
-            return [];
-        }
+        $named = AskedFor::countries($missing);
 
         return [[
             'key' => self::RECORD_THE_DECLARED_MARKETS,
-            'statement' => 'This study names markets to sell into, and no checked market or customer '
-                .'country is on file for the company. Recording them is what lets the duties of those '
-                .'countries be answered.',
-            'statement_ar' => 'تذكر هذه الدراسة أسواقاً للبيع فيها، ولا سوق ولا دولة عميل متحقَّق '
-                .'منها على ملف الشركة. وتسجيلها هو ما يتيح الجواب عن واجبات تلك الدول.',
-            // Deliberately empty: this recommendation rests on the ABSENCE of a fact, and citing
-            // rows it did not read would be a citation that does not support it.
-            'rests_on' => [],
-            'declared_markets' => $profile->targetMarkets,
+            'statement' => (string) __('legal_studies.markets_not_on_file', ['markets' => $named['en']], 'en'),
+            'statement_ar' => (string) __('legal_studies.markets_not_on_file', ['markets' => $named['ar']], 'ar'),
+
+            // The markets that are on file, which are others. None at all where nothing is: this
+            // rests on what is absent, and citing rows nobody read would support nothing.
+            'rests_on' => array_map(self::cite(...), $onFile),
+            'declared_markets' => $missing,
         ]];
     }
 
@@ -268,13 +287,18 @@ final readonly class StudyRecommendations
             return [];
         }
 
+        // Where every number on file is the one asked about, there is nothing to look into.
+        if ($facts->every(static fn (LegalEntityFact $fact): bool => ($fact->value['count'] ?? null) === $profile->headcount)) {
+            return [];
+        }
+
         return [[
             'key' => self::RECONCILE_THE_HEADCOUNT,
             'statement' => 'This study states a number of employees and the company\'s own file states '
                 .'one too. Where they differ, the comparison answers for the number in this study.',
             'statement_ar' => 'تذكر هذه الدراسة عدد موظفين ويذكر ملف الشركة عدداً كذلك. وعند '
                 .'اختلافهما تجيب المقارنة عن العدد الوارد في هذه الدراسة.',
-            'rests_on' => $facts->map(fn (LegalEntityFact $fact): array => $this->cite($fact))
+            'rests_on' => $facts->map(self::cite(...))
                 ->values()->all(),
             'declared_headcount' => $profile->headcount,
         ]];
@@ -314,7 +338,7 @@ final readonly class StudyRecommendations
      *
      * @return array<string, mixed>
      */
-    private function cite(LegalEntityFact $fact): array
+    public static function cite(LegalEntityFact $fact): array
     {
         return [
             'legal_entity_fact_id' => (int) $fact->id,

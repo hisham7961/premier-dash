@@ -33,6 +33,7 @@ import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCopies } from '../../composables/useCopies.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFollowing, WHILE_A_FILE_WAITS } from '../../composables/useBooks.js';
 import { useLegalVocabulary } from '../../stores/legalVocabulary.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -45,6 +46,7 @@ words.ensure('documents');
 const id = useRecordId('document');
 const record = useEntityResource((entity, signal) => api.document(entity, id.value, signal), () => id.value);
 const paper = computed(() => record.data.value?.data ?? null);
+useFollowing(record, () => paper.value?.file?.state === 'waiting', WHILE_A_FILE_WAITS);
 
 /** The paper as an act left it, or read again where the act answered with something else. */
 function changed(detail) {
@@ -66,6 +68,17 @@ const ends = computed(() => paper.value.expires_on !== null
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
+
+/** Where what follows can be wrong or is not all there: words out of a picture, pages nobody read. */
+const doubt = computed(() => {
+    const { recognition, sentence, unread = [] } = paper.value.file ?? {};
+    if (!recognition && unread.length === 0) return null;
+
+    return {
+        title: t(`legal.document.file.${recognition ? 'recognised' : 'inPart'}`),
+        body: isolateFigures([recognition && sentence, ...unread].filter(Boolean).join(' ')),
+    };
+});
 
 const newest = computed(() => paper.value.version_chain.at(-1));
 /** Who took it out of use, and why. */
@@ -127,6 +140,7 @@ function replaced(document) {
 
       <AlertBanner v-if="paper.scan_state === 'waiting'" v-bind="FILE_NOTE.waiting" :title="t('legal.document.file.unscanned')" :body="paper.file.scan.sentence" />
       <AlertBanner v-else-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
+      <AlertBanner v-if="doubt" v-bind="doubt" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
       <DocumentStanding v-if="ends" :document="paper" @changed="changed" />

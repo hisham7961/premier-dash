@@ -296,6 +296,7 @@ for their own permission as well.
 | `legal.intercompany_relationship.approve` | Allow two of your own entities to be read side by side | `legal.approve_actions` | no | once | 14 days | no |
 | `legal.transfer_pricing_workpaper.approve` | Approve a transfer pricing file | `tax.review_calculations` | yes | once | 14 days | yes |
 | `legal.treaty_version.activate` | Put a verified treaty version in force | `legal.approve_rules` | no | once | 14 days | yes |
+| `legal.exchange_rates.approve` | Use the exchange rates an authority published | `legal.approve_rules` | no | once | 14 days | no |
 | `legal.permanent_establishment.conclude` | Record a conclusion on a permanent establishment | `legal.approve_actions` | no | once | 14 days | yes |
 | `legal.tax_standing.conclude` | Record a conclusion on residence, nexus or a treaty claim | `tax.review_calculations` | yes | once | 14 days | yes |
 | `admin.account.recover` | Let somebody back into their account | `admin.recover_accounts` | yes | once | 4 days | no |

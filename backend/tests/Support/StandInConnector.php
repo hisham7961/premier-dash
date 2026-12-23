@@ -23,9 +23,13 @@ final class StandInConnector implements FilingConnector
     /** @var array{outcome: string, on: string, reason: ?string, answer: array<string, mixed>}|null */
     public static ?array $decision = null;
 
+    /** @var list<array{0: string, 1: string}> through which connection it was asked about what, by the number it gave */
+    public static array $asked = [];
+
     public static function reset(): void
     {
         self::$received = [];
+        self::$asked = [];
         self::$answers = true;
         self::$decision = null;
     }
@@ -43,6 +47,12 @@ final class StandInConnector implements FilingConnector
 
     public function outcomeOf(LegalFilingEndpoint $endpoint, string $reference): ?array
     {
+        self::$asked[] = [(string) $endpoint->connector, $reference];
+
+        if (! self::$answers) {
+            throw new RuntimeException('No answer about '.$reference.'.');
+        }
+
         return self::$decision;
     }
 }

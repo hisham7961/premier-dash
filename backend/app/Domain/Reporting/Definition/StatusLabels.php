@@ -202,6 +202,7 @@ final class StatusLabels
                 // view it claims to be. `ExpenseCategoryLabelTest` holds the two in step.
                 'operating' => ['en' => 'Operating expenses', 'ar' => 'مصروفات تشغيلية'],
                 'administrative' => ['en' => 'Administrative expenses', 'ar' => 'مصروفات إدارية'],
+                'legal_and_compliance' => ['en' => 'Legal and compliance costs', 'ar' => 'التكاليف القانونية وتكاليف الامتثال'],
                 'selling_and_marketing' => ['en' => 'Selling and marketing', 'ar' => 'مصروفات بيع وتسويق'],
                 'payroll' => ['en' => 'Payroll', 'ar' => 'الرواتب والأجور'],
                 'hosting_and_software' => ['en' => 'Hosting and software', 'ar' => 'الاستضافة والبرمجيات'],

@@ -6,6 +6,8 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\RatesInForce;
@@ -61,11 +63,19 @@ final readonly class TaxMeasures
         private RulesInForce $rules,
     ) {}
 
-    /** @return array<string, mixed> */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    /**
+     * @param  Company|LegalEntity  $book  a company on Odoo, or the entity itself where its books are its own: an entry
+     *                                     of those says no tax, so every recorded figure gives that as its reason
+     * @return array<string, mixed>
+     */
+    public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $may = TaxDisclosure::visibleTo($reader);
-        $books = $this->recorded->of($book, $from, $to);
+        $books = $book instanceof Company ? $this->recorded->of($book, $from, $to) : [
+            'currency' => OwnBooks::currencyOf($book),
+            'figures' => array_fill_keys(RecordedTax::FIGURES, EntityBooks::whyNotOnOdoo($book)),
+            'accounts' => [],
+        ];
         $purchases = $this->onPurchases($book, $from, $to, $books['figures'][RecordedTax::RECOVERABLE]);
         [$tax, $worked] = $this->worked($entity, $book, $from, $to);
 
@@ -114,7 +124,7 @@ final readonly class TaxMeasures
         }
 
         return [
-            'company' => ['id' => (int) $book->id, 'name' => $book->displayName()],
+            'company' => EntityBooks::told($book),
             'currency' => $books['currency'],
             'tax' => ['key' => $tax, 'label' => TaxDomain::label($tax), 'label_ar' => TaxDomain::labelAr($tax), 'currency' => $worked->currency],
             'measures' => $measures,
@@ -130,7 +140,7 @@ final readonly class TaxMeasures
      *
      * @return array{0: string, 1: TaxComputation}
      */
-    private function worked(LegalEntity $entity, Company $book, string $from, string $to): array
+    private function worked(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to): array
     {
         [$valueAdded, $rates] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
 
@@ -213,12 +223,12 @@ final readonly class TaxMeasures
      *
      * @return array<string, Metric>
      */
-    private function onPurchases(Company $book, string $from, string $to, Metric $whole): array
+    private function onPurchases(Company|LegalEntity $book, string $from, string $to, Metric $whole): array
     {
         $parts = [...self::MAY_COME_BACK, PostedTax::NOT_RECOVERABLE, PostedTax::WITHHELD, PostedTax::UNDECLARED_TAKEN_OFF, PostedTax::REVERSE_CHARGE_DUE];
 
         // Tax lines that were never read, or arrived for some documents only, leave every part short.
-        if (! $whole->isAvailable()) {
+        if (! $whole->isAvailable() || $book instanceof LegalEntity) {
             return array_fill_keys($parts, $whole);
         }
 

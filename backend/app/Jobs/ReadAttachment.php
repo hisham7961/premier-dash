@@ -16,9 +16,10 @@ use Throwable;
 /**
  * Read a kept file that nothing has read yet.
  *
- * One the malware scan held and has cleared since, and a scan of more pages than somebody waits for in
- * front of a screen. A paper of a legal person has a history of readings and is read by
- * {@see ReadLegalDocument}; every other file says on its own row what is in it, and that is written here.
+ * One the malware scan held and has cleared since, and one with pages that are pictures, which take
+ * longer than somebody waits in front of a screen. A paper of a legal person has a history of readings
+ * and is read by {@see ReadLegalDocument}; every other file says on its own row what is in it, and that
+ * is written here.
  */
 final class ReadAttachment implements ShouldBeUnique, ShouldQueue
 {
@@ -34,7 +35,7 @@ final class ReadAttachment implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public readonly int $attachmentId)
     {
-        $this->onQueue('legal');
+        $this->onQueue('reading');
     }
 
     /** By the job for where it lies. Does nothing for a file that was read already, or has no paper yet. */
@@ -106,6 +107,6 @@ final class ReadAttachment implements ShouldBeUnique, ShouldQueue
     /** @return array{state: string, failure: string} */
     private static function notRead(): array
     {
-        return ['state' => AiAttachment::FAILED, 'failure' => 'reading_cut_off'];
+        return ['state' => AiAttachment::FAILED, 'failure' => AiAttachment::READING_CUT_OFF];
     }
 }

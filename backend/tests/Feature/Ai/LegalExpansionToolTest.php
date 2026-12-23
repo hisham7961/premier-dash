@@ -65,7 +65,7 @@ final class LegalExpansionToolTest extends TestCase
         $this->empty = $this->place('SA', 'Cland');
 
         $this->rate = $this->pack($this->covered, 'corporate_tax', [
-            'corporate_tax.rate' => [RuleOutcome::RATE, ['rate' => '11', 'unit' => 'percent', 'basis' => 'taxable_income', 'tax' => TaxType::CORPORATE_INCOME]],
+            'corporate_tax.rate' => [RuleOutcome::RATE, ['rate' => '11', 'unit' => 'percent', 'taxable_base' => 'taxable_profit', 'tax' => TaxType::CORPORATE_INCOME]],
         ])['corporate_tax.rate'];
 
         ExpansionFact::query()->create([

@@ -3,8 +3,8 @@
  * Which legal entity is being read, and whose books stand behind it.
  *
  * The second line is there because a legal entity and an Odoo company are different things: one
- * with no verified link has no figures at all, and a reader who is not told that takes the page
- * for a broken one.
+ * with no verified link has only the figures of its own books, or none at all, and a reader who is
+ * not told that takes the page for a broken one.
  *
  * Where the page's list can be read over every company at once, that is the first choice. Where it
  * cannot, the choice stands there and says so, and a reader who came with it is told which company
@@ -17,7 +17,7 @@ import UiSelect from '../UiSelect.vue';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
 import { EVERY } from '../../lib/everyCompany.js';
-import { booksAreKept, booksOf } from '../../lib/legalEntities.js';
+import { booksAreKept, booksOf, readsOwnEntries } from '../../lib/legalEntities.js';
 import { formatList } from '../../lib/format.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { opensPage } from '../../lib/outsider.js';
@@ -59,7 +59,9 @@ const books = computed(() => {
     const names = booksOf(entity.value);
     if (names.length > 0) return t('legal.frame.books', { companies: formatList(names, locale.value) });
 
-    return t(booksAreKept(entity.value) ? 'legal.frame.closedBooks' : 'legal.frame.noBooks');
+    if (booksAreKept(entity.value)) return t('legal.frame.closedBooks');
+
+    return t(readsOwnEntries(entity.value) ? 'legal.frame.ownBooks' : 'legal.frame.noBooks');
 });
 
 const hint = computed(() => (ofEvery.value ? t('legal.frame.everyCompanyNote') : [instead.value, books.value].filter(Boolean).join(' ') || null));

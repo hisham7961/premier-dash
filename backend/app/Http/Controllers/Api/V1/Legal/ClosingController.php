@@ -10,6 +10,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Closing\AdviceAwaited;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDeadlines;
@@ -22,6 +23,7 @@ use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingVersions;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Closing\InformationAsked;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -33,6 +35,7 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -253,6 +256,12 @@ class ClosingController extends Controller
         return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
+    /** The colleagues something can be asked of for this period. */
+    public function peopleToAsk(ClosingPeriod $period): JsonResponse
+    {
+        return response()->json(['data' => InformationAsked::people($period)]);
+    }
+
     /** Raise an entry in the register of what the accountant does not have. */
     public function raiseMissingData(Request $request, ClosingPeriod $period): JsonResponse
     {
@@ -261,6 +270,7 @@ class ClosingController extends Controller
             'subject_ar' => ['required', 'string', 'max:255'],
             'affects' => ['required', 'string', 'max:4000'],
             'affects_ar' => ['required', 'string', 'max:4000'],
+            'asked_of' => ['sometimes', 'nullable', 'integer'],
             'requested_from' => ['sometimes', 'nullable', 'string', 'max:255'],
             'due_on' => ['sometimes', 'nullable', 'date'],
             'blocking' => ['sometimes', 'boolean'],
@@ -291,7 +301,8 @@ class ClosingController extends Controller
         );
 
         if ($row === null) {
-            return $this->refused($problems);
+            // Whoever was asked answers, and whoever prepares the period. Everybody else has no part in it.
+            return $this->refused($problems, $problems === ['not_a_preparer'] ? 403 : 422);
         }
 
         $period = $row->period;
@@ -299,6 +310,31 @@ class ClosingController extends Controller
         return response()->json([
             'data' => $period instanceof ClosingPeriod ? $this->readiness->readFor($period, $this->user($request)) : [],
         ]);
+    }
+
+    /** The close waits for what an adviser of these books asked for. */
+    public function awaitRequest(Request $request, ClosingPeriod $period, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        // One of an entity these are not the books of has no address here.
+        abort_unless(AdviceAwaited::concerns($period, (int) $adviceRequest->legal_entity_id), 404);
+
+        return $this->awaited($request, $period, $this->workspace->awaitRequest($period, $adviceRequest, $this->user($request)));
+    }
+
+    /** It does not wait for it after all. */
+    public function awaitNoLonger(Request $request, ClosingPeriod $period, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        abort_unless((int) $adviceRequest->closing_period_id === (int) $period->id, 404);
+
+        return $this->awaited($request, $period, $this->workspace->awaitNoLonger($period, $adviceRequest, $this->user($request)));
+    }
+
+    /** @param  list<string>  $problems */
+    private function awaited(Request $request, ClosingPeriod $period, array $problems): JsonResponse
+    {
+        return $problems !== []
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /**
@@ -402,7 +438,7 @@ class ClosingController extends Controller
             TaxDisclosure::visibleTo($user),
         );
 
-        $draft = $this->drafts->from($position, $period, null, $readiness);
+        $draft = $this->drafts->from($position, $period, null, $readiness, ownBooks: EntityBooks::verifiedCompanies($entity) === []);
 
         return response()->json([
             'data' => $draft,

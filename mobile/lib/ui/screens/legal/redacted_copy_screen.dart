@@ -242,6 +242,12 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                       ],
                     )
                   else ...[
+                    if (mapOrNull(_meta['recognised']) case final warning?)
+                      NoteBox(
+                        tone: Urgency.warning,
+                        title: strings('legal.document.file.recognised'),
+                        lines: [?inLanguage(strings, warning['text'], warning['text_ar'])],
+                      ),
                     _choosing(strings),
                     _WordsHead(_said(strings, _parts.length)),
                   ],

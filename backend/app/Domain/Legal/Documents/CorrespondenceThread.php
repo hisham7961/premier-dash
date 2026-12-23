@@ -1017,7 +1017,7 @@ final class CorrespondenceThread
 
         return match (true) {
             $approval === null => [null, ['not_approved']],
-            ! hash_equals((string) $approval->payload_digest, ApprovalDigest::of($this->payloadFor($letter))) => [null, ['digest_mismatch']],
+            ! $this->approvals->covers((string) $approval->payload_digest, $this->payloadFor($letter)) => [null, ['digest_mismatch']],
             default => [$approval, []],
         };
     }

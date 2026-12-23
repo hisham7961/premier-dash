@@ -30,7 +30,7 @@ import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { CUSTOMERS, MOVEMENTS, countedIn, linkBehind, missingAmounts, partsClosed, partsOpen, stripOf } from '../../lib/dealings.js';
 import { formatDateRange } from '../../lib/format.js';
-import { inLocale } from '../../lib/bilingual.js';
+import { inLocale, saidIn } from '../../lib/bilingual.js';
 import { unavailableText } from '../../lib/metric.js';
 
 const { t, tn, locale } = useI18n();
@@ -47,7 +47,7 @@ const data = computed(() => dealings.data.value?.data ?? null);
 const meta = computed(() => dealings.data.value?.meta ?? null);
 const parts = computed(() => data.value?.parts ?? {});
 const open = computed(() => partsOpen(parts.value));
-const home = computed(() => (data.value?.home ? inLocale(data.value.home, 'en', locale.value) : null));
+const home = computed(() => saidIn(data.value?.home, locale.value));
 
 /* The page's question is about whichever part of the books this reader may open first. */
 const lead = computed(() => open.value.find((part) => part !== 'own_entities') ?? null);
@@ -126,7 +126,7 @@ const notes = computed(() => {
       <LeadFigure v-else :label="leadLabel" :metric="leading.why ?? leading.abroad.amount">
         <p class="scope">{{ isolateFigures(formatDateRange(meta.from, meta.to, locale)) }}</p>
         <p class="scope">{{ inLocale(leading, 'source', locale) }}</p>
-        <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least" class="scope">{{ inLocale(leading.abroad.because, 'en', locale) }}</p>
+        <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least" class="scope">{{ saidIn(leading.abroad.because, locale) }}</p>
       </LeadFigure>
 
       <FigureStrip v-if="figures.length > 0" :figures="figures" />
@@ -134,7 +134,7 @@ const notes = computed(() => {
       <PageSection v-if="columns.length > 1" :title="t('legal.crossBorder.dealing.byCountry')" :framed="countries.length > 0">
         <DataTable v-if="countries.length > 0" :columns="columns" :rows="countries">
           <template #cell-country="{ row }">
-            <bdi class="record">{{ row.country ? inLocale(row.country, 'en', locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
+            <bdi class="record">{{ row.country ? saidIn(row.country, locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
             <span v-if="row.is_home" class="under">{{ t('legal.crossBorder.dealing.home') }}</span>
           </template>
           <template v-for="part in MOVEMENTS" :key="part" #[`cell-${part}`]="{ row }">
@@ -154,7 +154,7 @@ const notes = computed(() => {
         <PageSection :title="t('legal.crossBorder.dealing.toWhom')" :subtitle="t('legal.crossBorder.dealing.toWhomNote')" framed>
           <DataTable :columns="customerColumns" :rows="soldTo" :totals="everywhere" :totals-label="t('legal.crossBorder.dealing.everywhere')">
             <template #cell-country="{ row }">
-              <bdi class="record">{{ row.country ? inLocale(row.country, 'en', locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
+              <bdi class="record">{{ row.country ? saidIn(row.country, locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
             </template>
             <template v-for="who in CUSTOMERS" :key="who" #[`cell-${who}`]="{ row }">
               <template v-if="row[who]">
@@ -171,7 +171,7 @@ const notes = computed(() => {
           <DataTable v-if="states.length > 0" :columns="stateColumns" :rows="states">
             <template #cell-state="{ row }">
               <bdi class="record">{{ row.state ?? t('legal.crossBorder.dealing.noState') }}</bdi>
-              <span class="under">{{ inLocale(row.country, 'en', locale) }}</span>
+              <span class="under">{{ saidIn(row.country, locale) }}</span>
             </template>
             <template #cell-sales="{ row }">
               <FigureValue :metric="row.amount" />

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
@@ -16,8 +17,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\ListAcross;
 use App\Http\Support\TaxRegisterView;
 use App\Http\Support\TaxSettlementView;
-use App\Models\Company;
-use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPayment;
@@ -54,15 +53,17 @@ final class LegalTaxSettlementController extends Controller
         LiabilityHistory $history, TaxRegisterView $registers, EntityClock $clock,
     ): JsonResponse {
         $asked = $request->validate([
-            'company_id' => ['required', 'integer'],
+            // None named, the books are the entity's own: it is not on Odoo.
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'as_of' => ['nullable', 'date_format:Y-m-d'],
         ]);
-        $book = $books->one($entity, (int) $asked['company_id']);
+        $book = $books->chosen($entity, $asked['company_id'] ?? null);
 
-        abort_unless($book instanceof Company, 404);
+        abort_if($book === null, 404);
 
+        $kept = Book::of($book);
         $asOf = $asked['as_of'] ?? null;
 
         if ($asOf !== null && $clock->isYetToCome($entity, $asOf)) {
@@ -76,7 +77,7 @@ final class LegalTaxSettlementController extends Controller
         $rows = $balances->of($entity, $book, $asked['from'], $asked['to'], $reader, asOf: $asOf);
 
         return response()->json(['data' => [
-            'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
+            'company' => EntityBooks::told($book),
             'period' => ['from' => $asked['from'], 'to' => $asked['to']],
             'as_of' => $asOf === null ? null : [
                 'day' => $asOf,
@@ -86,15 +87,15 @@ final class LegalTaxSettlementController extends Controller
             ],
             'register' => $registers->state($entity, asOf: $asOf),
             'balances' => $rows,
-            'payments' => $this->register->payments($entity, (int) $book->id, $asked['from'], $asked['to'])->load('jurisdiction', 'authority')
+            'payments' => $this->register->payments($entity, $kept, $asked['from'], $asked['to'])->load('jurisdiction', 'authority')
                 ->filter(static fn (LegalTaxPayment $row): bool => $by($row->paid_on->toDateString()))
                 ->map(static fn (LegalTaxPayment $row): array => self::payment($row))->values()->all(),
-            'claims' => $this->register->claims($entity, (int) $book->id, $asked['from'], $asked['to'])->load('jurisdiction', 'authority')
+            'claims' => $this->register->claims($entity, $kept, $asked['from'], $asked['to'])->load('jurisdiction', 'authority')
                 ->each(static fn (LegalTaxRefundClaim $row) => $row->setRelation('steps', $row->steps->filter(static fn (LegalTaxRefundStep $step): bool => $by($step->happened_on->toDateString()))->values()))
                 ->filter(static fn (LegalTaxRefundClaim $row): bool => $row->steps->isNotEmpty())
                 ->map(static fn (LegalTaxRefundClaim $row): array => self::claim($row))->values()->all(),
             // Everything that changed what is owed without being a payment, the refused and the taken back among it.
-            'events' => $history->of($entity, (int) $book->id, $asked['from'], $asked['to'])
+            'events' => $history->of($entity, $kept, $asked['from'], $asked['to'])
                 ->filter(static fn (LegalTaxLiabilityEvent $row): bool => $by($row->happened_on->toDateString()))
                 ->map(static fn (LegalTaxLiabilityEvent $row): array => TaxSettlementView::event($row, $reader))->values()->all(),
             'taxes' => array_map(static fn (string $tax): array => [
@@ -137,18 +138,18 @@ final class LegalTaxSettlementController extends Controller
                 $asOf = ($asked['as_of'] ?? null) !== null && $asked['as_of'] < $today ? $asked['as_of'] : null;
                 $lines = [];
 
-                foreach ($theirs = $books->companies($entity) as $book) {
+                foreach ($theirs = $books->withWhatWasKept($entity) as $book) {
                     foreach ($balances->of($entity, $book, $asked['from'], $asked['to'], $reader, asOf: $asOf) as $row) {
-                        $lines[] = ['company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code]] + $row;
+                        $lines[] = ['company' => EntityBooks::told($book)] + $row;
                     }
                 }
 
                 $owed = array_filter($lines, static fn (array $row): bool => TaxBalances::isOwed($row));
 
                 return ['data' => $lines, 'meta' => [
-                    'books' => $theirs->count(),
+                    'books' => count($theirs),
                     // Those this reader does not hold are not among the lines, and are only counted.
-                    'books_closed' => count(EntityBooks::verifiedCompanies($entity)) - $theirs->count(),
+                    'books_closed' => count(array_diff(EntityBooks::verifiedCompanies($entity), $books->of($entity))),
                     'as_of' => $asOf,
                     'register_is_on' => $registers->state($entity, asOf: $asOf)['on'],
                     'owed' => count($owed),
@@ -164,7 +165,7 @@ final class LegalTaxSettlementController extends Controller
     public function storePayment(Request $request, LegalEntity $entity): JsonResponse
     {
         [$row, $problems] = $this->register->recordPayment($entity, $request->validate([
-            ...self::liabilityRules(),
+            ...self::liabilityRules($entity),
             'paid_on' => ['required', 'date_format:Y-m-d'],
             'reference' => ['required', 'string', 'max:160'],
             'document_id' => ['nullable', 'integer'],
@@ -197,7 +198,7 @@ final class LegalTaxSettlementController extends Controller
     public function storeClaim(Request $request, LegalEntity $entity): JsonResponse
     {
         [$row, $problems] = $this->register->openClaim($entity, $request->validate([
-            ...self::liabilityRules(),
+            ...self::liabilityRules($entity),
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
             'correspondence_id' => ['nullable', 'integer'],
         ]), $this->by($request));
@@ -227,17 +228,17 @@ final class LegalTaxSettlementController extends Controller
     }
 
     /** @return array<string, list<mixed>> what every record of these registers says about the tax it is of */
-    public static function liabilityRules(): array
+    public static function liabilityRules(LegalEntity $entity): array
     {
         return [
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'jurisdiction_id' => ['required', 'integer', 'exists:jurisdictions,id'],
             'authority_id' => ['nullable', 'integer'],
             'tax' => ['required', Rule::in(TaxDomain::CHARGED)],
             'period_from' => ['required', 'date_format:Y-m-d'],
             'period_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_from'],
             'amount' => ['required', 'decimal:0,6', 'min:0', 'max:'.self::WIDEST],
-            'currency' => ['required', ...Currency::codeRules()],
+            'currency' => ['required', ...EntityBooks::currencyRules($entity)],
         ];
     }
 

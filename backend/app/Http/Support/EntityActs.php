@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\ActField;
+use App\Domain\Legal\Governance\Dividend;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\Approval;
@@ -20,6 +21,7 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -67,8 +69,13 @@ final readonly class EntityActs
             ->load(['registrations.evidenceDocument.'.LegalDocument::FILED_UNDER]);
         $approvals = self::askedFor($acts->toBase());
         $papers = $this->papersOf($acts->toBase());
+        // Of a dividend, what is on record as paid and what is not, so that a list says where each one stands.
+        $paid = Dividend::paidOf($acts->toBase()->reject($this->isMasked(...)));
 
-        return $acts->toBase()->map(fn (LegalGovernanceAct $act): array => $this->present($act, $approvals->get($act->id), $papers))->all();
+        return $acts->toBase()->map(fn (LegalGovernanceAct $act): array => [
+            ...$this->present($act, $approvals->get($act->id), $papers),
+            'dividend_paid' => isset($paid[(int) $act->id]) ? Arr::only($paid[(int) $act->id], ['paid', 'left']) : null,
+        ])->all();
     }
 
     /** @return array<string, mixed> */

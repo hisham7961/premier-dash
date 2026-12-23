@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\Cache;
  * one row per currency per day per company, so a series is small and bounded by calendar
  * time rather than by transaction volume.
  */
-final class CurrencyConverter
+final class CurrencyConverter implements ExchangeRates
 {
     /**
      * In-request memo, keyed by currency|base|company|date. Each entry is the rate and the date
@@ -349,6 +349,11 @@ final class CurrencyConverter
         }
 
         return $legs;
+    }
+
+    public function whereTheyAreFrom(): ?array
+    {
+        return null;
     }
 
     /**

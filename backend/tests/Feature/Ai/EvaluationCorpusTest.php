@@ -723,7 +723,7 @@ final class EvaluationCorpusTest extends TestCase
         $this->approvedRule(
             $covered,
             RuleOutcome::RATE,
-            ['rate' => '11', 'unit' => 'percent', 'basis' => 'taxable_income', 'tax' => TaxType::CORPORATE_INCOME],
+            ['rate' => '11', 'unit' => 'percent', 'taxable_base' => 'taxable_profit', 'tax' => TaxType::CORPORATE_INCOME],
             key: 'corporate_tax.rate',
             packCode: 'AE.corporate_tax',
             topic: 'corporate_tax',

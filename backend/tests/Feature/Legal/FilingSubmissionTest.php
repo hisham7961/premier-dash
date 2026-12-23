@@ -124,7 +124,10 @@ final class FilingSubmissionTest extends TestCase
         self::assertSame(ArtifactClass::DRAFT, $this->exportOf($this->lastDocumentOf($id))->artifact_class);
     }
 
-    /** One class says that something was submitted or decided, and no job, export or command calls it. */
+    /**
+     * One class says that something was submitted or decided, and no export or command calls it. The page
+     * asks whether there is anybody to ask, and the one job that reaches it can do nothing but ask.
+     */
     #[Test]
     public function only_a_recorded_submission_can_say_submitted(): void
     {
@@ -151,7 +154,12 @@ final class FilingSubmissionTest extends TestCase
         sort($says);
         sort($calls);
         self::assertSame(['Domain/Legal/Filings/FilingSubmissions.php'], $says);
-        self::assertSame(['Domain/Legal/Filings/SubmissionGate.php', 'Http/Controllers/Api/V1/Legal/FilingSubmissionController.php'], $calls);
+        self::assertSame(['Domain/Legal/Filings/SubmissionGate.php', 'Http/Controllers/Api/V1/Legal/FilingSubmissionController.php', 'Http/Support/FilingPresenter.php', 'Jobs/AskAboutFiling.php'], $calls);
+
+        foreach (['Http/Support/FilingPresenter.php' => 'whyNotAsked', 'Jobs/AskAboutFiling.php' => 'askInTurn'] as $path => $only) {
+            preg_match_all('/\$(?:this->sending|gate)->(\w+)\(/', (string) file_get_contents(app_path($path)), $called);
+            self::assertSame([$only], array_values(array_unique($called[1])), $path);
+        }
     }
 
     // ── Written down by a person ──────────────────────────────────────────────────────
@@ -558,16 +566,6 @@ final class FilingSubmissionTest extends TestCase
         return $this->callAs($this->owner, 'POST', '/api/v1/legal/filing-connections', [
             'authority_id' => $this->authority->id, 'connector' => 'standin', 'url' => $url, 'environment' => 'live',
         ]);
-    }
-
-    private function connected(bool $open = true): void
-    {
-        config(['premier.legal.external_submission' => $open]);
-        app(FilingConnectors::class)->register('standin', StandInConnector::class);
-        $this->recorded('https://portal.example.com/file')->assertCreated();
-        $endpoint = LegalFilingEndpoint::query()->sole();
-        $this->callAs($this->owner, 'POST', '/api/v1/legal/filing-connections/'.$endpoint->id.'/verification', ['verified_from' => 'The authority\'s own developer page'])->assertOk();
-        $this->callAs($this->owner, 'POST', '/api/v1/legal/filing-connections/'.$endpoint->id.'/permission')->assertOk();
     }
 
     private function paper(LegalEntity $entity): LegalDocument

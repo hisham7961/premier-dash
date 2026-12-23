@@ -78,7 +78,7 @@ final class RecordAttributeCoverageTest extends TestCase
     {
         $source = '';
 
-        foreach (['Rules/RecordEvidence', 'Obligations/FactEvidence', 'Derived/DerivedFigures'] as $file) {
+        foreach (['Rules/RecordEvidence', 'Obligations/FactEvidence', 'Obligations/CompanyEvidence', 'Derived/DerivedFigures'] as $file) {
             $source .= (string) file_get_contents(app_path("Domain/Legal/{$file}.php"));
         }
 
@@ -97,7 +97,7 @@ final class RecordAttributeCoverageTest extends TestCase
             'nobody_recorded_it', 'nobody_supplied_it', 'the_figure_could_not_be_computed',
             'no_company_is_linked_to_this_entity_with_a_verified_link',
             'the_figures_could_not_be_stated_in_one_currency', 'part_of_the_window_has_not_been_read',
-            'the_rule_asks_for_a_field_this_record_does_not_have',
+            'the_rule_asks_for_a_field_this_record_does_not_have', 'its_registration_is_suspended',
         ] as $known) {
             self::assertContains($known, $reasons);
         }

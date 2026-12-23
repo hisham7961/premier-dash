@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\CrossBorder;
 
+use App\Domain\Legal\Rules\AskedPlace;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RecordQuestion;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RuleVerdict;
-use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -30,6 +31,8 @@ final readonly class RecordedDealings
 
     /** How far back a document still brings the entity within reach of a country's rules. */
     private const REACH_IN_MONTHS = 12;
+
+    private const SOMEWHERE_IN_THE_COUNTRY = 'it_is_recorded_only_for_a_wider_place';
 
     public function __construct(private Crossings $crossings) {}
 
@@ -56,12 +59,8 @@ final readonly class RecordedDealings
             $reached[(int) $id][] = RecordAttribute::CROSSING;
         }
 
-        $there = CrossBorderPresence::query()
-            ->where('legal_entity_id', $entity->id)->authoritative()->standingOn($asOf)
-            ->distinct()->pluck('jurisdiction_id');
-
-        foreach ($there as $id) {
-            foreach (Jurisdiction::query()->find($id)?->lineage() ?? [] as $node) {
+        foreach (collect(OnTheGround::recordedOn($entity, $asOf))->pluck('jurisdiction')->unique('id') as $where) {
+            foreach ($where->lineage() as $node) {
                 $reached[(int) $node->id][] = RecordAttribute::PRESENCE;
             }
         }
@@ -86,16 +85,21 @@ final readonly class RecordedDealings
         $decided = null;
         $behind = [];
 
-        foreach ($records as [$table, $id, $values, $on]) {
-            $answer = RecordQuestion::ask($version, $values, $entity, $on);
-            $verdict = $answer['verdict'];
+        foreach ($records as [$table, $id, $values, $on, $isThere]) {
+            ['verdict' => $verdict, 'gaps' => $gaps] = RecordQuestion::ask($version, $values, $entity, $on);
+
+            // On record for the whole country, and one part of it is asking: it may be there or elsewhere.
+            if (! $isThere && ! $verdict->isNo()) {
+                $verdict = $verdict->leftOpenBecause(self::SOMEWHERE_IN_THE_COUNTRY);
+                $gaps = array_fill_keys(RuleReach::readFromARecord($version), self::SOMEWHERE_IN_THE_COUNTRY) + $gaps;
+            }
 
             if (! $verdict->isNo()) {
                 $behind[] = ['table' => $table, 'id' => $id, 'answer' => $verdict->answer];
             }
 
             $decided = $decided === null || self::weighs($verdict) > self::weighs($decided['verdict'])
-                ? ['verdict' => $verdict, 'gaps' => $answer['gaps'], 'values' => $values, 'on' => $on]
+                ? ['verdict' => $verdict, 'gaps' => $gaps, 'values' => $values, 'on' => $on]
                 : $decided;
         }
 
@@ -134,30 +138,29 @@ final readonly class RecordedDealings
             ->get()->all();
     }
 
-    /** @return iterable<array{0: string, 1: int, 2: array<string, mixed>, 3: CarbonImmutable}> */
+    /** @return iterable<array{0: string, 1: int, 2: array<string, mixed>, 3: CarbonImmutable, 4: bool}> */
     private function supplies(LegalEntity $entity, Jurisdiction $jurisdiction, CarbonImmutable $from, CarbonImmutable $to): iterable
     {
         foreach ($this->crossings->recordedWithin($entity, $from, $to) as $supply) {
             if (in_array($jurisdiction->country_code, self::countriesOf($supply), true)) {
                 yield [
                     $supply->about === CrossBorderVocabulary::ABOUT_AN_INVOICE ? 'invoices' : 'cross_border_facts',
-                    $supply->id, $supply->values, $supply->on,
+                    $supply->id, $supply->values, $supply->on, true,
                 ];
             }
         }
     }
 
-    /** @return iterable<array{0: string, 1: int, 2: array<string, mixed>, 3: CarbonImmutable}> */
+    /** @return iterable<array{0: string, 1: int, 2: array<string, mixed>, 3: CarbonImmutable, 4: bool}> */
     private function presences(LegalEntity $entity, Jurisdiction $jurisdiction, CarbonImmutable $on): iterable
     {
-        $country = EstablishmentExposure::countryOf((int) $jurisdiction->id);
-        $rows = CrossBorderPresence::query()
-            ->where('legal_entity_id', $entity->id)->authoritative()->standingOn($on)
-            ->orderBy('id')->get();
+        $here = AskedPlace::of(['where' => EntityAttribute::HERE], $entity, $jurisdiction);
 
-        foreach ($rows as $row) {
-            if (EstablishmentExposure::countryOf((int) $row->jurisdiction_id) === $country) {
-                yield ['cross_border_presences', (int) $row->id, $row->attributesForRules(), $on];
+        foreach (OnTheGround::recordedOn($entity, $on) as $row) {
+            $isThere = $here->holds($row['jurisdiction']->code, $row['jurisdiction']->country_code);
+
+            if ($isThere !== false) {
+                yield [$row['table'], $row['id'], $row['values'], $on, $isThere === true];
             }
         }
     }

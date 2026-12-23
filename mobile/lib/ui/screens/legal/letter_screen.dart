@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import 'act_sheet.dart';
+import 'audit_pieces.dart' show Following;
 import 'duty_pieces.dart' show linkerOf;
 import 'letter_acts.dart';
 import 'letter_answer.dart';
@@ -96,16 +97,24 @@ class LetterScreen extends StatelessWidget {
     final subject = subjectOf(strings, letter);
 
     return [
-      RecordHead(
-        title: subject ?? strings('legal.letter.subjectWithheld'),
-        quiet: subject == null,
-        lines: [
-          together(strings, [
-            open.words.kind(strings, letter['classification']),
-            named(nameOf(strings, letter['authority'])),
-          ]),
-          named(desk.entityName(strings)),
-        ],
+      Following(
+        going: switch (mapOf(letter['paper'])['document']) {
+          final Json paper => fileKey(paper) == 'waiting',
+          _ => false,
+        },
+        pause: Following.whileAFileWaits,
+        again: (context) => RecordPage.of(context).again(),
+        child: RecordHead(
+          title: subject ?? strings('legal.letter.subjectWithheld'),
+          quiet: subject == null,
+          lines: [
+            together(strings, [
+              open.words.kind(strings, letter['classification']),
+              named(nameOf(strings, letter['authority'])),
+            ]),
+            named(desk.entityName(strings)),
+          ],
+        ),
       ),
       if (letter['from_the_officer'] case final trace?)
         OfficerMark(trace, link: linkerOf(context, desk)),
@@ -144,6 +153,12 @@ class LetterScreen extends StatelessWidget {
           tone: fileTone(file),
           title: strings('legal.document.file.$file'),
           lines: [strings('legal.letter.$why')],
+        ),
+      if (paper['read_from_a_picture'] == true)
+        NoteBox(
+          tone: Urgency.warning,
+          title: strings('legal.document.file.recognised'),
+          lines: [strings('legal.letter.recognised')],
         ),
       if (!gone && listOf(paper['content_flags']).isNotEmpty)
         NoteBox(

@@ -81,6 +81,18 @@ export function booksOf(entity) {
         .filter(Boolean);
 }
 
+/** What an entity's own books are chosen by. They are no company's, so they have no number. */
+export const OWN_BOOKS = 'own';
+
+/** What a set of books is chosen by: the number of its company, or the word for the entity's own. */
+export const bookKey = (id) => id ?? OWN_BOOKS;
+
+/** Whether an entity is not on Odoo, so that its figures come from its own books, empty or not. */
+export const isNotOnOdoo = (entity) => entity?.own_books?.are_read === true;
+
+/** Whether those books have an entry in them. */
+export const readsOwnEntries = (entity) => isNotOnOdoo(entity) && entity.own_books.have_entries === true;
+
 /** The companies behind an entity by number, as its verified links name them. */
 export const companiesBehind = (entity) => (entity?.company_links ?? [])
     .filter((link) => link.link_state === 'verified')
@@ -99,14 +111,14 @@ export function booksAreKept(entity) {
 /**
  * The entity a page opens on: the one the reader chose, or else one with books behind it.
  *
- * The first name in the alphabet is often a holding company with no Odoo company at all, and a tax
- * page opened on it answers every question with "unavailable".
+ * The first name in the alphabet is often a holding company with no books at all, and a tax page opened
+ * on it answers every question with "unavailable".
  */
 export function entityToShow(rows, chosenId) {
     const registered = rows.filter((row) => row.kind === 'registered');
 
     return rows.find((row) => row.id === chosenId)
-        ?? registered.find((row) => booksOf(row).length > 0)
+        ?? registered.find((row) => booksOf(row).length > 0 || readsOwnEntries(row))
         ?? registered[0]
         ?? rows[0]
         ?? null;

@@ -344,7 +344,7 @@ FormSheet answerDaySheet(Strings strings, Desk desk, Json letter) {
     head: [
       for (final passage in rowsOf(mapOf(letter['paper'])['deadlines']))
         if (passage['quote'] case final String quote)
-          QuoteText(quote, place: placeOf(strings, passage)),
+          QuoteText(quote, place: aboutQuote(strings, quote, passage)),
     ],
     asks: (_) => [FormAsk.day('day', strings('legal.letter.deadline.day'), required: true)],
     send: (answers) => review(desk, letter, 'response_due_at', {'value': answers['day']}),

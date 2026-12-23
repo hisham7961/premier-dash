@@ -48,6 +48,7 @@ function attention({ standing }) {
     return [
         ['danger', 'expired', entries.expired],
         ['danger', 'notMet', requirements.not_met],
+        ['danger', 'listed', waiting.listed],
         ['danger', 'faults', waiting.faults],
         ['warning', 'names', waiting.names],
         ['warning', 'notCounted', entries.not_counted],

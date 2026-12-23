@@ -6,7 +6,12 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Exchange\PublishedRates;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
+use App\Models\CountryPack;
+use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -22,7 +27,10 @@ use JsonSerializable;
  */
 final readonly class TaxCurrency implements JsonSerializable
 {
-    /** @param  list<string>  $statedBy  the rules that name the currency or the day, by key */
+    /**
+     * @param  list<string>  $statedBy  the rules that name the currency or the day, by key
+     * @param  Jurisdiction|null  $publishedIn  whose authority's rates it is, where a rule asks for those
+     */
     private function __construct(
         public string $code,
         public string $conversion,
@@ -30,6 +38,7 @@ final readonly class TaxCurrency implements JsonSerializable
         public bool $isStated,
         public bool $conversionIsStated,
         public array $statedBy,
+        public ?Jurisdiction $publishedIn = null,
     ) {}
 
     public static function ofTheBooks(string $code, string $periodEnd): self
@@ -49,6 +58,7 @@ final readonly class TaxCurrency implements JsonSerializable
     {
         $currencies = [];
         $conversions = [];
+        $askingForPublished = [];
 
         foreach ($governing as [$rule, $version]) {
             $outcome = (array) $version->outcome;
@@ -63,6 +73,10 @@ final readonly class TaxCurrency implements JsonSerializable
 
             if (isset($outcome['conversion_basis'])) {
                 $conversions[(string) $outcome['conversion_basis']][] = (string) $rule->key;
+
+                if (in_array($outcome['conversion_basis'], RateTerms::BY_THE_AUTHORITY, true)) {
+                    $askingForPublished[(int) $rule->country_pack_id] = true;
+                }
             }
         }
 
@@ -87,40 +101,56 @@ final readonly class TaxCurrency implements JsonSerializable
             );
         }
 
-        return new self(
+        $publishedIn = self::closestOf(array_keys($askingForPublished));
+
+        return $publishedIn instanceof Metric ? $publishedIn : new self(
             strtoupper((string) (array_key_first($currencies) ?? $books)),
             (string) (array_key_first($conversions) ?? RateTerms::ON_THE_DAY),
             $periodEnd,
             $currencies !== [],
             $conversions !== [],
             array_values(array_unique(array_merge(...array_values($currencies), ...array_values($conversions)))),
+            $publishedIn,
         );
     }
 
     /** The day whose exchange rate an amount dated this day is brought in at. */
     public function dayFor(string $date): CarbonImmutable
     {
-        return CarbonImmutable::parse($this->conversion === RateTerms::AT_PERIOD_END ? $this->periodEnd : $date);
+        return CarbonImmutable::parse(in_array($this->conversion, RateTerms::ON_THE_LAST_DAY, true) ? $this->periodEnd : $date);
+    }
+
+    /** The exchange rates it is worked out at: those of the books, unless the rule asks for the authority's own. */
+    public function rates(?ExchangeRates $ofTheBooks = null): ExchangeRates
+    {
+        return $this->isPublished() ? PublishedRates::of($this->publishedIn) : $ofTheBooks ?? CurrencyConverter::make();
+    }
+
+    public function isPublished(): bool
+    {
+        return in_array($this->conversion, RateTerms::BY_THE_AUTHORITY, true);
     }
 
     /**
      * Why these amounts cannot be brought into it whatever rates the books hold, or null.
      *
      * An authority that says "at the rates we publish" does not mean the rates in the books, and
-     * using those would give a figure that looks exact and is on another footing.
+     * using those would give a figure that looks exact and is on another footing. So a currency none
+     * of the authority's rates are recorded for has none.
      *
      * @param  iterable<string>  $currencies  of the amounts
      */
     public function refusal(iterable $currencies): ?Metric
     {
-        if ($this->conversion !== RateTerms::PUBLISHED) {
+        if (! $this->isPublished()) {
             return null;
         }
 
         $foreign = [];
+        $published = PublishedRates::of($this->publishedIn);
 
         foreach ($currencies as $currency) {
-            if ($currency !== '' && strtoupper($currency) !== $this->code) {
+            if ($currency !== '' && strtoupper($currency) !== $this->code && ! $published->knows($currency, $this->code)) {
                 $foreign[strtoupper($currency)] = true;
             }
         }
@@ -136,6 +166,31 @@ final readonly class TaxCurrency implements JsonSerializable
             'The approved rule takes the exchange rates the authority publishes, and none of them are on record here for '.implode(', ', array_keys($foreign)).'.',
             [],
             'تعتمد القاعدة المعتمدة أسعار الصرف التي تنشرها الجهة الضريبية، ولا يوجد شيء منها مسجَّلاً هنا لعملة '.implode('، ', array_keys($foreign)).'.',
+        );
+    }
+
+    /**
+     * The place of the rules that ask for an authority's own rates.
+     *
+     * One of a state and one of its country are the state's: it takes its country's rates where it
+     * has none of its own. Two places beside each other publish two lists, and nobody said which.
+     *
+     * @param  list<int>  $packs
+     */
+    private static function closestOf(array $packs): Jurisdiction|Metric|null
+    {
+        if ($packs === []) {
+            return null;
+        }
+
+        $places = CountryPack::query()->whereKey($packs)->with('jurisdiction')->get()->pluck('jurisdiction')->filter()->unique('id')->values();
+        $closest = $places->sortByDesc(static fn (Jurisdiction $one): int => count($one->lineage()))->first();
+        $above = $closest === null ? [] : array_map(static fn (Jurisdiction $one): int => (int) $one->id, $closest->lineage());
+
+        return $places->every(static fn (Jurisdiction $one): bool => in_array((int) $one->id, $above, true)) ? $closest : Metric::unavailable(
+            Unavailable::RULES_DO_NOT_SETTLE_IT,
+            'The approved rules of this period ask for the exchange rates published in more than one place.', [],
+            'تطلب القواعد المعتمدة لهذه الفترة أسعار الصرف المنشورة في أكثر من مكان.',
         );
     }
 

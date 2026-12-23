@@ -20,6 +20,7 @@ import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
 import 'decision_acts.dart' show writeAndOpen;
+import 'decision_dividend.dart' show dividendLine;
 import 'decision_screen.dart';
 import 'entities_screen.dart' show CompanyLine;
 import 'legal_modules.dart';
@@ -265,7 +266,11 @@ class _Decisions extends StatelessWidget {
                 end: StandingChip(decisionStanding(strings, act)),
               ),
               ProseText(
-                together(strings, [decisionKind(strings, act), decidedWhen(strings, act)]),
+                together(strings, [
+                  decisionKind(strings, act),
+                  decidedWhen(strings, act),
+                  dividendLine(strings, act),
+                ]),
                 style: theme.textTheme.bodySmall,
               ),
             ],

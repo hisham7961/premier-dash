@@ -38,6 +38,8 @@ return [
         'treaty' => 'المعاهدة',
         'relief' => 'التخفيف',
         'rates' => 'النسب',
+        'exchange_rates' => 'أسعار الصرف',
+        'where_in_it' => 'موضعها في النص',
         'duty' => 'الالتزام',
         'evidence' => 'الدليل',
         'shows' => 'ما يُثبته',

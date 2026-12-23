@@ -46,6 +46,29 @@ String together(Strings strings, List<Object?> parts) => [
     if (kept(part).isNotEmpty) kept(part),
 ].join(strings.isArabic ? '، ' : ', ');
 
+/// A sanctions list by who publishes it and the date it bears, which says how far to trust it.
+String listCalled(Strings strings, Formats formats, Object? list) => switch (mapOf(list)) {
+  {'published_on': final String on} && final one => together(strings, [
+    said(strings, one, 'publisher'),
+    formats.date(on),
+  ]),
+  final one when one.isNotEmpty => together(strings, [
+    said(strings, one, 'publisher'),
+    strings('legal.compliance.screening.undatedList'),
+  ]),
+  _ => '',
+};
+
+/// As whom a list names a party somebody confirmed, and who confirmed it when.
+String listedAs(Strings strings, Formats formats, Json mark) =>
+    strings('legal.compliance.listed.as', {
+      'name': kept(mark['name_on_list']),
+      'reference': kept(mark['reference']),
+      'list': listCalled(strings, formats, mark),
+      'who': kept(mark['confirmed_by']),
+      'when': formats.date('${mark['confirmed_at']}'),
+    });
+
 /// A duty by its name and its period, because the same one falls due every quarter.
 String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
   title,
@@ -119,6 +142,7 @@ List<(Signal, String, int)> attentionOf(Json area) {
   return [
     (Signal.danger, 'expired', countOf(entries['expired'])),
     (Signal.danger, 'notMet', countOf(requirements['not_met'])),
+    (Signal.danger, 'listed', countOf(waiting['listed'])),
     (Signal.danger, 'faults', countOf(waiting['faults'])),
     (Signal.warning, 'names', countOf(waiting['names'])),
     (Signal.warning, 'notCounted', countOf(entries['not_counted'])),

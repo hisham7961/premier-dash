@@ -11,7 +11,9 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
@@ -39,7 +41,7 @@ final readonly class DraftEvidence
      */
     public function for(LegalEntity $entity, array $declared, CarbonImmutable $asOf, LegalRuleVersion $asking): array
     {
-        $open = array_filter($declared, fn (mixed $input): bool => ! is_array($input) || $this->mayRead($input));
+        $open = array_filter($declared, fn (mixed $input): bool => ! is_array($input) || $this->mayRead($input, $entity));
         [$evidence, $gaps] = FactEvidence::gather($entity, $open, $asOf, derived: new DerivedFigures, place: $asking);
 
         return [$evidence, array_map(strval(...), [
@@ -52,12 +54,17 @@ final readonly class DraftEvidence
      * Whether what an input asks is open to this reader where it is shown by itself.
      *
      * Who holds every company behind a figure, and who may see which side of the dealings, is asked
-     * where those figures are worked out.
+     * where those figures are worked out. Which tax it is registered for is told as its own register
+     * tells it.
      *
      * @param  array<string, mixed>  $input
      */
-    private function mayRead(array $input): bool
+    private function mayRead(array $input, LegalEntity $entity): bool
     {
+        if (EntityAttribute::isProtected($input)) {
+            return RegistrationDisclosure::visibleTo($this->reader)->opens((int) $entity->id, (string) ($input['registration'] ?? ''));
+        }
+
         $figure = (string) ($input['derived_key'] ?? '');
 
         $costs = match (true) {

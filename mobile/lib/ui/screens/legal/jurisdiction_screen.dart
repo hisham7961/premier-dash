@@ -31,6 +31,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
+import 'published_rates.dart';
 import 'searched_list.dart' show bothOf;
 import 'source_pieces.dart';
 import 'source_screen.dart';
@@ -161,6 +162,11 @@ class _Place extends StatelessWidget {
       for (final subject in subjects)
         if (!isBegun(subject)) saidOf(strings, subject['name']),
     ];
+    // Rules whose percentage is a share of something nobody here can read.
+    final unread = [
+      for (final subject in subjects)
+        for (final rule in rowsOf(subject['unread_shares'])) (subject, rule),
+    ];
     final preparing = (summary['in_preparation'] as num?)?.toInt() ?? 0;
     final off = howSwitchedOff(strings, formatsOf(context), mapOrNull(place['switched_off']));
 
@@ -210,6 +216,22 @@ class _Place extends StatelessWidget {
           rows: [for (final subject in begun) _subject(context, strings, subject)],
           empty: strings('legal.place.nothingBegun'),
         ),
+        if (unread.isNotEmpty)
+          RowsCard(
+            title: strings('legal.place.unreadShares'),
+            note: strings('legal.place.unreadSharesNote'),
+            rows: [
+              for (final (subject, rule) in unread)
+                RowTile(
+                  title: isolated(titleIn(strings, rule) ?? ''),
+                  lines: [
+                    saidOf(strings, subject['name']),
+                    strings('legal.place.takenOn', {'words': named(rule['words'])}),
+                  ],
+                  onTap: () => openRule(context, desk, rule['version_id']),
+                ),
+            ],
+          ),
         if (untouched.isNotEmpty)
           Panel(
             title: strings('legal.place.untouched'),
@@ -242,6 +264,7 @@ class _Place extends StatelessWidget {
             ],
           ),
         _authorities(context, strings),
+        PublishedRates(desk: desk, place: idOf(place['id'])),
         Panel(
           title: strings('legal.place.about'),
           rows: [

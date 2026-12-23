@@ -266,4 +266,10 @@ class CompanyRepository {
   Future<Json> markReplaced(int id, int successor, Json said) =>
       _api.post(_act(id, '/supersession'), body: {'successor_act_id': successor, ...said});
   Future<Json> ledTo(int id, Json said) => _api.post(_act(id, '/outcome'), body: said);
+
+  /// That an owner was paid of a dividend. It pays nobody.
+  Future<Json> dividendPaid(int id, Json said) =>
+      _api.post(_act(id, '/dividend-payments'), body: said);
+  Future<Json> takeBackDividendPayment(int id, int payment, Json said) =>
+      _api.post(_act(id, '/dividend-payments/$payment/withdraw'), body: said);
 }

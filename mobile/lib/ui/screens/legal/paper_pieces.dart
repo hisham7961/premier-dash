@@ -785,7 +785,7 @@ class ReadRow extends StatelessWidget {
             ),
           ),
         if (passage['quote'] case final String quote)
-          QuoteText(quote, place: place)
+          QuoteText(quote, place: aboutQuote(strings, quote, passage))
         else if (place != null)
           ProseText(place, style: theme.textTheme.bodySmall),
         ...more,

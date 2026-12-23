@@ -119,15 +119,16 @@ class _Finding extends StatelessWidget {
     final evidence = rowsOf(finding['evidence']);
     final may = mapOf(one['may'])['work'] == true && finding['finding_digest'] != null;
     // The same check in the audit of these books, which keeps what was found before and what came of it.
-    final audit = one['company_id'] == null
-        ? null
-        : legalLink(
-            context,
-            '/legal/audit/checks/${finding['key']}?company=${one['company_id']}'
-            '&year=${'${one['period_end']}'.split('-').first}',
-            auth: desk.auth,
-            filters: desk.filters,
-          );
+    // A company's own books are checked there over the days a reader chooses.
+    final audit = legalLink(
+      context,
+      one['company_id'] == null
+          ? '/legal/audit?entity=${one['legal_entity_id']}'
+          : '/legal/audit/checks/${finding['key']}?company=${one['company_id']}'
+                '&year=${'${one['period_end']}'.split('-').first}',
+      auth: desk.auth,
+      filters: desk.filters,
+    );
     String said(String key) => strings('legal.closing.checks.$key');
 
     return Column(

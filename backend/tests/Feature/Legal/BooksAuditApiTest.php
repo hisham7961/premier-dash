@@ -262,7 +262,7 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertSame([true, null], [$amount['withheld'], $amount['value']]);
 
         foreach ($paths as $path) {
-            self::assertStringNotContainsString('7123', self::written($this->getJson($this->url($path))->assertOk()->json()), $path);
+            self::assertFigureNowhere('7123', $this->getJson($this->url($path))->assertOk()->json(), $path);
         }
 
         $this->actingAs($this->reader([

@@ -70,7 +70,7 @@ final readonly class WorkWanted
 
         return $this->board->openFor($duty, $kind, [
             'title' => self::called($duty, $kind)[$locale],
-            'detail' => (string) __('legal_acts.work.'.self::words($kind).'.detail', [], $locale),
+            'detail' => (string) __('legal_acts.work.'.self::words($duty, $kind).'.detail', [], $locale),
             'target_on' => $duty->due_on?->toDateString(),
             'origin' => $origin,
             'legal_officer_run_id' => $officerRunId,
@@ -88,7 +88,7 @@ final readonly class WorkWanted
         $topic = (string) $duty->topic;
         $what = RuleCitation::topics()[$topic] ?? ['en' => $topic, 'ar' => $topic];
         $place = $duty->jurisdiction;
-        $say = static fn (string $locale, ?string $where): string => (string) __('legal_acts.work.'.self::words($kind).'.title', [
+        $say = static fn (string $locale, ?string $where): string => (string) __('legal_acts.work.'.self::words($duty, $kind).'.title', [
             'what' => $what[$locale],
             'period' => (string) $duty->period_key,
             'place' => $place === null ? OfficerWords::plain('nowhere_stated', $locale) : (string) $where,
@@ -97,15 +97,19 @@ final readonly class WorkWanted
         return ['en' => $say('en', $place?->name), 'ar' => $say('ar', $place?->name_ar ?: $place?->name)];
     }
 
-    private static function words(string $kind): string
+    private static function words(LegalObligation $duty, string $kind): string
     {
-        return $kind === Task::OBLIGATION_FILING ? 'due' : 'undecided';
+        return match (true) {
+            $kind !== Task::OBLIGATION_FILING => 'undecided',
+            $duty->isToRegister() => 'to_register',
+            default => 'due',
+        };
     }
 
     /** @return Collection<int, LegalObligation> */
     private function due(LegalEntity $entity, string $until): Collection
     {
-        return LegalObligation::query()->with(['jurisdiction', 'owner'])
+        return LegalObligation::query()->with(['jurisdiction', 'owner', 'rule:id,kind'])
             ->where('legal_entity_id', $entity->id)
             ->where('applicability', 'yes')
             ->whereIn('lifecycle_state', ActsWanted::UNFINISHED)

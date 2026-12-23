@@ -32,6 +32,15 @@ final class FilingSubmissions
 
     public const OUTCOME_RECORDED = 'legal.filing_outcome_recorded';
 
+    /** The authority's system was asked, and no decision came of it. */
+    public const ASKED = 'legal.filing_outcome_asked';
+
+    /** Hours between two times the authority's system is asked about one filing: never less than this, */
+    public const ASKED_AGAIN_AFTER = 1;
+
+    /** and never more than this. A rejection can leave few days to put it right in. */
+    public const ASKED_AGAIN_WITHIN = 24;
+
     public function __construct(
         private readonly FilingReadiness $readiness,
         private readonly ApprovalGate $approvals,
@@ -114,11 +123,16 @@ final class FilingSubmissions
      */
     public function recordSent(LegalFiling $filing, LegalFilingArtifact $document, string $connector, array $answered, User $by): LegalFilingSubmission
     {
-        return $this->handedIn($filing, $document, $by, CarbonImmutable::now(), [
+        $now = CarbonImmutable::now();
+        $reference = self::textOrNull($answered['reference']);
+
+        return $this->handedIn($filing, $document, $by, $now, [
             'channel' => LegalFilingSubmission::CONNECTOR,
             'connector' => $connector,
-            'submission_reference' => self::textOrNull($answered['reference']),
+            'submission_reference' => $reference,
             'acknowledgement' => $answered['acknowledgement'],
+            // Without a number of theirs there is nothing to ask about it by.
+            'ask_again_at' => $reference === null ? null : self::nextAsking($now, $now),
         ]);
     }
 
@@ -157,75 +171,69 @@ final class FilingSubmissions
      */
     public function recordOutcome(LegalFilingSubmission $submission, array $input, User $by): array
     {
-        /** @var LegalFiling $filing */
-        $filing = $submission->filing;
-        $on = CarbonImmutable::parse($input['outcome_on'])->toDateString();
-        $paper = $input['document_id'] ?? null;
-        $reason = self::textOrNull($input['outcome_reason'] ?? null);
-
-        $problems = array_values(array_filter([
-            $submission->outcome !== null ? 'outcome_already_recorded' : null,
-            $on < self::handedInOn($submission, $filing) ? 'outcome_before_submission' : null,
-            $on > BusinessTime::today(self::zoneOf($filing))->toDateString() ? 'outcome_in_the_future' : null,
-            $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
-            $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && ($submission->acknowledgement['outcome'] ?? null) === null ? 'evidence_not_named' : null,
-            $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,
-        ]));
-
-        if ($problems !== []) {
-            return $problems;
-        }
-
-        DB::transaction(function () use ($submission, $filing, $input, $on, $paper, $reason, $by): void {
-            $submission->forceFill([
-                'outcome' => $input['outcome'],
-                'outcome_on' => $on,
-                'outcome_reason' => $reason,
-                'outcome_source' => $input['source'],
-                'outcome_document_id' => $paper === null ? null : (int) $paper,
-                'outcome_recorded_by' => $by->id,
-                'outcome_recorded_at' => now(),
-            ])->save();
-
-            $filing->forceFill(['status' => $input['outcome'] === LegalFilingSubmission::ACCEPTED ? LegalFiling::ACCEPTED : LegalFiling::REJECTED])->save();
-
-            if ($input['outcome'] === LegalFilingSubmission::ACCEPTED) {
-                // The bytes are the ones that were approved. What is known about them has changed.
-                $submission->artifact?->export?->forceFill(['artifact_class' => ArtifactClass::ACCEPTED_SUBMISSION])->save();
-                PublishedProof::from($submission);
-            }
-
-            $this->audit->log(self::OUTCOME_RECORDED, $submission, [
-                'legal_filing_id' => (int) $filing->id,
-                'outcome' => $input['outcome'],
-                'source' => $input['source'],
-            ], actor: $by, companyId: $filing->book()->companyId);
-        });
-
-        return [];
+        return $this->decided($submission, $input, $by);
     }
 
     /**
-     * What the authority's own system answered about a filing it was handed.
+     * What the authority's own system answered when it was asked about a filing it was handed.
      *
-     * @param  array{outcome: string, on: string, reason: ?string, answer: array<string, mixed>}  $answer
-     * @return list<string>
+     * A decision is recorded as the authority's. An answer that is none, or that lacks what a decision
+     * has to have, changes nothing about the filing: it is kept as it came, for a person to read.
+     *
+     * @param  array{outcome: string, on: string, reason: ?string, answer: array<string, mixed>}|null  $answer  null while it has not decided
+     * @param  ?User  $by  whoever asked, or nobody where this platform did by itself
+     * @return list<string> why no decision is recorded, where there was an answer
      */
-    public function recordHeard(LegalFilingSubmission $submission, array $answer, User $by): array
+    public function recordHeard(LegalFilingSubmission $submission, ?array $answer, ?User $by): array
     {
-        if (! in_array($answer['outcome'], LegalFilingSubmission::OUTCOMES, true)) {
-            // An answer nobody here can read is kept as nothing heard, never as a yes.
-            return ['answer_not_understood'];
+        if ($answer === null) {
+            $this->askedInVain($submission, LegalFilingSubmission::UNDECIDED, $by);
+
+            return [];
         }
 
-        $submission->forceFill(['acknowledgement' => [...(array) $submission->acknowledgement, 'outcome' => $answer['answer']]]);
+        $heard = ['at' => CarbonImmutable::now()->toIso8601String(), ...$answer];
+        $problems = in_array($answer['outcome'], LegalFilingSubmission::OUTCOMES, true) && self::isADay($answer['on'])
+            ? $this->decided($submission, [
+                'outcome' => $answer['outcome'],
+                'outcome_on' => $answer['on'],
+                'source' => LegalFilingSubmission::EVIDENCE,
+                'outcome_reason' => $answer['reason'],
+            ], $by, $heard)
+            // Never taken for a yes.
+            : ['answer_not_understood'];
 
-        return $this->recordOutcome($submission, [
-            'outcome' => $answer['outcome'],
-            'outcome_on' => $answer['on'],
-            'source' => LegalFilingSubmission::EVIDENCE,
-            'outcome_reason' => $answer['reason'],
-        ], $by);
+        if ($problems !== [] && ! in_array('outcome_already_recorded', $problems, true)) {
+            $this->askedInVain($submission, LegalFilingSubmission::UNREAD, $by, [...$heard, 'why' => $problems]);
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The authority's system was asked and did not answer. What went wrong is kept by its class and
+     * never by its message, which may quote what was asked.
+     *
+     * @param  class-string<\Throwable>  $error
+     */
+    public function recordSilence(LegalFilingSubmission $submission, string $error, ?User $by): void
+    {
+        $this->askedInVain($submission, LegalFilingSubmission::SILENT, $by, error: $error);
+    }
+
+    /**
+     * Take the turn of asking about it, before asking. However often the work is handed out, only one
+     * of them asks, and one that was cut off is made up for at the next turn.
+     */
+    public function takeTurn(LegalFilingSubmission $submission): bool
+    {
+        $now = CarbonImmutable::now();
+
+        return LegalFilingSubmission::query()
+            ->whereKey($submission->id)
+            ->whereNull('outcome')
+            ->where('ask_again_at', '<=', $now)
+            ->update(['ask_again_at' => self::nextAsking($submission->submitted_at, $now)]) === 1;
     }
 
     /** Why the filing is not a final one, approved on the document it has now. @return list<string> */
@@ -271,6 +279,139 @@ final class FilingSubmissions
 
             return $row;
         });
+    }
+
+    /**
+     * @param  array{outcome: string, outcome_on: string, source: string, outcome_reason?: ?string, document_id?: ?int}  $input
+     * @param  array<string, mixed>|null  $heard  what the authority's system answered, where it is known from there
+     * @return list<string>
+     */
+    private function decided(LegalFilingSubmission $submission, array $input, ?User $by, ?array $heard = null): array
+    {
+        return DB::transaction(function () use ($submission, $input, $by, $heard): array {
+            // Somebody can be writing an answer down while the platform is hearing it. The first one stands.
+            self::hold($submission);
+            /** @var LegalFiling $filing */
+            $filing = $submission->filing;
+            $on = CarbonImmutable::parse($input['outcome_on'])->toDateString();
+            $paper = $input['document_id'] ?? null;
+            $reason = self::textOrNull($input['outcome_reason'] ?? null);
+
+            $problems = array_values(array_filter([
+                $submission->outcome !== null ? 'outcome_already_recorded' : null,
+                $on < self::handedInOn($submission, $filing) ? 'outcome_before_submission' : null,
+                $on > BusinessTime::today(self::zoneOf($filing))->toDateString() ? 'outcome_in_the_future' : null,
+                $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
+                // An answer of its system that nobody could take for a decision is a paper of its own.
+                $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && $heard === null && $submission->heard === [] ? 'evidence_not_named' : null,
+                $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,
+            ]));
+
+            if ($problems !== []) {
+                return $problems;
+            }
+
+            $now = CarbonImmutable::now();
+            $submission->forceFill([
+                'outcome' => $input['outcome'],
+                'outcome_on' => $on,
+                'outcome_reason' => $reason,
+                'outcome_source' => $input['source'],
+                'outcome_document_id' => $paper === null ? null : (int) $paper,
+                'outcome_recorded_by' => $by?->id,
+                'outcome_recorded_at' => $now,
+                'ask_again_at' => null,
+                ...($heard === null ? [] : [
+                    'asked_at' => $now, 'asked_by' => $by?->id, 'asked_came_to' => LegalFilingSubmission::DECIDED,
+                    'heard' => [...$submission->heard, $heard],
+                ]),
+            ])->save();
+
+            $filing->forceFill(['status' => $input['outcome'] === LegalFilingSubmission::ACCEPTED ? LegalFiling::ACCEPTED : LegalFiling::REJECTED])->save();
+
+            if ($input['outcome'] === LegalFilingSubmission::ACCEPTED) {
+                // The bytes are the ones that were approved. What is known about them has changed.
+                $submission->artifact?->export?->forceFill(['artifact_class' => ArtifactClass::ACCEPTED_SUBMISSION])->save();
+                PublishedProof::from($submission);
+            }
+
+            $this->audit->log(self::OUTCOME_RECORDED, $submission, [
+                'legal_filing_id' => (int) $filing->id,
+                'outcome' => $input['outcome'],
+                'source' => $input['source'],
+            ], actor: $by, companyId: $filing->book()->companyId);
+
+            return [];
+        });
+    }
+
+    /**
+     * The authority's system was asked and nothing was decided by it.
+     *
+     * @param  array<string, mixed>|null  $heard  what it answered all the same
+     */
+    private function askedInVain(LegalFilingSubmission $submission, string $cameTo, ?User $by, ?array $heard = null, ?string $error = null): void
+    {
+        DB::transaction(function () use ($submission, $cameTo, $by, $heard, $error): void {
+            self::hold($submission);
+
+            if ($submission->outcome !== null) {
+                // Somebody wrote the answer down while this was asking.
+                return;
+            }
+
+            $now = CarbonImmutable::now();
+            $submission->forceFill([
+                'asked_at' => $now,
+                'asked_by' => $by?->id,
+                'asked_came_to' => $cameTo,
+                'ask_again_at' => self::nextAsking($submission->submitted_at, $now),
+                'heard' => $heard === null || self::isTheSame($submission->lastHeard(), $heard) ? $submission->heard : [...$submission->heard, $heard],
+            ])->save();
+
+            // What it said stays on the record it is about. The trail says that it was asked and what came of it.
+            $this->audit->log(self::ASKED, $submission, array_filter([
+                'legal_filing_id' => (int) $submission->legal_filing_id,
+                'came_to' => $cameTo,
+                'error_class' => $error,
+            ]), actor: $by, companyId: $submission->book()->companyId);
+        });
+    }
+
+    /**
+     * When it is asked again: after as long as it has waited so far, so that the pauses grow for as long
+     * as there is no answer.
+     */
+    private static function nextAsking(CarbonImmutable $handedInAt, CarbonImmutable $now): CarbonImmutable
+    {
+        $waited = (int) $handedInAt->diffInMinutes($now);
+
+        return $now->addMinutes(max(self::ASKED_AGAIN_AFTER * 60, min($waited, self::ASKED_AGAIN_WITHIN * 60)));
+    }
+
+    /** The row as it is now, with nobody else writing on it until this is over. */
+    private static function hold(LegalFilingSubmission $submission): void
+    {
+        $now = LegalFilingSubmission::query()->whereKey($submission->id)->lockForUpdate()->firstOrFail();
+        $submission->setRawAttributes($now->getAttributes(), sync: true);
+    }
+
+    /**
+     * The same answer over again is one answer, whenever it came.
+     *
+     * @param  array<string, mixed>|null  $before
+     * @param  array<string, mixed>  $now
+     */
+    private static function isTheSame(?array $before, array $now): bool
+    {
+        // The database keeps the keys in an order of its own.
+        return $before !== null && array_diff_key($before, ['at' => true]) == array_diff_key($now, ['at' => true]);
+    }
+
+    private static function isADay(mixed $said): bool
+    {
+        return is_string($said) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $said, $part) === 1
+            && checkdate((int) $part[2], (int) $part[3], (int) $part[1]);
     }
 
     /** Whether a paper is on this entity's own file, and one that whoever names it could open. */

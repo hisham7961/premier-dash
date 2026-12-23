@@ -133,7 +133,7 @@ Reached with `admin.view` and the permission named here.
 | Users | `admin.manage_users` | yes | yes, from Settings |
 | Brands | `products.manage_brands` | yes | yes (Records) |
 | Data quality | `admin.view_sync_health` | yes | yes (Tools) |
-| Synchronisation | `admin.view_sync_health` | yes | reads it, and fetches what Odoo changed (Tools, and from an account) |
+| Synchronisation | `admin.view_sync_health` | yes | reads it, with where an account's invoice lines stand, and fetches what Odoo changed (Tools, from an account, and from a finding of data quality) |
 | Source reconciliation | `admin.view_sync_health` | yes | yes (Tools, and from an account) |
 | Errors | `admin.view_errors` | yes | yes (Tools, and from Settings) |
 | Odoo accounts | `admin.manage_odoo` | yes | reads them (Tools, and from Settings) |
@@ -163,9 +163,9 @@ worse than none.
 
 ## 4. Web-only, and why
 
-§46 permits sensitive administration to stay on the web. **Eleven** rows are web-only: nine screens,
-the writing half of the Odoo connections, which the handset reads, and the heavier readings of an
-account, which the handset watches. Users moved to the handset in V4 and is recorded below the table.
+§46 permits sensitive administration to stay on the web. **Twelve** rows are web-only: nine screens,
+the writing half of the Odoo connections, which the handset reads, and two rows of the heavier readings
+of an account, which the handset watches. Users moved to the handset in V4 and is recorded below the table.
 Each of them asks for `admin.view` as well.
 
 | Screen | Permission | Why web-only |
@@ -175,6 +175,7 @@ Each of them asks for `admin.view` as well.
 | Companies | `admin.manage_companies` | Which companies exist and who may reach them. |
 | Odoo connections, changing them | `admin.manage_odoo` | **Credential management.** The URL, database and API key of a live ERP. This is the screen §46 names explicitly. |
 | Reading an account's whole history again, how often it is read, and its checks | `admin.run_sync` | Hours of work on somebody's accounting server, and decided beside its schedule. The handset shows how each account's reading goes and why it stands still, and fetches what Odoo changed since the last one. |
+| Reading an account's invoice lines again, and marking as gone those Odoo no longer returns | `admin.run_sync` | The same work, and a decision about what every quantity counts. The handset shows where the lines stand, which of the two comes next, and what it would do to the amounts. |
 | AI Core | `ai.manage` | Approving a provider decides what leaves the building. |
 | AI benchmarks | `ai.manage` | Starts paid model runs; see §40's authorisation rule. |
 | Account classification | `admin.manage_settings` | Mapping a chart of accounts into expenses and revenues. Which account is an owner's, a lender's, next year's income or the warehouse's is said on the handset too, from the checks of the books that wait for it. |
@@ -229,9 +230,9 @@ was the missing mechanism, which no longer holds. The first stands on its own an
 §46 names: a handset in a pocket is not where a live ERP's API key is first installed. The
 screen reads; it does not write.
 
-Ten of the eleven are administration in the sense §46 means, and are intentionally
+Eleven of the twelve are administration in the sense §46 means, and are intentionally
 web-only: each is a sit-down task on a wide screen, several are destructive, and two of them
-hold credentials. **None of the eleven is named in §46's improve list** — which is
+hold credentials. **None of the twelve is named in §46's improve list** — which is
 the test this section failed for one release, and the reason the sentence now says so. §46's
 exception is for sensitive administration; it is not a licence to classify a screen the section
 names by name as administration because it is filed under `/admin` on the web.
