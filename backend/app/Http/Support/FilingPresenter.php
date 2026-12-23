@@ -198,6 +198,8 @@ final class FilingPresenter
                 'outcome' => (string) $document->validation['outcome'],
                 'outcome_label' => $outcome['en'],
                 'outcome_label_ar' => $outcome['ar'],
+                // Made on a form or in a taxonomy that was made up to try the software.
+                'invented' => ($document->validation['invented'] ?? false) === true,
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
                 'findings' => ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries) ? $document->validation['findings'] : null,
@@ -350,6 +352,8 @@ final class FilingPresenter
             'submitted_by' => $row->submitter?->name,
             'reference' => $row->submission_reference,
             'receipt' => $named($row->receipt),
+            // What was said on the day it was recorded. A receipt that came later stands beside it.
+            'nothing_to_show' => (bool) $row->said_nothing_to_show,
             'note' => $row->note,
             'outcome' => $row->outcome,
             'outcome_on' => $row->outcome_on?->toDateString(),

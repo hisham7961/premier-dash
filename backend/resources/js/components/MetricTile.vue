@@ -7,13 +7,15 @@
  * met three lines about an exchange rate before learning which figure they were about.
  */
 import { computed } from 'vue';
+import EstimateMark from './EstimateMark.vue';
 import MoneyText from './MoneyText.vue';
 import UiIcon from './UiIcon.vue';
 import ChangeBadge from './ChangeBadge.vue';
 import { isolateFigures } from './figureText.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
-import { isAvailable, unavailableText } from '../lib/metric.js';
+import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
+import { figuresAreSupposed } from '../composables/useEstimates.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -46,6 +48,10 @@ const { t, locale } = useI18n();
 
 const available = computed(() => isAvailable(props.metric));
 const reason = computed(() => unavailableText(props.metric, t, locale.value));
+
+/* What an estimate rests on, in the tile and not only behind its mark, which a finger cannot hover over. */
+const saidAlready = figuresAreSupposed();
+const basis = computed(() => (!saidAlready && isEstimate(props.metric) && props.metric.basis ? basisText(props.metric, t, locale.value) : null));
 
 /*
  * The figure as the reader sees it, used as the span's key so the cross-fade replays when —
@@ -93,11 +99,15 @@ const plainValue = computed(() => {
             <!-- Keyed on the figure: a changed amount fades in, and is never counted up to. -->
             <span :key="figureKey" class="figure-swap">
                 <MoneyText v-if="kind === 'money'" :metric="metric" :compact="compact" />
-                <span v-else class="num">{{ plainValue }}</span>
+                <span v-else class="tile__plain">
+                    <span class="num">{{ plainValue }}</span>
+                    <EstimateMark :metric="metric" />
+                </span>
             </span>
         </p>
         <p v-else class="tile__unavailable t-body-sm">{{ isolateFigures(reason) }}</p>
 
+        <p v-if="basis" class="tile__note">{{ isolateFigures(basis) }}</p>
         <p v-if="note" class="tile__note">{{ isolateFigures(note) }}</p>
     </component>
 </template>
@@ -149,6 +159,12 @@ const plainValue = computed(() => {
 .tile__value {
     margin: 0;
     color: var(--text);
+}
+.tile__plain {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
 }
 .tile__unavailable {
     margin: 0;

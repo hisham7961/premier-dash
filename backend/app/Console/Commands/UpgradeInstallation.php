@@ -11,6 +11,7 @@ use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Profile\ExistingCompanies;
 use App\Domain\Odoo\OdooSetupGuide;
+use App\Domain\Platform\UnsealedFiles;
 use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
@@ -255,6 +256,10 @@ final class UpgradeInstallation extends Command
 
         if ($gone !== []) {
             $lines[] = 'Turned on or off, and no longer a part of the centre: '.implode(', ', array_unique($gone)).'. It has no effect.';
+        }
+
+        if (($unsealed = app(UnsealedFiles::class)->left()) > 0) {
+            $lines[] = "{$unsealed} stored files are from before every stored file was encrypted. They stay readable. Take a backup, and then premier:seal-files encrypts them.";
         }
 
         // An upgrade asks no Odoo anything, and an account that was live on an earlier release may lack

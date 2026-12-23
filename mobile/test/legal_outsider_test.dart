@@ -483,6 +483,28 @@ void main() {
     }
   });
 
+  testWidgets(
+    'whoever is engaged for a company’s record reads it, and is led to no way to write it',
+    (tester) async {
+      final (_, open) = await _links(tester, [
+        engagement({
+          'areas': ['corporate'],
+        }),
+      ]);
+
+      expect(open('/legal/entities/1'), isNotNull);
+      for (final address in const [
+        '/legal/entities/1/from-file',
+        '/legal/entities/1/from-file/duties',
+        '/legal/entities/1/access',
+        '/legal/onboarding',
+        '/legal/onboarding/1/ownership',
+      ]) {
+        expect(open(address), isNull, reason: address);
+      }
+    },
+  );
+
   testWidgets('a link about a business that never engaged them opens nothing of another', (
     tester,
   ) async {

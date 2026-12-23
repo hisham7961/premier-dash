@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Aggregation;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
@@ -106,13 +107,13 @@ class GenerateMetricDoc extends Command
         foreach ($byGroup as $group => $metrics) {
             $out[] = '### '.ucfirst($group);
             $out[] = '';
-            $out[] = '| Metric | Arabic | Type | Combines | Measured on | Tax | Permission |';
+            $out[] = '| Metric | Arabic | Type | Combines | Measured on | Tax | Permissions |';
             $out[] = '| --- | --- | --- | --- | --- | --- | --- |';
 
             foreach ($metrics as $metric) {
                 /** @var MetricDefinition $metric */
                 $out[] = sprintf(
-                    '| `%s` — %s | %s | %s | `%s` | %s | %s | `%s` |',
+                    '| `%s` — %s | %s | %s | `%s` | %s | %s | %s |',
                     $metric->id,
                     $metric->label,
                     $metric->labelAr,
@@ -126,7 +127,8 @@ class GenerateMetricDoc extends Command
                     $metric->respondsToTaxSwitch
                         ? '`'.$metric->taxBasis.'` → switches'
                         : '`'.$metric->taxBasis.'`',
-                    $metric->permission,
+                    // Every one it takes: an amount of tax takes the permission to see those as well.
+                    '`'.implode('`, `', Permissions::figuresNeed($metric->permission)).'`',
                 );
             }
 

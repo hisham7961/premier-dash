@@ -9,6 +9,7 @@ use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Simulation\SuppositionName;
+use App\Domain\Legal\Tax\ProfitBand;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Worded;
@@ -447,6 +448,10 @@ final class RuleWords
 
         if ($field === 'most_held_from_abroad') {
             return self::figure($value, 'percent');
+        }
+
+        if ($field === 'basis' && ProfitBand::isNamedIn($value) && ($band = ProfitBand::read($value)) !== null) {
+            return ['en' => ucfirst($band->inWords()[0]), 'ar' => $band->inWords()[1]];
         }
 
         // The same words in the other language, where the rule carries both.

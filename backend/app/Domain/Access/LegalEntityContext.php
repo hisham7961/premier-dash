@@ -332,6 +332,26 @@ final class LegalEntityContext
     }
 
     /**
+     * Whether this person would have to ask for these together, looking at those companies.
+     *
+     * What comes into view unasked is no group, however many legal persons it is. A file about several
+     * is judged by this and not by their number.
+     *
+     * @param  list<int>  $entityIds
+     * @param  list<int>  $companyIds  what they were looking at, and none is none of them
+     */
+    public static function isAGroupFor(User $user, array $entityIds, array $companyIds): bool
+    {
+        if (count($entityIds) < 2) {
+            return false;
+        }
+
+        $companies = (new CompanyContext)->resolve($user, $companyIds === [] ? [-1] : $companyIds);
+
+        return array_diff($entityIds, (new self($companies))->resolve($user)->ids()) !== [];
+    }
+
+    /**
      * The Odoo accounts this caller may cite evidence from for the entities in scope.
      *
      * An **intersection**, and the intersection is the whole of the point. The first version of

@@ -53,8 +53,6 @@ final class MonitoringRunController extends Controller
             ->when($only['entity'] ?? null, fn ($q, $id) => $q->where('legal_entity_id', (int) $id))
             ->when($only['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
             ->when($only['state'] ?? null, fn ($q, $state) => $q->where('state', $state))
-            // By whose rule it was settled under, which is the place it was settled for.
-            ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('wasUnder.rule.pack', fn ($pack) => $pack->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
             ->with(['legalEntity:id,name,name_ar,short_name', 'findings'])
             ->orderByDesc('started_at')
             ->orderByDesc('id')
@@ -121,6 +119,8 @@ final class MonitoringRunController extends Controller
         $rows = LegalRestatement::query()
             ->when($only['entity'] ?? null, fn ($q, $id) => $q->where('legal_entity_id', (int) $id))
             ->when($only['state'] ?? null, fn ($q, $state) => $q->where('state', $state))
+            // By whose rule it was settled under, which is the place it was settled for.
+            ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('wasUnder.rule.pack', fn ($pack) => $pack->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
             ->with(['legalEntity:id,name,name_ar,short_name', 'wasUnder.rule', 'nowUnder.rule', 'reviewer:id,name'])
             ->orderByDesc('noticed_at')
             ->orderByDesc('id')

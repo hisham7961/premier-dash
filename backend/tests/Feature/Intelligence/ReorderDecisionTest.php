@@ -557,7 +557,7 @@ final class ReorderDecisionTest extends TestCase
         $export = ReportExport::query()->latest('id')->firstOrFail();
         self::assertSame('completed', $export->status, (string) $export->error);
 
-        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+        $file = (string) $export->file()?->contents();
         [$headers, $row] = $this->table($file);
 
         // §34's display list, in the file rather than only on the screen.
@@ -599,9 +599,7 @@ final class ReorderDecisionTest extends TestCase
             'products' => [$this->productId, $quiet],
         ])->assertCreated();
 
-        $file = (string) Storage::disk('local')->get(
-            (string) ReportExport::query()->latest('id')->firstOrFail()->file_path,
-        );
+        $file = (string) ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
 
         self::assertStringContainsString('Paracetamol 500mg', $file);
         // Eleven products quietly dropped would leave a file that looks complete. This one says so.

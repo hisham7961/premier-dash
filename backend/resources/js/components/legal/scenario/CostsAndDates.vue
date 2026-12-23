@@ -36,6 +36,14 @@ const lacks = (reason) => props.answer.outflows.filter(({ amount }) => amount.st
 const known = computed(() => props.answer.outflows.filter(({ amount }) => amount.state !== 'unavailable' || !['not_yet_measured', 'not_permitted'].includes(amount.reason)));
 const drawn = computed(() => known.value.filter((one) => one.on !== null || isResearched(one)));
 
+/** An amount for a year has the first of its days, and how often it comes back. */
+function whenOf({ on, every }) {
+    if (!on) return t('legal.scenario.noDate');
+    const date = formatDate(on, locale.value);
+
+    return every ? t(`legal.scenario.paidFrom.${every}`, { date }) : date;
+}
+
 function under(one) {
     const item = isResearched(one) && props.answer.costs.items.find((cost) => `cost:${cost.dimension}` === one.key && cost.jurisdiction_id === one.jurisdiction_id);
     if (!item) return [];
@@ -59,7 +67,7 @@ const table = computed(() => ({
         what: words(one, 'label'),
         under: under(one),
         place: props.reader.placeOf(one.jurisdiction_id),
-        on: one.on ? formatDate(one.on, locale.value) : t('legal.scenario.noDate'),
+        on: whenOf(one),
         amount: one.amount,
     })),
 }));

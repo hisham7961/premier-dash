@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Modules\Due\DueNotices;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
@@ -28,6 +29,7 @@ final class CentreNotices implements LegalNotices
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
         private readonly DatedNotices $dated,
+        private readonly DueNotices $registers,
         private readonly FoundNotices $found,
         private readonly WaitingNotices $waiting,
         private readonly OfficerNotices $officer,
@@ -61,8 +63,10 @@ final class CentreNotices implements LegalNotices
     {
         // Written before notices said what they were about, or by somebody else's detector.
         $ofTheOfficer = isset($data['officer_run_id']) || isset($data['outward_attempt_id']);
+        // The day of a permit, a visa, a contract or a step, told from the registers and not the calendar.
+        $ofARegister = isset($data['subject'], $data['subject_id'], $data['due_on']);
 
-        if ($legalEntityId === null || (! $ofTheOfficer && ! isset($data['kind']) && ! isset($data['run_id']))) {
+        if ($legalEntityId === null || (! $ofTheOfficer && ! $ofARegister && ! isset($data['kind']) && ! isset($data['run_id']))) {
             return false;
         }
 
@@ -70,15 +74,18 @@ final class CentreNotices implements LegalNotices
             return false;
         }
 
-        return $this->entities->runOnly($legalEntityId, function () use ($legalEntityId, $data, $ofTheOfficer): bool {
+        return $this->entities->runOnly($legalEntityId, function () use ($legalEntityId, $data, $ofTheOfficer, $ofARegister): bool {
             if ($ofTheOfficer) {
                 return $this->officer->stands($data);
             }
 
             $entity = LegalEntity::query()->find($legalEntityId);
 
-            return $entity instanceof LegalEntity
-                && $this->heldTo($entity, fn (): bool => isset($data['kind']) ? $this->dated->stands($entity, $data) : $this->found->stands($data));
+            return $entity instanceof LegalEntity && $this->heldTo($entity, fn (): bool => match (true) {
+                $ofARegister => $this->registers->stands($entity, $data),
+                isset($data['kind']) => $this->dated->stands($entity, $data),
+                default => $this->found->stands($data),
+            });
         });
     }
 

@@ -8,8 +8,8 @@ use App\Domain\Consolidation\CompanyAccounts;
 use App\Domain\Consolidation\Papers\ChartDesk;
 use App\Domain\Consolidation\Papers\PaperDesk;
 use App\Http\Support\Consolidation\CompaniesNamed;
+use App\Http\Support\Consolidation\GroupWords;
 use App\Http\Support\Consolidation\PaperView;
-use App\Http\Support\Consolidation\Worded;
 use App\Models\ConsolidationAccount;
 use App\Models\ConsolidationChart;
 use App\Models\ConsolidationGroup;
@@ -88,7 +88,7 @@ final class ChartController extends DraftsPapers
             return [
                 'account_odoo_id' => $one['odoo_id'], 'code' => $one['code'], 'name' => $one['name'],
                 'type' => $one['type'] === null ? null : ['code' => $one['type'], 'en' => ChartDesk::typeNamed($one['type'], 'en'), 'ar' => ChartDesk::typeNamed($one['type'], 'ar')],
-                'class' => Worded::one('class', $one['class']),
+                'class' => GroupWords::one('class', $one['class']),
                 'is_beside' => $one['beside'],
                 'placed_on' => $on === null ? null : ['code' => $on->code, 'name' => $on->name, 'name_ar' => $on->name_ar],
             ];

@@ -27,6 +27,7 @@ accounts and the invoice lines that have to be read again.
 | The `APP_KEY` this database was used with | It opens the Odoo keys, the second factors and the stored papers | `premier:upgrade` stops |
 | `AUDIT_SEAL_KEY` | The audit trail is marked with it. Without one a key is made from `APP_KEY`, and whoever has the database and `APP_KEY` can change the trail and mark it again. Generate it with `openssl rand -hex 32` | `premier:upgrade` notes it and goes on. It can be set later |
 | A directory for the stored files that the application can write to | Papers, receipts and exports | `premier:upgrade` notes it and goes on |
+| Up to 1 GB of memory for each container that makes or reads files, while it does | What is not encrypted yet lies in memory and not on the disk. The Compose file sets it; on a host `/tmp` has to be mounted in memory, as [RUNBOOK.md](RUNBOOK.md) §8 says | A file that does not fit is not made, and its report says that it failed |
 
 Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from the backups. Neither is in one, and without
 the first the papers in it do not open.
@@ -167,6 +168,14 @@ then the old containers may already have been replaced. That is why section 2 ru
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
   everything goes on as before and the two checks say that they were not made. With it they answer once a
   night's full reading has gone by.
+- **Planned cash and what to buy.** Both are now decided as every other approval is, by whoever could
+  decide them before and still alone. Deciding asks for the password again. Where two people should
+  decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
+  A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
+- **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
+  assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
+  older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
+  encrypts them once a backup has been taken: [RUNBOOK.md](RUNBOOK.md) §8.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ### Who may do what with tax
@@ -243,7 +252,12 @@ compose run --rm --no-deps php php artisan migrate:status     # the number of th
 compose run --rm --no-deps php php artisan migrate:rollback --batch=<n> --force
 ```
 
-This removes every table that is new with what is in it. What the older release had is left as it was.
+This removes every table that is new with what is in it. What the older release had is left as it was,
+apart from the files. An older release does not open a stored file that this one has encrypted: every
+report made since the upgrade, and the older ones too where `premier:seal-files` was run. It says that
+such a file is not the one that was made. Make the report again, or put the files back from the backup of
+step 1. When this release comes back they open as before.
+
 On a host the same two commands follow `php artisan down` and `systemctl stop premier-horizon`, and
 `php artisan config:clear && php artisan route:clear && php artisan view:clear` comes after them.
 
@@ -269,12 +283,14 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_10_090000`, `2027_03_12_091000`, `2027_03_13_094000`, and `2026_12_18_040000` before them | The permissions they added, and those the last two gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
 | `2027_03_12_093000` | What answers, reviews and files that were kept ask for before they are read again: the permissions for tax | Nothing. Those permissions stay as well, so whoever was given them still opens what was kept |
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
+| `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
+| `2027_04_03_090000` | Files that were encrypted since, which now say nothing of it | The older release does not open them. This one knows them by how they begin, and `premier:seal-files` writes it down again |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
