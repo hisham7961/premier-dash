@@ -1894,7 +1894,7 @@ void main() {
         'meta': {'to_review': 1, 'names_withheld': true, ..._note},
       },
     });
-    _inOrder(list, ['Loan', 'A related party', 'Names are withheld.']);
+    _inOrder(list, ['Names are withheld.', 'Loan', 'A related party']);
     expect(list.lines.where((line) => line.contains('null')), isEmpty);
 
     final files = await _open(tester, _filesPage, {

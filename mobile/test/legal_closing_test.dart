@@ -814,7 +814,9 @@ void main() {
 
       // Who takes which part stands over what was signed, with why it is not this reader's.
       expect(
-        page.reads(['Who does what', 'Preparing', 'Worked on by Example accountant', 'Review']),
+        page.reads(['Preparing', 'Now', 'Worked on by Example accountant']) &&
+            page.lines.indexWhere((line) => line == 'Who does what') <
+                page.lines.indexWhere((line) => line == 'What has been signed'),
         isTrue,
         reason: '${page.lines}',
       );

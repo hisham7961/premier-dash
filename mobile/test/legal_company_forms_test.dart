@@ -112,10 +112,10 @@ void main() {
         {'one_state': true},
       );
 
-      final none = await open(tester, 'identity', kinds: [address]);
-      expect(none.says('Add'), isTrue);
+      await open(tester, 'identity', kinds: [address]);
+      expect(find.text('Add'), findsOneWidget);
 
-      final held = await open(
+      await open(
         tester,
         'identity',
         kinds: [address],
@@ -123,7 +123,7 @@ void main() {
           factOf('registered_address', {'address': 'Example Street 9'}),
         ],
       );
-      expect(held.says('Add'), isFalse);
+      expect(find.text('Add'), findsNothing);
     });
 
     testWidgets('a registration for a tax is kept by whoever manages those, and no other is', (

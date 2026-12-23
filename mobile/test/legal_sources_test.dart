@@ -116,6 +116,7 @@ Future<LegalScreen> _list(
       'meta': <String, dynamic>{},
     },
     '/legal/changes/forthcoming': _nothing,
+    '/legal/authorities': _nothing,
     '/legal/sources/requests': _nothing,
     '/legal/sources/uncompared': _nothing,
     '/legal/rules/conflicts': _nothing,

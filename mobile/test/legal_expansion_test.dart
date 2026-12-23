@@ -767,7 +767,8 @@ void main() {
         page.reads(['Tax on profits', 'Kuwait', '9% on the profit', 'Dubai', 'Says nothing']),
         isTrue,
       );
-      expect(page.says('0%'), isFalse);
+      // A nought of its own, and not the end of 100%.
+      expect(page.lines.where((line) => RegExp(r'(?<!\d)0%').hasMatch(line)), isEmpty);
       expect(
         page.says(
           'Nobody has looked these up for any of the places: Banking. That does not mean there is no '

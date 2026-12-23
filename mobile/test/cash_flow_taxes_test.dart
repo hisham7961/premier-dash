@@ -111,7 +111,7 @@ void main() {
   testWidgets('what a return says and what the rules work out are two figures', (tester) async {
     final page = await _open(tester);
 
-    expect(page.reads(['Counted from returns handed in', '250.000 KWD']), isTrue);
+    expect(page.reads(['Counted from returns and assessments on record', '250.000 KWD']), isTrue);
     expect(page.reads(['Counted from what the approved rules work out', '700.500 KWD']), isTrue);
     expect(page.says('950.500'), isFalse, reason: 'a record and an estimate have no total');
     // Said of the taxes and beside them, not among what the statement cannot see.
