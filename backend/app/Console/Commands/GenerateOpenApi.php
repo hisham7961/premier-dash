@@ -832,6 +832,10 @@ final class GenerateOpenApi extends Command
         'api.v1.auth.two-factor.recovery-codes',
         'api.v1.exports.cancel',
         'api.v1.exports.download',
+        // The stored file is not the one that was made.
+        'api.v1.legal.closing.packages.download',
+        'api.v1.legal.filings.documents.download',
+        'api.v1.legal.portal.reviews.file',
         // A file identical to one already held, a stored copy that is not the file that arrived, and
         // a mailbox no mail service is connected to.
         'api.v1.legal.entities.correspondence.evidence.download',
