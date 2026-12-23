@@ -129,11 +129,16 @@ export function standingOf(record, { t, tn, today, day = null }) {
         : { label: t('legal.record.notChecked'), tone: 'neutral' };
 }
 
-const paperOf = (paper, { t, locale }) => {
+/** What a paper on file is called, or that its title is withheld. */
+export const paperName = (paper, { t, locale }) => {
     if (!paper) return null;
 
     return paper.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale, paper.title, paper.title_ar);
 };
+
+/** A registration in a few words: what it is and its number, or that more is not for this reader. */
+export const registrationName = (row, { t, locale }) => [nameOf(row.kind_name, locale), row.masked ? t('legal.shared.withheld') : nameIn(row.number)]
+    .filter(Boolean).join(' ');
 
 /** Who did something, and when. */
 const byWhom = (name, at, { t, locale }) => {
@@ -149,7 +154,7 @@ export function behind(record, { t, locale }) {
         { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(record.recorded_by, record.recorded_at, { t, locale }), sentence: true },
         { key: 'checked', label: t('legal.record.checkedBy'), value: byWhom(record.verified_by, record.verified_at, { t, locale }), sentence: true },
         { key: 'source', label: t('legal.record.source'), value: record.source_note_masked ? t('legal.record.noteWithheld') : record.source_note },
-        { key: 'paper', label: t('legal.record.paper'), value: paperOf(record.evidence, { t, locale }) },
+        { key: 'paper', label: t('legal.record.paper'), value: paperName(record.evidence, { t, locale }) },
         { key: 'closing', label: t('legal.record.whyOver'), value: record.closing_note_masked ? t('legal.record.noteWithheld') : record.closing_note },
     ];
 }
@@ -335,7 +340,7 @@ export function changeRow(change, { t, tn, locale }) {
             })),
             { key: 'recorded', label: t('legal.record.writtenDown'), value: byWhom(change.recorded_by, change.recorded_at, { t, locale }), sentence: true },
             { key: 'why', label: t('legal.changes.why'), value: change.source_note_masked ? t('legal.record.noteWithheld') : change.source_note },
-            { key: 'paper', label: t('legal.record.paper'), value: paperOf(change.evidence, { t, locale }) },
+            { key: 'paper', label: t('legal.record.paper'), value: paperName(change.evidence, { t, locale }) },
         ],
     };
 }
