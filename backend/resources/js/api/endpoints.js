@@ -1284,8 +1284,13 @@ export const closing = {
     move: (period, status) => api.patch(periodAt(period), { status }),
     complete: (period, step, body) => api.put(periodAt(period, `/checklist/${step}`), body),
     undo: (period, step) => api.delete(periodAt(period, `/checklist/${step}`)),
+    /** The colleagues who could be asked for something this period needs. */
+    peopleToAsk: (period, signal) => api.get(periodAt(period, '/missing-data/people'), { signal }),
     askFor: (period, body) => api.post(periodAt(period, '/missing-data'), body),
     settle: (entry, body) => api.post(`/legal/closing/missing-data/${entry}`, body),
+    /** Whether the period waits for what an adviser asked for. It is answered on the page of their engagement. */
+    awaitRequest: (period, request) => api.put(periodAt(period, `/adviser-requests/${request}`)),
+    awaitNoLonger: (period, request) => api.delete(periodAt(period, `/adviser-requests/${request}`)),
     explain: (period, check, body) => api.put(periodAt(period, `/findings/${check}/explanation`), body),
     withdrawExplanation: (period, check) => api.delete(periodAt(period, `/findings/${check}/explanation`)),
     bankAndCash: (period, signal) => api.get(periodAt(period, '/bank-and-cash'), { signal }),

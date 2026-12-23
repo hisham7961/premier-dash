@@ -757,7 +757,7 @@ export const routes = [
              */
             { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/closing/people', name: 'legal.closing.people', component: () => import('./pages/legal/ClosingPeoplePage.vue'), meta: { permission: 'legal.view', label: 'legal.closing.tabs.people' } },
-            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod' } },
+            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod', ofOneCompany: true } },
             /*
              * What is filed with each authority. Where a filing stands is for everybody who may see the
              * center; what it says is for those who may read the reports its figures come from.
