@@ -32,8 +32,8 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `d1` consolidation across Odoo accounts, server and web | §36 | **joined** |
 | `d1p` the same on the phone | §36 | **joined** |
 | `d2` account recovery | §37 | **joined** |
-| `d3` tax permissions company by company | §38 | being built |
-| `d4` liabilities kept, closing delegated | §39, §40 | being built |
+| `d3` tax permissions company by company | §38 | **joined** |
+| `d4` liabilities kept, closing delegated | §39, §40 | **joined** |
 | `j2` advisers and rooms of papers on the web | R28.28 | **joined** |
 | `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | **joined** |
 | `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | **joined** |
@@ -63,8 +63,8 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `versions` Odoo releases and protocols | 7 | not begun |
 | `own` companies outside Odoo | 4 | being built |
 | `taxes` the arithmetic of taxes | 7 | being built |
-| `ask` what a rule may ask | 6 | not begun |
-| `when` the day a duty falls | 6 | not begun |
+| `ask` what a rule may ask | 6 | being built |
+| `when` the day a duty falls | 6 | being built |
 | `law` sources, research, what may put a rule in force | 6 | being built |
 | `lawphone` writing the law on the phone | 3 | not begun |
 | `run` settings, guardrails and tax settings on both clients | 7 | being built |
@@ -72,7 +72,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `company` the life of a company | 7 | not begun |
 | `risk` risks and cases | 5 | being built |
 | `sim` simulator and expansion | 5 | being built |
-| `papers` contracts, letters, registers | 9 | not begun |
+| `papers` contracts, letters, registers | 9 | being built |
 | `work` notices, tasks, closing | 7 | being built |
 | `file` what goes to an authority | 4 | not begun |
 | `engines` recognition, scanning, sealing | 3 | being built |

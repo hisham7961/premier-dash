@@ -40,12 +40,15 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
 
     /**
      * A command that writes down which Odoo this was run against reads three lists of names to do so.
-     * Any other part of that layer is as forbidden to it as to the rest.
+     * The command of an upgrade says which account waits for a step of its setup. The guide that knows
+     * reads what is on record here and asks no Odoo.
+     * Any other part of that layer is as forbidden to these two as to the rest.
      *
      * @var array<string, list<string>> the file => the lists it may read
      */
     private const READS_A_LIST_OF_NAMES = [
         'Console/Commands/GenerateCapabilityDoc.php' => ['ModelRegistry', 'OdooProtocol', 'ServerIdentity'],
+        'Console/Commands/UpgradeInstallation.php' => ['OdooSetupGuide'],
     ];
 
     /** @var array<string, string> what the registry names that no dataset reads, and who asks for it */

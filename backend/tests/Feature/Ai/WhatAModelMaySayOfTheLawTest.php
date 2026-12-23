@@ -266,7 +266,7 @@ final class WhatAModelMaySayOfTheLawTest extends TestCase
     {
         $companies = app(CompanyContext::class)->resolve($this->reader);
         app(LegalEntityContext::class)->resolve($this->reader);
-        $result = app(ToolRegistry::class)->run('legal_tax_due', self::PERIOD, new ToolContext($this->reader, $companies, 'en'));
+        $result = app(ToolRegistry::class)->invoke('legal_tax_due', self::PERIOD, new ToolContext($this->reader, $companies, 'en'));
 
         return json_decode((string) json_encode($result->data), true, 512, JSON_THROW_ON_ERROR);
     }

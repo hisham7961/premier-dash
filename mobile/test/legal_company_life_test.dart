@@ -1,5 +1,5 @@
 /// A company from the decision to form it to the day it is struck off, on a handset: where each
-/// step stands, what shows that it was done, and everything that happened.
+/// step stands, what shows that it was done, what may be done about it, and everything that happened.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart' show ExpansionTile;
 import 'layout_fit.dart';
 import 'legal_company.dart';
 import 'legal_screen.dart';
+
+const _at = '/legal/entities/1';
 
 const _planned = <String, dynamic>{
   'kind': 'planned',
@@ -24,6 +26,7 @@ Json _stage(int id, Json name, String status, Json statusName, [Json over = cons
   'status_name': statusName,
   'is_settled': false,
   'needs': null,
+  'may_be_left_out': true,
   'waits_for': const <Json>[],
   'task': null,
   'settled_on': null,
@@ -84,6 +87,71 @@ final _forming = {
   ],
 };
 
+/// What shows that a step was done, as the server says it.
+Json _needs(String key, String text, [List<String> decisions = const []]) => {
+  'key': key,
+  ...said(text),
+  'decisions': decisions,
+};
+
+/// A step nobody has started on, that a document shows.
+final _memorandum = _stage(
+  2,
+  called('Memorandum and articles', 'عقد التأسيس'),
+  'waiting',
+  called('Not started', 'لم تبدأ'),
+  {'needs': _needs('paper', 'A document that shows it was done')},
+);
+
+/// The one the whole work is for, that the decision to form the company shows.
+final _entry = _stage(
+  2,
+  called('Entered in the commercial register'),
+  'waiting',
+  called('Not started'),
+  {
+    'may_be_left_out': false,
+    'needs': _needs('registered_decision', 'The decision, registered by its authority', [
+      'incorporation',
+    ]),
+  },
+);
+
+/// The work of forming a company, with only these steps in it.
+Json _work(List<Json> stages, [Json over = const {}]) => {..._forming, 'stages': stages, ...over};
+
+final _plan = {
+  'kind': 'incorporation',
+  ...called('Forming the company', 'تأسيس الشركة'),
+  'steps': [
+    for (final (key, name, mayBeLeftOut) in const [
+      ('name_reservation', 'Name reserved', true),
+      ('licence', 'Licence issued', true),
+      ('commercial_registration', 'Entered in the commercial register', false),
+    ])
+      {'key': key, ...called(name), 'may_be_left_out': mayBeLeftOut},
+  ],
+};
+
+/// One company in the place of another, told from this company's side.
+Json _passed(int id, String side, [Json over = const {}]) => {
+  'id': id,
+  'side': side,
+  'company': called('Second Company'),
+  'withheld': false,
+  'structure': called('Merger'),
+  'effective_on': '2026-06-30',
+  'effect': said('What the two agreed. Nothing here shows that it has effect in law.'),
+  'decision': null,
+  'consideration': null,
+  'conditions': <String>[],
+  'withdrawn_at': null,
+  'withdrawal_reason': null,
+  ...over,
+};
+
+final _second = {...companyOf(), ...called('Second Company')};
+
 Json _event(String on, String name, String title, [Json over = const {}]) => {
   'on': on,
   ...called(name),
@@ -98,12 +166,15 @@ void main() {
   Future<LegalScreen> open(
     WidgetTester tester, {
     Json company = const {},
+    List<Json> others = const [],
     Json life = const {},
+    List<Json> plans = const [],
     List<Json> successions = const [],
     Json timeline = const {'events': <Json>[], 'undated': <Json>[]},
     List<Json> acts = const [],
     Map<String, Object> more = const {},
     List<String> then = const [],
+    List<String> permissions = writer,
     String locale = 'en',
     double textScale = 1,
   }) => openCompany(
@@ -111,13 +182,15 @@ void main() {
     recordOf(
       company: company,
       life: life,
+      plans: plans,
       successions: successions,
       timeline: timeline,
       acts: acts,
       more: more,
     ),
     company: company,
-    permissions: writer,
+    others: others,
+    permissions: permissions,
     locale: locale,
     textScale: textScale,
     then: [if (locale == 'ar') 'مسيرة الشركة' else 'Lifecycle', ...then],
@@ -179,19 +252,358 @@ void main() {
       expect(page.says('It can be entered as a registered company.'), isFalse);
       expect(page.says('Mergers and takeovers'), isFalse);
     });
+  });
 
-    testWidgets('a step is finished at a desk, so none is offered here', (tester) async {
+  group('What may be done about it', () {
+    const outcome = '$_at/lifecycle/stages/2/outcome';
+    const papers = {
+      '$_at/documents': {
+        'data': [
+          {'id': 12, 'title': 'Signed memorandum', 'masked': false, 'issued_on': '2026-12-10'},
+        ],
+      },
+    };
+
+    testWidgets('is offered only to whoever may write in the record', (tester) async {
+      const acts = {
+        'Correct this step',
+        'Finish this step',
+        'Change who or when',
+        'Give up this work',
+        'Enter as registered',
+      };
+
+      for (final (permissions, offered) in [
+        (writer, acts),
+        (const ['legal.view'], const <String>{}),
+      ]) {
+        final page = await open(
+          tester,
+          company: _planned,
+          life: {
+            'cases': [_forming],
+            'formation': {'ready': true, 'decision': null, 'proof': null, 'reasons': <Json>[]},
+          },
+          permissions: permissions,
+          then: ['Name reserved', 'Memorandum and articles'],
+        );
+
+        expect(page.lines.toSet().intersection(acts), offered);
+        expect(page.written, isEmpty);
+        expect(find.byType(EditableText), findsNothing);
+      }
+    });
+
+    testWidgets('a step that a document shows is not finished without it', (tester) async {
       final page = await open(
         tester,
         company: _planned,
         life: {
-          'cases': [_forming],
+          'cases': [
+            _work([_memorandum]),
+          ],
         },
-        then: ['Memorandum and articles'],
+        more: {'POST $outcome': taken, ...papers},
+        then: ['Memorandum and articles', 'Finish this step', 'How it ended', 'Done', 'Save'],
+      );
+      expect(page.says('What it needs: A document that shows it was done.'), isTrue);
+      expect(page.says('Still needed: Document.'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.tap('Document');
+      await page.tap('Signed memorandum');
+      await page.tap('Save');
+
+      expect(page.sent(outcome), {
+        'outcome': 'done',
+        'settled_on': today,
+        'evidence_document_id': 12,
+      });
+      expect(page.says('Save'), isFalse, reason: 'the form is done with');
+    });
+
+    testWidgets('one that a decision shows waits until that is on record', (tester) async {
+      Future<LegalScreen> ending(Json stage, List<Json> acts, List<String> then) => open(
+        tester,
+        company: _planned,
+        life: {
+          'cases': [
+            _work([stage]),
+          ],
+        },
+        acts: acts,
+        more: {'POST $outcome': taken},
+        then: ['Entered in the commercial register', 'Finish this step', 'How it ended', ...then],
       );
 
-      expect(page.asked.map((one) => one.method).toSet(), {'GET'});
-      expect(find.byType(EditableText), findsNothing);
+      final lacking = await ending(_entry, [actOf()], const []);
+      expect(lacking.says('No such decision is on record yet, so it cannot be finished.'), isTrue);
+      expect(lacking.lines, contains('Refused'));
+      expect(lacking.lines, isNot(contains('Done')));
+      expect(lacking.lines, isNot(contains('Not needed')), reason: 'the work is for this step');
+
+      final decided = [
+        actOf({'kind': 'incorporation', 'title': 'Form the company'}),
+      ];
+      final early = await ending(
+        {
+          ..._entry,
+          'waits_for': [called('Capital deposited')],
+        },
+        decided,
+        const [],
+      );
+      expect(early.says('Waits for: Capital deposited.'), isTrue);
+      expect(early.lines, isNot(contains('Done')));
+
+      final ready = await ending(_entry, decided, [
+        'Done',
+        'Decision behind it',
+        'Form the company',
+        'Save',
+      ]);
+      expect(ready.sent(outcome), {
+        'outcome': 'done',
+        'settled_on': today,
+        'legal_governance_act_id': 71,
+      });
+    });
+
+    testWidgets('one that a tax registration shows takes one in force, and names a withheld one', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        life: {
+          'cases': [
+            _work([
+              _stage(2, called('Registered for taxes'), 'waiting', called('Not started'), {
+                'needs': _needs('registration', 'The tax registration it led to'),
+              }),
+            ]),
+          ],
+        },
+        more: {
+          '$_at/registrations': {
+            'data': [
+              registrationOf(),
+              registrationOf({'id': 42, 'number': 'EXAMPLE-VAT-0', 'status': 'deregistered'}),
+              registrationOf({
+                'id': 43,
+                'kind_name': called('Chamber of commerce'),
+                'is_tax': false,
+              }),
+              {
+                ...registrationWithheld(const {'en': 'You may not see which.', 'ar': 'محجوب.'}),
+                'id': 44,
+              },
+            ],
+          },
+          'POST $outcome': taken,
+        },
+        then: [
+          'Registered for taxes',
+          'Finish this step',
+          'How it ended',
+          'Done',
+          'Tax or official registration',
+        ],
+      );
+      page.inOrder(['Value added tax, EXAMPLE-VAT-1', 'Tax registration, Withheld']);
+      expect(page.says('EXAMPLE-VAT-0'), isFalse, reason: 'it is no longer in force');
+      expect(page.says('Chamber of commerce'), isFalse, reason: 'it is for no tax');
+
+      await page.tap('Value added tax, EXAMPLE-VAT-1');
+      await page.tap('Save');
+      expect(page.sent(outcome), {
+        'outcome': 'done',
+        'settled_on': today,
+        'legal_entity_registration_id': 41,
+      });
+    });
+
+    testWidgets('a finished one is only corrected, with a reason, and keeps what shows it', (
+      tester,
+    ) async {
+      final reserved = _stage(2, called('Name reserved'), 'done', called('Done'), {
+        'is_settled': true,
+        'outcome': 'done',
+        'settled_on': '2026-12-02',
+        'needs': _needs('paper', 'A document that shows it was done'),
+        'evidence': {'id': 12, 'title': 'Reservation letter', 'title_masked': false},
+      });
+      Future<LegalScreen> ended(Json over, List<String> then) => open(
+        tester,
+        life: {
+          'cases': [
+            _work([reserved], over),
+          ],
+        },
+        more: {'POST $outcome': taken},
+        then: ['Name reserved', ...then],
+      );
+
+      final page = await ended(
+        {'state': 'finished', 'state_name': called('Every step finished')},
+        ['Correct this step', 'Save'],
+      );
+      expect(page.says('Still needed: Why.'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.enter('Why', 'The letter carries another day');
+      await page.day('On', '12/01/2026');
+      await page.tap('Save');
+      expect(page.sent(outcome), {
+        'outcome': 'done',
+        'settled_on': '2026-12-01',
+        'evidence_document_id': 12,
+        'note': 'The letter carries another day',
+        'correction': true,
+      });
+
+      final stopped = await ended({'state': 'given_up', 'state_name': called('Stopped')}, const []);
+      expect(stopped.says('Correct this step'), isFalse, reason: 'it stays as it was left');
+    });
+
+    testWidgets(
+      'what the server does not take is said beside its box, in Arabic to an Arabic reader',
+      (tester) async {
+        const why = 'لم يحن هذا اليوم بعد.';
+        final page = await open(
+          tester,
+          company: _planned,
+          life: {
+            'cases': [
+              _work([_memorandum]),
+            ],
+          },
+          more: {'POST $outcome': refusal('not_yet:settled_on', 'This day has not come yet.', why)},
+          locale: 'ar',
+          then: ['عقد التأسيس', 'إنهاء هذه الخطوة', 'كيف انتهت', 'رُفضت'],
+        );
+        await page.enter('السبب', 'طلبت الجهة عقد إيجار');
+        await page.tap('حفظ');
+
+        expect(page.says(why), isTrue);
+        expect(page.says('راجِع: التاريخ.'), isTrue);
+        expect(page.says('This day'), isFalse);
+        expect(find.text('طلبت الجهة عقد إيجار'), findsOneWidget, reason: 'what was typed stays');
+        expect(page.driftingFigures(), isEmpty);
+      },
+    );
+
+    testWidgets('one is given to somebody, and held up only with a reason', (tester) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        life: {
+          'cases': [
+            _work([_memorandum]),
+          ],
+        },
+        more: {
+          'PATCH $_at/lifecycle/stages/2': taken,
+          '/legal/tasks/people': const {
+            'data': [
+              {'id': 5, 'name': 'Second Clerk', 'sign_in': 'clerk@example.test'},
+            ],
+          },
+        },
+        then: [
+          'Memorandum and articles',
+          'Give it to somebody',
+          'Who has it',
+          'Second Clerk',
+          'Where it stands',
+          'Held up',
+          'Save',
+        ],
+      );
+      expect(page.says('Still needed: Why.'), isTrue);
+
+      await page.enter('Why', 'The authority asked for a lease');
+      await page.tap('Save');
+      expect(page.sent('$_at/lifecycle/stages/2'), {
+        'owner_id': 5,
+        'state': 'blocked',
+        'reason': 'The authority asked for a lease',
+      });
+    });
+
+    testWidgets('the work starts with the steps this company needs, and keeps the one it is for', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        plans: [_plan],
+        more: {'POST $_at/lifecycle/cases': taken},
+        then: ['Start', 'Steps this company needs'],
+      );
+      expect(page.times('Cannot be left out'), 1);
+
+      await page.tap('Licence issued');
+      await page.tap('Entered in the commercial register');
+      await page.tap('Apply');
+      await page.tap('Start');
+      expect(page.sent('$_at/lifecycle/cases'), {
+        'opened_on': today,
+        'steps': ['name_reservation', 'commercial_registration'],
+        'kind': 'incorporation',
+      });
+    });
+
+    testWidgets('the work is given up only with a reason', (tester) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        life: {
+          'cases': [
+            _work([_memorandum]),
+          ],
+        },
+        plans: [_plan],
+        more: {'POST $_at/lifecycle/cases/7/give-up': taken},
+        then: ['Give up this work', 'Give up this work'],
+      );
+      expect(page.says('Start'), isFalse, reason: 'it is under way already');
+      expect(page.written, isEmpty);
+
+      await page.enter('Why', 'The owners chose another country');
+      await page.tap('Give up this work');
+      expect(page.sent('$_at/lifecycle/cases/7/give-up'), {
+        'reason': 'The owners chose another country',
+      });
+    });
+
+    testWidgets('a company is entered as registered once its registrar\u2019s word is on file', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        life: {
+          'formation': {
+            'ready': true,
+            'decision': {'id': 71},
+            'proof': {'registered_on': '2026-12-10'},
+            'reasons': <Json>[],
+          },
+        },
+        more: {'POST $_at/promotion': taken},
+        then: ['Enter as registered', 'Enter as registered'],
+      );
+      expect(page.says('Still needed: Registration number.'), isTrue);
+      expect(page.says('Tax number'), isFalse, reason: 'that is for whoever keeps the taxes');
+
+      await page.enter('Registration number', 'EXAMPLE-7');
+      await page.tap('Enter as registered');
+      expect(page.sent('$_at/promotion'), {
+        'registration_number': 'EXAMPLE-7',
+        'formation_date': '2026-12-10',
+        'entity_form': 'W.L.L.',
+      });
     });
   });
 
@@ -295,28 +707,13 @@ void main() {
   testWidgets('a merger is told from this company\u2019s side, and one out of reach is not named', (
     tester,
   ) async {
-    Json passed(int id, String side, Json over) => {
-      'id': id,
-      'side': side,
-      'company': called('Second Company'),
-      'withheld': false,
-      'structure': called('Merger'),
-      'effective_on': '2026-06-30',
-      'effect': said('What the two agreed. Nothing here shows that it has effect in law.'),
-      'decision': null,
-      'consideration': null,
-      'conditions': <String>[],
-      'withdrawn_at': null,
-      'withdrawal_reason': null,
-      ...over,
-    };
     final page = await open(
       tester,
       successions: [
-        passed(1, 'predecessor', {
+        _passed(1, 'predecessor', {
           'consideration': {'amount': '250000', 'currency': 'KWD'},
         }),
-        passed(2, 'successor', {'company': null, 'withheld': true}),
+        _passed(2, 'successor', {'company': null, 'withheld': true}),
       ],
       then: ['Second Company'],
     );
@@ -324,6 +721,66 @@ void main() {
     page.inOrder(['Second Company', 'Taken over by this company on 30 Jun 2026', 'Merger']);
     page.inOrder(['In law', 'Nothing here shows that it has effect in law.', '250,000 KWD']);
     page.inOrder(['A company your account does not include', 'Took this company over on 30 Jun']);
+  });
+
+  group('A takeover', () {
+    const path = '$_at/successions';
+
+    testWidgets('comes of a decision, which is written first where there is none', (tester) async {
+      final page = await open(
+        tester,
+        others: [_second],
+        then: ['Record a takeover or merger', 'Write down a decision'],
+      );
+
+      page.inOrder(['Reorganisation', 'Save the draft']);
+      expect(page.written, isEmpty);
+    });
+
+    testWidgets('names the other company, how, since when and by which decision', (tester) async {
+      final page = await open(
+        tester,
+        others: [_second],
+        acts: [
+          actOf({'kind': 'reorganisation', 'title': 'Take over the second company'}),
+        ],
+        more: {'POST $path': taken},
+        then: [
+          'Record a takeover or merger',
+          'What happened',
+          'This company took over another',
+          'The other company',
+          'Second Company',
+          'How',
+          'Merger by absorption',
+          'Decision behind it',
+          'Take over the second company',
+        ],
+      );
+      await page.day('True since', '11/30/2026');
+      await page.tap('Save');
+
+      expect(page.sent(path), {
+        'predecessor_id': 2,
+        'structure': 'merger_by_absorption',
+        'effective_on': '2026-11-30',
+        'caused_by_act_id': 71,
+      });
+    });
+
+    testWidgets('that was never true is set aside with a reason', (tester) async {
+      final page = await open(
+        tester,
+        successions: [_passed(4, 'predecessor')],
+        more: {'POST $path/4/withdraw': taken},
+        then: ['Second Company', 'Set aside', 'Set aside'],
+      );
+      expect(page.written, isEmpty);
+
+      await page.enter('Why', 'Entered on the wrong company');
+      await page.tap('Set aside');
+      expect(page.sent('$path/4/withdraw'), {'reason': 'Entered on the wrong company'});
+    });
   });
 
   testWidgets('a page that is refused says so, and one that broke offers to try again', (

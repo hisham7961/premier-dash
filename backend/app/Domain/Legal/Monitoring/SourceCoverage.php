@@ -56,12 +56,13 @@ final readonly class SourceCoverage
         $asked = LegalEvidenceRequest::query()->where('state', LegalEvidenceRequest::OPEN)->pluck('why', 'legal_source_id');
         $changes = LegalSourceChange::query()->open()->selectRaw('legal_source_id, count(*) as waiting')
             ->groupBy('legal_source_id')->pluck('waiting', 'legal_source_id');
+        $uncompared = UncomparedTexts::rulesByPlace();
         $toSign = Approval::query()->forOperation(ApprovalOperation::JURISDICTION_CERTIFY)
             ->where('status', Approval::PENDING)->with('requester:id,name')->orderBy('id')->get()->keyBy('subject_id');
 
         return Jurisdiction::query()->when($only !== null, static fn ($places) => $places->whereKey($only))
             ->orderBy('country_code')->orderBy('level')->orderBy('name')->get()
-            ->map(function (Jurisdiction $jurisdiction) use ($sources, $inForce, $asked, $changes, $toSign): array {
+            ->map(function (Jurisdiction $jurisdiction) use ($sources, $inForce, $asked, $changes, $uncompared, $toSign): array {
                 $own = $sources->where('jurisdiction_id', $jurisdiction->id);
                 $certification = $this->certificationOf($jurisdiction);
                 $state = $own->isEmpty() ? self::UNKNOWN : ($certification['state'] ?? self::UNCERTIFIED);
@@ -79,6 +80,8 @@ final readonly class SourceCoverage
                         'not_watched' => $own->filter(static fn (LegalSource $s): bool => SourceHealth::of($s) === SourceHealth::NOT_WATCHED)->count(),
                     ],
                     'texts' => self::verification($own, $inForce),
+                    // Rules that decide today on a text nobody has compared with the original.
+                    'rules_on_uncompared_texts' => $uncompared[(int) $jurisdiction->id] ?? 0,
                     'changes_waiting' => (int) $own->sum(static fn (LegalSource $s): int => (int) ($changes[$s->id] ?? 0)),
                     'texts_asked_for' => $own->filter(static fn (LegalSource $s): bool => isset($asked[$s->id]))->count(),
                 ];

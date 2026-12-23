@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
+use App\Http\Guardrails\GuardrailAnswer;
+use App\Jobs\RunReportExport;
+use App\Models\LegalEntity;
+use App\Models\LegalGuardrailDecision;
+use App\Models\ReportExport;
+use App\Models\ReportSchedule;
+use App\Models\User;
+use App\Models\UserLegalEntityAccess;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\GuardrailWorld;
+use Tests\Support\WritesDatedLegalRecords;
+use Tests\TestCase;
+
+/**
+ * The files of a legal entity that is not on Odoo, for somebody who was let into nothing else.
+ *
+ * What is on its record leaves by every way a file is made: by hand, through a worker and on a
+ * schedule. It is about that entity alone, and no figure of any company comes with it.
+ */
+final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
+{
+    use GuardrailWorld;
+    use RefreshDatabase;
+    use WritesDatedLegalRecords;
+
+    private LegalEntity $abroad;
+
+    private LegalEntity $strangers;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake((string) config('premier.exports.disk', 'local'));
+        $this->buildGuardrailWorld();
+        $this->abroad = $this->notOnOdoo('Harborview Holdings');
+        $this->strangers = $this->notOnOdoo('Saltmarsh Holdings');
+        $this->registration($this->abroad, '2027-06-30', ['number' => 'HV-100']);
+        $this->registration($this->strangers, '2027-06-30', ['number' => 'SM-200']);
+        $this->registration($this->entity, '2027-06-30', ['number' => 'CT-300']);
+    }
+
+    #[Test]
+    public function its_registers_are_exported_by_hand_and_nothing_of_the_business_is(): void
+    {
+        $reader = $this->letInto($this->abroad);
+
+        $made = $this->actingAs($reader)->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'sync'])->assertCreated();
+        self::assertSame([(int) $this->abroad->id], $made->json('data.filters.legal_entity_ids'));
+        self::assertArrayNotHasKey('companies', $made->json('data.filters'));
+        $this->isAboutTheEntityAbroadAlone((string) $this->get((string) $made->json('data.download_url'))->assertOk()->streamedContent());
+
+        $this->postJson('/api/v1/exports', ['report' => 'products', 'format' => 'csv', 'mode' => 'sync'])->assertForbidden()->assertJsonPath('error', 'no_companies');
+        self::assertSame(1, ReportExport::query()->count());
+
+        // Whoever was let into nothing at all is refused the registers as well.
+        $this->actingAs($this->letInto())->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'sync'])
+            ->assertForbidden()->assertJsonPath('error', 'no_companies');
+    }
+
+    #[Test]
+    public function a_worker_makes_it_about_what_was_asked_and_not_about_what_was_given_since(): void
+    {
+        Queue::fake();
+        $reader = $this->letInto($this->abroad);
+        $waiting = (int) $this->actingAs($reader)->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'async'])->assertAccepted()->json('data.id');
+
+        // A company, and a second entity, that nobody had when the report was asked for.
+        $reader->companies()->sync([$this->company->id]);
+        $this->let($reader, $this->strangers);
+
+        $made = $this->worked($waiting);
+        self::assertSame([ReportExport::COMPLETED, null], [$made->status, $made->error]);
+        self::assertSame([[], [(int) $this->abroad->id]], [app(CompanyContext::class)->ids(), app(LegalEntityContext::class)->ids()]);
+        $this->isAboutTheEntityAbroadAlone($this->contentOf($made));
+
+        // And once the entity is no longer theirs there is no file of it.
+        $again = (int) $this->actingAs($reader->fresh())->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'async', 'entities' => [$this->abroad->id]])
+            ->assertAccepted()->json('data.id');
+        UserLegalEntityAccess::query()->where(['user_id' => $reader->id, 'legal_entity_id' => $this->abroad->id])->delete();
+        self::assertSame(ReportExport::FAILED, $this->worked($again)->status);
+    }
+
+    #[Test]
+    public function a_schedule_delivers_its_registers_and_says_why_it_cannot_deliver_the_business(): void
+    {
+        $reader = $this->letInto($this->abroad);
+        $registers = $this->schedule($reader, 'legal_licences');
+        $business = $this->schedule($reader, 'products');
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        self::assertSame('delivered', $registers->refresh()->last_status, (string) $registers->last_reason);
+        $this->isAboutTheEntityAbroadAlone($this->contentOf(ReportExport::query()->findOrFail($registers->last_export_id)));
+        self::assertSame(['skipped', null], [$business->refresh()->last_status, $business->last_export_id]);
+        self::assertSame('This account has no company access.', $business->last_reason);
+    }
+
+    #[Test]
+    public function a_policy_on_it_holds_the_file_although_it_has_no_company(): void
+    {
+        // Whoever approves a policy on it has to reach it as well.
+        $this->let($this->officer(), $this->abroad);
+        $this->policyInForce($this->about(over: ['legal_entity_id' => $this->abroad->id]), self::says('approval', ['trigger' => 'every_time']));
+        $reader = $this->letInto($this->abroad);
+
+        $this->actingAs($reader)->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'sync'])
+            ->assertStatus(409)->assertJsonPath('error', GuardrailAnswer::HELD);
+        $scheduled = $this->schedule($reader, 'legal_licences');
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        self::assertSame(['skipped', 0], [$scheduled->refresh()->last_status, ReportExport::query()->count()]);
+        self::assertSame([(int) $this->abroad->id], LegalGuardrailDecision::query()->withoutGlobalScopes()->distinct()->pluck('legal_entity_id')->map(intval(...))->all());
+    }
+
+    /** Both are in view unasked, so a file about both is no group and takes no permission to combine. */
+    #[Test]
+    public function whoever_was_let_into_two_of_them_opens_the_file_that_was_made_for_them(): void
+    {
+        $reader = $this->letInto($this->abroad, $this->strangers);
+
+        $made = $this->actingAs($reader)->postJson('/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv', 'mode' => 'sync'])->assertCreated();
+        self::assertEqualsCanonicalizing([(int) $this->abroad->id, (int) $this->strangers->id], $made->json('data.filters.legal_entity_ids'));
+
+        $file = (string) $this->get((string) $made->json('data.download_url'))->assertOk()->streamedContent();
+        self::assertStringContainsString('HV-100', $file);
+        self::assertStringContainsString('SM-200', $file);
+        self::assertStringNotContainsString('CT-300', $file);
+    }
+
+    private function isAboutTheEntityAbroadAlone(string $file): void
+    {
+        self::assertStringContainsString('HV-100', $file);
+        self::assertStringNotContainsString('SM-200', $file);
+        self::assertStringNotContainsString('CT-300', $file);
+        self::assertStringNotContainsString($this->company->displayName(), $file);
+    }
+
+    private function notOnOdoo(string $name): LegalEntity
+    {
+        return LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => $name, 'country_code' => 'XA', 'jurisdiction_id' => $this->country->id, 'status' => 'active',
+        ]);
+    }
+
+    /** Somebody who holds no company, and these entities by name. */
+    private function letInto(LegalEntity ...$entities): User
+    {
+        $reader = $this->userWith([
+            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::PRODUCTS_VIEW, Permissions::TAX_VIEW_REGISTRATIONS,
+        ]);
+        array_map(fn (LegalEntity $entity) => $this->let($reader, $entity), $entities);
+
+        return $reader;
+    }
+
+    private function let(User $user, LegalEntity $entity): void
+    {
+        UserLegalEntityAccess::query()->create(['user_id' => $user->id, 'legal_entity_id' => $entity->id, 'granted_by' => $this->owner->id]);
+    }
+
+    private function schedule(User $owner, string $report): ReportSchedule
+    {
+        return ReportSchedule::query()->create([
+            'user_id' => $owner->id, 'name' => 'Every morning', 'format' => 'csv', 'cadence' => ReportSchedule::DAILY, 'hour' => 0, 'enabled' => true,
+            'definition' => ['report' => $report, 'range' => 'last_30_days'], 'definition_version' => 1,
+        ]);
+    }
+
+    /** A worker begins with nobody's scope. */
+    private function worked(int $export): ReportExport
+    {
+        $this->app->forgetScopedInstances();
+        $this->app->call([new RunReportExport($export), 'handle']);
+
+        return ReportExport::query()->findOrFail($export);
+    }
+
+    private function contentOf(ReportExport $export): string
+    {
+        return (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $export->file_path);
+    }
+}

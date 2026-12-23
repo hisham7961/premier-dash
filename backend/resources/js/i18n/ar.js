@@ -13532,6 +13532,7 @@ export default {
                     },
                     source_version: {
                         recorded: 'سُجّل نص مصدر قانوني',
+                        compared: 'قورن نص مصدر بالأصل',
                         acceptance_requested: 'طُلب اعتماد نص مصدر',
                         accepted: 'اعتُمد نص مصدر',
                         superseded: 'حلّ نص أحدث محل نص مصدر',
