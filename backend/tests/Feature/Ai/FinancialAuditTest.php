@@ -391,8 +391,7 @@ final class FinancialAuditTest extends TestCase
         // Every check this reader holds the permission for, and each with the same reason.
         $permitted = array_filter(
             app(BooksAudit::class)->checks(),
-            static fn (LedgerCheck $check): bool => $check->permission() === null
-                || $check->permission() === Permissions::FINANCE_VIEW,
+            static fn (LedgerCheck $check): bool => array_diff(BooksAudit::needs($check), [Permissions::FINANCE_VIEW]) === [],
         );
         self::assertCount(count($permitted), $report['not_checked']);
         self::assertSame([CheckResult::NO_COMPANY], array_values(array_unique(array_column($report['not_checked'], 'code'))));

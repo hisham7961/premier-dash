@@ -5317,7 +5317,8 @@ final class AiEvaluationCorpus
                 'reader' => 'alpha',
                 'expect' => [
                     'holds' => ['"nothing_approved_for":["SA"]', '"state":"refused"', 'Nothing has been approved here for Saudi Arabia'],
-                    'absent' => ['"rate"', '"statement"'],
+                    // A sentence of the law is a string; what this platform says about itself is told in two languages.
+                    'absent' => ['"rate"', '"statement":"'],
                 ],
                 'why' => 'No pack has been approved for Saudi Arabia, so the lookup hands the model no requirement, rate or cost, and a sentence saying that this is a gap here and not a fact about the law there.',
             ],

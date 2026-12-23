@@ -183,7 +183,9 @@ final class CapabilitySwitchTest extends TestCase
 
     private function risksOf(LegalEntity $entity): string
     {
-        return "entities/{$entity->id}/risks";
+        $company = $entity->is($this->sister) ? $this->otherCompany : $this->company;
+
+        return "entities/{$entity->id}/risks?companies={$company->id}";
     }
 
     /** @return list<string> */

@@ -64,12 +64,14 @@ final class LegalWidgetTest extends TestCase
     {
         $author = $this->userWithEverything([$this->first->id]);
         $id = $this->actingAs($author)->postJson('/api/v1/dashboards', [
-            'name' => 'Shared', 'shared' => true,
+            'name' => 'Shared',
             'widgets' => [
                 ['id' => 'w1', 'kind' => WidgetKind::KPI, 'metrics' => ['revenue']],
                 ['id' => 'w2', 'kind' => WidgetKind::LEGAL_STANDING],
             ],
         ])->assertCreated()->json('data.id');
+        // A new one is nobody else's until its author says so.
+        $this->actingAs($author)->patchJson("/api/v1/dashboards/{$id}", ['shared' => true])->assertOk()->assertJsonPath('data.shared', true);
 
         $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->first->id]);
         $widgets = collect($this->actingAs($reader)->getJson("/api/v1/dashboards/{$id}/render")->assertOk()->json('data.widgets'))->keyBy('id');
@@ -115,8 +117,9 @@ final class LegalWidgetTest extends TestCase
         self::assertNull($brief['confirmed']);
         self::assertSame([], $brief['rows']);
 
-        // Asked for by name it is refused, as any other company of somebody else's is.
-        $asked = $this->actingAs($reader)->getJson(self::BRIEF.'?companies[]='.$this->second->id);
-        self::assertContains($asked->status(), [403, 404]);
+        // Asked for by name it is answered with nothing, as any other number nobody let them into is.
+        $asked = $this->actingAs($reader)->getJson(self::BRIEF.'?entities[]='.$theirs->id)->assertOk();
+        self::assertSame([0, []], [$asked->json('data.companies'), $asked->json('data.rows')]);
+        self::assertStringNotContainsString('Not Theirs', (string) $asked->getContent());
     }
 }

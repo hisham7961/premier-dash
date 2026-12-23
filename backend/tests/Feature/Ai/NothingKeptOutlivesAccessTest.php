@@ -6,6 +6,7 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Chat\Conversations;
@@ -422,7 +423,7 @@ final class NothingKeptOutlivesAccessTest extends TestCase
             'because' => [], 'open' => [], 'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
         ]);
         LegalExecutiveStep::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $entity->id, 'legal_executive_run_id' => $run->id, 'position' => 1, 'step' => 'evidence', 'role' => 'internal_auditor', 'agent_key' => 'fixture',
+            'legal_entity_id' => $entity->id, 'legal_executive_run_id' => $run->id, 'position' => 1, 'step' => 'evidence', 'role' => ExecutiveRoles::INTERNAL_AUDITOR, 'agent_key' => 'fixture',
             'state' => LegalExecutiveStep::DONE, 'engine' => 'quality_center', 'engine_version' => 'fixture', 'basis' => LegalExecutiveStep::MEASURED,
             'permissions' => [Permissions::LEGAL_VIEW], 'started_at' => now(), 'finished_at' => now(),
         ]);

@@ -120,7 +120,7 @@ final class AmountInAPaperTest extends TestCase
 
         self::assertSame(['waits', null], [$read['state'], $read['held']]);
         self::assertSame('USD', $read['value']['currency']);
-        self::assertEquals('1200000', $read['value']['amount']);
+        self::assertSame('1200000.00', $read['value']['amount']);
 
         $told = $this->actingAs($this->reader([Permissions::LEGAL_MANAGE_OBLIGATIONS]))->getJson("{$entries}/{$entry['id']}")->assertOk();
         $told->assertJsonPath('data.from_its_paper.amounts_withheld', 1);

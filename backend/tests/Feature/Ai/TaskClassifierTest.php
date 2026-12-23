@@ -198,6 +198,22 @@ final class TaskClassifierTest extends TestCase
         self::assertSame('the question\'s vocabulary', $class->why);
     }
 
+    /** Nobody else opens a contract, so the words of a question put beside one take it nowhere else. */
+    #[Test]
+    public function a_question_put_beside_a_contract_goes_to_who_can_open_it_whatever_its_words(): void
+    {
+        foreach (['Is the payment term in this contract usual?', 'What does it say about cost overruns?', 'هل مدة السداد في هذا العقد معتادة؟'] as $asked) {
+            $beside = $this->classify($asked, new AskedAbout(
+                kind: AskedAbout::AGREEMENT, id: '7', label: '#7', reference: null, companyIds: [], range: DateRange::preset('last_30_days'), currency: null,
+            ));
+
+            self::assertSame([AgentRegistry::LEGAL, 'legal_contract'], [$beside->agent->key, $beside->task], $asked);
+        }
+
+        // Without the contract beside it the same words are about the money.
+        self::assertNotSame(AgentRegistry::LEGAL, $this->classify('Is the payment term usual?')->agent->key);
+    }
+
     #[Test]
     public function a_tie_is_broken_by_the_question_and_not_by_the_order_of_a_constant(): void
     {

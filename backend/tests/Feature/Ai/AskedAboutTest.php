@@ -514,7 +514,10 @@ final class AskedAboutTest extends TestCase
             foreach ($intents as $intent) {
                 foreach ([false, true] as $arabic) {
                     $question = Intents::question($intent, $about, $arabic);
-                    $noun = AskedAbout::nouns()[$kind][$arabic ? 'ar' : 'en'];
+                    // Of a legal person the questions speak as its own pages do: "this company".
+                    $noun = $kind === AskedAbout::LEGAL_ENTITY
+                        ? ($arabic ? 'الشركة' : 'company')
+                        : AskedAbout::nouns()[$kind][$arabic ? 'ar' : 'en'];
 
                     $this->assertGreaterThan(
                         60,

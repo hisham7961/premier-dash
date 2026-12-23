@@ -151,7 +151,7 @@ class AiMessage extends Model
      */
     public function legalPapers(): array
     {
-        $papers = $this->sources->where('kind', 'legal_document')->pluck('record_id')->all();
+        $papers = $this->loadMissing('sources')->sources->where('kind', 'legal_document')->pluck('record_id')->all();
 
         if (($this->asked_about['kind'] ?? null) === AskedAbout::AGREEMENT) {
             $papers[] = $this->asked_about['id'] ?? null;

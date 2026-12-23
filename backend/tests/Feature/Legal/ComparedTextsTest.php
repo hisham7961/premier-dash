@@ -200,7 +200,8 @@ final class ComparedTextsTest extends TestCase
         ]), 'cannot be published');
 
         $this->compare($text, ['outcome' => 'same'])->assertCreated();
-        $refused(fn () => LegalTextComparison::query()->sole()->forceFill(['outcome' => 'differs', 'note' => 'changed'])->save(), 'never changed or deleted');
+        // Past the model, which says the same thing before the database is asked.
+        $refused(fn () => DB::table('legal_text_comparisons')->update(['outcome' => 'differs', 'note' => 'changed']), 'never changed or deleted');
     }
 
     #[Test]
