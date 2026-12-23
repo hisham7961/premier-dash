@@ -7,6 +7,7 @@ namespace App\Domain\Quality\Checks;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
+use App\Domain\Support\PeriodName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -203,8 +204,8 @@ final class MissingHistoricalPeriods extends MirrorCheck
                 : $this->warning(
                     Finding::LOW,
                     [
-                        'en' => 'Subscription history begins on '.$history->subscription_history_from,
-                        'ar' => 'يبدأ تاريخ الاشتراكات في '.$history->subscription_history_from,
+                        'en' => 'Subscription history begins on '.PeriodName::day((string) $history->subscription_history_from, 'en'),
+                        'ar' => 'يبدأ تاريخ الاشتراكات في '.PeriodName::day((string) $history->subscription_history_from, 'ar'),
                     ],
                     [
                         'en' => 'Nothing before that date exists anywhere: Odoo records what a '

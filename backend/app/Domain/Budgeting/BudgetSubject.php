@@ -40,7 +40,7 @@ final class BudgetSubject
     }
 
     /**
-     * Why this budget cannot be set, if it cannot.
+     * Why this budget cannot be set, if it cannot, in the language of whoever is setting it.
      *
      * @return list<string>
      */
@@ -49,36 +49,35 @@ final class BudgetSubject
         $problems = [];
 
         if (! BudgetMeasure::has($this->measure)) {
-            $problems[] = "'{$this->measure}' is not a figure a budget can be set against. A budget needs an amount of money that adds up over a period.";
+            $problems[] = (string) __('requests.budget_measure_unknown', ['measure' => $this->measure]);
 
             return $problems;
         }
 
         if (! BudgetScope::has($this->scope)) {
-            $problems[] = "'{$this->scope}' is not something a budget can be set on.";
+            $problems[] = (string) __('requests.budget_scope_unknown', ['scope' => $this->scope]);
 
             return $problems;
         }
 
         if (($reason = BudgetScope::unsupportedReason($this->scope)) !== null) {
-            $problems[] = $reason['en'];
+            $problems[] = $reason[app()->isLocale('ar') ? 'ar' : 'en'];
 
             return $problems;
         }
 
         if (! BudgetMeasure::supportsScope($this->measure, $this->scope)) {
+            $arabic = app()->isLocale('ar');
             $measure = BudgetMeasure::definition($this->measure);
-            $scope = BudgetScope::catalogue()[$this->scope];
+            $called = static fn (string $scope): string => $arabic
+                ? BudgetScope::catalogue()[$scope]['label_ar']
+                : mb_strtolower(BudgetScope::catalogue()[$scope]['label']);
 
-            $problems[] = sprintf(
-                "'%s' is not recorded against %s, so it cannot be budgeted that way. It can be budgeted by: %s.",
-                $measure->label,
-                mb_strtolower($scope['label']),
-                implode(', ', array_map(
-                    static fn (string $key): string => mb_strtolower(BudgetScope::catalogue()[$key]['label']),
-                    BudgetMeasure::scopesFor($this->measure),
-                )),
-            );
+            $problems[] = (string) __('requests.budget_not_recorded_so', [
+                'measure' => $arabic ? $measure->labelAr : $measure->label,
+                'scope' => $called($this->scope),
+                'scopes' => implode($arabic ? '، ' : ', ', array_map($called, BudgetMeasure::scopesFor($this->measure))),
+            ]);
 
             return $problems;
         }
@@ -176,23 +175,23 @@ final class BudgetSubject
         return match ($this->scope) {
             BudgetScope::COMPANY => (string) $this->companyId === $this->memberKey
                 ? []
-                : ['A company budget is set on the company it belongs to.'],
+                : [(string) __('requests.budget_of_its_own_company')],
 
             BudgetScope::EXPENSE_CATEGORY => in_array($this->memberKey, ExpenseCategory::all(), true)
                 ? []
-                : ["'{$this->memberKey}' is not an expense category."],
+                : [(string) __('requests.budget_expense_category', ['member' => $this->memberKey])],
 
             BudgetScope::REVENUE_CATEGORY => in_array($this->memberKey, RevenueCategory::all(), true)
                 ? []
-                : ["'{$this->memberKey}' is not a revenue category."],
+                : [(string) __('requests.budget_revenue_category', ['member' => $this->memberKey])],
 
             BudgetScope::BRAND => ProductBrand::query()->whereKey((int) $this->memberKey)->exists()
                 ? []
-                : ['That brand no longer exists.'],
+                : [(string) __('requests.budget_brand_gone')],
 
             BudgetScope::PRODUCT_CATEGORY => $this->ownCategory() !== null
                 ? []
-                : ['That product category no longer exists.'],
+                : [(string) __('requests.budget_category_gone')],
 
             BudgetScope::BUSINESS_ACTIVITY => $this->activityProblems(),
 
@@ -217,7 +216,7 @@ final class BudgetSubject
     private function activityProblems(): array
     {
         if (! ActivityRegistry::has($this->memberKey)) {
-            return ["'{$this->memberKey}' is not a kind of business this platform recognises."];
+            return [(string) __('requests.budget_activity_unknown', ['member' => $this->memberKey])];
         }
 
         $activities = CompanyBusinessActivity::query()
@@ -226,20 +225,19 @@ final class BudgetSubject
             ->all();
 
         if ($activities === []) {
-            return ['This company has not been told what kind of business it does, so a budget cannot be headed by one. Set its business profile first.'];
+            return [(string) __('requests.budget_activity_unset')];
         }
 
         if (! in_array($this->memberKey, $activities, true)) {
-            $label = ActivityRegistry::get($this->memberKey)?->label ?? $this->memberKey;
+            $activity = ActivityRegistry::get($this->memberKey);
 
-            return ["This company is not recorded as doing {$label}."];
+            return [(string) __('requests.budget_activity_of_another', [
+                'activity' => (app()->isLocale('ar') ? $activity?->labelAr : $activity?->label) ?? $this->memberKey,
+            ])];
         }
 
         if (count($activities) > 1) {
-            return [
-                'This company is recorded as doing more than one kind of business, and no imported record says which activity a sale or a journal line belongs to. '
-                .'A budget by activity would be measured against the company as a whole. Budget the company instead, or split the activities across companies.',
-            ];
+            return [(string) __('requests.budget_activity_among_several')];
         }
 
         return [];

@@ -18,6 +18,7 @@ use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -355,10 +356,11 @@ final class TaxWorkpapers
                     default => ' and divided by '.$units,
                 };
                 $published = isset($leg['list_id']);
+                $on = PeriodName::day((string) $leg['published_on'], $arabic ? 'ar' : 'en');
 
                 return ($arabic ? ($divides ? 'مقسوماً على ' : 'مضروباً في ') : ($divides ? 'divided by ' : 'multiplied by ')).$leg['rate'].$each.($arabic
-                    ? ' ('.$leg['currency'].' لكل '.($units === '1' ? '' : $units.' ').$leg['per'].($published ? '، نشرته الجهة الرسمية ليوم ' : '، نُشر ').$leg['published_on'].')'
-                    : ' ('.$leg['currency'].' for '.($units === '1' ? 'one' : $units).' '.$leg['per'].($published ? ', published by the authority for ' : ', published ').$leg['published_on'].')');
+                    ? ' ('.$leg['currency'].' لكل '.($units === '1' ? '' : $units.' ').$leg['per'].($published ? '، نشرته الجهة الرسمية ليوم ' : '، نُشر في ').$on.')'
+                    : ' ('.$leg['currency'].' for '.($units === '1' ? 'one' : $units).' '.$leg['per'].($published ? ', published by the authority for ' : ', published on ').$on.')');
             },
             $legs,
         ));

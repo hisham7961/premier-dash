@@ -43,7 +43,6 @@ final class DataQualityCoverageTest extends TestCase
         'MissingOptionalFields',
         'MissingRequiredFields',
         'OdooReconciliationDiscrepancies',
-        'SourceSchemaChanges',
         'UnresolvedCustomerRelationships',
     ];
 

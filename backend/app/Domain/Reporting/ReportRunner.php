@@ -234,7 +234,6 @@ final class ReportRunner
             ? (int) config('premier.exports.package_max_rows', 500000)
             : (int) config('premier.exports.max_rows', 100000);
         $relative = null;
-        $disk = Storage::disk(ReportExport::disk());
 
         try {
             $built = $build((string) ($meta['locale'] ?? 'en'));
@@ -322,9 +321,7 @@ final class ReportRunner
             // Asked to stop, and it stopped. Not a failure: the partial file goes, the row
             // says cancelled, and the audit trail records that a copy was started and never
             // handed over.
-            if ($relative !== null) {
-                $disk->delete($relative);
-            }
+            self::discard($relative);
 
             $export->forceFill([
                 'status' => ReportExport::CANCELLED,
@@ -340,11 +337,7 @@ final class ReportRunner
 
             return $export->fresh();
         } catch (Throwable $e) {
-            // A half-written file is not a report and must not sit in storage waiting for
-            // the pruner to notice it.
-            if ($relative !== null && $disk->exists($relative)) {
-                $disk->delete($relative);
-            }
+            self::discard($relative);
 
             $export->forceFill([
                 'status' => ReportExport::FAILED,
@@ -362,6 +355,25 @@ final class ReportRunner
             ]);
 
             throw $e;
+        }
+    }
+
+    /**
+     * A half-written file is not a report and must not sit in storage waiting for the pruner to notice it.
+     *
+     * The storage may be the very thing that failed. Then nothing is on it, and the report still has to say
+     * that it failed instead of going on being written for as long as anybody looks.
+     */
+    private static function discard(?string $relative): void
+    {
+        if ($relative === null) {
+            return;
+        }
+
+        try {
+            Storage::disk(ReportExport::disk())->delete($relative);
+        } catch (Throwable) {
+            // What made the report fail is what is told, and it is told below.
         }
     }
 }
