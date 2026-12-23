@@ -244,6 +244,8 @@ question that does not fit is refused.
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Shortest pause before this platform asks an authority's system about a filing again | 1 hour | `FilingSubmissions::ASKED_AGAIN_AFTER` | Each pause is as long as the filing has waited so far, and never shorter than this |
+| Longest such pause | 24 hours | `FilingSubmissions::ASKED_AGAIN_WITHIN` | The pauses grow no further. It is asked once in this time until there is a decision |
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
 | Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
 | Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
@@ -255,6 +257,7 @@ question that does not fit is refused.
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
+| The schemas of one layout an authority asks for, together | 8 MB | `LayoutLibrary::MOST_BYTES` | The same |
 | Documents of one period compared between two companies | 2,000 | `IntercompanyLedgers::MOST_ROWS` | No comparison is given; a shorter period is asked for |
 | Pairs of documents settled at once | 200 | `MatchDesk::MOST_AT_ONCE` | Refused with 422 |
 | Documents without a counterpart shown at once | 300 | `LeftAlone::MOST` | A shorter period shows the rest |

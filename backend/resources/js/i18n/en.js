@@ -14243,6 +14243,7 @@ export default {
                     filing_submission_recorded: 'Filing recorded as handed in',
                     filing_receipt_added: 'Receipt of a filing recorded',
                     filing_outcome_recorded: 'Answer of an authority to a filing recorded',
+                    filing_outcome_asked: 'Authority asked about a filing, no decision yet',
                     filing_sending_failed: 'Sending of a filing failed',
                     filing_address_recorded: 'Online address of an authority recorded',
                     filing_address_verified: 'Online address of an authority confirmed',

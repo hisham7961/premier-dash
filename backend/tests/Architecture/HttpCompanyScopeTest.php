@@ -206,6 +206,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/RecordSets.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
+            // Asks an authority about one filing, in the one company and the one entity it is of, and writes
+            // down what it hears. It reads no figure and answers nobody.
+            'Jobs/AskAboutFiling.php',
             // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
             // recipient and the notification centre asks again of whoever opens it.
             'Providers/Legal/CentreNotices.php',

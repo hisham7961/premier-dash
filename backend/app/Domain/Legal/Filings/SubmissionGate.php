@@ -46,7 +46,7 @@ final class SubmissionGate
     public function unmet(LegalFiling $filing, User $by): array
     {
         return array_values(array_filter([
-            ...$this->unmetByTheConnection($filing, $by),
+            ...$this->unmetByTheConnection(self::endpointFor($filing), $by),
             ...self::whyNotTheAuthoritysOwn($filing),
             ...$this->submissions->whyNotFinal($filing),
             $this->approvalOf($filing) === null ? 'sending_not_approved' : null,
@@ -61,7 +61,7 @@ final class SubmissionGate
     public function requestApproval(LegalFiling $filing, User $by): array
     {
         $problems = [
-            ...$this->unmetByTheConnection($filing, $by),
+            ...$this->unmetByTheConnection(self::endpointFor($filing), $by),
             ...self::whyNotTheAuthoritysOwn($filing),
             ...$this->submissions->whyNotFinal($filing),
         ];
@@ -156,36 +156,58 @@ final class SubmissionGate
     /**
      * Ask the authority's system what became of a filing it was handed.
      *
+     * What it answers is written down as it came. Nothing about the filing is decided here.
+     *
+     * @param  ?User  $by  nobody where this platform asks by itself. That this very document goes there was
+     *                     approved, and the address was confirmed and allowed, each by a person. Asking
+     *                     changes nothing on the other side.
      * @return array{0: bool, 1: list<string>} whether it has decided
      */
-    public function ask(LegalFilingSubmission $submission, User $by): array
+    public function ask(LegalFilingSubmission $submission, ?User $by): array
     {
-        /** @var LegalFiling $filing */
-        $filing = $submission->filing;
-        $unmet = [
-            ...$this->unmetByTheConnection($filing, $by),
-            ...($submission->channel === LegalFilingSubmission::CONNECTOR && $submission->submission_reference !== null ? [] : ['no_reference_to_ask_about']),
-        ];
+        $unmet = $this->whyNotAsked($submission, $by);
+        $endpoint = self::endpointOf($submission);
 
-        if ($unmet !== []) {
+        if ($unmet !== [] || $endpoint === null) {
             return [false, $unmet];
         }
 
-        $endpoint = self::endpointFor($filing);
-
         try {
             $answer = $this->connectors->get((string) $endpoint->connector)->outcomeOf($endpoint, (string) $submission->submission_reference);
-        } catch (Throwable) {
-            return [false, ['no_answer']];
-        }
+        } catch (Throwable $e) {
+            $this->submissions->recordSilence($submission, $e::class, $by);
 
-        if ($answer === null) {
-            return [false, []];
+            return [false, ['asked_and_not_answered']];
         }
 
         $problems = $this->submissions->recordHeard($submission, $answer, $by);
 
-        return [$problems === [], $problems];
+        return [$answer !== null && $problems === [], $problems];
+    }
+
+    /** The same by this platform itself, once its turn has come and where nobody else has taken it. */
+    public function askInTurn(LegalFilingSubmission $submission): void
+    {
+        if ($this->whyNotAsked($submission) === [] && $this->submissions->takeTurn($submission)) {
+            $this->ask($submission, null);
+        }
+    }
+
+    /**
+     * What stands in the way of asking about it: for one person, or for anybody at all.
+     *
+     * @return list<string>
+     */
+    public function whyNotAsked(LegalFilingSubmission $submission, ?User $by = null): array
+    {
+        return match (true) {
+            $submission->outcome !== null => ['outcome_already_recorded'],
+            ! $submission->wasSentFromHere() => ['not_sent_from_here'],
+            default => [
+                ...$this->unmetByTheConnection(self::endpointOf($submission), $by),
+                ...($submission->submission_reference === null ? ['no_reference_to_ask_about'] : []),
+            ],
+        };
     }
 
     public static function isOpen(): bool
@@ -203,15 +225,25 @@ final class SubmissionGate
             ->first();
     }
 
-    /** @return list<string> */
-    private function unmetByTheConnection(LegalFiling $filing, User $by): array
+    /**
+     * Where one was sent. Another address of the same authority knows nothing of it.
+     */
+    private static function endpointOf(LegalFilingSubmission $submission): ?LegalFilingEndpoint
     {
-        $endpoint = self::endpointFor($filing);
+        return LegalFilingEndpoint::query()
+            ->where('authority_id', '=', $submission->filing?->authority_id)
+            ->where('environment', '=', LegalFilingEndpoint::LIVE)
+            ->where('connector', '=', $submission->connector)
+            ->first();
+    }
 
+    /** @return list<string> */
+    private function unmetByTheConnection(?LegalFilingEndpoint $endpoint, ?User $by): array
+    {
         return array_values(array_filter([
             self::isOpen() ? null : 'sending_is_off',
             // The return is a matter of tax, and nothing leaves this centre without the permission for that.
-            $by->firstMissing([Permissions::TAX_APPROVE_RETURNS, Permissions::LEGAL_APPROVE_ACTIONS]) === null ? null : 'not_permitted',
+            $by === null || $by->firstMissing([Permissions::TAX_APPROVE_RETURNS, Permissions::LEGAL_APPROVE_ACTIONS]) === null ? null : 'not_permitted',
             $endpoint === null ? 'no_endpoint' : null,
             $endpoint !== null && ! $endpoint->isVerified() ? 'endpoint_not_verified' : null,
             $endpoint !== null && ! $endpoint->hostIsApproved() ? 'host_not_approved' : null,

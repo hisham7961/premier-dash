@@ -11,7 +11,6 @@ use App\Domain\Legal\Capabilities\PlaceSupport;
 use App\Domain\Legal\Capabilities\Prerequisite;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Filings\FilingChecks;
-use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
@@ -19,7 +18,6 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
 use App\Models\LegalFiling;
-use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalOfficerStep;
@@ -27,7 +25,6 @@ use App\Models\LegalTaxonomy;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
 use Tests\Support\StandInConnector;
@@ -295,19 +292,6 @@ final class InventedFormsProveNothingTest extends TestCase
         $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission->id.'/outcome', [
             'outcome' => 'accepted', 'outcome_on' => '2026-12-10', 'source' => 'authority_evidence', 'document_id' => $answer->id,
         ])->assertOk();
-    }
-
-    /** Everything a sending needs but the filing: turned on, an address that was confirmed, and a stand-in for a connection. */
-    private function connected(): TestResponse
-    {
-        config(['premier.legal.external_submission' => true]);
-        app(FilingConnectors::class)->register('standin', StandInConnector::class);
-        $url = '/api/v1/legal/filing-connections';
-        $this->callAs($this->owner, 'POST', $url, ['authority_id' => $this->authority->id, 'connector' => 'standin', 'url' => 'https://portal.example.com/file', 'environment' => 'live'])->assertCreated();
-        $endpoint = LegalFilingEndpoint::query()->sole();
-        $this->callAs($this->owner, 'POST', $url.'/'.$endpoint->id.'/verification', ['verified_from' => 'The authority\'s own developer page'])->assertOk();
-
-        return $this->callAs($this->owner, 'POST', $url.'/'.$endpoint->id.'/permission')->assertOk();
     }
 
     /** What the officer's last turn says of its step over filings. */

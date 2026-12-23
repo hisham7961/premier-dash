@@ -14917,6 +14917,7 @@ export default {
                     filing_submission_recorded: 'سُجّل تقديم إقرار',
                     filing_receipt_added: 'سُجّل إيصال إقرار',
                     filing_outcome_recorded: 'سُجّل رد جهة رسمية على إقرار',
+                    filing_outcome_asked: 'سُئلت جهة رسمية عن إقرار ولم يصل قرار بعد',
                     filing_sending_failed: 'تعذّر إرسال إقرار',
                     filing_address_recorded: 'سُجّل عنوان إلكتروني لجهة رسمية',
                     filing_address_verified: 'أُكّد عنوان إلكتروني لجهة رسمية',

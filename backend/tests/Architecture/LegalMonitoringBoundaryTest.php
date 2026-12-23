@@ -141,6 +141,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
      * @var array<string, string> the job, and the command that queues it anew
      */
     private const COMES_ROUND_AGAIN = [
+        'AskAboutFiling' => 'AskAboutFilings',
         'EscalateGuardrailHold' => 'EscalateGuardrailHolds',
         'KeepComplianceRegisters' => 'KeepComplianceRegisters',
         'RecheckApprovedClose' => 'RecheckApprovedCloses',

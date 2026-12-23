@@ -129,6 +129,20 @@ return [
         'whose' => ':what, for :whose, asked for on :on.',
         'law' => ':what. Asked for on :on.',
     ],
+    'notice_filing' => [
+        'accepted' => [
+            'title' => 'An authority accepted a filing',
+            'body' => ':whose: :what, for :period. The decision is dated :on.',
+        ],
+        'rejected' => [
+            'title' => 'An authority rejected a filing',
+            'body' => ':whose: :what, for :period. The decision is dated :on. The reason given is on the page of the filing.',
+        ],
+        'not_understood' => [
+            'title' => 'An answer about a filing has to be read',
+            'body' => ':whose: :what, for :period. The authority\'s system answered something this platform cannot take for a decision. No decision is recorded.',
+        ],
+    ],
     'notice_source' => [
         'overdue' => 'An official source was not read in time',
         'out_of_reach' => 'An official source cannot be read',
