@@ -69,7 +69,7 @@ final readonly class EntityActs
     public function all(iterable $acts): array
     {
         $acts = LegalGovernanceAct::query()->getModel()->newCollection([...$acts])
-            ->load(['registrations.evidenceDocument']);
+            ->load(['registrations.evidenceDocument.'.LegalDocument::FILED_UNDER]);
         $approvals = self::askedFor($acts->toBase());
         $papers = $this->papersOf($acts->toBase());
         // Of a dividend, what is on record as paid and what is not, so that a list says where each one stands.
@@ -509,6 +509,7 @@ final readonly class EntityActs
         return $ids->isEmpty() ? collect() : LegalDocument::query()
             ->whereIn('legal_entity_id', $acts->pluck('legal_entity_id')->unique()->all())
             ->whereKey($ids->all())
+            ->with(LegalDocument::FILED_UNDER)
             ->get()->toBase()
             ->keyBy('id');
     }

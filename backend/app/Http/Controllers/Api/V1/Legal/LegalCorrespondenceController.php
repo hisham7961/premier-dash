@@ -131,7 +131,7 @@ final class LegalCorrespondenceController extends Controller
 
         // An answer to a letter about a report of harm is about that report too.
         $answered = $data['direction'] === CorrespondenceVocabulary::OUTGOING && isset($data['replies_to_id'])
-            ? LegalCorrespondence::query()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
+            ? LegalCorrespondence::query()->openToWhoeverAsks()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
             : null;
 
         if ($answered instanceof LegalCorrespondence) {

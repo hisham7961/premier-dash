@@ -10,6 +10,7 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Answer\Block;
 use App\Domain\Ai\Chat\Conversations;
 use App\Domain\Ai\Chat\ReadScope;
+use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\Definitions\LegalWorkpaperPackTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
@@ -86,9 +87,9 @@ final class NothingKeptOutlivesAccessTest extends TestCase
 
     /**
      * Lookups that read by who is asking and tell nobody more of the records for it: the names of figures and
-     * of reports, and whether a pack is offered, which is asked for again where it is made.
+     * of reports, and whether a pack or a draft is offered, which is asked for again where it is made.
      */
-    private const OPENS_NOTHING = [MetricCatalogueTool::class, ReportCatalogueTool::class, LegalWorkpaperPackTool::class];
+    private const OPENS_NOTHING = [MetricCatalogueTool::class, ReportCatalogueTool::class, LegalWorkpaperPackTool::class, LegalContractDraftTool::class];
 
     private Company $company;
 

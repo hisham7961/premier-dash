@@ -88,11 +88,14 @@ final readonly class TwoSides
         ];
     }
 
-    /** A paper in the other side's file. Asked for only once {@see self::open()} has said it is open. */
+    /**
+     * A paper in the other side's file that this reader could open there. Asked for only once
+     * {@see self::open()} has said that the two are open to each other.
+     */
     public function document(int $theirEntity, int $id): ?LegalDocument
     {
         return ! $this->entities->isGranted($theirEntity) ? null : LegalDocument::query()->withoutLegalEntityScope()
-            ->where('legal_entity_id', $theirEntity)->find($id);
+            ->openToWhoeverAsks()->where('legal_entity_id', $theirEntity)->find($id);
     }
 
     /**

@@ -468,6 +468,11 @@ final class DocumentReadings
 
     private function propose(LegalDocument $document, LegalDocumentExtraction $extraction): void
     {
+        // Nobody has agreed to the words of a draft, so there is no date and no duty to take from them.
+        if ($document->isADraft()) {
+            return;
+        }
+
         $text = $extraction->asText();
         $category = (string) $document->classification;
 

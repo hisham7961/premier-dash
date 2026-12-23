@@ -65,6 +65,7 @@ final class Promotion
             evidenceDocumentId: $ready['proof']->evidence_document_id,
             causedByActId: $ready['act']?->id,
             dateField: 'effective_on',
+            paperIsOnRecord: true,
         );
 
         return $this->identity->change($entityId, [

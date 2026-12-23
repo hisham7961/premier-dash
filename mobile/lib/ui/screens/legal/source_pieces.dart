@@ -535,6 +535,7 @@ class TextScreen extends StatelessWidget {
             if (copy['is_intact'] == false) strings('legal.source.altered'),
             if (copy['addresses_an_assistant'] == true) strings('legal.source.aimed'),
             if (copy['truncated'] == true) strings('legal.source.cut'),
+            ?picturesIn(strings, copy),
           ];
           final head = [
             Semantics(

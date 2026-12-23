@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 89 |
-| `implemented` | 374 |
+| `partial` | 82 |
+| `implemented` | 381 |
 | `tested` | 211 |
 | `verified` | 252 |
 | `externally blocked` | 6 |
@@ -53,13 +53,13 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 20 | 44 | 40 | 31 | — | 135 |
 | M2 | — | 6 | 34 | 27 | 12 | 4 | 83 |
-| M3 | — | 19 | 44 | 25 | 19 | 1 | 108 |
+| M3 | — | 14 | 49 | 25 | 19 | 1 | 108 |
 | M4 | 1 | 13 | 30 | 39 | 33 | — | 116 |
 | M5 | — | 7 | 9 | 13 | 67 | — | 96 |
-| M6 | — | 3 | 26 | 49 | 14 | — | 92 |
+| M6 | — | 2 | 27 | 49 | 14 | — | 92 |
 | M7 | — | 7 | 38 | 2 | 35 | — | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
-| M9 | 2 | 6 | 25 | 1 | 25 | — | 59 |
+| M9 | 2 | 5 | 26 | 1 | 25 | — | 59 |
 | M10 | — | 6 | 61 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**58** now `partial`, **368** now `implemented`, **211** now `tested`, **252** now `verified` — 889 of 935 sub-capabilities.
+**52** now `partial`, **375** now `implemented`, **211** now `tested`, **252** now `verified` — 890 of 935 sub-capabilities.
 
 ## Index
 
@@ -478,7 +478,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 4 | 18 | 9 | 1 |
+| 3 | 19 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -512,7 +512,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.28` | M8 | `implemented` ⟵ | Deliver AI executive collaboration on the existing assistant surface — the existing specialist registry server-side and the existing Ask/Answer components client-side — with no second assistant, chat renderer or conversation store. |
 | `R2.29` | M4 | `implemented` ⟵ | Produce legal and compliance reports, filing drafts and audit packages through the existing reporting engine and export lifecycle — one definition registry, one column/renderer path for screen and file, the existing export record, token download, provenance block and retention — with no second export pipeline. |
 | `R2.30` | M4 | `partial` | Diagnose legal readiness — missing evidence, source coverage gaps, reconciliation differences — as checks registered in the existing Data Quality Center rather than a second diagnostics engine, each with a bilingual remediation. |
-| `R2.31` | M6 | `partial` | Express tax and legal liabilities, their timing and estimated compliance or legal cost through the existing Cash Flow Forecast, What-if and budget engines, with no second forecasting or scenario engine in a legal module. |
+| `R2.31` | M6 | `implemented` ⟵ | Express tax and legal liabilities, their timing and estimated compliance or legal cost through the existing Cash Flow Forecast, What-if and budget engines, with no second forecasting or scenario engine in a legal module. |
 | `R2.32` | M9 | `implemented` ⟵ | Build the Control Tower and every legal screen from the existing Dashboard Builder, global design system components and mobile navigation — shared widget, chart, status, table and modal primitives — with no second widget registry, chart library or mobile shell. |
 
 <details>
@@ -894,15 +894,15 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* Registry and its coverage guard exist; no legal check is registered.
 
-**`R2.31` — M6 · `partial`**
+**`R2.31` — M6 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A legal cost forecast and a tax-liability timing line are produced by the existing cash-flow/what-if engines from legal inputs; a legal scenario is stored as a definition with a version that is revalidated on read, as WhatIfScenario does; no second forecast table or scenario evaluator appears.
 
-*Evidence.* The cash statement (app/Domain/Intelligence/CashFlow/CashFlowEngine.php) carries the taxes still to pay (Providers/Legal/TaxDueInCash.php) and the legal costs agreed and not paid (Providers/Legal/LegalCostsInCash.php). A legal scenario is a row of what_if_scenarios with its version, checked again when it is read (app/Domain/Legal/Simulation/LegalScenarioLibrary.php).
+*Evidence.* The cash statement (app/Domain/Intelligence/CashFlow/CashFlowEngine.php) carries the taxes still to pay (Providers/Legal/TaxDueInCash.php) and the legal costs agreed and not paid (Providers/Legal/LegalCostsInCash.php). A legal scenario is a row of what_if_scenarios with its version, checked again when it is read (app/Domain/Legal/Simulation/LegalScenarioLibrary.php). A budget for legal and compliance costs is one of the budget engine there already was (app/Domain/Budgeting/BudgetProgress.php, app/Domain/Budgeting/BudgetSubject.php): legal and compliance costs are a kind of expense the owner gives accounts to like the other kinds (app/Domain/Business/ExpenseCategory.php, pages/admin/AccountCategoriesPage.vue), so what was spent comes from the books alone. `GET legal/entities/{entity}/cost-budget` (app/Http/Support/LegalCostBudget.php) sets it beside the budget of each company that keeps books for the entity, and says apart from it, never added, what the register of legal costs and fines still expects by the end of the year. Without an account given it says so and shows no nought. Web: components/legal/compliance/panels/CostBudget.vue on the page of legal costs, and pages/BudgetsPage.vue. Phone: lib/ui/screens/legal/compliance_budget.dart and lib/ui/screens/budgets_screen.dart. The tests named here that came with this have not been run.
 
-*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in`, `neither_simulator_writes_over_a_question_saved_in_the_other`
-
-*Remaining.* [S1.10] No budget can be set for legal or compliance costs, and their forecast stands beside no budget. [S31.15] Nobody can set a budget for legal or compliance costs and see what was spent against it
+*Tests.* `a_tax_worked_out_from_the_rules_is_assumed_and_leaves_the_recorded_balance_alone`, `there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in`, `neither_simulator_writes_over_a_question_saved_in_the_other`, `what_was_spent_is_what_the_books_say_and_what_is_owed_stands_apart_from_it`, `without_an_account_given_to_the_kind_what_was_spent_is_unknown_and_not_nought`, `an_account_two_companies_share_counts_for_each_with_what_it_booked_itself`, `what_is_owed_is_told_to_whoever_may_see_legal_amounts_and_to_nobody_else`, `books_a_reader_was_not_given_are_counted_and_not_shown`, `another_companys_budget_is_an_address_nobody_has_and_none_can_be_set_for_it`, `setting_it_takes_the_permission_and_leaves_a_trail`
 
 *Notes.* Engines exist and are named in the §2 reuse table for 'tax/legal liabilities, timing, estimated compliance costs and legal scenarios'; nothing legal feeds them. The uncommitted LEGAL_VIEW_FINANCIAL_EXPOSURE key already names 'the legal cost forecast' (Permissions.php:351). M6 lists the legal cost forecast.
 
@@ -1317,7 +1317,7 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 2 | 20 | 4 |
+| 1 | 21 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -1344,7 +1344,7 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 | `R4.21` | M1 | `tested` ⟵ | Extend the existing shared Metric value object with a range (low/high) representation carrying its own basis sentence, so that an estimate expressed as a band is a first-class state beside ok/estimated/unavailable, without introducing a second money value object. |
 | `R4.22` | M3 | `implemented` ⟵ | Preserve currency, date and conversion basis on every monetary indicator: group roll-ups convert through the shared converter, state the reporting currency, the as-of date and the conversion basis (which rate date, and its age), and report the figure unavailable with a reason when a rate is missing rather than publishing a silently short total. |
 | `R4.23` | M3 | `partial` ⟵ | Make every Control Tower indicator open a drill path through group → country/jurisdiction → company → obligation → document/evidence → financial transaction → legal source, where each level is a route that revalidates permission on arrival and preserves the company, jurisdiction, as-of date and return-navigation context. |
-| `R4.24` | M3 | `partial` ⟵ | Have every indicator name the jurisdiction(s), the obligations, the evidence records, the related financial transactions and the exact rule version it was computed from, and where the reader lacks permission for one of those references return an explicit withheld marker rather than silently omitting the key. |
+| `R4.24` | M3 | `implemented` ⟵ | Have every indicator name the jurisdiction(s), the obligations, the evidence records, the related financial transactions and the exact rule version it was computed from, and where the reader lacks permission for one of those references return an explicit withheld marker rather than silently omitting the key. |
 | `R4.25` | M9 | `implemented` ⟵ | Render the Control Tower as the landing view of the single Legal & Compliance Center in Vue, showing all seventeen indicators with their state, coverage and drill affordances, in Arabic RTL and English LTR, in light, dark and system themes, with status chips that always print the word and an explicit unknown state for every uncomputable figure. |
 | `R4.26` | M9 | `implemented` ⟵ | Render a Flutter Control Tower screen with the same indicators as the web tower, every figure arriving already computed from the server, the states kept visibly apart (confirmed, estimated, unknown, healthy) with unknown never drawn as compliant, and no legal arithmetic, score or deadline resolved on the device. |
 
@@ -1647,23 +1647,23 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 *Acceptance.* Legal targets (obligation, evidence/document, rule version, case, filing) are registered in the single DrilldownRegistry with each target named by a metric or report definition, docs/v3/DRILLDOWN_ARCHITECTURE.md's count and id list are updated, and a navigation test walks group→country→company→obligation→document→transaction→source asserting scope and return context survive each hop.
 
-*Evidence.* Duties, papers, rule versions, cases and filings are targets of the one registry (app/Domain/Navigation/DrilldownRegistry.php), each named by a report; docs/v3/DRILLDOWN_ARCHITECTURE.md lists all seventeen. From the tower a reader opens the company, its duties, the duty, its paper and the source on both clients, with company, place and day kept and the way back above the title.
+*Evidence.* Duties, papers, rule versions, cases and filings are targets of the one registry (app/Domain/Navigation/DrilldownRegistry.php), each named by a report; docs/v3/DRILLDOWN_ARCHITECTURE.md lists all seventeen. From the tower a reader opens the company, its duties, the duty, its paper and the source on both clients, with company, place and day kept and the way back above the title. An amount of the tower (tax estimated, tax recorded, penalties, costs) opens into what it is made of, one company at a time: `GET legal/entities/{entity}/amounts/{amount}` (app/Domain/Legal/Tower/MadeOf.php, app/Http/Support/AmountInWords.php) reads the parts from the engines and the days the figure itself comes from, counts what is left out, and names for each part the duties, tax entries, rule versions and papers it rests on with the page each is read on. Web: components/legal/tower/AmountParts.vue under each company's amount on the tower (components/legal/tower/AmountRows.vue); on the company's own page its taxes lead to their lines (components/legal/entity/StandingPart.vue). Phone: lib/ui/screens/legal/amount_parts_screen.dart from the tower, and from the company to the lines of its taxes (lib/ui/screens/legal/entities_screen.dart). The evidence of a duty opens its paper, and a payment named as proof leads to the entry for whoever may open it (app/Http/Support/EvidenceTargets.php, app/Domain/Legal/Obligations/DutyTransactions.php, components/legal/duty/EvidencePiece.vue, lib/ui/screens/legal/duty_evidence.dart). The tests named here that came with this have not been run.
 
-*Tests.* `every_report_that_offers_a_drilldown_names_the_same_target_a_metric_would`, `every_target_opens_a_route_that_exists`, `every_target_names_the_permission_its_route_actually_enforces`, `the_architecture_document_names_every_registered_target`
+*Tests.* `every_report_that_offers_a_drilldown_names_the_same_target_a_metric_would`, `every_target_opens_a_route_that_exists`, `every_target_names_the_permission_its_route_actually_enforces`, `the_architecture_document_names_every_registered_target`, `the_parts_come_to_what_the_tower_shows_of_the_company`, `a_part_names_the_records_it_rests_on_and_the_page_each_is_read_on`, `what_a_part_of_the_centre_that_is_off_keeps_is_not_opened_from_the_side`, `a_paper_on_file_is_chosen_as_evidence_checked_against_its_hash_and_linked_to_the_duty`, `a_payment_is_named_only_from_the_books_of_the_dutys_own_companies_and_by_whoever_may_open_it`
 
-*Remaining.* [S1.4] From a duty nobody can open the paper that proves it. [S1.5] The tower's amounts (tax estimated and recorded, penalties, costs) lead only to the company's record page, which shows the same sums with no link.
+*Remaining.* [S1.4] From a duty nobody can open the paper that proves it.
 
 *Notes.* Verified: backend/app/Domain/Navigation/DrilldownRegistry.php holds exactly 12 targets (orders, subscriptions, invoices, payments, customers, suppliers, products, purchase-orders, deliveries, returns, stock, ledger-lines) and none names an obligation, entity, filing, risk or document — ledger-lines / invoices / payments are the existing 'relevant transaction' evidence links to reuse. DrilldownRegistryTest::no_target_is_registered_that_nothing_opens() means a new target must be named by a metric or ReportDefinition in the same commit. The return-context half is absent on the web: `breadcrumb` returns zero matches in resources/js, there is no meta.parent and no router.afterEach; the scope half already survives because stores/filters.js is global, though it has no jurisdiction or as-of field today.
 
-**`R4.24` — M3 · `partial`**
+**`R4.24` — M3 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A test asserts every indicator in the payload carries the five reference keys, and that a reader lacking the tax or evidence permission receives a withheld marker for that reference (with the same message whatever the reason) instead of a missing key or an unexplained shorter list.
 
-*Evidence.* app/Domain/Legal/Tower/References.php puts the five references (places, duties, evidence, transactions, rule versions) on every figure, each named, none, or withheld in the same words whatever the reason.
+*Evidence.* app/Domain/Legal/Tower/References.php puts the five references (places, duties, evidence, transactions, rule versions) on every figure, each named, none, or withheld in the same words whatever the reason. Both clients read them now: an amount of the tower opens into its parts, and each part carries the same five with names, dates and the page each is read on (app/Domain/Legal/Tower/MadeOf.php, app/Http/Support/AmountInWords.php; components/legal/tower/AmountParts.vue; lib/ui/screens/legal/amount_parts_screen.dart). An amount a reader may not see has no parts, a name they may not see is said to be withheld, and a company they were not given is an address nobody has. The tests named here that came with this have not been run.
 
-*Remaining.* [S1.5] The tower's amounts (tax estimated and recorded, penalties, costs) lead only to the company's record page, which shows the same sums with no link.
+*Tests.* `every_figure_names_what_it_rests_on_and_what_is_withheld_is_withheld_in_one_sentence`, `a_part_names_the_records_it_rests_on_and_the_page_each_is_read_on`, `an_amount_somebody_may_not_see_has_no_parts_and_a_name_they_may_not_see_is_not_given`, `an_amount_of_a_company_the_reader_was_not_given_is_an_address_nobody_has`, `several_penalties_of_which_one_applies_are_one_part_that_names_them_all`
 
 *Notes.* Reuse the existing write-time/read-time authorisation pattern — store company_ids, connection_ids and required_permissions on the artifact row and re-check all three on read, with a deliberately identical withholding message whatever the reason, because distinguishing 'you lost the company' from 'you lost the permission' is itself a disclosure. MetricContext has no jurisdiction axis: `grep -rn 'jurisdiction|sub_jurisdiction'` over app/Domain returns only Sync mappers writing partner country_code, and DimensionRegistry's `country` is the CUSTOMER's country, not the reporting entity's jurisdiction. Rule versioning is owner §7, milestone M2.
 
@@ -8295,7 +8295,7 @@ Owner §22 asks for one secure, intelligent legal document centre covering twelv
 
 *Acceptance.* A PNG and a scanned PDF upload reach state extracted with the extractor name and version recorded in summary; a separate test proves that when the extractor returns nothing the row stays no_text_layer and no text is claimed.
 
-*Evidence.* Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked, a page that gave nothing or was not got through is named, and a law is never read from a picture. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built.
+*Evidence.* Photographs and scans are read in Arabic and English on the server itself. app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php stands behind the contract TextRecognition: Tesseract reads, and `pdftoppm` draws the pages of a PDF and of a photograph first. Each program runs without a shell, in an empty folder that is removed, with none of the platform's settings and keys, and with a limit on pages, time and memory (app/Domain/Ai/Attachments/Recognition/BoundedProgram.php). It is on wherever the programs and both languages answer. infrastructure/Dockerfile installs them, DEPLOYMENT.md names the three packages a host installs, and TEXT_RECOGNITION=false switches it off. A reading names engine and version and how sure it was of each page, on the web (components/PageCertainty.vue), on the phone (mobile/lib/ui/widgets/page_certainty.dart) and to a model. A figure the engine was not sure of is left out and marked. One written ٠ to ٩ is never given, because the engine knows two of these ten signs, and the file says that some may be missing without a mark. A page that gave nothing or was not got through is named, and a law is never read from a picture: where a page of it is one, its text names that page. The words go the way of extracted text: quoted, not trusted, proposals only. Scans kept unread from before are read by app/Console/Commands/ReadScans.php (`premier:read-scans`). Tried on this machine with Tesseract 5.3.4 on invented pages in both languages. The image with the new packages was not built.
 
 *Tests.* `a_picture_is_kept_and_said_not_to_have_been_read`, `a_picture_is_read_once_an_engine_is_connected_and_the_engine_is_named`, `an_engine_that_finds_nothing_does_not_turn_a_picture_into_an_empty_document`, `a_figure_is_given_only_where_the_engine_was_sure_of_it`, `a_program_is_given_no_key_of_ours_and_no_more_time_and_memory_than_it_may_have`, `what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page`, `a_figure_that_was_left_out_is_not_made_up_for_by_the_next_one`, `no_copy_is_made_from_a_paper_with_a_page_nobody_read_and_the_others_carry_a_warning`, `a_model_is_told_which_words_came_out_of_a_picture_and_what_nobody_read`, `the_text_of_a_law_is_never_taken_from_a_picture`, `scans_kept_unread_are_read_once_there_is_an_engine_and_not_while_a_scan_for_malware_holds_them`
 
@@ -9192,9 +9192,9 @@ Owner §24 asks for nineteen named compliance modules to be added inside the one
 
 *Acceptance.* A contracts route per company; a renewal/expiry view feeding the legal calendar; extracted obligations each carrying a page or section citation and a confidence, with a review flag that blocks use of an unreviewed critical value.
 
-*Evidence.* A contract names the other party, its type, value, days, notice, renewal and governing law, rests on its document, and does not count until somebody other than whoever recorded it approves it. A duty read out of a contract by a machine carries its passage and how sure the reading was, and nothing relies on it until a person confirms it. Seen on the running application: a lease awaiting its decision, a duty marked "Read from a document by a machine and not confirmed by a person", and the last day to give notice on the list of what is due. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the last day to give notice and the end of the lease were seen, and a duty without a day was listed as having none. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run.
+*Evidence.* A contract names the other party, its type, value, days, notice, renewal and governing law, rests on its document, and does not count until somebody other than whoever recorded it approves it. A duty read out of a contract by a machine carries its passage and how sure the reading was, and nothing relies on it until a person confirms it. Seen on the running application: a lease awaiting its decision, a duty marked "Read from a document by a machine and not confirmed by a person", and the last day to give notice on the list of what is due. Its dates reach the legal calendar through app/Domain/Legal/Calendar/Dates/ModuleDates.php, each leading to its own page, where the last day to give notice and the end of the lease were seen, and a duty without a day was listed as having none. An entity on no Odoo company is told like every other: whoever was let into it hears of the day (app/Domain/Notifications/Detectors/ComplianceDateDetector.php). This was tried over filled data by hand, and its test is written and not run. What was read in a contract's paper stands beside its entry with the words it was read from: its days, its renewal and each duty. A person takes each one over or leaves it out, and either is on record with their name (app/Domain/Legal/Modules/Records/PaperReadings.php; on the web components/legal/compliance/ReadInItsPaper.vue, on the phone lib/ui/screens/legal/compliance_paper.dart). A passage typed with an obligation stays through every change and every new version, and is shown to whoever may read the names in it (app/Domain/Legal/Modules/Records/ComplianceRecords.php). This part was read in the code and not tried here.
 
-*Tests.* `a_date_read_by_a_machine_is_not_relied_on_until_a_person_confirms_it`, `whoever_asks_for_a_decision_cannot_give_it`, `money_says_it_is_withheld_and_is_not_a_nought`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`, `a_closed_area_keeps_its_name_and_a_neighbour_is_not_on_it`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`
+*Tests.* `a_date_read_by_a_machine_is_not_relied_on_until_a_person_confirms_it`, `whoever_asks_for_a_decision_cannot_give_it`, `money_says_it_is_withheld_and_is_not_a_nought`, `what_each_area_has_to_meet_is_on_the_calendar_and_leads_to_its_own_page`, `a_day_that_passed_stays_until_it_is_met_and_an_entry_without_one_says_so`, `a_closed_area_keeps_its_name_and_a_neighbour_is_not_on_it`, `the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it`, `a_duty_taken_over_keeps_the_words_it_was_read_from_through_every_version`, `a_passage_typed_by_hand_is_kept_and_shown_only_to_whoever_may_read_the_names_in_it`
 
 *Remaining.* [S22.6] For an obligation of a contract both clients ask for 'The passage it was read from'. [S22.7] Nothing carries what was read from a contract's paper into the contract's entry
 
@@ -11531,7 +11531,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 | `partial` | `implemented` | `tested` |
 |---|---|---|
-| 3 | 19 | 4 |
+| 2 | 20 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11559,7 +11559,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.22` | M8 | `implemented` ⟵ | Register the AI Chief Legal & Compliance Officer as one profile in the existing agent registry with typed read-only tools declaring their privacy ceiling, answering through the existing orchestrator, gateway, routing, privacy layer, budget ledger and conversation store, with no second AI gateway, orchestrator, masking layer or conversation/document store. |
 | `R31.23` | M8 | `implemented` ⟵ | Add legal and compliance evaluation cases to the existing AI benchmark corpus and its categories and measures, so CLCO answer quality, citation discipline and privacy compliance are scored by the machinery that already scores the other specialists, rather than a separate legal evaluation harness. |
 | `R31.24` | M9 | `implemented` ⟵ | Render the Global Legal Control Tower and any authorised legal widget on shared dashboards through the existing dashboard builder, widget catalogue, renderer and chart components, adding legal widget kinds to the existing catalogue rather than a legal-only dashboard engine. |
-| `R31.25` | M9 | `partial` ⟵ | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
+| `R31.25` | M9 | `implemented` ⟵ | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
 | `R31.26` | M10 | `implemented` ⟵ | Publish an updated Odoo compatibility matrix covering, per transport, which Odoo series, editions, hosting types and custom-domain configurations the platform has actually been run against plus which legal source modes depend on each, and show that V4 regresses none of the approved V3 integration. |
 
 <details>
@@ -11877,17 +11877,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Reuse targets: backend/app/Domain/Dashboards/ (DashboardLayout.php, DashboardRenderer.php, DashboardTemplates.php, WidgetKind.php, InvalidWidget.php), app/Models/Dashboard.php, migration 2026_12_23_090000_let_the_owner_build_their_own_dashboards.php, and the web six-state block, one-table component and figure-rendering honesty rules described in the Vue area of the inventory. The Vue shell has no legal route or sidebar entry yet (grep for 'legal' under backend/resources/js hits only CompaniesPage.vue and SettingsPage.vue).
 
-**`R31.25` — M9 · `partial`**
+**`R31.25` — M9 · `implemented`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Existing routes and deep links resolve unchanged or via a compatibility redirect, legal targets are registered in app/Domain/Navigation/DrilldownRegistry.php and asserted by tests/Architecture/DrilldownRegistryTest.php, the full web and Flutter regression suites pass, and exactly one main-menu legal entry exists in SideNav.vue.
 
-*Evidence.* The old tax address leads to the page in the centre (resources/js/router.js), five legal targets are in the one registry of what opens what (app/Domain/Navigation/DrilldownRegistry.php), and the main menu has one legal entry (resources/js/components/SideNav.vue).
+*Evidence.* The old tax address leads to the page in the centre (resources/js/router.js), five legal targets are in the one registry of what opens what (app/Domain/Navigation/DrilldownRegistry.php), and the main menu has one legal entry (resources/js/components/SideNav.vue). That entry is there for whoever may open any page of the center. It leads to the overview, and somebody who may not open that but keeps the tax settings is led to those, as before the center (`leadsTo` in components/SideNav.vue and `wayIntoTheCenter` in lib/legalModules.js; lib/ui/screens/shell_screen.dart and lib/ui/screens/legal/legal_modules.dart on the phone). Nobody is offered an entry that would refuse them. The tests named here that came with this have not been run.
 
-*Tests.* `every_target_opens_a_route_that_exists`, `every redirect lands on a route that exists and declares its own requirement`, `the main navigation has one way in, and no second place for tax or audit work`, `the_migrated_tax_routes_keep_their_own_gate`
-
-*Remaining.* [S31.16] Somebody who holds admin.manage_settings and admin.view without legal.view no longer has any way in the menu to the tax settings they had
+*Tests.* `every_target_opens_a_route_that_exists`, `every redirect lands on a route that exists and declares its own requirement`, `the main navigation has one way in, and no second place for tax or audit work`, `the_migrated_tax_routes_keep_their_own_gate`, `the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs`, `the one entry of the main menu leads to the first page its reader may open`, `whoever may read the tax settings alone is led to them by the same entry`
 
 *Notes.* The single-entry rule itself is owner §35's and is catalogued there; what belongs to §31 is that reuse must not cost an existing feature. Reuse targets: backend/app/Domain/Navigation/DrilldownRegistry.php and DrilldownTarget.php (12 targets today), backend/resources/js/components/SideNav.vue, and the single global permission beforeEach guard described in the Vue area. Existing tax routes keep finance.view_tax deliberately — routes/api.php records that re-gating a screen a reader already holds would be a silent revocation dressed as a reorganisation.
 
@@ -13036,25 +13034,25 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 6 | 16 | 2 |
+| 1 | 2 | 20 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R35.1` | M3 | `partial` ⟵ | The Vue sidebar gains exactly one legal destination — `{ to: '/legal', label: t('nav.legal'), icon: …, permission: 'legal.view' }` — added to the existing `groups` array in SideNav.vue, and no second legal, tax or compliance link is added to the main sidebar. |
+| `R35.1` | M3 | `implemented` ⟵ | The Vue sidebar gains exactly one legal destination — `{ to: '/legal', label: t('nav.legal'), icon: …, permission: 'legal.view' }` — added to the existing `groups` array in SideNav.vue, and no second legal, tax or compliance link is added to the main sidebar. |
 | `R35.2` | M3 | `implemented` ⟵ | The `/legal` route's landing view is the Global Legal Control Tower — opening the centre with no sub-route selected renders the Control Tower, not a blank shell or a module list. |
 | `R35.3` | M3 | `tested` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
-| `R35.4` | M3 | `partial` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
+| `R35.4` | M3 | `implemented` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
 | `R35.5` | M9 | `partial` ⟵ | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
 | `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
 | `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
 | `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
 | `R35.9` | M9 | `implemented` ⟵ | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
-| `R35.11` | M3 | `partial` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
+| `R35.11` | M3 | `implemented` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
 | `R35.12` | M3 | `implemented` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
 | `R35.13` | M9 | `implemented` ⟵ | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
 | `R35.14` | M9 | `implemented` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
-| `R35.15` | M3 | `partial` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
+| `R35.15` | M3 | `implemented` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
 | `R35.18` | M9 | `implemented` ⟵ | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
@@ -13069,17 +13067,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 <details>
 <summary>Acceptance and evidence for §35</summary>
 
-**`R35.1` — M3 · `partial`**
+**`R35.1` — M3 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* A test (e.g. resources/js/lib/layout.test.mjs extended, or a new legalCenterNavigation.test.mjs) reads SideNav.vue's source and asserts exactly one item whose `to` starts with `/legal`, and that no other sidebar item matches the legal/compliance/obligation/jurisdiction/filing vocabulary; the entry is absent (not disabled) for a reader without `legal.view`.
 
-*Evidence.* backend/resources/js/components/SideNav.vue:83 holds exactly `{ to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' }` inside the existing groups computed array (:27), as a groupCompliance group of one. No second legal, tax or compliance link survives anywhere in the array — the admin group has no /admin/tax (it redirects at router.js:215) and /admin/thresholds is inventory, /admin/audit is the audit log. The test at backend/resources/js/lib/layout.test.mjs:159 asserts the nav regex, that the count of occurrences of "to: '/legal" in SideNav.vue is exactly 1, and that the admin group no longer links to the tax screen. I EXECUTED it with `node --test` and it passed (26/26 in that run).
+*Evidence.* The list of the main menu (`menuOf` in components/SideNav.vue) holds one legal entry, /legal, in a group of its own under the overview, and no second link to law, tax, filings or audits. It carries the name the owner gave it, "Legal & Compliance Center" and «مركز الشؤون القانونية والامتثال» (i18n/en.js, i18n/ar.js; lib/l10n/strings.dart). No bar of either client carries the entry, so there is no short form of it. The phone has the same one row (lib/ui/screens/shell_screen.dart). The tests named here that came with this have not been run.
 
-*Tests.* `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`
-
-*Remaining.* [S31.17] The main menu calls it 'Legal & Compliance' and 'القانون والامتثال' on both clients.
+*Tests.* `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`, `the main navigation has one way in, and no second place for tax or audit work`, `the one entry of the main menu is there for whoever may open any page of the center, and leads to one of theirs`
 
 *Notes.* The permission key already exists: backend/app/Domain/Access/Permissions.php:320 `LEGAL_VIEW = 'legal.view'` (uncommitted M1 work), with a grant migration at backend/database/migrations/2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php. SideNav.vue's `groups` computed is a hardcoded array with no nesting, no collapse and no badge slot; `visibleGroups` already filters by `auth.can(item.permission)`. Group legends render as `t('nav.' + group.key)`, so a new group key needs `nav.<key>` in both dictionaries.
 
@@ -13107,17 +13103,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* `grep -n 'children:' backend/resources/js/router.js` → zero; all 59 records are flat siblings and the only nested `<router-view>` is in App.vue. `requirementsOf(to.meta)` (router.js:47) reads `to.meta` only — vue-router 4.6 does merge matched records' meta into `to.meta`, but docs/v4/ARCHITECTURE_AND_REUSE.md asserts the opposite; verify empirically before relying on parent-gate inheritance, else repeat the section key per child the way the private `admin(permission)` helper does. Route keys must match `[a-z_]+\.[a-z_]+` (router.test.mjs regex over Permissions.php).
 
-**`R35.4` — M3 · `partial`**
+**`R35.4` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A sub-navigation component inside the centre renders every group legend from i18n keys and marks the active route; a test asserts each of the thirteen group keys has a label in both en.js and ar.js and that every declared child route of `/legal` appears in exactly one group.
 
-*Evidence.* backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test.
+*Evidence.* backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test. A page is found by its name in the box above the list and in the one of the whole application, in Arabic and in English whichever language is being read, before any record, and only where the reader may open it. The areas of compliance are found the same way by the names the server has for them (app/Domain/Legal/Workspace/Search/AreasByName.php). Web: lib/pagesByName.js and composables/useNamedPages.js. Phone: lib/ui/screens/named_pages.dart and lib/ui/screens/legal/legal_pages.dart. The tests named here that came with this have not been run.
 
-*Tests.* `every page is in a group the center draws, and nothing is listed twice`, `every page and every group has a name in both languages`, `one page and one group are marked, and they are the ones being read`, `a reader is offered what they may open and nothing else`, `is the web’s, but for the pages that stay at a desk by name`
-
-*Remaining.* [S31.11] The center has 39 pages in thirteen groups and none can be found by typing its name
+*Tests.* `every page is in a group the center draws, and nothing is listed twice`, `every page and every group has a name in both languages`, `one page and one group are marked, and they are the ones being read`, `a reader is offered what they may open and nothing else`, `is the web’s, but for the pages that stay at a desk by name`, `a page is found by its name in either language, however it is spelled`, `the closest name comes first, and one page is named once`, `a page behind another that is found by its name has a route, and that name in both languages`, `an_area_is_found_by_either_of_its_names_by_whoever_may_open_it`, `a page is found by either of its names, by whoever may open it`
 
 *Notes.* The precedent for one destination with many internal modules is backend/resources/js/pages/ReportsPage.vue's in-page `<nav class="rail">` plus `router.replace({ query })` deep links — but §35 asks for real internal routes, so the rail pattern supplies the look, not the routing.
 
@@ -13197,17 +13191,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The mechanism exists and only needs to be used: backend/resources/js/composables/useResource.js:20-33 creates an AbortController per load and discards an aborted answer, and api/client.js accepts `{signal}`. On Flutter the equivalent is a generation guard rather than true cancellation (all 16 repositories share one api_client), which must be stated as the mobile answer rather than solved inside the legal module.
 
-**`R35.11` — M3 · `partial`**
+**`R35.11` — M3 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* A search endpoint under `api/v1/legal/` returns grouped legal results with a meta block naming the groups searched and skipped; a search box inside the centre renders them; tests/Architecture/SearchIndexCoverageTest.php still passes (every new leading-wildcard ILIKE column has a GIN trigram index).
 
-*Evidence.* app/Domain/Legal/Workspace/LegalSearch.php searches the registers of the center: companies, places, duties, filings, documents, letters, cases, risks and the others that have a page. `GET /api/v1/legal/search` answers them grouped, and its `meta` names the groups that were searched and those that were not, with the reason: a permission that is missing, or a part of the center that is turned off. A group a reader may not open is not searched at all, and words a register withholds cannot be found by typing them. The box is in components/legal/LegalNav.vue on the web and in mobile/lib/ui/screens/legal/legal_nav.dart on the handset, and each hit opens its record.
+*Evidence.* app/Domain/Legal/Workspace/LegalSearch.php finds every kind of record of the center that has a page of its own and a name: beside companies, places, duties, filings, documents, letters, decisions, cases and risks also registrations, entries of the compliance registers and what they ask for, product files, recalls and reports of harm, related parties, agreements between companies, pricing files, studies, scenarios, tasks, closings, audits of past periods and their findings, executive reviews, advisers, engagements, data rooms, rules, packs, sources and what changed in them, treaties, forms, layouts, taxonomies and guardrail policies (the files under app/Domain/Legal/Workspace/Search/ and Providers/Legal/FindingsInSearch.php). An owner is answered from 44 kinds, those of the business among them. Each kind is asked through its own scope and permission, a few of each, with what is called by the words before what only holds them. A duty somebody recorded by hand is found by the name they gave it. A kind whose page is not the reader's is neither asked nor named; one whose words alone are kept from them is said not to have been searched. What was invented for practice is never found. Every column that is looked through has a trigram index (database/migrations/2027_04_04_090000_every_record_with_a_name_can_be_searched.php). The box in the center and the one of the whole application read the same definitions, on the web (components/SearchBox.vue, components/legal/LegalNav.vue) and on the phone (lib/ui/screens/search_screen.dart, lib/ui/screens/legal/legal_nav.dart), and a hit opens its record on both. Forms, layouts and taxonomies are set up at a desk, so on the phone those lead to the page of filings. The tests named here that came with this have not been run.
 
-*Tests.* `the_centres_own_box_searches_its_records_and_nothing_else`, `every_register_answers_somebody_who_may_read_its_words_and_opens_the_record`, `words_a_register_keeps_back_cannot_be_found_by_typing_them`, `another_legal_persons_records_are_neither_found_nor_counted`, `a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it`, `a_part_of_the_centre_that_is_turned_off_is_not_searched`, `both_clients_have_a_name_for_every_kind_of_legal_record`
-
-*Remaining.* [S31.1] The search of the center, and the app-wide one built on the same definitions, finds nine kinds of record only
+*Tests.* `the_centres_own_box_searches_its_records_and_nothing_else`, `every_register_answers_somebody_who_may_read_its_words_and_opens_the_record`, `words_a_register_keeps_back_cannot_be_found_by_typing_them`, `another_legal_persons_records_are_neither_found_nor_counted`, `a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it`, `a_part_of_the_centre_that_is_turned_off_is_not_searched`, `both_clients_have_a_name_for_every_kind_of_legal_record`, `each_kind_is_found_by_whoever_reaches_it_and_nobody_is_told_of_anybody_elses`, `a_kind_somebody_may_not_read_is_not_searched_for_them`, `nothing_is_asked_of_a_kind_the_reader_may_not_open`, `words_that_cost_more_are_not_found_within_a_kind_that_is_open`, `a_company_of_the_owners_own_that_a_reader_does_not_hold_is_not_found_as_a_related_party`, `a_scenario_is_its_makers_until_it_is_shared`, `a_duty_somebody_recorded_by_hand_is_found_by_the_name_they_gave_it`, `what_is_called_by_the_words_comes_before_what_only_holds_them`, `what_the_law_says_is_found_in_either_language_and_what_was_invented_for_practice_is_not`, `every_kind_leads_to_a_page_under_the_address_it_names`
 
 *Notes.* backend/app/Domain/.../GlobalSearch (reached by app/Http/Controllers/Api/V1/SearchController.php, route `api/v1/search`, throttle:search) holds seven definitions — sales orders, invoices, customers, suppliers, purchase orders, products, ledger lines — and none is legal. Decide deliberately whether legal records join the global box, the centre's scoped box, or both; SearchIndexCoverageTest reads `ilike` call sites out of the source, so an unindexed legal search column fails CI.
 
@@ -13249,15 +13241,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The trap is real and measured: ScopePill.vue computes `shown` as `auth.companies.length > 1 && !String(route?.path ?? '').startsWith('/admin')`, so legal settings under /admin/legal would silently lose the selector §35 mandates. Pre-V4 tax settings stay where they are at `/admin/tax` (pages/admin/TaxPage.vue, `admin.manage_settings`) — see R35.15.
 
-**`R35.15` — M3 · `partial`**
+**`R35.15` — M3 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* router.js carries redirect records from the pre-V4 tax paths to their new names inside the centre; router.test.mjs asserts a redirect record declares no `meta.permission`; `/admin/tax` and the fourteen `finance.view_tax` tax reports still resolve for a reader holding only their original keys.
 
-*Evidence.* backend/resources/js/router.js:215 keeps `{ path: '/admin/tax', redirect: { name: 'legal.tax' } }` so the pre-V4 deep link still arrives, and /legal/tax keeps the admin('admin.manage_settings') pair it had rather than being re-gated. The four pre-V4 tax API routes are deliberately reused, not duplicated, and pinned by backend/tests/Architecture/LegalBoundaryTest.php::the_migrated_tax_routes_keep_their_own_gate with OUTSIDE_THE_CENTRE (:36-63) recording why they stay. The tax-compliance screens — tax settings, tax position, thresholds — all sit inside the centre. layout.test.mjs:159, which asserts the redirect and the unchanged gate, EXECUTED and passed under `node --test`.
+*Evidence.* backend/resources/js/router.js leads the old address /admin/tax to the page in the center, so a saved link still arrives. The page asks what its answer asks for since the owner gave tax permissions of its own: finance.view, finance.view_tax and tax.view_registrations, which whoever could read it before was given (docs/UPGRADE.md, "Who may do what with tax"). The four addresses of tax from before the center are used and not repeated, and backend/tests/Architecture/LegalBoundaryTest.php says why they stay where they are. Whoever may open the tax settings and nothing else of the center is led to them by the one entry of the main menu, on the web (components/SideNav.vue with lib/legalModules.js) and on the phone (lib/ui/screens/shell_screen.dart with lib/ui/screens/legal/legal_modules.dart). The five legal reports are one step from the registers they are about, under the name each has in the report center and on the company that was being read: duties, filings, cases and rules on their pages, licences and registrations on the company's page (components/legal/ReportLink.vue; lib/ui/screens/legal/report_line.dart). They are offered only to whoever may open the report center. The tests named here that came with this have not been run.
 
-*Remaining.* [S31.12] The five legal reports (duties and where they stand, licences and registrations, filings and what became of them, open cases, rules the duties rest on) stand only in the Reports Center of the main menu. [S31.16] Somebody who holds admin.manage_settings and admin.view without legal.view no longer has any way in the menu to the tax settings they had
+*Tests.* `the_migrated_tax_routes_keep_their_own_gate`, `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`, `each register that has a report is one step from it on both clients, under the name the report has`, `the report opens on the company whose register was being read, and not on the one chosen at the top`, `nobody is led to a report centre that would turn them away`, `whoever may read the tax settings alone is led to them by the same entry`
 
 *Notes.* `grep -n redirect backend/resources/js/router.js` → zero. The server-side bookkeeping of which pre-V4 surfaces legitimately sit outside the centre already exists, each with its reason: tests/Architecture/LegalBoundaryTest.php `OUTSIDE_THE_CENTRE` lists api.v1.tax.summary, api.v1.tax.registrations and the four admin tax settings/categories routes. Tax reports are in backend/app/Domain/Reporting/Definition/ReportCatalogue.php behind Permissions::FINANCE_VIEW_TAX (tax_summary, tax_over_time, tax_by_rate, tax_by_group, …). Re-gating any of them behind `legal.view` is a silent revocation.
 

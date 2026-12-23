@@ -288,6 +288,15 @@ return [
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
         'no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties with its contact in Odoo.',
         'only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, so there may be more.',
+        'some_lines_do_not_say_what_was_traded' => 'Some of the lines name no product and nobody described their document, so part of the amount may be of what the rule asks about.',
+        'nobody_said_which_services_are_supplied_online' => 'Nobody has said of some of the services whether they are supplied online, so part of the amount may be of what the rule asks about.',
+        'some_lines_have_no_product_category' => 'Some of the lines have no product category in Odoo, so part of the amount may be of what the rule asks about.',
+        'nobody_said_where_some_goods_were_sent_from' => 'Nobody has said where some of the goods were sent from and where they arrived, so more of them may be imports.',
+        'some_suppliers_have_no_country_on_record' => 'Some of the suppliers have no country on record, so part of these purchases may be of what the rule asks about.',
+        'some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
+        'some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
+        'only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
+        'this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     ],
 
     // Why a duty that applies has no due date.
@@ -341,6 +350,11 @@ return [
         'bring_in_its_entries' => 'Bring in the entries of those months, or record that nothing was booked in them.',
         'ask_who_keeps_its_books' => 'Ask whoever keeps the entity\'s books, or a tax adviser, and add the duty by hand where it applies.',
         'ask_the_authority' => 'Ask the authority that suspended it, or an adviser, what is still asked of it.',
+        'say_what_it_sells' => 'Say of each of these services whether it is supplied online.',
+        'describe_the_documents' => 'Describe these documents: what they were for, and where the goods were sent from and arrived. A line without a product can also be given one in Odoo.',
+        'file_the_products_in_odoo' => 'Give these lines a product in Odoo, and each product its category.',
+        'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
+        'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
     ],
 
     // How far a source can still be relied on.
@@ -651,6 +665,9 @@ return [
         'invoices_were_never_read' => 'Invoices or contacts have never been read from Odoo for this company.',
         'the_sales_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the two stretches of sales could not be compared.',
         'there_were_no_sales_to_compare_with' => 'There were no confirmed orders in the days before to compare with.',
+        'its_entries_name_no_document' => 'This entity is not on Odoo. The entries of its own books name no order, invoice, bank line or party, so what rests on one could not be looked at.',
+        'there_are_no_books_to_read' => 'No company on Odoo is confirmed as this entity\'s and no entry of its own books is on record, so there were no books to look at.',
+        'a_month_of_its_own_books_is_unknown' => 'A month of these days has no entry in its own books and nobody said it was quiet, so what happened in it is not known.',
     ],
 
     'left_out' => [

@@ -28,7 +28,7 @@ const { t } = useI18n();
 const id = useId();
 
 const TYPED = { text: 'text', number: 'text', url: 'url', date: 'date', moment: 'datetime-local' };
-const ONE_OF = ['choice', 'person', 'document', 'jurisdiction', 'place', 'control', 'duty', 'risk', 'record'];
+const ONE_OF = ['choice', 'person', 'document', 'jurisdiction', 'place', 'control', 'duty', 'risk', 'record', 'entry', 'requirement', 'workflow'];
 const SEVERAL_OF = ['places', 'records', 'jurisdictions', 'documents', 'words'];
 
 const hint = computed(() => [
@@ -97,7 +97,7 @@ const tick = (value, on) => change(on ? [...props.modelValue, value] : props.mod
 
     <input v-else-if="field.type === 'file'" :id="id" type="file" class="file" :accept="field.accept" @change="change($event.target.files[0] ?? null)" />
 
-    <StepsInput v-else-if="field.type === 'steps'" :model-value="modelValue" @update:model-value="change" />
+    <StepsInput v-else-if="field.type === 'steps'" :model-value="modelValue" :people="options" @update:model-value="change" />
   </UiField>
 </template>
 

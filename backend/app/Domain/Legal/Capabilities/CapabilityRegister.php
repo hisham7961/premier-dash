@@ -305,8 +305,8 @@ final class CapabilityRegister
             ),
 
             new Capability('documents', false,
-                addresses: ['document-vocabulary', 'documents'],
-                ofAnEntity: ['advisor-packs', 'documents'],
+                addresses: ['document-vocabulary', 'documents', 'contract-words'],
+                ofAnEntity: ['advisor-packs', 'documents', 'contract-texts'],
                 work: ['prune-legal-documents'],
                 betterWith: [Prerequisite::LANGUAGE_MODEL],
             ),

@@ -10,6 +10,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -153,9 +154,9 @@ final class EscalationTest extends TestCase
     }
 
     /** @param  list<string>  $permissions */
-    private function colleagueInARoleWith(array $permissions): User
+    private function colleagueInARoleWith(array $permissions, string $key = 'books'): User
     {
-        $role = Role::query()->create(['key' => 'books', 'name' => 'Books', 'name_ar' => 'الدفاتر', 'is_system' => false, 'sort_order' => 940]);
+        $role = Role::query()->create(['key' => $key, 'name' => 'Books', 'name_ar' => 'الدفاتر', 'is_system' => false, 'sort_order' => 940]);
         $role->permissions()->sync(Permission::query()->whereIn('key', $permissions)->pluck('id')->all());
         $colleague = $this->userWith([], [$this->companyId]);
         $colleague->forceFill(['role_id' => $role->id])->save();
@@ -208,6 +209,99 @@ final class EscalationTest extends TestCase
             ->assertJson(['error' => 'permission_not_held', 'permission' => Permissions::FINANCE_VIEW_PROFIT]);
 
         self::assertFalse($colleague->fresh()->hasPermission(Permissions::FINANCE_VIEW_PROFIT));
+    }
+
+    /** @return iterable<string, array{0: string}> */
+    public static function decisions(): iterable
+    {
+        foreach (Permissions::givenByAnOwnerOnly() as $permission) {
+            yield $permission => [$permission];
+        }
+    }
+
+    /**
+     * Each of these is the yes somebody else has to give. Whoever holds one uses it and does not make
+     * the other person: not by name, not with a role, not with a new account, and not by taking in hand
+     * an account that has it.
+     */
+    #[Test]
+    #[DataProvider('decisions')]
+    public function a_permission_that_decides_is_given_by_an_owner_only(string $decides): void
+    {
+        $admin = $this->withSecondFactor($this->userWith([
+            Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS, Permissions::ADMIN_MANAGE_ROLES, Permissions::SALES_VIEW, $decides,
+        ], [$this->companyId]));
+        $colleague = $this->userWith([Permissions::SALES_VIEW], [$this->companyId]);
+        $role = $this->colleagueInARoleWith([$decides])->role_id;
+        $holder = $this->colleagueInARoleWith([Permissions::SALES_VIEW], 'readers');
+        EffectivePermissions::write($holder, [$decides => true]);
+
+        $refused = ['error' => 'only_an_owner_gives_this', 'permission' => $decides];
+        $person = "/api/v1/admin/users/{$colleague->id}";
+        $new = ['name' => 'A new person', 'username' => 'new-person', 'password' => 'a-long-password', 'company_ids' => [$this->companyId]];
+        $ask = fn (string $method, string $at, array $body) => $this->actingAs($admin->fresh())->json($method, $at, $body);
+
+        $ask('PATCH', $person, ['permission_overrides' => [$decides]])->assertUnprocessable()->assertJson($refused);
+        $ask('PATCH', $person, ['role_id' => $role])->assertUnprocessable()->assertJson($refused);
+        $ask('POST', '/api/v1/admin/users', $new + ['role_id' => $role])->assertUnprocessable()->assertJson($refused);
+        $ask('POST', '/api/v1/admin/users', $new + ['role_id' => $colleague->role_id, 'permission_overrides' => [$decides]])->assertUnprocessable()->assertJson($refused);
+        $ask('POST', '/api/v1/admin/roles', ['key' => 'second_yes', 'name' => 'Second yes', 'name_ar' => 'موافقة ثانية', 'permissions' => [$decides]])->assertUnprocessable()->assertJson($refused);
+        $ask('PATCH', "/api/v1/admin/roles/{$holder->role_id}", ['permissions' => [Permissions::SALES_VIEW, $decides]])->assertUnprocessable()->assertJson($refused);
+        $ask('PUT', "/api/v1/admin/users/{$holder->id}/password", ['password' => 'another-long-password'])->assertForbidden()->assertJson($refused);
+
+        // What they have stays theirs while somebody changes the rest, and it can be taken away.
+        $ask('PATCH', "/api/v1/admin/users/{$holder->id}", ['name' => 'Another name', 'permission_overrides' => [$decides]])->assertOk();
+        self::assertTrue($holder->fresh()->permissionOverrides->contains('key', $decides));
+        $ask('PATCH', "/api/v1/admin/users/{$holder->id}", ['permission_overrides' => []])->assertOk();
+
+        EffectivePermissions::write($holder, [$decides => true]);
+        $holder->delete();
+        $ask('POST', "/api/v1/admin/users/{$holder->id}/restore", [])->assertForbidden()->assertJson($refused);
+
+        $owner = $this->withSecondFactor($this->userWith([], [$this->companyId], isOwner: true));
+        $this->actingAs($owner)->patchJson($person, ['role_id' => $role])->assertOk();
+        self::assertSame($role, $colleague->fresh()->role_id);
+        self::assertSame(1, User::query()->where('role_id', $role)->whereKey($colleague->id)->count());
+        self::assertNull(Role::query()->where('key', 'second_yes')->first());
+    }
+
+    #[Test]
+    public function the_pages_offer_only_what_the_reader_may_give_and_name_who_holds_the_rest(): void
+    {
+        $admin = $this->withSecondFactor($this->userWith([
+            Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS, Permissions::ADMIN_MANAGE_ROLES, Permissions::SALES_VIEW, Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS,
+        ], [$this->companyId]));
+        $colleague = $this->colleagueInARoleWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $owner = $this->withSecondFactor($this->userWith([], [$this->companyId], isOwner: true));
+
+        $page = $this->actingAs($admin)->getJson("/api/v1/admin/users/{$colleague->id}/permissions")->assertOk();
+        self::assertContains(Permissions::SALES_VIEW, $page->json('meta.grantable'));
+        self::assertNotContains(Permissions::LEGAL_APPROVE_ACTIONS, $page->json('meta.grantable'));
+        self::assertEqualsCanonicalizing(
+            Permissions::givenByAnOwnerOnly(),
+            collect($page->json('data.permissions'))->where('by_an_owner_only', true)->pluck('key')->all(),
+        );
+
+        $roles = $this->actingAs($admin->fresh())->getJson('/api/v1/admin/roles')->assertOk();
+        self::assertSame($page->json('meta.grantable'), $roles->json('meta.grantable'));
+        self::assertEqualsCanonicalizing(
+            Permissions::givenByAnOwnerOnly(),
+            collect($roles->json('meta.catalogue'))->pluck('permissions')->flatten(1)->where('by_an_owner_only', true)->pluck('key')->all(),
+        );
+
+        $held = $this->actingAs($owner)->getJson('/api/v1/admin/users/who-decides')->assertOk();
+        self::assertSame(Permissions::givenByAnOwnerOnly(), array_column($held->json('data'), 'key'));
+        self::assertSame([$owner->id], array_column($held->json('meta.owners'), 'id'));
+        $under = static fn (string $permission): array => array_map(
+            static fn (array $one): array => [$one['id'], $one['source']],
+            collect($held->json('data'))->firstWhere('key', $permission)['people'],
+        );
+        self::assertSame([[$admin->id, EffectivePermissions::FROM_OVERRIDE]], $under(Permissions::LEGAL_APPROVE_ACTIONS));
+        self::assertSame([[$colleague->id, EffectivePermissions::FROM_ROLE]], $under(Permissions::LEGAL_APPROVE_RULES));
+        self::assertSame([], $under(Permissions::TAX_APPROVE_RETURNS));
+
+        $page = $this->actingAs($owner)->getJson("/api/v1/admin/users/{$colleague->id}/permissions")->assertOk();
+        self::assertEmpty(array_diff(Permissions::givenByAnOwnerOnly(), $page->json('meta.grantable')));
     }
 
     #[Test]

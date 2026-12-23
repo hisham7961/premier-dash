@@ -35,6 +35,12 @@ final class InvoiceWatcher implements Watcher
     public function look(Look $at): Sightings
     {
         $seen = new Sightings;
+        $why = $at->whyNoDocuments();
+
+        if ($why !== null) {
+            return $seen->couldNotLook($why);
+        }
+
         $before = CarbonImmutable::parse($at->today)
             ->subDays(max(0, (int) config('premier.legal.monitoring.days_to_invoice', 7)))
             ->toDateString();

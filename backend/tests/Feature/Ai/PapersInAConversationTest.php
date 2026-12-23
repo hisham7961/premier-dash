@@ -14,6 +14,7 @@ use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksTheAssistant;
 use Tests\Support\KeepsLegalDocuments;
@@ -85,6 +86,28 @@ final class PapersInAConversationTest extends TestCase
         $this->askOn($counsels, $counsel);
 
         self::assertCount(2, $this->sentToTheModel());
+        self::assertStringNotContainsString('who trades as', $this->wordsSentToTheModel());
+    }
+
+    /** A paper can be filed under two companies, and an answer about it given while one of them was on show. */
+    #[Test]
+    public function an_answer_about_a_paper_goes_with_every_company_the_paper_was_filed_under(): void
+    {
+        $reader = $this->reader();
+        $conversation = $this->answered($reader, fromItsPage: true);
+        self::assertStringContainsString(self::HOLDER, $this->readBack($conversation, $reader));
+
+        // They keep the company the answer was given for, and never held the other.
+        $file = DB::table('legal_documents')->where('id', $this->licence)->value('ai_attachment_id');
+        DB::table('ai_attachments')->where('id', $file)->update(['company_ids' => json_encode([(int) $this->cedarBooks->id, (int) $this->harbourBooks->id])]);
+
+        $shown = $this->readBack($conversation, $reader);
+        self::assertSame([2, true], [json_decode($shown, true)['meta']['withheld'], json_decode($shown, true)['data']['title_withheld']]);
+        self::assertStringNotContainsString(self::HOLDER, $shown);
+
+        $this->theModelAnswers(1);
+        $this->askOn($conversation, $reader);
+        self::assertCount(1, $this->sentToTheModel());
         self::assertStringNotContainsString('who trades as', $this->wordsSentToTheModel());
     }
 

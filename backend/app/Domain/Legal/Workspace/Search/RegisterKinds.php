@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Workspace\Search;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Documents\Contracts\ContractStanding;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
@@ -14,6 +15,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\LegalContractText;
 use App\Models\LegalEntityRegistration;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
@@ -25,8 +27,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * What stands on the registers of a company: contracts, insurance, marks and the rest of the compliance
- * areas, what these ask for, its numbers with the authorities, and its products and what went wrong
- * with one.
+ * areas, what these ask for, the contracts it is writing, its numbers with the authorities, and its
+ * products and what went wrong with one.
  */
 final readonly class RegisterKinds
 {
@@ -86,6 +88,28 @@ final readonly class RegisterKinds
                         (int) $row->legal_entity_id,
                     ))->all();
                 },
+            ],
+            // What a draft is called says whom the contract is with. A template is of no one contract.
+            'legal_contract_text' => [
+                'permission' => Permissions::LEGAL_VIEW,
+                'route' => '/legal/documents/contracts',
+                'named' => ['title', 'title_ar'],
+                'recency' => 'id',
+                'order' => 'desc',
+                'query' => static fn (string $like): Builder => LegalContractText::query()
+                    ->with(['legalEntity:id,name,name_ar,short_name', ...ContractStanding::WITH])
+                    ->unless($parties, static fn (Builder $q): Builder => $q->templates())
+                    ->where(static fn (Builder $q): Builder => $q
+                        ->where('title', 'ilike', $like)
+                        ->orWhere('title_ar', 'ilike', $like)),
+                'present' => static fn ($rows): array => $rows->map(static fn (LegalContractText $row): array => SearchHit::of(
+                    $row,
+                    SearchHit::inLanguage($row->title, $row->title_ar),
+                    [(string) __('legal_contracts.kinds.'.$row->kind), $row->legalEntity?->displayName(app()->getLocale() === 'ar' ? 'ar' : 'en')],
+                    $row->created_at?->toDateString(),
+                    ContractStanding::of($row),
+                    (int) $row->legal_entity_id,
+                ))->all(),
             ],
             // By its number. A tax number is found by whoever may read those of that company, and by nobody else.
             'legal_registration' => [

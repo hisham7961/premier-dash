@@ -25,10 +25,13 @@ const gaps = computed(() => gapsOf(props.look).map((gap) => gapLine(gap, words.v
 const told = computed(() => ['people', 'notices', 'attempts', 'receipts']
     .map((key) => ({ key, label: t(`legal.monitoring.${key}`), metric: counted(props.look.told[key]), kind: 'count' })));
 
-/** The books it opened, and how many more there were that this reader may not name. */
+/** The books it opened, its own among them, and how many more there were that this reader may not name. */
 const books = computed(() => {
-    const named = props.look.companies_read.map(({ name }) => asWritten(name));
-    const hidden = props.look.companies_read_count - named.length;
+    const named = [
+        ...(props.look.read_own_entries ? [t('legal.monitoring.ownBooks')] : []),
+        ...props.look.companies_read.map(({ name }) => asWritten(name)),
+    ];
+    const hidden = props.look.companies_read_count - props.look.companies_read.length;
 
     return named.length + hidden === 0
         ? t('legal.monitoring.noCompanies')

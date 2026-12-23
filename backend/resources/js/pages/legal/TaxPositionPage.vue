@@ -165,7 +165,7 @@ function remarksOn(shape) {
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
     <TaxPositionTabs />
     <ResourceState :resource="position">
-      <LeadFigure :label="t('legal.tax.netLabel')" :metric="saysTax ? payload.figures?.tax_net : payload.figures?.tax_collected">
+      <LeadFigure :label="t('legal.tax.netLabel')" :metric="payload.figures?.tax_net">
         <template v-if="!saysTax" #answer>
           <p class="typed">{{ t('legal.tax.own.body') }}</p>
           <p class="typed typed--ways">

@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
@@ -125,7 +126,7 @@ final class GovernanceRegistry
         $problems = [
             ...$problems,
             ...$this->subjectProblems($attributes, $entityId),
-            ...ActReferences::problemsWith($entityId, $attributes),
+            ...ActReferences::problemsWith($entityId, $attributes, $existing),
             ...$this->dateProblems($entity, $attributes),
             ...$this->relativeProblems($attributes, $entityId, $existing),
         ];
@@ -730,6 +731,12 @@ final class GovernanceRegistry
     public function requestAttestation(LegalGovernanceAct $act, array $attributes, User $by): array
     {
         $problems = $this->attestationProblemsWith($act, $attributes);
+        $paper = $attributes['evidence_document_id'] ?? null;
+
+        // Asked here and not where it is carried out: whoever does that enters what was approved, and named nothing.
+        if ($problems === [] && is_numeric($paper) && ! LegalDocument::query()->openToWhoeverAsks()->whereKey((int) $paper)->exists()) {
+            $problems = ['unknown:evidence_document_id'];
+        }
 
         if ($problems !== []) {
             return [null, $problems];

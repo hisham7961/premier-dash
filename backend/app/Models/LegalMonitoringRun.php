@@ -72,7 +72,7 @@ class LegalMonitoringRun extends Model
 
     protected $attributes = [
         'found' => 0, 'touched' => '[]', 'research' => self::RESEARCH_OFF,
-        'company_ids' => '[]', 'left_out' => '[]', 'not_looked' => '[]',
+        'company_ids' => '[]', 'read_own_entries' => false, 'left_out' => '[]', 'not_looked' => '[]',
     ];
 
     protected function casts(): array
@@ -80,6 +80,7 @@ class LegalMonitoringRun extends Model
         return [
             'touched' => 'array',
             'company_ids' => 'array',
+            'read_own_entries' => 'boolean',
             'left_out' => 'array',
             'not_looked' => 'array',
             'found' => 'integer',

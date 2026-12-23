@@ -77,6 +77,14 @@ String howChecked(Strings strings, Json text) => switch (mapOrNull(text['compari
   _ => saidOf(strings, mapOf(text['worded'])['verification_state']) ?? '',
 };
 
+/// Which pages of a text are pictures, as nothing on them is among its words. Null where none is.
+String? picturesIn(Strings strings, Json text) => switch (listOf(text['picture_pages'])) {
+  [] => null,
+  final pages => strings.plural('legal.source.picturePages', pages.length, {
+    'pages': named(pages.join(strings.isArabic ? ' و' : ', ')),
+  }),
+};
+
 /// A part of what stands beside the words of a text, under its own name.
 typedef TextPart = ({String title, String? note, String words});
 

@@ -16,6 +16,7 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Closing\ChecklistRegistry;
+use App\Domain\Legal\Documents\Contracts\ContractVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\Clause;
@@ -97,6 +98,8 @@ use App\Models\LegalCaseChange;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
+use App\Models\LegalContractText;
+use App\Models\LegalContractTextVersion;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceDraft;
 use App\Models\LegalCorrespondenceEvent;
@@ -194,6 +197,7 @@ use App\Models\ProductAdverseEvent;
 use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
+use App\Models\ProductClassification;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductFormulation;
@@ -323,6 +327,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+        yield 'product classification' => [ProductClassification::class, 'legal_entity_id'];
         yield 'product party' => [ProductParty::class, 'legal_entity_id'];
         yield 'product site' => [ProductSite::class, 'legal_entity_id'];
         yield 'product market party' => [ProductMarketParty::class, 'legal_entity_id'];
@@ -364,6 +369,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
         yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
         yield 'words of a reply' => [LegalCorrespondenceDraft::class, 'legal_entity_id'];
+        yield 'draft or template of a contract' => [LegalContractText::class, 'legal_entity_id'];
+        yield 'words of such a draft' => [LegalContractTextVersion::class, 'legal_entity_id'];
         yield 'item a letter asks for' => [LegalCorrespondenceRequirement::class, 'legal_entity_id'];
         yield 'document reading' => [LegalDocumentExtraction::class, 'legal_entity_id'];
         yield 'document clause' => [LegalDocumentFinding::class, 'legal_entity_id'];
@@ -993,6 +1000,7 @@ final class LegalEntityIsolationTest extends TestCase
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
         'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'adviceRequest' => LegalAdviceRequest::class,
     ];
 
     /**
@@ -1128,6 +1136,7 @@ final class LegalEntityIsolationTest extends TestCase
         'legal_documents' => ['title', 'title_ar', 'reference'],
         'legal_governance_acts' => ['title', 'title_ar', 'particulars', 'body_detail', 'minute_reference'],
         'legal_correspondence' => ['subject', 'subject_ar', 'authority_reference', 'requested_action', 'requested_action_ar'],
+        'legal_contract_texts' => ['title', 'title_ar'],
         'legal_tax_provisions' => ['amount'],
         'legal_tax_credits' => ['amount'],
         'legal_costs' => ['amount'],
@@ -1143,6 +1152,8 @@ final class LegalEntityIsolationTest extends TestCase
     private const WITHHELD_ONLY = [
         'legal_entity_facts' => ['fact_key' => LegalFactKey::SHAREHOLDER],
         'legal_documents' => ['classification' => DocumentCategory::NAMES_A_PARTY[0]],
+        // A template names nobody. A draft is called after its contract.
+        'legal_contract_texts' => ['kind' => ContractVocabulary::DRAFT],
         'legal_governance_acts' => ['record_state' => 'drafted'],
     ];
 
@@ -1898,6 +1909,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->productComplianceFileFor($entity, $company);
         $paper = $this->documentFor($entity);
         $this->correspondenceEventFor($this->correspondenceFor($entity));
+        $this->contractTextsFor($entity);
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
         $this->legalCostFor($entity);
@@ -2256,6 +2268,27 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
 
         return $thread;
+    }
+
+    /** A template, and a draft made from it. */
+    private function contractTextsFor(LegalEntity $entity): void
+    {
+        $its = ['legal_entity_id' => $entity->id, 'contract_type' => 'other', 'language' => ContractVocabulary::ENGLISH];
+        $words = [
+            'clauses' => [['key' => 'c1', 'heading' => 'Subject', 'heading_ar' => null, 'text' => 'Synthetic words '.$entity->id, 'text_ar' => null, 'rests_on' => null, 'by' => 'person', 'model' => null, 'taken_over' => null]],
+            'filled' => [], 'how' => ContractVocabulary::WRITTEN, 'text_sha256' => hash('sha256', 'synthetic '.$entity->id), 'written_at' => now(),
+        ];
+        $written = static fn (LegalContractText $text): LegalContractTextVersion => LegalContractTextVersion::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $text->legal_entity_id, 'legal_contract_text_id' => $text->id, 'version' => 1, ...$words,
+        ]);
+
+        $template = LegalContractText::query()->withoutLegalEntityScope()->create($its + [
+            'kind' => ContractVocabulary::TEMPLATE, 'title' => 'Written by the isolation fixture', 'title_ar' => 'كتبه الاختبار',
+        ]);
+        $draft = LegalContractText::query()->withoutLegalEntityScope()->create($its + [
+            'kind' => ContractVocabulary::DRAFT, 'title' => 'Draft '.$entity->id, 'title_ar' => 'مسودة '.$entity->id, 'template_version_id' => $written($template)->id,
+        ]);
+        $written($draft);
     }
 
     private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration
@@ -2874,6 +2907,10 @@ final class LegalEntityIsolationTest extends TestCase
             'product_site_certificate_id' => $certificate->id, 'recorded_at' => now(),
         ]);
 
+        $write(ProductClassification::class, $ofTheFile + [
+            'scheme' => 'fixture scheme', 'code' => 'F-1', 'legal_source_version_id' => $this->textForIsolation()->id,
+        ]);
+
         $formulation = $write(ProductFormulation::class, $ofTheProduct + ['version' => 1]);
         $write(ProductFormulationIngredient::class, $entity + [
             'product_formulation_id' => $formulation->id, 'position' => 1, 'name' => 'Fixture ingredient',
@@ -3210,6 +3247,20 @@ final class LegalEntityIsolationTest extends TestCase
      * contribution only needs a row to point at, and `draft` is the honest status for one nobody
      * reviewed.
      */
+    /** A text of nobody's, for whatever names the one it was read in. */
+    private function textForIsolation(): LegalSourceVersion
+    {
+        $source = LegalSource::query()->firstOrCreate(
+            ['url' => 'https://tax.example.gov/isolation'],
+            ['country_code' => 'AE', 'kind' => 'tax_authority', 'name' => 'Isolation', 'original_language' => 'ar', 'trust_tier' => 'official'],
+        );
+
+        return LegalSourceVersion::query()->firstOrCreate(['legal_source_id' => $source->id, 'version_label' => 'iso'], [
+            'status' => LegalSourceVersion::PENDING_REVIEW, 'original_language' => 'ar', 'recorded_at' => now(),
+            'content_digest' => hash('sha256', 'iso'), 'normalised_digest' => hash('sha256', 'iso'), 'original_text' => 'iso',
+        ]);
+    }
+
     private function ruleVersionForIsolation(): LegalRuleVersion
     {
         /** @var CountryPack $pack */

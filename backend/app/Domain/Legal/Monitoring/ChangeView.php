@@ -133,6 +133,8 @@ final class ChangeView
             'pages' => $text->pages,
             'state' => Worded::of('text_state', $text->state),
             'truncated' => $text->truncated,
+            // What stands on them is not among the words, because a law is never read from a picture.
+            'picture_pages' => $text->picture_pages,
             // What the text tries to say to an assistant. Nothing acts on it, and whoever reads the
             // source is told that it is there.
             'flags' => $text->flags ?? [],

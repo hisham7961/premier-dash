@@ -14,8 +14,12 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     label: { type: String, required: true },
     long: { type: Boolean, default: false },
+    /** How many lines a long one opens with. */
+    lines: { type: Number, default: 3 },
     /** In both, in English at least (`'english'`), or in one of the two (`'either'`). */
     required: { type: [Boolean, String], default: true },
+    /** Said once for the two of them. */
+    hint: { type: String, default: null },
 });
 const english = defineModel('english', { type: String, default: '' });
 const arabic = defineModel('arabic', { type: String, default: '' });
@@ -36,10 +40,11 @@ const fields = computed(() => {
 <template>
   <div class="two">
     <UiField v-for="field in fields" :key="field.key" :label="`${label} (${field.says})`" :for-id="`${id}-${field.key}`" :required="field.isNeeded">
-      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" />
+      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" :rows="lines" />
       <UiInput v-else :id="`${id}-${field.key}`" v-model="field.model.value" :dir="field.key === 'ar' ? 'rtl' : 'ltr'" />
     </UiField>
-    <p v-if="required === 'either'" class="t-body-sm two__enough">{{ t('legal.frame.oneLanguage') }}</p>
+    <p v-if="hint" class="t-body-sm two__below">{{ hint }}</p>
+    <p v-if="required === 'either'" class="t-body-sm two__below">{{ t('legal.frame.oneLanguage') }}</p>
   </div>
 </template>
 
@@ -49,5 +54,5 @@ const fields = computed(() => {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 14px;
 }
-.two__enough { grid-column: 1 / -1; margin: -8px 0 0; color: var(--text-subtle); }
+.two__below { grid-column: 1 / -1; margin: -8px 0 0; color: var(--text-subtle); }
 </style>

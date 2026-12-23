@@ -27,6 +27,7 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalContractDraftTool;
 use App\Domain\Ai\Tools\Definitions\LegalContractReviewTool;
 use App\Domain\Ai\Tools\Definitions\LegalDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
@@ -217,6 +218,7 @@ class AppServiceProvider extends ServiceProvider
             app(LegalMissingDocumentsTool::class),
             app(LegalLawTool::class),
             app(LegalContractReviewTool::class),
+            app(LegalContractDraftTool::class),
             app(LegalRisksTool::class),
             app(LegalWorkpaperPackTool::class),
         ], app(GuardrailToolGuard::class)));
