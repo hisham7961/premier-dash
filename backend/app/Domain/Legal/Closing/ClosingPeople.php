@@ -124,7 +124,7 @@ final class ClosingPeople
     {
         $first = $waiting?->operation === ClosingApproval::COUNTERSIGN ? ClosingApproval::firstOf($waiting)?->decided_by : null;
 
-        return CompanyAuthority::peopleHolding(Permissions::LEGAL_APPROVE_CLOSING, (int) $period->company_id)
+        return CompanyAuthority::peopleHoldingAt(Permissions::LEGAL_APPROVE_CLOSING, $period->book())
             ->reject(static fn (User $person): bool => ClosingDuties::prepared($period, $person) || (int) $person->id === (int) $first)
             ->values();
     }
@@ -141,7 +141,7 @@ final class ClosingPeople
      */
     private function whoCould(string $part, ClosingPeriod $period, ?int $first): Collection
     {
-        return CompanyAuthority::peopleHolding(self::PERMISSION[$part], (int) $period->company_id)
+        return CompanyAuthority::peopleHoldingAt(self::PERMISSION[$part], $period->book())
             ->filter(static fn (User $person): bool => ClosingDuties::whyNot($part, $period, $person) === null
                 && ($part !== ClosingDuties::APPROVE || (int) $person->id !== $first))
             ->values();
@@ -150,7 +150,7 @@ final class ClosingPeople
     /** @return array{code: string, en: string, ar: string}|null */
     private function whyNot(string $part, ClosingPeriod $period, ?int $first, User $reader): ?array
     {
-        $holds = CompanyAuthority::holds($reader, self::PERMISSION[$part], (int) $period->company_id)
+        $holds = CompanyAuthority::holdsAt($reader, self::PERMISSION[$part], $period->book())
             || ($part === ClosingDuties::REVIEW && (int) $period->reviewer_id === (int) $reader->id);
 
         $code = match (true) {
