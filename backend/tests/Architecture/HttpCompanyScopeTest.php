@@ -224,6 +224,12 @@ final class HttpCompanyScopeTest extends TestCase
             // Counts for the log what waits, one entity after another, and adds the counts. No line of it
             // says whose anything is.
             'Console/Commands/WatchLegalWork.php',
+            // Writes down the duties of earlier periods for the one entity it was given. A duty holds no
+            // figure, and is read through the scope of its entity like every other.
+            'Domain/Legal/Obligations/EarlierPeriods.php',
+            // Carries an audit of the past over the companies it was asked about by somebody who held them
+            // all. `LegalAuditController` withholds its figures from whoever may not see them.
+            'Jobs/CarryLegalAudit.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

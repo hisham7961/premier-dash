@@ -61,6 +61,7 @@ final class GenerateCoverageDoc extends Command
         RuleOutcome::DEDUCTIBLE_COST => ['Costs in the books that somebody should look at before the year’s tax is settled', ['audit']],
         RuleOutcome::LOSS_RELIEF => ['How long a loss is carried, and how much of a later profit it takes up', ['taxPosition']],
         RuleOutcome::PROFIT_DIVISION => ['How much of a profit each place taxes, where a business is in more than one, from what somebody recorded for the place', ['taxPosition', 'filings']],
+        RuleOutcome::DOUBLE_TAX_RELIEF => ['What becomes of a profit another country has taxed as well: it is left out, or the tax paid there comes off, up to the limit the rule states', ['taxPosition', 'filings', 'crossBorder']],
         RuleOutcome::PENALTY => ['What being late or missing a duty could cost, never as a sum that is owed', ['risks', 'taxLedger', 'simulator']],
         RuleOutcome::CROSS_BORDER_TREATMENT => ['How a sale, a presence or a transfer across a border is treated, for a person to conclude', ['crossBorder']],
         RuleOutcome::PRODUCT_REQUIREMENT => ['What a market asks of a product: a paper, a line on its label, a limit on an ingredient', ['products']],

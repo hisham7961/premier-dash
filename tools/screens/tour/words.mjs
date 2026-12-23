@@ -115,8 +115,8 @@ export function textsOf(answers) {
 /** Whether a text came with an answer, whole or as a part of one. */
 export const isSaid = (text, texts) => texts.has(clean(text)) || [...texts.keys()].some((one) => one.includes(clean(text)));
 
-/** Names of files and of machines, and lists of the kinds of files, are in no language. */
-const NO_LANGUAGE = /^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g)\b)+$/i;
+/** Addresses, names of files and of machines, and lists of the kinds of files, are in no language. */
+const NO_LANGUAGE = /^[a-z]+:\/\/\S+$|^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g)\b)+$/i;
 
 /**
  * What is wrong with a text in the other language, or null where nothing is.

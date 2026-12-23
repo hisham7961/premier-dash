@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\TwoPeople;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
@@ -47,7 +48,8 @@ use Illuminate\Support\Facades\DB;
  *   accepts one authorised human, because §4 asks for "an authorized human approval" in the
  *   singular. It is held against whoever asked and, where the module that owns the record says who
  *   prepared it ({@see NamesWhoPrepared}) or who gave an earlier step of it
- *   ({@see KeepsStepsApart}), against them as well.
+ *   ({@see KeepsStepsApart}), against them as well. An account one of them made for the other, or a
+ *   password they gave them, does not make a second person ({@see TwoPeople}).
  *
  * ## What this class deliberately does not do
  *
@@ -572,8 +574,29 @@ final class ApprovalGate
             $this->prepared($actor, $request) => 'you_prepared_it',
             $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($request, $actor)) !== null => $other,
             ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id => 'needs_a_second_person',
-            default => null,
+            default => $this->whyNotTwoPeople($actor, $request),
         };
+    }
+
+    /**
+     * What makes one person of this one and somebody who asked for it, prepared it or took another step
+     * of it: an account one of them made for the other, or a password they gave them.
+     *
+     * Asked only where the act takes two people. {@see TwoPeople} says who counts as two.
+     */
+    private function whyNotTwoPeople(User $actor, Approval $request): ?string
+    {
+        if (! ApprovalOperation::needsASecondPerson($request->operation)) {
+            return null;
+        }
+
+        $rule = $this->rules->for($request->operation);
+
+        return TwoPeople::whyNot($actor, [
+            (int) $request->requested_by,
+            ...($rule instanceof NamesWhoPrepared ? $rule->preparers($request) : []),
+            ...($rule instanceof KeepsStepsApart ? $rule->whoTookAnother($request) : []),
+        ]);
     }
 
     /**
@@ -670,6 +693,13 @@ final class ApprovalGate
 
         if ($status === Approval::APPROVED && $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($row, $by)) !== null) {
             $problems[] = $other;
+        }
+
+        // Said only to somebody whom nothing of their own keeps from it.
+        if ($status === Approval::APPROVED
+            && array_diff($problems, ['not_pending', 'not_permitted', 'digest_mismatch']) === []
+            && ($same = $this->whyNotTwoPeople($by, $row)) !== null) {
+            $problems[] = $same;
         }
 
         if ($status === Approval::APPROVED
