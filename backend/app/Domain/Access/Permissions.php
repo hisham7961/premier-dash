@@ -508,6 +508,40 @@ final class Permissions
      */
     public const LEGAL_VIEW_ADVERSE_EVENTS = 'legal.view_adverse_events';
 
+    /*
+     * Tax, apart from the rest of finance and of the legal centre: who may see that a company is
+     * registered, who may see what its tax comes to, who prepares and who answers for it.
+     *
+     * Where a page belongs to finance or to the legal centre, that module's own permission is still
+     * asked for, and one of these besides. `finance.view_tax` opens the tax part of finance and
+     * `legal.view_financial_exposure` whatever is estimated; an amount of tax needs
+     * {@see self::TAX_VIEW_EXPOSURE} on top of the one it falls under.
+     *
+     * Every one of them can be given for a single company: {@see self::givenByCompany()}.
+     */
+    public const TAX_VIEW_REGISTRATIONS = 'tax.view_registrations';
+
+    public const TAX_VIEW_EXPOSURE = 'tax.view_exposure';
+
+    public const TAX_MANAGE_SETTINGS = 'tax.manage_settings';
+
+    public const TAX_MANAGE_REGISTRATIONS = 'tax.manage_registrations';
+
+    public const TAX_PREPARE_CALCULATIONS = 'tax.prepare_calculations';
+
+    /** Nobody reviews what they prepared themselves, whatever else they hold. */
+    public const TAX_REVIEW_CALCULATIONS = 'tax.review_calculations';
+
+    public const TAX_PREPARE_RETURNS = 'tax.prepare_returns';
+
+    /** Nobody approves a return they prepared themselves, whatever else they hold. */
+    public const TAX_APPROVE_RETURNS = 'tax.approve_returns';
+
+    public const TAX_EXPORT = 'tax.export';
+
+    /** Attached to no role. A change that waits for it waits for the owner until the owner gives it. */
+    public const TAX_APPROVE_SETTINGS = 'tax.approve_settings';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -566,13 +600,37 @@ final class Permissions
     /**
      * The keys of which one at least has to be open for this one to open anything.
      *
+     * Most refine one other. A tax permission can be reached from finance or from the legal centre,
+     * so either of the two is enough for it.
+     *
      * @return list<string> empty for a permission that stands on its own
      */
     public static function parentsOf(string $key): array
     {
-        $parent = self::refinements()[$key] ?? null;
+        return match ($key) {
+            self::TAX_VIEW_REGISTRATIONS => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW],
+            self::TAX_VIEW_EXPOSURE => [self::FINANCE_VIEW_TAX, self::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            self::TAX_MANAGE_SETTINGS, self::TAX_MANAGE_REGISTRATIONS, self::TAX_APPROVE_SETTINGS => [self::TAX_VIEW_REGISTRATIONS],
+            self::TAX_PREPARE_CALCULATIONS, self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_PREPARE_RETURNS, self::TAX_APPROVE_RETURNS => [self::LEGAL_VIEW],
+            self::TAX_EXPORT => [self::REPORTS_EXPORT],
+            default => array_values(array_intersect_key(self::refinements(), [$key => true])),
+        };
+    }
 
-        return $parent === null ? [] : [$parent];
+    /**
+     * Every permission a reader needs for a figure that is declared behind this one.
+     *
+     * The permission on a report, a metric or a check names the part of the business it belongs to.
+     * For tax that is not enough: `finance.view_tax` opens the tax part of finance, and an amount in
+     * it needs the permission to see amounts of tax as well. Asked through
+     * `User::mayReadFiguresOf()`, so that a figure added later is behind both from the start.
+     *
+     * @return non-empty-list<string>
+     */
+    public static function figuresNeed(string $permission): array
+    {
+        return $permission === self::FINANCE_VIEW_TAX ? [$permission, self::TAX_VIEW_EXPOSURE] : [$permission];
     }
 
     /**
@@ -606,7 +664,19 @@ final class Permissions
      */
     public static function givenByCompany(): array
     {
-        return [self::LEGAL_APPROVE_CLOSING];
+        return [
+            self::LEGAL_APPROVE_CLOSING,
+            self::TAX_VIEW_REGISTRATIONS,
+            self::TAX_VIEW_EXPOSURE,
+            self::TAX_MANAGE_SETTINGS,
+            self::TAX_MANAGE_REGISTRATIONS,
+            self::TAX_PREPARE_CALCULATIONS,
+            self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_PREPARE_RETURNS,
+            self::TAX_APPROVE_RETURNS,
+            self::TAX_EXPORT,
+            self::TAX_APPROVE_SETTINGS,
+        ];
     }
 
     /**
@@ -617,7 +687,12 @@ final class Permissions
      */
     public static function givenByAnOwnerOnly(): array
     {
-        return [self::LEGAL_APPROVE_CLOSING];
+        return [
+            self::LEGAL_APPROVE_CLOSING,
+            self::TAX_REVIEW_CALCULATIONS,
+            self::TAX_APPROVE_RETURNS,
+            self::TAX_APPROVE_SETTINGS,
+        ];
     }
 
     public static function catalogue(): array
@@ -640,7 +715,7 @@ final class Permissions
             self::FINANCE_VIEW_BANK_BALANCES => ['finance', 'View bank and cash balances', 'عرض أرصدة البنوك والنقد', true, 'Balances recorded in Odoo for bank and cash accounts.', 'الأرصدة المسجّلة في أودو لحسابات البنوك والنقد.'],
             self::FINANCE_PLAN_CASH => ['finance', 'Plan cash flow assumptions', 'إدارة افتراضات التدفق النقدي', false, 'Enter, approve, reject or withdraw a planning assumption in the cash flow forecast. Local only: nothing is written to Odoo and no accounting record is created.', 'إدخال افتراض تخطيطي في توقّع التدفق النقدي أو اعتماده أو رفضه أو سحبه. محلي فقط: لا يُكتب شيء إلى أودو ولا يُنشأ قيد محاسبي.'],
             self::FINANCE_VIEW_SIMULATIONS => ['finance', 'View simulations', 'عرض المحاكاة', false, 'Ask what happens if a price, a volume or a cost moves, and save the suppositions. Every figure inside still needs its own permission, and nothing is written.', 'سؤال عمّا يحدث لو تغيّر سعر أو حجم أو تكلفة، وحفظ تلك الافتراضات. ويظل كل رقم بداخلها محتاجاً إلى صلاحيته الخاصة، ولا يُكتب شيء.'],
-            self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax screen: what the owner has recorded about each company\'s tax registration, and where that disagrees with what Odoo posted.', 'شاشة الضريبة: ما سجّله المالك عن التسجيل الضريبي لكل شركة، وأين يخالف ذلك ما رحَّله أودو.'],
+            self::FINANCE_VIEW_TAX => ['finance', 'View tax', 'عرض الضريبة', false, 'The tax pages and tax reports of finance. The registrations on them need "View tax registrations and settings", and the amounts need "View amounts of tax".', 'صفحات الضريبة وتقاريرها في المالية. وتحتاج التسجيلات فيها إلى «عرض التسجيلات والإعدادات الضريبية»، والمبالغ إلى «عرض المبالغ الضريبية».'],
 
             self::INVENTORY_VIEW => ['inventory', 'View inventory', 'عرض المخزون', false, 'Stock on hand, movements and low-stock alerts.', 'الكميات المتوفرة وحركات المخزون وتنبيهات النقص.'],
             self::INVENTORY_VIEW_VALUATION => ['inventory', 'View inventory valuation', 'عرض تقييم المخزون', true, 'Stock value based on cost.', 'قيمة المخزون محسوبةً على التكلفة.'],
@@ -695,6 +770,17 @@ final class Permissions
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],
             self::LEGAL_VIEW_ADVERSE_EVENTS => ['legal', 'View who was harmed by a product', 'الاطلاع على هوية من تضرّر من منتج', true, 'The names, contact details and medical description in a report of harm. Without it a reader sees the product, the market, the date and how serious it was, and nobody\'s name.', 'الأسماء وبيانات الاتصال والوصف الطبي في بلاغ الضرر. وبدونها يرى القارئ المنتج والسوق والتاريخ ودرجة الخطورة، ولا يرى اسم أحد.'],
+
+            self::TAX_VIEW_REGISTRATIONS => ['tax', 'View tax registrations and settings', 'عرض التسجيلات والإعدادات الضريبية', true, 'Where each company is registered for tax, its number and dates, and the tax settings on record. No amount of tax.', 'أين سُجّلت كل شركة ضريبياً، ورقم التسجيل وتواريخه، والإعدادات الضريبية المسجّلة. ولا يُظهر أي مبلغ ضريبي.'],
+            self::TAX_VIEW_EXPOSURE => ['tax', 'View amounts of tax', 'عرض المبالغ الضريبية', true, 'What tax comes to, in the books and as the approved rules work it out, and what is still owed. Tax in the books also needs "View tax" in finance; an estimate also needs "View estimated liability and exposure".', 'كم تبلغ الضريبة، في الدفاتر وبحسب القواعد المعتمدة، وكم بقي منها مستحقاً. وتحتاج ضريبة الدفاتر أيضاً إلى «عرض الضريبة» في المالية، ويحتاج التقدير إلى «عرض الالتزام المقدَّر والتعرُّض».'],
+            self::TAX_MANAGE_SETTINGS => ['tax', 'Change tax settings', 'تعديل الإعدادات الضريبية', false, 'The tax settings of a company and the category of each tax. A change that alters what is worked out or shown waits for somebody else to approve it.', 'الإعدادات الضريبية للشركة وفئة كل ضريبة. والتغيير الذي يمسّ ما يُحتسب أو يُعرض ينتظر اعتماد شخص آخر.'],
+            self::TAX_MANAGE_REGISTRATIONS => ['tax', 'Manage tax registrations', 'إدارة التسجيلات الضريبية', false, 'Record a tax registration, its number, its state and its dates. A change waits for somebody else to approve it.', 'تسجيل قيد ضريبي ورقمه وحالته وتواريخه. وينتظر التغيير اعتماد شخص آخر.'],
+            self::TAX_PREPARE_CALCULATIONS => ['tax', 'Prepare tax calculations', 'إعداد الحسابات الضريبية', false, 'Keep a working, and record the adjustments, credits, provisions, results and payments behind it. Whoever prepared one does not review it.', 'حفظ حساب ضريبي، وتسجيل ما وراءه من تعديلات وأرصدة دائنة ومخصصات ونتائج ومدفوعات. ومن أعدّ حساباً لا يراجعه.'],
+            self::TAX_REVIEW_CALCULATIONS => ['tax', 'Review tax calculations', 'مراجعة الحسابات الضريبية', true, 'Approve or turn down a calculation somebody else prepared.', 'اعتماد حساب ضريبي أعدّه شخص آخر أو رفضه.'],
+            self::TAX_PREPARE_RETURNS => ['tax', 'Prepare returns', 'إعداد الإقرارات', false, 'Open a return for an authority, fill it in, make its document and record what was handed in. Whoever prepared one does not approve it.', 'فتح إقرار لجهة رسمية وتعبئته وإنشاء مستنده وتسجيل ما سُلِّم. ومن أعدّ إقراراً لا يعتمده.'],
+            self::TAX_APPROVE_RETURNS => ['tax', 'Approve returns', 'اعتماد الإقرارات', true, 'Approve a return somebody else prepared. Approving one sends nothing.', 'اعتماد إقرار أعدّه شخص آخر. والاعتماد لا يُرسل شيئاً.'],
+            self::TAX_EXPORT => ['tax', 'Export tax information', 'تصدير المعلومات الضريبية', true, 'Take tax out of here in a file: a report, a working paper, a return or a package that carries it. Needs the permission to export as well.', 'إخراج المعلومات الضريبية في ملف: تقرير أو ورقة عمل أو إقرار أو حزمة تتضمنها. ويحتاج أيضاً إلى صلاحية التصدير.'],
+            self::TAX_APPROVE_SETTINGS => ['tax', 'Approve changes to tax settings', 'اعتماد تغيير الإعدادات الضريبية', true, 'Decide on a change to a registration or a tax setting that somebody else asked for. Only the owner holds it until the owner gives it.', 'البتّ في تغيير على تسجيل أو إعداد ضريبي طلبه شخص آخر. ولا يملكها إلا المالك حتى يمنحها.'],
         ];
     }
 

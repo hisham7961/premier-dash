@@ -248,6 +248,31 @@ class User extends Authenticatable
             || (in_array($key, Permissions::givenByCompany(), true) && app(AuthorityInView::class)->covers($this, $key));
     }
 
+    /**
+     * Whether this reader may be shown a figure that is declared behind a permission, which for an
+     * amount of tax is not that permission alone: {@see Permissions::figuresNeed()}.
+     */
+    public function mayReadFiguresOf(string $permission): bool
+    {
+        return $this->firstMissing(Permissions::figuresNeed($permission)) === null;
+    }
+
+    /**
+     * The first of these this reader does not hold, so that whatever is withheld can say what it needs.
+     *
+     * @param  list<string>  $permissions
+     */
+    public function firstMissing(array $permissions): ?string
+    {
+        foreach ($permissions as $permission) {
+            if (! $this->hasPermission($permission)) {
+                return $permission;
+            }
+        }
+
+        return null;
+    }
+
     public function hasAnyPermission(string ...$keys): bool
     {
         foreach ($keys as $key) {
