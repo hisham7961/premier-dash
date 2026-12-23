@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\AiMessage;
@@ -145,6 +146,26 @@ final class WhatAModelMaySayOfTheLawTest extends TestCase
         foreach (['$a->count() - 1', '["2026.01" => $label]', '$all = "*"', '$a = 1; // 5% * 100'] as $harmless) {
             self::assertSame([], self::sumsIn('<?php '.$harmless.';'), $harmless);
         }
+    }
+
+    /** A lookup hands over which record it read, and that number vouches for no figure that happens to match it. */
+    #[Test]
+    public function the_number_of_a_record_vouches_for_no_figure(): void
+    {
+        $result = new ToolResult([
+            'findings' => [[
+                'legal_entity_id' => 5, 'rule_version_id' => 7, 'version_ids' => [11, 12], 'page' => 9,
+                'worked_out' => ['value' => '40.000', 'meta' => ['rates' => [['rate' => '4', 'version' => '2026.08']]]],
+            ]],
+            'disclosure' => ['source_version' => ['version_id' => 7]],
+        ]);
+
+        self::assertSame(
+            ['findings' => [['worked_out' => ['value' => '40.000', 'meta' => ['rates' => [['rate' => '4']]]]]]],
+            $result->measured(),
+        );
+        // The model is still told which record it was, so that an answer can be checked against it.
+        self::assertSame(5, $result->payload()['findings'][0]['legal_entity_id']);
     }
 
     // ─── The words ────────────────────────────────────────────────────────────────────────
