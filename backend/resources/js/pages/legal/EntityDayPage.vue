@@ -118,9 +118,10 @@ const notThere = computed(() => {
     return null;
 });
 
-/** Its standing on that day comes first. One that was only planned then, or was not there, had none. */
+/** Its standing on that day comes first. A company that was not there had none, and the page says so above. */
+const standing = computed(() => (notThere.value ? null : it.value.kind === 'planned' ? t('legal.entities.kind.planned') : t(`legal.governance.entityStatus.${it.value.status}`)));
 const whoItWas = computed(() => [
-    ...(it.value.kind === 'planned' || notThere.value ? [] : [{ key: 'status', label: t('legal.governance.standing'), value: t(`legal.governance.entityStatus.${it.value.status}`) }]),
+    { key: 'status', label: t('legal.governance.standing'), value: standing.value },
     ...particularRows(it.value, { t, locale: locale.value }),
 ]);
 

@@ -215,10 +215,14 @@ class _ThatDay extends StatelessWidget {
         : null;
   }
 
-  /// Its standing that day. One that was only planned then, or was not there, had none.
-  String? _standing(Strings strings) => _entity['kind'] == 'planned' || _notThere(strings) != null
+  /// Its standing that day. A company that was not there had none, and the page says so above.
+  String? _standing(Strings strings) => _notThere(strings) != null
       ? null
-      : strings('legal.governance.entityStatus.${_entity['status']}');
+      : strings(
+          _entity['kind'] == 'planned'
+              ? 'legal.entities.kind.planned'
+              : 'legal.governance.entityStatus.${_entity['status']}',
+        );
 
   String? _year(Strings strings) => switch (mapOrNull(_section('tax')['year'])) {
     null => null,
