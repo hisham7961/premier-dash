@@ -37,14 +37,15 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `j2` advisers and rooms of papers on the web | R28.28 | being built |
 | `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | being built |
 | `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | being built |
-| `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | being built |
+| `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | **joined** |
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | being built |
-| `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | after `j3` |
-| `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | not begun |
+| `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | being built |
+| `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | being built |
 | `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | not begun |
-| `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | not begun |
+| `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | being built |
 | `pages` corrections on screens that stand | R35.21, `briefs/wave5.md` | after `j2` |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |
+| `mend` defects named in reports that nobody owns | none of its own | not begun |
 | `w1` the documents | R34.4 to .6, .8, .10, .13, R33.28 | last |
 
 ## Seen on the pages and not corrected yet

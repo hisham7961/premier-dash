@@ -616,6 +616,16 @@ final class CountryPackRegistry
                 ])->save();
             }
 
+            // One that was taken back had nothing in its place, and this is what came after it. Without
+            // the link both would claim the days they share, and those days would go on reading as
+            // withdrawn however many versions were approved since.
+            CountryPackVersion::query()
+                ->where('country_pack_id', $version->country_pack_id)
+                ->whereNotNull('withdrawn_at')
+                ->whereNull('superseded_by_id')
+                ->whereKeyNot($version->id)
+                ->update(['superseded_by_id' => $version->id]);
+
             $version->forceFill([
                 'status' => CountryPackVersion::ACTIVE,
                 'approval_id' => $consumed->id,

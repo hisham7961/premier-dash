@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
+use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,6 +98,35 @@ final class RequestsSaidInWordsTest extends TestCase
         $answer = $this->actingAs($asker)->getJson('/api/v1/legal/approvals/'.$request->id)->assertOk();
 
         self::assertNotNull($answer->json('data.summary'));
+        self::assertStringNotContainsString('A privileged opinion', (string) $answer->getContent());
+    }
+
+    /** Whoever agrees to a room lets out every paper in it, so a paper they are not told of is counted and not left out. */
+    #[Test]
+    public function a_room_is_agreed_to_by_the_papers_it_lets_out(): void
+    {
+        $asker = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+        $licence = $this->file($this->licencePaper(), 'licence.pdf', ['title' => 'The trade licence', 'title_ar' => 'الرخصة التجارية']);
+        $opinion = LegalDocument::query()->findOrFail($this->file($this->contractPaper(), 'opinion.pdf', ['title' => 'A privileged opinion', 'title_ar' => 'رأي محمي'])['id']);
+        $opinion->forceFill(['privileged_at' => now()])->saveQuietly();
+        $kept = static fn (int $document, string $title, string $allows, ?int $copies): array => [
+            'id' => $document, 'document_id' => $document, 'title' => $title, 'version' => 1, 'sha256' => str_repeat('a', 64), 'allows' => $allows, 'download_limit' => $copies,
+        ];
+
+        [$request, $problems] = app(ApprovalGate::class)->request(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $asker, [
+            'legal_entity_id' => $this->cedar->id, 'room_id' => 7, 'room' => 'Papers for a loan', 'recipient' => 'An invented bank', 'purpose' => 'To consider a loan',
+            'from' => '2026-09-01', 'until' => '2026-09-30',
+            'documents' => [$kept($licence['id'], 'The trade licence', 'download', 3), $kept((int) $opinion->id, 'A privileged opinion', 'view', null)],
+        ], legalEntityId: (int) $this->cedar->id, subjectType: LegalDataRoom::class, subjectId: 7);
+        self::assertSame([], $problems);
+
+        $answer = $this->actingAs($asker)->getJson('/api/v1/legal/approvals/'.$request->id)->assertOk();
+        $list = array_column((array) $answer->json('data.summary'), null, 'kind')['list'];
+
+        self::assertSame(
+            ['The trade licence, version 1: Read, print and take a copy, 3 times at most', 'One paper you cannot open'],
+            array_column($list['items'], 'en'),
+        );
         self::assertStringNotContainsString('A privileged opinion', (string) $answer->getContent());
     }
 

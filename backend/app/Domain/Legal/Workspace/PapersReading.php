@@ -10,6 +10,7 @@ use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
 use App\Domain\Legal\Status\EvidenceStanding;
 use App\Domain\Legal\Status\StatusReport;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -93,7 +94,7 @@ final readonly class PapersReading
 
         return [
             'as_of' => $today,
-            'gaps' => [...$duties, ...$this->registrations($entity, $today), ...$required, ...$this->facts($report['missing']['items'])],
+            'gaps' => [...$duties, ...$this->registrations($entity, $today, RegistrationDisclosure::visibleTo($reader)), ...$required, ...$this->facts($report['missing']['items'])],
             'not_known' => $notKnown,
             'rule_version_ids' => $versions,
             'listed_of' => (int) $report['total'],
@@ -140,7 +141,7 @@ final readonly class PapersReading
     }
 
     /** @return list<array<string, mixed>> */
-    private function registrations(LegalEntity $entity, string $today): array
+    private function registrations(LegalEntity $entity, string $today, RegistrationDisclosure $taxes): array
     {
         $rows = LegalEntityRegistration::query()
             ->where('legal_entity_id', $entity->id)
@@ -157,8 +158,10 @@ final readonly class PapersReading
 
         return $rows
             ->reject(static fn (LegalEntityRegistration $row): bool => in_array((int) $row->evidence_document_id, $held, true))
-            ->map(static function (LegalEntityRegistration $row): array {
-                $called = InputWords::registrations([$row->kind]);
+            ->map(static function (LegalEntityRegistration $row) use ($taxes): array {
+                $called = $taxes->opens((int) $row->legal_entity_id, (string) $row->kind)
+                    ? InputWords::registrations([$row->kind])
+                    : array_combine(['en', 'ar'], RegistrationDisclosure::called());
                 $place = $row->jurisdiction;
 
                 return [

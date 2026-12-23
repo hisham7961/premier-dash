@@ -16,6 +16,7 @@ use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalDocumentView;
 use App\Http\Support\NoticeRows;
 use App\Http\Support\OfficerTrace;
 use App\Models\Task;
@@ -124,7 +125,7 @@ final class LegalInboxController extends Controller
      * A task given to somebody who may only read would otherwise be theirs to do and nobody's to
      * finish.
      */
-    public function progress(Request $request, int $task, TaskBoard $board, TaskTrail $trail): JsonResponse
+    public function progress(Request $request, int $task, TaskBoard $board, TaskTrail $trail, LegalDocumentView $papers): JsonResponse
     {
         $mine = Task::query()->assignedTo((int) $request->user()->id)->find($task);
 
@@ -135,10 +136,21 @@ final class LegalInboxController extends Controller
         $asked = $request->validate([
             'state' => ['required', Rule::in(self::THE_HOLDER_MAY)],
             'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+            // What was done, and the paper that shows it: one the holder may open themselves.
+            'completion_note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'completion_document_id' => ['sometimes', 'nullable', 'integer'],
         ]);
+        $paper = isset($asked['completion_document_id']) ? (int) $asked['completion_document_id'] : null;
+
+        if ($paper !== null && ! $papers->opens($paper)) {
+            return $this->refused(['unknown:completion_document']);
+        }
 
         $before = $trail->of($mine);
-        [$moved, $problems] = $board->move($mine, $asked['state'], $request->user(), $asked['reason'] ?? null);
+        [$moved, $problems] = $board->move($mine, $asked['state'], $request->user(), $asked['reason'] ?? null, [
+            'note' => $asked['completion_note'] ?? null,
+            'document_id' => $paper,
+        ]);
 
         if ($problems !== [] || ! $moved instanceof Task) {
             return $this->refused($problems);

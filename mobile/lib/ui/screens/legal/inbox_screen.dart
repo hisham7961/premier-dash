@@ -28,6 +28,7 @@ import '../notice_pieces.dart';
 import '../notifications_screen.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
+import 'finish_work.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -255,6 +256,10 @@ class _InboxState extends State<_Inbox> {
       item,
       whose: whose,
       work: _work,
+      desk: switch (mapOrNull(item['entity'])) {
+        null => null,
+        final entity => Desk(auth: widget.auth, filters: widget.filters, entity: entity),
+      },
       open: leads(item['link']),
       record: leads(item['record']),
       link: leads,
@@ -311,6 +316,7 @@ class _Item extends StatelessWidget {
     this.item, {
     required this.whose,
     required this.work,
+    required this.desk,
     required this.open,
     required this.record,
     required this.link,
@@ -321,6 +327,9 @@ class _Item extends StatelessWidget {
   /// More than one legal entity is in reach, so each line says whose it is.
   final bool whose;
   final WorkRepository work;
+
+  /// Whose papers can show that it was done. Null for work of no legal entity.
+  final Desk? desk;
   final VoidCallback? open;
 
   /// What a decision is about, on its own page. The row itself opens the request, where it is
@@ -457,12 +466,14 @@ class _Item extends StatelessWidget {
       ),
       'done' => RecordAct.asking(
         label,
-        () => FormSheet(
+        () => finishWorkSheet(
+          strings,
           title: strings('legal.inbox.doneTitle'),
           body: strings('legal.inbox.doneBody'),
           action: label,
           head: [if (title.isNotEmpty) QuoteText(title)],
-          send: (_) => work.say(id, state).then((_) => strings('legal.inbox.isDone')),
+          desk: desk,
+          send: (told) => work.finish(id, told).then((_) => strings('legal.inbox.isDone')),
         ),
         quiet: quiet,
       ),

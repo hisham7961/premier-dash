@@ -27,6 +27,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { MARK, pieces, says, SHORTEST, standing } from '../../lib/redaction.js';
 import { redaction as api } from '../../api/endpoints.js';
 import { refusalsOf } from '../../lib/refusals.js';
+import { titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -39,6 +40,8 @@ const { entityId } = useLegalEntity();
 const id = useRecordId('document');
 const record = useEntityResource((entity, signal) => api.words(entity, id.value, signal), () => id.value);
 const words = computed(() => record.data.value?.data.words ?? null);
+/** The paper the copy is made from, which this page belongs to. */
+const original = computed(() => (record.data.value ? { label: titleOf(record.data.value.data, locale.value) } : null));
 const meta = computed(() => record.data.value?.meta ?? null);
 /** Refused with a reason of its own: the paper can name people this reader may not see. */
 const refused = computed(() => (record.state.value === 'forbidden' ? refusalsOf(record.error.value, t, locale.value)[0] : null));
@@ -56,7 +59,10 @@ const problem = ref(null);
 
 const kinds = computed(() => (meta.value?.kinds ?? []).map((one) => ({ value: one.key, label: inLocale(one, 'name', locale.value) })));
 const found = computed(() => standing(words.value ?? '', passages.value.map(({ text }) => text)));
-const shown = computed(() => pieces(words.value ?? '', found.value.parts));
+/** A page that ends is a blank line here, and the space above the first word is left out. */
+const shown = computed(() => pieces(words.value ?? '', found.value.parts)
+    .map((piece, index) => ({ ...piece, text: (index === 0 ? piece.text.trimStart() : piece.text).replaceAll('\f', '\n\n') })));
+const howMany = computed(() => (found.value.parts.length === 0 ? t('legal.redaction.nothingYet') : isolateFigures(tn('legal.redaction.places', found.value.parts.length))));
 /** The words as the copy will have them, in place of the marked original. */
 const asCopied = ref(false);
 
@@ -105,7 +111,7 @@ async function make() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.redaction.title')" :subtitle="t('legal.redaction.subtitle')" whose>
+  <LegalPage :title="t('legal.redaction.title')" :subtitle="t('legal.redaction.subtitle')" whose :within="original">
     <StateBlock v-if="refused" state="forbidden" :title="t('legal.document.file.withheld')" :body="refused" />
     <RecordState v-else :resource="record" :title="t('legal.document.notFoundTitle')" :body="t('legal.document.notFoundBody')">
       <template v-if="words === null">
@@ -115,7 +121,7 @@ async function make() {
       <template v-else>
         <AlertBanner tone="info" icon="i" :title="t('legal.redaction.means')" :body="inLocale(meta.means, 'text', locale)" />
         <div class="columns">
-          <PageSection :title="t('legal.redaction.words')" :subtitle="isolateFigures(tn('legal.redaction.places', found.parts.length))" class="column">
+          <PageSection :title="t('legal.redaction.words')" :subtitle="howMany">
             <template #actions>
               <label class="as"><input v-model="asCopied" type="checkbox" /> {{ t('legal.redaction.asCopied') }}</label>
             </template>
@@ -185,7 +191,13 @@ async function make() {
     font-size: 14.5px;
     line-height: 1.9;
     color: var(--text);
-    background: var(--surface);
+    /* A shade at the edge that has more of the paper behind it, as at the side of a wide table. */
+    background:
+        linear-gradient(to bottom, var(--surface) 30%, transparent) top / 100% 32px no-repeat local,
+        linear-gradient(to top, var(--surface) 30%, transparent) bottom / 100% 32px no-repeat local,
+        radial-gradient(farthest-side at 50% 0, var(--edge-shade), transparent) top / 100% 14px no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, var(--edge-shade), transparent) bottom / 100% 14px no-repeat scroll,
+        var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }

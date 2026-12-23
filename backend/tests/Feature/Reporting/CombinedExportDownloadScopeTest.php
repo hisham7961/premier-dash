@@ -7,6 +7,7 @@ namespace Tests\Feature\Reporting;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Reporting\ReportRunner;
+use App\Http\Support\Consolidation\GroupAccess;
 use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\ReportExport;
@@ -216,6 +217,8 @@ final class CombinedExportDownloadScopeTest extends TestCase
             'reorder list' => ['reorder', [Permissions::INVENTORY_VIEW]],
             'compliance report' => ['compliance_report', [Permissions::LEGAL_VIEW]],
             'audit findings' => ['audit_findings', [Permissions::LEGAL_VIEW]],
+            'combined view of a group' => ['combined_view', [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()]],
+            'formal consolidation of a group' => ['formal_consolidation', [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()]],
         ];
     }
 

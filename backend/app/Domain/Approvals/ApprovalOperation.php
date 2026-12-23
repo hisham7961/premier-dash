@@ -23,7 +23,7 @@ use App\Models\AppSetting;
  * - **`second_person`** — whether the requester may also be the decider. Default false, because V4
  *   §4 asks for "an authorized human approval", singular, and a single-owner business must not be
  *   locked out of its own records. True where the act changes what the platform itself will do to
- *   a person — enforcement, and cross-connection consolidation — because there a mistake is not
+ *   a person, or what the figures of a whole group rest on, because there a mistake is not
  *   recoverable by filing again; and true for every figure of tax, every return and every change to
  *   how tax is worked out, because the owner decided that whoever prepares one is never the one who
  *   approves it. The owner is held to that like everybody else.
@@ -114,13 +114,25 @@ final class ApprovalOperation
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
 
     /**
-     * Enable consolidated figures across independent Odoo connections.
+     * What the figures of a group rest on: who belongs to it and how, the policy they are worked out
+     * by, the group's own accounts with where each company's accounts go, and every entry the group
+     * makes of its own.
      *
-     * The owner's handoff is explicit that this stays disabled until a methodology and an
-     * authorization policy are approved. It is declared here so the approval that would enable it
-     * has a name and a shape; nothing reads it yet, and nothing consolidates.
+     * Four, because each is a different claim and is approved on its own. None is the approval of a
+     * report: a report is worked out from what was approved and says which versions those were.
      */
-    public const CONSOLIDATION_ENABLE = 'legal.consolidation.enable';
+    public const CONSOLIDATION_STRUCTURE_APPROVE = 'finance.consolidation_structure.approve';
+
+    public const CONSOLIDATION_POLICY_APPROVE = 'finance.consolidation_policy.approve';
+
+    public const CONSOLIDATION_CHART_APPROVE = 'finance.consolidation_chart.approve';
+
+    public const CONSOLIDATION_ADJUSTMENT_APPROVE = 'finance.consolidation_adjustment.approve';
+
+    public const FOR_A_GROUP = [
+        self::CONSOLIDATION_STRUCTURE_APPROVE, self::CONSOLIDATION_POLICY_APPROVE,
+        self::CONSOLIDATION_CHART_APPROVE, self::CONSOLIDATION_ADJUSTMENT_APPROVE,
+    ];
 
     /**
      * §18's two: recording that a body decided something, and recording that an authority
@@ -305,6 +317,21 @@ final class ApprovalOperation
     public const TAX_LIABILITY_RESOLVE = 'legal.tax_liability.resolve';
 
     /**
+     * How a company's tax is set up: whether it is registered, under which number and since when, the
+     * lines its return has, the line each tax goes on, and whether its tax reports are offered.
+     *
+     * Three operations for three records. What is asked for holds from the moment somebody else says
+     * yes and not before, and whoever says yes sees what it was beside what it would become.
+     */
+    public const TAX_SETTINGS_CHANGE = 'legal.tax_settings.change';
+
+    /** A legal entity's registration with a tax authority: a new one, or another number, state or day. */
+    public const TAX_REGISTRATION_CHANGE = 'legal.tax_registration.change';
+
+    /** Turn a register of tax off, or on again. */
+    public const TAX_REGISTER_SWITCH = 'legal.tax_register.switch';
+
+    /**
      * A filing's two stages, which are two for the reason a close has two: having read a document
      * and answering for it are different claims.
      *
@@ -391,6 +418,11 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+            // How tax is worked out for everybody rests on these, and none of them can be told from a
+            // figure afterwards. So a second person always, the owner included.
+            self::TAX_SETTINGS_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTRATION_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTER_SWITCH => self::changeOfTaxSettings(),
             // Every figure of tax takes two people: preparing one and reviewing it are two permissions,
             // and nobody reviews what they prepared, whatever they hold.
             self::TAX_PROVISION_APPROVE => [
@@ -597,13 +629,16 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
-            self::CONSOLIDATION_ENABLE => [
-                'permission' => Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            // Applied the moment it is approved, so there is nothing to spend and nothing to run out.
+            // Always a second person, the owner included: whoever chose the rate or wrote the entry is
+            // not the one who says it is right.
+            ...array_fill_keys(self::FOR_A_GROUP, [
+                'permission' => Permissions::FINANCE_APPROVE_CONSOLIDATION,
                 'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
-                'qualified_reviewer' => true,
-            ],
+                'qualified_reviewer' => false,
+            ]),
 
             /*
              * Recording a decision costs the permission that already lets somebody write this
@@ -823,6 +858,19 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 4,
                 'qualified_reviewer' => false,
             ],
+        ];
+    }
+
+    /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */
+    private static function changeOfTaxSettings(): array
+    {
+        return [
+            'permission' => Permissions::TAX_APPROVE_SETTINGS,
+            'second_person' => true,
+            'single_use' => true,
+            // It is made with the decision, so nothing is left to run out but a change that was not.
+            'ttl_minutes' => 60 * 24 * 7,
+            'qualified_reviewer' => false,
         ];
     }
 

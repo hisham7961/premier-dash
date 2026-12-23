@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\Profile\Completeness;
@@ -12,6 +15,7 @@ use App\Domain\Legal\Profile\EntityOnADay;
 use App\Domain\Legal\Profile\Gap;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\Onboarding;
+use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Http\Support\EntityTwin;
 use App\Http\Support\Words;
 use App\Models\Company;
@@ -62,9 +66,18 @@ final class EntityOnboardingController extends EntityRecordController
     public function store(Request $request): JsonResponse
     {
         $company = $request->input('company_id');
+        $given = $request->except(['way_in', 'company_id', 'kind', 'status']);
+        $by = $this->actor($request);
+        $keeps = Permissions::TAX_MANAGE_REGISTRATIONS;
+
+        // The number a tax authority gave it is written by whoever manages tax registrations, here as well.
+        if (RegistrationChanges::movesTheNumber(null, $given)
+            && ! (is_numeric($company) ? CompanyAuthority::holds($by, $keeps, (int) $company) : $by->hasPermission($keeps))) {
+            throw MissingPermission::of($keeps, $by);
+        }
+
         [$begun, $problems] = $this->onboarding->start(
-            $request->string('way_in')->value(), $request->except(['way_in', 'company_id', 'kind', 'status']),
-            is_numeric($company) ? (int) $company : null, $this->actor($request),
+            $request->string('way_in')->value(), $given, is_numeric($company) ? (int) $company : null, $by,
         );
 
         if ($begun === null) {

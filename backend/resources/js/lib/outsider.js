@@ -11,13 +11,18 @@
 export const PAGES = {
     obligations: ['legal.status', 'legal.duty', 'legal.calendar'],
     filings: ['legal.filings', 'legal.filing', 'legal.filing.forms', 'legal.filing.form', 'legal.filing.taxonomies', 'legal.filing.taxonomy'],
-    tax: ['legal.tax-position', 'legal.tax-registrations', 'legal.thresholds'],
+    tax: [
+        'legal.taxPosition', 'legal.taxReconciliation', 'legal.taxWorkings', 'legal.taxWorking', 'legal.taxAlternatives',
+        'legal.otherTaxes', 'legal.withholding', 'legal.taxRegistrations', 'legal.taxStanding', 'legal.thresholds',
+        'legal.taxLedger', 'legal.taxLedger.register', 'legal.filing.adjustments',
+    ],
     documents: ['legal.documents', 'legal.document', 'legal.correspondence', 'legal.letter'],
-    corporate: ['legal.entities', 'legal.entity', 'legal.governance'],
+    corporate: ['legal.entities', 'legal.entity', 'legal.governance', 'legal.decision'],
     cases: ['legal.risks', 'legal.risk', 'legal.cases', 'legal.case'],
-    rules: ['legal.rules', 'legal.rule', 'legal.sources', 'legal.source'],
-    reports: [],
+    rules: ['legal.rules', 'legal.pack', 'legal.rule', 'legal.sources', 'legal.source', 'legal.change', 'legal.jurisdiction'],
+    reports: ['legal.portal.reports'],
 };
+const IN_A_PART = new Set(Object.values(PAGES).flat());
 
 /** Theirs whatever they are engaged for. */
 const ALWAYS = ['notifications', 'settings', 'password', 'forbidden', 'not-found'];
@@ -47,6 +52,12 @@ export function engagementFor(engagements, named, last = null) {
 export const opensPage = (engagement, name) => engagement?.state === 'standing'
     && engagement.areas.some((area) => PAGES[area]?.includes(name));
 
+/** One that is theirs whatever the engagement opens: about their work, or about their account. */
+const isTheirs = ({ name, meta }) => !IN_A_PART.has(name) && (Boolean(meta.fromOutside) || ALWAYS.includes(name));
+
+/** Whether they can follow a link to it now. */
+export const mayFollow = (engagement, page) => isTheirs(page) || opensPage(engagement, page.name);
+
 /**
  * What becomes of a navigation of theirs: `true` to go on, another address, or null where it is not
  * part of what they are engaged for.
@@ -63,13 +74,16 @@ export function wayIn(to, engagements, last) {
     const own = { name: 'legal.portal', query: named === null ? {} : { entity: named } };
 
     if (STARTS.includes(to.name)) return own;
-    if (to.meta.fromOutside || ALWAYS.includes(to.name)) return true;
+    if (isTheirs(to)) return true;
 
     if (named !== null) {
         // One that has ended, or was never theirs, is named on their own page and not refused in general words.
-        if (engagementFor(engagements, named)?.state !== 'standing') return Object.values(PAGES).flat().includes(to.name) ? own : null;
+        if (engagementFor(engagements, named)?.state !== 'standing') return IN_A_PART.has(to.name) ? own : null;
 
-        return opensPage(engagementFor(engagements, named), to.name) ? true : null;
+        if (opensPage(engagementFor(engagements, named), to.name)) return true;
+
+        // A page of their own that another of their engagements opens leads to where this one starts.
+        return to.meta.fromOutside ? own : null;
     }
 
     const opening = engagements.filter((one) => opensPage(one, to.name));

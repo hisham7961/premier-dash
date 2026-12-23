@@ -41,7 +41,7 @@ const span = ({ from, to }) => (from && to
           </li>
           <li v-if="line.more" class="about__more">{{ isolateFigures(t('legal.approval.andMore', { n: formatNumber(line.more, { locale }) })) }}</li>
         </ul>
-        <p v-else-if="line.kind === 'typed'" dir="auto">{{ say(line.text) }}</p>
+        <p v-else-if="line.kind === 'typed'"><bdi>{{ say(line.text) }}</bdi></p>
         <RouterLink v-else-if="line.href" :to="line.href"><bdi>{{ isolateFigures(say(line.text)) }}</bdi></RouterLink>
         <bdi v-else>{{ isolateFigures(say(line.text)) }}</bdi>
       </dd>

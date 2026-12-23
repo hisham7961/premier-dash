@@ -197,6 +197,24 @@ final class RoomReleases
             ->first();
     }
 
+    /**
+     * Those of these rooms about which something is asked and not yet decided.
+     *
+     * @param  list<int>  $rooms
+     * @return list<int>
+     */
+    public static function waitingAmong(array $rooms): array
+    {
+        return Approval::query()->pending()
+            ->forOperation(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL)
+            ->where('subject_type', LegalDataRoom::class)
+            ->whereIn('subject_id', $rooms)
+            ->pluck('subject_id')
+            ->map(static fn ($room): int => (int) $room)
+            ->values()
+            ->all();
+    }
+
     /** Whatever was asked describes a room that has changed since. */
     public function withdrawWaiting(LegalDataRoom $room, User $by): void
     {

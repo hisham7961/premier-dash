@@ -20,16 +20,19 @@ import { useEntityResource, useLegalEntity, useLegalView } from '../../composabl
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 
 const STANDS = { in_force: 'positive', not_yet: 'neutral', ended: 'neutral', not_active: 'warning' };
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
+const settings = opens({ name: 'legal.tax' });
 const { entityId } = useLegalEntity();
 const { view, viewed } = useLegalView(['place', 'day']);
 const register = useEntityResource((entity, signal) => api.all(entity, signal, view.value), () => JSON.stringify(view.value));
 const found = computed(() => register.data.value.data);
 const meta = computed(() => register.data.value.meta);
-const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }));
+const file = computed(() => opens({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }));
 
 const day = (on) => formatDate(on, locale.value);
 const comma = computed(() => (locale.value === 'ar' ? '، ' : ', '));
@@ -118,9 +121,9 @@ const facts = computed(() => [
       <StandingLead :label="t('legal.taxRegister.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 
       <PageSection :title="t('legal.taxRegister.list')">
-        <template v-if="found.registrations.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
+        <template v-if="file && found.registrations.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
         <RowList v-if="rows.length > 0" :rows="rows" />
-        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : inactive.length > 0 ? 'legal.taxRegister.none' : 'legal.taxRegister.listNone')"><router-link v-if="inactive.length === 0" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
+        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : inactive.length > 0 ? 'legal.taxRegister.none' : 'legal.taxRegister.listNone')"><router-link v-if="file && inactive.length === 0" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
       </PageSection>
 
       <PageSection v-if="inactive.length > 0" :title="t('legal.taxRegister.inactive')" :subtitle="t('legal.taxRegister.inactiveNote')"><RowList :rows="inactive" /></PageSection>
@@ -129,7 +132,7 @@ const facts = computed(() => [
 
       <PageSection :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">
         <RowList v-if="differences.length > 0" :rows="differences">
-          <template #acts="{ row }"><router-link v-if="row.settings" class="go" :to="{ name: 'legal.tax' }">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
+          <template #acts="{ row }"><router-link v-if="row.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
         </RowList>
         <NothingYet v-if="found.findings === null" :text="t('legal.taxRegister.findings.withheld')" />
         <NothingYet v-else-if="differences.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.taxRegister.findings.none')" />

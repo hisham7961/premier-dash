@@ -13,6 +13,7 @@ return [
     ],
 
     'left_out_of_the_file' => 'Figures on tax are not in this file. They need the permission “:name”.',
+    'tax_numbers_left_out' => 'Tax numbers and registrations with tax authorities are not in this file. They need the permission “:name”.',
 
     'reasons' => [
         'company_taken_away' => 'The company was taken away from this person.',

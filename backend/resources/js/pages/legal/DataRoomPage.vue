@@ -28,7 +28,7 @@ import StandingLead from '../../components/legal/StandingLead.vue';
 import UiButton from '../../components/UiButton.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../lib/format.js';
-import { isLive, LINK_TONES } from '../../lib/dataRoom.js';
+import { hasDaysLeft, isLive, LINK_TONES } from '../../lib/dataRoom.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
@@ -58,10 +58,12 @@ const isReleased = computed(() => room.value.released_at !== null);
 const unreleased = computed(() => room.value.documents.filter((paper) => !paper.released));
 const mayRelease = computed(() => live.value && room.value.waiting === null && unreleased.value.length > 0);
 const standingLinks = computed(() => room.value.links.filter(({ state }) => state === 'standing'));
+/** Nobody has agreed to it yet, and somebody was asked to. */
+const waits = computed(() => room.value.waiting !== null && !isReleased.value);
 
 const why = computed(() => {
-    const { state, from, until, waiting, ended_by: by, ended_at: at, ended_reason: reason } = room.value;
-    if (state === 'ended') return `${t('legal.room.endedBy', { who: asWritten(by), at: when(at) })} ${asWritten(reason)}`;
+    const { state, from, until, waiting, ended_by: by, ended_at: at } = room.value;
+    if (state === 'ended') return t('legal.room.endedBy', { who: asWritten(by), at: when(at) });
     if (state === 'over') return t('legal.room.lead.over', { date: day(until) });
     if (state === 'not_begun') return t('legal.room.lead.notBegun', { date: day(from) });
     if (state === 'open' && standingLinks.value.length === 0) return t('legal.room.lead.noLink', { date: day(until) });
@@ -70,11 +72,16 @@ const why = computed(() => {
 
     return t(room.value.documents.length === 0 ? 'legal.room.lead.empty' : 'legal.room.lead.ready');
 });
+/** What was released stays open while more is asked for. */
+const alsoAsked = computed(() => (room.value.waiting && isReleased.value
+    ? [t('legal.room.lead.waitingAgain', { who: asWritten(room.value.waiting.asked_by), at: when(room.value.waiting.asked_at) })]
+    : []));
 const facts = computed(() => [
+    { key: 'why', label: t('legal.adviser.why'), value: room.value.ended_reason },
     { key: 'recipient', label: t('legal.room.recipient'), value: room.value.recipient },
     { key: 'purpose', label: t('legal.room.purpose'), value: room.value.purpose },
     { key: 'from', label: t('legal.room.from'), value: day(room.value.from) },
-    { key: 'until', label: t('legal.room.until'), value: day(room.value.until), note: room.value.zone },
+    { key: 'until', label: t('legal.room.until'), value: day(room.value.until), note: name(room.value.zone_label) },
     { key: 'by', label: t('legal.room.madeBy'), value: room.value.made_by },
 ]);
 
@@ -90,8 +97,7 @@ const deciding = ref(null);
 const change = () => ({
     title: t('legal.room.change'),
     action: t('app.save'),
-    size: 'lg',
-    fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: meta.value.zone }),
+    fields: roomFields(t, { today: meta.value.today, latestEnd: day(meta.value.latest_end), zone: name(meta.value.zone_label) }),
     held: { name: room.value.name, recipient: room.value.recipient, purpose: room.value.purpose, from: room.value.from, until: room.value.until },
     send: (body) => api.change(entityId.value, id.value, body),
 });
@@ -103,8 +109,9 @@ function released(answer) {
     ui.toast(t(answer.meta.waits_for_approval ? 'legal.room.release.waits' : 'legal.room.release.done'), answer.meta.waits_for_approval ? 'info' : 'success');
 }
 
+const releaseTitle = computed(() => t(isReleased.value ? 'legal.room.release.again' : 'legal.room.release.title'));
 const release = () => ({
-    title: t('legal.room.release.title'),
+    title: releaseTitle.value,
     body: tn('legal.room.release.body', unreleased.value.length, { recipient: asWritten(room.value.recipient), purpose: asWritten(room.value.purpose), date: day(room.value.until) }),
     action: t(meta.value.agrees_alone ? 'legal.room.release.act' : 'legal.room.release.ask'),
     said: '',
@@ -117,7 +124,7 @@ const extend = () => ({
     action: t(meta.value.agrees_alone ? 'legal.room.extend.title' : 'legal.room.release.ask'),
     size: 'sm',
     said: '',
-    fields: [{ key: 'until', type: 'date', label: t('legal.room.until'), hint: t('legal.room.untilHint', { date: day(meta.value.latest_end), zone: meta.value.zone }), required: true }],
+    fields: [{ key: 'until', type: 'date', label: t('legal.room.until'), hint: t('legal.room.untilHint', { date: day(meta.value.latest_end), zone: name(meta.value.zone_label) }), required: true }],
     send: (body) => api.release(entityId.value, id.value, body),
     after: released,
 });
@@ -167,7 +174,9 @@ const links = computed(() => room.value.links.map((link) => ({
         link.state === 'revoked'
             ? t('legal.room.link.revoked', { who: asWritten(link.revoked_by), at: when(link.revoked_at) })
             : t('legal.room.link.untilAt', { at: when(link.expires_at) }),
-        link.first_opened_at ? t('legal.room.link.opened', { first: when(link.first_opened_at), last: when(link.last_opened_at) }) : t('legal.room.link.neverOpened'),
+        link.first_opened_at
+            ? t('legal.room.link.opened', { first: when(link.first_opened_at), last: when(link.last_opened_at) })
+            : t(link.state === 'standing' ? 'legal.room.link.notOpened' : 'legal.room.link.neverOpened'),
         t('legal.room.link.issued', { who: asWritten(link.issued_by), at: when(link.issued_at) }),
     ],
     state: name(link.state_label),
@@ -184,14 +193,20 @@ const looking = ref(false);
       <UiButton v-if="live && !isReleased && room.waiting === null" variant="secondary" @click="dialog.ask(change)">{{ t('legal.room.change') }}</UiButton>
       <UiButton v-if="live && isReleased" variant="secondary" @click="dialog.ask(extend)">{{ t('legal.room.extend.title') }}</UiButton>
       <UiButton v-if="live" variant="secondary" @click="dialog.ask(end)">{{ t('legal.room.end.title') }}</UiButton>
-      <UiButton v-if="mayRelease" variant="primary" @click="dialog.ask(release)">{{ t('legal.room.release.title') }}</UiButton>
+      <UiButton v-if="mayRelease" variant="primary" @click="dialog.ask(release)">{{ releaseTitle }}</UiButton>
     </template>
 
     <RecordState :resource="record" :title="t('legal.room.notFound')" :body="t('legal.room.notFoundBody')">
-      <StandingLead :label="t('legal.room.one')" :standing="name(room.state_label)" :tone="room.state === 'open' ? 'positive' : 'neutral'" :why="why">
+      <StandingLead
+        :label="t('legal.room.one')"
+        :standing="waits ? t('legal.adviser.waitsForApproval') : name(room.state_label)"
+        :tone="waits ? 'warning' : room.state === 'open' ? 'positive' : 'neutral'"
+        :why="why"
+        :notes="alsoAsked"
+      >
         <template v-if="live" #answer>
           <div class="soon">
-            <DaysAway :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" />
+            <DaysAway v-if="hasDaysLeft(room)" :on="room.state === 'not_begun' ? room.from : room.until" :soon="3" />
             <UiButton v-if="room.waiting" size="sm" variant="secondary" @click="deciding = room.waiting.approval_id">{{ t('legal.approval.decide') }}</UiButton>
           </div>
         </template>
@@ -212,11 +227,10 @@ const looking = ref(false);
       </PageSection>
 
       <PageSection :title="t('legal.room.links')">
-        <template #actions>
-          <UiButton v-if="live && isReleased" size="sm" variant="primary" @click="dialog.ask(makeLink)">{{ t('legal.room.link.make') }}</UiButton>
-        </template>
         <div class="links">
+          <!-- Read before a link is made, so it stands above the button that makes one. -->
           <AlertBanner v-if="live" tone="warning" :title="t('legal.room.limits')" :body="isolateFigures(inLocale(meta.limits, 'text', locale))" />
+          <UiButton v-if="live && isReleased" size="sm" variant="primary" @click="dialog.ask(makeLink)">{{ t('legal.room.link.make') }}</UiButton>
           <NothingYet v-if="links.length === 0" :text="t(isReleased || !live ? 'legal.room.link.none' : 'legal.room.link.notYet')" />
           <RowList v-else :rows="links">
             <template #acts="{ row }">
@@ -252,7 +266,9 @@ const looking = ref(false);
 
 <style scoped>
 .soon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-block-start: 8px; }
+.soon:empty { display: none; }
 .links { display: grid; gap: 12px; }
+.links > .btn { justify-self: start; }
 .more summary { width: fit-content; padding-block: 4px; font-size: 16px; font-weight: 600; color: var(--text); cursor: pointer; }
 .more[open] summary { margin-block-end: 8px; }
 </style>

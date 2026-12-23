@@ -7,13 +7,16 @@ export DB_DATABASE=$D
 part() { local n=$1 at=$SECONDS; shift; { "$@"; [ -z "$QUICK_TIMES" ] || echo "($n: $((SECONDS - at)) s)"; } > "$O/$n" 2>&1; }
 vue()   { cd $W/backend; echo "vue:    $(node $S/tools/vuecheck.mjs $PWD | tail -1)"; node $S/tools/parity.mjs $PWD | head -20 | sed "s/^/words:  /"; node $S/tools/dupkeys.mjs $PWD/resources/js/i18n/en.js $PWD/resources/js/i18n/ar.js 2>/dev/null | head -5 | sed 's/^/twice:  /'; }
 uses()  { cd $W/backend; echo "uses:   $(php $S/tools/usescheck.php $PWD | tail -5)"; php $S/tools/ctorcheck.php $PWD/app | grep -v "new Odoo  \|new API  \|new PDF  \|problem(s)" | sed 's/^/ctor:   /'; }
-calls() { cd $W/backend; php -d memory_limit=2G $S/tools/callcheck.php $PWD app database routes tests | grep -v "Detector::truncated()\|User::onlyTrashed()\|User::withTrashed()\|RateChoiceTest::\|DataQualityCoverageTest" | sed 's/^/calls:  /'; }
+calls() { cd $W/backend; php -d memory_limit=2G $S/tools/callcheck.php $PWD "$@" | grep -v "Detector::truncated()\|User::onlyTrashed()\|User::withTrashed()\|RateChoiceTest::\|DataQualityCoverageTest\|files, " | sed 's/^/calls:  /'; }
+callsapp()   { calls app; }
+callsrest()  { calls database routes; }
+callstests() { calls tests; }
 pint()  { cd $W/backend; vendor/bin/pint --test --parallel 2>&1 | tail -6 | cut -c1-900 | sed 's/^/pint:   /'; }
 api()   { cd $W/backend; php $S/tools/addresses.php $PWD | sed 's/^/undeclared: /'; php artisan premier:openapi --check 2>&1 | grep -v '^$' | tail -1 | sed 's/^/api:    /'; }
 build() { cd $W/backend; npm run build 2>&1 | grep -A6 'PARSE_ERROR\|MISSING_EXPORT\|error during build\|UNRESOLVED\|Could not resolve' | head -20 | sed 's/^/build:  /'; }
 fresh() { bash $S/tools/fresh.sh $W/backend | sed 's/^/fresh:  /'; }
 dart()  { cd $W/mobile; echo "dart:   $(python3 $S/tools/dartdup.py | tail -1)"; [ -f .dart_tool/package_config.json ] || /opt/flutter/bin/flutter pub get --offline >/dev/null 2>&1
           /opt/flutter/bin/dart analyze lib test 2>&1 | grep -v "root\|superuser\|📎\|^  /$\|^$" | head -30 | sed 's/^/dart:   /'; }
-for n in vue uses calls pint api build fresh dart; do part $n $n & done
+for n in vue uses callsapp callsrest callstests pint api build fresh dart; do part $n $n & done
 wait
-cat "$O"/{vue,uses,calls,pint,api,build,fresh,dart}
+cat "$O"/{vue,uses,callsapp,callsrest,callstests,pint,api,build,fresh,dart}

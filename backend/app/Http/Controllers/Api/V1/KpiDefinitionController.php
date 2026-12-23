@@ -24,7 +24,8 @@ final class KpiDefinitionController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $definitions = KpiDefinitions::visibleTo($user->grantedPermissionKeys(), $user->is_owner);
+        // What a figure means is the same for every company, so holding it for one of them is enough.
+        $definitions = KpiDefinitions::visibleTo([...$user->grantedPermissionKeys(), ...array_keys($user->companyPermissions())], $user->is_owner);
 
         return response()->json([
             'data' => $definitions,

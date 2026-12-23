@@ -24,6 +24,7 @@ import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import TaxReports from '../../components/legal/tax/TaxReports.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -35,6 +36,7 @@ import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
 
 const { t, tn, locale } = useI18n();
+const isFromOutside = useAuthStore().isFromOutside;
 const { period } = useFilingPeriod();
 
 const position = useEntityResource(
@@ -204,7 +206,8 @@ function remarksOn(shape) {
         </DataTable>
       </PageSection>
 
-      <TaxReports />
+      <!-- They are run in the report centre, which an adviser is not let into. -->
+      <TaxReports v-if="!isFromOutside" />
 
       <ExplainNotes :notes="[meta.recorded_note, meta.base_note, meta.estimate_note, attributesRead]" />
     </ResourceState>

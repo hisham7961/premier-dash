@@ -26,21 +26,23 @@ import { useCompanyResource, useLegalView } from '../../composables/useLegalScop
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
-const mayKeep = computed(() => useAuthStore().can('legal.manage_jurisdictions'));
+const auth = useAuthStore();
+const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 const words = computed(() => ({ t, locale: locale.value }));
 const n = (value) => formatNumber(value, { locale: locale.value });
 
 const { view, viewed } = useLegalView(['place']);
 const asked = () => JSON.stringify(view.value);
-const inHand = useCompanyResource((signal) => api.inHand(view.value, signal), asked);
+/** What is being prepared is the business's own work, and an adviser is asked about a version by itself. */
+const inHand = auth.isFromOutside ? null : useCompanyResource((signal) => api.inHand(view.value, signal), asked);
 const packs = useCompanyResource((signal) => api.list({ ...view.value, begun: 1 }, signal), asked);
 
 const placeOf = (row) => inLocale(row.place ?? row.jurisdiction, 'name', locale.value);
 
 /* ── Being prepared ────────────────────────────────────────────────────────────────────── */
 
-const hand = computed(() => (inHand.data.value?.data ?? []).map((row) => ({ ...row, id: row.version.id })));
-const left = computed(() => (inHand.data.value?.meta.total ?? 0) - hand.value.length);
+const hand = computed(() => (inHand?.data.value?.data ?? []).map((row) => ({ ...row, id: row.version.id })));
+const left = computed(() => (inHand?.data.value?.meta.total ?? 0) - hand.value.length);
 const handColumns = computed(() => [
     { key: 'pack', label: t('legal.law.pack'), primary: true, prose: true },
     { key: 'place', label: t('legal.source.place'), prose: true },
@@ -71,7 +73,7 @@ const bringing = ref(false);
   <LegalPage :title="t('legal.law.title')" :subtitle="t('legal.law.subtitle')" :follows="['place']">
     <template v-if="mayKeep" #actions><UiButton variant="secondary" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton></template>
 
-    <ResourceState :resource="inHand" :rows="5">
+    <ResourceState v-if="inHand" :resource="inHand" :rows="5">
       <LeadFigure :label="t('legal.law.inHand')" :metric="counted(inHand.data.value.meta.total)" kind="count">
         <p class="scope">{{ t('legal.law.inHandMeans') }}</p>
       </LeadFigure>
@@ -109,7 +111,7 @@ const bringing = ref(false);
       </ResourceState>
     </PageSection>
 
-    <p class="onward"><router-link :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</router-link></p>
+    <p v-if="!auth.isFromOutside" class="onward"><router-link :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</router-link></p>
     <ExplainNotes :title="t('legal.law.howTitle')" :notes="[t('legal.law.howShips'), t('legal.law.howApproved'), t('legal.law.howModel')]" />
     <BringPack :open="bringing" @close="bringing = false" />
   </LegalPage>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Filings;
 
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalFiling;
@@ -35,6 +36,13 @@ final class FilingFacts
     {
         return array_key_exists($name, self::catalogue())
             || preg_match('/^registration\.[a-z][a-z0-9_]{1,31}$/', $name) === 1;
+    }
+
+    /** Whether it is a number a tax authority gave the entity, which not every reader of a return may have. */
+    public static function isATaxNumber(?string $name): bool
+    {
+        return $name === 'entity.tax_identification_number'
+            || ($name !== null && str_starts_with($name, self::REGISTRATION) && LegalRegistrationKind::isTax(substr($name, strlen(self::REGISTRATION))));
     }
 
     /** What is on record, or null. */

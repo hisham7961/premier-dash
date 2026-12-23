@@ -54,16 +54,27 @@ const dialog = useDialog(() => {});
 const day = (value) => formatDate(value, locale.value);
 const when = (value) => formatDateTime(value, locale.value);
 const title = computed(() => (review.value ? recordName(review.value.subject, { t, locale: locale.value }) : t('legal.portal.review.one')));
-const standing = computed(() => reviewStanding(review.value, locale.value));
+const standing = computed(() => reviewStanding(review.value, locale.value, t('legal.portal.reviews.yours')));
 const page = computed(() => opens(recordPath(review.value.subject, mine.entityId.value)));
 
+/** Once it is answered the answer is what stands here, and the question is one of the facts beside it. */
+const isAnswered = computed(() => review.value.verdict !== null);
+const signed = computed(() => (isAnswered.value
+    ? [
+        t('legal.portal.reviews.answered', { date: when(review.value.answered_at) }),
+        review.value.signed_as && t('legal.adviser.signedAs', { as: asWritten(review.value.signed_as) }),
+        inLocale(meta.value.verdicts, 'text', locale.value),
+    ].filter(Boolean)
+    : []));
+
 const facts = computed(() => [
+    { key: 'question', label: t('legal.portal.review.question'), value: isAnswered.value ? review.value.question : null },
     { key: 'what', label: t('legal.portal.review.what'), value: recordLine(review.value.subject, { t, locale: locale.value }), sentence: true },
     { key: 'by', label: t('legal.portal.review.askedBy'), value: t('legal.adviser.byOn', { who: asWritten(review.value.asked_by), at: day(review.value.asked_at) }), sentence: true },
-    { key: 'wanted', label: t('legal.adviser.ask.wantedBy'), value: day(review.value.wanted_by) },
+    { key: 'wanted', label: t('legal.adviser.ask.wantedBy'), value: review.value.wanted_by && day(review.value.wanted_by) },
     // The first characters of the digest are enough to tell two versions apart by eye.
-    { key: 'version', label: t(review.value.verdict ? 'legal.portal.review.answeredVersion' : 'legal.portal.review.seen'), value: (review.value.versions.answered ?? review.value.versions.now)?.slice(0, 12), note: t('legal.portal.review.seenNote'), mono: true },
-]);
+    review.value.state !== 'withdrawn' && { key: 'version', label: t(isAnswered.value ? 'legal.portal.review.answeredVersion' : 'legal.portal.review.seen'), value: (review.value.versions.answered ?? review.value.versions.now)?.slice(0, 12), note: t('legal.portal.review.seenNote'), mono: true },
+].filter(Boolean));
 
 /* ── The answer ────────────────────────────────────────────────────────────────────────── */
 
@@ -126,7 +137,13 @@ async function readAgain() {
       <UiButton v-if="review?.state === 'open'" variant="secondary" :loading="dialog.opening.value !== null" @click="dialog.ask(raising({ t, locale, entity: mine.entityId.value, about: review.subject }))">{{ t('legal.portal.ask.title') }}</UiButton>
     </template>
 
-    <StandingLead :label="t('legal.portal.review.one')" :standing="standing.state" :tone="review.state === 'open' ? 'warning' : standing.tone === 'positive' ? 'positive' : 'neutral'" :why="review.question">
+    <StandingLead
+      :label="t(isAnswered ? 'legal.portal.review.yourAnswer' : 'legal.portal.review.one')"
+      :standing="standing.state"
+      :tone="standing.tone"
+      :why="isAnswered ? review.remarks : review.question"
+      :notes="signed"
+    >
       <template #answer>
         <div class="under">
           <DaysAway v-if="review.state === 'open' && review.wanted_by" :on="review.wanted_by" />
@@ -139,16 +156,7 @@ async function readAgain() {
     <AlertBanner v-if="review.versions.moved_since_answered" tone="warning" :title="t('legal.portal.review.movedAnswered')" :body="t('legal.portal.review.movedAnsweredBody')" />
     <AlertBanner v-else-if="review.state === 'open' && review.versions.moved_since_asked" tone="warning" :title="t('legal.portal.review.movedAsked')" :body="t(review.needs_a_signature ? 'legal.portal.review.movedAskedSigned' : 'legal.portal.review.movedAskedBody')" />
 
-    <PageSection v-if="review.verdict" :title="t('legal.portal.review.yourAnswer')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
-      <div class="said">
-        <p class="said__word">{{ standing.state }}</p>
-        <p v-if="review.remarks" class="said__text"><bdi>{{ review.remarks }}</bdi></p>
-        <p class="said__when">{{ t('legal.adviser.answeredBy', { who: asWritten(review.adviser.name), date: when(review.answered_at) }) }}</p>
-        <p v-if="review.signed_as" class="said__when">{{ t('legal.adviser.signedAs', { as: asWritten(review.signed_as) }) }}</p>
-      </div>
-    </PageSection>
-
-    <PageSection v-else-if="review.may_answer" :title="t('legal.portal.review.answer')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
+    <PageSection v-if="review.may_answer" :title="t('legal.portal.review.answer')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
       <form class="answer" @submit.prevent="answer">
         <ChoiceList v-model="verdict" :legend="t('legal.portal.review.verdicts')" :options="verdicts" />
         <UiField :label="t('legal.portal.review.remarks')" for-id="review-remarks" :required="verdict === 'queried'" :hint="t('legal.portal.review.remarksHint')">
@@ -171,12 +179,7 @@ async function readAgain() {
 .under { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block-start: 10px; }
 .under:empty { display: none; }
 .under__link { font-size: 14px; font-weight: 600; color: var(--brand-ink); }
-.said, .answer { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.said p { margin: 0; max-width: 46rem; line-height: 1.75; }
-.said__word { font-size: 16px; font-weight: 600; color: var(--text); }
-.said .said__text { margin-block: 6px; font-size: 14px; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.said__when { font-size: 13px; color: var(--text-muted); }
-.answer { display: grid; gap: 16px; }
+.answer { display: grid; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .answer__note { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .answer__acts { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>

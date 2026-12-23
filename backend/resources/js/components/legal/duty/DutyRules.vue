@@ -14,6 +14,7 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     duty: { type: Object, required: true },
@@ -22,6 +23,9 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const opens = useOpenable();
+/** The version that answered, where this reader can open it. */
+const sheet = (version) => (version ? opens({ name: 'legal.rule', params: { version: version.id } }) : null);
 
 const TONES = { yes: 'info', exempt: 'positive', no: 'neutral', unknown: 'neutral' };
 const ruleName = (rule) => said({ en: rule?.title, ar: rule?.title_ar }, locale.value) ?? rule?.key;
@@ -73,14 +77,14 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
       <p v-if="addedBy" class="answer__quiet">{{ isolateFigures(addedBy) }}</p>
       <p v-if="reason" class="answer__quiet"><bdi>{{ reason }}</bdi></p>
       <p v-if="duty.came_from" class="answer__quiet">
-        <router-link v-if="duty.came_from.link" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
+        <router-link v-if="opens(duty.came_from.link)" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
         <template v-else>{{ isolateFigures(said(duty.came_from, locale)) }}</template>
       </p>
     </div>
     <ul class="rules">
       <li v-for="line in duty.contributions" :key="line.id" class="rule">
         <p class="rule__name">
-          <router-link v-if="line.rule_version" :to="{ name: 'legal.rule', params: { version: line.rule_version.id } }"><bdi>{{ ruleName(line.rule) }}</bdi></router-link>
+          <router-link v-if="sheet(line.rule_version)" :to="sheet(line.rule_version)"><bdi>{{ ruleName(line.rule) }}</bdi></router-link>
           <bdi v-else>{{ ruleName(line.rule) }}</bdi>
         </p>
         <p v-if="duty.contributions.length > 1" class="rule__quiet">{{ said(line.applies_because, locale) }}</p>

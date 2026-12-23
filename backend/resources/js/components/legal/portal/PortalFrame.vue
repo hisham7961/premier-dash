@@ -39,7 +39,13 @@ const others = computed(() => props.mine.all.value.map(({ entity, state_label: l
     value: entity.id,
     label: state === 'standing' ? name(entity) : `${name(entity)} (${name(label)})`,
 })));
-const subtitle = computed(() => held.value && t('legal.portal.for', { field: name(held.value.discipline_label), entity: asWritten(name(held.value.entity)) }));
+/** Beneath a list the entity is named beside the way back, so it is not said again here. */
+const subtitle = computed(() => {
+    if (!held.value) return null;
+    const field = name(held.value.discipline_label);
+
+    return route.meta.within ? field : t('legal.portal.for', { field, entity: asWritten(name(held.value.entity)) });
+});
 
 const became = computed(() => {
     const { state, from, until, ended_at: at } = held.value;
@@ -82,5 +88,5 @@ const refused = computed(() => (props.resource?.state.value === 'forbidden' ? re
 </template>
 
 <style scoped>
-.which { flex: 0 1 420px; }
+.which { flex: 0 1 560px; min-width: 0; }
 </style>

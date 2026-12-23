@@ -53,6 +53,21 @@ somebody, give `LegalPage` a name in `whose`, or `whose` alone for the chosen en
 (`{ label, query }`) where only the record knows what its list is called or what narrows it. On the
 phone the screens stand on each other and the system's own back button does this.
 
+### Letting an adviser in
+
+Somebody from outside the business opens the pages their engagement opens, and no others. The server
+answers them from a list (`AdviserDoors`) and writes down every address it refuses, in a log the
+business reads. So a page is opened to them only when **everything** it asks for is on that list: add its
+name to `PAGES` in `lib/outsider.js`, under the part of an engagement that opens it, and open it once
+with an adviser's session, looking for answers of 403 and 422.
+
+- What the page asks for and an adviser is refused is not asked for: `auth.isFromOutside`.
+- A link that may lead to another part goes through `useOpenable()`, which gives the address back or
+  null. Without it the words are drawn and not the link. `ModuleTabs` and `LegalTrail` do this already.
+- `api/client.js` names the entity on their requests, so no page has to.
+
+Their own pages are in `components/legal/portal/`, and their routes carry `fromOutside: true`.
+
 ## Write the page
 
 ```vue

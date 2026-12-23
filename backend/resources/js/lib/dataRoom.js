@@ -8,6 +8,9 @@ export const LINK_TONES = { standing: 'positive', expired: 'neutral', revoked: '
 /** Papers can go in and links can be made while it is one of these. */
 export const isLive = ({ state }) => ['preparing', 'not_begun', 'open'].includes(state);
 
+/** Its last day is near or far only once somebody outside can open it, or is about to. */
+export const hasDaysLeft = ({ state }) => ['not_begun', 'open'].includes(state);
+
 /**
  * The SHA-256 of a file, worked out in this browser: the file is not sent anywhere.
  *

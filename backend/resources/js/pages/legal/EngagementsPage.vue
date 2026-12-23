@@ -12,6 +12,7 @@ import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import EngageDialog from '../../components/legal/advisors/EngageDialog.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -132,8 +133,7 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
         </DataTable>
       </PageSection>
 
-      <details v-if="over.length > 0" class="over">
-        <summary>{{ isolateFigures(tn('legal.adviser.overCount', over.length)) }}</summary>
+      <FoldedPart v-if="over.length > 0" :label="tn('legal.adviser.overCount', over.length)">
         <div class="framed">
           <DataTable :columns="overColumns" :rows="over" :row-to="open">
             <template #cell-who="{ row }">
@@ -149,7 +149,7 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
             </template>
           </DataTable>
         </div>
-      </details>
+      </FoldedPart>
     </ResourceState>
 
     <EngageDialog v-if="meta" :open="engaging" :entity="entityId" :whose="whose" :meta="meta" :adviser="adviser" @close="close" @done="engaged" />
@@ -165,9 +165,6 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
 .cell, .stack { display: inline-grid; gap: 4px; }
 .quiet { color: var(--text-muted); }
 .ours { font-weight: 600; color: var(--warning-text); }
-.over summary { width: fit-content; padding-block: 4px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-.over summary:hover { color: var(--text); }
-.over .framed { margin-block-start: 8px; }
 @media (max-width: 640px) {
     .cell, .stack { justify-items: end; text-align: end; }
 }

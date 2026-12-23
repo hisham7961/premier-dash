@@ -11,6 +11,7 @@ use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\LicencesOnRecord;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -140,13 +141,21 @@ final class LicencesInScope
             ->orderBy('id')
             ->get();
 
+        $taxes = RegistrationDisclosure::visibleTo($scope->reader);
+
         foreach ($registrations as $registration) {
+            // Something runs out on that day, whoever reads this. Which tax it is for is not everybody's.
+            $shown = $taxes->shown($registration);
+
             $rows[] = [
                 'id' => (int) $registration->id,
                 'kind' => 'registration',
-                ...self::called((string) $registration->kind, LegalRegistrationKind::isKnown((string) $registration->kind)),
-                'number' => $registration->number,
-                'authority' => $registration->authority === null ? null : [
+                ...($shown['kind'] === null
+                    ? array_combine(['label', 'label_ar'], RegistrationDisclosure::called())
+                    : self::called($shown['kind'], LegalRegistrationKind::isKnown($shown['kind']))),
+                'number' => $shown['number'],
+                'withheld_because' => $shown['withheld_because'],
+                'authority' => $registration->authority === null || $shown['kind'] === null ? null : [
                     'name' => (string) $registration->authority->name, 'name_ar' => (string) $registration->authority->name_ar,
                 ],
                 'place' => TowerScope::placed($registration->jurisdiction),

@@ -26,6 +26,7 @@ use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Advisers\EngagementDecision;
 use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\Capabilities\RegisterSwitches;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
@@ -53,6 +54,7 @@ use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Packs\Research\DraftsFromLaw;
+use App\Domain\Legal\Profile\RegistrationChanges;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -80,6 +82,7 @@ use App\Providers\Legal\BooksOfDealings;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
+use App\Providers\Legal\CompanyTaxChanges;
 use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\ProfitTaxStated;
@@ -215,6 +218,9 @@ class LegalServiceProvider extends ServiceProvider
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
             $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
             $rules->register(ApprovalOperation::TAX_LIABILITY_RESOLVE, TaxLiabilityDecision::class);
+            $rules->register(ApprovalOperation::TAX_SETTINGS_CHANGE, CompanyTaxChanges::class);
+            $rules->register(ApprovalOperation::TAX_REGISTRATION_CHANGE, RegistrationChanges::class);
+            $rules->register(ApprovalOperation::TAX_REGISTER_SWITCH, RegisterSwitches::class);
 
             foreach (AdviceSubject::SIGNED as $operation) {
                 $rules->register($operation, SignOffDecision::class);

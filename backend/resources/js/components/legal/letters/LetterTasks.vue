@@ -6,15 +6,11 @@
  * shows the paper.
  */
 import { computed, ref } from 'vue';
-import ActDialog from '../ActDialog.vue';
 import ActForm from '../ActForm.vue';
-import DocumentChoice from '../documents/DocumentChoice.vue';
+import FinishWork from '../work/FinishWork.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
-import UiField from '../../UiField.vue';
-import UiSwitch from '../../UiSwitch.vue';
-import UiTextArea from '../../UiTextArea.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isOver } from '../../../lib/letterSteps.js';
 import { isolateFigures } from '../../figureText.js';
@@ -27,7 +23,7 @@ const props = defineProps({ letter: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
-const { busy, refusals, run, forget, here, answered, mayOblige } = useLetterActs(props, emit);
+const { here, answered, mayOblige } = useLetterActs(props, emit);
 
 const date = (value) => formatDate(value, locale.value);
 const TONES = { open: 'info', in_progress: 'info', blocked: 'warning', done: 'positive', cancelled: 'neutral' };
@@ -58,21 +54,7 @@ const open = (body) => api.actOnLetter(...here(), 'tasks', { ...body, ...(body.a
 /* ── Finishing one ────────────────────────────────────────────────────────────────────── */
 
 const finishing = ref(null);
-const shown = ref({ note: '', paper: false, document: '' });
-function finish(task) {
-    forget();
-    shown.value = { note: '', paper: false, document: '' };
-    finishing.value = task;
-}
-async function save() {
-    const { note, paper, document } = shown.value;
-    const done = await run(() => api.updateTask(finishing.value.id, {
-        state: 'done',
-        ...(note.trim() ? { completion_note: note.trim() } : {}),
-        ...(paper && document ? { completion_document_id: Number(document) } : {}),
-    }));
-    if (done) finishing.value = null;
-}
+const finish = async (body) => answered(await api.updateTask(finishing.value.id, { state: 'done', ...body }));
 </script>
 
 <template>
@@ -93,30 +75,24 @@ async function save() {
           <p v-if="task.target_misses_the_deadline" class="tasks__late">{{ t('legal.letter.tasks.late') }}</p>
           <p v-for="words in task.masked ? [] : [task.detail, task.blocked_reason, task.completion_note].filter(Boolean)" :key="words"><bdi>{{ words }}</bdi></p>
         </div>
-        <UiButton v-if="mayOblige && !task.masked && !task.is_settled" size="sm" variant="secondary" @click="finish(task)">{{ t('legal.letter.tasks.finish') }}</UiButton>
+        <UiButton v-if="mayOblige && !task.masked && !task.is_settled" size="sm" variant="secondary" @click="finishing = task">{{ t('legal.letter.tasks.finish') }}</UiButton>
       </li>
     </ul>
   </PageSection>
 
   <ActForm :open="giving" :title="t('legal.letter.tasks.add')" :action="t('legal.letter.tasks.save')" :fields="fields" :send="open" @close="giving = false" @done="answered" />
 
-  <ActDialog
+  <FinishWork
     :open="finishing !== null"
     :title="t('legal.letter.tasks.finish')"
     :action="t('legal.letter.tasks.finish')"
     :body="t('legal.letter.tasks.finishBody')"
-    :busy="busy"
-    :refusals="refusals"
-    :disabled="shown.note.trim() === '' && !(shown.paper && shown.document)"
+    :entity="letter.legal_entity_id"
+    needed
+    :send="finish"
     @close="finishing = null"
-    @done="save"
-  >
-    <UiField :label="t('legal.letter.tasks.finishNote')" for-id="task-note">
-      <UiTextArea id="task-note" v-model="shown.note" />
-    </UiField>
-    <UiSwitch v-model="shown.paper" :label="t('legal.letter.tasks.finishPaper')" />
-    <DocumentChoice v-if="shown.paper" v-model="shown.document" :entity="letter.legal_entity_id" />
-  </ActDialog>
+    @done="finishing = null"
+  />
 </template>
 
 <style scoped>

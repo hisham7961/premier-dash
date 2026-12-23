@@ -9,10 +9,12 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\ActField;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\Approval;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
@@ -210,7 +212,7 @@ final readonly class EntityActs
         [$type, $row, $name, $nameAr] = match (true) {
             $outcome->planned_entity_id !== null => ['planned_entity', $outcome->plannedEntity, $outcome->plannedEntity?->name, $outcome->plannedEntity?->name_ar],
             $outcome->legal_entity_establishment_id !== null => ['establishment', $outcome->establishment, $outcome->establishment?->name, $outcome->establishment?->name_ar],
-            default => ['registration', $outcome->registration, $outcome->registration?->number, $outcome->registration?->number],
+            default => ['registration', $outcome->registration, ...$this->registrationCalled($outcome->registration)],
         };
 
         return [
@@ -220,6 +222,16 @@ final readonly class EntityActs
             'name_ar' => $nameAr,
             'withheld' => $row === null,
         ];
+    }
+
+    /** @return array{0: ?string, 1: ?string} its number, or that it is a tax registration for a reader who may not see which */
+    private function registrationCalled(?LegalEntityRegistration $row): array
+    {
+        return match (true) {
+            $row === null => [null, null],
+            $this->records->taxes()->opens((int) $row->legal_entity_id, (string) $row->kind) => [$row->number, $row->number],
+            default => RegistrationDisclosure::called(),
+        };
     }
 
     /**
