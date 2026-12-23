@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Reorder\ReorderEngine;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Products\ProductRequirements;
 use App\Domain\Legal\Products\ProductsInDemand;
+use App\Http\Middleware\CapabilityIsOn;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\Product;
@@ -190,6 +195,28 @@ final class ProductsToSeeToTest extends TestCase
         self::assertStringNotContainsString($best->name, (string) $others->getContent());
 
         $this->ask($this->buyer, 'GET', 'product-priorities?legal_entity_id='.$other->id)->assertNotFound();
+    }
+
+    #[Test]
+    public function a_company_products_are_turned_off_for_is_left_out_and_its_own_page_says_so(): void
+    {
+        $other = $this->entityFor($this->otherCompany, 'Another Synthetic Trading', $this->there);
+        $theirs = $this->mirrored($this->otherCompany, 900);
+        $this->sold($this->product, '900', '300');
+        $this->sold($theirs, '5000', '300', $this->otherCompany);
+
+        $both = $this->userWithEverything([(int) $this->company->id, (int) $this->otherCompany->id]);
+        $sold = fn (): array => array_column($this->ask($both, 'GET', $this->acrossCompanies('product-priorities'))->assertOk()->json('data.0.without_a_file.rows'), 'id');
+        self::assertSame([$theirs->id, $this->product->id], $sold(), 'the premise');
+
+        app(CompanyContext::class)->resolve($both);
+        app(LegalEntityContext::class)->resolve($both);
+        self::assertSame([], app(CapabilitySwitches::class)->decide(CapabilityRegister::PRODUCTS, false, $both, (int) $other->id));
+
+        self::assertSame([$this->product->id], $sold());
+        $this->ask($both, 'GET', $this->acrossCompanies('product-priorities?legal_entity_id='.$other->id))
+            ->assertForbidden()
+            ->assertJsonPath('error', CapabilityIsOn::NOT_TURNED_ON);
     }
 
     #[Test]
