@@ -148,13 +148,16 @@ class SignatureRow extends StatelessWidget {
 
     return RecordRow(
       title: name,
-      end: StateChip(said('status.${undone == null ? status : 'taken_back'}'), switch (status) {
-        _ when undone != null => Signal.none,
-        'pending' => Signal.warning,
-        'approved' => Signal.positive,
-        'rejected' => Signal.danger,
-        _ => Signal.none,
-      }),
+      end: StateChip(
+        said(undone == null ? 'status.$status' : 'status.taken_back'),
+        switch (status) {
+          _ when undone != null => Signal.none,
+          'pending' => Signal.warning,
+          'approved' => Signal.positive,
+          'rejected' => Signal.danger,
+          _ => Signal.none,
+        },
+      ),
       lines: [
         said('asked', by('requested_by', 'requested_at')),
         if (row['decided_at'] != null && row['decided_by'] != null)
