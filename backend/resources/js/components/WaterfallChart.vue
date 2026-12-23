@@ -122,10 +122,10 @@ function buildOption() {
                     props.currency,
                 );
 
-                // A step says what it moved and where that left the running figure; a total
+                // A step says what it moved, and under it where that left the running figure; a total
                 // is the running figure, so saying it twice would read as two numbers.
                 return step.sign
-                    ? `<strong>${signedLabel(step)}</strong><br>${moved}<br>→ ${running}`
+                    ? `<strong>${signedLabel(step)}</strong><br>${moved}<br>= ${running}`
                     : `<strong>${step.label}</strong><br>${moved}`;
             },
         },
