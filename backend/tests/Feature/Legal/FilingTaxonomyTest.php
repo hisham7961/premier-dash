@@ -328,7 +328,7 @@ final class FilingTaxonomyTest extends TestCase
         $said = $this->lastDocumentOf($id)->validation;
         self::assertSame([FilingChecks::INVALID, 'Premier', '1'], [$said['outcome'], $said['validator'], $said['validator_version']]);
         self::assertSame(['calculation:NetTax'], array_column($said['findings'], 'rule'));
-        self::assertSame('NetTax is 39.000, and the parts the taxonomy adds up to it come to 51.', $said['findings'][0]['message']);
+        self::assertSame('NetTax is 39.000 for November 2026, and the parts the taxonomy adds up to it come to 51.', $said['findings'][0]['message']);
 
         $reasons = collect($this->filingSeenBy($this->owner, $id)['readiness']['checks'])->firstWhere('key', 'validation')['reasons'];
         self::assertSame(['invalid:calculation:NetTax'], array_column($reasons, 'code'));

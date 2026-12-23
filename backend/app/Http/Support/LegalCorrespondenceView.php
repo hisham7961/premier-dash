@@ -21,6 +21,7 @@ use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalCorrespondence;
@@ -175,7 +176,7 @@ final class LegalCorrespondenceView
             'draft' => $this->draft($letter, $reader),
             'approval' => $this->approval($letter, $reader, $disclosure),
             'enclosures' => $gone->map(fn (LegalDocument $document): array => $this->documents->row($document, $reader))->all(),
-            'tasks' => $this->tasks($letter, $disclosure),
+            'tasks' => $this->tasks($letter, $disclosure, $reader),
             'evidence' => $this->evidence($letter, $reader),
             'letters' => $letters->map(fn (LegalCorrespondence $one): array => $this->mention($one, $disclosure))->all(),
             // Approving a letter is what moves it, so it is told once: by the decision and its note.
@@ -472,12 +473,12 @@ final class LegalCorrespondenceView
     }
 
     /** @return list<array<string, mixed>> */
-    private function tasks(LegalCorrespondence $letter, DocumentDisclosure $disclosure): array
+    private function tasks(LegalCorrespondence $letter, DocumentDisclosure $disclosure, User $reader): array
     {
         return $letter->tasks()
             ->with(['assignee:id,name', 'completionDocument:id,legal_entity_id'])
             ->get()
-            ->map(static function (Task $task) use ($letter, $disclosure): array {
+            ->map(static function (Task $task) use ($letter, $disclosure, $reader): array {
                 // The letter in hand is the subject, so the deadline is read from it.
                 $task->setRelation('subject', $letter);
 
@@ -498,6 +499,7 @@ final class LegalCorrespondenceView
                     'completed_at' => $task->completed_at?->toIso8601String(),
                     'completion_note' => $disclosure->parties ? $task->completion_note : null,
                     'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
+                    'hand_on' => WorkHolder::handOn($task, $reader),
                 ];
             })
             ->all();

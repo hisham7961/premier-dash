@@ -9,8 +9,8 @@ use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
-use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -122,6 +122,7 @@ final readonly class PackImpact
         CarbonImmutable $today,
         DraftEvidence $draft,
     ): array {
+        $cycles = new FilingCycles($entity);
         $moved = [];
 
         foreach ($was->keys()->merge($now->keys())->unique() as $rule) {
@@ -140,8 +141,8 @@ final readonly class PackImpact
             if ($new?->isYes() === true && $old?->isYes() === true) {
                 [$datedWas, $datedNow] = [self::datedBy($before, $was), self::datedBy($after, $now)];
                 $kept = $datedNow === null ? [] : self::underTheDraft($datedNow, $datedWas, $entity, $today, $draft)[1];
-                $dueWas = $this->due($before, $datedWas, $entity, $version, $today);
-                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $today) : null;
+                $dueWas = $this->due($before, $datedWas, $entity, $version, $cycles, $today);
+                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $cycles, $today) : null;
             }
 
             $move = $kept === [] ? self::move($old, $new, $before, $after, $dueWas !== $dueNow) : self::WITHHELD;
@@ -249,13 +250,18 @@ final readonly class PackImpact
     }
 
     /** The last day of the return for the period today falls in. */
-    private function due(LegalRuleVersion $filing, ?LegalRuleVersion $dating, LegalEntity $entity, CountryPackVersion $version, CarbonImmutable $today): ?string
-    {
-        $often = $filing->outcome['frequency'] ?? null;
-        $period = $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT && is_string($often)
-            ? ObligationPeriod::containing($often, $today, $entity)
-            : null;
+    private function due(
+        LegalRuleVersion $filing,
+        ?LegalRuleVersion $dating,
+        LegalEntity $entity,
+        CountryPackVersion $version,
+        FilingCycles $cycles,
+        CarbonImmutable $today,
+    ): ?string {
         $place = $version->pack?->jurisdiction;
+        $period = $place !== null && $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT
+            ? $cycles->periodOf($filing->rule, (array) $filing->outcome, (int) $place->id, $today)[0]
+            : null;
 
         if ($dating === null || $period === null || $place === null) {
             return null;

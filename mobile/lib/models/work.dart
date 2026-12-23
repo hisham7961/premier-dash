@@ -51,6 +51,30 @@ List<String> stepsFor(Json item) {
   ];
 }
 
+// ─── Everybody's work ───
+
+/// Chosen in place of a person: what nobody has.
+const nobodys = 'nobody';
+
+/// What the list of everybody's work is asked for, from the one choice of a person.
+Map<String, String> whoseWork(Map<String, String> filters) => {
+  for (final MapEntry(key: name, :value) in filters.entries)
+    if (name != 'person') name: value,
+  ...switch (filters['person']) {
+    null || '' => const {},
+    nobodys => const {'unassigned': '1'},
+    final who => {'assigned_to': who},
+  },
+};
+
+/// Finished or called off: how far away its day was no longer matters.
+bool isSettled(Object? state) => const {'done', 'cancelled'}.contains(mapOf(state)['code']);
+
+/// Of the work about a register entry or a requirement: a review that was asked for and is not
+/// finished.
+bool isOpenReview(Json row) =>
+    mapOf(row['what'])['code'] == 'compliance_review' && !isSettled(row['state']);
+
 /// Where the law may still name a day that is not here.
 const _leavesItOpen = {
   'the_subject_states_no_date',

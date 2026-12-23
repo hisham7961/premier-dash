@@ -69,6 +69,7 @@ final class TaxWorkpapers
         $company = Company::query()->findOrFail($kept->company_id);
         $report = ReportCatalogue::get((string) $working['kind']);
         $rules = PackVersions::behind(array_merge(...array_values(array_column($kept->rule_pack_versions, 'rule_version_ids'))));
+        $place = $working['place'][$arabic ? 'name_ar' : 'name'] ?? null;
         $filters = [
             'from' => $working['from'],
             'to' => $working['to'],
@@ -94,6 +95,7 @@ final class TaxWorkpapers
             ]),
             static fn (): array => [
                 'title' => ($arabic ? 'ورقة عمل ضريبية: ' : 'Tax workpaper: ').($arabic ? $report->labelAr : $report->label)
+                    .($place === null ? '' : ($arabic ? '، ' : ', ').$place)
                     .($arabic ? '، ' : ', ').$company->displayName().($arabic ? '، ' : ', ')
                     .ReportMeta::period($working['from'], $working['to'], $locale),
                 'class' => ArtifactClass::WORKPAPER,

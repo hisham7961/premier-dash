@@ -4,7 +4,8 @@
  * Every figure is the server's. Nothing here adds, converts or rounds.
  */
 import { percentText } from './agreements.js';
-import { inLocale } from './bilingual.js';
+import { asWritten, inLocale } from './bilingual.js';
+import { formatDateRange } from './format.js';
 import { plainDecimal } from './legalProducts.js';
 
 export const KINDS = ['vat_return', 'sales_tax', 'corporate_tax', 'withholding_tax'];
@@ -45,6 +46,15 @@ export function statementColumns(working, t) {
         ...(has('rate') ? [{ id: 'rate', type: 'text', label: word('rate') }] : []),
         { id: 'amount', type: 'money', label: word('amount') },
     ];
+}
+
+/** What a kept working is called: the tax, the place abroad where it is about one, and its days. */
+export function keptTitle({ kind, place, from, to }, t, locale) {
+    const said = { what: t(`legal.taxWork.kind.${kind}`), period: formatDateRange(from, to, locale) };
+
+    return place
+        ? t('legal.taxWork.working.keptTitleIn', { ...said, place: asWritten(inLocale(place, 'name', locale)) })
+        : t('legal.taxWork.working.keptTitle', said);
 }
 
 /** What the working comes to: the last total of all. */

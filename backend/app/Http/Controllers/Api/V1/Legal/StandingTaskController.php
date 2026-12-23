@@ -9,6 +9,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\StandingTasks;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
@@ -44,9 +45,11 @@ final class StandingTaskController extends Controller
             ->with(['legalEntity', 'company:id,name', 'owner:id,name', 'assignee:id,name'])
             ->orderByDesc('enabled')->orderBy('id')
             ->get();
+        $work = WorkAbout::openOn($rows, $request->user());
 
         return response()->json([
-            'data' => $rows->map(fn (LegalStandingTask $row): array => $this->present($row))->all(),
+            // With the turn that is still open. Whoever has it need not be whoever gets the next one.
+            'data' => $rows->map(fn (LegalStandingTask $row): array => $this->present($row) + ['work' => $work[(int) $row->id] ?? null])->all(),
             'meta' => ['cadences' => Worded::all('cadence', Recurrence::ALL)],
         ]);
     }

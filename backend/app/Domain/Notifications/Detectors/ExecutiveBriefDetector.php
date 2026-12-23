@@ -111,7 +111,7 @@ final class ExecutiveBriefDetector implements Detector
             app(ScopeSelection::class)->resolve($user, null),
         );
 
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() || $window->restsOnHalfReadBooks($companies->ids())) {
             return null;
         }
 
@@ -170,6 +170,7 @@ final class ExecutiveBriefDetector implements Detector
             // morning the app is installed: both for the same reason the daily summary is.
             ageExempt: true,
             announceOnFirstRun: true,
+            readFrom: $companies->ids(),
         );
     }
 

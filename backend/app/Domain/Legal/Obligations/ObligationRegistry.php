@@ -17,6 +17,7 @@ use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalRule;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -59,6 +60,11 @@ use Illuminate\Support\Facades\DB;
  */
 final class ObligationRegistry
 {
+    /** Why this platform closes a duty itself. {@see LegalObligation::closedBecause()} says it to a reader. */
+    public const DID_NOT_HAPPEN = 'The record it began with was replaced or taken back.';
+
+    public const OTHER_PERIODS = 'Its return is asked for in other periods now.';
+
     public function __construct(
         private readonly ObligationJudge $judge,
         private readonly EvidenceRegister $evidence,
@@ -149,6 +155,8 @@ final class ObligationRegistry
                 return [$this->judge->judge($obligation, LegalObligationEvaluation::FIRST, on: $on), [], 'recorded'];
             }
 
+            $isBack = $existing->closure_reason === self::OTHER_PERIODS;
+
             if ($this->mayNotStayClosed($existing, $contribution)) {
                 $this->openAgain($existing);
             }
@@ -178,7 +186,12 @@ final class ObligationRegistry
 
             $judged = $this->refresh($existing, $derived, $cause, $on);
 
-            return [$judged, [], $judged->wasChanged() ? 'refreshed' : 'unchanged'];
+            // A period that is asked for again is new to the list, whatever the row was before.
+            return [$judged, [], match (true) {
+                $isBack => 'recorded',
+                $judged->wasChanged() => 'refreshed',
+                default => 'unchanged',
+            }];
         });
     }
 
@@ -270,7 +283,8 @@ final class ObligationRegistry
     }
 
     /**
-     * Whether a rule has just found a duty that somebody added and then took off the list again.
+     * Whether a rule has just found a duty that somebody added and then took off the list again, or
+     * asks once more for a period that had given way to another.
      *
      * Closing it was a word about their own entry. No rule had found it then, so it may not keep out
      * of sight what one finds now.
@@ -279,9 +293,8 @@ final class ObligationRegistry
      */
     private function mayNotStayClosed(LegalObligation $existing, ?array $contribution): bool
     {
-        return $existing->lifecycle_state === LegalObligation::CLOSED
-            && $existing->origin !== LegalObligation::DERIVED
-            && ($contribution['applicability'] ?? null) === 'yes';
+        return $existing->lifecycle_state === LegalObligation::CLOSED && ($existing->closure_reason === self::OTHER_PERIODS
+            || ($existing->origin !== LegalObligation::DERIVED && ($contribution['applicability'] ?? null) === 'yes'));
     }
 
     private function openAgain(LegalObligation $duty): void
@@ -428,8 +441,42 @@ final class ObligationRegistry
             ->get();
 
         foreach ($rows as $row) {
-            [, $problems] = $this->close($row, 'The record it began with was replaced or taken back.');
+            [, $problems] = $this->close($row, self::DID_NOT_HAPPEN);
             $closed += $problems === [] ? 1 : 0;
+        }
+
+        return $closed;
+    }
+
+    /**
+     * Close the open returns for periods that have given way to others: an authority gave the
+     * registration its own, or the law changed how often it asks.
+     *
+     * Each is asked about on its own last day, or on today where that has not come, so a month that ended
+     * before the change stays a month. One that was filed keeps its period, and so does one with
+     * anything on file about it. Where several rules ask for one return, it stays while one of them
+     * still asks for it by this period.
+     */
+    public function closeOtherPeriods(LegalEntity $entity, int $jurisdictionId, string $key, FilingCycles $cycles, CarbonImmutable $today): int
+    {
+        $closed = 0;
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)->where('jurisdiction_id', $jurisdictionId)
+            ->where('obligation_key', $key)->where('trigger_key', '')->where('origin', LegalObligation::DERIVED)
+            ->whereNotNull('period_end')
+            ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)
+            ->whereDoesntHave('evidence')
+            ->with('contributions.rule')
+            ->orderBy('id')->get();
+
+        foreach ($rows as $row) {
+            $day = CarbonImmutable::parse(min($row->period_end->toDateString(), $today->toDateString()));
+            $rules = $row->contributions->pluck('rule')->filter();
+
+            if ($rules->isNotEmpty() && $rules->every(static fn (LegalRule $rule): bool => $cycles->hasAnother($rule, $jurisdictionId, $day, (string) $row->period_key))) {
+                [, $problems] = $this->close($row, self::OTHER_PERIODS);
+                $closed += $problems === [] ? 1 : 0;
+            }
         }
 
         return $closed;

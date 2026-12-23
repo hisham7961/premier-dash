@@ -51,6 +51,7 @@ export const factKinds = () => ({
         establishment_kinds: [word('branch', 'Branch'), word('warehouse', 'Warehouse')],
         registration_kinds: [word('commercial_licence', 'Commercial register'), word('vat', 'Value added tax')],
         registration_statuses: [word('active', 'Active'), word('deregistered', 'Ended')],
+        filing_frequencies: [word('month', 'Every month'), word('quarter', 'Every three months')],
         decided_by: { establishment: ['establishment_change'], registration: ['registration_change'], particulars: ['constitutional_amendment'], transfer: ['share_transfer'] },
     },
 });
@@ -80,6 +81,7 @@ export const registration = (over = {}) => ({
     id: next++, kind: 'vat', kind_name: word('vat', 'Value added tax'), is_tax: true, number: 'EXAMPLE-VAT-1', status: 'active', status_name: word('active', 'Active'),
     jurisdiction_id: 1, jurisdiction: { id: 1, code: 'KW', level: 'country', name: 'Kuwait', name_ar: 'الكويت' }, authority_id: null, authority: null,
     registered_on: '2023-01-01', effective_from: '2023-01-01', effective_to: null, filing_period_days: null, filing_cycle: 'unknown',
+    filing_frequency: null, filing_frequency_name: null, filing_periods_from: null,
     group_registration: false, mirror: null, notes: null, masked: false, withheld_because: null, ...behind, ...over,
 });
 

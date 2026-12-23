@@ -24,6 +24,7 @@ use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
+use App\Http\Support\ListAcross;
 use App\Http\Support\RecordTrail;
 use App\Models\Currency;
 use App\Models\Jurisdiction;
@@ -168,6 +169,32 @@ final class LegalRiskController extends Controller
      */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
+        return response()->json($this->list($request, $entity));
+    }
+
+    /**
+     * The registers of every company that was asked about, the most serious first.
+     *
+     * Whatever is critical and confirmed in any of them is told ahead of the list, as it is for one. What
+     * the risks could cost stays with each company's own page: no sum is made of several.
+     */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        $rank = array_flip(RiskVocabulary::SEVERITIES);
+
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity),
+            static fn (array $risk): array => [$rank[$risk['severity']] ?? 99, -(int) str_replace('-', '', (string) $risk['detected_on']), -$risk['id']],
+            counts: ['count', 'open', 'critical', 'proposals'],
+            same: ['may_read_financial_exposure', 'may_read_parties', 'note', 'note_ar'],
+            joined: ['always_shown'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity): array
+    {
         $data = $request->validate([
             'severity' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
             'likelihood' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::LIKELIHOODS)],
@@ -227,11 +254,13 @@ final class LegalRiskController extends Controller
             ->with(self::RELATIONS)->withCount('evidence')->orderByDesc('detected_on')->orderByDesc('id')->get();
         $listed = $risks->modelKeys();
 
-        return response()->json([
-            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
+        return [
+            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->values()->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+                'open' => $risks->reject(static fn (LegalRisk $risk): bool => in_array($risk->remediation_state, RiskVocabulary::CLOSED_STATES, true))->count(),
+                'critical' => $pinned->count(),
 
                 /*
                  * What no filter removes. A critical breach somebody has confirmed and nobody has
@@ -254,7 +283,7 @@ final class LegalRiskController extends Controller
                 'note_ar' => 'المخاطرة المحتملة ليست نتيجةً ثابتة، ولا هي غرامةٌ فرضتها جهة. وكل سطر '
                     .'يذكر أيَّ الثلاثة هو.',
             ],
-        ]);
+        ];
     }
 
     /**
@@ -328,7 +357,7 @@ final class LegalRiskController extends Controller
                     ->all(),
 
                 // R21.11's second clause: the open actions and who is doing each of them.
-                'corrective_actions' => $this->actionsOn($risk, $disclosure),
+                'corrective_actions' => $this->actionsOn($risk, $disclosure, $this->user($request)),
 
                 // What is being said about it to an authority or a court, and by whom it was started.
                 'cases' => array_map(static fn (array $case): array => [
@@ -540,7 +569,7 @@ final class LegalRiskController extends Controller
         $task->setRelation('subject', $risk);
 
         return response()->json(
-            ['data' => $this->presentAction($task, $this->disclosure($request))],
+            ['data' => $this->presentAction($task, $this->disclosure($request), $this->user($request))],
             201,
         );
     }
@@ -594,7 +623,7 @@ final class LegalRiskController extends Controller
         $fresh->setRelation('subject', $risk);
 
         return response()->json([
-            'data' => $this->presentAction($fresh, $this->disclosure($request)),
+            'data' => $this->presentAction($fresh, $this->disclosure($request), $this->user($request)),
         ]);
     }
 
@@ -1108,7 +1137,7 @@ final class LegalRiskController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure): array
+    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure, User $reader): array
     {
         return Task::query()
             ->forSubject($risk)
@@ -1117,13 +1146,13 @@ final class LegalRiskController extends Controller
             ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
             ->orderBy('id')
             ->get()
-            ->map(function (Task $task) use ($risk, $disclosure): array {
+            ->map(function (Task $task) use ($risk, $disclosure, $reader): array {
                 // The subject is the risk we already hold. Set rather than eager-loaded, which
                 // saves a polymorphic query per page and — more to the point — makes the date the
                 // action reports provably the date on the risk in front of the reader.
                 $task->setRelation('subject', $risk);
 
-                return $this->presentAction($task, $disclosure);
+                return $this->presentAction($task, $disclosure, $reader);
             })
             ->all();
     }
@@ -1139,7 +1168,7 @@ final class LegalRiskController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function presentAction(Task $task, RiskDisclosure $disclosure): array
+    private function presentAction(Task $task, RiskDisclosure $disclosure, User $reader): array
     {
         return [
             'id' => (int) $task->id,
@@ -1166,6 +1195,7 @@ final class LegalRiskController extends Controller
             'blocked_reason' => $disclosure->parties ? $task->blocked_reason : null,
             'progress_note' => $disclosure->parties ? $task->progress_note : null,
             'completed_at' => $task->completed_at?->toJSON(),
+            'hand_on' => WorkHolder::handOn($task, $reader),
         ];
     }
 

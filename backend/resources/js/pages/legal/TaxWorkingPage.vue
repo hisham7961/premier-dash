@@ -18,8 +18,8 @@ import { useRecordId } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { tokenOf } from '../../lib/download.js';
-import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { resultOf } from '../../lib/taxWorking.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
+import { keptTitle, resultOf } from '../../lib/taxWorking.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -31,7 +31,7 @@ const kept = computed(() => opened.data.value.data);
 const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 
 const title = computed(() => (opened.data.value
-    ? word('keptTitle', { what: t(`legal.taxWork.kind.${kept.value.kind}`), period: formatDateRange(kept.value.from, kept.value.to, locale.value) })
+    ? keptTitle(kept.value, t, locale.value)
     : t('legal.tax.title')));
 const company = computed(() => auth.companies.find((one) => one.id === kept.value.company_id)?.name ?? inLocale(kept.value.legal_entity, 'name', locale.value));
 const day = (on) => formatDate(on, locale.value);

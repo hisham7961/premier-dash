@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Domain\Legal\Filings\TaxonomyConcept;
 use App\Domain\Legal\Filings\TaxonomyLibrary;
-use App\Domain\Legal\Filings\TaxonomyReader;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ReferencePresenter;
@@ -131,14 +130,17 @@ class FilingTaxonomyController extends Controller
         return $problems === [] ? $this->answer($request, $taxonomy) : self::refused($problems);
     }
 
-    /** What its schemas declare, for whoever is choosing a name for a figure. */
+    /** What its schemas declare, for whoever is choosing a name for a figure: only what takes a value like it. */
     public function concepts(Request $request, LegalTaxonomy $taxonomy): JsonResponse
     {
-        $asked = $request->validate(['search' => ['sometimes', 'nullable', 'string', 'max:100']]);
+        $asked = $request->validate([
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'figure' => ['sometimes', 'nullable', 'string', 'max:128'],
+        ]);
         $search = mb_strtolower(trim((string) ($asked['search'] ?? '')));
         $found = array_filter(
-            TaxonomyReader::of($taxonomy)->concepts,
-            static fn (TaxonomyConcept $concept): bool => ! $concept->abstract && ($search === '' || str_contains(mb_strtolower($concept->name), $search)),
+            $this->taxonomies->concepts($taxonomy, $asked['figure'] ?? null),
+            static fn (TaxonomyConcept $concept): bool => $search === '' || str_contains(mb_strtolower($concept->name), $search),
         );
 
         return response()->json([
@@ -153,7 +155,19 @@ class FilingTaxonomyController extends Controller
         ]);
     }
 
-    /** Say what one figure is called in this version. */
+    /** What one of its concepts is broken down by, for whoever is choosing the part a figure is reported for. */
+    public function breakdown(Request $request, LegalTaxonomy $taxonomy): JsonResponse
+    {
+        $asked = $request->validate([
+            'concept_namespace' => ['required', 'string', 'max:255'],
+            'concept_name' => ['required', 'string', 'max:160'],
+        ]);
+        $axes = TaxonomyLibrary::breakdown($taxonomy, $asked['concept_namespace'], $asked['concept_name']);
+
+        return $axes === null ? self::refused(['concept_unknown:'.$asked['concept_name']]) : response()->json(['data' => $axes]);
+    }
+
+    /** Say what one figure is called in this version, or one part of it. */
     public function map(Request $request, LegalTaxonomy $taxonomy): JsonResponse
     {
         $data = $request->validate([
@@ -164,9 +178,19 @@ class FilingTaxonomyController extends Controller
             'sign' => ['sometimes', 'integer', 'in:1,-1'],
             'entity_scheme' => ['required', 'string', 'max:255'],
             'entity_identifier' => ['required', 'string', 'max:48'],
+            'members' => ['sometimes', 'array', 'max:20'],
+            'members.*' => ['array:axis_namespace,axis_name,member_namespace,member_name'],
+            'members.*.axis_namespace' => ['required', 'string', 'max:255'],
+            'members.*.axis_name' => ['required', 'string', 'max:160'],
+            'members.*.member_namespace' => ['required', 'string', 'max:255'],
+            'members.*.member_name' => ['required', 'string', 'max:160'],
+            'replaces' => ['sometimes', 'integer'],
         ]);
+        $earlier = isset($data['replaces'])
+            ? LegalTaxonomyMapping::query()->where('taxonomy_id', '=', $taxonomy->id)->findOrFail((int) $data['replaces'])
+            : null;
 
-        [$mapping, $problems] = $this->taxonomies->map($taxonomy, $data, self::reader($request));
+        [$mapping, $problems] = $this->taxonomies->map($taxonomy, $data, self::reader($request), $earlier);
 
         return $mapping === null ? self::refused($problems) : $this->answer($request, $taxonomy);
     }
@@ -209,7 +233,9 @@ class FilingTaxonomyController extends Controller
             'files' => $taxonomy->files->map(static fn (LegalTaxonomyFile $file): array => [
                 'id' => (int) $file->id, 'path' => (string) $file->path, 'role' => (string) $file->role, 'sha256' => (string) $file->sha256,
             ])->all(),
-            'mappings' => $taxonomy->mappings->map(static fn (LegalTaxonomyMapping $mapping): array => ['id' => (int) $mapping->id, ...$mapping->meaning()])->all(),
+            'mappings' => $taxonomy->mappings->map(static fn (LegalTaxonomyMapping $mapping): array => [
+                'id' => (int) $mapping->id, 'members' => [], ...$mapping->meaning(),
+            ])->all(),
         ];
     }
 }

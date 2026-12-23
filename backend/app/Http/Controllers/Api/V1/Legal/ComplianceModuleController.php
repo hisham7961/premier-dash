@@ -24,7 +24,9 @@ use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -207,6 +209,8 @@ class ComplianceModuleController extends Controller
             'within_days' => ['sometimes', 'integer', 'min:0', 'max:1095'],
             'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
             'workspace' => ['sometimes', 'string', 'in:'.implode(',', ComplianceModule::WORKSPACES)],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $within = (int) ($data['within_days'] ?? DueItems::DEFAULT_DAYS);
@@ -219,7 +223,10 @@ class ComplianceModuleController extends Controller
 
         ['items' => $items, 'not_confirmed' => $notConfirmed] = $this->due->of($entity, $within);
         $items = array_filter($items, static fn (DueItem $item): bool => in_array($item->module, $wanted, true));
-        $shown = array_filter($items, static fn (DueItem $item): bool => in_array($item->module, $readable, true));
+        [$items, $noPlace] = self::fallingIn($items, isset($data['jurisdiction_id']) ? (int) $data['jurisdiction_id'] : null);
+        [$items, $noActivity] = self::ofTheActivity($items, $data['activity_code'] ?? null);
+        $mayRead = static fn (DueItem $item): bool => in_array($item->module, $readable, true);
+        $shown = array_filter($items, $mayRead);
 
         return response()->json([
             'data' => array_values(array_map(static fn (DueItem $item): array => $item->toArray(), $shown)),
@@ -231,8 +238,58 @@ class ComplianceModuleController extends Controller
                 // Dates of a module this reader may not open: how many, and nothing about them.
                 'withheld' => count($items) - count($shown),
                 'not_confirmed' => $notConfirmed,
+                // Left out by a country or an activity because they name none, and so not ruled out by it.
+                'names_no_place' => count(array_filter($noPlace, $mayRead)),
+                'names_no_activity' => count(array_filter($noActivity, $mayRead)),
             ],
         ]);
+    }
+
+    /**
+     * @param  array<int, DueItem>  $items
+     * @return array{0: array<int, DueItem>, 1: array<int, DueItem>} those of the place and of all within it, and those that name none
+     */
+    private static function fallingIn(array $items, ?int $place): array
+    {
+        if ($place === null) {
+            return [$items, []];
+        }
+
+        $within = Jurisdiction::idsWithin($place);
+
+        return [
+            array_filter($items, static fn (DueItem $item): bool => in_array($item->jurisdictionId, $within, true)),
+            array_filter($items, static fn (DueItem $item): bool => $item->jurisdictionId === null),
+        ];
+    }
+
+    /**
+     * An entry of a register has one activity and a requirement may have several. Nothing else that falls due names any.
+     *
+     * @param  array<int, DueItem>  $items
+     * @return array{0: array<int, DueItem>, 1: array<int, DueItem>} those of the activity, and those that name none
+     */
+    private static function ofTheActivity(array $items, ?string $activity): array
+    {
+        if ($activity === null || $activity === '') {
+            return [$items, []];
+        }
+
+        $about = static fn (string $subject): array => array_values(array_unique(array_map(
+            static fn (DueItem $item): int => $item->subjectId, array_filter($items, static fn (DueItem $item): bool => $item->subject === $subject),
+        )));
+        $named = [
+            DueItem::RECORD => ComplianceRecord::query()->whereKey($about(DueItem::RECORD))->whereNotNull('activity_code')->pluck('activity_code', 'id')
+                ->map(static fn (string $code): array => [$code])->all(),
+            DueItem::REQUIREMENT => ComplianceRequirement::query()->whereKey($about(DueItem::REQUIREMENT))->get(['id', 'activity_codes'])
+                ->mapWithKeys(static fn (ComplianceRequirement $row): array => [(int) $row->id => $row->activity_codes ?? []])->all(),
+        ];
+        $of = static fn (DueItem $item): array => $named[$item->subject][$item->subjectId] ?? [];
+
+        return [
+            array_filter($items, static fn (DueItem $item): bool => in_array($activity, $of($item), true)),
+            array_filter($items, static fn (DueItem $item): bool => $of($item) === []),
+        ];
     }
 
     /** @return list<array<string, mixed>> Each register with how many entries it holds and how many ran out. */

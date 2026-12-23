@@ -19,6 +19,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
+use App\Http\Support\ListAcross;
 use App\Jobs\ReadLegalDocument;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentLink;
@@ -71,7 +72,9 @@ final class LegalDocumentController extends Controller
             'data' => [
                 'categories' => DocumentCategory::CATEGORIES,
                 'category_labels' => DocumentCategory::labels(),
+                // Those a missing end date is worth remarking on, and all an end date is asked for.
                 'expirable_categories' => DocumentCategory::EXPIRABLE,
+                'may_end_categories' => DocumentCategory::MAY_END,
                 'sensitive_categories' => DocumentCategory::NAMES_A_PARTY,
                 'states' => LegalDocument::STATES,
                 'provenances' => LegalDocument::PROVENANCES,
@@ -91,10 +94,17 @@ final class LegalDocumentController extends Controller
         ]);
     }
 
-    /** Every document this reader reaches, whichever entity it belongs to. */
-    public function search(Request $request): JsonResponse
+    /**
+     * Every document this reader reaches, whichever entity it belongs to. Asked of all their companies in
+     * `entities`, each line names its company and the counts are kept company by company.
+     */
+    public function search(Request $request, ListAcross $lists): JsonResponse
     {
-        return $this->listing($request, null);
+        if (! $request->filled('entities')) {
+            return $this->listing($request, null);
+        }
+
+        return $lists->over($request, fn (array $companies, int $off): JsonResponse => $this->listing($request, null, $companies, $off));
     }
 
     /** 404 for an entity out of scope, never 403: a 403 would confirm the entity exists. */
@@ -301,7 +311,8 @@ final class LegalDocumentController extends Controller
         return $this->delivery->hand($document, $request->user());
     }
 
-    private function listing(Request $request, ?LegalEntity $entity): JsonResponse
+    /** @param  list<LegalEntity>|null  $several  where several companies were asked about by name */
+    private function listing(Request $request, ?LegalEntity $entity, ?array $several = null, int $off = 0): JsonResponse
     {
         $filters = $request->validate([
             'q' => ['sometimes', 'nullable', 'string', 'min:2', 'max:100'],
@@ -337,18 +348,21 @@ final class LegalDocumentController extends Controller
         $companies = $this->companies->grantedIds();
         $found = $this->search->page($filters, $disclosure, $companies, $entity === null ? null : (int) $entity->id, $page, $perPage);
         $window = isset($filters['expiring_within_days']) ? (int) $filters['expiring_within_days'] : null;
+        $place = isset($filters['jurisdiction_id']) ? (int) $filters['jurisdiction_id'] : null;
+
+        $rows = $found['rows']
+            ->load(LegalDocumentView::RELATIONS)
+            ->map(function (LegalDocument $document) use ($reader, $window, $filters): array {
+                $row = $this->view->row($document, $reader, $window);
+
+                return isset($row['withheld']) ? $row : $row
+                    + ['to_check' => DocumentSearch::toCheck($document)]
+                    + (isset($filters['q']) ? ['matched_in' => self::matchedIn($document)] : []);
+            })
+            ->all();
 
         return response()->json([
-            'data' => $found['rows']
-                ->load(LegalDocumentView::RELATIONS)
-                ->map(function (LegalDocument $document) use ($reader, $window, $filters): array {
-                    $row = $this->view->row($document, $reader, $window);
-
-                    return isset($row['withheld']) ? $row : $row
-                        + ['to_check' => DocumentSearch::toCheck($document)]
-                        + (isset($filters['q']) ? ['matched_in' => self::matchedIn($document)] : []);
-                })
-                ->all(),
+            'data' => $several === null ? $rows : ListAcross::naming($several, $rows),
             'meta' => [
                 'legal_entity_id' => $entity === null ? null : (int) $entity->id,
                 'total' => $found['total'],
@@ -364,9 +378,9 @@ final class LegalDocumentController extends Controller
                 // confirmed values were searched.
                 'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
-                'summary' => $this->search->summary(
-                    $companies, $entity === null ? null : (int) $entity->id, isset($filters['jurisdiction_id']) ? (int) $filters['jurisdiction_id'] : null,
-                ),
+                ...($several === null
+                    ? ['summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id, $place)]
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
             ],
         ]);
     }

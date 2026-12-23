@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\Reading\Passage;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
@@ -20,6 +21,7 @@ use App\Domain\Legal\Work\WorkHolder;
 use App\Models\ComplianceAssessment;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordLink;
+use App\Models\ComplianceRecordReading;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -54,9 +56,10 @@ final readonly class ComplianceRecords
 
     /**
      * @param  array<string, mixed>  $input  `kind`, the shared columns, and `fields`.
+     * @param  Passage|null  $place  where in its paper the passage stands, where a reading says so
      * @return array{0: ComplianceRecord|null, 1: list<string>}
      */
-    public function create(LegalEntity $entity, array $input, User $by): array
+    public function create(LegalEntity $entity, array $input, User $by, ?Passage $place = null): array
     {
         if (! $this->entities->isGranted((int) $entity->id)) {
             return [null, ['unknown:legal_entity']];
@@ -71,11 +74,13 @@ final readonly class ComplianceRecords
         $payload = RecordPayload::read($kind, (array) ($input['fields'] ?? []), (int) $entity->id);
         [$shared, $problems] = $this->shared($entity, $kind, $input);
         [$ruleVersionId, $inactive] = $this->ruleBehind($entity, $kind);
+        [$passage, $unkept] = self::passage($kind, $input, $by);
 
         $problems = [
             ...$payload->problems,
             ...$problems,
             ...$inactive,
+            ...$unkept,
             ...$this->parentProblems($entity, $kind, $input['parent_record_id'] ?? null),
             ...$this->personalProblems($entity, $payload, $shared['retain_until'] ?? null, $by, array_keys((array) ($input['fields'] ?? []))),
             ...$this->provenanceProblems($kind, $input),
@@ -85,7 +90,7 @@ final readonly class ComplianceRecords
             return [null, array_values(array_unique($problems))];
         }
 
-        $record = DB::transaction(function () use ($entity, $kind, $input, $payload, $shared, $ruleVersionId, $by): ComplianceRecord {
+        $record = DB::transaction(function () use ($entity, $kind, $input, $payload, $shared, $ruleVersionId, $passage, $place, $by): ComplianceRecord {
             $extracted = ($input['provenance'] ?? null) === Words::EXTRACTED;
 
             $record = ComplianceRecord::query()->create([
@@ -96,7 +101,10 @@ final readonly class ComplianceRecords
                 'status' => $kind->startsAt(),
                 'legal_rule_version_id' => $ruleVersionId,
                 'provenance' => $extracted ? Words::EXTRACTED : Words::ENTERED,
-                'citation' => $extracted ? trim((string) $input['citation']) : null,
+                'citation' => $passage,
+                'cited_page' => $place?->page,
+                'cited_line' => $place?->line,
+                'cited_section' => $place?->section,
                 'confidence' => $extracted ? $input['confidence'] : null,
                 'recorded_by' => $by->id,
                 ...$shared,
@@ -140,16 +148,20 @@ final readonly class ComplianceRecords
         $record->load(['amounts', 'links']);
         $payload = RecordPayload::read($kind, $fields, (int) $record->legal_entity_id, $record);
         [$shared, $more] = $this->shared($record->legalEntity, $kind, $input, $record);
+        [$passage, $unkept] = self::passage($kind, $input, $by, $record);
 
         $problems = [
             ...$payload->problems,
             ...$more,
+            ...$unkept,
             ...$this->personalProblems($record->legalEntity, $payload, $shared['retain_until'] ?? $record->retain_until?->toDateString(), $by, array_keys($fields)),
         ];
 
         if ($problems !== []) {
             return [null, array_values(array_unique($problems))];
         }
+
+        $shared = [...$shared, ...self::passageKept($record, $input, $passage)];
 
         DB::transaction(function () use ($record, $payload, $shared, $fields, $by): void {
             $record->fill([
@@ -197,10 +209,11 @@ final readonly class ComplianceRecords
         $fields = (array) ($input['fields'] ?? []);
         $payload = RecordPayload::read($kind, $fields, (int) $record->legal_entity_id, $record);
         [$shared, $more] = $this->shared($record->legalEntity, $kind, $input, $record);
+        [$passage, $unkept] = self::passage($kind, $input, $by);
         $retain = $shared['retain_until'] ?? $record->retain_until?->toDateString();
         $starts = $payload->columns['starts_on'] ?? null;
 
-        $problems = [...$payload->problems, ...$more, ...$this->personalProblems($record->legalEntity, $payload, $retain, $by, array_keys($fields))];
+        $problems = [...$payload->problems, ...$more, ...$unkept, ...$this->personalProblems($record->legalEntity, $payload, $retain, $by, array_keys($fields))];
 
         if (! is_string($starts)) {
             $problems[] = 'required:fields.starts_on';
@@ -211,6 +224,8 @@ final readonly class ComplianceRecords
         if ($problems !== []) {
             return [null, array_values(array_unique($problems))];
         }
+
+        $shared = [...$shared, ...self::passageKept($record, $input, $passage)];
 
         $next = DB::transaction(function () use ($record, $payload, $shared, $starts, $by): ComplianceRecord {
             $next = $record->replicate([
@@ -227,7 +242,6 @@ final readonly class ComplianceRecords
                 'version' => $record->version + 1,
                 'supersedes_id' => $record->id,
                 'provenance' => Words::ENTERED,
-                'citation' => null,
                 'confidence' => null,
                 'recorded_by' => $by->id,
             ])->save();
@@ -263,6 +277,8 @@ final readonly class ComplianceRecords
                 ->where('legal_entity_id', $record->legal_entity_id)
                 ->where('linked_record_id', $record->id)
                 ->update(['linked_record_id' => $next->id]);
+            // What somebody compared with the paper was compared for the contract, and not for its first version.
+            ComplianceRecordReading::query()->where('compliance_record_id', $record->id)->update(['compliance_record_id' => $next->id]);
             $this->reopenWhatRestedOn($record, $next, $by);
 
             $this->audit->log('legal.record.superseded', $record, [
@@ -493,7 +509,7 @@ final readonly class ComplianceRecords
         $problems = [];
 
         foreach ($touched as $key) {
-            if (($payload->personal[$key] ?? null) === LegalFactKey::MASK) {
+            if (($payload->personal[$key] ?? $payload->data[$key] ?? null) === LegalFactKey::MASK) {
                 $problems[] = 'masked:fields.'.$key;
             }
         }
@@ -532,6 +548,49 @@ final readonly class ComplianceRecords
             ->live()
             ->whereKey((int) $parentId)
             ->exists() ? [] : ['unknown:parent_record_id'];
+    }
+
+    /**
+     * The passage somebody gave with an entry, and what is wrong with it.
+     *
+     * A register that is not read out of papers has nowhere to show one, and says so instead of
+     * dropping it. Words of a paper are for whoever may read the names in them, so somebody who may
+     * not is not asked to write them either.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: string|null, 1: list<string>}
+     */
+    private static function passage(RecordKind $kind, array $input, User $by, ?ComplianceRecord $existing = null): array
+    {
+        $given = is_string($input['citation'] ?? null) ? trim($input['citation']) : '';
+
+        if ($given === '') {
+            // What a machine read stays with the words it was read from.
+            $emptied = array_key_exists('citation', $input) && $existing?->provenance === Words::EXTRACTED;
+
+            return [null, $emptied ? ['required:citation'] : []];
+        }
+
+        return [$given, match (true) {
+            ! $kind->extractable => ['this_register_keeps_no_passage'],
+            $given === LegalFactKey::MASK => ['masked:citation'],
+            ! $by->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) => ['passages_are_not_open_to_you'],
+            default => [],
+        }];
+    }
+
+    /**
+     * What a change makes of the passage: nothing where it was not touched, and a new one stands
+     * wherever its writer found it, not at the place of the old one.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, string|null>
+     */
+    private static function passageKept(ComplianceRecord $record, array $input, ?string $passage): array
+    {
+        return ! array_key_exists('citation', $input) || $passage === $record->citation
+            ? []
+            : ['citation' => $passage, 'cited_page' => null, 'cited_line' => null, 'cited_section' => null];
     }
 
     /**

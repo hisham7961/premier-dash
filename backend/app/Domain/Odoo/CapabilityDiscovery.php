@@ -120,6 +120,7 @@ final class CapabilityDiscovery
     {
         $name = preg_quote($model, '/');
 
+        // @redaction-exempt — asked what it says and let go: nothing of it is kept.
         return preg_match("/\bObject {$name} doesn.t exist|الكائن {$name} غير موجود/u", $e->getMessage()) === 1;
     }
 

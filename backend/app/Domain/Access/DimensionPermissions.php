@@ -78,13 +78,15 @@ final class DimensionPermissions
         'sales_channel' => null,
 
         /*
-         * Where the trade happened. Derived from the partner row, so it is a coarsening of the
-         * customer dimension and not a key to it: a country or a city names no counterparty and
-         * cannot be narrowed to one without the customer dimension or a customer filter, both
-         * of which are gated above.
+         * Where the trade happened, and whether it was with a business. Derived from the partner
+         * row, so it is a coarsening of the customer dimension and not a key to it: a country or a
+         * city names no counterparty and cannot be narrowed to one without the customer dimension
+         * or a customer filter, both of which are gated above.
          */
         'country' => null,
+        'customer_state' => null,
         'city' => null,
+        'customer_kind' => null,
         'supplier_country' => null,
 
         // Money and accounting vocabulary. Every one of these is a code or a label on a figure

@@ -23,6 +23,9 @@ final class NotWorkedOut
     /** What was filed stands as it was filed. That is a decision and not something missed. */
     private const NOT_A_GAP = 'already_filed';
 
+    /** Somebody switched the place off, or one it lies in, so its rules are put to nobody. */
+    public const SWITCHED_OFF = 'the_place_is_switched_off';
+
     /**
      * @param  array<string, mixed>  $summary  what {@see ObligationEngine::evaluateEntity()} answered
      * @return list<array{why: string, company_id: null, rule_id: int|null}>

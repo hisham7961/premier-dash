@@ -48,6 +48,7 @@ final class EntityDutyController extends EntityRecordController
         return response()->json(['data' => [
             'places' => array_map(static fn (array $one): array => [
                 ...$one['place']->only(['id', 'name', 'name_ar']),
+                'is_switched_off' => $one['is_switched_off'],
                 'duties' => array_map(static fn (array $duty): array => [
                     'rule_id' => (int) $duty['rule']->id,
                     ...self::named($duty['rule']),

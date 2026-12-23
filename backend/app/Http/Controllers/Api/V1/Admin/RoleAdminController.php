@@ -117,7 +117,10 @@ final class RoleAdminController extends Controller
             ], 422);
         }
 
-        if (array_key_exists('permissions', $data) && ($refused = Escalation::beyond($request->user(), $data['permissions']))) {
+        // What the role holds already was given by whoever gave it, and saving something beside it hands nothing out.
+        $added = array_values(array_diff($data['permissions'] ?? [], $role->permissions()->pluck('key')->all()));
+
+        if (($refused = Escalation::beyond($request->user(), $added)) !== null) {
             return $this->refuse($refused);
         }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Approvals\ApprovalWords;
+
 /**
  * Turning the codes a write is refused with into what a form says beside the field.
  *
@@ -24,7 +26,8 @@ final class ProblemSentences
     {
         return array_map(static function (string $code) use ($sentences, $otherwise, $words): array {
             [$head, $of] = [...explode(':', $code, 2), ''];
-            $said = $sentences[$code] ?? $sentences[$head] ?? $otherwise;
+            // Where a page has no words for what the gate refused, the gate has.
+            $said = $sentences[$code] ?? $sentences[$head] ?? ApprovalWords::SENTENCES[$code] ?? $otherwise;
             $called = $words[$of] ?? [str_replace('_', ' ', $of), str_replace('_', ' ', $of)];
 
             return [

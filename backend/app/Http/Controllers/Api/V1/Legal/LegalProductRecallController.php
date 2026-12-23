@@ -9,6 +9,7 @@ use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductRecalls;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
@@ -61,9 +62,9 @@ final class LegalProductRecallController extends Controller
         ]);
     }
 
-    public function show(ProductRecall $recall): JsonResponse
+    public function show(Request $request, ProductRecall $recall): JsonResponse
     {
-        return response()->json(['data' => $this->present($recall)]);
+        return response()->json(['data' => $this->present($recall, $request->user())]);
     }
 
     public function store(Request $request, ProductFiles $files): JsonResponse
@@ -100,7 +101,7 @@ final class LegalProductRecallController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        return response()->json(['data' => $this->present($recall)], 201);
+        return response()->json(['data' => $this->present($recall, $request->user())], 201);
     }
 
     /** Move the case to its next step, or widen it to more markets and batches. A note is required for both. */
@@ -121,7 +122,7 @@ final class LegalProductRecallController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => $this->present($row->fresh() ?? $row)]);
+            : response()->json(['data' => $this->present($row->fresh() ?? $row, $request->user())]);
     }
 
     /** Give somebody something to do. It appears on the same task board as everything else. */
@@ -145,7 +146,7 @@ final class LegalProductRecallController extends Controller
 
         $trail->opened($task, $request->user(), ['product_recall_id' => (int) $recall->id]);
 
-        return response()->json(['data' => $this->present($recall)], 201);
+        return response()->json(['data' => $this->present($recall, $request->user())], 201);
     }
 
     /** Draft words for somebody outside. A draft, and nothing else. */
@@ -161,7 +162,7 @@ final class LegalProductRecallController extends Controller
 
         return $text === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => $this->present($recall)], 201);
+            : response()->json(['data' => $this->present($recall, $request->user())], 201);
     }
 
     public function requestTextApproval(Request $request, ProductRecall $recall, ProductRecallText $text): JsonResponse
@@ -185,7 +186,7 @@ final class LegalProductRecallController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => $this->present($recall)]);
+            : response()->json(['data' => $this->present($recall, $request->user())]);
     }
 
     public function withdrawText(Request $request, ProductRecall $recall, ProductRecallText $text): JsonResponse
@@ -196,7 +197,7 @@ final class LegalProductRecallController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => $this->present($recall)]);
+            : response()->json(['data' => $this->present($recall, $request->user())]);
     }
 
     /** @return array<string, mixed> */
@@ -232,7 +233,7 @@ final class LegalProductRecallController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function present(ProductRecall $recall): array
+    private function present(ProductRecall $recall, User $reader): array
     {
         $recall->load([
             'product:id,name,default_code', 'markets.jurisdiction:id,name,name_ar', 'batches',
@@ -269,6 +270,7 @@ final class LegalProductRecallController extends Controller
                     'is_live' => in_array((string) $task->state, Task::LIVE, true),
                     'responsible' => $task->assignee?->name,
                     'target_on' => $task->target_on?->toDateString(),
+                    'hand_on' => WorkHolder::handOn($task, $reader),
                 ])->all(),
             'texts' => $recall->texts->map(static fn (ProductRecallText $text): array => [
                 'approval' => $open[(int) $text->id] ?? null,

@@ -198,7 +198,7 @@ final class RegistrationChanges implements DecisionRule
             throw new LogicException('An approved change of a tax registration was not written: '.implode(', ', $problems));
         }
 
-        $this->gate->consume(ApprovalOperation::TAX_REGISTRATION_CHANGE, (int) $decided->id, $by, $asked, 'legal_entity:'.$asked['legal_entity_id']);
+        $this->gate->consume(ApprovalOperation::TAX_REGISTRATION_CHANGE, (int) $decided->id, $by, $asked, "legal_entity:{$asked['legal_entity_id']}");
         $with = ['approval_id' => (int) $decided->id, 'asked_by' => (int) $decided->requested_by];
 
         if ($written instanceof LegalEntityRegistration) {
