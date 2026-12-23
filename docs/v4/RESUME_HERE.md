@@ -35,7 +35,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `d3` tax permissions company by company | §38 | being built |
 | `d4` liabilities kept, closing delegated | §39, §40 | being built |
 | `j2` advisers and rooms of papers on the web | R28.28 | **joined** |
-| `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | being built |
+| `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | **joined** |
 | `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | **joined** |
 | `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | **joined** |
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | being built |
@@ -44,7 +44,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | being built |
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | being built |
 | `acts` what people do with a company, on the phone | R35.21 | being built |
-| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | not begun |
+| `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | being built |
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |
 | `mend` defects named in reports that nobody owns | none of its own | not begun |

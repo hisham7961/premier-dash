@@ -112,7 +112,9 @@ void main() {
         '$_papers/1': (Asked _) => unlessOver(paper()),
       },
     );
-    await page.tap(en('legal.modules.documents'));
+    // The register's. Their own list further down has the same name.
+    await tester.tap(find.text(en('legal.modules.documents')).first);
+    await page.settle();
     expect(page.says('Trade licence'), isTrue);
 
     over = true;

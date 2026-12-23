@@ -260,6 +260,7 @@ void main() {
       // The sentence the server's per-row answer implies, and no Open button to a sheet whose
       // buttons would all be absent.
       expect(hasText(tester, 'needs a second person'), isTrue);
+      expect(find.text('Read and decide'), findsNothing);
       expect(find.text('Open'), findsOneWidget, reason: 'their own request can still be withdrawn');
     });
 
@@ -267,6 +268,7 @@ void main() {
       await open(tester, _queue([_row(mayDecide: false)]));
 
       expect(hasText(tester, 'needs an authority you do not hold'), isTrue);
+      expect(find.text('Read and decide'), findsNothing);
       expect(find.text('Open'), findsNothing);
     });
 
@@ -282,7 +284,7 @@ void main() {
     testWidgets('shows the payload before the buttons', (tester) async {
       await open(tester, _queue([_row()]));
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('Read and decide'));
       await tester.pumpAndSettle();
 
       // The digest check only means anything if the decider saw what they are deciding.
@@ -295,7 +297,7 @@ void main() {
     testWidgets('sends back the digest the screen rendered', (tester) async {
       final client = await open(tester, _queue([_row()]));
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('Read and decide'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Approve'));
       await tester.pumpAndSettle();
@@ -309,7 +311,7 @@ void main() {
     testWidgets('asks for a qualification only where the operation needs one', (tester) async {
       await open(tester, _queue([_row(qualified: false)]));
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('Read and decide'));
       await tester.pumpAndSettle();
 
       expect(find.text('Your qualification to decide this'), findsNothing);
@@ -322,7 +324,7 @@ void main() {
       // read as a request about nothing, so the reason stands in the payload's own place.
       await open(tester, _queue([_row()]), withheld: true);
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('Read and decide'));
       await tester.pumpAndSettle();
 
       expect(find.text('What is being decided'), findsOneWidget);
@@ -338,7 +340,7 @@ void main() {
     testWidgets('a refusal names the rule that turned it down', (tester) async {
       await open(tester, _queue([_row()]), refusal: const ['digest_mismatch']);
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('Read and decide'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Approve'));
       await tester.pumpAndSettle();

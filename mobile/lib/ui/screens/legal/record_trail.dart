@@ -1,4 +1,7 @@
 /// What has been done to one record, by whom and when: the latest first.
+///
+/// A row says what became of the record either as `changes`, which the page puts into words, or as
+/// `about`, which is in words already, with what was typed to go with it under `why`.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'paper_pieces.dart' show QuoteText;
 
 class RecordTrail extends StatelessWidget {
   const RecordTrail(this.rows, {super.key, this.words});
@@ -60,6 +64,9 @@ class RecordTrail extends StatelessWidget {
                 ].join(': '),
                 style: theme.textTheme.bodyLarge,
               ),
+              for (final about in listOf(row['about']))
+                ProseText('$about', style: theme.textTheme.bodyMedium),
+              if (row['why'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
               ProseText(
                 together(strings, [
                   switch (row['actor_name']) {

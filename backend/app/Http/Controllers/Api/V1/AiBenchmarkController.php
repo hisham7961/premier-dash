@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkCorpus;
@@ -292,7 +293,7 @@ final class AiBenchmarkController extends Controller
      * profile changes based on benchmark results. Do not automatically promote an unverified model
      * into sensitive production use."*
      */
-    public function promote(Request $request, AiBenchmarkRun $aiBenchmarkRun): JsonResponse
+    public function promote(Request $request, AiBenchmarkRun $aiBenchmarkRun, AuditLogger $audit): JsonResponse
     {
         $data = $request->validate([
             'profile' => ['required', 'integer', 'exists:ai_routing_profiles,id'],
@@ -334,7 +335,9 @@ final class AiBenchmarkController extends Controller
         $profile = AiRoutingProfile::query()->findOrFail($data['profile']);
         $position = (int) ($data['position'] ?? 1);
 
-        DB::transaction(static function () use ($profile, $model, $position): void {
+        DB::transaction(static function () use ($profile, $model, $position, $run, $audit): void {
+            $before = self::triedInTurn($profile);
+
             AiRoutingStep::query()
                 ->where('ai_routing_profile_id', $profile->id)
                 ->where('position', '>=', $position)
@@ -344,6 +347,16 @@ final class AiBenchmarkController extends Controller
                 ['ai_routing_profile_id' => $profile->id, 'ai_model_id' => $model->id],
                 ['position' => $position],
             );
+
+            // No score moves a model by itself, so the trail keeps who decided it and on which run.
+            $audit->log('ai.routing_promoted', $profile, [
+                'models' => ['from' => $before, 'to' => self::triedInTurn($profile)],
+            ], [
+                'run_id' => $run->id,
+                'model' => $run->model_identifier,
+                'corpus_version' => $run->corpus_version,
+                'cases_run' => $run->cases_run,
+            ]);
         });
 
         return response()->json([
@@ -367,6 +380,13 @@ final class AiBenchmarkController extends Controller
                 'cases_run' => $run->cases_run,
             ],
         ]);
+    }
+
+    /** @return list<string> the models of a profile, in the order it tries them */
+    private static function triedInTurn(AiRoutingProfile $profile): array
+    {
+        return AiRoutingStep::query()->with('model')->where('ai_routing_profile_id', $profile->id)->orderBy('position')->get()
+            ->map(static fn (AiRoutingStep $step): string => (string) $step->model?->gateway_name)->values()->all();
     }
 
     /** @return array<string, mixed> */

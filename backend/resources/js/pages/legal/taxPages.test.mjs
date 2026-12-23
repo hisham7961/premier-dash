@@ -133,7 +133,7 @@ test('a sale no rate covers says why in the reader’s language', async () => {
 });
 
 test('the kinds of sale are withheld by name from a reader who may not see sales', async () => {
-    const text = await taxPosition(position({ classification: { state: 'not_permitted', shapes: [], reason: 'This needs another permission.', reason_ar: null } }), { permissions: ['legal.view'] });
+    const text = await taxPosition(position({ classification: { state: 'not_permitted', shapes: [], reason: 'This needs another permission.', reason_ar: null } }), { permissions: ['legal.view', 'tax.view_exposure'] });
 
     assert.match(text, /Sales by kind\n.*\n?This needs another permission\./);
     assert.ok(!text.includes('No posted sales in this period'), 'a refusal is not an empty period');
@@ -242,7 +242,7 @@ test('a tax that cannot be worked out is named with what is missing, and carries
 
 test('a reader without the permission is told so, and nothing reads as unmeasurable', async () => {
     const withheld = unavailable('not_permitted', 'This figure needs the finance.view_tax permission.');
-    const text = await otherTaxes(others({ withholding: row({ base: withheld, estimated: withheld, rules_in_force: [withholdingRule], excluded_for_unknown_residence: leftOut(withheld) }) }), { permissions: ['legal.view'] });
+    const text = await otherTaxes(others({ withholding: row({ base: withheld, estimated: withheld, rules_in_force: [withholdingRule], excluded_for_unknown_residence: leftOut(withheld) }) }), { permissions: ['legal.view', 'tax.view_exposure'] });
 
     assert.match(text, /Withholding tax\nNot available\nThis figure needs the finance\.view_tax permission\./);
     assert.equal(times(text, 'finance.view_tax'), 1, 'one refusal is one sentence, however many figures it covers');

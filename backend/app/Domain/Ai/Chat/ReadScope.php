@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Models\AiAttachment;
 use App\Models\AiMessage;
 use App\Models\Company;
 use App\Models\LegalDocument;
@@ -146,11 +147,25 @@ final readonly class ReadScope
     }
 
     /**
+     * May this reader still have a file they put on a conversation?
+     *
+     * It was brought in under companies and closes with them. Once it has been put to a question it
+     * closes with the question too, and one put to several stays while any of them can be read.
+     */
+    public function permitsFile(AiAttachment $file): bool
+    {
+        $questions = $file->loadMissing('messages.sources')->messages;
+
+        return $file->stillReadableBy($this->companyIds)
+            && ($questions->isEmpty() || $questions->contains($this->permits(...)));
+    }
+
+    /**
      * Whether each of these papers can be opened by whoever is asking. What hides one is on the query itself.
      *
      * @param  list<int>  $papers
      */
-    private static function opens(array $papers): bool
+    public static function opens(array $papers): bool
     {
         return $papers === [] || LegalDocument::query()->whereKey($papers)->count() === count($papers);
     }

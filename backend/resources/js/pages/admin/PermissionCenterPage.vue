@@ -23,6 +23,9 @@
  * - What this administrator may hand out. Granting a permission you do not hold yourself is
  *   refused on save, so the option is disabled here rather than offered and then rejected.
  *
+ * What was given for named companies stands apart from the rows (`CompanyGrants`), because it is
+ * given and ended on its own and not with the rest. Its rows name the companies all the same.
+ *
  * The owner's matrix is read-only: their authority comes from the account, and §28 asks for
  * safeguards against "accidental owner lockout" rather than a control that pretends to exist.
  */
@@ -30,6 +33,7 @@ import { computed, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
+import CompanyGrants from '../../components/access/CompanyGrants.vue';
 import SegmentedTabs from '../../components/SegmentedTabs.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
@@ -42,7 +46,9 @@ import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatNumber } from '../../lib/format.js';
+import { isolateFigures } from '../../components/figureText.js';
+import { asWritten } from '../../lib/bilingual.js';
+import { formatList, formatNumber } from '../../lib/format.js';
 import {
     DENY,
     GRANT,
@@ -51,6 +57,7 @@ import {
     stateOf,
     summarise,
     wouldHold as holds,
+    wouldOpen,
 } from '../../lib/permissionState.js';
 import { ApiError } from '../../api/client.js';
 
@@ -95,6 +102,7 @@ const saving = ref(false);
 const chosenState = (row) => pending.value[row.key] ?? stateOf(row);
 
 const wouldHold = (row) => holds(row, chosenState(row));
+const opens = (row) => wouldOpen(row, rows.value, chosenState);
 
 const person = computed(() => sheet.data.value?.data?.user ?? null);
 const rows = computed(() => sheet.data.value?.data?.permissions ?? []);
@@ -150,7 +158,7 @@ const filterOptions = computed(() => [
 ]);
 
 const shown = computed(() => rows.value.filter((row) => {
-    if (filter.value === HELD) return wouldHold(row);
+    if (filter.value === HELD) return wouldHold(row) || row.companies.length > 0;
     if (filter.value === DECIDED) return chosenState(row) !== INHERIT;
     if (filter.value === SENSITIVE) return row.sensitive;
 
@@ -186,6 +194,27 @@ const optionsFor = (row) => [
 ];
 
 const roleWord = (row) => (row.from_role ? t('permissions.role.grants') : t('permissions.role.silent'));
+
+const nameOf = (row) => (locale.value === 'ar' ? row.label_ar : row.label);
+
+/** How it stands with every edit applied: for every company, for some of them, held in vain, or not. */
+function standingOf(row) {
+    if (opens(row)) return { tone: 'positive', label: t('permissions.allowed') };
+    if (row.companies.length > 0) return { tone: 'info', label: t('permissions.byCompany.some') };
+
+    return wouldHold(row) ? { tone: 'warning', label: t('permissions.inert') } : { tone: 'neutral', label: t('permissions.notAllowed') };
+}
+
+/** What a word cannot say: the companies it was given for, or what it opens nothing without. */
+function whyOf(row) {
+    if (opens(row)) return null;
+    if (row.companies.length > 0) return t('permissions.byCompany.only', { companies: formatList(row.companies.map(({ name }) => asWritten(name)), locale.value) });
+    if (!wouldHold(row)) return null;
+
+    const needed = rows.value.filter(({ key }) => row.refines.includes(key)).map(nameOf);
+
+    return tn('permissions.inertWhy', needed.length, { names: formatList(needed, locale.value) });
+}
 
 const says = (row) => (locale.value === 'ar' ? row.description_ar : row.description) || row.description;
 
@@ -328,6 +357,8 @@ async function save() {
                 <p v-if="note" class="t-caption reach__note">{{ note }}</p>
             </UiCard>
 
+            <CompanyGrants :person="chosen" :may="!readOnly" @changed="sheet.load()" />
+
             <section v-for="block in grouped" :key="block.group" class="block">
                 <h2 class="t-h4 block__title">{{ groupLabel(block.group) }}</h2>
 
@@ -340,7 +371,7 @@ async function save() {
                     >
                         <div class="perm__what">
                             <p class="perm__label" dir="auto">
-                                {{ locale === 'ar' ? row.label_ar : row.label }}
+                                {{ nameOf(row) }}
                                 <StatusChip
                                     v-if="row.sensitive"
                                     tone="warning"
@@ -348,6 +379,7 @@ async function save() {
                                 />
                             </p>
                             <p v-if="says(row)" class="perm__why" dir="auto">{{ says(row) }}</p>
+                            <p v-if="whyOf(row)" class="perm__why perm__why--strong">{{ isolateFigures(whyOf(row)) }}</p>
                         </div>
 
                         <p class="perm__role">
@@ -356,9 +388,7 @@ async function save() {
                         </p>
 
                         <div class="perm__set">
-                            <label class="sr-only" :for="`perm-${row.key}`">
-                                {{ locale === 'ar' ? row.label_ar : row.label }}
-                            </label>
+                            <label class="sr-only" :for="`perm-${row.key}`">{{ nameOf(row) }}</label>
                             <UiSelect
                                 :id="`perm-${row.key}`"
                                 :model-value="chosenState(row)"
@@ -369,10 +399,7 @@ async function save() {
                         </div>
 
                         <div class="perm__now">
-                            <StatusChip
-                                :tone="wouldHold(row) ? 'positive' : 'neutral'"
-                                :label="wouldHold(row) ? t('permissions.allowed') : t('permissions.notAllowed')"
-                            />
+                            <StatusChip :tone="standingOf(row).tone" :label="standingOf(row).label" />
                             <span v-if="conflicts(row, chosenState(row))" class="perm__differs">
                                 {{ t('permissions.differs') }}
                             </span>
@@ -480,6 +507,7 @@ html[dir='rtl'] .perm--changed { box-shadow: inset -3px 0 0 var(--warning); }
     flex-wrap: wrap;
 }
 .perm__why { margin: 1px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.perm__why--strong { font-weight: 600; color: var(--text); }
 
 /* The label stays at every width: without it the column is a word with nothing to attach it to. */
 .perm__role { margin: 0; font-size: 12.5px; color: var(--text-muted); display: flex; gap: 6px; }

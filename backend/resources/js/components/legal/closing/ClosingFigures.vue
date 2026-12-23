@@ -10,6 +10,7 @@ import FactList from '../FactList.vue';
 import FigureStrip from '../../FigureStrip.vue';
 import FigureValue from '../../FigureValue.vue';
 import ListNotes from '../ListNotes.vue';
+import OpenableLink from '../OpenableLink.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import { closing as api } from '../../../api/endpoints.js';
@@ -100,7 +101,7 @@ function chooseForTheRegister() {
 
   <PageSection :title="t('legal.closing.tax.title')">
     <template v-if="tax.data.value" #actions>
-      <router-link :to="{ name: 'legal.taxPosition', query: { entity: tax.data.value.data.legal_entity?.id } }" class="more">{{ t('legal.closing.tax.more') }}</router-link>
+      <OpenableLink :to="{ name: 'legal.taxPosition', query: { entity: tax.data.value.data.legal_entity?.id } }" class="more">{{ t('legal.closing.tax.more') }}</OpenableLink>
     </template>
     <ResourceState :resource="tax" :rows="3">
       <div class="stack">

@@ -24,6 +24,7 @@
 import { computed, ref } from 'vue';
 import AlertBanner from './AlertBanner.vue';
 import AnswerOffer from './AnswerOffer.vue';
+import FileNeeds from './FileNeeds.vue';
 import LegalBasis from './legal/LegalBasis.vue';
 import StatusChip from './StatusChip.vue';
 import UiButton from './UiButton.vue';
@@ -302,6 +303,7 @@ function internal(href) {
                             @click="exportReport(block, format)"
                         >{{ t('assistant.report.exportAs', { format: format.toUpperCase() }) }}</UiButton>
                     </div>
+                    <FileNeeds :needs="block.file_needs" />
                 </section>
 
                 <AnswerOffer v-else-if="block.type === 'offer'" :offer="block" />

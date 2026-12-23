@@ -4,11 +4,11 @@
  *
  * An answer already on screen stays there while the same question is asked again, so saving a row
  * does not blank the page around it. A question that has changed has been cleared, and draws the
- * skeleton.
+ * skeleton. A closed page repeats what the server said is missing, where it said so.
  */
 import { computed } from 'vue';
 import StateBlock from './StateBlock.vue';
-import { refusalsOf } from '../lib/refusals.js';
+import { refusalsOf, whyClosed } from '../lib/refusals.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -25,9 +25,14 @@ const answered = computed(
     () => props.resource.data.value !== null && (state.value === 'ready' || state.value === 'loading'),
 );
 /** Somebody from outside has no role here to be missing a permission. The server says why in its own words. */
-const closed = computed(() => (state.value === 'forbidden' && auth.isFromOutside
-    ? { title: t('legal.portal.closed.title'), body: refusalsOf(props.resource.error?.value, t, locale.value)[0] }
-    : {}));
+const closed = computed(() => {
+    if (state.value !== 'forbidden') return {};
+    const error = props.resource.error?.value;
+
+    return auth.isFromOutside
+        ? { title: t('legal.portal.closed.title'), body: refusalsOf(error, t, locale.value)[0] }
+        : { body: whyClosed(error, locale.value) };
+});
 </script>
 
 <template>

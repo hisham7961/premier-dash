@@ -125,6 +125,8 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'currency' => EntityBooks::currencyFor($entity, $companies),
         ], static fn (mixed $value): bool => $value !== null);
 
+        $about = ReportMeta::build($filters, $locale, ['entity' => $entity->displayName($locale)]);
+
         // Asked for here and not at construction: it reaches the Odoo connection, and the offer is part
         // of every conversation, also where none is set up yet.
         return app(ReportRunner::class)->runPackage(
@@ -132,7 +134,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             ReportPackages::ADVISOR,
             'zip',
             $filters,
-            ReportMeta::build($filters, $locale, ['entity' => $entity->displayName($locale)]),
+            $about,
             fn (): array => [
                 'title' => ReportPackages::label(ReportPackages::ADVISOR)[$locale].($arabic ? '، ' : ', ').$entity->displayName($locale),
                 'class' => ArtifactClass::MANAGEMENT_REPORT,
@@ -149,6 +151,10 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
                     'purpose' => $purpose,
                     'period' => ['from' => $from, 'to' => $to],
                     'legal_entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
+                    // Null where it is not known, and not left out: whoever opens this has only the file to ask.
+                    'companies' => $about['companies'] === '' ? null : $about['companies'],
+                    'currency' => $about['currency'],
+                    'data_arrived' => $about['synced'],
                     'originals_included' => false,
                     'statement' => LegalDisclosure::statement(),
                 ],

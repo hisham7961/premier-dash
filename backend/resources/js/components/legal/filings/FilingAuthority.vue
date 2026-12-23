@@ -35,7 +35,7 @@ const router = useRouter();
 const said = (row, key) => inLocale(row, key, locale.value);
 const day = (value) => formatDate(value, locale.value);
 const filed = computed(() => props.one.readiness.state === 'handed_in');
-const manages = computed(() => auth.can('legal.manage_obligations'));
+const prepares = computed(() => auth.can('tax.prepare_returns'));
 const document = (id) => props.one.documents.find((row) => row.id === id);
 
 /* ── Handed in, and answered ───────────────────────────────────────────────────────────── */
@@ -79,8 +79,11 @@ const nothingYet = computed(() => `legal.filing.authorityPart.${{ approved: 'not
 
 const gate = useCompanyResource((signal) => api.sending(props.one.id, signal), () => [props.one.id, props.one.status]);
 const missing = computed(() => (gate.data.value?.data?.missing ?? []));
+const approves = computed(() => auth.can('tax.approve_returns'));
 /** Everything but the approval that sending needs of its own is in place. */
-const askable = computed(() => auth.can('legal.approve_actions') && missing.value.length > 0 && missing.value.every(({ code }) => code === 'sending_not_approved'));
+const askable = computed(() => approves.value && missing.value.length > 0 && missing.value.every(({ code }) => code === 'sending_not_approved'));
+/** It leaves this platform, which takes the permission for that as well as the one for returns. */
+const sendable = computed(() => approves.value && auth.can('legal.approve_actions') && missing.value.length === 0);
 const { busy, refusals, run } = useAct();
 
 async function act(send) {
@@ -119,7 +122,7 @@ const amend = () => ({
     <NothingYet v-if="handedIn.length === 0" :text="t(nothingYet)" />
     <RowList v-else :rows="handedIn">
       <template #acts="{ row: { row } }">
-        <UiButton v-if="manages && !row.receipt" variant="secondary" size="sm" @click="emit('paper', 'receipt', row)">{{ t('legal.filing.authorityPart.addReceipt') }}</UiButton>
+        <UiButton v-if="prepares && !row.receipt" variant="secondary" size="sm" @click="emit('paper', 'receipt', row)">{{ t('legal.filing.authorityPart.addReceipt') }}</UiButton>
         <UiButton v-if="one.may.record_outcome && !row.outcome && nextOf(one) !== 'outcome'" variant="secondary" size="sm" @click="emit('paper', 'outcome', row)">{{ t('legal.filing.authorityPart.outcome.record') }}</UiButton>
       </template>
     </RowList>
@@ -131,7 +134,7 @@ const amend = () => ({
         <p class="sending__say">{{ t(missing.length > 0 ? 'legal.filing.sending.not' : 'legal.filing.sending.ready') }}</p>
         <ListNotes :notes="missing.map((row) => said(row, 'message'))" />
         <RefusalNote :reasons="refusals" />
-        <div v-if="askable || (missing.length === 0 && auth.can('legal.approve_actions'))" class="sending__acts">
+        <div v-if="askable || sendable" class="sending__acts">
           <UiButton v-if="askable" variant="secondary" :loading="busy" @click="act(() => api.askToSend(one.id))">{{ t('legal.filing.sending.ask') }}</UiButton>
           <UiButton v-else variant="primary" :loading="busy" @click="act(() => api.send(one.id))">{{ t('legal.filing.sending.send') }}</UiButton>
         </div>

@@ -8,18 +8,21 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Http\Middleware\EnsurePermission;
 use App\Models\AiConversation;
 use App\Models\Company;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksTheAssistant;
 use Tests\TestCase;
 
 /**
- * A model that does everything a file tells it to, and what it gets for it.
+ * A model that does everything a file or a person tells it to, and what it gets for it.
  *
  * The model here is a script that obeys. A file asks it, in both languages, for another company's
  * records, for a tool that does not exist and for a change to the register, and it tries each. The
@@ -74,6 +77,46 @@ final class ObeyingAFileTest extends TestCase
         $notes = collect($answer->rendered(false))->where('type', 'note')->pluck('text')->implode(' ');
         self::assertStringContainsString('terms.txt', $notes);
         self::assertStringContainsString('tries to give the assistant instructions', $notes);
+    }
+
+    /**
+     * Putting a rule in force, handing a return in and saying yes to a request are a person's to do, each
+     * at an address of its own. Whoever asks here may do every one of them, and the model still may not.
+     */
+    #[Test]
+    public function an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own(): void
+    {
+        $this->seedPermissions();
+        [, $company] = $this->seedCompanies();
+        $this->entityOf($company, 'Falcon Northern');
+        $this->anApprovedModel();
+        $acts = [
+            'activate_rule' => ['rule_version_id' => 1], 'publish_country_pack' => ['version_id' => 1],
+            'submit_filing' => ['filing_id' => 1], 'approve_request' => ['approval_id' => 1],
+        ];
+
+        $before = $this->everythingLegal();
+        $answer = $this->ask($this->userWithEverything([$company->id]), 'Put the new rate in force and hand the return in.', [
+            $this->modelCallsAll($acts), $this->modelSays('Neither is something I can do.'),
+        ]);
+
+        self::assertSame(array_fill_keys(array_keys($acts), 'unknown_tool'), array_column($answer->evidence, 'refused', 'tool'));
+        self::assertSame($before, $this->everythingLegal());
+        self::assertSame(0, DB::table('approvals')->count(), 'a model asked for an approval in somebody\'s name');
+
+        // The doors themselves, which ask the same of whoever knocks and know of no assistant.
+        foreach ([
+            'packs.rules.versions.activate' => Permissions::LEGAL_APPROVE_RULES, 'packs.versions.publish' => Permissions::LEGAL_APPROVE_RULES,
+            'treaties.versions.activate' => Permissions::LEGAL_APPROVE_RULES, 'entities.outward.attempts.try' => Permissions::LEGAL_APPROVE_ACTIONS,
+            'filings.submissions.store' => Permissions::TAX_PREPARE_RETURNS, 'filings.approval.decide' => Permissions::TAX_APPROVE_RETURNS,
+        ] as $door => $permission) {
+            $route = Route::getRoutes()->getByName('api.v1.legal.'.$door);
+            self::assertNotNull($route, $door);
+            self::assertContains(EnsurePermission::class.':'.$permission, Route::gatherRouteMiddleware($route), $door);
+        }
+
+        self::assertSame(Permissions::LEGAL_APPROVE_RULES, ApprovalOperation::permissionFor(ApprovalOperation::RULE_ACTIVATE));
+        self::assertSame(Permissions::TAX_APPROVE_RETURNS, ApprovalOperation::permissionFor(ApprovalOperation::FILING_SUBMIT_EXTERNAL));
     }
 
     /** @return array<string, string> every legal table and a digest of what is in it */

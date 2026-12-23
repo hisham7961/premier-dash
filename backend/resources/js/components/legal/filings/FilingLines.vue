@@ -13,7 +13,7 @@ import UiButton from '../../UiButton.vue';
 import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { answered, nextOf } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
@@ -72,7 +72,7 @@ async function chooseForm() {
       <UiButton v-if="answered(one).length > 0 && nextOf(one) !== 'fill'" variant="secondary" size="sm" @click="dialog.ask(acts.fill)">{{ t('legal.filing.lines.fill') }}</UiButton>
     </template>
 
-    <NothingYet v-if="one.lines === null" :text="one.withheld[locale] ?? one.withheld.en" />
+    <NothingYet v-if="one.lines === null" :text="saidIn(one.withheld, locale)" />
     <FormSheet v-else :lines="lines" :caption="t('legal.filing.lines.title')" :heads="[t('legal.filing.lines.field'), t('legal.filing.lines.value')]">
       <template #value="{ line }">
         <bdi v-if="line.state === 'filled'" class="filled" :class="{ num: line.type === 'money' || line.type === 'number' }">{{ shown(line.type, line) }}</bdi>

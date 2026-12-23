@@ -84,6 +84,7 @@ class AuditLogger
         'odoo.connection_tested',
         'odoo.provider_switched',
         'export.downloaded',
+        'export.integrity_failed',
         'audit.integrity_failed',
         'platform_encryption.renewed',
         'platform_installation.settled_after_restore',

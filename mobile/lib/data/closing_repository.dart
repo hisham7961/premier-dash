@@ -87,8 +87,20 @@ class ClosingRepository {
   /// Asks for the review or for the final approval.
   Future<bool> ask(int id, String stage) => _done(_api.post('$_base/periods/$id/$stage'));
 
+  /// A review and a first approval, which are decided on the period.
   Future<bool> decide(int id, String stage, Json body) =>
       _done(_api.post('$_base/periods/$id/$stage/decision', body: body));
+
+  /// What two people decide, which is decided where every request is: the second of two approvals,
+  /// opening the period again, and closing it without something.
+  Future<bool> answer(int request, Json body, {required bool agrees}) =>
+      _done(_api.post('/legal/approvals/$request/${agrees ? 'approval' : 'refusal'}', body: body));
+
+  Future<bool> takeBack(int request, String reason) =>
+      _done(_api.post('/legal/approvals/$request/taking-back', body: {'reason': reason}));
+
+  Future<bool> askException(int id, Json body) =>
+      _done(_api.post('$_base/periods/$id/exceptions', body: body));
 
   Future<bool> reopen(int id, String reason) =>
       _done(_api.post('$_base/periods/$id/reopening', body: {'reason': reason}));
@@ -103,8 +115,31 @@ class ClosingRepository {
 
   Future<Json> packages(int id) => _data(_api.get('$_base/periods/$id/packages'));
 
-  Future<bool> makePackage(int id, String kind) =>
-      _done(_api.post('$_base/periods/$id/packages', body: {'kind': kind}));
+  /// Of the period as it stands, or of a [version] of it that was approved.
+  Future<bool> makePackage(int id, String kind, {int? version}) =>
+      _done(_api.post('$_base/periods/$id/packages', body: {'kind': kind, 'version': ?version}));
 
   String packageFile(int package) => '$_base/packages/$package/download';
+
+  // ─── What was done before ───
+
+  Future<Json> history(int id) => _api.get('$_base/periods/$id/history');
+
+  /// One approved version, with what it was signed on.
+  Future<Json> version(int id, int number) =>
+      _data(_api.get('$_base/periods/$id/versions/$number'));
+
+  // ─── Who may do which part ───
+
+  Future<Json> people() => _api.get('$_base/authority');
+
+  Future<bool> give(int person, Json body) =>
+      _done(_api.post('/admin/users/$person/company-permissions', body: body));
+
+  Future<bool> takeFrom(int person, int given, String reason) => _done(
+    _api.post(
+      '/admin/users/$person/company-permissions/$given/revocation',
+      body: {'reason': reason},
+    ),
+  );
 }

@@ -43,7 +43,7 @@ const list = useEntityResource(
 );
 const found = computed(() => list.data.value?.data ?? null);
 const dialog = useDialog(() => list.load());
-const mayRecord = computed(() => auth.can('legal.manage_obligations'));
+const mayRecord = computed(() => auth.can('tax.prepare_calculations'));
 
 /* ── One line each ─────────────────────────────────────────────────────────────────────── */
 

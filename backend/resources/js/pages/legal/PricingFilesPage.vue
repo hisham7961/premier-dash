@@ -25,7 +25,7 @@ import { PRICING_TONES, measured } from '../../lib/crossBorder.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const mayWrite = computed(() => auth.can('legal.manage_obligations'));
+const mayWrite = computed(() => auth.can('tax.prepare_calculations'));
 
 const { entityId } = useLegalEntity();
 const { period } = useFilingPeriod();

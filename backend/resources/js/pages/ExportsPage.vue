@@ -58,7 +58,9 @@ const reportOptions = computed(() =>
 const chosen = computed(() => reports.value.find((report) => report.key === form.value.report) ?? null);
 /** A statement is of a period. A list of orders with no dates is all of them. */
 const needsDates = computed(() => chosen.value?.needs_period === true);
-const ready = computed(() => Boolean(chosen.value) && (!needsDates.value || Boolean(form.value.from && form.value.to)));
+/** Why this one cannot be made now: what it reads is not here, or it takes a permission the reader lacks. */
+const whyNot = computed(() => (chosen.value?.available === false ? inLocale(chosen.value, 'unavailable_reason', locale.value) : null));
+const ready = computed(() => Boolean(chosen.value) && chosen.value.available !== false && (!needsDates.value || Boolean(form.value.from && form.value.to)));
 
 /** A statement or a return comes in formats a list of orders does not. */
 const formats = computed(() => chosen.value?.formats ?? ['csv', 'xlsx', 'pdf']);
@@ -183,6 +185,7 @@ onMounted(async () => {
                 <UiField :label="t('filters.end')" for-id="export-to" :required="needsDates">
                     <UiInput id="export-to" v-model="form.to" type="date" />
                 </UiField>
+                <p v-if="whyNot" class="form__why">{{ whyNot }}</p>
                 <div class="form__submit">
                     <UiButton variant="primary" :loading="busy" :disabled="!ready" @click="generate">
                         {{ t('exports.generate') }}
@@ -268,6 +271,7 @@ onMounted(async () => {
     .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 }
 .form__submit { display: flex; }
+.form__why { grid-column: 1 / -1; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .error { color: var(--danger-text); font-size: 12.5px; }
 .kind { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
 /* The secondary sentences in the actions and rows columns: a revoked file, a stop that will

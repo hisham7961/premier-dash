@@ -12,7 +12,7 @@ import { closing as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useDownload } from '../../../composables/useDownload.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { fileSize } from '../../../lib/closing.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -46,7 +46,7 @@ const rows = computed(() => answer.value.packages.map((row) => ({
         inLocale(row, 'overtaken_because', locale.value),
         row.stands && !row.made_from_approved_figures && t('legal.closing.packages.unapproved'),
         !row.kept && t('legal.closing.packages.gone'),
-        row.withheld && t('legal.closing.packages.withheld'),
+        row.withheld && [t('legal.closing.packages.withheld'), saidIn(row.withheld_because, locale.value)].filter(Boolean).join('. '),
     ],
     state: t(row.stands ? 'legal.closing.packages.stands' : 'legal.closing.packages.overtaken'),
     tone: row.stands ? 'positive' : 'warning',

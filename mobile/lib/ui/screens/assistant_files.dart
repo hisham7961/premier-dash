@@ -244,8 +244,8 @@ class _FileRow extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             dense: true,
             title: Text(
-              file.name,
-              textDirection: TextDirection.ltr,
+              file.withheld ? strings('assistant.fileNameWithheld') : file.name,
+              textDirection: file.withheld ? null : TextDirection.ltr,
               style: theme.textTheme.bodyMedium,
             ),
             // What was actually read out of the file, not a sentence saying it went well.
@@ -289,17 +289,18 @@ class _FileRow extends StatelessWidget {
               ),
             ),
 
-          Row(
-            children: [
-              if (!file.withheld)
+          // What may no longer be read may not be fetched or deleted either.
+          if (!file.withheld)
+            Row(
+              children: [
                 TextButton(onPressed: onShare, child: Text(strings('assistant.fileShare'))),
-              TextButton(
-                onPressed: onRemove,
-                style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
-                child: Text(strings('app.delete')),
-              ),
-            ],
-          ),
+                TextButton(
+                  onPressed: onRemove,
+                  style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
+                  child: Text(strings('app.delete')),
+                ),
+              ],
+            ),
           const Divider(height: 8),
         ],
       ),

@@ -37,6 +37,12 @@ final class UsClassification
     /** Where on the register of countries a classification of this kind is given. */
     public const COUNTRY = 'US';
 
+    /** Asked of a company of that country and of no other. The screens are told, and compare no country. */
+    public static function isAskedOf(LegalEntity $entity): bool
+    {
+        return strtoupper((string) $entity->country_code) === self::COUNTRY;
+    }
+
     public static function valid(string $classification): bool
     {
         return in_array($classification, self::ALL, true);

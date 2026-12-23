@@ -34,6 +34,7 @@ import 'legal/scenario_payments.dart';
 import 'legal/legal_links.dart';
 import 'legal/legal_payments.dart';
 import 'legal/tax_payments.dart';
+import 'planned_cash.dart';
 
 class CashFlowScreen extends StatefulWidget {
   const CashFlowScreen({super.key, required this.auth, required this.filters, this.legalScenario});
@@ -55,6 +56,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
   late int? _legalScenario = widget.legalScenario;
 
   final _view = GlobalKey<AsyncViewState<_Answer>>();
+  final _plans = GlobalKey<Plans>();
 
   @override
   void initState() {
@@ -79,6 +81,8 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
 
   Future<_Answer> _load() async {
     final supposing = _legalScenario;
+    // What was planned goes with the statement it is laid beside. The first time it asks for itself.
+    _plans.currentState?.refresh().ignore();
 
     try {
       final plan = await widget.auth.planning.cashFlow(
@@ -128,6 +132,13 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
                 : null,
             onOpenLegalCost: (link) =>
                 legalLink(context, link, auth: widget.auth, filters: widget.filters),
+            planned: PlannedCash(
+              plan,
+              plans: _plans,
+              auth: widget.auth,
+              filters: widget.filters,
+              onChanged: () async => _view.currentState?.refresh(),
+            ),
           ),
           (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
         },
@@ -151,6 +162,7 @@ class _Body extends StatelessWidget {
     required this.onLeaveScenario,
     required this.onOpenTaxes,
     required this.onOpenLegalCost,
+    required this.planned,
   });
 
   final CashStatement plan;
@@ -167,6 +179,9 @@ class _Body extends StatelessWidget {
 
   /// Opens the register a legal cost is written in. Gives null where this reader has no part in it.
   final VoidCallback? Function(String? link) onOpenLegalCost;
+
+  /// What somebody expects before any document shows it.
+  final Widget planned;
 
   /// What the server says of a scenario of the simulator, of the taxes or of legal costs stands
   /// beside them; the rest is about the balance.
@@ -426,6 +441,9 @@ class _Body extends StatelessWidget {
             opens: onOpenLegalCost,
           ),
         ],
+
+        const SizedBox(height: 14),
+        planned,
 
         if (plan.synced != null) ...[
           const SizedBox(height: 14),

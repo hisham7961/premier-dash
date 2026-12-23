@@ -299,9 +299,8 @@ export const routes = [
      * governance functions, with everything else as internal pages inside it. `/legal` is that
      * destination and the Global Legal Control Tower (§4) is its landing view.
      *
-     * `/legal/tax` is the pre-V4 tax screen at its new address. It keeps the administration
-     * section's pair, which is what it required at `/admin/tax`: consolidating a menu must not
-     * quietly revoke a screen, nor quietly widen it.
+     * `/legal/tax` is the pre-V4 tax screen at its new address. What it asks for is what the owner
+     * divided tax into, and no longer the administration pair it had at `/admin/tax`.
      *
      * Every page of the center is a child of the one record below, with its whole address and its
      * own permission. `lib/legalModules.js` lists them for the center's navigation, and
@@ -434,27 +433,31 @@ export const routes = [
                 component: () => import('./pages/legal/ChangePage.vue'),
                 meta: { permission: 'legal.view', within: 'legal.sources', label: 'legal.trail.change' },
             },
+            /*
+             * What the owner recorded about each company's tax registration. It is read with the
+             * permission to see tax registrations and settings. Changing them, and agreeing to a
+             * change, are permissions of their own, which the page asks for beside each button.
+             */
             {
                 path: '/legal/tax',
                 name: 'legal.tax',
                 component: () => import('./pages/legal/TaxPage.vue'),
-                meta: { permission: admin('admin.manage_settings') },
+                meta: { permission: ['finance.view', 'finance.view_tax', 'tax.view_registrations'] },
             },
             /*
              * §§10 and 12's tax position, which is a different screen from `/legal/tax` and not a tab of
              * it: that one is what the owner recorded about each company's tax registration, this one is
              * what the books recorded as tax over a filing period against what an approved rule says it
-             * should have been. The guard asks for `legal.view` alone because the figures are gated
-             * individually by the server — `finance.view_tax` for the record and
-             * `legal.view_financial_exposure` for the estimate — and a reader holding one of the two has
-             * a screen worth opening. A reader holding neither is refused by the route behind it, which
-             * is where that decision belongs.
+             * should have been. `tax.view_exposure` opens every page with an amount of tax on it, and
+             * only with one of the two it refines: `finance.view_tax` for the record or
+             * `legal.view_financial_exposure` for the estimate. The server gates the two halves
+             * individually, and a reader holding one of them has a screen worth opening.
              */
             {
                 path: '/legal/tax-position',
                 name: 'legal.taxPosition',
                 component: () => import('./pages/legal/TaxPositionPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: ['legal.view', 'tax.view_exposure'] },
             },
             /*
              * §10's other tax types — withholding, payroll and customs. A separate screen from the tax
@@ -462,31 +465,27 @@ export const routes = [
              * has a recorded figure to compare its estimate against and these three have none, so most of
              * what this screen shows is an honest unavailable with the reason named.
              *
-             * The same `legal.view` guard, for the same reason as the tax position: the server gates the
-             * figures individually — `finance.view_tax` for the base, `legal.view_financial_exposure` for
-             * the estimate — and refuses a reader holding neither at the route behind this one.
+             * The same guard, for the same reason as the tax position: the server gates the figures
+             * individually, `finance.view_tax` for the base and `legal.view_financial_exposure` for the
+             * estimate.
              */
             {
                 path: '/legal/other-taxes',
                 name: 'legal.otherTaxes',
                 component: () => import('./pages/legal/OtherTaxesPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: ['legal.view', 'tax.view_exposure'] },
             },
-            /*
-             * What is owed and paid, and the registers beside the books. The server says who may read
-             * a register: `legal.view_financial_exposure` for the three, `finance.view_tax` for what
-             * is on record.
-             */
-            { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.reconciliation' } },
-            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.trail.workings' } },
-            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], within: 'legal.taxWorkings', label: 'legal.trail.working' } },
-            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.taxWork.tabs.alternatives' } },
-            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: 'legal.view', label: 'legal.taxWork.tabs.withholding' } },
-            { path: '/legal/tax-registrations', name: 'legal.taxRegistrations', component: () => import('./pages/legal/TaxRegistrationsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.taxStanding' } },
-            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: 'legal.view', label: 'legal.taxRegister.tabs.matters' } },
-            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.taxLedger.tabs.:register' } },
+            /* What is owed and paid, and the registers beside the books. All of it is worked out or kept by the rules. */
+            { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'] } },
+            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: ['legal.view', 'tax.view_exposure'], label: 'legal.trail.reconciliation' } },
+            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'finance.view_tax', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.trail.workings' } },
+            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'finance.view_tax', 'legal.view_financial_exposure', 'tax.view_exposure'], within: 'legal.taxWorkings', label: 'legal.trail.working' } },
+            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.taxWork.tabs.alternatives' } },
+            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: ['legal.view', 'tax.view_exposure'], label: 'legal.taxWork.tabs.withholding' } },
+            { path: '/legal/tax-registrations', name: 'legal.taxRegistrations', component: () => import('./pages/legal/TaxRegistrationsPage.vue'), meta: { permission: ['legal.view', 'tax.view_registrations'] } },
+            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: ['legal.view', 'tax.view_registrations'], label: 'legal.trail.taxStanding' } },
+            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: ['legal.view', 'tax.view_registrations'], label: 'legal.taxRegister.tabs.matters' } },
+            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.taxLedger.tabs.:register' } },
             /*
              * The companies, and each one's own page. `legal.view` opens both, like every other read in
              * the module: the server withholds a protected value inside them by the reader's own
@@ -758,7 +757,7 @@ export const routes = [
             { path: '/legal/filings', name: 'legal.filings', component: () => import('./pages/legal/FilingsPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/filings/reports', name: 'legal.filing.reports', component: () => import('./pages/legal/FilingReportsPage.vue'), meta: { permission: ['legal.view', 'reports.view'], label: 'legal.filing.tabs.reports' } },
             { path: '/legal/filings/reports/:report(\\d+)', name: 'legal.filing.report', component: () => import('./pages/legal/CustomReportPage.vue'), meta: { permission: ['legal.view', 'reports.view'], within: 'legal.filing.reports', label: 'legal.trail.report' } },
-            { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.filing.tabs.adjustments' } },
+            { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.filing.tabs.adjustments' } },
             { path: '/legal/filings/forms', name: 'legal.filing.forms', component: () => import('./pages/legal/FilingFormsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.forms' } },
             { path: '/legal/filings/forms/:form(\\d+)', name: 'legal.filing.form', component: () => import('./pages/legal/FilingFormPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.form' } },
             { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.taxonomies' } },
@@ -864,9 +863,10 @@ export async function permissionGuard(to) {
 
     /*
      * Every key the route declares, not any of them: `/admin/*` declares the section
-     * permission and the specific one, and the server requires both. `can()` answers true for
-     * the owner without consulting a list, which is the same short-circuit
-     * `User::permissionKeys()` takes on the server.
+     * permission and the specific one, and the server requires both. The owner is answered for
+     * without consulting a list, which is the same short-circuit `User::permissionKeys()` takes
+     * on the server. One given for a named company opens the page as well: which company the page
+     * is about is not known yet, and it is the page that says where it stays closed.
      *
      * This is a courtesy, not the boundary — `EnsurePermission` refuses the request whatever
      * this returns — but a reader who may not use a page should be told so rather than handed
@@ -874,8 +874,8 @@ export async function permissionGuard(to) {
      */
     const required = requirementsOf(to.meta);
 
-    if (required.length > 0 && !required.every((permission) => auth.can(permission))) {
-        const start = to.name === 'dashboard' ? startWithoutDashboard((permission) => auth.can(permission)) : null;
+    if (required.length > 0 && !required.every((permission) => auth.canSomewhere(permission))) {
+        const start = to.name === 'dashboard' ? startWithoutDashboard((permission) => auth.canSomewhere(permission)) : null;
 
         return start ?? { name: 'forbidden', query: { next: to.fullPath } };
     }

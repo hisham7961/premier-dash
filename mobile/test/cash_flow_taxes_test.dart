@@ -93,7 +93,10 @@ Future<LegalScreen> _open(
 }) => openLegalScreen(
   tester,
   LegalModule.taxLedger,
-  answers: {_path: _statement(items: items)},
+  answers: {
+    _path: _statement(items: items),
+    '$_path/assumptions': {'data': <Object>[], 'meta': <String, dynamic>{}},
+  },
   permissions: permissions,
   locale: locale,
   page: (auth, filters) => CashFlowScreen(auth: auth, filters: filters),

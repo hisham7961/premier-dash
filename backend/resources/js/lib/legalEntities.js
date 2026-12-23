@@ -81,6 +81,11 @@ export function booksOf(entity) {
         .filter(Boolean);
 }
 
+/** The companies behind an entity by number, as its verified links name them. */
+export const companiesBehind = (entity) => (entity?.company_links ?? [])
+    .filter((link) => link.link_state === 'verified')
+    .map((link) => link.company_id);
+
 /**
  * Whether anybody keeps books for the entity at all.
  *

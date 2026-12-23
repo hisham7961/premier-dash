@@ -6,8 +6,9 @@
  * `/forbidden`. A page is added here together with its route and its label, and not before it
  * exists: an entry that opens nothing is a worse answer than no entry.
  *
- * `/legal/tax` keeps the administration pair it had at `/admin/tax`: moving a screen changes where
- * it is reached from and not who may read it.
+ * `/legal/tax` asks for what its answer asks for, with the permission to see tax registrations and
+ * settings among it. Until the owner divided tax into permissions of its own it kept the
+ * administration pair it had had at `/admin/tax`.
  */
 
 /** §3's groups, in the order the center draws them. A group with nothing to open is not drawn. */
@@ -40,13 +41,13 @@ export const LEGAL_MODULES = [
     { to: '/legal/rules', key: 'rules', group: 'rules', permission: ['legal.view'] },
     { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
 
-    { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/tax-ledger', key: 'taxLedger', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/tax-registrations', key: 'taxRegistrations', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view', 'tax.view_exposure'] },
+    { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view', 'tax.view_exposure'] },
+    { to: '/legal/tax-ledger', key: 'taxLedger', group: 'tax', permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'] },
+    { to: '/legal/tax-registrations', key: 'taxRegistrations', group: 'tax', permission: ['legal.view', 'tax.view_registrations'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
-    { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
+    { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['finance.view', 'finance.view_tax', 'tax.view_registrations'] },
 
     { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
     { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },

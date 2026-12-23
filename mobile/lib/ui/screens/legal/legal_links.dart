@@ -3,17 +3,21 @@
 /// The server addresses a legal record by the page it is on and the legal entity it belongs to:
 /// `/legal/cases?entity=7&record=12`. The pages here are the web's under the same addresses, so the
 /// link is read once, for a search hit and for an alert alike. The pages of a group of companies are
-/// opened here too: what is decided about them is asked for in the same list.
+/// opened here too, and those of the business where money is planned and purchases are decided: what is
+/// decided about them is asked for in the same list.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
+import '../cash_flow_screen.dart';
 import '../consolidation/group_links.dart';
+import '../reorder_screen.dart';
 import 'act_sheet.dart' show openPage;
 import 'legal_modules.dart';
 import 'legal_records.dart';
+import 'market_pieces.dart' show Rights;
 import 'of_entity.dart';
 import 'portal_screen.dart';
 
@@ -29,8 +33,12 @@ Future<void> Function()? legalLink(
 }) {
   final address = Uri.tryParse(link ?? '');
   if (address == null || address.hasScheme) return null;
-  // What a group of companies puts up for approval waits among everything else that does.
-  if (groupPageAt(address, auth, filters) case final page?) return () => openPage(context, page);
+  // What a group of companies puts up for approval, and what is decided on a page of the business,
+  // waits among everything else that does.
+  if (groupPageAt(address, auth, filters) ?? _businessPageAt(address, auth, filters)
+      case final page?) {
+    return () => openPage(context, page);
+  }
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
   // A company's own page and an engagement with it are at its number, and every other page says
@@ -96,6 +104,19 @@ Future<void> Function()? legalLink(
     );
   };
 }
+
+/// The page of a plan or of a purchase that somebody asked to have approved. Null where it is another
+/// address, or this reader may not open it.
+Widget? _businessPageAt(Uri address, AuthController auth, FiltersController filters) =>
+    switch (address.path) {
+      '/cash-flow' when auth.may('finance.view') => CashFlowScreen(auth: auth, filters: filters),
+      '/reorder' when auth.may('inventory.view') => ReorderScreen(
+        auth: auth,
+        filters: filters,
+        product: int.tryParse(address.queryParameters['product'] ?? ''),
+      ),
+      _ => null,
+    };
 
 /// The part of the center an adviser from outside reads a page in, where it is not the part of the
 /// list it stands behind. Nothing for a page that no engagement opens.

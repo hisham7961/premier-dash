@@ -954,6 +954,31 @@ final class AnswererTest extends TestCase
         $this->assertStringNotContainsString('9999', json_encode($answer->evidence));
     }
 
+    /** No answer is kept to be given again: each reader's is worked out for them, whoever asked first. */
+    #[Test]
+    public function the_same_question_of_two_readers_is_answered_to_each_from_what_they_may_read(): void
+    {
+        $this->someSales($this->alpha, '1200.000');
+        $this->someSales($this->beta, '9999.000');
+        $this->profile($this->model());
+
+        $asked = $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days']);
+        $may = [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW];
+        $readers = ['1200' => $this->userWith($may, [$this->alpha->id]), '9999' => $this->userWith($may, [$this->beta->id])];
+        $found = [];
+
+        // The first asks again at the end, when the other one's answer is the latest there is.
+        foreach (['1200', '9999', '1200'] as $theirs) {
+            $answer = $this->answerer([$asked, $this->says('That is what the books show.')])
+                ->answer($readers[$theirs], $this->scope($readers[$theirs]), 'What was revenue in the last thirty days?');
+
+            $sent = str_replace(',', '', json_encode([$this->sent(), $answer->evidence, $this->text($answer)], JSON_THROW_ON_ERROR));
+            $found[] = [str_contains($sent, '1200'), str_contains($sent, '9999')];
+        }
+
+        self::assertSame([[true, false], [false, true], [true, false]], $found);
+    }
+
     #[Test]
     public function a_reader_with_no_company_at_all_is_refused_before_anything_is_sent(): void
     {

@@ -55,6 +55,7 @@ export default {
         },
     },
     app: {
+        noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',
         loading: 'Loading',
@@ -1985,15 +1986,11 @@ export default {
             signing: {
                 reviewer: 'Reviewer',
                 nobody: 'Nobody is named',
-                nobodyNote: 'Until somebody is, anybody who may review closings of this company may review it.',
-                named: 'Named by {name}, {date}',
                 nameOne: 'Name a reviewer',
                 change: 'Change',
                 nobodyChoice: 'Nobody in particular',
                 chain: 'What has been signed',
                 noChain: 'Nobody has been asked to review this period yet.',
-                review: 'Review',
-                approval: 'Final approval',
                 status: { pending: 'Waiting', approved: 'Signed', rejected: 'Sent back', withdrawn: 'Withdrawn', superseded: 'Replaced', taken_back: 'Taken back' },
                 asked: 'Asked by {name}, {date}',
                 by: { approved: 'Signed by {name}, {date}', rejected: 'Sent back by {name}, {date}', withdrawn: 'Withdrawn by {name}, {date}', superseded: 'Replaced by {name}, {date}' },
@@ -2294,6 +2291,7 @@ export default {
                 writtenIn: 'Written in {taxonomy}',
                 checked: 'Checks by {by}: {outcome}',
                 withheld: 'It holds figures your role does not open',
+                needs: 'You cannot make a document here. {why}',
                 gone: 'The file is no longer kept',
                 standing: { approved: 'Approved', current: 'The current one', earlier: 'An earlier one' },
                 download: 'Download',
@@ -3252,6 +3250,7 @@ export default {
             conditions: 'Conditions',
         },
         timeline: {
+            taxesLeftOut: 'Tax registrations are left out here. {why}',
             title: 'Everything that happened',
             none: 'Nothing is on record yet.',
             noDate: 'No date',
@@ -4045,6 +4044,11 @@ export default {
             withdraw: 'Withdraw',
             refused: 'This decision was not recorded:',
             needsSomebodyElse: 'This one needs a second person. You asked for it, so somebody else decides it.',
+            youPreparedIt: 'You prepared this, so somebody else has to decide it.',
+            changes: {
+                title: 'Waiting for approval',
+                note: 'Nothing below has changed yet. Each change takes effect once somebody else who may approve it agrees.',
+            },
             notYours: 'Deciding this needs an authority you do not hold.',
             takeBack: 'Take the approval back',
             takeBackBody: 'It stops counting at once. What was approved, and why it was taken back, stays on the record.',
@@ -4072,7 +4076,7 @@ export default {
             // What the list of requests says of each one.
             forYou: 'For you to decide: {n}',
             forOthers: 'For somebody else to decide: {n}',
-            forOthersWhy: 'You asked for it and it takes a second person, or it needs an authority you do not hold.',
+            forOthersWhy: 'You asked for it and it needs a second person, or it needs an authority you do not hold.',
             decidedAlready: 'Already decided: {n}',
             decide: 'Read and decide',
             everybody: 'For every entity',
@@ -7115,7 +7119,7 @@ export default {
                 none: 'Nothing on record',
                 noneBody: 'Questions, letters, decisions, returns and documents of this entity appear here as they come.',
                 noneOfThese: 'Nothing in these days',
-                withheld: { one: '1 line on this page is kept back from you. It covers a company you no longer have access to.', other: '{n} lines on this page are kept back from you. They cover companies you no longer have access to.' },
+                withheld: { one: '1 line on this page is kept back from you. It covers something you no longer have access to.', other: '{n} lines on this page are kept back from you. They cover something you no longer have access to.' },
             },
         },
         officer: {
@@ -7347,6 +7351,7 @@ export default {
             change: 'Change',
             changeOf: 'Change {part}',
             changeBody: 'What is decided for a company holds before what is decided for its place, and that before what is decided for everybody.',
+            waitsFor: 'This register is turned off or on once somebody else who may approve changes to tax settings agrees to it.',
             why: 'Why',
             whyHint: 'Everybody who opens this register reads it, so name no other company in it.',
             whyRecorded: 'Why: {reason}',
@@ -11704,7 +11709,7 @@ export default {
         thinking: 'Reading the figures…',
         new: 'New',
         untitled: 'Untitled',
-        titleWithheld: 'Covers a company you no longer have access to',
+        titleWithheld: 'Covers something you no longer have access to',
         noConversations: 'Nothing yet. Ask a question and it will be kept here.',
         openerTitle: 'Ask about the business',
         openerBody: 'Answers are assembled from figures the system measured, not written by a model. Every number carries the records it came from, and a question your data cannot answer is refused rather than guessed.',
@@ -11774,8 +11779,8 @@ export default {
             register: 'This report lists individual documents. Open it to read the rows.',
         },
         withheld: {
-            one: '{n} earlier turn covers a company you no longer have access to and is not shown.',
-            other: '{n} earlier turns cover companies you no longer have access to and are not shown.',
+            one: '{n} earlier turn covers something you no longer have access to and is not shown.',
+            other: '{n} earlier turns cover something you no longer have access to and are not shown.',
         },
         lookups: {
             one: '{n} lookup',
@@ -11812,6 +11817,7 @@ export default {
         filesHint: 'Tick the ones this question is about — up to {n}.',
         fileDownload: 'Download',
         fileRemove: 'Remove',
+        fileNameWithheld: 'Name withheld',
         removeFileAsk: 'Remove {name} from this conversation? The file is deleted.',
         tooManyCarried: 'One question may be about {n} files at most.',
     },
@@ -12455,6 +12461,8 @@ export default {
             registeredFrom: 'Registered from',
             registeredUntil: 'Registered until',
             reportsVisible: 'Tax reports visible',
+            waitsFor: 'A change here takes effect once somebody else who may approve changes to tax settings agrees to it.',
+            notShown: 'Not shown here: {companies}. {why}',
             kept: {
                 title: 'On record about its tax',
                 kind: 'Registration now',
@@ -12735,6 +12743,7 @@ export default {
                 export: {
                     created: 'Report generated',
                     downloaded: 'Report downloaded',
+                    integrity_failed: 'Stored report was not the one that was made',
                     failed: 'Report failed',
                     cancel_requested: 'Report asked to stop',
                     cancelled: 'Report stopped',
@@ -12756,10 +12765,14 @@ export default {
                         matches_decided: 'Decision on several pairs of documents',
                         report_asked: 'Report of a group asked for',
                     },
-                    planned_cash: { withdrawn: 'Planned cash taken out of the forecast' },
+                    planned_cash: {
+                        withdrawn: 'Planned cash taken out of the forecast',
+                    },
                 },
                 inventory: {
-                    reorder: { cleared: 'Decision about a purchase taken back' },
+                    reorder: {
+                        cleared: 'Decision about a purchase taken back',
+                    },
                 },
                 legal: {
                     case_opened: 'Case opened',
@@ -13362,6 +13375,7 @@ export default {
                     privacy_mode_changed: 'Assistant privacy changed',
                     profile_saved: 'Assistant profile saved',
                     provider_saved: 'Assistant provider saved',
+                    routing_promoted: 'Assistant model put into use after its evaluation',
                     second_factor_refused: 'Asked the assistant how to get past two-factor authentication, and was refused',
                 },
                 audit: {
@@ -13645,6 +13659,7 @@ export default {
         subtitle: 'The same figure asked of Odoo and of the mirror, side by side. Neither is adjusted to meet the other.',
         headline: 'Comparisons that disagree',
         ofComparisons: 'of {n} comparisons',
+        withheld: 'Whether the two sides agree is shown, and how much each says is withheld. {why}',
         run: 'Run a comparison',
         runConfirm: 'Start a read-only comparison against Odoo? It aggregates the source in passes and saves its place, so an interrupted run resumes rather than restarting. Nothing is written to Odoo.',
         queued: 'Comparison queued',
@@ -13848,6 +13863,27 @@ export default {
         allowed: 'Allowed',
         notAllowed: 'Not allowed',
         differs: 'Differs from the role',
+        inert: 'Opens nothing yet',
+        inertWhy: { one: 'It opens nothing until this person also has: {names}', other: 'It opens nothing until this person also has one of these: {names}' },
+        byCompany: {
+            title: 'For named companies only',
+            note: 'A permission given here counts for the company on its line and opens nothing in another. One from the role, or decided below, counts for every company this person reaches.',
+            none: 'Nothing is given for named companies only.',
+            give: 'Give one for some companies',
+            giveBody: 'It counts for the companies and the days you name, and you can take it back at any time.',
+            which: 'Permission',
+            untilHint: 'Leave it empty if it has no last day.',
+            purposeHint: 'For example: prepares the returns of this company.',
+            some: 'For some companies',
+            only: 'Only for {companies}',
+        },
+        // Named on a page that stays closed for want of one, in the server's words.
+        named: {
+            finance: { view: 'View finance', view_tax: 'View tax' },
+            legal: { view: 'Open the Legal & Compliance Center', view_financial_exposure: 'View estimated liability and exposure' },
+            reports: { view: 'View reports' },
+            tax: { view_registrations: 'View tax registrations and settings', view_exposure: 'View amounts of tax' },
+        },
         closing: 'A permission is enforced on the server on every request — a page, an export, a report, a search and an assistant answer are all checked the same way. Hiding a menu is not authorisation.',
         role: {
             heading: 'Role',
@@ -13877,6 +13913,8 @@ export default {
             notifications: 'Notifications',
             admin: 'Administration',
             ai: 'Assistant',
+            legal: 'Legal and compliance',
+            tax: 'Tax',
         },
     },
 
@@ -13969,6 +14007,10 @@ export default {
         errorBody: 'The server could not answer that request.',
         forbiddenTitle: 'Not available to your role',
         forbiddenBody: 'You do not have the permission this page needs. Ask the owner if you need it.',
+        forbiddenNeeds: {
+            one: 'This page needs a permission you do not have: {names}. Ask the owner if you need it.',
+            other: 'This page needs permissions you do not have: {names}. Ask the owner if you need them.',
+        },
         // The way back for somebody whose role has no dashboard.
         start: 'Your start page',
         offTitle: 'Not turned on',
