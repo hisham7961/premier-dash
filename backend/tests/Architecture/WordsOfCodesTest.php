@@ -219,7 +219,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.duty.provenance' => LegalObligationEvidence::PROVENANCES,
             'legal.duty.stages' => LegalObligation::LIFECYCLE_STATES,
             'legal.inbox.count' => Inbox::DUE,
-            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::STANDING_TASK],
+            'legal.monitoring.passes' => [LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::LOOK_BACK, LegalMonitoringRun::STANDING_TASK],
             'legal.status' => LegalObligation::STATUSES,
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),

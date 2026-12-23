@@ -137,6 +137,7 @@ class FilingController extends Controller
             ->where('legal_entity_id', '=', $entity->id)
             ->where('applicability', '<>', 'no')
             ->with(['rule', 'jurisdiction', 'determinedByVersion'])
+            ->untoldLast()
             ->orderByRaw('due_on is null, due_on asc')
             ->orderBy('id')
             ->limit(200)

@@ -127,6 +127,7 @@ final class ActsWanted
             ->where('legal_entity_id', $entity->id)
             ->where('applicability', 'yes')
             ->whereIn('lifecycle_state', self::UNFINISHED)
+            ->exceptUntold()
             ->whereDate('due_on', '<=', $until)
             ->orderBy('due_on')->orderBy('id')
             ->get();

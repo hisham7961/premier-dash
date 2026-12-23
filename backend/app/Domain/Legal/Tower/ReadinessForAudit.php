@@ -206,7 +206,8 @@ final readonly class ReadinessForAudit
 
             $mark(
                 self::PROOF,
-                $duty->applicability === 'yes' ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
+                // Of a period that was over before anybody looked, nobody can say either way.
+                $duty->applicability === 'yes' && ! $duty->isUntold() ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
                 self::item(
                     self::PROOF, $entity,
                     [$title['en'], $title['ar']],
@@ -241,7 +242,7 @@ final readonly class ReadinessForAudit
         return $scope->narrow(LegalObligation::query())
             ->whereIn('legal_entity_id', $scope->ids())
             ->whereNotIn('applicability', ['no', 'exempt'])
-            ->pastDueAt($scope->now)
+            ->pastDueAt($scope->now, withUntold: true)
             ->whereDate('due_on', '>=', $scope->now->subMonths(self::PROOF_MONTHS)->toDateString());
     }
 
