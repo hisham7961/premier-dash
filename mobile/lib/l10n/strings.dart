@@ -2864,6 +2864,14 @@ const Map<String, String> _en = {
   'legal.problem.not_pending': 'It has already been decided.',
   'legal.problem.not_permitted': 'You do not have the authority to decide this.',
   'legal.problem.needs_a_second_person': 'The person who asked cannot decide it.',
+  'legal.problem.they_made_your_account':
+      'Your account was made by somebody who asked for this or prepared it. Somebody else has to decide it.',
+  'legal.problem.you_made_their_account':
+      'You made the account of somebody who asked for this or prepared it. Somebody else has to decide it.',
+  'legal.problem.they_set_your_password':
+      'You sign in with a password that somebody who asked for this or prepared it gave you. Choose one of your own in the settings, then decide.',
+  'legal.problem.you_set_their_password':
+      'Somebody who asked for this or prepared it signs in with a password you gave them. Once they have chosen one of their own you can decide, or somebody else decides.',
   'legal.problem.approval:not_approved': 'It has not been approved.',
   'legal.problem.approval:digest_mismatch': 'The letter is not the one that was approved.',
   'legal.problem.approval:expired': 'The approval has run out. Ask for it again.',
@@ -3061,6 +3069,14 @@ const Map<String, String> _en = {
   'legal.approval.problem.digest_mismatch':
       'what is being decided changed after this screen was drawn',
   'legal.approval.problem.needs_a_second_person': 'the person who asked cannot decide it',
+  'legal.approval.problem.they_made_your_account':
+      'your account was made by somebody who asked for it or prepared it',
+  'legal.approval.problem.you_made_their_account':
+      'you made the account of somebody who asked for it or prepared it',
+  'legal.approval.problem.they_set_your_password':
+      'you still sign in with a password given to you by somebody who asked for it or prepared it',
+  'legal.approval.problem.you_set_their_password':
+      'somebody who asked for it or prepared it still signs in with a password you gave them',
   'legal.approval.problem.needs_a_stated_qualification':
       'a qualification to decide it has to be stated',
   'legal.approval.problem.unknown:approval': 'this request is not one you can reach',
@@ -6889,6 +6905,10 @@ const Map<String, String> _en = {
   'users.setPasswordAction': 'Set it',
   'users.setPasswordFor': 'A new password for {name}.',
   'users.setPasswordWarning': 'Every session this account has open will be signed out.',
+  'users.notSecondYet':
+      'Where two people have to agree, they cannot be the second one beside you until they have chosen a password of their own in their settings.',
+  'users.madeBy': 'Account made by {name}.',
+  'users.passwordGivenBy': 'Signs in with a password from {name}',
   'users.passwordSet': 'Password set. Sessions signed out: {n}. Hand it over.',
   'users.policy.min': 'At least {n} characters',
   'users.policy.letters': 'a letter',
@@ -16878,6 +16898,13 @@ const Map<String, String> _ar = {
   'legal.problem.not_pending': 'اتُّخذ القرار بشأنه من قبل.',
   'legal.problem.not_permitted': 'لا تملك صلاحية اتخاذ هذا القرار.',
   'legal.problem.needs_a_second_person': 'لا يقرر في الطلب من قدّمه.',
+  'legal.problem.they_made_your_account': 'أنشأ حسابك شخص طلب هذا أو أعدّه، فيبتّ فيه شخص غيرك.',
+  'legal.problem.you_made_their_account':
+      'أنت من أنشأ حساب من طلب هذا أو أعدّه، فيبتّ فيه شخص غيرك.',
+  'legal.problem.they_set_your_password':
+      'تسجّل الدخول بكلمة مرور أعطاك إياها من طلب هذا أو أعدّه. اختر كلمة مرور خاصة بك من الإعدادات، ثم قرّر.',
+  'legal.problem.you_set_their_password':
+      'يسجّل الدخول من طلب هذا أو أعدّه بكلمة مرور أعطيته إياها. تستطيع أن تقرّر بعد أن يختار كلمة مرور خاصة به، أو يقرّر شخص غيرك.',
   'legal.problem.approval:not_approved': 'لم تُعتمد بعد.',
   'legal.problem.approval:digest_mismatch': 'الرسالة ليست هي التي اعتُمدت.',
   'legal.problem.approval:expired': 'انتهت صلاحية الاعتماد. اطلبه من جديد.',
@@ -17073,6 +17100,12 @@ const Map<String, String> _ar = {
   'legal.approval.problem.not_permitted': 'لا تملك الصلاحية التي يتطلبها هذا الإجراء',
   'legal.approval.problem.digest_mismatch': 'تغيّر محتوى الطلب بعد رسم هذه الشاشة',
   'legal.approval.problem.needs_a_second_person': 'لا يبتّ في الطلب من قدّمه',
+  'legal.approval.problem.they_made_your_account': 'أنشأ حسابك شخص طلبه أو أعدّه',
+  'legal.approval.problem.you_made_their_account': 'أنت من أنشأ حساب من طلبه أو أعدّه',
+  'legal.approval.problem.they_set_your_password':
+      'ما زلت تدخل بكلمة مرور أعطاك إياها من طلبه أو أعدّه',
+  'legal.approval.problem.you_set_their_password':
+      'ما زال من طلبه أو أعدّه يدخل بكلمة مرور أعطيته إياها',
   'legal.approval.problem.needs_a_stated_qualification': 'يجب ذكر الصفة التي تخوّل البتّ فيه',
   'legal.approval.problem.unknown:approval': 'هذا الطلب ليس مما تصل إليه',
   'legal.approval.problem.unknown': 'لم يُذكر السبب',
@@ -21114,6 +21147,10 @@ const Map<String, String> _ar = {
   'users.setPasswordAction': 'عيِّنها',
   'users.setPasswordFor': 'كلمة مرور جديدة لـ {name}.',
   'users.setPasswordWarning': 'ستُغلَق كل جلسات هذا الحساب المفتوحة.',
+  'users.notSecondYet':
+      'حيث تلزم موافقة شخصين، لا يكون هو الشخص الثاني معك حتى يختار كلمة مرور خاصة به من إعداداته.',
+  'users.madeBy': 'أنشأ الحساب {name}.',
+  'users.passwordGivenBy': 'يدخل بكلمة مرور من {name}',
   'users.passwordSet': 'عُيِّنت كلمة المرور. الجلسات التي أُغلقت: {n}. سلِّمها للشخص.',
   'users.policy.min': '{n} حروف على الأقل',
   'users.policy.letters': 'حرف',

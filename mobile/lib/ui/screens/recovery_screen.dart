@@ -126,7 +126,11 @@ class RecoveryScreen extends StatelessWidget {
         strings('recovery.one.next.$key', {'name': name, ...more});
 
     return switch (mapOf(row['state'])['code']) {
-      'waiting' => [say('waiting'), if (may['answer'] == true) say('answer')],
+      'waiting' => [
+        say('waiting'),
+        if (may['agree'] == true) say('answer'),
+        if (row['no_agreement_because'] != null) said(strings, row['no_agreement_because']),
+      ],
       'ready' when may['make_link'] != true => [said(strings, row['no_link_because'])],
       'ready' => [say(_made(row) > 0 ? 'again' : 'make')],
       'issued' when _isYetToCome(row['usable_from']) => [
@@ -151,7 +155,7 @@ class RecoveryScreen extends StatelessWidget {
     final strings = Strings.of(context);
     final may = mapOf(row['may']);
 
-    if (may['answer'] == true) {
+    if (may['agree'] == true) {
       return RecordAct(strings('recovery.one.agree'), () async {
         final answered = await auth.strongly(() => _api.agree(id, row['digest']));
         if (context.mounted) {
