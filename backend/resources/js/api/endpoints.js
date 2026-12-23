@@ -352,6 +352,8 @@ export const admin = {
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+    /** Who holds each permission that only an owner gives, which is who may say yes where two people are asked for. */
+    whoDecides: (signal) => api.get('/admin/users/who-decides', { signal }),
     /** What one person may do for named companies only, and what this reader may give them. */
     companyPermissions: (id, signal) => api.get(`/admin/users/${id}/company-permissions`, { signal }),
     giveForCompanies: (id, body) => api.post(`/admin/users/${id}/company-permissions`, body),

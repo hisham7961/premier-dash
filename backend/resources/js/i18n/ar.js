@@ -16357,6 +16357,19 @@ export default {
             some: 'لبعض الشركات',
             only: 'في {companies} فقط',
         },
+        byAnOwner: 'لا يمنح هذه الصلاحية إلا مالك.',
+        decides: {
+            title: 'من يقرّر اليوم',
+            note: 'ما يحتاج إلى شخصين ينتظر من يحمل إحدى هذه الصلاحيات، ولا يمنحها إلا مالك.',
+            owners: 'ويحملها كلها كل مالك: {names}.',
+            nobody: 'لا أحد سوى المالك.',
+            from: {
+                role: '{name}، من دوره',
+                override: '{name}، مُنحت له بالاسم',
+                companies: '{name}، في {companies} فقط',
+                engagement: '{name}، بموجب تكليف',
+            },
+        },
         named: {
             finance: { view: 'عرض المالية', view_tax: 'عرض الضريبة' },
             legal: { view: 'فتح مركز الشؤون القانونية والامتثال', view_financial_exposure: 'عرض الالتزام المقدَّر والتعرُّض' },
