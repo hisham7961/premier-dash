@@ -14,7 +14,15 @@ typedef Json = Map<String, dynamic>;
 /// What the server puts where a value is withheld.
 const mask = '\u2022\u2022\u2022';
 
-const writer = ['legal.view', 'legal.manage_entities'];
+const writer = [
+  'legal.view',
+  'legal.manage_entities',
+  'tax.view_registrations',
+  'tax.manage_registrations',
+];
+
+/// Keeps the company's file, and its standing with a tax authority as well.
+const taxWriter = [...writer, 'tax.manage_registrations'];
 
 Json called(String english, [String? arabic]) => {'name': english, 'name_ar': arabic};
 
@@ -185,7 +193,13 @@ Json catalogueOf([List<Json> kinds = const []]) => {
       {'key': 'warehouse', ...called('Warehouse', 'مستودع')},
     ],
     'registration_kinds': [
-      {'key': 'vat', ...called('Value added tax', 'ضريبة القيمة المضافة')},
+      {'key': 'trade_licence', ...called('Commercial licence', 'رخصة تجارية'), 'is_tax': false},
+      {'key': 'vat', ...called('Value added tax', 'ضريبة القيمة المضافة'), 'is_tax': true},
+      {
+        'key': 'chamber_of_commerce',
+        ...called('Chamber of commerce', 'غرفة التجارة'),
+        'is_tax': false,
+      },
     ],
     'registration_statuses': [
       {'key': 'active', ...called('Active', 'سارٍ')},
@@ -254,7 +268,11 @@ Json placeOf([Json over = const {}]) => {
 Json registrationOf([Json over = const {}]) => {
   'id': 41,
   'kind': 'vat',
+  'kind_is_known': true,
   'kind_name': called('Value added tax', 'ضريبة القيمة المضافة'),
+  'is_tax': true,
+  'masked': false,
+  'withheld_because': null,
   'number': 'EXAMPLE-VAT-1',
   'status': 'active',
   'status_name': called('Active', 'سارٍ'),
@@ -272,6 +290,60 @@ Json registrationOf([Json over = const {}]) => {
   'verified_at': null,
   'verified_by': null,
   'evidence': null,
+  ...over,
+};
+
+/// `GET /legal/entities/{entity}/registrations`, as somebody who holds [permissions] reads it.
+Json registrationsFor(List<String> permissions, List<Json> rows, [Json over = const {}]) => {
+  'data': rows,
+  'meta': {
+    'taxes': const ['vat', 'withholding'],
+    'may': {
+      'keep': permissions.contains('legal.manage_entities'),
+      'keep_taxes': permissions.contains('tax.manage_registrations'),
+    },
+    'taxes_withheld_because': null,
+    'waiting': const <Json>[],
+    ...over,
+  },
+};
+
+/// One for a tax, as it goes out to somebody who may not see which.
+Json registrationWithheld(Json why) => {
+  for (final key in registrationOf().keys) key: null,
+  'id': 41,
+  'is_tax': true,
+  'kind_is_known': true,
+  'kind_name': called('Tax registration', 'تسجيل ضريبي'),
+  'masked': true,
+  'withheld_because': why,
+};
+
+/// A change that was asked for and holds nothing yet, on the page of what it would change.
+Json waitingOf([Json over = const {}]) => {
+  'id': 61,
+  'operation': 'legal.tax_registration.change',
+  'operation_label': const {
+    'en': 'Change a registration with a tax authority',
+    'ar': 'تغيير تسجيل لدى جهة ضريبية',
+  },
+  'subject_id': 41,
+  'status': 'pending',
+  'payload_digest': 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
+  'summary': const [
+    {
+      'label': {'en': 'Takes effect on', 'ar': 'يسري اعتباراً من'},
+      'kind': 'day',
+      'on': '2027-01-01',
+    },
+  ],
+  'requested_by': 'First Clerk',
+  'requested_at': '2026-12-20T09:12:00+03:00',
+  'request_note': null,
+  'is_mine': false,
+  'may_decide': false,
+  'may_withdraw': false,
+  'needs_somebody_else': false,
   ...over,
 };
 
@@ -367,6 +439,33 @@ Json lifeOf([Json over = const {}]) => {
   'meta': {'plans': const <Json>[], 'note': said('Following the work forms nothing by itself.')},
 };
 
+// ─── Entering one ───
+
+/// What `/legal/onboarding` answers: the companies being entered, those of Odoo that have no record,
+/// and the ways one can come in.
+Json enteringOf({List<Json> unfinished = const [], List<Json> companies = const []}) => {
+  'data': {'unfinished': unfinished, 'companies': companies},
+  'meta': {
+    'ways': [
+      {
+        'key': 'in_odoo',
+        ...called('It runs on Odoo here', 'تعمل على أودو هنا'),
+        ...said('Choose the company in Odoo.', 'اختر الشركة في أودو.'),
+      },
+      {
+        'key': 'without_odoo',
+        ...called('It is not on Odoo', 'ليست على أودو'),
+        ...said('Its books are kept somewhere else.', 'دفاترها محفوظة في مكان آخر.'),
+      },
+      {
+        'key': 'planned',
+        ...called('It does not exist yet', 'لم تتأسس بعد'),
+        ...said('It is being formed.', 'الشركة قيد التأسيس.'),
+      },
+    ],
+  },
+};
+
 // ─── Opening them ───
 
 /// Everything the pages about one company ask for, empty but for what a test says.
@@ -379,6 +478,7 @@ Map<String, Object> recordOf({
   List<Json> places = const [],
   List<Json> warehouses = const [],
   List<Json> registrations = const [],
+  List<Json> waiting = const [],
   Json ownership = const {},
   List<Json> authorities = const [],
   Json? standing,
@@ -406,7 +506,15 @@ Map<String, Object> recordOf({
       'data': places,
       'meta': {'warehouses': warehouses},
     },
-    '$at/registrations': {'data': registrations},
+    '$at/registrations': {
+      'data': registrations,
+      'meta': {
+        'as_of': null,
+        'taxes': const ['vat'],
+        'taxes_withheld_because': null,
+        'waiting': waiting,
+      },
+    },
     '$at/ownership': {'data': ownershipOf(ownership)},
     '$at/authorities': {'data': authorities},
     '$at/governance-standing': {'data': standing ?? standingOf()},
@@ -418,6 +526,7 @@ Map<String, Object> recordOf({
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
     },
+    '/legal/onboarding': enteringOf(),
     '/legal/tasks/people': const {'data': <Json>[]},
     '$at/documents': const {'data': <Json>[]},
     '/legal/jurisdictions': {
@@ -445,10 +554,16 @@ Future<LegalScreen> openCompany(
   Brightness brightness = Brightness.light,
 }) async {
   final directory = legalEntities([companyOf(company), ...others]);
+  const kept = '/legal/entities/1/registrations';
   final page = await openLegalScreen(
     tester,
     module,
-    answers: answers,
+    answers: {
+      ...answers,
+      // What may be kept of them is the server's to say, and follows from who reads.
+      if (answers[kept] case {'data': final List<Json> rows, 'meta': null})
+        kept: registrationsFor(permissions, rows),
+    },
     entities: {
       ...directory,
       'meta': {...directory['meta'] as Json, ...meta},

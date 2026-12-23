@@ -58,24 +58,24 @@ On 23 December eight readers held the owner's text against the code and found 13
 
 | Piece | Gaps | State |
 |---|---|---|
-| `p1` quantities from invoices wherever they are shown | 15 | not begun |
-| `accounts` several Odoo accounts side by side | 13 | not begun |
+| `p1` quantities from invoices wherever they are shown | 15 | being built |
+| `accounts` several Odoo accounts side by side | 13 | being built |
 | `versions` Odoo releases and protocols | 7 | not begun |
-| `own` companies outside Odoo | 4 | not begun |
-| `taxes` the arithmetic of taxes | 7 | not begun |
+| `own` companies outside Odoo | 4 | being built |
+| `taxes` the arithmetic of taxes | 7 | being built |
 | `ask` what a rule may ask | 6 | not begun |
 | `when` the day a duty falls | 6 | not begun |
-| `law` sources, research, what may put a rule in force | 6 | not begun |
+| `law` sources, research, what may put a rule in force | 6 | being built |
 | `lawphone` writing the law on the phone | 3 | not begun |
-| `run` settings, guardrails and tax settings on both clients | 7 | not begun |
+| `run` settings, guardrails and tax settings on both clients | 7 | being built |
 | `product` products, harm and recalls | 6 | not begun |
 | `company` the life of a company | 7 | not begun |
-| `risk` risks and cases | 5 | not begun |
-| `sim` simulator and expansion | 5 | not begun |
+| `risk` risks and cases | 5 | being built |
+| `sim` simulator and expansion | 5 | being built |
 | `papers` contracts, letters, registers | 9 | not begun |
-| `work` notices, tasks, closing | 7 | not begun |
+| `work` notices, tasks, closing | 7 | being built |
 | `file` what goes to an authority | 4 | not begun |
-| `engines` recognition, scanning, sealing | 3 | not begun |
+| `engines` recognition, scanning, sealing | 3 | being built |
 | `center` search and navigation | 8 | not begun |
 | `wide` all companies at once | 5 | not begun |
 

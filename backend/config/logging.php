@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Support\Faults\CleanLog;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -48,6 +49,9 @@ return [
     | Available drivers: "single", "daily", "monthly", "slack", "syslog",
     |                    "errorlog", "monolog", "custom", "stack"
     |
+    | Every one that writes somewhere is tapped, so that what the framework logs of a fault by
+    | itself carries no credential and nothing of the row it was about.
+    |
     */
 
     'channels' => [
@@ -59,9 +63,10 @@ return [
         ],
 
         // Odoo integration traffic: one line per call, no headers, no payload, no key.
-        // See App\Domain\Odoo\Support\Redactor — nothing reaches a log unredacted.
+        // See App\Domain\Support\Redactor — nothing reaches a log unredacted.
         'odoo' => [
             'driver' => 'daily',
+            'tap' => [CleanLog::class],
             'path' => storage_path('logs/odoo.log'),
             'level' => env('ODOO_LOG_LEVEL', 'info'),
             'days' => env('ODOO_LOG_DAYS', 30),
@@ -72,6 +77,7 @@ return [
         // read-only enforcement refusals.
         'security' => [
             'driver' => 'daily',
+            'tap' => [CleanLog::class],
             'path' => storage_path('logs/security.log'),
             'level' => 'info',
             'days' => 90,
@@ -80,6 +86,7 @@ return [
 
         'single' => [
             'driver' => 'single',
+            'tap' => [CleanLog::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
@@ -87,6 +94,7 @@ return [
 
         'daily' => [
             'driver' => 'daily',
+            'tap' => [CleanLog::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
@@ -95,6 +103,7 @@ return [
 
         'monthly' => [
             'driver' => 'monthly',
+            'tap' => [CleanLog::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
@@ -103,6 +112,7 @@ return [
 
         'slack' => [
             'driver' => 'slack',
+            'tap' => [CleanLog::class],
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
@@ -112,6 +122,7 @@ return [
 
         'papertrail' => [
             'driver' => 'monolog',
+            'tap' => [CleanLog::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
             'handler_with' => [
@@ -124,6 +135,7 @@ return [
 
         'stderr' => [
             'driver' => 'monolog',
+            'tap' => [CleanLog::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
             'handler_with' => [
@@ -135,6 +147,7 @@ return [
 
         'syslog' => [
             'driver' => 'syslog',
+            'tap' => [CleanLog::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
@@ -142,6 +155,7 @@ return [
 
         'errorlog' => [
             'driver' => 'errorlog',
+            'tap' => [CleanLog::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
         ],

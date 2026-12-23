@@ -13,6 +13,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Reporting\Definition\ReportPackages;
@@ -102,7 +103,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
 
     public function pathFor(LegalEntity $entity): string
     {
-        return '/legal/entities/'.$entity->id.'/advisor-packs';
+        return RecordPage::about($entity).'/advisor-packs';
     }
 
     public function whyNot(User $reader): ?array

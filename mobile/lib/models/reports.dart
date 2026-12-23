@@ -35,6 +35,7 @@ class ReportInfo {
     required this.reason,
     required this.reasonAr,
     this.artifactClass,
+    this.fileNeeds,
     this.needsPeriod = false,
     this.shape = ReportShape.records,
   });
@@ -66,6 +67,9 @@ class ReportInfo {
 
   /// What kind of document it is: `management_report`, `accounting_statement`, `draft`, and so on.
   final String? artifactClass;
+
+  /// Why this reader may read it and not take it in a file, as `{en, ar}`, or null where they may.
+  final Object? fileNeeds;
 
   /// It covers a period, and says nothing until somebody has chosen which.
   final bool needsPeriod;
@@ -100,6 +104,7 @@ class ReportInfo {
     reason: row['reason'] as String?,
     reasonAr: row['reason_ar'] as String?,
     artifactClass: row['artifact_class'] as String?,
+    fileNeeds: row['file_needs'],
     needsPeriod: row['needs_period'] == true,
     shape: shapeOf(_columns(row['columns'])),
   );

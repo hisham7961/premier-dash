@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -22,6 +23,7 @@ import 'filing_pieces.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow, Rights, StandingLead;
 import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
+import 'register_at_rest.dart';
 import 'signing_pieces.dart';
 
 const _views = ['says', 'documents', 'signing', 'authority'];
@@ -57,6 +59,8 @@ class FilingScreen extends StatelessWidget {
               inLanguage(strings, one['legal_entity'], one['legal_entity_ar']),
             ],
           ),
+          if (mapOrNull(one['register']) case final register?)
+            RestNotice(register, StillTakes.filed),
           if (one['from_the_officer'] case final trace?)
             OfficerMark(trace, link: linkerOf(context, desk)),
           _Standing(desk: desk, one: one),
@@ -507,7 +511,7 @@ class _Documents extends StatelessWidget {
             ),
           if (document['withheld'] == true)
             ProseText(
-              [said('withheld'), ?wordsIn(strings, document['withheld_because'])].join('. '),
+              [said('withheld'), ?saidOf(strings, document['withheld_because'])].join('. '),
               style: Theme.of(context).textTheme.bodySmall,
             )
           else if (document['download_url'] == null)
@@ -535,7 +539,7 @@ class _Documents extends StatelessWidget {
         if (documents.isEmpty) NothingYet(said('none')),
         for (final document in documents) row(document),
       ],
-      foot: switch (wordsIn(strings, one['document_needs'])) {
+      foot: switch (saidOf(strings, one['document_needs'])) {
         final why? => ProseText(
           said('needs', {'why': why}),
           style: Theme.of(context).textTheme.bodySmall,
@@ -692,7 +696,7 @@ class _Sending extends StatelessWidget {
       load: () => acts.desk.filings.sending(idOf(one['id'])),
       builder: (context, gate) {
         final missing = rowsOf(gate['missing']);
-        final approves = acts.desk.auth.may('tax.approve_returns');
+        final approves = one['register'] == null && acts.desk.auth.may('tax.approve_returns');
         // Everything but the approval that sending needs of its own is in place.
         final askable =
             approves &&

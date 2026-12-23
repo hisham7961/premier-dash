@@ -31,6 +31,7 @@ import 'industries_screen.dart';
 import 'jurisdictions_screen.dart';
 import 'monitoring_screen.dart';
 import 'officer_screen.dart';
+import 'onboarding_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
@@ -72,6 +73,7 @@ enum LegalModule {
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
+  onboarding(LegalGroup.companies, ['legal.view', 'legal.manage_entities']),
 
   jurisdictions(LegalGroup.rules, ['legal.view']),
   // Read here. Writing a rule stays at a desk: its conditions, the text it rests on and the cases it
@@ -162,6 +164,7 @@ enum LegalModule {
     discovery => DiscoveryScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
+    onboarding => OnboardingScreen(auth: auth, filters: filters),
     jurisdictions => JurisdictionsScreen(auth: auth, filters: filters),
     rules => RulesScreen(auth: auth, filters: filters),
     sources => SourcesScreen(auth: auth, filters: filters),
@@ -206,11 +209,6 @@ const legalWebOnly = <String, String>{
       'research is on and which parts are turned on are set for everybody and seldom. They sit '
       'with the rest of the administration, and what they lead to is on this app: the approvals, '
       'the monitoring, and a menu without the parts that are off.',
-  'onboarding':
-      'Entering a company from nothing goes part by part with its documents at hand, and so do '
-      'forming or closing one, writing its decisions down, taking in its books and bringing its '
-      'records, its duties or its evidence in from a spreadsheet. This app shows every part of a '
-      'company, names what it lacks and takes single changes to it.',
   'invitation':
       'An adviser opens it once, from a link somebody passed on to them, to choose the password of '
       'an account they have not signed in to yet. A link that opens in any browser asks nobody to '

@@ -12,6 +12,7 @@ import RefusalNote from '../legal/RefusalNote.vue';
 import UiButton from '../UiButton.vue';
 import { historyOf } from '../../lib/legalRequests.js';
 import { isolateFigures } from '../figureText.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { useAct } from '../../composables/useAct.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
@@ -32,7 +33,8 @@ const { busy, refusals, run } = useAct();
 /** Which of the buttons was pressed, so that only that one shows it is working. */
 const doing = ref(null);
 const lines = computed(() => historyOf(props.waiting, { t, locale: locale.value }));
-const whyNot = computed(() => (props.waiting.may_decide ? null : t(props.waiting.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours')));
+const whyNot = computed(() => (props.waiting.may_decide ? null : saidIn(props.waiting.why_not_yours, locale.value)
+    ?? t(props.waiting.needs_somebody_else ? 'legal.approval.needsSomebodyElse' : 'legal.approval.notYours')));
 
 async function answer(how) {
     doing.value = how;

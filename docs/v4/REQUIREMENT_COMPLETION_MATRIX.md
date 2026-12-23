@@ -606,7 +606,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Tests.* `money_never_passes_through_a_float`, `the_ban_looks_at_rooms_that_exist_and_knows_a_float_however_it_is_written`, `a_rule_that_states_a_band_is_published_as_a_band`
 
-*Remaining.* Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained. Another rule of the same file, that money is totalled in the engine alone, finds one place outside the law: app/Domain/Sync/InvoiceLineRefresh.php.
+*Remaining.* Its tests are written and have not been run. Asked once by itself, the scan for floats finds none unexplained, and no file outside the engine adds up a money column.
 
 *Notes.* The engine exists and is the designated reuse target; no legal caller exists yet. 'Missing is not zero' (§35) maps onto the existing unavailable-with-reason envelope rather than a new one.
 
