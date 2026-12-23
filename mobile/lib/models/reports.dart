@@ -589,6 +589,7 @@ class ReportScheduleRow {
     required this.enabled,
     required this.lastStatus,
     required this.lastReason,
+    required this.lastReasonAr,
     required this.lastRunAt,
   });
 
@@ -609,6 +610,9 @@ class ReportScheduleRow {
   final bool enabled;
   final String? lastStatus;
   final String? lastReason;
+
+  /// The same in Arabic, where the server kept it in both.
+  final String? lastReasonAr;
   final String? lastRunAt;
 
   String get report => '${definition['report']}';
@@ -625,6 +629,7 @@ class ReportScheduleRow {
     enabled: row['enabled'] != false,
     lastStatus: row['last_status'] as String?,
     lastReason: row['last_reason'] as String?,
+    lastReasonAr: row['last_reason_ar'] as String?,
     lastRunAt: row['last_run_at'] as String?,
   );
 }

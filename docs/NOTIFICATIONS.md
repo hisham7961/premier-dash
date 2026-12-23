@@ -42,6 +42,7 @@ a figure that person's own dashboard would refuse to show them.
 | `large_order` | A sales order is confirmed | `sales.view` | yes |
 | `large_payment` | An inbound customer payment lands | `finance.view` | yes |
 | `overdue_invoice` | An invoice crosses 1, 7, 14, 30, 60 or 90 days late | `finance.view_receivables` | yes |
+| `scheduled_report` | A report somebody scheduled has been made. It goes to its owner alone | `reports.export` | yes |
 | `low_stock` | A product falls to or below its own rule | `inventory.view` | yes |
 | `expiring_stock` | A lot enters its own warning window | `inventory.view` | yes |
 | `target_reached` | A month's target is met | `targets.view` | yes |

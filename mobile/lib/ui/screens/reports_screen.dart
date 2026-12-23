@@ -1339,8 +1339,8 @@ class _DeliveryTile extends StatelessWidget {
                   Text(formats.dateTime(row.lastRunAt), style: const TextStyle(fontSize: 11.5)),
                 // A skipped delivery says why: a report that stopped arriving without
                 // explanation reads as a report that broke.
-                if (row.lastReason != null)
-                  Text(row.lastReason!, style: const TextStyle(fontSize: 11.5)),
+                if (inLanguage(strings, row.lastReason, row.lastReasonAr) case final why?)
+                  Text(why, style: const TextStyle(fontSize: 11.5)),
               ],
             ),
         ],

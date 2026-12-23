@@ -53,7 +53,8 @@ final class GuardrailUnattendedTest extends TestCase
 
         self::assertSame(0, ReportExport::query()->count());
         self::assertSame(['skipped', null], [$schedule->refresh()->last_status, $schedule->last_slot]);
-        self::assertStringContainsString('ضبط التصدير', (string) $schedule->last_reason);
+        self::assertStringContainsString('Export control', (string) $schedule->last_reason);
+        self::assertStringContainsString('ضبط التصدير', (string) $schedule->last_reason_ar);
         self::assertSame(1, $this->requests(), 'every firing asked the same question again');
 
         $decision = LegalGuardrailDecision::query()->withoutGlobalScopes()->sole();

@@ -162,6 +162,7 @@ class ReportScheduleController extends Controller
             'saved_report_id' => $row->saved_report_id,
             'last_status' => $row->last_status,
             'last_reason' => $row->last_reason,
+            'last_reason_ar' => $row->last_reason_ar,
             'last_run_at' => $row->last_run_at?->toIso8601String(),
             'last_export_id' => $row->last_export_id,
             'updated_at' => $row->updated_at?->toIso8601String(),
