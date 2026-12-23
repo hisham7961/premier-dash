@@ -763,6 +763,7 @@ export default {
                 afterAll: 'Take it over after all',
                 open: 'Open it',
                 settled: 'Dealt with: {n}',
+                amountsWithheld: 'Amounts read in it and not shown to you: {n}. They need the permissions “View finance” and “View estimated liability and exposure”.',
                 saysNow: 'The entry says {value}.',
                 before: {
                     days: { one: '{n} day', other: '{n} days' },
@@ -4620,7 +4621,7 @@ export default {
             values: {
                 title: 'What it says',
                 subtitle: 'Read from the file. None of it counts until somebody confirms it.',
-                none: 'No number, date or name was recognised in it.',
+                none: 'No number, date, name or amount was recognised in it.',
                 confirm: 'Confirm',
                 correct: 'Correct',
                 reject: 'Not right',
@@ -4665,6 +4666,13 @@ export default {
                 supplier: 'Supplier',
                 buyer: 'Buyer',
                 distributor: 'Distributor',
+                penalty: 'Fine or penalty',
+                contract_value: 'Value of the contract',
+                rent: 'Rent',
+                capital: 'Capital',
+                fee: 'Fees',
+                to_pay: 'Amount to pay',
+                amount: 'Amount',
             },
             period: {
                 calendar: {
@@ -5003,6 +5011,14 @@ export default {
                 words: 'What the letter asks for',
                 note: 'Note what it asks for',
                 withheld: 'What it asks for is withheld from you, because a letter can name people you may not see.',
+            },
+            read: {
+                title: 'Amounts in the letter',
+                subtitle: 'Read from its words. None of them is recorded, or counted in how serious the letter is, until somebody takes it over.',
+                record: 'Record this amount',
+                leave: 'Not what it wants',
+                onPaper: 'Confirmed on the document',
+                withheld: 'Amounts were read in this letter.',
             },
             severityWhy: 'Why this level',
             amount: 'Amount it states',

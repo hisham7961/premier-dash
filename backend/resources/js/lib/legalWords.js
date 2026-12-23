@@ -2,6 +2,7 @@
  * What the pages about papers and letters say in words: a name in the reader's language, how long is
  * left, and why something was refused.
  */
+import { decimalsOf, formatDecimal } from './money.js';
 import { formatDate } from './format.js';
 import { isAvailable } from './metric.js';
 
@@ -100,6 +101,7 @@ export function periodText(period, { t, tn }) {
 export function valueText(value, { t, tn, locale }) {
     if (!value) return null;
     if (value.date) return formatDate(value.date, locale);
+    if (value.amount) return `${formatDecimal(value.amount, { decimals: decimalsOf(value.amount), locale })} ${value.currency}`;
 
     return value.days ? periodText(value, { t, tn }) : value.number ?? value.name ?? null;
 }

@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import '../core/formats.dart';
+import '../core/money.dart';
 import '../l10n/strings.dart';
 import 'json.dart';
 import 'metric.dart';
@@ -156,6 +157,12 @@ String? valueText(Strings strings, Json? value) {
     return Formats(strings.locale.languageCode).date('${value['date']}');
   }
   if (value['days'] != null) return periodText(strings, value);
+  if (value['amount'] != null) {
+    final amount = Decimal.tryParse(value['amount']);
+
+    return '${amount == null ? value['amount'] : const MoneyFormat().format(amount)} ${value['currency'] ?? ''}'
+        .trim();
+  }
 
   // Kept whole: the dash of "EX-1234567" is not a sign, and changes ends in Arabic if it is let go.
   final words = named(value['number'] ?? value['name']);

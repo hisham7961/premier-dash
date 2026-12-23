@@ -322,6 +322,17 @@ final class LegalCorrespondenceView
         }
 
         $reading = LegalDocumentExtraction::query()->where('legal_document_id', $document->id)->orderByDesc('version')->first();
+        $read = LegalEntityFact::query()
+            ->where('legal_document_id', $document->id)
+            ->whereNull('superseded_by_id')
+            ->whereNull('rejected_at')
+            ->whereIn('fact_key', [LegalFactKey::DOCUMENT_PERIOD, LegalFactKey::DOCUMENT_DATE, LegalFactKey::DOCUMENT_AMOUNT])
+            ->with(['extraction:id,version', 'verifiedBy:id,name', 'rejectedBy:id,name'])
+            ->orderBy('cited_page')
+            ->orderBy('cited_line')
+            ->orderBy('id')
+            ->get();
+        $shown = static fn (Collection $facts): array => $facts->map(static fn (LegalEntityFact $fact): array => $disclosure->value($fact, $document))->values()->all();
 
         return [
             'document' => $this->documents->row($document, $reader),
@@ -338,21 +349,11 @@ final class LegalCorrespondenceView
                 ->all(),
             // Every day and period to answer by that the paper gives. Two that differ are shown side
             // by side, because choosing between them is the reader's.
-            'deadlines' => LegalEntityFact::query()
-                ->where('legal_document_id', $document->id)
-                ->whereNull('superseded_by_id')
-                ->whereNull('rejected_at')
-                ->where(static fn ($either) => $either
-                    ->where('fact_key', LegalFactKey::DOCUMENT_PERIOD)
-                    ->orWhere(static fn ($dated) => $dated
-                        ->where('fact_key', LegalFactKey::DOCUMENT_DATE)
-                        ->where('value->kind', 'response_due')))
-                ->with(['extraction:id,version', 'verifiedBy:id,name', 'rejectedBy:id,name'])
-                ->orderBy('cited_page')
-                ->orderBy('cited_line')
-                ->get()
-                ->map(static fn (LegalEntityFact $fact): array => $disclosure->value($fact, $document))
-                ->all(),
+            'deadlines' => $shown($read->filter(static fn (LegalEntityFact $fact): bool => $fact->fact_key === LegalFactKey::DOCUMENT_PERIOD
+                || ($fact->fact_key === LegalFactKey::DOCUMENT_DATE && ($fact->value['kind'] ?? '') === 'response_due'))),
+            // Every amount it gives, each with what the words beside it say it is for. None of them is what
+            // the letter states until somebody takes one over.
+            'amounts' => $shown($read->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)),
         ];
     }
 
