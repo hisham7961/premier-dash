@@ -407,6 +407,31 @@ currency or date.
 
 ---
 
+## Quantities from invoices and orders
+
+A quantity is counted from the lines Odoo keeps, and not every line that names a product is goods:
+the cost of a sale and a down payment stand on the same document with a quantity of their own. Neither is
+counted where Odoo says which lines they are. Where it has not said, the figure says that:
+
+| What Odoo has not said | What the quantity is |
+|---|---|
+| Of most of the lines, whether they are a sale or its cost | `unavailable`, reason `lines_not_classified` |
+| Of some of them | `estimated`, with how many of how many lines |
+| Of an invoice line, whether it is a down payment | `estimated`, with how many |
+| Of an order line, whether it is a down payment | `estimated` where its product is a service or not known. A down payment is for a service, or names no product |
+
+- **The amounts are not affected.** The two halves of a cost add up to nothing, and a down payment is money
+  that was billed.
+- **Nothing is divided or corrected by a factor.** The lines are read from Odoo again: [UPGRADE.md](UPGRADE.md) §5.
+- **A comparison is as sure as its less sure side.** The change of an estimate is an estimate, and where
+  one side is withheld there is none.
+- **A projection says how many of its months may hold such lines**, and is withheld where they are more
+  than half of the months it is fitted on.
+- **The state goes where the figure goes**: on both clients, in every file, in a report somebody puts
+  together, and into what the assistant is given and answers.
+
+---
+
 ## Unavailability contract
 
 A KPI is returned as:

@@ -40,6 +40,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/legal_links.dart';
+import 'notice_pieces.dart' show accountLink;
 
 /// Worst first, `healthy` last: it is the longest list and the least interesting. The same
 /// order the web screen reads them in, so learning one client teaches the other.
@@ -158,7 +159,9 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
           severity: _severity,
           refreshedAt: _refreshedAt,
           onFilters: _openFilters,
-          open: (link) => legalLink(context, link, auth: widget.auth, filters: widget.filters),
+          open: (link) =>
+              legalLink(context, link, auth: widget.auth, filters: widget.filters) ??
+              accountLink(context, link ?? '', widget.auth),
         ),
       ),
     );

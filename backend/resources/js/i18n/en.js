@@ -13430,7 +13430,7 @@ export default {
                 facts: {
                     held: 'Lines held', known: 'Kind known', unknown: 'Kind not known', other: 'Not of the document',
                     unanswered: 'Not known whether a down payment',
-                    gone: 'Marked as gone', lastPass: 'Last read in full', requests: 'Requests at most', minutes: 'Minutes, by earlier runs',
+                    gone: 'Marked as gone', lastPass: 'Last full reading', notFinished: '{when}, not finished', requests: 'Requests at most', minutes: 'Minutes, by earlier runs',
                 },
                 notMeasured: 'Not measured yet',
                 readAgain: 'Read the lines again',
