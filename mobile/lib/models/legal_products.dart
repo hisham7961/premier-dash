@@ -168,6 +168,26 @@ String? asksAbout(Strings strings, Json ask) {
   return '$words: $most';
 }
 
+/// What more there is to say of a question left open than that nobody has answered it.
+Set<String> whyOpen(Strings strings, Json ask) => {
+  if (ask['state'] == 'unknown')
+    for (final gap in rowsOf(ask['gaps']))
+      if (gap['reason'] != 'nobody_recorded_it') ?inLanguage(strings, gap['text'], gap['text_ar']),
+};
+
+/// The schemes the approved rules of a market name in which the product has no class today.
+List<String> schemesWithoutAClass(Json file) {
+  final held = {
+    for (final row in rowsOf(file['classifications']))
+      if (row['standing'] == 'now') '${row['scheme']}'.toLowerCase(),
+  };
+
+  return [
+    for (final scheme in listOf(file['schemes_asked_for']))
+      if (!held.contains('$scheme'.toLowerCase())) '$scheme',
+  ];
+}
+
 /// The safety documents, those a market asks for first, and of those the ones to see to.
 List<Json> safetyInOrder(Object? rows) {
   const rank = {'stale': 0, 'held': 1, 'absent': 2};

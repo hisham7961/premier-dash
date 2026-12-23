@@ -117,7 +117,6 @@ class ProductFileActs {
   Widget research() {
     final states = asking.named(_research, 'legal.products.file.researchState');
     final known = mapOf(file['research']);
-    final held = mapOrNull(file['classification']);
 
     return AskSheet(
       title: _said('updateResearch'),
@@ -126,26 +125,89 @@ class ProductFileActs {
         'research_state': _chosen(states, known['state']),
         'notes': known['note'],
         'notes_ar': known['note_ar'],
-        'classification_scheme': held?['scheme'],
-        'classification_code': held?['code'],
-        if (held != null)
-          'classification_source_version_id': (
-            '${held['source_version_id']}',
-            '${held['source'] ?? ''}',
-            null,
-          ),
       },
-      asks: (answers) => [
+      asks: (_) => [
         pickAsk('research_state', _said('research'), choices: states, required: true),
         ...inBoth(strings, 'notes', _said('whereRead'), lines: 2),
-        FormAsk.words('classification_scheme', _said('scheme')),
-        FormAsk.words('classification_code', _said('code')),
-        if ('${answers['classification_code'] ?? ''}'.trim().isNotEmpty)
-          asking.acceptedText('classification_source_version_id', label: _said('source')),
       ],
       send: (body) => _kept(_api.update(_id, body)),
     );
   }
+
+  // ─── How the market classes it ───
+
+  /// What a class is made of. The schemes the rules here name are offered, or one letter off would
+  /// leave a rule open.
+  List<FormAsk> _classAsks() {
+    final schemes = <String, String>{};
+    for (final scheme in [
+      ...listOf(file['schemes_asked_for']),
+      for (final row in rowsOf(file['classifications'])) row['scheme'],
+    ]) {
+      schemes.putIfAbsent('$scheme'.toLowerCase(), () => '$scheme');
+    }
+
+    return [
+      FormAsk.words(
+        'scheme',
+        _said('scheme'),
+        offers: [for (final scheme in schemes.values) (scheme, scheme)],
+        required: true,
+      ),
+      FormAsk.words('code', _said('code'), required: true),
+      asking.acceptedText('source_version_id', label: _said('source'), required: true),
+      FormAsk.day('effective_from', _shared('from'), hint: _said('dayNotKnown')),
+      _day('effective_to', _shared('until')),
+    ];
+  }
+
+  Widget addClass() => AskSheet(
+    title: _said('addClass'),
+    body: _said('addClassIntro'),
+    action: strings('app.save'),
+    asks: (_) => _classAsks(),
+    send: _add('classifications'),
+  );
+
+  /// A class recorded by mistake: another took its place all along, or there never was one.
+  Widget correctClass(Json held) {
+    final another = ('another', _said('anotherClass'), null);
+
+    return AskSheet(
+      title: _said('correctClass'),
+      body: _said('correctClassIntro'),
+      action: strings('app.save'),
+      held: {
+        for (final name in ['scheme', 'code', 'effective_from', 'effective_to']) name: held[name],
+        'right': another,
+        'source_version_id': ('${held['source_version_id']}', '${held['source'] ?? ''}', null),
+      },
+      asks: (answers) => [
+        pickAsk(
+          'right',
+          _said('whatIsRight'),
+          choices: [another, ('none', _said('noClass'), null)],
+          required: true,
+        ),
+        if ((answers['right'] as Choice?)?.$1 == 'none')
+          FormAsk.words('taken_back_because', _shared('why'), lines: 3, required: true)
+        else
+          ..._classAsks(),
+      ],
+      send: (body) => body.remove('right') == 'none'
+          ? _kept(_api.change(_id, 'classifications', idOf(held['id']), body))
+          : _add('classifications')({...body, 'replaces': held['id']}),
+    );
+  }
+
+  Widget endClass(Json held) => AskSheet(
+    title: _said('endClass'),
+    body: _shared('endIntro'),
+    action: _shared('end'),
+    held: {'effective_to': today},
+    asks: (_) => [_day('effective_to', _shared('lastDay'), required: true)],
+    send: (body) => _kept(_api.change(_id, 'classifications', idOf(held['id']), body)),
+  );
 
   // ─── Registrations and certificates ───
 

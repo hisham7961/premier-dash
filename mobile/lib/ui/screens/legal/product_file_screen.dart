@@ -71,6 +71,7 @@ class ProductFileScreen extends StatelessWidget {
           _Standing(file, acts: acts),
           _Asks(file),
           FoldedParts([
+            _classes(context, file, acts),
             _papers(context, file, acts),
             _people(context, file, acts),
             if (rowsOf(mapOf(file['site_certification'])['certificates']).isNotEmpty ||
@@ -110,7 +111,10 @@ class _Standing extends StatelessWidget {
     final theme = Theme.of(context);
     final status = mapOf(file['status']);
     final research = mapOf(file['research']);
-    final held = mapOrNull(file['classification']);
+    final classes = [
+      for (final row in rowsOf(file['classifications']))
+        if (row['standing'] == 'now') isolated('${row['scheme']} ${row['code']}'),
+    ];
     final answer = 'legal.products.file.selling.${file['supports_selling']}';
     final open = (mapOf(file['requirements'])['outstanding'] as num?)?.toInt() ?? 0;
     final holder = file['parties_withheld'] == true && status['holder_is_recorded'] == true
@@ -139,13 +143,8 @@ class _Standing extends StatelessWidget {
           Fact(said('until'), formatsOf(context).date(on)),
         Fact(
           said('class'),
-          held == null
-              ? strings('legal.shared.notRecorded')
-              : isolated('${held['scheme']} ${held['code']}'),
-          quiet: held == null,
-          note: held?['source'] == null
-              ? null
-              : strings('legal.products.file.classSource', {'source': named(held!['source'])}),
+          classes.isEmpty ? strings('legal.shared.notRecorded') : together(strings, classes),
+          quiet: classes.isEmpty,
         ),
         Fact(
           said('research'),
@@ -196,8 +195,11 @@ class _Asks extends StatelessWidget {
               lines: [
                 asksAbout(strings, ask),
                 inLanguage(strings, ask['finding_text'], ask['finding_text_ar']),
+                ...whyOpen(strings, ask),
               ],
             ),
+        for (final scheme in schemesWithoutAClass(file))
+          NothingYet(strings('legal.products.file.classAsked', {'scheme': named(scheme)})),
         for (final rule in rowsOf(asks['ambiguous']))
           NothingYet(strings('legal.products.file.contested', {'rules': named(rule['rule_key'])})),
       ],
@@ -239,6 +241,61 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How the market classes it, one class for each scheme on any day. What it was before stays, and so
+/// does a class recorded by mistake, with what became of it in place of its days.
+_Part _classes(BuildContext context, Json file, ProductFileActs acts) {
+  final strings = Strings.of(context);
+  final classes = rowsOf(file['classifications']);
+  String said(String key) => strings('legal.products.file.$key');
+
+  Widget one(Json row) {
+    final counts = row['standing'] != 'put_right' && row['standing'] != 'taken_back';
+    final since = switch (periodOf(context, row)) {
+      '' => '${said('holds')}: ${strings('legal.shared.notRecorded')}',
+      final period => period,
+    };
+
+    return _Row(
+      title: isolated('${row['scheme']} ${row['code']}'),
+      lines: [
+        if (counts)
+          since
+        else if (row['standing'] == 'put_right')
+          said('classPutRight')
+        else if (row['taken_back_because'] == null)
+          said('classTaken')
+        else
+          strings('legal.products.file.classTakenBecause', {
+            'why': named(row['taken_back_because']),
+          }),
+        if (row['source'] != null) '${said('readIn')}: ${named(row['source'])}',
+      ],
+      children: [
+        ActRow([
+          if (acts.mayWrite && counts)
+            RecordAct.asking(
+              strings('legal.shared.correct'),
+              () => acts.correctClass(row),
+              quiet: true,
+            ),
+          if (acts.mayWrite && counts && row['effective_to'] == null)
+            RecordAct.asking(strings('legal.shared.end'), () => acts.endClass(row), quiet: true),
+        ]),
+      ],
+    );
+  }
+
+  return (
+    title: said('classes'),
+    said: recorded(strings, classes.length),
+    children: [
+      if (classes.isEmpty) ProseText(said('classesNone')),
+      ..._divided([for (final row in classes) one(row)]),
+      ActRow([if (acts.mayWrite) RecordAct.asking(said('addClass'), acts.addClass)]),
+    ],
+  );
 }
 
 /// The registrations, licences and certificates kept for it here.

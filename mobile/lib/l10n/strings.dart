@@ -2361,10 +2361,14 @@ const Map<String, String> _en = {
   'legal.letter.reply.gapFor.demand': 'Still to be written: our answer to this request',
   'legal.letter.reply.gapFor.missing_item':
       'Still to be written: what to say about an item that was not found, {title}',
-  'legal.letter.reply.gapFor.what_happened': 'Still to be written: what happened, without saying who it happened to',
-  'legal.letter.reply.gapFor.what_was_decided': 'Still to be written: what the business found and decided',
-  'legal.letter.reply.gapFor.why_it_was_opened': 'Still to be written: why the product is taken back or put right',
-  'legal.letter.reply.gapFor.what_is_being_done': 'Still to be written: what is being done, and by when',
+  'legal.letter.reply.gapFor.what_happened':
+      'Still to be written: what happened, without saying who it happened to',
+  'legal.letter.reply.gapFor.what_was_decided':
+      'Still to be written: what the business found and decided',
+  'legal.letter.reply.gapFor.why_it_was_opened':
+      'Still to be written: why the product is taken back or put right',
+  'legal.letter.reply.gapFor.what_is_being_done':
+      'Still to be written: what is being done, and by when',
   'legal.letter.reply.gapFor.about_the_person': 'Left out, because it would have said something about the person who was harmed or who reported it. Write it in other words.',
   'legal.letter.write.open': 'Write',
   'legal.letter.write.kind': 'Paragraph {n}',
@@ -2547,11 +2551,14 @@ const Map<String, String> _en = {
       'The document given for the task is not among this entity’s documents.',
   'legal.problem.unknown:replies_to':
       'The letter being answered is not in this entity’s correspondence.',
-  'legal.problem.unknown:case': 'This letter is not about a report of harm or a recall you can open.',
+  'legal.problem.unknown:case':
+      'This letter is not about a report of harm or a recall you can open.',
   'legal.problem.unknown:duty': 'That duty did not begin with this case. Open the page again.',
-  'legal.problem.about_a_person:text': 'These words say something the report of harm keeps about a person. Say it without them.',
+  'legal.problem.about_a_person:text':
+      'These words say something the report of harm keeps about a person. Say it without them.',
   'legal.problem.about_a_person:enclosure': 'One of the enclosures says something the report of harm keeps about a person. Take it out, or enclose a copy with those words blacked out.',
-  'legal.problem.belongs_to_its_case:company': 'This letter is about a case of one company, so it stays with that company.',
+  'legal.problem.belongs_to_its_case:company':
+      'This letter is about a case of one company, so it stays with that company.',
   'legal.problem.unknown:letter': 'This answer is not tied to a letter, so it cannot rest on one.',
   'legal.problem.unknown:rule_version': 'That rule is not one that can be cited.',
   'legal.problem.unknown:passage': 'That passage is no longer in the letter.',
@@ -10029,16 +10036,22 @@ const Map<String, String> _en = {
   'legal.products.trade.listed': 'Sold where no file is in force: {countries}',
   'legal.products.trade.soldNoFile': 'Sold there, no file',
   'legal.products.trade.period': 'Sold is what was invoiced from {from} to {to}, less what was credited, by the country of the customer.',
-  'legal.products.trade.readFrom': 'Invoices before {on} have not been read, so they are not counted.',
-  'legal.products.trade.unread': 'The invoices of {companies} have never been read, so what is sold there is not known.',
-  'legal.products.trade.noCountry': '{what} went to customers whose country the books do not say, so it stands beside no file.',
+  'legal.products.trade.readFrom':
+      'Invoices before {on} have not been read, so they are not counted.',
+  'legal.products.trade.unread':
+      'The invoices of {companies} have never been read, so what is sold there is not known.',
+  'legal.products.trade.noCountry':
+      '{what} went to customers whose country the books do not say, so it stands beside no file.',
   'legal.products.trade.some': 'Some of it',
   'legal.products.trade.wholeCountry': 'Beside a file for a part of a country stands what was sold in all of it, because the books do not say where in it a customer is.',
-  'legal.products.trade.stockIs': 'In stock is what the company of the file has now, wherever it lies.',
+  'legal.products.trade.stockIs':
+      'In stock is what the company of the file has now, wherever it lies.',
   'legal.products.trade.noteOf': '{of}: {text}',
   'legal.products.trade.soldHere': 'Sold here in the past year',
-  'legal.products.trade.inAll': 'In all of {country}. The books do not say where in it a customer is.',
-  'legal.products.trade.ofCompany': 'Everything the company has. No warehouse of it is recorded in this market.',
+  'legal.products.trade.inAll':
+      'In all of {country}. The books do not say where in it a customer is.',
+  'legal.products.trade.ofCompany':
+      'Everything the company has. No warehouse of it is recorded in this market.',
   'legal.products.trade.inWarehouses': 'Of it in this market: {list}',
   'legal.products.trade.inWarehouse': '{what} in {warehouse}',
   'legal.products.trade.soldUnder': 'Sold here with no file in force',
@@ -10119,7 +10132,6 @@ const Map<String, String> _en = {
   'legal.products.file.holder': 'Registration holder',
   'legal.products.file.until': 'Valid until',
   'legal.products.file.class': 'Classification',
-  'legal.products.file.classSource': 'Read in {source}',
   'legal.products.file.research': 'Research',
   'legal.products.file.researchState.not_researched': 'Nobody has looked into this market',
   'legal.products.file.researchState.researched': 'Researched',
@@ -10130,6 +10142,26 @@ const Map<String, String> _en = {
   'legal.products.file.scheme': 'Classification scheme',
   'legal.products.file.code': 'Code',
   'legal.products.file.source': 'Accepted text it was read in',
+  'legal.products.file.classes': 'How it is classed here',
+  'legal.products.file.classesNone':
+      'No class is recorded, so a rule that depends on one stays unanswered.',
+  'legal.products.file.classAsked':
+      'An approved rule here asks for its class under {scheme}, and none is recorded.',
+  'legal.products.file.classPutRight': 'Recorded by mistake and put right.',
+  'legal.products.file.classTaken': 'Taken back.',
+  'legal.products.file.classTakenBecause': 'Taken back: {why}',
+  'legal.products.file.readIn': 'Read in',
+  'legal.products.file.addClass': 'Add a class',
+  'legal.products.file.addClassIntro': 'A market can class a product under several schemes. Where a scheme already has a class, the new one takes over on its first day and the earlier one stays on file.',
+  'legal.products.file.correctClass': 'Put the class right',
+  'legal.products.file.correctClassIntro':
+      'What was recorded by mistake stays on file and counts on no day.',
+  'legal.products.file.whatIsRight': 'What is right',
+  'legal.products.file.anotherClass': 'Another class, code or day',
+  'legal.products.file.noClass': 'It has no class under this scheme',
+  'legal.products.file.endClass': 'End the class',
+  'legal.products.file.dayNotKnown': 'Leave it empty if nobody knows the day.',
+  'legal.products.file.holds': 'Period',
   'legal.products.file.asks': 'What this market asks',
   'legal.products.file.asksNote': '{n} are still open.',
   'legal.products.file.asksNoteOne': 'One is still open.',
@@ -10439,7 +10471,8 @@ const Map<String, String> _en = {
   'legal.products.follows.due': 'By {on}',
   'legal.products.follows.noDay': 'The rule gives no day.',
   'legal.products.follows.letters': 'Letters to authorities',
-  'legal.products.follows.lettersNote': 'A letter is approved first and then handed in by a person. Nothing is sent from here.',
+  'legal.products.follows.lettersNote':
+      'A letter is approved first and then handed in by a person. Nothing is sent from here.',
   'legal.products.follows.lettersNone': 'No letter is on record about it.',
   'legal.products.follows.namesNobody': 'no authority named',
   'legal.products.follows.prepare': 'Prepare a letter',
@@ -15102,7 +15135,8 @@ const Map<String, String> _ar = {
   'legal.letter.reply.gapFor.what_was_decided': 'لم يُكتب بعد: ما توصّلت إليه المنشأة وما قررته',
   'legal.letter.reply.gapFor.why_it_was_opened': 'لم يُكتب بعد: سبب استرداد المنتج أو تصحيحه',
   'legal.letter.reply.gapFor.what_is_being_done': 'لم يُكتب بعد: ما يجري عمله وموعد إنجازه',
-  'legal.letter.reply.gapFor.about_the_person': 'حُذفت هذه الفقرة لأنها كانت ستذكر شيئاً عن المتضرر أو المُبلِّغ. اكتبها بعبارة أخرى.',
+  'legal.letter.reply.gapFor.about_the_person':
+      'حُذفت هذه الفقرة لأنها كانت ستذكر شيئاً عن المتضرر أو المُبلِّغ. اكتبها بعبارة أخرى.',
   'legal.letter.write.open': 'الكتابة',
   'legal.letter.write.kind': 'الفقرة {n}',
   'legal.letter.write.statement': 'عبارة',
@@ -15154,7 +15188,8 @@ const Map<String, String> _ar = {
   'legal.letter.approval.enclosures': 'المرفقات',
   'legal.letter.approval.noEnclosures': 'لا توجد مرفقات.',
   'legal.letter.approval.enclosuresNotRead': 'تعذّرت هنا قراءة {n} مرفقاً منها، فلم يُبحث فيها عن شيء يخص الشخص. اقرأها بنفسك قبل طلب الاعتماد.',
-  'legal.letter.approval.enclosuresNotReadOne': 'تعذّرت هنا قراءة مرفق منها، فلم يُبحث فيه عن شيء يخص الشخص. اقرأه بنفسك قبل طلب الاعتماد.',
+  'legal.letter.approval.enclosuresNotReadOne':
+      'تعذّرت هنا قراءة مرفق منها، فلم يُبحث فيه عن شيء يخص الشخص. اقرأه بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosuresNotReadTwo': 'تعذّرت هنا قراءة مرفقين منها، فلم يُبحث فيهما عن شيء يخص الشخص. اقرأهما بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosuresNotReadFew': 'تعذّرت هنا قراءة {n} مرفقات منها، فلم يُبحث فيها عن شيء يخص الشخص. اقرأها بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosure': 'المستند {id}، النسخة {version}',
@@ -15288,9 +15323,12 @@ const Map<String, String> _ar = {
   'legal.problem.unknown:replies_to': 'الرسالة التي يُرد عليها ليست من مراسلات هذا الكيان.',
   'legal.problem.unknown:case': 'لا تتناول هذه الرسالة بلاغ ضرر أو حالة استرداد يمكنك فتحها.',
   'legal.problem.unknown:duty': 'لم ينشأ هذا الالتزام عن هذه الحالة. افتح الصفحة من جديد.',
-  'legal.problem.about_a_person:text': 'يذكر هذا النص شيئاً يحفظه بلاغ الضرر عن شخص. اكتبه دون ذلك.',
-  'legal.problem.about_a_person:enclosure': 'يذكر أحد المرفقات شيئاً يحفظه بلاغ الضرر عن شخص. أزله، أو أرفق نسخة حُجبت فيها هذه الكلمات.',
-  'legal.problem.belongs_to_its_case:company': 'تتناول هذه الرسالة حالة تخص شركة بعينها، فتبقى معها.',
+  'legal.problem.about_a_person:text':
+      'يذكر هذا النص شيئاً يحفظه بلاغ الضرر عن شخص. اكتبه دون ذلك.',
+  'legal.problem.about_a_person:enclosure':
+      'يذكر أحد المرفقات شيئاً يحفظه بلاغ الضرر عن شخص. أزله، أو أرفق نسخة حُجبت فيها هذه الكلمات.',
+  'legal.problem.belongs_to_its_case:company':
+      'تتناول هذه الرسالة حالة تخص شركة بعينها، فتبقى معها.',
   'legal.problem.unknown:letter': 'هذا الرد غير مرتبط برسالة، فلا يستند إلى واحدة.',
   'legal.problem.unknown:rule_version': 'لا يمكن الاستشهاد بتلك القاعدة.',
   'legal.problem.unknown:passage': 'لم يعد ذلك النص في الرسالة.',
@@ -23017,17 +23055,21 @@ const Map<String, String> _ar = {
   'legal.products.trade.sold': 'المبيع هناك',
   'legal.products.trade.stock': 'المخزون الآن',
   'legal.products.trade.flagged': 'يُباع حيث لا ملف سارياً له',
-  'legal.products.trade.flaggedNote': 'هذا ما تُظهره السجلات. أما هل تطلب الدولة تسجيلاً فتقوله قواعدها المعتمدة.',
+  'legal.products.trade.flaggedNote':
+      'هذا ما تُظهره السجلات. أما هل تطلب الدولة تسجيلاً فتقوله قواعدها المعتمدة.',
   'legal.products.trade.noFile': 'لا ملف له في هذه الدولة.',
   'legal.products.trade.notInForce': 'لا يُظهر ملفه هناك شيئاً سارياً.',
-  'legal.products.trade.onlyInPart': 'الساري منه يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
+  'legal.products.trade.onlyInPart':
+      'الساري منه يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
   'legal.products.trade.seeFile': 'افتح ملفه',
   'legal.products.trade.listed': 'يُباع حيث لا ملف سارياً له: {countries}',
   'legal.products.trade.soldNoFile': 'يُباع هناك بلا ملف',
-  'legal.products.trade.period': 'المبيع هو ما فُوتر من {from} إلى {to} بعد طرح ما أُعيد بإشعار دائن، بحسب دولة العميل.',
+  'legal.products.trade.period':
+      'المبيع هو ما فُوتر من {from} إلى {to} بعد طرح ما أُعيد بإشعار دائن، بحسب دولة العميل.',
   'legal.products.trade.readFrom': 'لم تُقرأ الفواتير السابقة على {on}، فلا تُحسب.',
   'legal.products.trade.unread': 'لم تُقرأ فواتير {companies} قط، فلا يُعرف ما يُباع هناك.',
-  'legal.products.trade.noCountry': 'بيع {what} لعملاء لا تذكر الدفاتر دولتهم، فلا يظهر بجانب أي ملف.',
+  'legal.products.trade.noCountry':
+      'بيع {what} لعملاء لا تذكر الدفاتر دولتهم، فلا يظهر بجانب أي ملف.',
   'legal.products.trade.some': 'بعضه',
   'legal.products.trade.wholeCountry': 'بجانب ملف يخص جزءاً من دولة يظهر ما بيع في الدولة كلها، لأن الدفاتر لا تذكر أين يقع العميل فيها.',
   'legal.products.trade.stockIs': 'المخزون هو ما لدى شركة الملف الآن أينما كان.',
@@ -23038,7 +23080,8 @@ const Map<String, String> _ar = {
   'legal.products.trade.inWarehouses': 'منه في هذا السوق: {list}',
   'legal.products.trade.inWarehouse': '{what} في {warehouse}',
   'legal.products.trade.soldUnder': 'بيع هنا ولا ملف سارياً له',
-  'legal.products.trade.soldUnderWhy': 'فُوتر لعملاء في {country} خلال السنة الماضية، وهذا الملف لا يدعم بيعه.',
+  'legal.products.trade.soldUnderWhy':
+      'فُوتر لعملاء في {country} خلال السنة الماضية، وهذا الملف لا يدعم بيعه.',
   'legal.products.trade.soldBeside': 'بيع في {country}',
   'legal.products.trade.soldBesideWhy': 'فُوتر لعملاء هناك خلال السنة الماضية. وهذا الملف يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
   'legal.products.first.ofAccount': '{account}: {companies}',
@@ -23114,7 +23157,6 @@ const Map<String, String> _ar = {
   'legal.products.file.holder': 'صاحب التسجيل',
   'legal.products.file.until': 'سارٍ حتى',
   'legal.products.file.class': 'التصنيف',
-  'legal.products.file.classSource': 'قُرئ في {source}',
   'legal.products.file.research': 'البحث',
   'legal.products.file.researchState.not_researched': 'لم يبحث أحد هذا السوق',
   'legal.products.file.researchState.researched': 'تم البحث',
@@ -23124,6 +23166,24 @@ const Map<String, String> _ar = {
   'legal.products.file.scheme': 'نظام التصنيف',
   'legal.products.file.code': 'الرمز',
   'legal.products.file.source': 'النص المعتمد الذي قُرئ فيه',
+  'legal.products.file.classes': 'تصنيفه في هذا السوق',
+  'legal.products.file.classesNone': 'لم يُسجَّل تصنيف، فتبقى كل قاعدة تعتمد عليه بلا إجابة.',
+  'legal.products.file.classAsked':
+      'تسأل قاعدة معتمدة هنا عن تصنيفه وفق {scheme}، ولا تصنيف مسجَّل فيه.',
+  'legal.products.file.classPutRight': 'سُجّل خطأً ثم صُحّح.',
+  'legal.products.file.classTaken': 'سُحب.',
+  'legal.products.file.classTakenBecause': 'سُحب: {why}',
+  'legal.products.file.readIn': 'قُرئ في',
+  'legal.products.file.addClass': 'إضافة تصنيف',
+  'legal.products.file.addClassIntro': 'قد يصنّف السوق المنتج وفق عدة أنظمة. وإن كان للنظام تصنيف مسجَّل، حلّ الجديد محله من يومه الأول وبقي السابق في الملف.',
+  'legal.products.file.correctClass': 'تصحيح التصنيف',
+  'legal.products.file.correctClassIntro': 'ما سُجّل خطأً يبقى في الملف ولا يُحتسب في أي يوم.',
+  'legal.products.file.whatIsRight': 'ما الصحيح',
+  'legal.products.file.anotherClass': 'تصنيف أو رمز أو يوم آخر',
+  'legal.products.file.noClass': 'لا تصنيف له وفق هذا النظام',
+  'legal.products.file.endClass': 'إنهاء التصنيف',
+  'legal.products.file.dayNotKnown': 'اتركه فارغاً إن لم يُعرف اليوم.',
+  'legal.products.file.holds': 'المدة',
   'legal.products.file.asks': 'ما يطلبه هذا السوق',
   'legal.products.file.asksNote': '{n} مطلباً ما زال مفتوحاً.',
   'legal.products.file.asksNoteZero': 'لا شيء مفتوح.',
@@ -23360,7 +23420,8 @@ const Map<String, String> _ar = {
   'legal.products.reports.state.closed': 'مغلق',
   'legal.products.reports.one': 'البلاغ {reference}',
   'legal.products.reports.correct': 'تصحيح البلاغ',
-  'legal.products.reports.correctIntro': 'لا يتغيّر هنا ما كُتب عن الشخص. يُحفظ ما تغيّره مع اسمك والسبب، ويُعاد احتساب الالتزامات.',
+  'legal.products.reports.correctIntro':
+      'لا يتغيّر هنا ما كُتب عن الشخص. يُحفظ ما تغيّره مع اسمك والسبب، ويُعاد احتساب الالتزامات.',
   'legal.products.reports.corrected': 'ما صُحّح',
   'legal.products.reports.whyWithheld': 'السبب متاح لمن يجوز له الاطلاع على بيانات الشخص.',
   'legal.products.reports.work': 'ما يجري عمله بشأنه',
