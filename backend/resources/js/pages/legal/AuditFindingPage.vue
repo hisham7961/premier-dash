@@ -11,6 +11,7 @@ import ActDialog from '../../components/legal/ActDialog.vue';
 import AskDialog from '../../components/legal/audit/AskDialog.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactValue from '../../components/legal/audit/FactValue.vue';
+import FinishRequest from '../../components/legal/audit/FinishRequest.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -74,6 +75,14 @@ const takeBack = () => settle(() => api.takeBackExplanation(entityId.value, id.v
 
 function asked() {
     dialog.value = null;
+    resource.load();
+}
+
+/** The work of one request that is being finished. */
+const finishing = ref(null);
+
+function finished() {
+    finishing.value = null;
     resource.load();
 }
 </script>
@@ -174,7 +183,7 @@ function asked() {
       </PageSection>
 
       <PageSection v-if="finding.requests.length > 0" :title="t('legal.audit.finding.requests')">
-        <RequestList :requests="finding.requests" />
+        <RequestList :requests="finding.requests" :entity="entityId" @finish="finishing = $event" />
       </PageSection>
 
       <ExplainNotes
@@ -193,6 +202,7 @@ function asked() {
         @close="dialog = null"
         @asked="asked"
       />
+      <FinishRequest :task="finishing" :entity="entityId" @close="finishing = null" @done="finished" />
       <ActDialog
         :open="dialog === 'explain'"
         :title="t('legal.audit.finding.explain')"

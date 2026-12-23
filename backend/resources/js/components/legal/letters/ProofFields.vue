@@ -1,7 +1,7 @@
 <script setup>
 /*
- * What shows that something happened to a letter: a paper, one already on file, or a receipt number
- * with who issued it and when.
+ * What shows that something happened to a letter, or that work was done: a paper, one already on file,
+ * or a receipt number with who issued it and when.
  */
 import { computed, ref, useId } from 'vue';
 import DocumentChoice from '../documents/DocumentChoice.vue';
@@ -38,7 +38,7 @@ function pick(file) {
 
 <template>
   <div class="proof">
-    <SegmentedTabs :model-value="modelValue.from" :options="options" :aria-label="t('legal.letter.proof.title')" @update:model-value="set({ from: $event })" />
+    <SegmentedTabs v-if="ways.length > 1" class="proof__ways" :model-value="modelValue.from" :options="options" :aria-label="t('legal.letter.proof.title')" @update:model-value="set({ from: $event })" />
 
     <FilePicker v-if="modelValue.from === 'file'" :file="modelValue.file" :error="tooLarge ? t('legal.document.upload.tooLarge') : null" @update:file="pick" />
     <DocumentChoice v-else-if="modelValue.from === 'document'" :model-value="modelValue.document" :entity="entity" @update:model-value="set({ document: $event })" />
@@ -58,7 +58,7 @@ function pick(file) {
 
 <style scoped>
 .proof { display: grid; justify-items: stretch; gap: 12px; }
-.proof > :first-child { justify-self: start; }
+.proof__ways { justify-self: start; }
 .proof__receipt {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));

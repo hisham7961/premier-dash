@@ -8,11 +8,11 @@
  * about the center and have not read stands beneath it.
  */
 import { computed, ref, watch } from 'vue';
-import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import FinishWork from '../../components/legal/work/FinishWork.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
@@ -88,8 +88,11 @@ async function take(item, step) {
 }
 
 async function tell() {
-    if (!await run(() => say())) return;
-    if (asking('done')) useUiStore().toast(t('legal.inbox.isDone'), 'success');
+    if (await run(() => say())) settled();
+}
+
+function finished() {
+    useUiStore().toast(t('legal.inbox.isDone'), 'success');
     settled();
 }
 
@@ -183,19 +186,18 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done
       @close="doing = null"
       @done="settled"
     />
-    <ActDialog
+    <FinishWork
       :open="asking('done')"
       :title="t('legal.inbox.doneTitle')"
       :action="t('legal.inbox.step.done')"
       :body="t('legal.inbox.doneBody')"
-      size="sm"
-      :busy="busy"
-      :refusals="refusals"
+      :entity="doing?.item.entity?.id ?? null"
+      :send="say"
       @close="doing = null"
-      @done="tell"
+      @done="finished"
     >
       <p class="subject"><bdi>{{ asWritten(said(doing?.item.title, locale) ?? t('legal.calendar.withheld')) }}</bdi></p>
-    </ActDialog>
+    </FinishWork>
   </LegalPage>
 </template>
 

@@ -10,6 +10,7 @@ use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalDocumentView;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\Task;
@@ -59,6 +60,7 @@ class LegalTaskController extends Controller
     public function __construct(
         private readonly TaskBoard $board,
         private readonly TaskTrail $trail,
+        private readonly LegalDocumentView $papers,
     ) {}
 
     /** The board: what is open, who holds it, and how it stands against the statute. */
@@ -235,11 +237,13 @@ class LegalTaskController extends Controller
             'completion_document_id' => ['nullable', 'integer'],
         ]);
 
-        $problems = [];
+        $paper = isset($validated['completion_document_id']) ? (int) $validated['completion_document_id'] : null;
+        // Nobody shows something with a paper they could not open themselves.
+        $problems = $paper === null || $this->papers->opens($paper) ? [] : ['unknown:completion_document'];
         $current = $subject;
         $before = $this->trail->of($subject);
 
-        if (($validated['state'] ?? null) !== null) {
+        if ($problems === [] && ($validated['state'] ?? null) !== null) {
             [$moved, $stateProblems] = $this->board->move(
                 $current,
                 (string) $validated['state'],
@@ -247,7 +251,7 @@ class LegalTaskController extends Controller
                 $validated['reason'] ?? null,
                 array_filter([
                     'note' => $validated['completion_note'] ?? null,
-                    'document_id' => isset($validated['completion_document_id']) ? (int) $validated['completion_document_id'] : null,
+                    'document_id' => $paper,
                 ], static fn (mixed $given): bool => $given !== null),
             );
             $problems = [...$problems, ...$stateProblems];
