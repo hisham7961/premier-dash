@@ -22,6 +22,7 @@ import 'compliance_pieces.dart' show FootButton, RowsCard, StateChip;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'product_markets_screen.dart';
+import 'product_trade.dart' show soldTo;
 
 class ProductsToSeeTo extends StatefulWidget {
   const ProductsToSeeTo({
@@ -224,7 +225,7 @@ class _Lack extends StatelessWidget {
           FigureRow(
             start: ProseText(
               strings('legal.products.inMarket', {
-                'market': named(nameOf(strings, lack['market'])),
+                'market': named(soldTo(strings, lack['market'])),
                 'state': lackedPaper(strings, lack),
               }),
               style: theme.textTheme.bodyMedium,
