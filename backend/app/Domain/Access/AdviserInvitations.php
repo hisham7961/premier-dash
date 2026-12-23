@@ -41,16 +41,15 @@ final class AdviserInvitations
                 'name' => $who['name'],
                 'username' => $who['username'] === null ? null : mb_strtolower($who['username']),
                 'email' => $who['email'] === null ? null : mb_strtolower($who['email']),
-                // Nobody is told this one, whoever made the account included.
-                'password' => Hash::make(Str::random(64)),
                 'role_id' => Role::query()->where('key', $who['role'])->valueOrFail('id'),
                 'locale' => $who['locale'] ?? config('app.locale'),
                 'timezone' => config('premier.business_timezone', 'Asia/Kuwait'),
                 'is_owner' => false,
                 'is_active' => true,
-                'must_change_password' => false,
-                'password_changed_at' => null,
-            ])->save();
+                'created_by' => $by->id,
+            ]);
+            // Nobody is told this one, whoever made the account included.
+            $adviser->givePassword(Hash::make(Str::random(64)), null)->save();
 
             return [$adviser, ...$this->open($by, $adviser)];
         });
@@ -125,11 +124,7 @@ final class AdviserInvitations
 
             $invitation->update(['accepted_at' => now()]);
             $adviser = $invitation->user;
-            $adviser->forceFill([
-                'password' => Hash::make($password),
-                'password_changed_at' => now(),
-                'must_change_password' => false,
-            ])->save();
+            $adviser->givePassword(Hash::make($password), $adviser)->save();
 
             return $adviser;
         });

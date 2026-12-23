@@ -67,7 +67,7 @@ const readAt = computed(() => {
 
 const editing = ref(false);
 const fields = computed(() => [
-    { key: 'subject', type: 'both', label: t('legal.letter.form.subject'), required: true },
+    { key: 'subject', type: 'both', label: t('legal.letter.form.subject'), required: 'either' },
     { key: 'classification', type: 'choice', label: t('legal.letter.kind'), required: true, options: words.options('letters', 'classifications', 'classification_labels') },
     { key: 'authority_id', type: 'choice', label: t('legal.letter.form.authority'), placeholder: t('legal.document.noAuthority'), options: (words.read('authorities') ?? []).map((row) => ({ value: row.id, label: nameOf(row, locale.value) })) },
     { key: 'authority_reference', type: 'text', label: t('legal.letter.form.number') },

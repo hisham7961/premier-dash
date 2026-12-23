@@ -12,6 +12,7 @@ use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\RecordPage;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -74,6 +75,7 @@ final class LetterDates implements DatedRecords
     {
         return $span->ofTheEntity(LegalCorrespondence::query())
             ->where('direction', CorrespondenceVocabulary::INCOMING)
+            ->with('document.'.LegalDocument::FILED_UNDER)
             ->withAnswered()
             ->when(! $span->withSettled, fn (Builder $q): Builder => $q->unanswered());
     }
@@ -95,6 +97,10 @@ final class LetterDates implements DatedRecords
             link: RecordPage::about($letter),
             settled: $letter->isTerminal() || $letter->isAnswered(),
             namesSomebody: true,
+            filedUnder: array_values(array_unique([
+                ...($letter->company_id === null ? [] : [(int) $letter->company_id]),
+                ...($letter->document?->attachment?->companyIds() ?? []),
+            ])),
         );
     }
 }

@@ -284,6 +284,41 @@ void main() {
     expect(page.lines, isNot(contains(en('legal.portal.review.sign.rule_version'))));
   });
 
+  testWidgets('a question whose engagement is over says why, and offers no way to answer it', (
+    tester,
+  ) async {
+    const why = 'The engagement this was asked under has ended.';
+    final page = await _question(
+      tester,
+      review({
+        'may_answer': false,
+        'cannot_answer': [worded(why, 'انتهى التكليف الذي سُئلت عن هذا بموجبه.')],
+      }),
+    );
+
+    expect(page.reads([en('legal.portal.review.closed'), why]), isTrue);
+    expect(page.lines, isNot(contains(en('legal.portal.review.answer'))));
+    expect(page.lines, isNot(contains(en('legal.portal.reviews.yours'))));
+  });
+
+  testWidgets('one that was taken back with its engagement says so in place of an answer', (
+    tester,
+  ) async {
+    const why = 'Taken back because the engagement that stands now does not open this record.';
+    final page = await _question(
+      tester,
+      review({
+        'state': 'withdrawn',
+        'state_label': named('No longer asked', 'لم يعد مطلوباً'),
+        'taken_back_because': worded(why, 'سُحب لأن التكليف الساري الآن لا يفتح هذا السجل.'),
+        'may_answer': false,
+      }),
+    );
+
+    expect(page.says(why), isTrue);
+    expect(page.says('No longer asked'), isTrue);
+  });
+
   // ─── What they ask, and what passes between them and the business ───
 
   testWidgets('they ask for what is missing, of somebody they are named', (tester) async {

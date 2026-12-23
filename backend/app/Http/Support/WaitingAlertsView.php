@@ -36,7 +36,8 @@ final readonly class WaitingAlertsView
     {
         $waiting = WaitingAlerts::now();
 
-        if ($companyIds === [] || ! $waiting->any()) {
+        // Whoever comes from outside is told of nothing that is worked out of Odoo, so nothing of it waits for them.
+        if ($companyIds === [] || $user->isFromOutside() || ! $waiting->any()) {
             return [];
         }
 

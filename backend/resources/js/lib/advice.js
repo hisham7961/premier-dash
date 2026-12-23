@@ -20,7 +20,7 @@ const VERDICT_TONES = { reviewed: 'neutral', queried: 'warning', accepted: 'posi
  * adviser is told that it waits for them, where the business reads that it waits for the adviser.
  */
 export const reviewStanding = (review, locale, yours = null) => ({
-    state: review.state === 'open' && yours !== null ? yours : inLocale(review.verdict_label ?? review.state_label, 'name', locale),
+    state: review.may_answer && yours !== null ? yours : inLocale(review.verdict_label ?? review.state_label, 'name', locale),
     tone: review.verdict ? VERDICT_TONES[review.verdict] : { open: yours === null ? 'info' : 'warning' }[review.state] ?? 'neutral',
 });
 

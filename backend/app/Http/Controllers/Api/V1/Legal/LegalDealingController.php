@@ -10,6 +10,7 @@ use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DealingLine;
 use App\Domain\Legal\Derived\DealingsShown;
+use App\Domain\Legal\Derived\TradeShown;
 use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -20,9 +21,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Whom an entity dealt with over a period: sales by country, by state and by whether the customer is a
- * business, payments by country, dealings with the owner's other entities, and the records behind each
- * line.
+ * Whom an entity dealt with over a period and in what: sales by country, by state and by whether the
+ * customer is a business, payments by country, dealings with the owner's other entities, the records
+ * behind each line, and what was sold and bought, kind by kind.
  *
  * Where the entity's books lie in more than one Odoo account nothing is added across them, and
  * `company` asks for one company's.
@@ -37,23 +38,43 @@ final class LegalDealingController extends Controller
     {
         $data = $request->validate(self::over());
         [$from, $to] = LegalCrossingController::period($entity, $data);
-        $one = isset($data['company']) ? $this->books->one($entity, (int) $data['company']) : null;
+        $companies = $this->asked($entity, $data);
 
-        if (isset($data['company']) && $one === null) {
+        if ($companies === null) {
             return Refusal::notFound(self::CATALOGUE);
         }
 
         return response()->json([
-            'data' => $this->dealings->over(
-                $entity, $one === null ? EntityBooks::verifiedCompanies($entity) : [(int) $one->id], $from, $to, $request->user(),
-            ),
+            'data' => $this->dealings->over($entity, $companies, $from, $to, $request->user()),
             'meta' => [
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
-                'company_id' => $one === null ? null : (int) $one->id,
+                'company_id' => isset($data['company']) ? $companies[0] : null,
                 'companies' => $this->books->companies($entity)
                     ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()])->values()->all(),
                 'note' => __(self::CATALOGUE.'.notes.a_country_as_odoo_has_it', locale: 'en'),
                 'note_ar' => __(self::CATALOGUE.'.notes.a_country_as_odoo_has_it', locale: 'ar'),
+            ],
+        ]);
+    }
+
+    /** What it sold and bought over the same days, as a rule that asks for any of it is told. */
+    public function traded(Request $request, LegalEntity $entity, TradeShown $trade): JsonResponse
+    {
+        $data = $request->validate(self::over());
+        [$from, $to] = LegalCrossingController::period($entity, $data);
+        $companies = $this->asked($entity, $data);
+
+        if ($companies === null) {
+            return Refusal::notFound(self::CATALOGUE);
+        }
+
+        return response()->json([
+            'data' => $trade->over($entity, $companies, $from, $to, $request->user()),
+            'meta' => [
+                'from' => $from->toDateString(), 'to' => $to->toDateString(),
+                'company_id' => isset($data['company']) ? $companies[0] : null,
+                'note' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'en'),
+                'note_ar' => __(self::CATALOGUE.'.notes.what_a_line_was', locale: 'ar'),
             ],
         ]);
     }
@@ -102,6 +123,24 @@ final class LegalDealingController extends Controller
                 'names_withheld' => ! $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
             ],
         ]);
+    }
+
+    /**
+     * The books asked about: those of every company of the entity, or of one. Null where there is no such
+     * one or this reader may not open it.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<int>|null
+     */
+    private function asked(LegalEntity $entity, array $data): ?array
+    {
+        $one = isset($data['company']) ? $this->books->one($entity, (int) $data['company']) : null;
+
+        return match (true) {
+            ! isset($data['company']) => EntityBooks::verifiedCompanies($entity),
+            $one === null => null,
+            default => [(int) $one->id],
+        };
     }
 
     /** @return array<string, mixed> over which days, and out of whose books */

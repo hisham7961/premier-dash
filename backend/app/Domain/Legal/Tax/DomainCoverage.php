@@ -50,7 +50,7 @@ final readonly class DomainCoverage
 
     private const KINDS = [
         RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::REGISTRATION_THRESHOLD, RuleOutcome::LOSS_RELIEF,
-        RuleOutcome::FILING_REQUIREMENT, RuleOutcome::PENALTY, RuleOutcome::CROSS_BORDER_TREATMENT,
+        RuleOutcome::FILING_REQUIREMENT, RuleOutcome::PENALTY, RuleOutcome::CROSS_BORDER_TREATMENT, RuleOutcome::DOUBLE_TAX_RELIEF,
     ];
 
     public function __construct(private RulesInForce $rules = new RulesInForce) {}

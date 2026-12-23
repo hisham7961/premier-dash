@@ -72,7 +72,8 @@ String listedAs(Strings strings, Formats formats, Json mark) =>
 /// A duty by its name and its period, because the same one falls due every quarter.
 String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
   title,
-  formats.range(row['period_start'] as String?, row['period_end'] as String?),
+  formats.range(row['period_start'] as String?, row['period_end'] as String?) ??
+      (row['due_on'] == null ? null : formats.date('${row['due_on']}')),
 ]);
 
 /// The words for one value of a closed list the server sent.
@@ -365,6 +366,20 @@ String entryName(Strings strings, Json kind, Json record) {
       : '';
 
   return summary.isEmpty ? kept(said(strings, record)) : summary;
+}
+
+/// An entry among others to choose from: its title, its own number, the day of something that
+/// happened, and what kind it is where the title does not say so.
+String entryChoice(Strings strings, Formats formats, Json record) {
+  final (name, kind) = (said(strings, record), said(strings, record, 'kind_label'));
+  final day = record['occurred_at'] ?? record['known_at'];
+  final words = together(strings, [
+    name,
+    record['reference'],
+    if (day != null) formats.date('$day'),
+  ]);
+
+  return name == kind ? words : '$words ($kind)';
 }
 
 /// An entry's own number for itself, after what its register calls it: `Permit number TL-7`.

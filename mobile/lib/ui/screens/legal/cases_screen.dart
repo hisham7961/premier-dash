@@ -22,6 +22,7 @@ import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
+import 'report_line.dart';
 import 'searched_list.dart';
 
 class CasesScreen extends StatefulWidget {
@@ -283,6 +284,14 @@ class _FileState extends State<_File> with Acts {
                 ),
             ],
           ),
+        ),
+        ?reportLine(
+          context,
+          'legal_cases',
+          auth: widget.desk.auth,
+          filters: widget.desk.filters,
+          of: widget.desk.entity,
+          every: widget.desk.every,
         ),
       ],
     );

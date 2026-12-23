@@ -22,6 +22,8 @@ import 'compliance_notices.dart';
 import 'compliance_paper.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
+import 'compliance_workflows.dart' show RunsAbout, beginSteps;
+import 'contract_pieces.dart' show ItsDraft;
 import 'listed_mark.dart';
 import 'paper_pieces.dart' show QuoteText;
 import 'work_pieces.dart';
@@ -57,7 +59,9 @@ class ComplianceEntryScreen extends StatelessWidget {
             lines: [said(strings, record, 'kind_label'), desk.entityName(strings)],
           ),
           _Stands(desk, record, kind),
-          WorkOn(rowsOf(record['work']), auth: desk.auth),
+          if (rowsOf(record['work']) case final work when work.isNotEmpty)
+            WorkOn(work, auth: desk.auth),
+          if (rowsOf(record['runs']) case final runs when runs.isNotEmpty) RunsAbout(desk, runs),
           if (deadlines.isNotEmpty) _Clocks(deadlines, settled: record['standing'] == 'ended'),
           if (mapOrNull(record['decided']) case final decided?) _Decision(desk, decided),
           if (mapOrNull(meta['notices']) case final words?) NoticesCard(desk, record, words),
@@ -68,6 +72,8 @@ class ComplianceEntryScreen extends StatelessWidget {
               record,
               replace: (context, taken) => _newVersion(context, desk, record, taken),
             ),
+          // No engagement opens the drafts of a business to an adviser.
+          if (record['kind'] == 'contract' && !desk.auth.fromOutside) ItsDraft(desk.center, record),
           for (final child in rowsOf(record['registers_under'])) _Under(desk, record, child),
           if (requirements.isNotEmpty)
             RequirementsCard(desk, requirements, words: mapOf(meta['words']), open: true),
@@ -233,6 +239,7 @@ class _Stands extends StatelessWidget {
         // One review at a time. The one that is open is given to somebody else beneath.
         if (!rowsOf(record['work']).any(isOpenReview))
           reviewAct(desk, strings, 'compliance-records/$_id'),
+        if (record['standing'] != 'ended') beginSteps(desk, strings, {'compliance_record_id': _id}),
         for (final status in listOf(may['move_to']))
           PageAct(
             strings('legal.compliance.entry.markAs', {

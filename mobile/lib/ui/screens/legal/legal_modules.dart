@@ -237,3 +237,11 @@ Map<LegalGroup, List<LegalModule>> legalNavigation(
 
   return groups;
 }
+
+/// The page the one entry of the main menu leads to: the overview, or for somebody who may not open
+/// that the first page of the center they may, as the tax settings are for whoever keeps those and
+/// nothing else of it. Null for whoever may open none.
+LegalModule? wayIntoTheCenter(
+  bool Function(String permission) can, {
+  List<String> off = const [],
+}) => legalNavigation(can, off: off).values.firstOrNull?.firstOrNull;

@@ -53,68 +53,102 @@ final _held = [
     'source': 'companies',
   }),
   _permission('tax.export', 'Export tax', {'override': 'revoked', 'source': 'override'}),
-  _permission('tax.approve_returns', 'Approve tax returns'),
+  _permission('tax.approve_returns', 'Approve tax returns', {'by_an_owner_only': true}),
 ];
 
-Future<LegalScreen> _open(WidgetTester tester, {Json who = const {}, List<Json>? rows}) =>
-    openLegalScreen(
-      tester,
-      LegalModule.overview,
-      permissions: const ['admin.view', 'admin.manage_users'],
-      page: (auth, filters) => PersonPermissionsScreen(
-        auth: auth,
-        person: AdminUser.from({'id': 7, 'name': 'Example colleague', ...who}),
-      ),
-      answers: {
-        '$_at/permissions': {
-          'data': {
-            'user': {
-              'id': 7,
-              'name': 'Example colleague',
-              'is_owner': false,
-              'from_outside': false,
-              'role': null,
-              ...who,
-            },
-            'permissions': rows ?? _held,
-            'reach': {
-              'companies': [
-                {'id': 1, 'name': 'First Trading'},
-                {'id': 2, 'name': 'Second Trading'},
-              ],
-              'connections': <Json>[],
-              'implicit': false,
-            },
-          },
-          'meta': {
-            'counts': {'total': 5, 'held': 2, 'sensitive': 0, 'overridden': 2, 'conflicts': 1},
-            'groups': ['finance', 'tax'],
-            'grantable': ['finance.view', 'tax.approve_returns'],
-            'note': null,
-            'note_ar': null,
-          },
+Json _decides(String key, String label, [List<Json> people = const []]) => {
+  'key': key,
+  'label': label,
+  'label_ar': '$label (بالعربية)',
+  'description': null,
+  'description_ar': null,
+  'people': people,
+};
+
+Future<LegalScreen> _open(
+  WidgetTester tester, {
+  Json who = const {},
+  List<Json>? rows,
+  List<String> grantable = const ['finance.view', 'tax.approve_returns'],
+}) => openLegalScreen(
+  tester,
+  LegalModule.overview,
+  permissions: const ['admin.view', 'admin.manage_users'],
+  page: (auth, filters) => PersonPermissionsScreen(
+    auth: auth,
+    person: AdminUser.from({'id': 7, 'name': 'Example colleague', ...who}),
+  ),
+  answers: {
+    '$_at/permissions': {
+      'data': {
+        'user': {
+          'id': 7,
+          'name': 'Example colleague',
+          'is_owner': false,
+          'from_outside': false,
+          'role': null,
+          ...who,
         },
-        '$_at/company-permissions': {
-          'data': {'user': <String, dynamic>{}, 'grants': <Json>[]},
-          'meta': {
-            'can_give': [
-              {
-                'key': 'tax.approve_returns',
-                'label': 'Approve tax returns',
-                'label_ar': 'اعتماد الإقرارات',
-                'companies': [
-                  {'id': 2, 'name': 'Second Trading'},
-                ],
-              },
+        'permissions': rows ?? _held,
+        'reach': {
+          'companies': [
+            {'id': 1, 'name': 'First Trading'},
+            {'id': 2, 'name': 'Second Trading'},
+          ],
+          'connections': <Json>[],
+          'implicit': false,
+        },
+      },
+      'meta': {
+        'counts': {'total': 5, 'held': 2, 'sensitive': 0, 'overridden': 2, 'conflicts': 1},
+        'groups': ['finance', 'tax'],
+        'grantable': grantable,
+        'note': null,
+        'note_ar': null,
+      },
+    },
+    '$_at/company-permissions': {
+      'data': {'user': <String, dynamic>{}, 'grants': <Json>[]},
+      'meta': {
+        'can_give': [
+          {
+            'key': 'tax.approve_returns',
+            'label': 'Approve tax returns',
+            'label_ar': 'اعتماد الإقرارات',
+            'companies': [
+              {'id': 2, 'name': 'Second Trading'},
             ],
           },
-        },
-        'PATCH $_at': {
-          'data': {'id': 7, 'name': 'Example colleague'},
-        },
-        'POST $_at/company-permissions': (201, {'data': <Json>[]}),
+        ],
       },
-    );
+    },
+    '/admin/users/who-decides': {
+      'data': [
+        _decides('legal.approve_actions', 'Approve legal actions', [
+          {'id': 3, 'name': 'Example reviewer', 'source': 'role', 'companies': <Json>[]},
+          {
+            'id': 4,
+            'name': 'Example accountant',
+            'source': 'companies',
+            'companies': [
+              {'id': 2, 'name': 'Second Trading'},
+            ],
+          },
+        ]),
+        _decides('tax.approve_returns', 'Approve returns of tax'),
+      ],
+      'meta': {
+        'owners': [
+          {'id': 1, 'name': 'Example owner'},
+        ],
+      },
+    },
+    'PATCH $_at': {
+      'data': {'id': 7, 'name': 'Example colleague'},
+    },
+    'POST $_at/company-permissions': (201, {'data': <Json>[]}),
+  },
+);
 
 void main() {
   testWidgets('a decision about one permission is sent with every earlier one', (tester) async {
@@ -149,6 +183,26 @@ void main() {
     expect(page.lines, isNot(contains('Always allow')));
   });
 
+  testWidgets(
+    'one that decides says that only an owner gives it, and who holds it is on the page',
+    (tester) async {
+      // The reader holds the approval as well as the rest, and passes on only the rest.
+      final page = await _open(tester, grantable: const ['finance.view', 'tax.export']);
+
+      expect(page.says('Who may decide today'), isTrue);
+      expect(page.says('Every owner holds them all: Example owner.'), isTrue);
+      expect(page.says('Example reviewer, with their role'), isTrue);
+      expect(page.says('Example accountant, only for Second Trading'), isTrue);
+      expect(page.says('Nobody but an owner.'), isTrue);
+
+      await page.tap('Tax');
+      expect(page.says('Only an owner gives this permission.'), isTrue);
+      await page.tap('Approve tax returns');
+      await page.tap('For this person');
+      expect(page.lines, isNot(contains('Always allow')));
+    },
+  );
+
   testWidgets('one is given for the only company it may be given for', (tester) async {
     final page = await _open(tester);
 
@@ -158,7 +212,10 @@ void main() {
     await page.enter('What it is for', 'Approves the returns of this company.');
     await page.tap('Give it');
 
-    final sent = page.last('$_at/company-permissions').body! as Map;
+    // The page reads itself again afterwards, so this is the last thing sent and not the last asked.
+    final given = page.asked.lastWhere((one) => one.method == 'POST');
+    final sent = given.body! as Map;
+    expect(given.path, '$_at/company-permissions');
     expect(sent['permission'], 'tax.approve_returns');
     expect(sent['company_ids'], [2]);
     expect(sent['purpose'], 'Approves the returns of this company.');

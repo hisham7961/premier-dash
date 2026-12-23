@@ -18,7 +18,8 @@ use SplFileInfo;
  *
  * A file of this repository, a section or a requirement of its specification, a permission by its key,
  * a name between backticks and an arrow in place of a word mean something to whoever wrote them and
- * nothing to anybody else. What a command prints is for whoever runs the server, and is not read here.
+ * nothing to anybody else, and a plural in brackets leaves the counting to the reader. What a command
+ * prints is for whoever runs the server, and is not read here.
  */
 final class WordsAreForReadersTest extends TestCase
 {
@@ -37,6 +38,7 @@ final class WordsAreForReadersTest extends TestCase
     private const ANYWHERE = [
         'a section' => '~§~u',
         'an arrow' => '~[\x{2190}-\x{21FF}]~u',
+        'a plural in brackets' => '~[a-z]\((?:s|es|ies)\)~u',
     ];
 
     #[Test]
@@ -82,6 +84,8 @@ final class WordsAreForReadersTest extends TestCase
     #[TestWith(['Open it in Administration → Accounts.', ['an arrow']])]
     #[TestWith([' → ', ['an arrow']])]
     #[TestWith(['Asked for in §34.', ['a section']])]
+    #[TestWith([' tax line(s) of ', ['a plural in brackets']])]
+    #[TestWith(['Companies it can see: 3 (three).', []])]
     #[TestWith(['The dashboard reads the posted entries, and can differ.', []])]
     #[TestWith(['legal.view', []])]
     public function the_check_sees_each_of_them(string $said, array $what): void

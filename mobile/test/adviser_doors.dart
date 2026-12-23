@@ -37,12 +37,15 @@ final _addresses = () {
   return found..sort((one, other) => one.places.compareTo(other.places));
 }();
 
-/// Whether the list has the address, as `GET /legal/entities/1/twin`.
+/// What the server calls an address, as `GET /legal/entities/1/twin`. Null where it has none.
+String? nameOnTheServer(String method, String path) => _addresses
+    .where((one) => one.method == method && one.at.hasMatch('/api/v1$path'))
+    .firstOrNull
+    ?.name;
+
+/// Whether the list has the address.
 bool answersAdvisers(String method, String path) {
-  final name = _addresses
-      .where((one) => one.method == method && one.at.hasMatch('/api/v1$path'))
-      .firstOrNull
-      ?.name;
+  final name = nameOnTheServer(method, path);
   if (name == null) return false;
 
   return _list.any(

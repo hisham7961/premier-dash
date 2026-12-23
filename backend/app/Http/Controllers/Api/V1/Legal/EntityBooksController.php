@@ -14,6 +14,7 @@ use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
+use App\Models\LegalDocument;
 use App\Models\LegalEntityFact;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ final class EntityBooksController extends EntityRecordController
 
         $records = $this->records($request);
 
-        $rows = LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument'])
+        $rows = LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER])
             ->where('legal_entity_id', $entity)->where('kind', LegalAccountingImport::FILE)->orderByDesc('id')->limit(100)->get();
         $needed = EntriesFile::needed();
 
@@ -61,7 +62,7 @@ final class EntityBooksController extends EntityRecordController
     public function show(Request $request, int $entity, int $import): JsonResponse
     {
         $row = $this->reach($entity) === null ? null
-            : LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument'])->where('legal_entity_id', $entity)->whereKey($import)->first();
+            : LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER])->where('legal_entity_id', $entity)->whereKey($import)->first();
 
         return $row === null ? $this->notFound() : response()->json(['data' => $this->inFull($row, $this->records($request))]);
     }
@@ -112,7 +113,7 @@ final class EntityBooksController extends EntityRecordController
             'rows_new' => (int) $import->rows_new, 'rows_repeated' => (int) $import->rows_repeated, 'rows_refused' => (int) $import->rows_refused,
         ], $this->actor($request));
 
-        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument']), $this->records($request))], $status);
+        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER]), $this->records($request))], $status);
     }
 
     /** @return array<string, mixed> */

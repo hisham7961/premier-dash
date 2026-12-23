@@ -30,7 +30,7 @@ import { analytics } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
-import { isAvailable, metricDecimals } from '../lib/metric.js';
+import { emptyText, isAvailable, metricDecimals } from '../lib/metric.js';
 import { formatNumber } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -157,7 +157,12 @@ watch(() => filters.query, () => load(), { deep: true });
                     :grain="payload.trend.granularity"
                     :label="t('dashboard.trend')"
                 />
-                <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />
+                <StateBlock
+                    v-else
+                    state="empty"
+                    :retryable="false"
+                    :body="emptyText(payload?.trend?.total, t('table.noResults'), t, locale)"
+                />
                 <p v-if="trendNote" class="t-body-sm lede__note">{{ trendNote }}</p>
 
                 <MetricNotes :metrics="['revenue']" />

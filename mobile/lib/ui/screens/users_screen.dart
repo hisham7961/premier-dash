@@ -38,6 +38,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show named;
 import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
@@ -363,6 +364,15 @@ class _UserRow extends StatelessWidget {
               user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
               companies,
             ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
+            // Whoever gave somebody their password is no second person beside them until they have
+            // chosen another.
+            if (user.passwordGivenBy != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                strings('users.passwordGivenBy', {'name': named(user.passwordGivenBy)}),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ],
             if (user.mustChangePassword || user.twoFactorEnabled) ...[
               const SizedBox(height: 4),
               Wrap(

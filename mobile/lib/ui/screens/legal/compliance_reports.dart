@@ -16,6 +16,7 @@ import '../../widgets/file_needs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_budget.dart';
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
 
@@ -508,6 +509,8 @@ class _CostPanelState extends State<CostPanel> {
     spacing: 14,
     children: [
       AsyncSection<Json>(load: widget.desk.repository.costs, panel: true, builder: _figures),
+      if (widget.desk.can('targets.view') && widget.desk.can('finance.view_expenses'))
+        CostBudget(widget.desk),
       AsyncSection<Json>(
         key: _entries,
         load: () => widget.desk.repository.costEntries(most: _most),

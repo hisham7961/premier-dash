@@ -273,8 +273,7 @@ class _EverybodysState extends State<_Everybodys> {
         ],
       ),
       notes: (_) => [
-        if (const {'done', 'cancelled'}.contains(_filters['state']) &&
-            meta['total'] == meta['limit'])
+        if (meta['is_cut'] == true)
           strings('legal.everybody.latestOnly', {
             'n': formatsOf(context).count(idOf(meta['limit'])),
           }),

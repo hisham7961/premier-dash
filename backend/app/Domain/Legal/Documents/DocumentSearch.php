@@ -183,9 +183,7 @@ final class DocumentSearch
      */
     private function reached(?int $entityId, array $companyIds): Builder
     {
-        return $this->all($entityId)->where(static fn (Builder $either): Builder => $either
-            ->whereNull('legal_documents.ai_attachment_id')
-            ->orWhereHas('attachment', static fn (Builder $files): Builder => $files->stillReadableWith($companyIds)));
+        return $this->all($entityId)->stillReachedWith($companyIds);
     }
 
     /**

@@ -178,9 +178,11 @@ final class AdviserEngagementTest extends TestCase
         self::assertTrue($opens());
 
         // They run the advisers no longer, or no longer work here.
-        $manager->permissionOverrides()->sync([Permission::query()->where('key', Permissions::LEGAL_MANAGE_ADVISORS)->value('id') => ['granted' => false]]);
+        $runs = Permission::query()->where('key', Permissions::LEGAL_MANAGE_ADVISORS)->value('id');
+        $manager->permissionOverrides()->updateExistingPivot($runs, ['granted' => false]);
         self::assertFalse($opens());
-        $manager->permissionOverrides()->sync([]);
+        $manager->permissionOverrides()->updateExistingPivot($runs, ['granted' => true]);
+        self::assertTrue($opens());
         $manager->forceFill(['is_active' => false])->save();
         self::assertFalse($opens());
         $manager->forceFill(['is_active' => true])->save();
@@ -518,7 +520,7 @@ final class AdviserEngagementTest extends TestCase
     public function the_law_of_a_place_comes_without_what_this_business_files_on(): void
     {
         $adviser = $this->adviserFromOutside();
-        $this->engage($adviser, $this->cedar);
+        $this->engage($adviser, $this->cedar, ['areas' => ['rules']]);
         $url = '/api/v1/legal/jurisdictions/'.self::aPlaceThatIsNowhere()->id.'/coverage';
 
         self::assertSame('none', $this->callAs($this->clerk(), 'GET', $url)->assertOk()->json('data.published.forms.code'));

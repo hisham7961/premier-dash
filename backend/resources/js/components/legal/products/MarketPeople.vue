@@ -8,6 +8,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate } from '../../../lib/format.js';
+import { endingSoon, holdsFor } from '../../../lib/legalProducts.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { isolateFigures } from '../../figureText.js';
@@ -22,26 +23,26 @@ const { t, locale } = useI18n();
 const site = computed(() => props.file.site_certification);
 const date = (value) => formatDate(value, locale.value);
 
+/** What of these somebody can be asked to renew, by its number, each with its day. */
+const endsAmong = (what) => (props.acts.mayAssign ? endingSoon(props.file, what) : new Map());
+const partyEnds = computed(() => endsAmong('party'));
+const certificateEnds = computed(() => endsAmong('site_certificate'));
+
 const partyColumns = computed(() => [
     { key: 'role', label: t('legal.products.roleLabel'), primary: true },
     { key: 'party', label: t('legal.products.file.party') },
     { key: 'site', label: t('legal.products.file.site') },
     { key: 'since', label: t('legal.products.file.holds'), nowrap: true },
-    ...(props.acts.mayWrite ? [{ key: 'act', label: '', align: 'end' }] : []),
+    ...(props.acts.mayWrite || partyEnds.value.size > 0 ? [{ key: 'act', label: '', align: 'end' }] : []),
 ]);
 const certificateColumns = computed(() => [
     { key: 'kind', label: t('legal.products.file.certificate'), primary: true },
     { key: 'in_force', label: t('legal.shared.status') },
     { key: 'expires_on', label: t('legal.products.file.expiresOn'), nowrap: true },
     { key: 'note', label: t('legal.products.file.whatWasRead'), prose: true },
+    ...(certificateEnds.value.size > 0 ? [{ key: 'act', label: '', align: 'end' }] : []),
 ]);
-
-function held({ effective_from: from, effective_to: to }) {
-    if (from && to) return t('legal.products.file.between', { from: date(from), to: date(to) });
-    if (from) return t('legal.products.file.since', { on: date(from) });
-
-    return to ? t('legal.products.file.untilDay', { on: date(to) }) : t('legal.shared.notRecorded');
-}
+const held = (row) => holdsFor(row, { t, locale: locale.value });
 </script>
 
 <template>
@@ -67,7 +68,8 @@ function held({ effective_from: from, effective_to: to }) {
         <span :class="{ quiet: !row.in_force }">{{ isolateFigures(held(row)) }}</span>
       </template>
       <template #cell-act="{ row }">
-        <UiButton v-if="row.in_force && !row.effective_to" size="sm" variant="ghost" @click="acts.endRole(row)">{{ t('legal.products.file.endRole') }}</UiButton>
+        <UiButton v-if="acts.mayWrite && row.in_force && !row.effective_to" size="sm" variant="ghost" @click="acts.endRole(row)">{{ t('legal.products.file.endRole') }}</UiButton>
+        <UiButton v-else-if="partyEnds.has(row.id)" size="sm" variant="ghost" :loading="opening === `renew-party-${row.id}`" @click="acts.renew(partyEnds.get(row.id))">{{ t('legal.products.file.assignRenewal') }}</UiButton>
         <span v-else />
       </template>
     </DataTable>
@@ -86,6 +88,10 @@ function held({ effective_from: from, effective_to: to }) {
       <template #cell-in_force="{ value }"><StatusChip :tone="value ? 'positive' : 'danger'" :label="t(`legal.products.parties.${value ? 'inForce' : 'notInForce'}`)" /></template>
       <template #cell-expires_on="{ value }">{{ value ? date(value) : t('legal.products.file.noExpiry') }}</template>
       <template #cell-note="{ value }"><bdi class="quiet">{{ value ?? t('legal.shared.notRecorded') }}</bdi></template>
+      <template #cell-act="{ row }">
+        <UiButton v-if="certificateEnds.has(row.id)" size="sm" variant="ghost" :loading="opening === `renew-site_certificate-${row.id}`" @click="acts.renew(certificateEnds.get(row.id), row.number)">{{ t('legal.products.file.assignRenewal') }}</UiButton>
+        <span v-else />
+      </template>
     </DataTable>
   </PageSection>
 </template>

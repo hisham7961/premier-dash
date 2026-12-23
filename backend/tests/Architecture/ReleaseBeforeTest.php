@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Http\Middleware\CapabilityIsOn;
+use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -64,8 +65,9 @@ final class ReleaseBeforeTest extends TestCase
             'before_every_address: App\Http\Middleware\KeepAdvisersToTheirEngagement as well',
             'before_every_address: App\Http\Middleware\RecordsStandUnderTheirAddress as well',
         ],
-        'These turn nobody away: one says how old the figures are, and one keeps a page from asking twice.' => [
+        'These turn nobody away: one says how old the figures are, one keeps a page from asking twice, and one says which two texts differ where an approval was given for another.' => [
             'before_every_address: App\Http\Middleware\AskOnceWhileReading as well',
+            'before_every_address: App\Http\Middleware\SayBothDigests as well',
             'before_every_address: App\Http\Middleware\StampPlatformState as well',
         ],
     ];
@@ -77,6 +79,7 @@ final class ReleaseBeforeTest extends TestCase
      */
     private const CAME_SINCE = [
         CapabilityIsOn::class => 'A part of the centre the owner has turned off. None is as shipped, and what is on record is read all the same.',
+        ProofIsOpenToWhoeverNamesIt::class => 'A paper or a letter named as proof has to be one its sender may open. Whoever could name it honestly can still, and no address is closed by it.',
         'guardrail:export.produce' => 'A rule the owner wrote may stop a file. As shipped none does, and the rules that come with it advise.',
         'guardrail:approval.grant' => 'The same, of an approval.',
         'scanned' => 'A file is looked at before it is kept, once a scanner is set up.',

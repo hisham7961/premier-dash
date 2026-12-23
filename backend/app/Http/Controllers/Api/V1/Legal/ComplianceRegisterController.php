@@ -28,6 +28,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\ListAcross;
 use App\Http\Support\SpokenValidator;
+use App\Http\Support\WorkflowRunView;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
@@ -439,6 +440,8 @@ class ComplianceRegisterController extends Controller
                 'may' => $this->openMoves($record),
                 // Who was asked to review it, by when, and whether they did.
                 'work' => WorkAbout::of($record, $reader),
+                // The steps begun about it: how far they got and whose turn it is.
+                'runs' => WorkflowRunView::about($record),
             ],
             'meta' => [
                 'legal_entity_id' => (int) $record->legal_entity_id,
@@ -475,6 +478,7 @@ class ComplianceRegisterController extends Controller
 
         return [
             'read' => $this->readings->wereRead($record),
+            'from_a_picture' => $record->document->attachment?->readFromAPicture() === true,
             'withheld' => ! $may->people,
             'amounts_withheld' => $may->people ? count($readings) - count($shown) : 0,
             'waiting' => PaperReadings::waiting($readings),

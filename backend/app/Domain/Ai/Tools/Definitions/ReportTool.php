@@ -249,7 +249,13 @@ final class ReportTool implements AiTool, OpensMore
         $identifying = EngineReading::identifying($dimensions);
         $read = EngineReading::walk($data['rows'] ?? [], $identifying);
         $measured = new QueryResult((array) ($data['rows'] ?? []), (array) ($data['totals'] ?? []), $metrics, 0);
-        $remark = EngineReading::remark(static fn (bool $arabic): FigureStates => FigureStates::of($measured, false, $arabic), $this->unavailable($meta));
+        $missing = $this->unavailable($meta);
+        $remark = EngineReading::remark(
+            static fn (bool $arabic): FigureStates => FigureStates::of($measured, false, $arabic),
+            // A report that says itself what it is waiting for needs no second sentence about it.
+            $missing === null ? $metrics : [],
+            $missing,
+        );
 
         return new ToolResult(
             data: [

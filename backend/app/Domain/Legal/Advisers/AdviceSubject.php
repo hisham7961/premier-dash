@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Models\Jurisdiction;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
@@ -76,6 +77,12 @@ final readonly class AdviceSubject
             self::REPORT => self::report(ReportExport::query()->find($id), $legalEntityId),
             default => null,
         };
+    }
+
+    /** What a question was about, as it is now. Null where the record is gone. */
+    public static function of(LegalAdviceReview $review): ?self
+    {
+        return self::find((string) $review->subject_kind, (int) $review->subject_id, (int) $review->legal_entity_id);
     }
 
     public function area(): string

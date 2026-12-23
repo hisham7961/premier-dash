@@ -362,7 +362,7 @@ final class ApprovalGateTest extends TestCase
             Approval::SUPERSEDED => $this->gate()->supersede($row->id, $person),
         };
 
-        $this->assertEqualsCanonicalizing(array_diff(Approval::STATUSES, [Approval::PENDING]), array_keys(self::ENDS), 'a way to end that is tried by nobody here');
+        $this->assertEqualsCanonicalizing(array_values(array_diff(Approval::STATUSES, [Approval::PENDING])), array_keys(self::ENDS), 'a way to end that is tried by nobody here');
 
         foreach (self::ENDS as $status => [$event, $named]) {
             [$row] = $this->gate()->request(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, $person, ['paper' => $status], companyId: $first->id);

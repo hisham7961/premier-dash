@@ -365,16 +365,23 @@ final readonly class TaxesByRule
 
         foreach ($whole->lines as $line) {
             $charges = $line->key === $key || str_starts_with($line->key, $prefix.'band:');
+            $divides = in_array($line->key, [$prefix.CorporateTaxComputation::ACCOUNTING_PROFIT, $prefix.CorporateTaxComputation::TAXED_HERE], true);
 
-            if ($line->ruleVersionId === null || (! $charges && ! str_starts_with($line->key, $prefix.'adjustment:'))) {
+            $adjusts = str_starts_with($line->key, $prefix.'adjustment:') || str_starts_with($line->key, $prefix.ReliefAbroad::LINE);
+
+            if ($line->ruleVersionId === null || (! $charges && ! $divides && ! $adjusts)) {
                 continue;
             }
 
-            // What a rule puts back onto the profit or leaves out of it is an amount of profit. Its own part of
-            // the tax is seen only in the whole of it.
+            // What a rule puts back onto the profit, leaves out of it or gives this place of it is an amount of
+            // profit. Its own part of the tax is seen only in the whole of it.
             $worked->stated(
                 $line->ruleVersionId, (string) $line->ruleKey, $line->rate,
-                ($charges ? $line->working?->base : $line->base?->money()) ?? Money::zero($tax->currency),
+                match (true) {
+                    $charges => $line->working?->base,
+                    $divides => $line->amount?->money(),
+                    default => $line->base?->money(),
+                } ?? Money::zero($tax->currency),
                 ($charges ? $line->amount?->money() : null) ?? Money::zero($tax->currency),
             );
         }

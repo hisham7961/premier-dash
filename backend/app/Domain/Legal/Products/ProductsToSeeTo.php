@@ -179,7 +179,7 @@ final readonly class ProductsToSeeTo
         $days = [];
         $rules = [];
 
-        $files->with(['records', 'legalEntity', 'jurisdiction:id,name,name_ar'])->orderBy('id')
+        $files->with(['records', 'classifications', 'legalEntity', 'jurisdiction:id,name,name_ar'])->orderBy('id')
             ->chunk(200, function (Collection $some) use ($asked, &$lacks, &$days, &$rules): void {
                 foreach ($some as $file) {
                     $day = $asked ?? ($days[(int) $file->legal_entity_id] ??= $this->clock->date($file->legalEntity));

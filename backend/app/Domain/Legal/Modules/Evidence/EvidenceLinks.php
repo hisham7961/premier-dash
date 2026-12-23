@@ -130,10 +130,16 @@ final readonly class EvidenceLinks
         return [];
     }
 
-    /** A current document of the same entity, or null. A replaced version is not evidence of today. */
-    public function documentOf(int $entityId, int $documentId): ?LegalDocument
+    /**
+     * A current document of the same entity that whoever names it could open, or null. A replaced version is
+     * not evidence of today.
+     *
+     * @param  ?int  $namedBefore  the paper the record names already
+     */
+    public function documentOf(int $entityId, int $documentId, ?int $namedBefore = null): ?LegalDocument
     {
         return LegalDocument::query()
+            ->openToWhoeverAsks([$namedBefore])
             ->where('legal_entity_id', $entityId)
             ->where('state', LegalDocument::ACTIVE)
             ->with('attachment')

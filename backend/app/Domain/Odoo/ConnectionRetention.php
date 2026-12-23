@@ -183,6 +183,7 @@ final class ConnectionRetention
         ['intercompany_arrangement_evidence', 'payment_id', 'payments', 'payments attached to an agreement'],
         ['legal_filings', 'company_id', 'companies', 'filings'],
         ['legal_tax_adjustments', 'company_id', 'companies', 'tax adjustments'],
+        ['legal_tax_place_figures', 'company_id', 'companies', 'figures of a place that taxes the profit'],
         ['legal_tax_payments', 'company_id', 'companies', 'tax payments'],
         ['legal_tax_book_entries', 'company_id', 'companies', 'taxes tied to an entry in the books'],
         ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],
@@ -454,7 +455,7 @@ final class ConnectionRetention
             $orphaned = self::entitiesLosingTheirLastCompany($connection);
 
             throw new RuntimeException(sprintf(
-                "Connection '%s' is still named by %s live legal company link(s). Deleting it would "
+                "Connection '%s' is still named by live legal company links (%s). Deleting it would "
                 .'drop them, and Odoo cannot restore what it never held%s. '
                 .'End those links in the Legal & Compliance Center, or purge this connection\'s data, '
                 .'which removes them with the companies they point at.',
@@ -480,7 +481,7 @@ final class ConnectionRetention
         $inventory = self::inventory($connection);
 
         throw new RuntimeException(sprintf(
-            "Connection '%s' still holds %s mirrored row(s) across %d table(s)%s. "
+            "Connection '%s' still holds mirrored rows (rows: %s, tables: %d)%s. "
             .'Deleting it would cascade through all of them. Disable the connection to keep its data, '
             .'or purge the data explicitly first.',
             $connection->name,
@@ -488,7 +489,7 @@ final class ConnectionRetention
             count($inventory['mirror']),
             $inventory['local_configuration_total'] > 0
                 ? sprintf(
-                    ', plus %s row(s) of local configuration (%s)',
+                    ', and local configuration (rows: %s, of %s)',
                     number_format($inventory['local_configuration_total']),
                     implode(', ', array_keys($inventory['local_configuration'])),
                 )

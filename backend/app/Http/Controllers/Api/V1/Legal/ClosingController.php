@@ -312,13 +312,19 @@ class ClosingController extends Controller
         ]);
     }
 
-    /** The close waits for what an adviser of these books asked for. */
-    public function awaitRequest(Request $request, ClosingPeriod $period, LegalAdviceRequest $adviceRequest): JsonResponse
+    /**
+     * The close waits for what an adviser of these books asked for.
+     *
+     * It is looked up here because it stands under no period until this is said, and every address is
+     * asked before it gets this far whether the later record is the earlier one's.
+     */
+    public function awaitRequest(Request $request, ClosingPeriod $period, int $adviceRequest): JsonResponse
     {
+        $asked = LegalAdviceRequest::query()->findOrFail($adviceRequest);
         // One of an entity these are not the books of has no address here.
-        abort_unless(AdviceAwaited::concerns($period, (int) $adviceRequest->legal_entity_id), 404);
+        abort_unless(AdviceAwaited::concerns($period, (int) $asked->legal_entity_id), 404);
 
-        return $this->awaited($request, $period, $this->workspace->awaitRequest($period, $adviceRequest, $this->user($request)));
+        return $this->awaited($request, $period, $this->workspace->awaitRequest($period, $asked, $this->user($request)));
     }
 
     /** It does not wait for it after all. */

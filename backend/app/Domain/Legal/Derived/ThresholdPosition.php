@@ -502,18 +502,14 @@ final class ThresholdPosition
         $says = (array) ($passed->law->outcome ?? []);
         $unit = (string) ($says['unit'] ?? '');
         $stated = static fn (BigDecimal $much): Metric => Metric::ok($unit === 'count' ? $much->toInt() : Money::of($much, substr($unit, 9)));
-        [$because, $becauseAr] = match (true) {
-            $passed->on === null || $passed->because === null => [null, null],
-            in_array($passed->because, LimitPassages::CODES, true) => self::said('limit_passed_'.$passed->because),
-            default => self::said('rule_gap_'.$passed->because),
-        };
+        $because = $passed->on === null || $passed->because === null ? null : LimitPassages::said($passed->because);
 
         return [
             'on' => $passed->on?->toDateString(),
             'is_exact' => $passed->isExact(),
             // Why it may have been earlier, or what else is known of the day.
-            'because' => $because,
-            'because_ar' => $becauseAr,
+            'because' => $because['en'] ?? null,
+            'because_ar' => $because['ar'] ?? null,
             'figure' => $passed->figure === null ? null : $stated($passed->figure),
             'at_least' => $passed->isAtLeast,
             // What the limit was on that day, where it was another one than it is now.
@@ -598,8 +594,7 @@ final class ThresholdPosition
         // tests one derived figure is testing that figure — the curator wrote it — and that is
         // evidence rather than a guess. Two of them is a guess, and so is none.
         $inputs = is_array($version->inputs) ? $version->inputs : [];
-        $found = [];
-        $sold = [];
+        [$found, $sold, $called, $readsAPart] = [[], [], [], false];
 
         foreach (RuleExpression::inputsRead($version->expression) as $name) {
             $input = $inputs[$name] ?? null;
@@ -609,8 +604,12 @@ final class ThresholdPosition
             }
 
             $key = $input['derived_key'] ?? null;
+            $called[] = FigureName::read($input);
 
-            if (is_string($key) && DerivedFigure::exists($key)) {
+            if (PartOfTrade::read($input) !== null) {
+                // A limit on the sales of goods alone is not to be held against everything sold.
+                $readsAPart = true;
+            } elseif (is_string($key) && DerivedFigure::exists($key)) {
                 $found[$key] = $everywhere;
             } elseif (is_string($key) && DealingFigure::isALimit($key)) {
                 // Said by the rule itself, so it need not be the place whose law this is.
@@ -618,29 +617,34 @@ final class ThresholdPosition
             }
         }
 
-        if (count($found) === 1) {
+        if (count($found) === 1 && ! $readsAPart) {
             return [(string) array_key_first($found), ['', ''], $everywhere];
         }
 
         // What was sold somewhere is what a rule asks beside a figure of the whole company, so it is the
         // measure only where the rule asks nothing else.
-        if ($found === [] && count($sold) === 1) {
+        if ($found === [] && count($sold) === 1 && ! $readsAPart) {
             [$key, $there] = array_values($sold)[0];
 
             return [$key, ['', ''], $there];
         }
 
-        $found += array_fill_keys(array_column($sold, 0), $everywhere);
+        $called = array_values(array_unique(array_filter($called), SORT_REGULAR));
 
-        return [null, count($found) + count($sold) > 1
-            ? [
-                'This threshold does not say which figure it is measured on, and its rule reads more than one ('.implode(', ', array_keys($found)).'). Which one the limit applies to is a question about the rule, not about the records.',
-                'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، وتقرأ قاعدته أكثر من رقم. وأيُّها يخضع له الحدّ سؤال عن القاعدة لا عن السجلات.',
-            ]
-            : [
+        return [null, match (count($called)) {
+            0 => [
                 'This threshold does not say which figure it is measured on, and its rule reads none this platform computes.',
                 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، ولا تقرأ قاعدته رقماً يحتسبه هذا النظام.',
-            ], $everywhere];
+            ],
+            1 => [
+                'The rule of this limit reads one figure, "'.$called[0]['en'].'", and that one is not held against a limit here.',
+                'تقرأ قاعدة هذا الحدّ رقمًا واحدًا هو «'.$called[0]['ar'].'»، وهو لا يُقارَن هنا بحدّ.',
+            ],
+            default => [
+                'This threshold does not say which figure it is measured on, and its rule reads more than one: '.implode('; ', array_column($called, 'en')).'. Which one the limit applies to is a question about the rule, not about the records.',
+                'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، وتقرأ قاعدته أكثر من رقم: '.implode('؛ ', array_column($called, 'ar')).'. وأيُّها يخضع له الحدّ سؤال عن القاعدة لا عن السجلات.',
+            ],
+        }, $everywhere];
     }
 
     /**
