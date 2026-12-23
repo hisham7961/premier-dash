@@ -338,7 +338,9 @@ final readonly class ComplianceReports
             ->with(['jurisdiction', 'owner:id,name', 'amounts', 'links', 'approval'])
             ->withCount('evidence')
             ->orderBy('module_key')->orderBy('kind')->orderBy('id')
-            ->get()->toBase();
+            ->get()->toBase()
+            // Every entry is asked what day it is for its company, and the company is at hand.
+            ->each(static fn (ComplianceRecord $record): ComplianceRecord => $record->setRelation('legalEntity', $entity));
     }
 
     /** @return Collection<int, ComplianceControl> */
