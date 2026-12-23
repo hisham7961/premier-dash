@@ -219,7 +219,7 @@ final class WhatIsTradedTest extends TestCase
             $this->answer($live, '>=', '1')['answer'], $this->answer($live, '>=', '2')['answer'], $this->answer($live, '<', '2')['answer'],
         ]);
 
-        $line = $this->lines($this->page($this->userWith([Permissions::LEGAL_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS], [(int) $this->company->id])))[$live];
+        $line = $this->lines($this->page($this->userWith([Permissions::LEGAL_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS], [(int) $this->company->id])))[$live];
         self::assertSame([1, true, Traded::ONLY_THOSE_IN_ODOO, 'subscriptions'], [$line['amount']['value'], $line['at_least'], $line['because']['code'], $line['source']['code']]);
 
         // The other company of the same Odoo account is told nothing about this one's.
@@ -275,7 +275,7 @@ final class WhatIsTradedTest extends TestCase
         self::assertSame('1311.000', $this->lines($own)['turnover']['amount']['value']);
         $this->ask($this->both, 'GET', $this->address()."&companies={$this->company->id}&company={$third->id}")->assertNotFound();
 
-        $holder = $this->holderOf([$this->company, $third]);
+        $holder = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::REPORTS_VIEW_COMBINED], [(int) $this->company->id, (int) $third->id]);
         self::assertSame('3011.000', $this->lines($this->page($holder, "{$this->company->id},{$third->id}"))['turnover']['amount']['value']);
     }
 

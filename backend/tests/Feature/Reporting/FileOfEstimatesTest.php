@@ -131,7 +131,7 @@ final class FileOfEstimatesTest extends TestCase
 
         self::assertStringContainsString('<invoiced_qty xsi:nil="true"/>', $file);
         self::assertStringContainsString('<invoiced_qty_state>unavailable</invoiced_qty_state>', $file);
-        self::assertMatchesRegularExpression('/<invoiced_qty_note>None of the/', $file);
+        self::assertMatchesRegularExpression('/<invoiced_qty_note>[^<]*None of the 3 invoice lines/', $file);
         self::assertTrue($written->schemaValidateSource((string) $this->get("/api/v1/legal/custom-reports/{$id}/schema/xml")->assertOk()->getContent()));
     }
 
