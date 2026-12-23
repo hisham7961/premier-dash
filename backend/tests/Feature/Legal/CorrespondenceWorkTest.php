@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Models\Approval;
 use App\Models\AuditLog;
+use App\Models\LegalCorrespondence;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -243,7 +244,7 @@ final class CorrespondenceWorkTest extends TestCase
             $this->onLetter($letter, 'tasks', ['title' => 'x', 'assign_to' => $person->id])->assertStatus(422)->assertJsonPath('problems', [$problem]);
         }
 
-        $offered = array_column($this->onLetter($letter, 'people', [], null, 'GET')->assertOk()->json('data'), 'id');
+        $offered = array_column($this->actingAs($this->clerk())->getJson('/api/v1/legal/tasks/people?kind=correspondence_action&letter='.$letter.'&entity='.LegalCorrespondence::query()->withoutGlobalScopes()->findOrFail($letter)->legal_entity_id)->assertOk()->json('data'), 'id');
         self::assertContains($gone->id, $offered);
         self::assertNotContains($outsider->id, $offered);
         self::assertNotContains($noLaw->id, $offered);

@@ -92,6 +92,34 @@ final class WorkFollowsWhatItIsAboutTest extends TestCase
         $this->handedOn($task, $this->holdsBoth)->assertOk();
     }
 
+    /** A letter came under both companies through its paper, and is lost to whoever holds one of them. */
+    #[Test]
+    public function work_about_a_letter_is_there_and_given_only_for_whoever_reaches_the_letter(): void
+    {
+        $letter = $this->filedLetter('Heron', $this->holdsBoth, ['company_id' => null, 'legal_document_id' => $this->filedPaper('Heron', $this->holdsBoth)->id]);
+        $at = '/api/v1/legal/entities/'.$this->entity->id.'/correspondence/'.$letter->id;
+        // Whoever was given the entity by name reaches everything of it, whatever companies they hold.
+        $byName = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW_COMBINED]);
+        $this->let($byName, $this->entity);
+        $this->callAs($this->holdsTheFirst, 'GET', $at)->assertForbidden();
+        $this->callAs($byName, 'GET', $at)->assertOk();
+
+        $people = '/api/v1/legal/tasks/people?kind=correspondence_action&entity='.$this->entity->id.'&letter='.$letter->id;
+        self::assertNotContains($this->holdsTheFirst->id, $this->numbers($people));
+        self::assertContains($byName->id, $this->numbers($people));
+        $this->callAs($this->holdsTheFirst, 'GET', $people)->assertNotFound();
+
+        $this->callAs($this->holdsBoth, 'POST', $at.'/tasks', ['title' => self::WORDS, 'assign_to' => $this->holdsTheFirst->id])
+            ->assertUnprocessable()->assertJsonPath('problems', ['the_person_does_not_reach_this_company']);
+        $this->callAs($this->holdsBoth, 'POST', $at.'/tasks', ['title' => self::WORDS, 'detail' => self::WORDS, 'assign_to' => $byName->id, 'target_on' => '2026-12-20'])->assertCreated();
+        $task = (int) Task::query()->withoutGlobalScopes()->where('kind', Task::CORRESPONDENCE_ACTION)->sole()->id;
+
+        $this->handedOn($task, $this->holdsTheFirst)->assertUnprocessable()->assertJsonPath('problems', ['the_person_does_not_reach_this_company']);
+        self::assertSame([[], [], false, []], $this->printedFor($this->holdsTheFirst, $task));
+        $this->assertTold($task, $byName);
+        $this->assertTold($task, $this->holdsBoth);
+    }
+
     #[Test]
     public function what_an_adviser_was_asked_is_told_to_whoever_may_engage_one(): void
     {

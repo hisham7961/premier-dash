@@ -179,7 +179,7 @@ final class GivenNotices
                 // Opened by itself, on a day its holder may not have been waiting for.
                 ->orWhere('origin', '!=', Task::BY_A_PERSON))
             ->withSubjectNamed()
-            ->with(['assigner:id,name', 'assignee', 'company'])
+            ->with(['assigner:id,name', 'assignee.role.permissions', 'assignee.permissionOverrides', 'company'])
             ->orderBy('id')
             ->get();
         $told = [];
