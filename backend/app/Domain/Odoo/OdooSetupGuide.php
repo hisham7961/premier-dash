@@ -280,7 +280,12 @@ final class OdooSetupGuide
         // they are demo figures. Whether an account is set up and whether a synchronisation may be
         // attempted are different questions, and this is the second one.
         if ($connection->provider !== 'json2') {
-            return null;
+            // Somebody switched it off, and then it is not read either.
+            return $connection->is_active ? null : [
+                'key' => self::ACTIVATED,
+                'reason' => self::SWITCHED_OFF,
+                'action' => self::actionFor(self::ACTIVATED, self::SWITCHED_OFF),
+            ];
         }
 
         $host = HostApprovals::hostOf((string) $connection->base_url);
@@ -307,6 +312,23 @@ final class OdooSetupGuide
         }
 
         return null;
+    }
+
+    /**
+     * One step and why it is not done, for whoever is told of it away from the guide.
+     *
+     * In both languages, because what carries it is kept, sent or read by two clients.
+     *
+     * @return array{step_title: array{en: string, ar: string}, reason_text: array{en: string, ar: string}}
+     */
+    public static function inWords(string $step, string $reason): array
+    {
+        $say = static fn (string $key): array => [
+            'en' => (string) trans($key, [], 'en'),
+            'ar' => (string) trans($key, [], 'ar'),
+        ];
+
+        return ['step_title' => $say('odoo.setup.step.'.$step), 'reason_text' => $say('odoo.setup.reason.'.$reason)];
     }
 
     /**

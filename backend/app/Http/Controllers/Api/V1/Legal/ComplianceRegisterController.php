@@ -19,6 +19,7 @@ use App\Domain\Legal\Modules\Records\RecordFindings;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\Records\RegisterCounts;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkAbout;
@@ -156,24 +157,13 @@ class ComplianceRegisterController extends Controller
             ->paginate((int) ($data['per_page'] ?? 50));
 
         $clock = new EntityClock;
+        $counts = new RegisterCounts($registers, $scope, (bool) $place, (bool) $activity);
         [$today, $counted] = [[], []];
 
         foreach ($companies as $company) {
             $id = (int) $company->id;
             $today[$id] = $clock->today($company);
-            $its = static fn (): Builder => (clone $scope)->where('legal_entity_id', $id);
-            $whole = static fn (): Builder => (clone $registers)->where('legal_entity_id', $id);
-            $counted[$id] = [
-                'live' => $its()->live()->count(),
-                'ended' => $its()->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => $its()->live()->whereDate('ends_on', '<', $today[$id]->toDateString())->count(),
-                // Left out by a country or an activity because nobody wrote one on them, and so not ruled out by it.
-                'names_no_place' => $place === null ? 0 : $whole()->live()->whereNull('jurisdiction_id')->count(),
-                'names_no_activity' => $activity === null ? 0 : $whole()->live()->whereNull('activity_code')->count(),
-                // By register, whatever became of the entry and wherever it is: which of them hold anything.
-                'on_file' => (object) $whole()->toBase()
-                    ->groupBy('kind')->selectRaw('kind, count(*) as n')->pluck('n', 'kind')->map(static fn (mixed $n): int => (int) $n)->all(),
-            ];
+            $counted[$id] = $counts->of($id, $today[$id]->toDateString());
         }
 
         $unread = $this->readings->waitingIn(array_filter(
@@ -257,10 +247,11 @@ class ComplianceRegisterController extends Controller
 
         // A paper that may name somebody is shown by its number to whoever may not read the name.
         $mention = $this->papers->mentions([$document], $reader)[0] ?? null;
-        $people = RecordDisclosure::visibleTo($reader)->people;
+        $may = RecordDisclosure::visibleTo($reader);
+        $people = $may->people;
         $first = [
             'legal_document_id' => (int) $document->id,
-            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $people) : [],
+            'fields' => $people ? $this->readings->toBeginWith($document, $kind, $may) : [],
         ];
 
         return response()->json(['data' => [
@@ -444,7 +435,7 @@ class ComplianceRegisterController extends Controller
                 'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
-                'from_its_paper' => $this->fromItsPaper($record, $records->people),
+                'from_its_paper' => $this->fromItsPaper($record, $records),
                 'may' => $this->openMoves($record),
                 // Who was asked to review it, by when, and whether they did.
                 'work' => WorkAbout::of($record, $reader),
@@ -465,11 +456,12 @@ class ComplianceRegisterController extends Controller
      * What was read in the paper this entry rests on, beside what the entry says.
      *
      * The words of a paper, and what was read out of them, are for whoever may read the names in
-     * them. Anybody else is told how much waits, and not what.
+     * them, and an amount for whoever may see the money as well. Anybody else is told how much waits,
+     * and not what.
      *
      * @return array<string, mixed>|null
      */
-    private function fromItsPaper(ComplianceRecord $record, bool $people): ?array
+    private function fromItsPaper(ComplianceRecord $record, RecordDisclosure $may): ?array
     {
         $kind = $record->definition();
 
@@ -479,12 +471,14 @@ class ComplianceRegisterController extends Controller
         }
 
         $readings = $this->readings->of($record);
+        $shown = array_filter($readings, static fn (PaperReading $one): bool => $may->people && (! $one->money || $may->moneyInPapers));
 
         return [
             'read' => $this->readings->wereRead($record),
-            'withheld' => ! $people,
+            'withheld' => ! $may->people,
+            'amounts_withheld' => $may->people ? count($readings) - count($shown) : 0,
             'waiting' => PaperReadings::waiting($readings),
-            'readings' => $people ? array_map(static fn (PaperReading $one): array => $one->toArray($kind), $readings) : [],
+            'readings' => array_values(array_map(static fn (PaperReading $one): array => $one->toArray($kind), $shown)),
         ];
     }
 

@@ -123,15 +123,16 @@ final class ScenarioRun
     /**
      * One of an entity's own figures over the window a rule measures, before the scenario and after.
      *
+     * @param  array{country?: string|null, state?: string|null}  $there  where it is counted, if it is of one place
      * @return array{before: Metric, after: Metric, untaxed: bool}|null
      */
-    public function over(LegalEntity $entity, string $figure, string $window): ?array
+    public function over(LegalEntity $entity, string $figure, string $window, array $there = []): ?array
     {
         if ($this->restated === null) {
             return null;
         }
 
-        $at = ($this->restated)($entity, $figure, $window);
+        $at = ($this->restated)($entity, $figure, $window, $there);
 
         if ($at['untaxed']) {
             $this->takeAs(

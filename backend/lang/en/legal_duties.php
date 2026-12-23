@@ -40,6 +40,7 @@ return [
     'closed' => [
         'did_not_happen' => 'The record it began with was replaced or taken back.',
         'other_periods' => 'Its return is asked for in other periods now.',
+        'not_asked_then' => 'By the law and the records as they stand now, it was not asked for then.',
     ],
 
     // Where the period of a return comes from, when it is not from the rule.

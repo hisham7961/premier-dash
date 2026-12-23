@@ -105,6 +105,7 @@ inflates without end, a macro, a page whose type is a lie.
 - `backend/app/Domain/Ai/Attachments/Readers/DocumentReader.php` reads a document with external entities off.
 - `backend/app/Domain/Ai/Attachments/Readers/PdfReader.php` stops a stream that would inflate past its ceiling.
 - `backend/app/Domain/Ai/Attachments/Limits.php` holds the ceilings on size, rows, columns and text.
+- `backend/app/Domain/Ai/Attachments/Scanning/FileScanner.php` is asked before anything is read out of a file, and a file it has not answered about waits. `backend/app/Domain/Ai/Attachments/Scanning/SetAside.php` keeps what it stopped shut for everybody.
 
 **Tests**
 - `AttachmentReaderTest::an_external_entity_in_a_word_document_resolves_to_nothing`
@@ -112,9 +113,12 @@ inflates without end, a macro, a page whose type is a lie.
 - `AttachmentReaderTest::a_csv_is_read_as_rows_and_its_formula_cells_are_counted_not_evaluated`
 - `AttachmentApiTest::a_file_whose_bytes_do_not_match_its_extension_is_refused`
 - `AttachmentApiTest::a_macro_enabled_workbook_is_refused_with_a_reason_that_says_what_to_do`
+- `UploadedFilesAreScannedTest::every_way_a_file_comes_in_is_scanned`
+- `UploadedFilesAreScannedTest::a_file_that_was_not_scanned_is_held_and_is_read_once_it_was`
 
-**What is left.** The files are parsed inside the application and not in a separate process, and
-nothing scans them for malware. A scanner is an outside service, to be chosen by the owner.
+**What is left.** The files are parsed inside the application and not in a separate process. As shipped
+no scanner is connected, and until one is, nothing looks for malware and every screen says so. A scanner
+finds what it knows and nothing else.
 
 ### 5. SSRF
 
@@ -262,6 +266,7 @@ system is made worse.
 - `backend/app/Domain/Odoo/OdooClient.php` tries again only after a fault that passes, and only so often.
 - `backend/app/Domain/Odoo/CircuitBreaker.php` stops calling a system that keeps failing, for each connection by itself.
 - `backend/app/Domain/Approvals/ApprovalGate.php` writes down every attempt at an act outside the platform and lets the approval behind it be used once.
+- `backend/app/Domain/Legal/Outward/OutwardDoor.php` never repeats by itself what may have arrived. Somebody finds out first.
 
 **Tests**
 - `ReadOnlyGuaranteeTest::a_mutating_method_is_refused_before_any_request_is_made`
@@ -270,9 +275,10 @@ system is made worse.
 - `ConnectionRoutingTest::one_accounts_open_circuit_does_not_stop_another_being_read`
 - `ApprovalGateTest::a_repeated_external_attempt_is_written_down_even_though_it_is_refused`
 - `SourceFetcherTest::the_request_is_a_get_and_there_is_no_way_to_make_it_anything_else`
+- `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`
 
-**What is left.** Nothing is filed, paid or sent to an authority from here, so there is no such call
-to repeat. A connector that could would need its own answer to this before it is switched on.
+**What is left.** As shipped nothing is connected that could file, pay or send, so there is no such
+call to repeat. What happens to one was tried with a stand-in, and never with an authority or a bank.
 
 ## A copy of the database, of the disk or of a backup
 

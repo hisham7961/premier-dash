@@ -118,9 +118,11 @@ class _ReportState extends State<_Report> {
   Json get _about => _desk.every ? mapOf(widget.answer['meta']) : _data;
   int get _soon => (mapOf(widget.answer['meta'])['due_soon_days'] as num?)?.toInt() ?? 30;
 
-  String _due(Strings strings, String day) => day == 'overdue'
-      ? strings('legal.duty.pastItsDay')
-      : strings('legal.duty.withinDays', {'days': formatsOf(context).count(_soon)});
+  String _due(Strings strings, String day) => switch (day) {
+    'overdue' => strings('legal.duty.pastItsDay'),
+    'nothing_recorded' => strings('legal.duty.earlier.filter'),
+    _ => strings('legal.duty.withinDays', {'days': formatsOf(context).count(_soon)}),
+  };
 
   Future<void> add() => addDuty(context, _desk);
 
@@ -141,9 +143,9 @@ class _ReportState extends State<_Report> {
     },
   );
 
-  /// The list a figure opens starts further down the page than the figure.
-  void _show(String status) {
-    _narrow({'status': status});
+  /// The list a figure opens starts elsewhere on the page than the figure.
+  void _show(Map<String, String> only) {
+    _narrow(only);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final list = _list.currentContext;
       if (list != null && list.mounted) Scrollable.ensureVisible(list);
@@ -167,7 +169,8 @@ class _ReportState extends State<_Report> {
               ('$topic', strings('legal.topic.$topic'), null),
           ]),
           FormAsk.choice('due', strings('legal.duty.due'), [
-            for (final day in const ['overdue', 'soon']) (day, _due(strings, day), null),
+            for (final day in const ['overdue', 'soon', 'nothing_recorded'])
+              (day, _due(strings, day), null),
           ]),
         ],
       ),
@@ -281,12 +284,16 @@ class _ReportState extends State<_Report> {
                     counted(counts[status]),
                     kind: MetricKind.count,
                     tone: statusTone(context, status),
-                    onTap: (counts[status] as num? ?? 0) == 0 ? null : () => _show(status),
+                    onTap: (counts[status] as num? ?? 0) == 0
+                        ? null
+                        : () => _show({'status': status}),
                   ),
             ],
           ),
           _duties_(strings),
         ],
+        if (mapOrNull(_data['earlier']) case final earlier?)
+          _Earlier(earlier, onShow: () => _show({'due': 'nothing_recorded'})),
         if (missing.isNotEmpty)
           MissingPieces(
             missing,
@@ -305,6 +312,8 @@ class _ReportState extends State<_Report> {
   /// The share shown to be met, and what it leaves out.
   Widget _share(BuildContext context, Strings strings, Metric score, Json counts, Json uncovered) {
     int of(String key) => (counts[key] as num?)?.toInt() ?? 0;
+    // What nothing is recorded about since an earlier period is in neither part of the share.
+    final measured = of('applicable') - of('nothing_recorded');
     final noRule = (uncovered['subjects_uncovered'] as num?)?.toInt() ?? 0;
     final formats = formatsOf(context);
 
@@ -314,8 +323,8 @@ class _ReportState extends State<_Report> {
       kind: MetricKind.percent,
       scope: [
         for (final line in [
-          if (of('applicable') > 0)
-            strings.plural('legal.duty.metOf', of('applicable'), {
+          if (measured > 0)
+            strings.plural('legal.duty.metOf', measured, {
               'met': isolated(formats.count(of('compliant'))),
             }),
           if (of('not_applicable') > 0)
@@ -358,13 +367,17 @@ class _ReportState extends State<_Report> {
     ],
   );
 
-  Widget _noneMatch(Strings strings) =>
-      StateBlock(state: LoadState.empty, body: strings('legal.duty.noneMatch'));
+  /// What earlier periods asked for is left out of the list until somebody asks for it: [others].
+  Widget _noneMatch(Strings strings, {required bool others}) => StateBlock(
+    state: LoadState.empty,
+    body: strings(others ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'),
+  );
 
   /// The duties of several companies, each judged by the day it is where its company is.
   Widget _pages(Strings strings, Json answer) {
+    final companies = rowsOf(mapOf(answer['meta'])['companies']);
     final days = {
-      for (final company in rowsOf(mapOf(answer['meta'])['companies']))
+      for (final company in companies)
         company['legal_entity_id']: mapOf(company['counts'])['today'],
     };
 
@@ -377,7 +390,12 @@ class _ReportState extends State<_Report> {
         today: '${days[row['legal_entity_id']]}',
         onTap: () => _open(row),
       ),
-      empty: _noneMatch(strings),
+      empty: _noneMatch(
+        strings,
+        others:
+            _filters.isEmpty &&
+            companies.any((company) => _count(mapOf(company['counts']), 'nothing_recorded') > 0),
+      ),
     );
   }
 
@@ -385,9 +403,12 @@ class _ReportState extends State<_Report> {
     final rows = rowsOf(data['rows']);
     final total = (data['total'] as num?)?.toInt() ?? rows.length;
     if (rows.isEmpty) {
+      final others =
+          _filters.isEmpty && (mapOf(data['counts'])['nothing_recorded'] as num? ?? 0) > 0;
+
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-        child: _noneMatch(strings),
+        child: _noneMatch(strings, others: others),
       );
     }
 
@@ -409,6 +430,66 @@ class _ReportState extends State<_Report> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// How far back somebody looked for what earlier periods asked for, and what came of it.
+///
+/// Nothing recorded is neither done nor missed, and what nobody can tell of then is counted beside it.
+class _Earlier extends StatelessWidget {
+  const _Earlier(this.earlier, {required this.onShow});
+
+  final Json earlier;
+  final VoidCallback onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final formats = formatsOf(context);
+    final gaps = rowsOf(earlier['gaps']);
+    int of(String key) => (earlier[key] as num?)?.toInt() ?? 0;
+    final untold = of('nothing_recorded');
+    final couldNotTell = of('could_not_tell');
+
+    return SectionCard(
+      title: strings('legal.duty.earlier.title'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          ProseText(switch (earlier['state']) {
+            'looked' => strings('legal.duty.earlier.looked', {
+              'on': isolated(formats.date(earlier['looked_at'] as String?)),
+              'from': isolated(formats.date(earlier['from'] as String?)),
+            }),
+            'failed' => strings('legal.duty.earlier.failed'),
+            _ => strings('legal.duty.earlier.notYet'),
+          }, style: text.bodySmall),
+          if (untold > 0) ...[
+            ProseText(
+              strings.plural('legal.duty.earlier.recorded', untold),
+              style: text.titleSmall,
+            ),
+            ProseText(strings('legal.duty.earlier.means'), style: text.bodyMedium),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(onPressed: onShow, child: Text(strings('legal.duty.earlier.show'))),
+            ),
+          ] else if (earlier['state'] == 'looked')
+            ProseText(strings('legal.duty.earlier.none'), style: text.bodyMedium),
+          if (gaps.isNotEmpty) ...[
+            ProseText(
+              couldNotTell > 0
+                  ? strings.plural('legal.duty.earlier.couldNotTell', couldNotTell)
+                  : strings('legal.duty.earlier.notLookedAt'),
+              style: text.titleSmall,
+            ),
+            for (final gap in gaps) ProseText(saidOf(strings, gap) ?? '', style: text.bodyMedium),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -33,9 +33,10 @@ class RecheckFiling implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public int $timeout = 300;
 
+    /** @param  ?int  $companyId  null where the books are the entity's own */
     public function __construct(
         public readonly int $filingId,
-        public readonly int $companyId,
+        public readonly ?int $companyId,
         public readonly int $legalEntityId,
     ) {
         $this->onQueue('legal');
@@ -55,13 +56,15 @@ class RecheckFiling implements LegalWork, ShouldBeUnique, ShouldQueue
     {
         // The queue runs as nobody. The company and the entity are the filing's own, and they are
         // the only ones this looks at.
-        $companies->runOver([$this->companyId], fn () => $entities->runOnly($this->legalEntityId, function () use ($register): void {
+        $look = fn () => $entities->runOnly($this->legalEntityId, function () use ($register): void {
             $filing = LegalFiling::query()->with(['form', 'company', 'legalEntity'])->find($this->filingId);
 
             if ($filing instanceof LegalFiling) {
                 $register->lapse($filing);
             }
-        }));
+        });
+
+        $this->companyId === null ? $look() : $companies->runOver([$this->companyId], $look);
     }
 
     /** The filing still says so itself the moment somebody opens it. Only the register may be behind. */

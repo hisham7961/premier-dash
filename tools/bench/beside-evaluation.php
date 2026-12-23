@@ -43,7 +43,7 @@ $app->make(Kernel::class)->bootstrap();
 const USUAL = 'dashboard (year),sales (year),finance (year),query: revenue by month,query: product × month,report: invoices,report: financial summary,'
     .'customers (page 1),global search: "marina",orders (page 100),invoices (overdue),ledger: entry lines,cash flow (30 days),scope: every company';
 
-$options = ['database' => 'premier_bench', 'runs' => 5, 'cases' => USUAL, 'slower' => 25, 'workers' => 0, 'json' => ''];
+$options = ['database' => 'premier_bench', 'runs' => 3, 'cases' => USUAL, 'slower' => 25, 'workers' => 0, 'json' => ''];
 
 foreach (array_slice($argv, 1) as $argument) {
     if (! preg_match('/^--([a-z]+)=(.+)$/', $argument, $matches) || ! array_key_exists($matches[1], $options)) {

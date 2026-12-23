@@ -45,6 +45,7 @@ final class DatedNotices
     public const TOLD = [
         'duty:falls_due' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_OBLIGATION_OVERDUE],
         'risk:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        'risk:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'case:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         // A hearing that is over is not something anybody failed to do.
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
@@ -141,7 +142,9 @@ final class DatedNotices
         $told = self::TOLD[$entry->kind.':'.$entry->moment] ?? null;
 
         // Done, as somebody recorded it. Whether anything shows it is the evidence register's question.
-        if ($told === null || $entry->on === null || $entry->handedIn) {
+        // And what nothing is recorded about since an earlier period is one matter for the company,
+        // told of with the look that found it and not once for each day.
+        if ($told === null || $entry->on === null || $entry->handedIn || $entry->untold) {
             return null;
         }
 

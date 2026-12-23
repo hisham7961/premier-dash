@@ -621,6 +621,12 @@
    "string": "Id",
    "type": "integer"
   },
+  "is_downpayment": {
+   "required": false,
+   "store": true,
+   "string": "Is Downpayment",
+   "type": "boolean"
+  },
   "journal_id": {
    "required": false,
    "store": true,
@@ -2059,6 +2065,12 @@
    "store": true,
    "string": "Id",
    "type": "integer"
+  },
+  "is_downpayment": {
+   "required": false,
+   "store": true,
+   "string": "Is a down payment",
+   "type": "boolean"
   },
   "margin": {
    "required": false,

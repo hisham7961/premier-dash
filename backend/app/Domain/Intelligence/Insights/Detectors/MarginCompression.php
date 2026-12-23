@@ -109,11 +109,12 @@ final class MarginCompression implements Detector
                     .'ledger\'s — recalculated '
                     .'from revenue and cost totals for each period, not averaged from line margins, '
                     .'and compared in percentage points. Reported at a movement of '.self::POINTS
-                    .' points or more. See docs/v2/PROFIT.md for how this differs from the '
-                    .'dashboard\'s margin.',
+                    .' points or more. The dashboard\'s margin is another figure, read from the '
+                    .'posted entries.',
                 'ar' => 'هامش الربح على سطور المبيعات المؤكّدة لا على دفتر الأستاذ؛ يُعاد حسابه من '
                     .'إجمالي الإيراد والتكلفة لكل فترة، لا من متوسط هوامش السطور، ويُقارَن بالنقاط '
-                    .'المئوية. يُعرض عند حركة '.Figures::inline((string) self::POINTS).' نقطة فأكثر.',
+                    .'المئوية. يُعرض عند حركة '.Figures::inline((string) self::POINTS).' نقطة فأكثر. '
+                    .'وهامش لوحة المعلومات رقم آخر، يُقرأ من القيود المرحّلة.',
             ],
             direction: $fell ? Insight::DOWN : Insight::UP,
             companyIds: $context->companyIds,
@@ -128,9 +129,9 @@ final class MarginCompression implements Detector
             limitations: [
                 [
                     'en' => 'Measured on confirmed sales lines at ordered quantities, not on the '
-                        .'ledger. The dashboard\'s own margin can differ; see docs/v2/PROFIT.md.',
+                        .'ledger. The dashboard\'s own margin is read from the posted entries and can differ.',
                     'ar' => 'مقيس على سطور المبيعات المؤكّدة بالكميات المطلوبة لا على دفتر الأستاذ. '
-                        .'وقد يختلف هامش لوحة المعلومات نفسها؛ انظر docs/v2/PROFIT.md.',
+                        .'وهامش لوحة المعلومات نفسها يُقرأ من القيود المرحّلة وقد يختلف.',
                 ],
                 [
                     'en' => 'Lines with no recorded cost sit outside both halves of the ratio, so a '

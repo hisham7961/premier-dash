@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\Documents\Reading\Passages;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Products\ProductCaseInTheOpen;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
@@ -20,7 +21,7 @@ use App\Models\Scopes\PrivilegeScope;
  * Whether each paragraph of a reply rests on something, and whether that something says it.
  *
  * A paragraph names what it rests on: a passage of a document, a document as a whole, the record of
- * the letter being answered, or a rule. This looks. The passage has to be in the document, the rule
+ * the letter being answered or of the case the letter is about, or a rule. This looks. The passage has to be in the document, the rule
  * has to be in force, and every figure in the paragraph has to be a figure of what it cites. Where
  * that fails the paragraph is kept and marked, because an owner may well state something no file
  * shows, and whoever approves the letter has to see which sentences those are.
@@ -48,8 +49,11 @@ final class StatementSupport
 
     public const RULE = 'rule';
 
+    /** The report of harm or the recall the letter is about, as everybody who may open it reads it. */
+    public const ABOUT = 'case';
+
     /** @var list<string> */
-    public const SOURCES = [self::DOCUMENT, self::LETTER, self::RULE];
+    public const SOURCES = [self::DOCUMENT, self::LETTER, self::RULE, self::ABOUT];
 
     public const NO_SOURCE = 'no_source';
 
@@ -214,6 +218,7 @@ final class StatementSupport
                 self::DOCUMENT => $this->document($reply, $source),
                 self::LETTER => $this->letter($reply),
                 self::RULE => $this->rule($reply, (int) ($source['rule_version_id'] ?? 0)),
+                self::ABOUT => $this->aboutACase($reply),
                 default => 'unknown:source',
             };
 
@@ -332,6 +337,18 @@ final class StatementSupport
             ],
             [(string) $rule->title, (string) $rule->titleIn('ar'), (string) json_encode($version->outcome, JSON_UNESCAPED_UNICODE)],
             $inForce ? null : self::RULE_NOT_IN_FORCE,
+        ];
+    }
+
+    /** @return array{0: array<string, mixed>, 1: list<string>, 2: ?string}|string */
+    private function aboutACase(LegalCorrespondence $letter): array|string
+    {
+        $case = $letter->recall ?? $letter->adverseEvent;
+
+        return $case === null ? 'unknown:case' : [
+            ['kind' => self::ABOUT, 'record_id' => (int) $case->id, 'reference' => (string) $case->reference],
+            ProductCaseInTheOpen::saidOf($case),
+            null,
         ];
     }
 

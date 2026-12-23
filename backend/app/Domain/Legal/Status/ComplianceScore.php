@@ -46,7 +46,7 @@ final class ComplianceScore
     {
         $counts = [
             'total' => 0, 'applicable' => 0, 'does_not_apply' => 0, 'applicability_unknown' => 0,
-            'uncovered' => 0, ...array_fill_keys(LegalObligation::STATUSES, 0),
+            'uncovered' => 0, 'nothing_recorded' => 0, ...array_fill_keys(LegalObligation::STATUSES, 0),
         ];
 
         foreach ($rows as $row) {
@@ -62,6 +62,10 @@ final class ComplianceScore
 
             if ($row->applicability === 'yes' && in_array($row->status_because, StatusJudgement::UNCOVERED, true)) {
                 $counts['uncovered'] += $tally;
+            }
+
+            if ($row->status_because === StatusJudgement::NOTHING_RECORDED && $row->compliance_status === LegalObligation::UNKNOWN) {
+                $counts['nothing_recorded'] += $tally;
             }
         }
 
@@ -91,13 +95,19 @@ final class ComplianceScore
             );
         }
 
-        $denominator = $counts['applicable'];
+        $denominator = self::measured($counts);
         $undecided = $counts['applicability_unknown'];
 
         if ($denominator === 0) {
+            $why = static fn (string $locale): ?string => match (true) {
+                $counts['nothing_recorded'] > 0 => self::said('nothing_recorded', $locale, $counts['nothing_recorded']),
+                $undecided > 0 => self::said('none_known', $locale, $undecided),
+                default => null,
+            };
+
             return Metric::unavailable(
                 Unavailable::NO_OBLIGATIONS_ON_RECORD,
-                $undecided > 0 ? self::said('none_known', 'en', $undecided) : null,
+                $why('en'),
                 [
                     'jurisdictions_covered' => $covered,
                     'obligations_on_record' => $counts['total'],
@@ -105,7 +115,7 @@ final class ComplianceScore
                     'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
                     'method' => self::method($counts, $covered, $uncovered),
                 ],
-                $undecided > 0 ? self::said('none_known', 'ar', $undecided) : null,
+                $why('ar'),
             );
         }
 
@@ -119,8 +129,10 @@ final class ComplianceScore
             'denominator' => $denominator,
             'numerator_is' => 'duties with accepted evidence that they were met',
             'numerator_is_ar' => 'التزامات عليها دليل مقبول بالوفاء بها',
-            'denominator_is' => 'duties that apply, including those whose rule nobody stands behind',
-            'denominator_is_ar' => 'الالتزامات المنطبقة، ومنها ما يقوم على قاعدة غير معتمدة',
+            'denominator_is' => 'duties that apply, including those whose rule nobody stands behind'
+                .($counts['nothing_recorded'] > 0 ? ' and without those of earlier periods that nothing is recorded about' : ''),
+            'denominator_is_ar' => 'الالتزامات المنطبقة، ومنها ما يقوم على قاعدة غير معتمدة'
+                .($counts['nothing_recorded'] > 0 ? '، دون التزامات الفترات السابقة التي لا يوجد شيء مسجَّل عنها' : ''),
             'excluded_applicability_unknown' => $undecided,
             'excluded_not_applicable' => $counts['does_not_apply'],
             'uncovered' => $counts['uncovered'],
@@ -162,20 +174,34 @@ final class ComplianceScore
     {
         return [
             'weights' => null,
-            'denominator' => $counts['applicable'],
+            'denominator' => self::measured($counts),
             'coverage' => ['jurisdictions_covered' => $covered, 'jurisdictions_without_rules' => $uncovered],
             'exclusions' => [
                 'not_applicable' => $counts['does_not_apply'],
                 'could_not_be_decided' => $counts['applicability_unknown'],
+                'nothing_recorded' => $counts['nothing_recorded'],
             ],
             'unknown_count' => $counts[LegalObligation::UNKNOWN],
             'how_this_was_measured' => [
                 'en' => 'Duties with accepted evidence that they were met, divided by all the duties that apply. '
-                    .'Every duty counts the same. What could not be decided is left out and counted beside it.',
+                    .'Every duty counts the same. What could not be decided is left out and counted beside it, and so is '
+                    .'a duty of an earlier period that nothing is recorded about.',
                 'ar' => 'عدد الالتزامات التي عليها دليل مقبول بالوفاء بها، مقسومًا على كل الالتزامات المنطبقة. '
-                    .'لكل التزام الوزن نفسه، وما تعذّر البتّ فيه يبقى خارج النسبة ويُذكر عدده بجانبها.',
+                    .'لكل التزام الوزن نفسه، وما تعذّر البتّ فيه يبقى خارج النسبة ويُذكر عدده بجانبها، وكذلك التزام فترة '
+                    .'سابقة لا يوجد شيء مسجَّل عنه.',
             ],
         ];
+    }
+
+    /**
+     * The duties the share is about. One of an earlier period that nobody has said a word about was not
+     * let pass here, so it does not pull the share down, and it is not met either.
+     *
+     * @param  array<string, int>  $counts
+     */
+    private static function measured(array $counts): int
+    {
+        return $counts['applicable'] - $counts['nothing_recorded'];
     }
 
     /**
@@ -190,6 +216,7 @@ final class ComplianceScore
             'no_rules_here' => $uncovered,
             'undecided' => $counts['applicability_unknown'],
             'nobody_stands_behind' => $counts['uncovered'],
+            'nothing_recorded' => $counts['nothing_recorded'],
         ]);
     }
 

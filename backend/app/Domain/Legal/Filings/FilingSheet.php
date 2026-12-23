@@ -33,7 +33,13 @@ final class FilingSheet
             ? 'الإصدار '.$filing->version.' من هذا الإقرار، ويحل محلّ الإصدار الذي قبله. السبب: '.$filing->amendment_reason
             : 'Version '.$filing->version.' of this filing. It replaces the version before it, because: '.$filing->amendment_reason];
 
-        return [...$sheet, 'notes' => [FilingReadiness::disclaimer()[$arabic ? 'ar' : 'en'], ...$versions, ...$sheet['notes']]];
+        // A form has a column to say it in. A statement has none, so it is said above its lines.
+        $typed = $content->draft === null ? [] : array_filter($content->lines, static fn (FilingLine $line): bool => $line->mayBeTyped && $line->isFilled());
+        $byHand = $typed === [] ? [] : [(string) __('legal_books.returns.typed_lines', [
+            'lines' => implode($arabic ? '، ' : ', ', array_map(static fn (FilingLine $line): string => $arabic ? $line->labelAr : $line->label, $typed)),
+        ], $locale)];
+
+        return [...$sheet, 'notes' => [FilingReadiness::disclaimer()[$arabic ? 'ar' : 'en'], ...$versions, ...$byHand, ...$sheet['notes']]];
     }
 
     /**

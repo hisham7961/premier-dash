@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -49,8 +50,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
             'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
         ],
-        'What an authority published to file with: its forms, its taxonomies and its address' => [
-            'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
+        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds'],
+        'What an authority published to file with: its forms, how their files are laid out, its taxonomies and its address' => [
+            'legal_form_definitions', 'legal_form_layouts', 'legal_form_layout_files', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],
         'That a published text has changed, and what was made of it. Whom it touches is on rows of their own' => [
             'legal_source_changes', 'legal_change_recommendations', 'legal_change_suggestions', 'legal_evidence_requests',
@@ -259,6 +261,21 @@ final class EveryTableIsIsolatedTest extends TestCase
                 /** @var Model $instance */
                 $instance = new $model;
                 $shared = method_exists($instance, 'companyColumnIsNullable') && $instance->companyColumnIsNullable();
+
+                // Of an Odoo company or of the own books of a legal entity that has none. Such a row is not
+                // shared: it always names the one or the other, and is read by whoever holds that one.
+                if (in_array(KeptOverOneBook::class, class_uses_recursive($model), true)) {
+                    self::assertFalse($shared, $table.' is kept over one set of books and shared with nobody');
+                    self::assertTrue($has['company_id'] ?? null, $table.' may be of a company that is not on Odoo and has no room for it');
+                    self::assertTrue(
+                        ($has['legal_entity_id'] ?? true) === false
+                        || str_contains(implode(' ', $this->checksOf($table)), 'num_nonnulls(company_id, legal_entity_id) = 1'),
+                        $table.' takes a row that names neither a company nor an entity',
+                    );
+
+                    continue;
+                }
+
                 self::assertSame($shared, $has['company_id'] ?? null, $table.' and its model disagree about whether a row may have no company');
                 self::assertTrue(! $shared || ($has['odoo_connection_id'] ?? true) === false, $table.' shares rows and cannot say between whom');
 

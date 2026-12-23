@@ -5,6 +5,7 @@ import ActDialog from '../ActDialog.vue';
 import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
+import { figureTyped } from '../../../lib/compliance.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -19,8 +20,8 @@ const emit = defineEmits(['close', 'corrected']);
 const { t } = useI18n();
 
 const typed = ref({});
-/** Which of a value's parts a person writes: a number, a day, a name, or a period in its three parts. */
-const part = computed(() => ['date', 'days', 'number', 'name'].find((name) => props.row?.value?.[name] !== undefined) ?? 'number');
+/** Which of a value's parts a person writes: a number, a day, a name, a period in its three parts, or an amount with its currency. */
+const part = computed(() => ['date', 'days', 'amount', 'number', 'name'].find((name) => props.row?.value?.[name] !== undefined) ?? 'number');
 const ready = computed(() => String(typed.value[part.value] ?? '').trim() !== '');
 
 watch(() => props.row, (row) => {
@@ -31,10 +32,13 @@ const DAY_TYPES = ['calendar', 'working', 'unstated'];
 const STARTS = ['receipt', 'issue', 'unstated'];
 const listed = (keys, family) => keys.map((key) => ({ value: key, label: t(`legal.document.${family}.${key}`) }));
 
+const written = (name) => String(typed.value[name] ?? '').trim();
+
 function done() {
-    emit('corrected', part.value === 'days'
-        ? { days: Number(typed.value.days), day_type: typed.value.day_type, runs_from: typed.value.runs_from }
-        : { [part.value]: String(typed.value[part.value]).trim() });
+    if (part.value === 'days') return emit('corrected', { days: Number(typed.value.days), day_type: typed.value.day_type, runs_from: typed.value.runs_from });
+    if (part.value === 'amount') return emit('corrected', { amount: figureTyped(typed.value.amount), currency: written('currency').toUpperCase() });
+
+    return emit('corrected', { [part.value]: written(part.value) });
 }
 </script>
 
@@ -66,6 +70,12 @@ function done() {
           <UiSelect id="correct-from" v-model="typed.runs_from" :options="listed(STARTS, 'runsFrom')" />
         </UiField>
       </template>
+      <UiField v-else-if="part === 'amount'" :label="t('legal.document.values.shouldBe')" for-id="correct-amount">
+        <div class="money">
+          <UiInput id="correct-amount" v-model="typed.amount" inputmode="decimal" numeric />
+          <UiInput v-model="typed.currency" dir="ltr" maxlength="3" :aria-label="t('legal.frame.currency')" />
+        </div>
+      </UiField>
       <UiField v-else :label="t('legal.document.values.shouldBe')" for-id="correct-value">
         <UiInput id="correct-value" v-model="typed[part]" :type="part === 'date' ? 'date' : 'text'" dir="auto" />
       </UiField>
@@ -76,4 +86,5 @@ function done() {
 <style scoped>
 .as { display: grid; gap: 2px; margin: 0; font-size: 13.5px; color: var(--text-muted); }
 .as bdi { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.money { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: 8px; }
 </style>

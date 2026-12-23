@@ -25,6 +25,8 @@ use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
+use App\Models\ExpansionStudy;
+use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
 use App\Models\LegalAdviceRequest;
@@ -40,6 +42,7 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGuardrailDecision;
@@ -54,12 +57,14 @@ use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
@@ -72,9 +77,13 @@ use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
 use App\Models\ProductRecallText;
+use App\Models\RelatedParty;
+use App\Models\Task;
+use App\Models\TaxTreaty;
 use App\Models\TaxTreatyVersion;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
+use App\Models\UserLegalEntityAccess;
 use App\Models\WhatIfScenario;
 use Illuminate\Database\Eloquent\Model;
 
@@ -93,6 +102,8 @@ final class RecordPage
         // Not of this centre. What is asked for a group waits where every other decision waits.
         ConsolidationGroup::class => '/finance/consolidation/',
         CountryPack::class => '/legal/rules/packs/',
+        ExpansionStudy::class => '/legal/expansion/',
+        IntercompanyArrangement::class => '/legal/cross-border/agreements/',
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
@@ -114,6 +125,7 @@ final class RecordPage
         ProductAdverseEvent::class => '/legal/products/reports/',
         ProductComplianceProfile::class => '/legal/products/files/',
         ProductRecall::class => '/legal/products/recalls/',
+        RelatedParty::class => '/legal/cross-border/related-parties/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
         WhatIfScenario::class => '/legal/simulator/',
         // Not a legal record. A decision is asked about it as about the rest, and it is read where it is given.
@@ -128,8 +140,10 @@ final class RecordPage
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
+        LegalRiskFine::class => ['legal_risk_id', LegalRisk::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
+        LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
@@ -193,6 +207,8 @@ final class RecordPage
                 : self::PAGES[BooksAuditFinding::class].$record->books_audit_finding_id,
             // What passes between a business and its adviser is read with the engagement it was under.
             $record instanceof LegalAdviceReview, $record instanceof LegalAdviceRequest => self::engagement((int) $record->legal_entity_id, (int) $record->engagement_id),
+            // A colleague is let in the same way, and has no page for it.
+            $record instanceof UserLegalEntityAccess => $record->isAnEngagement() ? self::engagement((int) $record->legal_entity_id, (int) $record->id) : null,
             // A rule says nothing until a version of it does, so it is read with its pack.
             $record instanceof LegalRule => self::PAGES[CountryPack::class].$record->country_pack_id.'?rule='.$record->id,
             $record instanceof CountryPackVersion => self::PAGES[CountryPack::class].$record->country_pack_id.'?version='.$record->id,
@@ -203,9 +219,14 @@ final class RecordPage
             $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
             $record instanceof LegalOutwardAttempt => '/legal/approvals/outside?attempt='.$record->id,
             $record instanceof LegalOutwardOutcome => '/legal/approvals/outside?outcome='.$record->id,
+            // Every treaty is on one page, and this one is open on it.
+            $record instanceof TaxTreaty => '/legal/cross-border/treaties?treaty='.$record->id,
+            // Work has no page of its own. It is found on the list of whoever holds it.
+            $record instanceof Task => '/legal/inbox?task='.$record->id,
             // Kept at a desk, so the phone opens the filings that use them.
             $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
             $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,
+            $record instanceof LegalFormLayout => '/legal/filings/layouts/'.$record->id,
             $record instanceof ComplianceControl => DueItem::page(ComplianceModuleRegistry::INTERNAL_CONTROLS, DueItem::CONTROL_TEST, (int) $record->id),
             $record instanceof ComplianceNotice => self::about($record->record),
             $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)

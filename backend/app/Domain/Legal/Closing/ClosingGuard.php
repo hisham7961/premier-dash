@@ -37,7 +37,7 @@ final readonly class ClosingGuard
      */
     public function problemsWriting(ClosingPeriod $period, ?User $worker = null): array
     {
-        if (! $this->companies->isGranted((int) $period->company_id)) {
+        if (! $period->book()->isHeld()) {
             return ['unknown:company'];
         }
 
@@ -112,6 +112,7 @@ final readonly class ClosingGuard
 
         DB::table('legal_closing_periods')
             ->where('company_id', $period->company_id)
+            ->where('legal_entity_id', $period->legal_entity_id)
             ->where('id', $period->id)
             ->whereRaw('not prepared_by @> to_jsonb(?::bigint)', [$person])
             ->update(['prepared_by' => DB::raw("prepared_by || to_jsonb({$person}::bigint)")]);

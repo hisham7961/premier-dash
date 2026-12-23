@@ -27,6 +27,7 @@ final class EncryptedInTransitTest extends TestCase
      */
     private const OPENS_A_CONNECTION = [
         'Domain/Access/FederatedToken.php' => 'two addresses written in the class',
+        'Domain/Ai/Attachments/Scanning/ClamAvScanner.php' => 'its language has no encryption, so a private network alone: PrivateHostTest::a_file_is_not_sent_to_a_scanner_outside_a_private_network',
         'Domain/Ai/Control/GatewayProbe.php' => 'the assistant\'s own gateway, which AiGateway allows on a private network alone',
         'Domain/Ai/Gateway/AiChat.php' => 'the same gateway, asked of AiGateway before every call',
         'Domain/Ai/Gateway/AiTranscribe.php' => 'the same gateway, asked of AiGateway before every call',
@@ -54,6 +55,7 @@ final class EncryptedInTransitTest extends TestCase
         'http://www.xbrl.org/2003/arcrole/summation-item', 'http://www.xbrl.org/2003/instance',
         'http://www.xbrl.org/2003/iso4217', 'http://www.xbrl.org/2003/linkbase',
         'http://www.xbrl.org/2013/inlineXBRL',
+        'http://xbrl.org/2005/xbrldt', 'http://xbrl.org/2006/xbrldi', 'http://xbrl.org/int/dim/arcrole/',
     ];
 
     /** @return array<string, array{string, string|null, bool|null}> */

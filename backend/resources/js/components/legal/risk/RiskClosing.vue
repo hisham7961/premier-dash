@@ -3,7 +3,8 @@
  * Whether a risk is over: asked by one person, agreed by another, and then closed.
  *
  * What the second person agrees to is the evidence as it stood. When it has moved since, the answer
- * no longer covers it and the page says so instead of offering to close.
+ * no longer covers it and the page says so instead of offering to close. Whoever took a confirmed breach
+ * out of what is critical neither asks for its closing nor closes it.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
@@ -52,8 +53,9 @@ const sentence = computed(() => {
     return t('legal.risk.closingWords.notAsked');
 });
 
-const mayAsk = computed(() => props.mayWrite && (['not_asked', 'refused', 'lapsed'].includes(closure.value.state) || closure.value.moved !== null) && closure.value.state !== 'closed');
-const mayClose = computed(() => props.mayWrite && closure.value.state === 'approved' && closure.value.moved === null);
+const isYours = computed(() => props.mayWrite && !closure.value.you_lowered_it);
+const mayAsk = computed(() => isYours.value && (['not_asked', 'refused', 'lapsed'].includes(closure.value.state) || closure.value.moved !== null) && closure.value.state !== 'closed');
+const mayClose = computed(() => isYours.value && closure.value.state === 'approved' && closure.value.moved === null);
 const mayAnswer = computed(() => closure.value.may_decide && closure.value.state === 'waiting' && closure.value.moved === null);
 
 const fields = computed(() => [
@@ -74,6 +76,7 @@ const close = () => act(() => api.close(props.risk.legal_entity_id, props.risk.i
     <p v-if="closure.decision_note" class="closing__state">{{ t('legal.risk.closingWords.answered', { note: closure.decision_note }) }}</p>
     <p v-if="closure.moved" class="closing__moved">{{ t(`legal.risk.closingWords.moved.${closure.moved}`) }}</p>
     <p v-if="closure.state === 'waiting' && closure.you_asked && !closure.moved" class="closing__quiet">{{ t('legal.risk.closingWords.yours') }}</p>
+    <p v-if="mayWrite && closure.you_lowered_it && closure.state !== 'closed'" class="closing__quiet">{{ t('legal.risk.closingWords.youLowered') }}</p>
     <p v-if="mayAsk && missing.length > 0" class="closing__quiet">{{ t('legal.risk.closingWords.missing', { documents: formatList(missing, locale) }) }}</p>
 
     <div v-if="mayAsk || mayClose || mayAnswer" class="closing__acts">

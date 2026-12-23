@@ -224,12 +224,14 @@ class _RegisterState extends State<_Register> {
         ),
         notes: (meta, rows) {
           final unscanned = rows.where((row) => row['scan_state'] == 'not_scanned').length;
+          final waiting = rows.where((row) => row['scan_state'] == 'waiting').length;
 
           return [
             if (meta['parties_visible'] == false && rows.any((row) => row['masked'] == true))
               strings('legal.document.namesWithheldWhy'),
             ...leftOut(strings, 'legal.document', meta),
             if (unscanned > 0) strings.plural('legal.document.notScanned', unscanned),
+            if (waiting > 0) strings.plural('legal.document.scanWaits', waiting),
           ];
         },
       ),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality;
 
 use App\Domain\Quality\Checks\DownPaymentInvoiceLines;
+use App\Domain\Quality\Checks\DownPaymentOrderLines;
 use App\Domain\Quality\Checks\DuplicateSourceIdentities;
 use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
@@ -105,6 +106,7 @@ final class QualityRegistry
             // Reported by the owner against a production invoice, after V3.
             'accounting lines mirrored as invoice lines' => NonCommercialInvoiceLines::class,
             'down payments counted as units sold' => DownPaymentInvoiceLines::class,
+            'down payments on orders counted as units' => DownPaymentOrderLines::class,
 
             // The legal records, asked for with the Legal and Compliance Center.
             'legal duties without evidence' => LegalEvidenceCoverage::class,

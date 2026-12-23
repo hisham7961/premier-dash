@@ -41,8 +41,12 @@ class RegistrationLimit {
 
   String? get packVersion => _row['pack_version'] as String?;
 
-  /// The figure the rule measures, as a key of the answer's `meta.figures`.
-  String? get measures => _row['measures'] as String?;
+  /// The figure the rule measures, and the country or the state it is counted in, as the server says it.
+  String? measured(bool arabic) {
+    final name = mapOf(_row['measures_name']);
+
+    return (arabic ? name['ar'] ?? name['en'] : name['en']) as String?;
+  }
 
   /// The window it is measured over, as the rule names it.
   String? get measuredOver => _row['measured_over'] as String?;
@@ -53,6 +57,9 @@ class RegistrationLimit {
   Metric get figure => Metric.from(_row['figure']);
 
   Metric get limit => _amount(_row['amount']);
+
+  /// How many times something was sold, and not what it came to.
+  bool get isANumber => _row['unit'] == 'count';
 
   /// The server says where a limit stands, and from which share of it on it calls it near.
   LimitState get state => !figure.isAvailable
@@ -96,6 +103,12 @@ class RegistrationLimit {
   /// Some of what is measured is missing: the figure is this much or more, and whether the limit was
   /// passed may be unknown.
   bool get atLeast => _row['at_least'] == true && figure.isAvailable;
+
+  /// The most it can be, where somebody can say. What is left is then counted from there.
+  Metric? get upTo => atLeast && _row['up_to'] != null ? _amount(_row['up_to']) : null;
+
+  /// Why there may be more, as the server words it.
+  String? because(bool arabic) => _said('because', arabic);
 
   /// How much of the limit has been used, as a percentage. For a bar and a rounded label; null where
   /// the two were not compared, which is not the same as none of it.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Support\ReadOnce;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -26,11 +27,22 @@ final class LawOfAPlace
      */
     public static function reaching(int $jurisdictionId): array
     {
-        $place = Jurisdiction::query()->find($jurisdictionId);
+        $up = self::upFrom($jurisdictionId);
 
-        return $place === null
-            ? [$jurisdictionId]
-            : array_map(static fn (Jurisdiction $one): int => (int) $one->id, $place->lineage());
+        return $up === [] ? [$jurisdictionId] : array_map(static fn (Jurisdiction $one): int => (int) $one->id, $up);
+    }
+
+    /**
+     * A place and every place above it, the nearest first; none where it is not on record.
+     *
+     * @return list<Jurisdiction>
+     */
+    public static function upFrom(int $jurisdictionId): array
+    {
+        return ReadOnce::of(
+            'up from '.$jurisdictionId,
+            static fn (): array => Jurisdiction::query()->find($jurisdictionId)?->lineage() ?? [],
+        );
     }
 
     /**
