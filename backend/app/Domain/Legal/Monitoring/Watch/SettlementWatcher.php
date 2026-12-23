@@ -41,6 +41,10 @@ final class SettlementWatcher implements Watcher
             $this->unsettled($book, $at, $seen);
         }
 
+        if (($why = $at->whyNoDocuments()) !== null) {
+            $seen->couldNotLook($why);
+        }
+
         foreach ($at->companyIds as $company) {
             $ledger = $this->books->ledger($company, $at->from, $at->to);
 

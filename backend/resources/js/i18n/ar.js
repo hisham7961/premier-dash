@@ -8517,6 +8517,7 @@ export default {
             state: 'كيف انتهى',
             companies: 'الدفاتر التي قرأها',
             noCompanies: 'لا شيء',
+            ownBooks: 'دفاتره الخاصة',
             research: 'البحث المدفوع',
             started: 'بدأ',
             earlier: 'فحوص سابقة',

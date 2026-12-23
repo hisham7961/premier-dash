@@ -8026,6 +8026,7 @@ export default {
             state: 'How it ended',
             companies: 'Books it read',
             noCompanies: 'None',
+            ownBooks: 'Its own books',
             research: 'Paid research',
             started: 'Started',
             earlier: 'Earlier looks',
