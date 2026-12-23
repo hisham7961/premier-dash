@@ -100,6 +100,7 @@ use App\Http\Controllers\Api\V1\Legal\FilingController;
 use App\Http\Controllers\Api\V1\Legal\FilingDecisionController;
 use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\FilingFormController;
+use App\Http\Controllers\Api\V1\Legal\FilingLayoutController;
 use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
 use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
 use App\Http\Controllers\Api\V1\Legal\FormsOfCompanyController;
@@ -3852,6 +3853,28 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::post('{form}/retirement', [FilingFormController::class, 'retire'])
                         ->middleware(['permission:legal.approve_rules', 'reauth'])
                         ->whereNumber('form')->name('retire');
+                });
+
+                Route::prefix('filing-layouts')->name('filing-layouts.')->group(function (): void {
+                    Route::get('/', [FilingLayoutController::class, 'index'])->name('index');
+                    Route::get('{layout}', [FilingLayoutController::class, 'show'])->whereNumber('layout')->name('show');
+                    Route::get('{layout}/preview', [FilingLayoutController::class, 'preview'])->whereNumber('layout')->name('preview');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [FilingLayoutController::class, 'store'])->name('store');
+                        Route::patch('{layout}', [FilingLayoutController::class, 'update'])->whereNumber('layout')->name('update');
+                        Route::delete('{layout}', [FilingLayoutController::class, 'destroy'])->whereNumber('layout')->name('destroy');
+                        Route::post('{layout}/approval', [FilingLayoutController::class, 'requestApproval'])
+                            ->whereNumber('layout')->name('approval.request');
+                        Route::post('{layout}/files', [FilingLayoutController::class, 'upload'])
+                            ->whereNumber('layout')->name('files.store');
+                        Route::delete('{layout}/files/{schema}', [FilingLayoutController::class, 'removeUpload'])
+                            ->whereNumber('layout')->whereNumber('schema')->name('files.destroy');
+                    });
+
+                    Route::post('{layout}/retirement', [FilingLayoutController::class, 'retire'])
+                        ->middleware(['permission:legal.approve_rules', 'reauth'])
+                        ->whereNumber('layout')->name('retire');
                 });
 
                 Route::prefix('taxonomies')->name('taxonomies.')->group(function (): void {
