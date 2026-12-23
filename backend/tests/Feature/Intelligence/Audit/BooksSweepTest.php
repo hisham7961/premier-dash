@@ -130,7 +130,7 @@ final class BooksSweepTest extends AuditTestCase
         foreach (['entries_balance', 'document_references'] as $stopped) {
             self::assertSame(BooksAuditUnit::NOT_CHECKED, $units[$stopped]->state);
             self::assertSame(CheckResult::FAILED, $units[$stopped]->code);
-            self::assertStringNotContainsString('4711', self::written($units[$stopped]->toArray()));
+            self::assertFigureNowhere('4711', $units[$stopped]->toArray());
         }
 
         self::assertSame(BooksAuditUnit::FOUND, $units['payment_status_agreement']->state);

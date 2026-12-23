@@ -216,7 +216,7 @@ final class ClosingSnapshotTest extends TestCase
 
         // And they are not handed what they could not see: only its digest leaves the server.
         $shown = $this->actingAs($narrow)->getJson('/api/v1/legal/approvals/'.$approval->id)->assertOk()->getContent();
-        self::assertStringNotContainsString('9000', (string) $shown);
+        self::assertFigureNowhere('9000', $shown);
         self::assertStringContainsString($whole->payload_digest, (string) $shown);
     }
 
