@@ -24,4 +24,7 @@ interface RecoveryNews
 
     /** What it can end as is told under the name of the state it ended in. */
     public function tell(AccountRecovery $recovery, string $moment): void;
+
+    /** Whether it went out to the person by a way that still reaches them. Null where nothing is kept about it any more. */
+    public function reached(AccountRecovery $recovery): ?PersonTold;
 }
