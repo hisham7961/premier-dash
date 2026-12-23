@@ -10,6 +10,7 @@ use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
@@ -99,7 +100,7 @@ final class LegalRemediationTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $standing = $this->standing->read();
+        $standing = $this->standing->read(taxes: RegistrationDisclosure::visibleTo($context->user));
         $obligations = $this->obligations->read();
         $proposed = $this->remediation->propose($standing, $obligations);
 

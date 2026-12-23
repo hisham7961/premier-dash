@@ -11,6 +11,7 @@ use App\Domain\Ai\Executives\StepAt;
 use App\Domain\Ai\Executives\StepTold;
 use App\Domain\Legal\Officer\OfficerWords;
 use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
 use App\Domain\Legal\Workspace\StandingReading;
 use App\Models\Jurisdiction;
@@ -52,7 +53,9 @@ final readonly class Duties implements ExecutiveStep
 
     public function take(StepAt $at): StepTold
     {
-        $standing = $this->standing->read($at->today);
+        // Kept, and read later by everybody who may read the review, so it says that a registration with a
+        // tax authority ended and never which.
+        $standing = $this->standing->read($at->today, RegistrationDisclosure::visibleTo(null));
         $duties = $this->duties->read((int) $at->run->days_ahead, $at->today);
         $told = (new StepTold('obligations'))->restsOn(array_map(
             static fn (array $duty): ?int => $duty['rule_version']['version_id'] ?? null,
@@ -85,9 +88,10 @@ final readonly class Duties implements ExecutiveStep
             $with = ['place' => self::placeOf($places->get((string) $gap['jurisdiction']))];
 
             if ($gap['gap'] === 'registration_lapsed') {
-                $told->found('registration_lapsed', $with + ['what' => [
-                    'en' => OfficerWords::registration($gap['detail'], 'en'), 'ar' => OfficerWords::registration($gap['detail'], 'ar'),
-                ]], StepTold::OPEN);
+                $told->found('registration_lapsed', $with + ['what' => $gap['detail'] === StandingReading::SOME_TAX
+                    ? array_combine(['en', 'ar'], RegistrationDisclosure::called())
+                    : ['en' => OfficerWords::registration($gap['detail'], 'en'), 'ar' => OfficerWords::registration($gap['detail'], 'ar')],
+                ], StepTold::OPEN);
             } else {
                 $told->found('not_registered', $with + ['what' => self::topic((string) $gap['topic'])], StepTold::OPEN);
             }

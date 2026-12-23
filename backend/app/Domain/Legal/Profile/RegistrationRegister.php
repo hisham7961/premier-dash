@@ -137,6 +137,24 @@ final class RegistrationRegister
     }
 
     /**
+     * What this would write, and what it would write over: everything given for a new one, and for one
+     * on the register only what differs.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{from: array<string, mixed>, to: array<string, mixed>}
+     */
+    public function difference(?LegalEntityRegistration $registration, array $input): array
+    {
+        if ($registration === null) {
+            return ['from' => [], 'to' => ['status' => 'pending', ...$this->tidy($input)]];
+        }
+
+        $moved = self::differences($registration, $this->tidy($input));
+
+        return ['from' => array_map(static fn (array $move): mixed => $move['from'], $moved), 'to' => array_map(static fn (array $move): mixed => $move['to'], $moved)];
+    }
+
+    /**
      * @return array{0: ?LegalEntityRegistration, 1: list<string>}
      */
     public function verify(int $entityId, int $registrationId, Statement $said, User $by): array

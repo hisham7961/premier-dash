@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalBankOpening;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
@@ -29,15 +30,19 @@ use App\Models\User;
  */
 final readonly class EntityTimeline
 {
-    private function __construct(private bool $mayReadParties, private EntityActs $acts) {}
+    private function __construct(private bool $mayReadParties, private EntityActs $acts, private RegistrationDisclosure $taxes) {}
 
     public static function for(?User $reader): self
     {
-        return new self($reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true, EntityActs::for($reader));
+        return new self(
+            $reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true,
+            EntityActs::for($reader),
+            RegistrationDisclosure::visibleTo($reader),
+        );
     }
 
     /**
-     * @return array{events: list<array<string, mixed>>, undated: list<array<string, mixed>>}
+     * @return array{events: list<array<string, mixed>>, undated: list<array<string, mixed>>, taxes_withheld_because: array{en: string, ar: string}|null}
      */
     public function of(LegalEntity $entity): array
     {
@@ -58,6 +63,8 @@ final readonly class EntityTimeline
         return [
             'events' => array_map($drop, $dated),
             'undated' => array_map($drop, array_values(array_filter($events, static fn (array $event): bool => $event['on'] === null))),
+            // An entry here is a day and what began on it, and of a tax registration a reader may have neither.
+            'taxes_withheld_because' => $this->taxes->why((int) $entity->id),
         ];
     }
 
@@ -156,6 +163,10 @@ final readonly class EntityTimeline
         $events = [];
 
         foreach (LegalEntityRegistration::query()->where('legal_entity_id', $entity->id)->where('status', '!=', 'pending')->orderBy('id')->get() as $row) {
+            if (! $this->taxes->opens((int) $entity->id, (string) $row->kind)) {
+                continue;
+            }
+
             $said = ['kind' => $row->kind, 'title' => $row->number, 'titleAr' => $row->number];
             $events[] = $this->event('registration_began', ($row->effective_from ?? $row->registered_on)?->toDateString(), 'registration', (int) $row->id, ...$said, order: 5);
 

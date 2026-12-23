@@ -202,6 +202,7 @@ use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\StatisticsController;
 use App\Http\Controllers\Api\V1\SubscriptionIntelligenceController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
 use App\Http\Middleware\CapabilityIsOn;
@@ -1044,9 +1045,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | and where the owner's own record and Odoo's posting disagree.
         |
         | The settings are behind `tax.view_registrations` besides, and where they disagree with the
-        | books behind `tax.view_exposure` too, because that names amounts. Changing one takes
+        | books behind `tax.view_exposure` too, because that names amounts. Asking for another one takes
         | `tax.manage_settings`, or `tax.manage_registrations` for the registration in it, which the
         | controller asks field by field. All of them can be held for one company and not for another.
+        |
+        | A change waits until somebody else who holds `tax.approve_settings` agrees. They do so here,
+        | because the approvals page is part of the compliance centre and not everybody who works with
+        | tax has that. Saying no and taking it back cost no more than the gate itself asks.
         */
         Route::prefix('tax')->name('tax.')->group(function (): void {
             Route::get('settings', [TaxController::class, 'settings'])
@@ -1059,6 +1064,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::put('taxes/{tax}/category', [TaxController::class, 'assignCategory'])
                 ->whereNumber('tax')
                 ->middleware('permission:tax.manage_settings')->name('category.assign');
+
+            Route::prefix('changes/{approval}')->whereNumber('approval')->name('changes.')->middleware('permission:tax.view_registrations')->group(function (): void {
+                Route::get('/', [TaxChangeController::class, 'show'])->name('show');
+                Route::post('approval', [TaxChangeController::class, 'approve'])
+                    ->middleware(['permission:tax.approve_settings', 'reauth', 'guardrail:approval.grant,legal.tax_settings.change'])->name('approve');
+                Route::post('refusal', [TaxChangeController::class, 'reject'])->name('reject');
+                Route::post('withdrawal', [TaxChangeController::class, 'withdraw'])->name('withdraw');
+            });
         });
 
         /*
@@ -1949,14 +1962,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
                     });
 
+                    // A registration with a tax authority is kept by whoever manages those, and a licence by
+                    // whoever keeps the company's file. Which of the two one is, only the controller knows.
+                    Route::middleware('permission:legal.manage_entities|tax.manage_registrations')->whereNumber(['entity', 'registration'])->group(function (): void {
+                        Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
+                        Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
+                        Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
+                    });
+
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
                         Route::post('/', [LegalEntityController::class, 'store'])->name('store');
                         Route::patch('{entity}', [LegalEntityController::class, 'update'])
                             ->whereNumber('entity')->name('update');
 
                         // Nothing under these is edited or deleted. A fact is followed, corrected,
-                        // ended or taken back; a place closes; a registration ends.
-                        Route::whereNumber(['entity', 'fact', 'place', 'registration'])->group(function (): void {
+                        // ended or taken back; a place closes.
+                        Route::whereNumber(['entity', 'fact', 'place'])->group(function (): void {
                             Route::post('{entity}/facts', [EntityFactController::class, 'store'])->name('facts.store');
                             Route::post('{entity}/facts/{fact}/end', [EntityFactController::class, 'end'])->name('facts.end');
                             Route::post('{entity}/facts/{fact}/withdraw', [EntityFactController::class, 'withdraw'])->name('facts.withdraw');
@@ -1966,10 +1987,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::patch('{entity}/establishments/{place}', [EntityPlaceController::class, 'update'])->name('establishments.update');
                             Route::post('{entity}/establishments/{place}/close', [EntityPlaceController::class, 'close'])->name('establishments.close');
                             Route::post('{entity}/establishments/{place}/verify', [EntityPlaceController::class, 'verify'])->name('establishments.verify');
-
-                            Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
-                            Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
-                            Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
 
                             // Whoever moves somebody's shares has to be able to see whose they are.
                             // Without it, a refusal for asking too much would be a way to find out

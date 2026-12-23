@@ -11,6 +11,7 @@ use App\Domain\Legal\Tax\TaxPosition;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalTaxonomy;
 
 /**
  * Puts a filing's lines together: the authority's form where one is described here, and otherwise
@@ -51,6 +52,18 @@ final class FilingContents
             static fn (FormField $field): ?string => $field->source === FormField::FIGURE ? $field->from : null,
             $fields,
         ))));
+    }
+
+    /** Whether a document of it would name a number a tax authority gave the entity, in a field or as whose instance it is. */
+    public static function namesATaxNumber(LegalFiling $filing, ?LegalTaxonomy $taxonomy = null): bool
+    {
+        $facts = array_map(
+            static fn (FormField $field): ?string => $field->source === FormField::FACT ? $field->from : null,
+            array_map(FormField::read(...), $filing->form?->fields ?? []),
+        );
+        $identifiers = $taxonomy?->mappings()->pluck('entity_identifier')->map(static fn ($one): string => TaxonomyLibrary::factNamed((string) $one))->all() ?? [];
+
+        return array_filter([...$facts, ...$identifiers], FilingFacts::isATaxNumber(...)) !== [];
     }
 
     private function form(LegalFiling $filing, LegalFormDefinition $form): FilingContent

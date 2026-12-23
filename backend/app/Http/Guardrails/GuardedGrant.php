@@ -9,12 +9,14 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\DataRooms\RoomReleases;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Legal\Status\EvidenceRegister;
+use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
@@ -34,7 +36,8 @@ use LogicException;
  * Most are granted on the approvals page. A few are granted on the page of the record they are
  * about, because that is what the person deciding is looking at: the evidence for a duty, a status
  * put by hand, the two signatures on a close and on a filing, an adviser's engagement, their name
- * under a version and the papers of a room. It is the same grant, so it meets the same policy.
+ * under a version, the papers of a room and how a company's tax is set up. It is the same grant, so it
+ * meets the same policy.
  *
  * Null where nothing would be granted, or not by this person. The controller then answers.
  */
@@ -44,6 +47,7 @@ final class GuardedGrant
         private readonly ApprovalGate $approvals,
         private readonly EngagementDesk $engagements,
         private readonly RoomReleases $rooms,
+        private readonly ReadableBooks $books,
     ) {}
 
     /** @param  string|null  $operation  what is granted, where the route is about a record and not an approval */
@@ -67,6 +71,8 @@ final class GuardedGrant
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => self::behindAClose($request, $operation),
             FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
             ApprovalOperation::ADVISER_RULE_SIGN_OFF, ApprovalOperation::ADVISER_REPORT_APPROVAL => self::behindAReview($request, $operation),
+            // The page of settings lists every company its reader holds, whichever are in view.
+            ApprovalOperation::TAX_SETTINGS_CHANGE => $this->books->opened(null, static fn (): ?Approval => TaxChangeController::one((int) $request->route('approval'))),
             // A guard that reads nothing would let everything past.
             default => throw new LogicException('No request is read for a grant of '.$operation),
         };

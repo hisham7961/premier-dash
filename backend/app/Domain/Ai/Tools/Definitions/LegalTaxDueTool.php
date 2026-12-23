@@ -99,7 +99,11 @@ final class LegalTaxDueTool implements AiTool, OpensMore
         $disclosure = TaxDisclosure::visibleTo($context->user);
 
         if (! $disclosure->allowsAnything()) {
-            throw ToolRefused::notPermitted(Permissions::FINANCE_VIEW_TAX);
+            // Both halves take the permission to see amounts of tax, so that is the one to ask for first.
+            throw ToolRefused::notPermitted(
+                $context->user->hasPermission(Permissions::TAX_VIEW_EXPOSURE) ? Permissions::FINANCE_VIEW_TAX : Permissions::TAX_VIEW_EXPOSURE,
+                $context->user,
+            );
         }
 
         $entities = LegalGround::entities();
