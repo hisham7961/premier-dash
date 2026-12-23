@@ -92,10 +92,10 @@ The hard part of an alerting system is the silence, not the noise.
   it genuinely new.
 - **Business figures while the first sync is still running.** A half-filled mirror has orders
   without their invoices and stock without its thresholds, so `suppress_during_initial_sync`
-  holds those types back until the connection's first full read has finished. The four
-  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event`, `malware_scan` — are evaluated
-  anyway: none of them reads a figure out of the mirror, and the first of them is the alert
-  that says the mirror is not being filled.
+  holds those types back until the connection's first full read has finished. The
+  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event`, `malware_scan`,
+  `legal_work_health` — are evaluated anyway: none of them reads a figure out of the mirror, and
+  the first of them is the alert that says the mirror is not being filled.
 
   "Finished" is latched once, on `odoo_connections.initial_sync_completed_at`, when every step
   in `MapperRegistry` reports `backfill_complete`. It used to be a live question — "does any
