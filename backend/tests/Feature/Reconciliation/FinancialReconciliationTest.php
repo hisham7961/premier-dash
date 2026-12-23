@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\DTO\OdooPage;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reconciliation\FinancialReconciler;
@@ -326,7 +327,7 @@ final class FinancialReconciliationTest extends TestCase
         $reconciler = new FinancialReconciler($provider, $this->connection);
 
         $reconciler->pass($run, 1);
-        $reconciler->abandon($run->fresh());
+        FinancialReconciler::abandon($run->fresh(), ComparisonNote::SWITCHED_OFF);
 
         $run = $run->fresh();
         self::assertSame(ReconciliationRun::STOPPED, $run->state);
@@ -345,14 +346,14 @@ final class FinancialReconciliationTest extends TestCase
     public function why_a_run_was_stopped_is_said_in_both_languages_of_the_run_and_of_each_row(): void
     {
         $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL], '2026-01-01', '2026-02-28');
-        (new FinancialReconciler(new StandInOdoo(['sale.order' => []]), $this->connection))->abandon($run);
+        FinancialReconciler::abandon($run, ComparisonNote::SWITCHED_OFF);
 
         $reader = $this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH], [$this->first->id]);
         $data = $this->actingAs($reader)->getJson('/api/v1/admin/reconciliation')->assertOk()->json('data');
 
-        foreach ([$data['run'], $data['rows'][0]] as $told) {
-            self::assertStringContainsString('switched off', $told['note_said']['en']);
-            self::assertStringContainsString('أُوقف الحساب', $told['note_said']['ar']);
+        foreach ([['en' => $data['run']['note'], 'ar' => $data['run']['note_ar']], $data['rows'][0]['note_said']] as $told) {
+            self::assertStringContainsString('switched off', $told['en']);
+            self::assertStringContainsString('أُوقف الحساب', $told['ar']);
         }
     }
 

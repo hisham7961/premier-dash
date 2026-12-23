@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\FinancialReconciler;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
@@ -12,6 +13,7 @@ use App\Models\ReconciliationRun;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * One bounded pass of V3 §31's financial reconciliation, re-queueing itself until the run is done.
@@ -29,6 +31,9 @@ class ReconcileOdooFinancials implements ShouldBeUniqueUntilProcessing, ShouldQu
     use Queueable;
 
     public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 300];
 
     public int $timeout = 900;
 
@@ -68,8 +73,7 @@ class ReconcileOdooFinancials implements ShouldBeUniqueUntilProcessing, ShouldQu
         if (! $connection->is_active) {
             // Every unit the run never reached is written as not attempted, so the page and the
             // export can tell "we did not look" from "we looked and agreed".
-            (new FinancialReconciler(app(ProviderFactory::class)->for($connection), $connection))
-                ->abandon($run);
+            FinancialReconciler::abandon($run, ComparisonNote::SWITCHED_OFF);
 
             return;
         }
@@ -79,6 +83,19 @@ class ReconcileOdooFinancials implements ShouldBeUniqueUntilProcessing, ShouldQu
 
         if (! $result['complete']) {
             self::dispatch($this->connectionId, $this->runId);
+        }
+    }
+
+    /**
+     * A comparison nobody carries on is ended, or the account could never be compared again: the next
+     * one is refused for as long as this one is open.
+     */
+    public function failed(?Throwable $e): void
+    {
+        $run = ReconciliationRun::query()->whereKey($this->runId)->where('state', ReconciliationRun::RUNNING)->first();
+
+        if ($run !== null) {
+            FinancialReconciler::abandon($run, ComparisonNote::KEPT_FAILING, ReconciliationRun::FAILED);
         }
     }
 }

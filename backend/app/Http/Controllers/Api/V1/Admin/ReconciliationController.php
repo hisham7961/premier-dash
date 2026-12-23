@@ -13,11 +13,11 @@ use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reconciliation\FinancialReconciler;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ChosenAccount;
 use App\Jobs\ReconcileOdooFinancials;
-use App\Models\OdooConnection;
+use App\Models\Company;
 use App\Models\ReconciliationCheck;
 use App\Models\ReconciliationRun;
-use App\Models\SyncRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,6 +42,7 @@ final class ReconciliationController extends Controller
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly CompanyContext $companies,
+        private readonly ChosenAccount $account,
     ) {}
 
     /**
@@ -49,7 +50,7 @@ final class ReconciliationController extends Controller
      */
     public function run(Request $request): JsonResponse
     {
-        $connection = $this->connection($request);
+        $connection = $this->account->of($request, byCompany: true);
 
         $data = $request->validate([
             'measures' => ['sometimes', 'array'],
@@ -59,33 +60,17 @@ final class ReconciliationController extends Controller
             'confirm' => ['required', 'accepted'],
         ]);
 
-        $open = ReconciliationRun::query()
-            ->where('odoo_connection_id', $connection->id)
-            ->where('state', ReconciliationRun::RUNNING)
-            ->latest('id')
-            ->first();
+        if (($refusal = FinancialReconciler::refusal($connection)) !== null) {
+            $open = $refusal['run'] ?? null;
 
-        if ($open !== null) {
             return response()->json([
-                'error' => 'reconciliation_in_progress',
-                'message' => 'A reconciliation is already running for this connection. Wait for it '
-                    .'to finish: it resumes where it stopped rather than starting again.',
-                'message_ar' => 'توجد مطابقة قيد التنفيذ لهذا الاتصال. انتظر حتى تنتهي، فهي تكمل من حيث توقفت ولا تبدأ من جديد.',
-                'meta' => [
+                ...array_intersect_key($refusal, array_flip(['error', 'message', 'message_ar'])),
+                ...($open === null ? [] : ['meta' => [
                     'run_id' => $open->id,
                     'units_done' => $open->units_done,
                     'units_total' => $open->units_total,
-                ],
-            ], 409);
-        }
-
-        if (SyncRun::active($connection->id) !== null) {
-            return response()->json([
-                'error' => 'sync_in_progress',
-                'message' => 'A synchronisation is running for this connection. A reconciliation '
-                    .'started now would compare a mirror that is being written to.',
-                'message_ar' => 'توجد مزامنة قيد التنفيذ لهذا الاتصال. والمطابقة التي تبدأ الآن تقارن بيانات ما زالت تُكتب.',
-            ], 409);
+                ]]),
+            ], $refusal['error'] === 'setup_incomplete' ? 422 : 409);
         }
 
         // Planning is arithmetic over dates: no Odoo client is built here, and none is needed
@@ -127,7 +112,7 @@ final class ReconciliationController extends Controller
      */
     public function show(Request $request): JsonResponse
     {
-        $connection = $this->connection($request);
+        $connection = $this->account->of($request, byCompany: true);
         // The middleware's scope, read rather than resolved again. A second resolve() here would
         // intersect with the reader's grants but skip ScopeSelection, and so skip §8's permission
         // to combine companies — a reader holding `admin.view_sync_health` and nothing else could
@@ -139,13 +124,19 @@ final class ReconciliationController extends Controller
             ->latest('id')
             ->first();
 
+        $about = [
+            'account' => [...$connection->only(['id', 'name', 'is_active']), 'is_demo' => $connection->isMock()],
+            // The accounts this reader may choose between here, each with the companies they may see of it.
+            'accounts' => $this->account->choices(),
+        ];
+
         if ($run === null) {
             return response()->json([
-                'data' => ['run' => null, 'rows' => [], 'summary' => $this->summary([])],
+                'data' => [...$about, 'run' => null, 'rows' => [], 'summary' => $this->summary([])],
                 'meta' => [
                     'note' => 'No financial reconciliation has been run against this connection. '
                         .'Nothing has been compared, which is not the same as agreement.',
-                    'note_ar' => 'لم تُجرَ أي مقارنة مالية لهذا الحساب بعد. ولا يعني ذلك أن الأرقام متطابقة.',
+                    'note_ar' => 'لم تُجرَ أي مقارنة لهذا الحساب بعد. ولم يُقارن شيء، وهذا غير التطابق.',
                 ],
             ]);
         }
@@ -157,11 +148,14 @@ final class ReconciliationController extends Controller
             ->orderBy('company_id')
             ->orderBy('period_start')
             ->get();
+        $names = Company::query()->whereIn('id', $companyIds)->pluck('name', 'id');
+        $ended = ComparisonNote::endedBecause($run->note);
         $lacks = self::lacksForTax($request);
         $amount = static fn (ReconciliationCheck $row, mixed $value): mixed => $lacks !== null && $row->measure === FinancialMeasure::TAXES ? null : $value;
 
         return response()->json([
             'data' => [
+                ...$about,
                 'run' => [
                     'id' => $run->id,
                     'batch_id' => $run->batch_id,
@@ -174,8 +168,8 @@ final class ReconciliationController extends Controller
                     'to' => $run->to_date,
                     'started_at' => $run->started_at?->toIso8601String(),
                     'finished_at' => $run->finished_at?->toIso8601String(),
-                    'note' => $run->note,
-                    'note_said' => $run->state === ReconciliationRun::STOPPED ? ComparisonNote::said([ComparisonNote::SWITCHED_OFF]) : null,
+                    'note' => $ended['en'] ?? null,
+                    'note_ar' => $ended['ar'] ?? null,
                 ],
                 'summary' => $this->summary($rows->all()),
                 'measures' => array_map(
@@ -192,6 +186,7 @@ final class ReconciliationController extends Controller
                 'rows' => $rows->map(static fn (ReconciliationCheck $row): array => [
                     'measure' => $row->measure,
                     'company_id' => $row->company_id,
+                    'company_name' => $names[$row->company_id] ?? null,
                     'currency' => $row->currency_code,
                     'period_start' => $row->period_start,
                     'period_end' => $row->period_end,
@@ -229,7 +224,7 @@ final class ReconciliationController extends Controller
      */
     public function export(Request $request): StreamedResponse|JsonResponse
     {
-        $connection = $this->connection($request);
+        $connection = $this->account->of($request, byCompany: true);
         // Same scope as `show`, from the same place and for the same reason: an export is the
         // surface §27 names first, so it reads the resolved scope and never a second spelling of
         // it.
@@ -292,12 +287,5 @@ final class ReconciliationController extends Controller
     private static function lacksForTax(Request $request): ?string
     {
         return $request->user()?->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX);
-    }
-
-    private function connection(Request $request): OdooConnection
-    {
-        return $request->filled('connection_id')
-            ? OdooConnection::query()->findOrFail($request->integer('connection_id'))
-            : OdooConnection::query()->where('is_active', true)->orderBy('id')->firstOrFail();
     }
 }

@@ -43,10 +43,25 @@ final class ComparisonNote
     public const MODEL_ABSENT = 'model_absent';
 
     /** The run stopped before reaching this unit. Carries the reason it stopped. */
-    /** Of runs that were stopped before the reason had a sentence of its own. */
     public const NOT_ATTEMPTED = 'not_attempted';
 
-    public const SWITCHED_OFF = 'switched_off';
+    /** Why a whole comparison ended early. Kept by its key, and said where it is read. */
+    public const SWITCHED_OFF = 'account_switched_off';
+
+    public const KEPT_FAILING = 'kept_failing';
+
+    /** @var array<string, array{en: string, ar: string}> */
+    private const ENDED_EARLY = [
+        self::SWITCHED_OFF => [
+            'en' => 'The account was switched off before the comparison had ended.',
+            'ar' => 'أُوقف الحساب قبل أن تنتهي المقارنة.',
+        ],
+        self::KEPT_FAILING => [
+            'en' => 'The comparison could not go on: this platform failed at it three times. What had been '
+                .'compared before stays as it is.',
+            'ar' => 'لم تستطع المقارنة أن تكمل: أخفقت هذه المنصة فيها ثلاث مرات. وما قورن قبل ذلك يبقى كما هو.',
+        ],
+    ];
 
     /** @var array<string, array{en: string, ar: string}> */
     private const SAID = [
@@ -84,10 +99,6 @@ final class ComparisonNote
             'en' => 'This comparison was not attempted: :detail',
             'ar' => 'لم تُجرَ هذه المقارنة: :detail',
         ],
-        self::SWITCHED_OFF => [
-            'en' => 'The account was switched off before the comparison finished.',
-            'ar' => 'أُوقف الحساب قبل أن تكتمل المقارنة.',
-        ],
     ];
 
     /** @return list<string> */
@@ -104,6 +115,17 @@ final class ComparisonNote
     public static function with(string $key, string $detail): array
     {
         return ['key' => $key, 'detail' => $detail];
+    }
+
+    /**
+     * Why a comparison ended before it was done, or null where it did not. What an older one wrote down as
+     * a sentence is given as it stands.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function endedBecause(?string $why): ?array
+    {
+        return $why === null || $why === '' ? null : self::ENDED_EARLY[$why] ?? ['en' => $why, 'ar' => $why];
     }
 
     /**
@@ -135,8 +157,8 @@ final class ComparisonNote
             $detail = is_array($reason) ? ($reason['detail'] ?? '') : '';
             $detail = is_scalar($detail) ? (string) $detail : '';
 
-            $en[] = str_replace(':detail', $detail, self::SAID[$key]['en']);
-            $ar[] = str_replace(':detail', $detail, self::SAID[$key]['ar']);
+            $en[] = str_replace(':detail', self::ENDED_EARLY[$detail]['en'] ?? $detail, self::SAID[$key]['en']);
+            $ar[] = str_replace(':detail', self::ENDED_EARLY[$detail]['ar'] ?? $detail, self::SAID[$key]['ar']);
         }
 
         if ($en === []) {
