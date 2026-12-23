@@ -485,6 +485,12 @@ final class RuleOutcome
             // The `due_date` rule that counts the time allowed, from the day it happened.
             'dated_by' => ['rule_key', false],
             'tax' => ['tax_type', false],
+            // Whom it goes to, as the text names them, in both languages.
+            'authority' => ['text', false],
+            'authority_ar' => ['text', false],
+            // Whether the text speaks of what happened in other countries too, as a law at home may
+            // of harm done abroad. Left out, only what happened in the place itself is asked about.
+            'abroad_too' => ['boolean', false],
             'channel' => ['text', false],
         ],
 
@@ -707,6 +713,10 @@ final class RuleOutcome
         if ($kind === self::EVENT_DUTY && $has('notice_days') && ! in_array($outcome['on_event'] ?? null, DutyEvent::STILL_TO_COME, true)) {
             // Nobody can be told thirty days before a thing that is only known once it has happened.
             $problems[] = 'notice_is_for_something_still_to_come:event_duty';
+        }
+
+        if ($kind === self::EVENT_DUTY && $has('authority') !== $has('authority_ar')) {
+            $problems[] = 'needs_both_languages:authority';
         }
 
         if ($kind === self::RENEWAL_CYCLE) {

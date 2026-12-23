@@ -271,6 +271,8 @@ return [
         'form_code' => 'Short code',
         'frequency' => 'How often',
         'channel' => 'Where it is done',
+        'authority' => 'Authority it goes to',
+        'abroad_too' => 'Also asks about what happened in other countries',
         'first_period_after_registration' => 'Starts with the first period after registration',
         'years' => 'Years',
         'months' => 'Months',
@@ -305,6 +307,8 @@ return [
         'called' => 'As a reader should see it.',
         'dated_by' => 'The key of a rule in this same pack.',
         'names' => 'As the text writes it. Leave it out where the text speaks of all of them.',
+        'authority' => 'As the text names it. Leave it out where the text names none.',
+        'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
     ],
@@ -450,6 +454,10 @@ return [
         'first_sale_into_a_market' => 'It first sells to a customer in a country',
         'share_transfer' => 'Shares change hands',
         'first_dealing_within_the_group' => 'It first deals with another entity of the same owner',
+        'product_report' => 'A report reaches it that a product harmed somebody',
+        'serious_product_report' => 'A report reaches it that a product seriously harmed somebody',
+        'product_recall' => 'It opens a case to take a product back',
+        'product_correction' => 'It opens a case to put a product right where it is',
     ],
     // What a duty follows from, and why nobody can say that it was the first.
     'happened' => [
@@ -462,10 +470,16 @@ return [
         'first_sale_into_a_market' => 'It follows from the first sale the books hold to a customer in :country, on :day.',
         'share_transfer' => 'It follows from shares changing hands on :day.',
         'first_dealing_within_the_group' => 'It follows from the first dealing the books hold with another entity of the same owner, on :day.',
+        'product_report' => 'It follows from a report of :day that a product harmed somebody.',
+        'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
+        'product_recall' => 'It follows from a case of :day to take a product back.',
+        'product_correction' => 'It follows from a case of :day to put a product right where it is.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
         'a_sale_says_no_country' => 'An earlier sale names no country, and it may have been to this one.',
+        'the_case_names_no_market' => 'The case names no country, so nobody can say whether it happened here.',
+        'nobody_has_said_how_serious_it_was' => 'Nobody has recorded how serious the harm was, so this may not be such a report.',
     ],
     // What a pass over an entity could not work out, for whoever reads what the night came to.
     'not_worked_out' => [

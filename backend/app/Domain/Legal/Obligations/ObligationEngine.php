@@ -141,7 +141,7 @@ final class ObligationEngine
         $markets = $this->context->runOnly((int) $entity->id, function () use ($entity, $asOf, $jurisdictionIds, $happened): array {
             $reached = $this->records->reach($entity, $asOf);
 
-            foreach (Happenings::reach($happened) as $id => $kinds) {
+            foreach ($this->happenings->reach($happened) as $id => $kinds) {
                 $reached[$id] = [...($reached[$id] ?? []), ...$kinds];
             }
 
@@ -450,7 +450,7 @@ final class ObligationEngine
         $happened = $isCycle ? $this->happenings->endings($entity, (array) $today->outcome, $asOf) : $happened;
 
         foreach ($happened as $one) {
-            if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere)) {
+            if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere, ($today->outcome['abroad_too'] ?? false) === true)) {
                 continue;
             }
 
