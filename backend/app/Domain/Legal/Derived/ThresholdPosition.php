@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -20,7 +21,9 @@ use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Money\Money;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
@@ -40,9 +43,12 @@ use Carbon\CarbonImmutable;
  * qualifies the forecast with "only with appropriate assumptions and coverage", and the way to
  * honour that qualification is for the measurement to be incapable of carrying a projection: a
  * screen cannot accidentally render a measured figure and an extrapolated date in the same row,
- * in the same weight, if the payload that holds the figure has no date in it. A date this
+ * in the same weight, if the payload that holds the figure has no projected date in it. A date this
  * platform projected, printed beside a statutory limit without being marked as one, is the kind
  * of figure a business plans a registration around.
+ *
+ * The day a limit was passed is here, because it is measured as the figure is: {@see LimitPassages}
+ * reads it out of the same documents.
  *
  * ## A comparison needs a figure, a limit, and the same unit
  *
@@ -124,6 +130,7 @@ final class ThresholdPosition
     /**
      * Every threshold in force for this entity's jurisdiction, with where it stands.
      *
+     * @param  bool  $sinceWhen  whether to look in the documents for the day each limit was passed as well
      * @return array{
      *     entity: array<string, mixed>,
      *     as_of: string,
@@ -136,7 +143,7 @@ final class ThresholdPosition
      *     problem_ar: ?string,
      * }
      */
-    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true): array
+    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true, bool $sinceWhen = false): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
 
@@ -169,9 +176,19 @@ final class ThresholdPosition
         );
 
         $thresholds = [];
+        $figures = $this->figures ?? new DerivedFigures;
+        $passages = new LimitPassages($figures);
+        $registrations = new FilingCycles($entity);
 
         foreach ($inForce as [$rule, $version]) {
-            $row = $this->stand($rule, $version, $entity, $asOf);
+            $row = $this->stand($rule, $version, $entity, $asOf, $figures);
+            $row['registered'] = self::registered($registrations, $rule, $version, $asOf);
+
+            if ($sinceWhen && $mayReadFigures && $row['figure']?->isAvailable() === true) {
+                // Of an entity that is registered nothing hangs on the day any more, so nobody goes back
+                // further for it than the look back does.
+                $row['passed'] = self::passed($passages->of($entity, $rule, $asOf, $row['registered'] === null), $row);
+            }
 
             if (! $mayReadFigures) {
                 $row['figure'] = self::withheld();
@@ -221,6 +238,7 @@ final class ThresholdPosition
         LegalRuleVersion $version,
         LegalEntity $entity,
         CarbonImmutable $asOf,
+        DerivedFigures $figures,
     ): array {
         $outcome = (array) ($version->outcome ?? []);
 
@@ -229,6 +247,7 @@ final class ThresholdPosition
 
         $row = [
             'rule_key' => (string) $rule->key,
+            'rule_id' => (int) $rule->id,
             'rule_version_id' => (int) $version->id,
             'pack_version' => (string) $version->packVersion?->version_label,
             'title' => $rule->title,
@@ -265,6 +284,10 @@ final class ThresholdPosition
             'crossed' => null,
             'headroom' => null,
             'share_used' => null,
+            // Since when it is over the limit, where the documents were asked for the day.
+            'passed' => null,
+            // The registration on record for this tax here, where there is one today.
+            'registered' => null,
             'reason' => null,
             'reason_ar' => null,
         ];
@@ -288,7 +311,7 @@ final class ThresholdPosition
             );
         }
 
-        $computed = ($this->figures ?? new DerivedFigures)->for($entity, $measures, $window, $asOf, ...$there);
+        $computed = $figures->for($entity, $measures, $window, $asOf, ...$there);
 
         /** @var Metric $metric */
         $metric = $computed['metric'];
@@ -380,6 +403,50 @@ final class ThresholdPosition
         };
 
         return $row;
+    }
+
+    /**
+     * Since when the entity is over the limit, and the times before that it was over it and fell back.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array{on: ?string, is_exact: bool, because: ?string, because_ar: ?string, figure: ?Metric, at_least: bool,
+     *     limit: ?Metric, earlier: list<array{from: string, to: string, from_is_exact: bool, to_is_exact: bool}>, looked_from: string}
+     */
+    private static function passed(LimitPassage $passed, array $row): array
+    {
+        $says = (array) ($passed->law->outcome ?? []);
+        $unit = (string) ($says['unit'] ?? '');
+        $stated = static fn (BigDecimal $much): Metric => Metric::ok($unit === 'count' ? $much->toInt() : Money::of($much, substr($unit, 9)));
+        [$because, $becauseAr] = match (true) {
+            $passed->on === null || $passed->because === null => [null, null],
+            in_array($passed->because, LimitPassages::CODES, true) => self::said('limit_passed_'.$passed->because),
+            default => self::said('rule_gap_'.$passed->because),
+        };
+
+        return [
+            'on' => $passed->on?->toDateString(),
+            'is_exact' => $passed->isExact(),
+            // Why it may have been earlier, or what else is known of the day.
+            'because' => $because,
+            'because_ar' => $becauseAr,
+            'figure' => $passed->figure === null ? null : $stated($passed->figure),
+            'at_least' => $passed->isAtLeast,
+            // What the limit was on that day, where it was another one than it is now.
+            'limit' => $passed->on === null || [(string) $says['amount'], $unit] === [$row['amount'], $row['unit']] ? null : $stated(BigDecimal::of((string) $says['amount'])),
+            'earlier' => $passed->earlier,
+            'looked_from' => $passed->lookedFrom,
+        ];
+    }
+
+    /** @return array{since: string|null}|null the registration on record for the tax of a limit in its place, or null */
+    private static function registered(FilingCycles $registrations, LegalRule $rule, LegalRuleVersion $version, CarbonImmutable $asOf): ?array
+    {
+        $place = $version->loadMissing('packVersion.pack')->packVersion?->pack?->jurisdiction_id;
+        $here = $place === null ? null : $registrations
+            ->registeredFor(TaxType::of((array) $version->outcome, (string) $rule->key), (int) $place)
+            ->first(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($asOf->toDateString()));
+
+        return $here === null ? null : ['since' => ($here->effective_from ?? $here->registered_on)?->toDateString()];
     }
 
     /** @return array{0: string, 1: string} one sentence in both languages */

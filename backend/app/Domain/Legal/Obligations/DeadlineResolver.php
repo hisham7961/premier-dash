@@ -287,6 +287,28 @@ final readonly class DeadlineResolver
     }
 
     /**
+     * The last day to register once a limit was passed, counted from the day it was. By the rule the limit
+     * names, as that rule stood on that day.
+     *
+     * @param  array<string, mixed>  $outcome  what the version says that was the law on that day
+     */
+    public function ofPassedLimit(LegalEntity $entity, Jurisdiction $jurisdiction, LegalRule $limit, array $outcome, CarbonImmutable $passedOn): Deadline
+    {
+        $key = $outcome['dated_by'] ?? null;
+
+        if (! is_string($key) || $key === '') {
+            return Deadline::none('the_limit_names_no_dating_rule');
+        }
+
+        $version = $this->datingVersion($limit, $key, $passedOn);
+
+        return $version instanceof LegalRuleVersion
+            ? $this->countingFrom($entity, $jurisdiction, $version, $key, $passedOn, ['event_date'],
+                static fn (string $zone): CarbonImmutable => CarbonImmutable::parse($passedOn->toDateString(), $zone)->startOfDay())
+            : Deadline::none($version);
+    }
+
+    /**
      * The last day to renew something that ends, counted back from its end or on from it as the
      * renewal rule itself says. Such a rule names no second one to date it.
      */
@@ -371,14 +393,14 @@ final readonly class DeadlineResolver
     /**
      * The version of the named dating rule that governs this date, or why there is none.
      *
-     * Same pack as the filing requirement — the registry checked that when the key was written, and
+     * Same pack as the rule that names it — the registry checked that when the key was written, and
      * checking it again here means a pack whose rules were edited around the check still cannot date
      * a filing from another country's rule.
      */
-    private function datingVersion(LegalRule $filingRule, string $key, CarbonImmutable $asOf): LegalRuleVersion|string
+    private function datingVersion(LegalRule $dated, string $key, CarbonImmutable $asOf): LegalRuleVersion|string
     {
         $rule = LegalRule::query()
-            ->where('country_pack_id', $filingRule->country_pack_id)
+            ->where('country_pack_id', $dated->country_pack_id)
             ->where('key', $key)
             ->where('kind', RuleOutcome::DUE_DATE)
             ->first();

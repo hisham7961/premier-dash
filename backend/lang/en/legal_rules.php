@@ -552,6 +552,8 @@ return [
         'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
         'product_recall' => 'It follows from a case of :day to take a product back.',
         'product_correction' => 'It follows from a case of :day to put a product right where it is.',
+        'limit_passed' => 'It follows from this limit being passed on :day, which is where the documents add up to it.',
+        'limit_passed_by' => 'It follows from this limit being passed on :day or before. What is on record does not show the day itself.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',

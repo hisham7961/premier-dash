@@ -128,6 +128,11 @@ return [
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
+    'limit_passed' => [
+        'on' => ':limit, passed on :day',
+        'by' => ':limit, passed on :day or before',
+        'register' => ':passed, last day to register :day',
+    ],
     'notice_decision' => [
         'title' => 'A decision is waiting',
         'whose' => ':what, for :whose, asked for on :on.',
@@ -262,9 +267,9 @@ return [
     // Why a duty that applies has no due date.
     'no_date' => [
         'the_filing_rule_names_no_dating_rule' => 'The filing rule does not name the rule that dates it.',
-        'the_dating_rule_has_no_version_in_force' => 'The rule that dates this filing has no approved version for the period.',
-        'the_dating_rule_does_not_cover_this_entity' => 'The rule that dates this filing does not cover this entity.',
-        'the_dating_rule_is_undecidable' => 'The rule that dates this filing needs something nobody has recorded.',
+        'the_dating_rule_has_no_version_in_force' => 'The rule that says when it is due has no approved version for those days.',
+        'the_dating_rule_does_not_cover_this_entity' => 'The rule that says when it is due does not cover this entity.',
+        'the_dating_rule_is_undecidable' => 'The rule that says when it is due needs something nobody has recorded.',
         'the_anchor_is_not_one_this_platform_can_place' => 'The rule counts from an event this platform cannot place on a date.',
         'the_anchor_date_is_not_on_record' => 'The date the rule counts from is not recorded.',
         'no_jurisdiction_in_the_chain_states_a_timezone' => 'No time zone is recorded for the jurisdiction or for those above it.',
@@ -275,6 +280,16 @@ return [
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
         'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
         'nobody_recorded_when_its_periods_begin' => 'The authority gave this registration periods of its own, and nobody has recorded a day one of them begins.',
+        'the_limit_names_no_dating_rule' => 'The rule that sets this limit does not say how long there is to register.',
+        'the_limit_does_not_say_what_it_is_measured_on' => 'The rule that sets this limit does not say which figure it is held against, so the day it was passed cannot be found.',
+        'the_books_do_not_show_the_limit_as_passed' => 'The books do not show this limit as passed, so there is no day to count from.',
+        'the_day_it_was_passed_is_in_books_not_read_yet' => 'Some documents of the time before are still to be read from Odoo, so the day the limit was passed cannot be told.',
+        'the_day_it_was_passed_turns_on_months_without_entries' => 'Nobody recorded anything for some of the months before, so the limit may have been passed earlier than the entries show.',
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => 'Some of the customers have no country, no state or no kind in Odoo, so the limit may have been passed earlier than what is certain shows.',
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => 'An exchange rate is missing for some of the days before, so the day the limit was passed cannot be told.',
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'No sale of the time before carries a tax, so how much of it counted towards the limit is not known.',
+        'the_law_of_the_days_before_is_not_settled' => 'Two approved versions of this limit cover the days before, so the day it was passed cannot be told.',
+        'a_registration_ended_after_the_limit_was_passed' => 'The entity was registered for this tax after it passed the limit, and that registration has ended. From which day the time to register runs again is not recorded.',
     ],
 
     // Whose move it is.

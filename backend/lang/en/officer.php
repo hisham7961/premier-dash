@@ -248,6 +248,10 @@ return [
             'title' => ':subject, :period (:place)',
             'detail' => 'The legal officer put this on the list because the duty falls due soon or is late. Prepare the filing, have it approved, hand it in outside and record it with the receipt.',
         ],
+        'to_register' => [
+            'title' => 'Registration after a limit was passed: :subject (:place)',
+            'detail' => 'The legal officer put this on the list because a registration limit was passed and the last day to register is near or over. Look at the duty, register with the authority outside, and record the registration with its paper.',
+        ],
         'registration' => [
             'title' => 'Renew :subject before :period (:place)',
             'detail' => 'The legal officer put this on the list because the registration is about to end. Renew it with the authority and record the new dates with the document.',

@@ -323,6 +323,12 @@ return [
     'threshold_known_in_part' => 'ما تبلغه القيود أقل من الحدّ، وبعض هذه الأشهر بلا قيود، فلا يُعرف هل جرى تجاوزه.',
     'threshold_known_apart_from_some_sales' => 'المؤكد أقل من الحدّ، وقد يزيد مع المبيعات التي لا يُعرف مكانها، فلا يُعرف هل تجاوزه.',
     'threshold_is_in_another_unit' => 'أحدهما عدد مبيعات والآخر مبلغ، فلا يُقارَن بينهما.',
+    'limit_passed_the_limit_began_that_day' => 'بدأ العمل بالحدّ في ذلك اليوم، وكان الرقم فوقه من قبل.',
+    'limit_passed_two_versions_of_the_limit_claim_the_days_before' => 'تشمل نسختان معتمدتان من الحدّ الأيام السابقة، ولم يُحسم أيُّهما كانت القانون.',
+    'limit_passed_the_limit_does_not_say_what_it_is_measured_on' => 'نسخة الحدّ التي كانت القانون في الأيام السابقة لا تذكر ما يُقاس عليه.',
+    'limit_passed_nobody_looked_further_back' => 'كان الرقم فوق الحدّ في أول يوم جرى النظر فيه، ولم ينظر أحد فيما قبله.',
+    'limit_passed_the_limit_is_in_another_unit' => 'كان الحدّ في الأيام السابقة بوحدة غير وحدة الرقم، ولا يُحوَّل بينهما.',
+    'limit_passed_the_window_cannot_be_placed_on_those_days' => 'تعذّر تحديد الفترة التي يُقاس عليها الحدّ في الأيام السابقة.',
     'threshold_not_comparable_so_no_forecast' => 'تعذّرت مقارنة هذا الحدّ بالدفاتر، فتعذّر كذلك '
         .'الإسقاط منها. وسبب رفض المقارنة مذكور في شاشة الحدود وينطبق هنا كما هو.',
     'threshold_forecast_has_no_series' => 'تعذّر بناء تاريخ شهري لهذا الرقم، فلا شيء يُسقَط منه. '
