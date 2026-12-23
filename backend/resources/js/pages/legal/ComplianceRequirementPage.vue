@@ -13,6 +13,7 @@ import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import RequirementSource from '../../components/legal/compliance/RequirementSource.vue';
+import RunRows from '../../components/legal/compliance/RunRows.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -21,6 +22,7 @@ import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
 import { modulePlace, quoted, recordPlace, said, toneOf } from '../../lib/compliance.js';
 import {
     applicabilityFields, assessmentFields, blockingFields, controlLinkFields, evidenceFields, requirementEdits, requirementHeld, reviewFields,
@@ -83,6 +85,7 @@ const askReview = () => actions.ask({
     save: (values) => api.askForReview(entityId.value, subject.value, values),
     saveLabel: t('legal.compliance.review.ask'),
 });
+const { shown, begin } = useStepsAbout(actions, entityId, () => ({ compliance_requirement_id: asked.value.id }));
 const attach = () => actions.ask({
     title: t('legal.compliance.evidence.add'),
     note: t('legal.compliance.requirement.documentsDoNotDecide'),
@@ -125,6 +128,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
           <UiButton v-if="asked.applicability === 'applies'" size="sm" variant="primary" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton>
           <UiButton size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
           <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
+          <UiButton size="sm" @click="begin">{{ t('legal.compliance.workflow.begin') }}</UiButton>
           <UiButton v-if="asked.status === 'blocked'" size="sm" :loading="busy === 'unblock'" @click="unblock">{{ t('legal.compliance.requirement.unblock') }}</UiButton>
           <UiButton v-else-if="asked.applicability === 'applies'" size="sm" variant="ghost" @click="block">{{ t('legal.compliance.requirement.block') }}</UiButton>
           <UiButton v-if="entered && asked.applicability !== 'does_not_apply'" size="sm" variant="ghost" @click="setAside">{{ t('legal.compliance.requirement.setAside') }}</UiButton>
@@ -134,6 +138,10 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 
       <PageSection v-if="asked.work.length > 0" :title="t('legal.workOn.title')">
         <WorkOn :work="asked.work" @changed="answer.load()" />
+      </PageSection>
+
+      <PageSection v-if="asked.runs.length > 0" :title="t('legal.compliance.workflow.about')">
+        <RunRows v-model:shown="shown" :runs="asked.runs" :entity="entityId" :actions="actions" :version="version" />
       </PageSection>
 
       <PageSection :title="t('legal.compliance.requirement.whereItSays')">

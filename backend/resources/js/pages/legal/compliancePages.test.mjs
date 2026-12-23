@@ -346,14 +346,14 @@ const step = (id, title, titleAr, state, over = {}) => ({
     evidence: [], note: null, carried_out_by: null, carried_out_at: null, approval: null, done_at: null, ...over,
 });
 const runOf = (id, about) => ({
-    id, state: 'running', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
-    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', due_on: '2026-12-25', overdue: false },
+    id, state: 'running', state_label: 'Under way', state_label_ar: 'جارٍ', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
+    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', owner: null, due_on: '2026-12-25', overdue: false },
 });
-const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
-const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', period_start: null, period_end: null, withheld: true };
+const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', link: '/legal/status/9?entity=1', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
+const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', link: null, period_start: null, period_end: null, withheld: true };
 const workflowAnswers = (under) => ({
     [`${OF}/compliance-modules/compliance_workflows`]: areaPage({ ...workflowTool, requirements: {}, entries: {}, waiting: {} }),
-    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(), [`${OF}/compliance-records`]: records(),
     '/legal/obligations': { data: [duty] },
     [`${OF}/compliance-workflows`]: () => ({
         data: [{
