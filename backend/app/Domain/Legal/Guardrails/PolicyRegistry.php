@@ -308,7 +308,7 @@ final class PolicyRegistry
             'legal_guardrail_policy_id' => $policy->id,
             'version_number' => 1 + (int) $policy->versions()->max('version_number'),
             'mode' => $content['mode'] ?? LegalGuardrailPolicyVersion::ADVISORY,
-            'advice' => $content['advice'] ?? GuardrailMode::OBSERVE,
+            'advice' => $content['advice'] ?? GuardrailMode::DEFAULT_ADVICE,
             'trigger' => $content['trigger'] ?? LegalGuardrailPolicyVersion::ON_FINDING,
             'title' => trim((string) $content['title']),
             'title_ar' => trim((string) $content['title_ar']),

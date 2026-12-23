@@ -7,7 +7,6 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
-use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
 use App\Models\OdooAuthorizedHost;
 use App\Models\OdooConnection;
@@ -29,6 +28,14 @@ final class OdooSetupGuideTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** The host used here is the one `.env.example` names, and the server's own list counts too. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['odoo.allowed_hosts' => []]);
+    }
+
     private function connection(array $overrides = []): OdooConnection
     {
         /** @var OdooConnection $connection */
@@ -48,7 +55,6 @@ final class OdooSetupGuideTest extends TestCase
     private function authoriseHost(string $host = 'your-company.odoo.example'): void
     {
         OdooAuthorizedHost::query()->firstOrCreate(['host' => $host], ['authorized_at' => now()]);
-        AuthorizedHosts::forget();
     }
 
     /**
@@ -131,6 +137,18 @@ final class OdooSetupGuideTest extends TestCase
         self::assertCount(1, $waiting);
     }
 
+    /** Beside the account whose host somebody authorised by name: the page can tell the two apart. */
+    #[Test]
+    public function a_host_the_server_itself_allows_is_allowed_and_the_step_says_who_said_so(): void
+    {
+        config(['odoo.allowed_hosts' => ['your-company.odoo.example']]);
+        $second = $this->connection(['name' => 'Second', 'base_url' => 'https://second.odoo.example']);
+        $this->authoriseHost('second.odoo.example');
+
+        self::assertSame(['state' => OdooSetupGuide::DONE, 'reason' => 'the_server_itself_allows_this_host'], $this->byKey($this->connection())[OdooSetupGuide::HOST_AUTHORIZED]);
+        self::assertSame(['state' => OdooSetupGuide::DONE, 'reason' => 'somebody_authorised_this_host_here'], $this->byKey($second)[OdooSetupGuide::HOST_AUTHORIZED]);
+    }
+
     #[Test]
     public function each_step_names_the_route_that_advances_it(): void
     {
@@ -187,7 +205,6 @@ final class OdooSetupGuideTest extends TestCase
         self::assertSame(OdooSetupGuide::CREDENTIAL, OdooSetupGuide::for($connection)['next']);
 
         OdooAuthorizedHost::query()->delete();
-        AuthorizedHosts::forget();
 
         self::assertSame(OdooSetupGuide::HOST_AUTHORIZED, OdooSetupGuide::for($connection)['next']);
     }

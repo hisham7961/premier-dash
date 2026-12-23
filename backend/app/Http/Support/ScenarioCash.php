@@ -65,6 +65,7 @@ final class ScenarioCash
             type: (string) $scenario->legal_scenario_type,
             companyId: count($companies) === 1 ? $companies[0] : null,
             flows: ScenarioOutflows::from($replay['definition'], $worked['answer']),
+            leftOut: ScenarioOutflows::leftOut($replay['definition']),
         ), []];
     }
 }

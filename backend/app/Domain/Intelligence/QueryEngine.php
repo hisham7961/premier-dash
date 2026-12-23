@@ -1028,13 +1028,7 @@ final class QueryEngine
             : Metric::ok($value);
 
         // As sound as its parts, exactly like a ratio: an estimate on either side carries over.
-        if ($minuend->isEstimated() || $subtrahend->isEstimated()) {
-            $from = $minuend->isEstimated() ? $minuend : $subtrahend;
-
-            return Metric::estimated($result->value, (string) $from->basis, [], $from->basisAr);
-        }
-
-        return $result;
+        return $result->asSureAs($minuend, $subtrahend);
     }
 
     /**
@@ -1109,14 +1103,9 @@ final class QueryEngine
             ? Metric::ok(Money::of($value, $context->reportingCurrency))
             : Metric::ok($value);
 
-        // A ratio is only as sound as its parts: if either side was an estimate, so is the result.
-        if ($numerator->isEstimated() || $denominator->isEstimated()) {
-            $from = $numerator->isEstimated() ? $numerator : $denominator;
-
-            return Metric::estimated($result->value, (string) $from->basis, [], $from->basisAr);
-        }
-
-        return $result;
+        // A ratio is only as sound as its parts: if either side was an estimate, so is the result, and
+        // both say why where both are.
+        return $result->asSureAs($numerator, $denominator);
     }
 
     /**

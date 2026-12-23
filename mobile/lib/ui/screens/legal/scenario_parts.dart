@@ -286,7 +286,7 @@ class CostsAndDates extends StatelessWidget {
               together(strings, [
                 whereIs(one),
                 if (one['on'] != null)
-                  dayOf(strings, one['on'])
+                  paidOn(strings, one)
                 else if (dated)
                   strings('legal.scenario.noDate'),
               ]),
@@ -323,6 +323,13 @@ class CostsAndDates extends StatelessWidget {
             if (item['needs_expert_verification'] == true) strings('legal.expansion.unchecked'),
           ];
   }
+}
+
+/// The day something is paid, or the first of its days and how often it comes back.
+String paidOn(Strings strings, Json one) {
+  final day = dayOf(strings, one['on']);
+  final every = one['every'];
+  return every == null ? day : strings('legal.scenario.paidFrom.$every', {'date': day});
 }
 
 /// "Read on 12 Nov 2026 in Example fee schedule, page 14".

@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Cases;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Corrections;
 use App\Domain\Legal\Risk\RiskMoney;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
 use App\Models\LegalCase;
+use App\Models\LegalCaseChange;
 use App\Models\LegalCaseRisk;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -51,12 +58,26 @@ final class CaseFile
 
     public const REVISED = 'legal.case_revised';
 
+    public const CORRECTED = 'legal.case_corrected';
+
     public const CONTESTED = 'legal.case_contested';
 
     /** @var list<string> */
     public const ACTIONS = [
-        self::OPENED, self::STAGE_MOVED, self::RISK_LINKED, self::DECIDED, self::REVISED, self::CONTESTED,
+        self::OPENED, self::STAGE_MOVED, self::RISK_LINKED, self::DECIDED, self::REVISED, self::CORRECTED, self::CONTESTED,
     ];
+
+    /** What somebody wrote about it. Named wherever a correction is told of, and never repeated there. */
+    public const SENTENCES = ['title', 'title_ar', 'description', 'description_ar'];
+
+    /** Who it is against and under which number, for whoever may read who a matter is about. */
+    public const PARTIES = ['counterparty', 'reference'];
+
+    /** The days it stands under. */
+    public const DAYS = ['filed_on', 'hearing_on', 'action_deadline'];
+
+    /** The rest of what is corrected while it is under way. */
+    public const PARTICULARS = ['jurisdiction_id', 'forum', 'authority_id', 'forum_name', 'posture', 'responsible_user_id'];
 
     /** How far to walk looking for a cycle. A chain longer than this is already a mistake. */
     private const MAX_CHAIN = 24;
@@ -120,23 +141,13 @@ final class CaseFile
             $problems[] = 'a_contest_names_what_it_contests';
         }
 
-        /*
-         * ── Dates in order, before the database says so (the guard that was missing) ──
-         *
-         * `legal_cases_dates_are_ordered` refuses a hearing before the filing and a decision before
-         * the filing, and nothing in front of it said the same thing — so a writer who typed the
-         * dates out of sequence met a `check_violation` and a 500 instead of a named problem. A
-         * guard narrower than its constraint is how a refusal becomes a crash.
-         */
-        $filed = self::settling($attributes, $existing, 'filed_on');
-
-        foreach (['hearing_on', 'decision_on'] as $field) {
-            $later = self::settling($attributes, $existing, $field);
-
-            if (filled($filed) && filled($later) && self::asDate($later) < self::asDate($filed)) {
-                $problems[] = 'dates_are_ordered:'.$field;
+        foreach (['jurisdiction_id' => Jurisdiction::class, 'authority_id' => LegalAuthority::class] as $field => $register) {
+            if (filled($attributes[$field] ?? null) && ! $register::query()->whereKey((int) $attributes[$field])->exists()) {
+                $problems[] = 'unknown:'.$field;
             }
         }
+
+        $problems = [...$problems, ...self::datesOutOfOrder($attributes, $existing)];
 
         /*
          * A decision is recorded by moving the stage to `decided`, and nowhere else. That path
@@ -151,6 +162,31 @@ final class CaseFile
         }
 
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * Dates in order, before the database says so.
+     *
+     * `legal_cases_dates_are_ordered` refuses a hearing before the filing and a decision before the
+     * filing. A guard narrower than its constraint is how a refusal becomes a crash.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private static function datesOutOfOrder(array $attributes, ?LegalCase $existing): array
+    {
+        $problems = [];
+        $filed = self::settling($attributes, $existing, 'filed_on');
+
+        foreach (['hearing_on', 'decision_on'] as $field) {
+            $later = self::settling($attributes, $existing, $field);
+
+            if (filled($filed) && filled($later) && self::asDate($later) < self::asDate($filed)) {
+                $problems[] = 'dates_are_ordered:'.$field;
+            }
+        }
+
+        return $problems;
     }
 
     /**
@@ -169,7 +205,10 @@ final class CaseFile
      */
     public function open(array $attributes, ?User $by): array
     {
-        $problems = $this->problemsWith($attributes);
+        $problems = [
+            ...$this->problemsWith($attributes),
+            ...WorkHolder::problemsWith($attributes['responsible_user_id'] ?? null, (int) ($attributes['legal_entity_id'] ?? 0)),
+        ];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -196,6 +235,7 @@ final class CaseFile
             /** @var LegalCase $case */
             $case = LegalCase::query()->create([
                 ...$this->writable($attributes),
+                ...self::putInCharge($attributes['responsible_user_id'] ?? null, $by),
                 'stage' => CaseVocabulary::DRAFT,
                 'recorded_at' => CarbonImmutable::now(),
                 'recorded_by' => $by?->id,
@@ -243,7 +283,7 @@ final class CaseFile
             return [null, ['only_a_draft_is_revisable:'.$case->stage]];
         }
 
-        $problems = $this->problemsWith($attributes, $case);
+        $problems = [...$this->problemsWith($attributes, $case), ...self::problemsWithItsHolder($attributes, $case)];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -274,6 +314,11 @@ final class CaseFile
         return DB::transaction(function () use ($case, $attributes, $by): array {
             $case->forceFill($this->writable($attributes));
             $changed = array_keys($case->getDirty());
+
+            if ($case->isDirty('responsible_user_id')) {
+                $case->forceFill(self::putInCharge($case->responsible_user_id, $by));
+            }
+
             $case->save();
 
             // Which parts were rewritten, and never the words: they name the other side.
@@ -286,6 +331,145 @@ final class CaseFile
 
             return [$case->fresh(), []];
         });
+    }
+
+    /**
+     * Give a case that is under way its new days, or correct what is written about it, with why.
+     *
+     * A court or an authority moves a day with a paper, and the row that keeps the earlier day keeps
+     * that paper as well. What kind of case it is, its stage and what was decided are not reached from
+     * here, and nothing is once it is over.
+     *
+     * @param  array<string, mixed>  $given
+     * @param  array{document_id?: int|null, correspondence_id?: int|null, paper?: string|null}  $paper
+     * @return array{0: LegalCase|null, 1: list<string>}
+     */
+    public function correct(LegalCase $case, string $kind, array $given, string $reason, array $paper, User $by): array
+    {
+        $given = array_intersect_key($given, array_flip([...self::SENTENCES, ...self::PARTIES, ...self::DAYS, ...self::PARTICULARS]));
+        $paper = ['document_id' => $paper['document_id'] ?? null, 'correspondence_id' => $paper['correspondence_id'] ?? null, 'paper' => $paper['paper'] ?? null];
+
+        if (blank($reason)) {
+            return [null, ['missing:reason']];
+        }
+
+        return DB::transaction(function () use ($case, $kind, $given, $reason, $paper, $by): array {
+            // Two people correcting one case are judged one after the other, each on what it then says.
+            $held = LegalCase::query()->whereKey($case->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($held->isClosed()) {
+                return [null, ['the_case_is_over']];
+            }
+
+            $problems = [
+                ...$this->problemsWith($given, $held),
+                ...self::problemsWithItsHolder($given, $held),
+                ...self::problemsWithItsDays($kind, $given, $held),
+                ...self::problemsWithThePaper($kind, $paper, (int) $held->legal_entity_id),
+            ];
+
+            if ($problems !== []) {
+                return [null, array_values(array_unique($problems))];
+            }
+
+            $changes = Corrections::put($held, $given, self::SENTENCES);
+
+            if ($changes === []) {
+                return [null, ['nothing_was_changed']];
+            }
+
+            if ($kind === LegalCaseChange::ADJOURNED && array_intersect(array_keys($changes), ['hearing_on', 'action_deadline']) === []) {
+                return [null, ['an_adjournment_moves_a_day']];
+            }
+
+            if (isset($changes['responsible_user_id'])) {
+                $held->forceFill(self::putInCharge($held->responsible_user_id, $by));
+            }
+
+            $held->save();
+
+            $change = LegalCaseChange::query()->create([
+                ...$paper,
+                'legal_case_id' => $held->id,
+                'legal_entity_id' => $held->legal_entity_id,
+                'kind' => $kind,
+                'changes' => $changes,
+                'reason' => trim($reason),
+                'recorded_by' => $by->id,
+                'recorded_at' => CarbonImmutable::now(),
+            ]);
+
+            Corrections::say($this->audit, self::CORRECTED, $held, $changes, self::PARTIES, ['legal_case_change_id' => (int) $change->id, 'kind' => $kind], $by);
+
+            return [$held->fresh() ?? $held, []];
+        });
+    }
+
+    /**
+     * Whoever it is given to, unless they hold it already: what somebody has lost sight of since is no
+     * reason to refuse the correction of something else.
+     *
+     * @param  array<string, mixed>  $given
+     * @return list<string>
+     */
+    private static function problemsWithItsHolder(array $given, LegalCase $case): array
+    {
+        $person = $given['responsible_user_id'] ?? null;
+
+        return $person === null || (int) $person === (int) $case->responsible_user_id
+            ? [] : WorkHolder::problemsWith($person, (int) $case->legal_entity_id);
+    }
+
+    /**
+     * A day the stage rests on is moved and not taken out. A hearing may be put off with no new day
+     * named, which is what the paper then says.
+     *
+     * @param  array<string, mixed>  $given
+     * @return list<string>
+     */
+    private static function problemsWithItsDays(string $kind, array $given, LegalCase $case): array
+    {
+        $problems = [];
+        $emptied = static fn (string $day): bool => array_key_exists($day, $given) && blank($given[$day]) && $case->{$day} !== null;
+
+        if ($emptied('hearing_on') && (string) $case->stage === CaseVocabulary::HEARING_SET && $kind !== LegalCaseChange::ADJOURNED) {
+            $problems[] = 'missing:hearing_on';
+        }
+
+        if ($emptied('filed_on') && (string) $case->stage !== CaseVocabulary::DRAFT) {
+            $problems[] = 'missing:filed_on';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * What moved a day: a paper or a letter on this company's file, or one named by whoever holds it.
+     *
+     * @param  array{document_id: int|null, correspondence_id: int|null, paper: string|null}  $paper
+     * @return list<string>
+     */
+    private static function problemsWithThePaper(string $kind, array $paper, int $entityId): array
+    {
+        if (! in_array($kind, LegalCaseChange::KINDS, true)) {
+            return ['unknown:kind'];
+        }
+
+        foreach (['document_id' => LegalDocument::class, 'correspondence_id' => LegalCorrespondence::class] as $field => $register) {
+            if ($paper[$field] !== null && ! $register::query()->whereKey((int) $paper[$field])->where('legal_entity_id', $entityId)->exists()) {
+                return ['the_paper_was_not_found'];
+            }
+        }
+
+        return $kind === LegalCaseChange::ADJOURNED && array_filter($paper, filled(...)) === [] ? ['an_adjournment_has_its_paper'] : [];
+    }
+
+    /** @return array<string, mixed> when and by whom somebody was put in charge, which is what they are told on */
+    private static function putInCharge(mixed $person, ?User $by): array
+    {
+        return $person === null
+            ? ['responsible_named_at' => null, 'responsible_named_by' => null]
+            : ['responsible_named_at' => CarbonImmutable::now(), 'responsible_named_by' => $by?->id];
     }
 
     /**
@@ -355,6 +539,12 @@ final class CaseFile
             return [null, ['missing:filed_on']];
         }
 
+        $problems = self::datesOutOfOrder($attributes, $case);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
         return DB::transaction(function () use ($case, $to, $by, $attributes, $from): array {
             /*
              * The decision's own four columns are written ONLY by the move that records a decision.
@@ -366,6 +556,9 @@ final class CaseFile
             $dates = ['filed_on', 'hearing_on', 'action_deadline', 'reference'];
             $decision = ['decision_on', 'decision_summary', 'decision_summary_ar', 'decision_document'];
 
+            // A stage may bring a new day, and the one it stood under before stays readable.
+            $moved = Corrections::put($case, array_intersect_key($attributes, array_flip(self::DAYS)), []);
+
             $case->forceFill([
                 ...array_intersect_key($attributes, array_flip(
                     $to === CaseVocabulary::DECIDED ? [...$dates, ...$decision] : $dates,
@@ -376,7 +569,7 @@ final class CaseFile
             $this->audit->log(
                 $to === CaseVocabulary::DECIDED ? self::DECIDED : self::STAGE_MOVED,
                 $case,
-                ['stage' => ['from' => $from, 'to' => $to]],
+                ['stage' => ['from' => $from, 'to' => $to], ...$moved],
                 [
                     'legal_entity_id' => (int) $case->legal_entity_id,
                     'type' => (string) $case->type,

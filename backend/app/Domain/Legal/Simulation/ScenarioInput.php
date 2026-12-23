@@ -99,7 +99,10 @@ final class ScenarioInput
             'to_form' => $label('Legal form considered', 'الشكل القانوني قيد الدراسة'),
             'joins_a_tax_group' => $label('It would join a tax group', 'ينضمّ إلى مجموعة ضريبية'),
             'adds_a_holding_company' => $label('A holding company would own it', 'تملكه شركة قابضة'),
-            'expected_on' => $label('When it would happen', 'متى يحدث', 'Places the costs on the cash flow. Without it they have no date.', 'يضع التكاليف على التدفق النقدي. وبدونه لا تاريخ لها.'),
+            'salaries_paid_from' => $label('First day salaries are paid', 'أول يوم تُدفع فيه الرواتب', 'A twelfth of a year of pay is counted on the cash flow every month from this day. Without it the pay is listed there and not counted.', 'يُحتسب على التدفق النقدي جزء من اثني عشر من رواتب السنة كل شهر من هذا اليوم. وبدونه تُذكر الرواتب هناك ولا تُحتسب.'),
+            'contributions_paid_from' => $label('First day the employer pays contributions', 'أول يوم يدفع فيه صاحب العمل الاشتراكات', 'A twelfth of a year of them is counted on the cash flow every month from this day. Without it they are listed there and not counted.', 'يُحتسب على التدفق النقدي جزء من اثني عشر من اشتراكات السنة كل شهر من هذا اليوم. وبدونه تُذكر هناك ولا تُحتسب.'),
+            'yearly_costs_from' => $label('First day the yearly fees are paid', 'أول يوم تُدفع فيه الرسوم السنوية', 'They are counted on the cash flow on this day of every year. Without it they are listed there and not counted.', 'تُحتسب على التدفق النقدي في هذا اليوم من كل سنة. وبدونه تُذكر هناك ولا تُحتسب.'),
+            'expected_on' => $label('When it would happen', 'متى يحدث', 'Places what is paid at that time on the cash flow. Without it that has no date.', 'يضع ما يُدفع حينها على التدفق النقدي. وبدونه لا تاريخ له.'),
         ];
     }
 

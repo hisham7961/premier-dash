@@ -28,6 +28,15 @@ const { t, locale } = useI18n();
 const choices = useChoices();
 const of = computed(() => [props.sheet.pack.id, props.sheet.rule.id, props.sheet.version.id]);
 
+/** Whether somebody held it beside the original. One nobody has cannot carry a rule into force. */
+const checked = (source) => {
+    if (source.verification_state !== 'human_verified') return { text: said(source.verification, locale.value), tone: 'danger' };
+
+    return source.compared_on
+        ? t(`legal.source.comparedThen${source.compared_with ? '' : 'Itself'}`, { what: asWritten(source.compared_with ?? ''), date: formatDate(source.compared_on, locale.value) })
+        : said(source.verification, locale.value);
+};
+
 /** The words a model said it took the rule from, under the text they stand in. */
 const copied = (source) => (props.sheet.stands_on?.source_version_id === source.version_id ? props.sheet.stands_on : null);
 const taken = (source) => (copied(source) ? [toCompare(copied(source), { t, locale: locale.value }), t('legal.drafting.took')] : []);
@@ -40,6 +49,7 @@ const rows = computed(() => props.sheet.trust.sources.map((source) => ({
         : { name: 'legal.source', params: { source: source.id } },
     about: [
         inOneLine([asWritten(source.version_label), source.article && asWritten(source.article)], locale.value),
+        checked(source),
         source.last_read_at ? t('legal.place.readOn', { date: formatDate(source.last_read_at, locale.value) }) : t('legal.law.neverRead'),
         source.undecided_change_id && { text: t('legal.law.textChanged'), tone: 'danger' },
         ...taken(source),

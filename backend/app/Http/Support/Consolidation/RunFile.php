@@ -28,7 +28,7 @@ final readonly class RunFile
 
     private const AMOUNTS = ['companies' => 'companies', 'eliminations' => 'eliminations', 'adjustments' => 'adjustments', 'total' => 'amount'];
 
-    public function __construct(private RunView $view) {}
+    public function __construct(private GroupReportView $view) {}
 
     /** @return array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>} */
     public function build(ConsolidationRun $run, string $locale): array

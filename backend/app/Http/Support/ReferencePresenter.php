@@ -34,6 +34,8 @@ final class ReferencePresenter
             'jurisdiction' => $row->jurisdiction?->code,
             'code' => (string) $row->code,
             'version' => (string) $row->version,
+            // Made up to try the software. Nothing made with it is proof of anything.
+            'test_only' => $row->isInvented(),
             'title' => (string) $row->title,
             'title_ar' => (string) $row->title_ar,
             'published_at' => (string) $row->published_at,

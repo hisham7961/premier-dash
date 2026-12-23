@@ -221,7 +221,10 @@ return [
     'rule_gap_the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
     'rule_gap_a_holder_has_no_country_on_record' => 'One of the holders has no country on record.',
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
-    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
+    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company on Odoo is linked to this legal entity by a verified link, and no entries of its own books were brought in.',
+    'rule_gap_some_months_have_no_entry_in_its_own_books' => 'The entries of its own books say nothing of some of these months, so there may be more.',
+    'rule_gap_its_own_entries_are_in_several_currencies' => 'The entries of its own books are in more than one currency, and it states none of its own.',
+    'rule_gap_an_entry_of_its_own_books_does_not_say_this' => 'It is not on Odoo, and the entries of its own books do not say this.',
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the legal entity, and you do not hold all of them.',
     'rule_gap_the_books_of_this_entity_are_in_several_odoo_accounts' => 'The books of this legal entity are in more than one Odoo account, and their amounts are not added together.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
@@ -343,6 +346,7 @@ return [
     'threshold_already_crossed_so_no_forecast' => 'This limit has already been reached, so there '
         .'is no date to project. What the books record, and when it was reached, is on the '
         .'threshold screen.',
+    'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',

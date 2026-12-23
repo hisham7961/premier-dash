@@ -185,7 +185,7 @@ final class CapabilityRegister
             ),
             new Capability('sources', false,
                 addresses: ['changes', 'restatements', 'sources'],
-                work: ['legal-source-monitoring'],
+                work: ['legal-source-monitoring', 'legal-uncompared-texts'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
@@ -310,7 +310,9 @@ final class CapabilityRegister
             ),
 
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
-            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
+            // What was given to somebody is told as part of what waits for them, while the page it is read
+            // on is turned on.
+            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks'], notices: ['legal_work_given']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
                 addresses: ['approvals'],

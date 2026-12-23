@@ -43,6 +43,8 @@ class OdooConnection extends Model
             'is_active' => 'boolean',
             'verified_at' => 'datetime',
             'initial_sync_completed_at' => 'datetime',
+            // Read before an upgrade that asks more of an account, and read on while it is asked.
+            'carried_over_at' => 'immutable_datetime',
             'version_info' => 'array',
             'capability_ladder' => 'array',
             'capabilities_checked_at' => 'immutable_datetime',

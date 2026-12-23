@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Concerns;
 use App\Domain\Access\AuditLogger;
 use App\Models\ReportExport;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -22,9 +21,9 @@ trait SendsExportedFiles
     /** @param callable(): void $record writes the audit entry */
     private function sendExportedFile(ReportExport $export, string $filename, callable $record): StreamedResponse|JsonResponse
     {
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+        $file = $export->file();
 
-        if ($export->file_path === null || ! $disk->exists($export->file_path)) {
+        if ($file === null) {
             return response()->json([
                 'error' => 'file_missing',
                 'message' => 'The file is no longer in storage. Run the report again.',
@@ -32,9 +31,9 @@ trait SendsExportedFiles
             ], 410);
         }
 
-        $file = self::theOneMade($disk->readStream($export->file_path), $export->content_sha256);
-
-        if ($file === null) {
+        // Read to its end before a byte is sent, so that a file which is not the one that was made is
+        // refused and not half handed over. What is sent afterwards is what was compared here.
+        if (! $file->is($export->content_sha256)) {
             app(AuditLogger::class)->log('export.integrity_failed', $export, [], ['report' => $export->report_key, 'format' => $export->format]);
 
             return response()->json([
@@ -47,10 +46,11 @@ trait SendsExportedFiles
         $record();
 
         return response()->streamDownload(static function () use ($file): void {
-            fpassthru($file);
-            fclose($file);
+            foreach ($file->parts() as $part) {
+                echo $part;
+            }
         }, $filename, [
-            'Content-Length' => (string) fstat($file)['size'],
+            'Content-Length' => (string) $file->size(),
             'Content-Type' => match ($export->format) {
                 'csv' => 'text/csv; charset=utf-8',
                 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -63,34 +63,6 @@ trait SendsExportedFiles
                 default => 'application/octet-stream',
             },
         ]);
-    }
-
-    /**
-     * The stored bytes, set aside as they are compared, so that what is handed over is what was compared.
-     *
-     * @param  resource|null  $stored
-     * @return resource|null null when they are not the ones that were made
-     */
-    private static function theOneMade($stored, ?string $promised)
-    {
-        if ($stored === null) {
-            return null;
-        }
-
-        $file = fopen('php://temp', 'w+b');
-        $digest = hash_init('sha256');
-
-        while (! feof($stored)) {
-            $part = (string) fread($stored, 1 << 20);
-            hash_update($digest, $part);
-            fwrite($file, $part);
-        }
-
-        fclose($stored);
-        rewind($file);
-
-        // A file from before digests were taken has none to be compared with.
-        return $promised === null || hash_equals($promised, hash_final($digest)) ? $file : null;
     }
 
     /** What the file is called after its name. A page with facts in it opens as the page it is. */

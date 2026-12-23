@@ -23,7 +23,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
@@ -315,7 +314,7 @@ final class TaxDoorsTest extends TestCase
         $register = function (User $by): string {
             $token = $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'legal_licences', 'format' => 'csv'])->assertSuccessful()->json('data.download_token');
 
-            return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->where('download_token', $token)->sole()->file_path);
+            return (string) ReportExport::query()->where('download_token', $token)->sole()->file()?->contents();
         };
 
         $whole = $register($this->without());

@@ -8,7 +8,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Odoo\Exceptions\OdooTransportException;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
-use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Sync\SyncFailure;
 use App\Jobs\RunOdooSyncCycle;
 use App\Jobs\SyncOdooStep;
@@ -143,7 +142,6 @@ final class SecondAccountSynchronisationTest extends TestCase
         self::assertSame('host_authorized', OdooSetupGuide::blockingSynchronisation($this->second)['key']);
 
         OdooAuthorizedHost::query()->create(['host' => 'second-tenant.odoo.example', 'authorized_at' => now()]);
-        AuthorizedHosts::forget();
 
         self::assertSame('host_approved', OdooSetupGuide::blockingSynchronisation($this->second->refresh())['key']);
 
@@ -231,7 +229,6 @@ final class SecondAccountSynchronisationTest extends TestCase
     public function approving_a_host_for_one_account_approves_it_for_that_account_only(): void
     {
         OdooAuthorizedHost::query()->create(['host' => 'second-tenant.odoo.example', 'authorized_at' => now()]);
-        AuthorizedHosts::forget();
 
         $this->approveHost($this->second);
 

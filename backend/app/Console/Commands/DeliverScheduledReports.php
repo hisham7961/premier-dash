@@ -20,6 +20,7 @@ use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationDispatcher;
 use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
@@ -201,12 +202,16 @@ class DeliverScheduledReports extends Command
          */
         $companies->resolve($user, $selection->resolve($user, null));
 
-        if ($companies->isEmpty()) {
+        // And the legal entities behind them, for a report that needs to know whose books they are. One
+        // that is not on Odoo is here without a company, and a report about it is delivered all the same.
+        $entities->resolve($user);
+        $subjects = app(ReportSubjects::class);
+
+        if (! $subjects->isAboutAnybody($report->id)) {
             return $this->record($schedule, 'skipped', self::NO_COMPANIES);
         }
 
-        // And the legal entities behind them, for a report that needs to know whose books they are.
-        $entities->resolve($user);
+        $about = $subjects->entities($report->id);
 
         // Asked once the companies are settled: a permission can be theirs for some of them only.
         if (! $report->permitsFile($user)) {
@@ -223,6 +228,7 @@ class DeliverScheduledReports extends Command
             'from' => $range->start->toDateString(),
             'to' => $range->end->toDateString(),
             'companies' => $companies->ids(),
+            ...($about === [] ? [] : ['legal_entity_ids' => $about]),
             /*
              * The setup the owner actually saved. A schedule stores a whole report definition —
              * its grouping, its bucket size, its sort, its tax basis, its warehouse — and this
@@ -244,7 +250,7 @@ class DeliverScheduledReports extends Command
             operation: GuardedOperation::EXPORT,
             actor: $user,
             companyIds: $companies->ids(),
-            legalEntityIds: [],
+            legalEntityIds: $about,
             subjectKey: 'report:'.$definition->report,
             request: ['schedule' => (int) $schedule->id, 'filters' => $filters, 'format' => $schedule->format],
             summary: ['report' => $definition->report, 'format' => $schedule->format, 'from' => $filters['from'], 'to' => $filters['to']],

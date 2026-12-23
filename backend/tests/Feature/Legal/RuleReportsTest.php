@@ -912,7 +912,7 @@ final class RuleReportsTest extends TestCase
         $export = ReportExport::query()->findOrFail($id);
         self::assertSame(ReportExport::COMPLETED, $export->status, (string) $export->error);
 
-        return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) $export->file_path);
+        return (string) $export->file()?->contents();
     }
 
     /** The table alone, without when it was made and what it was called. */

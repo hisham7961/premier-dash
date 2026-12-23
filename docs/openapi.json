@@ -4237,6 +4237,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4433,6 +4436,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4530,6 +4536,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -7389,7 +7398,7 @@
         "/api/v1/analytics/forecast": {
             "get": {
                 "operationId": "analyticsForecast",
-                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned beside it so the choice can be checked. An error is published only where it was measured over at least two held-out windows: a method held out from once was compared on what it scored and publishes none of the three figures, and a method the history was too short to hold anything out from was never scored at all. Both carry `accuracy.reason` in either language, with the observations publishing would take, in place of the figures — on the chosen method and on every candidate — because a blank error column reads as a method that scored badly rather than as one whose figure is withheld. A hole in the series moves the fit onto the run of buckets that ends the history rather than cancelling the answer, and `projection.buckets_excluded` names the measured buckets that took no part in it, with the reason in either language. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. A bucket still filling up — the window stops mid-month, or the month is this one — is reported and left out of both the history and the fit, because a part-figure fitted as a whole one projects the missing part forward as a fall. A window holding more buckets than one page of the engine is read from its recent end rather than its oldest, and `buckets_dropped` says how many of the earliest fell off, so a projection is never fitted on a history that stops months before the question. Too little history answers with what it would need rather than with a line. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
+                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned beside it so the choice can be checked. An error is published only where it was measured over at least two held-out windows: a method held out from once was compared on what it scored and publishes none of the three figures, and a method the history was too short to hold anything out from was never scored at all. Both carry `accuracy.reason` in either language, with the observations publishing would take, in place of the figures — on the chosen method and on every candidate — because a blank error column reads as a method that scored badly rather than as one whose figure is withheld. A hole in the series moves the fit onto the run of buckets that ends the history rather than cancelling the answer, and `projection.buckets_excluded` names the measured buckets that took no part in it, with the reason in either language. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. A bucket still filling up — the window stops mid-month, or the month is this one — is reported and left out of both the history and the fit, because a part-figure fitted as a whole one projects the missing part forward as a fall. A window holding more buckets than one page of the engine is read from its recent end rather than its oldest, and `buckets_dropped` says how many of the earliest fell off, so a projection is never fitted on a history that stops months before the question. Too little history answers with what it would need rather than with a line. A bucket of the history that is an estimate carries `state` and `basis`, `meta.buckets_estimated` counts them and `meta.notes` says so in whole sentences; where most of the history may hold the cost of a sale beside the sale, no line is drawn and nothing is called unusual, and the reason stands in its place. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -7435,7 +7444,7 @@
             },
             "post": {
                 "operationId": "analyticsForecast",
-                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned beside it so the choice can be checked. An error is published only where it was measured over at least two held-out windows: a method held out from once was compared on what it scored and publishes none of the three figures, and a method the history was too short to hold anything out from was never scored at all. Both carry `accuracy.reason` in either language, with the observations publishing would take, in place of the figures — on the chosen method and on every candidate — because a blank error column reads as a method that scored badly rather than as one whose figure is withheld. A hole in the series moves the fit onto the run of buckets that ends the history rather than cancelling the answer, and `projection.buckets_excluded` names the measured buckets that took no part in it, with the reason in either language. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. A bucket still filling up — the window stops mid-month, or the month is this one — is reported and left out of both the history and the fit, because a part-figure fitted as a whole one projects the missing part forward as a fall. A window holding more buckets than one page of the engine is read from its recent end rather than its oldest, and `buckets_dropped` says how many of the earliest fell off, so a projection is never fitted on a history that stops months before the question. Too little history answers with what it would need rather than with a line. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
+                "summary": "What the measured history of one metric suggests comes next, and which of its buckets it does not explain. The history is read through the same engine as every other question, so a projection of revenue starts from the revenue the dashboard shows. Every method is deterministic arithmetic — a repeated last value, a repeated cycle, a moving average, a least-squares line, or a line fitted to deseasonalised values — and the one used is whichever scored the smallest mean absolute error on held-out buckets of this very series; the others are returned beside it so the choice can be checked. An error is published only where it was measured over at least two held-out windows: a method held out from once was compared on what it scored and publishes none of the three figures, and a method the history was too short to hold anything out from was never scored at all. Both carry `accuracy.reason` in either language, with the observations publishing would take, in place of the figures — on the chosen method and on every candidate — because a blank error column reads as a method that scored badly rather than as one whose figure is withheld. A hole in the series moves the fit onto the run of buckets that ends the history rather than cancelling the answer, and `projection.buckets_excluded` names the measured buckets that took no part in it, with the reason in either language. The band around each point is the spread of those measured errors, widening with distance, and it is omitted rather than invented where the backtest had no errors to measure. A bucket still filling up — the window stops mid-month, or the month is this one — is reported and left out of both the history and the fit, because a part-figure fitted as a whole one projects the missing part forward as a fall. A window holding more buckets than one page of the engine is read from its recent end rather than its oldest, and `buckets_dropped` says how many of the earliest fell off, so a projection is never fitted on a history that stops months before the question. Too little history answers with what it would need rather than with a line. A bucket of the history that is an estimate carries `state` and `basis`, `meta.buckets_estimated` counts them and `meta.notes` says so in whole sentences; where most of the history may hold the cost of a sale beside the sale, no line is drawn and nothing is called unusual, and the reason stands in its place. Anomalies are flagged by a median-and-MAD modified z-score against a deseasonalised baseline, and say what was measured and what was expected, never why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22582,7 +22591,7 @@
         "/api/v1/legal/custom-reports/{report}/run": {
             "get": {
                 "operationId": "legalCustomReportsRun",
-                "summary": "The first 200 rows of what the file would hold, for the companies and figures of whoever asks: columns (key, label, type) and rows as text in the request's language. A report that cannot be run answers with no column and no row, and meta.report.problems says why.",
+                "summary": "The first 200 rows of what the file would hold, for the companies and figures of whoever asks: columns (key, label, type) and rows as text in the request's language, where an estimate carries the word. data.figures holds the same cells as metrics, each with its state and its reason in both languages, and null where a cell is no figure; meta.notes says above the rows which figures are estimates or have no total, and why. A report that cannot be run answers with no column and no row, and meta.report.problems says why.",
                 "tags": [
                     "Analytics"
                 ],
@@ -24648,9 +24657,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -24718,9 +24728,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -24788,9 +24799,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_entities"
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
                 ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -26271,6 +26283,76 @@
             "post": {
                 "operationId": "legalEntitiesCasesContest",
                 "summary": "Record that this case contests another case's decision — the objection-to-appeal step of the chain. Refused if it would close a loop: a row-level constraint can see a case contesting itself and nothing more, so the chain is walked here before the link is written, because the renderer would otherwise follow a tangled file for ever.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "case",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/cases/{case}/corrections": {
+            "post": {
+                "operationId": "legalEntitiesCasesCorrections",
+                "summary": "Give a case that is under way its new days, or correct what is written about it, with the reason. `kind` is \"adjourned\" where a court or an authority moved the hearing or the last day to answer, which takes the paper that says so (`document_id`, `correspondence_id` or a named `paper`), and \"corrected\" where the entry was wrong. What is not sent stays as it is, and the day that stood before stays readable in the history. Refused once the case is over, where nothing would change, and for the title, the description, the other side and the reference where the caller is not shown them. The kind of case, its stage and what was decided are not reached from here. Whoever is put in charge has to be able to open the entity and is told.",
                 "tags": [
                     "Analytics"
                 ],
@@ -42435,6 +42517,76 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/corrections": {
+            "post": {
+                "operationId": "legalEntitiesRisksCorrections",
+                "summary": "Correct or complete a risk while it is open, with the reason: the severity, the likelihood, how sure the facts are, the legal deadline, who is responsible, the duty it belongs to, the papers needed to close it, its words, the other cost, and a penalty the business agreed or assumed, as one amount or as a range. What is not sent stays as it is. The history says from what to what; a rewritten sentence is only named. Refused for a closed risk, where nothing would change, for an amount an authority set, for a duty of another entity, for somebody who could not open the risk, and for the parts the caller is not shown. Whoever takes a confirmed risk out of what is critical does not close it afterwards.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/risks/{risk}/evidence": {
             "post": {
                 "operationId": "legalEntitiesRisksEvidenceStore",
@@ -46609,7 +46761,7 @@
             },
             "post": {
                 "operationId": "legalFilingFormsStore",
-                "summary": "Describe one version of an authority's form: where it was published, the dates it is for and its fields. It starts as a draft and nothing can be filed on it until it is approved. A figure nobody works out here is refused by name. legal.manage_jurisdictions.",
+                "summary": "Describe one version of an authority's form: where it was published, the dates it is for and its fields. It starts as a draft and nothing can be filed on it until it is approved. A figure nobody works out here is refused by name. test_only says that it was invented for trying the software: that is part of what the version is and is never changed, it stands beside the authority's own of the same number, and nothing made on it is sent, proves the form or raises the word for a place. legal.manage_jurisdictions.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50246,7 +50398,7 @@
         "/api/v1/legal/jurisdictions/{jurisdiction}/coverage": {
             "get": {
                 "operationId": "legalJurisdictionsCoverage",
-                "summary": "What this platform holds for one jurisdiction, topic by topic. Every known topic appears, including the ones with no pack at all: a topic nobody has researched reads as holding nothing, rather than being absent from a list a reader could mistake for complete. No coverage means unknown, not compliance. A synthetic pack is shown with its flag and reports holding no content even while it is active, so a curator can see why a topic looks taken without it counting as law.",
+                "summary": "What this platform holds for one jurisdiction, topic by topic. Every known topic appears, including the ones with no pack at all: a topic nobody has researched reads as holding nothing, rather than being absent from a list a reader could mistake for complete. No coverage means unknown, not compliance. A synthetic pack is shown with its flag and reports holding no content even while it is active, so a curator can see why a topic looks taken without it counting as law. published says, for forms and for taxonomies apart, whether anything made on one of its authorities' own was ever accepted by one of them: not verified until then, and one that was invented for trying the software never counts. It is null for an adviser from outside.",
                 "tags": [
                     "Analytics"
                 ],
@@ -54294,7 +54446,7 @@
         "/api/v1/legal/packs/{pack}/rules/{rule}/versions/{version}/activation": {
             "post": {
                 "operationId": "legalPacksRulesVersionsActivation",
-                "summary": "Ask for permission to put a rule in force. Returns the approval to be decided, never an activation. Bound to the expression digest, so a threshold edited between this request and the activation makes the approval stop matching. A proposal no person has signed for is refused here, as is a rule citing no accepted text, one nobody has reviewed, one with no date it speaks from, and one whose stored digest has stopped matching its expression — that last is a corruption report, and activating on it would bind an approval to a tree nobody saw.",
+                "summary": "Ask for permission to put a rule in force. Returns the approval to be decided, never an activation. Bound to the expression digest, so a threshold edited between this request and the activation makes the approval stop matching. A proposal no person has signed for is refused here, as is a rule citing no accepted text, one quoting an accepted text that nobody has compared with the original, one nobody has reviewed, one with no date it speaks from, and one whose stored digest has stopped matching its expression — that last is a corruption report, and activating on it would bind an approval to a tree nobody saw.",
                 "tags": [
                     "Analytics"
                 ],
@@ -60833,6 +60985,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/sources/uncompared": {
+            "get": {
+                "operationId": "legalSourcesUncompared",
+                "summary": "Rules that are in force although nobody has compared a text they rest on with the original, text by text, with why each is listed. They entered into force before that was asked and go on deciding. `jurisdiction_id` narrows it to one place and the places within it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/sources/{source}": {
             "get": {
                 "operationId": "legalSourcesShow",
@@ -61459,7 +61658,7 @@
         "/api/v1/legal/sources/{source}/versions": {
             "post": {
                 "operationId": "legalSourcesVersionsStore",
-                "summary": "Record a version of a source's text. It enters draft; nothing is in force. The version carries the words themselves where the licence permits, or a reference to where the evidence snapshot lives where it does not, and the database refuses a version that carries neither — a version citing nothing is an assertion dressed as a citation. Both digests are computed here rather than accepted from the caller, because a checksum somebody else calculated is a claim about a checksum. The date the law speaks from is kept separate from the moment this platform retrieved it.",
+                "summary": "Record a version of a source's text. It enters draft; nothing is in force. The version carries the words themselves where the licence permits, or a reference to where the evidence snapshot lives where it does not, and the database refuses a version that carries neither — a version citing nothing is an assertion dressed as a citation. Both digests are computed here rather than accepted from the caller, because a checksum somebody else calculated is a claim about a checksum. The date the law speaks from is kept separate from the moment this platform retrieved it. A text recorded as compared with the original keeps the day and the person, and, where the source is not an authority's own, the official text it was compared with in `compared_with`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -61646,6 +61845,76 @@
                     "legal.approve_rules"
                 ],
                 "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/sources/{source}/versions/{version}/comparisons": {
+            "post": {
+                "operationId": "legalSourcesVersionsComparisonsStore",
+                "summary": "Write down that somebody held a text on file beside the original: `outcome` is `same` or `differs`, `compared_on` the day, and `note` what differs where it does. A text that does not come from an authority's own publication also names the official text it was compared with in `compared_with`, with its address where it has one. The newest comparison says how the text stands. It is kept with the person and never changed, an accepted text included, and it puts nothing in force: it is what a rule needs of every accepted text it quotes before it may be.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "source",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -64237,7 +64506,7 @@
             },
             "post": {
                 "operationId": "legalTaxonomiesStore",
-                "summary": "Record one version of a taxonomy an authority publishes, with where it was published, the dates it is for and its namespace. It starts as a draft. legal.manage_jurisdictions.",
+                "summary": "Record one version of a taxonomy an authority publishes, with where it was published, the dates it is for and its namespace. It starts as a draft. test_only says that it was invented for trying the software, for good: a document written in it is never called valid, is never sent and proves nothing. legal.manage_jurisdictions.",
                 "tags": [
                     "Analytics"
                 ],

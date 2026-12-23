@@ -91,6 +91,33 @@ final class LegalWriteTrailTest extends TestCase
         self::assertSame([(int) $this->entity->id, (int) $this->clerk->id, $act], [(int) $taken->legal_entity_id, (int) $taken->user_id, $taken->context['legal_governance_act_id']]);
     }
 
+    /** Who did it, to what, for whom and from where, on one line. Nothing that opens a door can be read on it. */
+    #[Test]
+    public function an_entry_says_who_did_what_for_whom_and_from_where_and_keeps_no_secret(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->withHeader('User-Agent', 'Example browser 1.0');
+        $draft = $this->draft();
+        $entry = AuditLog::query()->where('action', 'legal.governance_act.drafted')->sole();
+
+        self::assertSame(
+            [(int) $this->clerk->id, $this->clerk->signInLabel(), (string) $draft, (int) $this->entity->id, '203.0.113.9', 'Example browser 1.0'],
+            [(int) $entry->user_id, $entry->actor_label, (string) $entry->subject_id, (int) $entry->legal_entity_id, $entry->ip, $entry->user_agent],
+        );
+        // It is on no company of Odoo's, and the entry does not say that it is.
+        self::assertNull($entry->company_id);
+        self::assertNotNull($entry->created_at);
+
+        $kept = app(AuditLogger::class)->log('legal.governance_act.revised', $this->entity, [
+            'api_key' => 'example-key-0001', 'note' => 'It was sent with Authorization: Bearer abcdefgh12345678',
+        ], ['password' => 'Winter-2026'], actor: $this->clerk)->refresh();
+        $written = json_encode([$kept->changes, $kept->context], JSON_THROW_ON_ERROR);
+
+        foreach (['example-key-0001', 'abcdefgh12345678', 'Winter-2026'] as $secret) {
+            self::assertStringNotContainsString($secret, $written);
+        }
+        self::assertStringContainsString('It was sent with', $written, 'what is no secret stays readable');
+    }
+
     #[Test]
     public function a_paper_put_on_hold_and_a_case_against_another_are_on_the_trail_by_name(): void
     {

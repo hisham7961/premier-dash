@@ -767,11 +767,13 @@ class _RankedRow extends StatelessWidget {
             const SizedBox(height: 3),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 22),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+              // Each may carry the mark of an estimate, so the change may take a line of its own.
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
                 children: [
                   MetricFigure(metric: figure, info: info, strong: true, fontSize: 13.5),
-                  const SizedBox(width: 10),
                   // A figure that moved says how far; one that had nothing to move from
                   // says "New". Leaving the space blank made the column read as an
                   // oversight rather than as the answer it is.

@@ -10,6 +10,7 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleWords;
+use App\Domain\Legal\Tax\ProfitBand;
 use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
@@ -221,10 +222,15 @@ final class RuleCases
      *
      * Finer where the case is written finer: a tax charged in dinars is stated to the thousandth, and
      * rounding it to two places would fail the case that has it right.
+     *
+     * A rate on a band of the profit is charged on what of the sum falls inside the band.
      */
     private static function charged(string $of, array $outcome, BigDecimal $expected): BigDecimal
     {
-        return BigDecimal::of($of)
+        $sum = BigDecimal::of($of);
+        $band = ProfitBand::isNamedIn($outcome['basis'] ?? null) ? ProfitBand::read($outcome['basis']) : null;
+
+        return ($band?->of($sum) ?? $sum)
             ->multipliedBy(BigDecimal::of((string) $outcome['rate']))
             ->dividedBy(100, max(2, $expected->getScale()), RoundingMode::HalfUp);
     }

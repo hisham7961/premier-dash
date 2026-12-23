@@ -192,6 +192,7 @@ use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
 use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -1839,6 +1840,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalCaseController::class, 'store'])->name('store');
                             Route::patch('{case}', [LegalCaseController::class, 'update'])
                                 ->whereNumber('case')->name('update');
+                            Route::post('{case}/corrections', [LegalCaseController::class, 'correct'])
+                                ->whereNumber('case')->name('corrections');
                             Route::post('{case}/stage', [LegalCaseController::class, 'moveStage'])
                                 ->whereNumber('case')->name('stage');
                             Route::post('{case}/risks', [LegalCaseController::class, 'linkRisk'])
@@ -1852,6 +1855,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalRiskController::class, 'store'])->name('store');
+                            Route::post('{risk}/corrections', [LegalRiskController::class, 'correct'])
+                                ->whereNumber('risk')->name('corrections');
                             Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
                                 ->whereNumber('risk')->name('evidence.store');
                             Route::put('{risk}/rule', [LegalRiskRuleController::class, 'update'])
@@ -2110,9 +2115,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::patch('{entity}/lifecycle/stages/{stage}', [EntityLifecycleController::class, 'assign'])->name('assign');
                             Route::post('{entity}/lifecycle/stages/{stage}/outcome', [EntityLifecycleController::class, 'settle'])->name('settle');
                             Route::post('{entity}/promotion', [EntityLifecycleController::class, 'promote'])->name('promote');
-                            Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
-                            Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
-                            Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+
+                            // Which bank it is and what it said are hidden from whoever may not see
+                            // parties. Nobody answers or changes a request they cannot read.
+                            Route::middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                                Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
+                                Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
+                                Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+                            });
                         });
 
                         /*
@@ -2301,6 +2311,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // Texts a person has to bring, and what is on record country by country.
                     Route::get('requests', [SourceTextController::class, 'requests'])->name('requests');
                     Route::get('coverage', [SourceTextController::class, 'coverage'])->name('coverage');
+                    // Rules in force whose text nobody has compared with the original, text by text.
+                    Route::get('uncompared', [TextComparisonController::class, 'index'])->name('uncompared');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [LegalSourceController::class, 'store'])->name('store');
@@ -2308,6 +2320,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // A text held beside the original, and how it came out. It decides nothing: a rule
+                        // may enter into force on the text afterwards, with its own approval.
+                        Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.comparisons.store');
                         Route::post('{source}/texts', [SourceTextController::class, 'store'])
                             ->whereNumber('source')->name('texts.store');
                         Route::put('{source}/reader', [LegalSourceController::class, 'nameReader'])

@@ -441,8 +441,8 @@ a full copy of two companies' financials, and every stored paper. Treat the arch
 would treat the server — and keep the private key somewhere the server cannot reach, because that
 key is all that stands between the archive and a reader.
 
-What is not in it, and has to be kept by the owner away from it: `APP_KEY`, without which the legal
-papers and the names in the compliance records do not open again, and `AUDIT_SEAL_KEY`, without
+What is not in it, and has to be kept by the owner away from it: `APP_KEY`, without which the stored
+files and the names in the compliance records do not open again, and `AUDIT_SEAL_KEY`, without
 which nobody can tell whether the audit trail was changed. Both are lines of `.env.prod`.
 [docs/RUNBOOK.md](docs/RUNBOOK.md) §8 says how the first is kept and replaced.
 

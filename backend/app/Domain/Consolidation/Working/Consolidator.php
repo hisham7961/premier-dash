@@ -35,7 +35,7 @@ final readonly class Consolidator
     public function __construct(
         private Governing $governing,
         private CompanyFigures $figures,
-        private Dealings $dealings,
+        private IntercompanyDealings $dealings,
         private Eliminations $eliminations,
         private GroupEntries $entries,
         private Owners $owners,

@@ -19,6 +19,9 @@ use Carbon\CarbonImmutable;
  *
  * A version is written as a draft, approved whole by somebody who may approve rules and did not
  * write it, and never edited after that. What the authority changes is another version beside it.
+ *
+ * One that was made up to try the software says so from the start. That is part of what it is, like
+ * its number: it is never changed, and an invented version stands beside the authority's own.
  */
 final class PublishedLibrary
 {
@@ -57,11 +60,14 @@ final class PublishedLibrary
             return [null, ['unknown:authority']];
         }
 
-        $problems = [
-            ...$this->problemsWith($input),
-            ...($kind::query()->where('authority_id', '=', $authority->id)->where('code', '=', $input['code'])->where('version', '=', $input['version'])->exists()
-                ? ['version_exists'] : []),
-        ];
+        $invented = (bool) ($input['test_only'] ?? false);
+        $there = $kind::query()
+            ->where('authority_id', '=', $authority->id)
+            ->where('code', '=', $input['code'])
+            ->where('version', '=', $input['version'])
+            ->where('test_only', '=', $invented)
+            ->exists();
+        $problems = [...$this->problemsWith($input), ...($there ? ['version_exists'] : [])];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -73,12 +79,13 @@ final class PublishedLibrary
             'authority_id' => $authority->id,
             'code' => $input['code'],
             'version' => $input['version'],
+            'test_only' => $invented,
             'status' => $kind::DRAFT,
             'created_by' => $by->id,
             'writers' => [(int) $by->id],
         ]);
 
-        $this->audit->log(self::DESCRIBED, $row, ['code' => $row->code, 'version' => $row->version], actor: $by);
+        $this->audit->log(self::DESCRIBED, $row, ['code' => $row->code, 'version' => $row->version, 'test_only' => $invented], actor: $by);
 
         return [$row, []];
     }

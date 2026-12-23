@@ -101,7 +101,11 @@ const form = computed(() => {
       </template>
       <template #cell-on="{ row }">{{ isolateFigures(onRecord(row)) }}</template>
       <template #cell-compared="{ row }">
-        <template v-if="textsOf(row) > 0">{{ isolateFigures(t('legal.source.comparedOf', { n: count(row.texts.human_verified), total: count(textsOf(row)) })) }}</template>
+        <span v-if="textsOf(row) > 0" class="cell">
+          {{ isolateFigures(t('legal.source.comparedOf', { n: count(row.texts.human_verified), total: count(textsOf(row)) })) }}
+          <!-- They stay in force, and somebody has to compare what they rest on. -->
+          <span v-if="row.rules_on_uncompared_texts > 0" class="under">{{ isolateFigures(tn('legal.source.rulesUncompared', row.rules_on_uncompared_texts)) }}</span>
+        </span>
         <span v-else class="quiet">{{ t('legal.source.noTexts') }}</span>
       </template>
       <template #cell-signature="{ row }">

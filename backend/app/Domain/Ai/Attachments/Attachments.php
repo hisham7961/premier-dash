@@ -29,8 +29,8 @@ use Throwable;
  *     bytes are. Both have to agree, and the client's own content-type header is consulted
  *     nowhere.
  *  4. **Stored on the private disk**, under a generated name. The reader's file name is kept
- *     as a label and is never part of a path: *that* is where a `../` goes somewhere. A legal
- *     document is sealed on the way in, so what lies on the disk is not what was uploaded.
+ *     as a label and is never part of a path: *that* is where a `../` goes somewhere. Every file is
+ *     sealed on the way in, so what lies on the disk is not what was uploaded.
  *  5. **Scanned**, where a scanner is connected. What it refuses is kept aside unread; where none
  *     is connected the row says that nobody looked.
  *  6. **Read by the reader for its kind**, which executes nothing.
@@ -240,9 +240,8 @@ final class Attachments
      * one owner column to be set — a row with neither would be a file nothing reaches and
      * nothing deletes, and a row with both would be a file reachable through two grants.
      *
-     * `$asRecord` marks a file kept as an original rather than carried on a question. It changes two
-     * things: a picture is accepted, because the photograph of a notice is the notice even where
-     * nothing can read it, and the bytes are sealed before they reach the disk.
+     * `$asRecord` marks a file kept as an original rather than carried on a question. A picture is
+     * accepted then, because the photograph of a notice is the notice even where nothing can read it.
      *
      * @param  list<int>  $companyIds
      * @param  array<string, mixed>  $owner
@@ -301,10 +300,7 @@ final class Attachments
             $extension,
         );
 
-        $plain = (string) file_get_contents($file->getRealPath());
-
-        Storage::disk($this->disk())->put($path, $asRecord ? AiAttachment::seal($plain) : $plain, 'private');
-        unset($plain);
+        Storage::disk($this->disk())->put($path, AiAttachment::seal((string) file_get_contents($file->getRealPath())), 'private');
 
         // Scanned and read from the upload's own temporary file: what is on the disk is sealed.
         $verdict = $this->scanner->scan($file->getRealPath());
@@ -336,7 +332,7 @@ final class Attachments
             'truncated' => $extraction->truncated,
             'summary' => $extraction->summary === [] ? null : $extraction->summary,
             'flags' => $flags === [] ? null : $flags,
-            'encryption' => $asRecord ? AiAttachment::SEALED_WITH_APP_KEY : null,
+            'encryption' => AiAttachment::SEALED_WITH_APP_KEY,
             ...$verdict->columns(),
             'created_at' => now(),
         ]);

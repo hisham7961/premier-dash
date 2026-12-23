@@ -16,6 +16,7 @@ use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Status\EvaluationReplay;
 use App\Domain\Platform\EncryptedAtRest;
+use App\Domain\Support\KeptFile;
 use App\Jobs\ReevaluateLegalEntity;
 use App\Models\AiAttachment;
 use App\Models\Approval;
@@ -29,6 +30,7 @@ use App\Models\OdooConnection;
 use App\Models\PlatformIntegration;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -52,6 +54,8 @@ final class KeyRotationTest extends TestCase
     use RefreshDatabase;
 
     private const PAPER = "%PDF-1.4\nAn invented agreement with an invented supplier.";
+
+    private const RETURN = "Box,Amount\nInvented sales,1000.000\n";
 
     protected function setUp(): void
     {
@@ -82,17 +86,18 @@ final class KeyRotationTest extends TestCase
         $byHand = [
             'app/Domain/Legal/Status/ObligationJudge.php' => ['legal_obligation_contributions', 'legal_obligation_evaluations'],
             'app/Domain/Platform/EncryptedAtRest.php' => [],
+            'app/Domain/Support/SealedFile.php' => [EncryptedAtRest::MADE],
             'app/Models/AiAttachment.php' => [EncryptedAtRest::FILES],
             'app/Models/AppSetting.php' => [EncryptedAtRest::SETTINGS],
             'app/Models/OdooConnection.php' => ['odoo_connections'],
             'app/Models/PlatformIntegration.php' => ['platform_integrations'],
         ];
-        self::assertSame([], array_diff(array_merge(...array_values($byHand)), array_keys($listed), [EncryptedAtRest::FILES, EncryptedAtRest::SETTINGS]));
+        self::assertSame([], array_diff(array_merge(...array_values($byHand)), array_keys($listed), [EncryptedAtRest::FILES, EncryptedAtRest::MADE, EncryptedAtRest::SETTINGS]));
 
         $found = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (preg_match('/(?:Crypt::|\$this->\w+->|\bapp\(\W*encrypter\W*\)->|\b)encrypt(?:String)?\(/', (string) file_get_contents((string) $file)) === 1) {
+            if (preg_match('/(?:Crypt::|\$this->\w+->|\bapp\(\W*encrypter\W*\)->|\bopenssl_|\b)encrypt(?:String)?\(/', (string) file_get_contents((string) $file)) === 1) {
                 $found[] = str_replace(base_path().'/', '', (string) $file);
             }
         }
@@ -123,7 +128,7 @@ final class KeyRotationTest extends TestCase
             self::assertNotSame($before[$what], $sealed, "{$what} is still what the old key made of it");
         }
         self::assertSame($touched, DB::table('product_adverse_events')->value('updated_at'), 'the record itself did not change');
-        self::assertCount(1, Storage::disk('local')->allFiles(), 'something was left beside the file');
+        self::assertCount(2, Storage::disk('local')->allFiles(), 'something was left beside a file');
 
         // Without the old key.
         config(['app.previous_keys' => []]);
@@ -233,7 +238,8 @@ final class KeyRotationTest extends TestCase
     public function a_file_that_cannot_be_written_again_is_still_the_file_it_was(): void
     {
         $this->oneOfEach();
-        $before = $this->asStored()['ai_attachments'];
+        $files = static fn (array $stored): array => array_intersect_key($stored, ['ai_attachments' => 1, 'report_exports' => 1]);
+        $before = $files($this->asStored());
         $this->replaceTheKey();
 
         $real = Storage::disk('local');
@@ -244,11 +250,16 @@ final class KeyRotationTest extends TestCase
                 // As a full disk leaves it.
                 return parent::put($path, substr((string) $contents, 0, 40), $options);
             }
+
+            public function writeStream($path, $resource, array $options = [])
+            {
+                return parent::put($path, (string) stream_get_contents($resource, 60), $options);
+            }
         });
 
-        $this->artisan('premier:reencrypt')->expectsOutputToContain('1 could not be brought under the key in use')->assertFailed();
-        self::assertSame($before, $this->asStored()['ai_attachments']);
-        self::assertCount(1, $real->allFiles(), 'what was half written is still there');
+        $this->artisan('premier:reencrypt')->expectsOutputToContain('2 could not be brought under the key in use')->assertFailed();
+        self::assertSame($before, $files($this->asStored()));
+        self::assertCount(2, $real->allFiles(), 'what was half written is still there');
     }
 
     // ------------------------------------------------------------------ helpers
@@ -303,6 +314,15 @@ final class KeyRotationTest extends TestCase
             'path' => 'legal-documents/'.$entity->id.'/paper.pdf', 'kind' => 'pdf', 'state' => AiAttachment::EXTRACTED,
             'encryption' => AiAttachment::SEALED_WITH_APP_KEY,
         ])->save();
+
+        $made = (string) tempnam(sys_get_temp_dir(), 'made');
+        file_put_contents($made, self::RETURN);
+        ReportExport::query()->create([
+            'user_id' => $this->curator()->id, 'report_key' => 'products', 'format' => 'csv', 'filters' => [], 'status' => ReportExport::COMPLETED,
+            'download_token' => str_repeat('e', 64), 'file_path' => 'exports/1-return.csv', 'file_size' => strlen(self::RETURN),
+            'content_sha256' => KeptFile::put('local', 'exports/1-return.csv', $made), 'encryption' => ReportExport::SEALED_WITH_APP_KEY,
+        ]);
+        unlink($made);
     }
 
     private function assertEverythingOpens(): void
@@ -323,6 +343,7 @@ final class KeyRotationTest extends TestCase
         }
 
         self::assertSame([self::PAPER, null], AiAttachment::query()->withoutGlobalScopes()->sole()->originalBytes());
+        self::assertSame(self::RETURN, ReportExport::query()->sole()->file()?->contents());
     }
 
     /**
@@ -344,6 +365,7 @@ final class KeyRotationTest extends TestCase
 
         $stored['app_settings'] = json_decode((string) DB::table('app_settings')->where('key', 'invented.secret')->value('value'), true)['v'];
         $stored['ai_attachments'] = (string) Storage::disk('local')->get((string) DB::table('ai_attachments')->value('path'));
+        $stored['report_exports'] = (string) Storage::disk('local')->get((string) DB::table('report_exports')->value('file_path'));
 
         return $stored;
     }

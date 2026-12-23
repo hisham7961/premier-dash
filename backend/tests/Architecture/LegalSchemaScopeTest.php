@@ -30,7 +30,7 @@ final class LegalSchemaScopeTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** The day the first table of the centre was made. The mirror was whole by then. */
+    /** The day the first table of the centre was made. What the mirror gained since is taken out by name. */
     private const THE_CENTRE_BEGINS = '2026_12_30_090000';
 
     /** What the synchroniser writes on every row it copies, and nothing else in the platform has. */
@@ -228,7 +228,8 @@ final class LegalSchemaScopeTest extends TestCase
                 if (str_ends_with($column, '_odoo_id')) {
                     $numbers++;
 
-                    if (! $this->isRequired($table, 'company_id') && ! $this->isRequired($table, 'odoo_connection_id')) {
+                    if (! $this->isRequired($table, 'company_id') && ! $this->isRequired($table, 'odoo_connection_id')
+                        && ! $this->isRefusedWithoutThem($table, $column)) {
                         $unplaced[] = $table.'.'.$column.' is one of Odoo\'s numbers in a row that need not say whose books it is out of';
                     }
                 }
@@ -331,7 +332,8 @@ final class LegalSchemaScopeTest extends TestCase
         }
 
         $its = array_keys(array_filter($made, static fn (string $file): bool => $file >= self::THE_CENTRE_BEGINS));
-        $there = array_values(array_intersect($its, array_column(Schema::getTables(), 'name')));
+        // A table the synchroniser writes is the mirror itself, whenever it was made.
+        $there = array_values(array_diff(array_intersect($its, array_column(Schema::getTables(), 'name')), array_keys($this->mirroredTables())));
         $this->assertGreaterThan(150, count($there), 'the tables of the centre were not found, so this is reading nothing');
 
         return $there;
@@ -340,6 +342,19 @@ final class LegalSchemaScopeTest extends TestCase
     private function isRequired(string $table, string $column): bool
     {
         return $this->columnExists($table, $column) && ! $this->columnIsNullable($table, $column);
+    }
+
+    /** Whether the database takes the number only in a row that says whose books it is out of. */
+    private function isRefusedWithoutThem(string $table, string $column): bool
+    {
+        return DB::table('pg_constraint')
+            ->where('contype', 'c')
+            ->whereRaw('conrelid = ?::regclass', [$table])
+            ->selectRaw('pg_get_constraintdef(oid) as says')
+            ->pluck('says')
+            ->contains(static fn (string $says): bool => preg_match(
+                '/^CHECK \(\(\('.$column.' IS NULL\) OR \((?:company_id|odoo_connection_id) IS NOT NULL\)\)\)$/', $says,
+            ) === 1);
     }
 
     private function columnExists(string $table, string $column): bool
