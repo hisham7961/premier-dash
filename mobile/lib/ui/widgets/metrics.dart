@@ -505,7 +505,7 @@ class Notice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: tone.withValues(alpha: 0.10),
+      color: tone.withValues(alpha: 0.05),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: tone.withValues(alpha: 0.32)),
     ),

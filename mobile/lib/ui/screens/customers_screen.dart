@@ -772,7 +772,7 @@ class _Documents extends StatelessWidget {
                                           child: Text(
                                             leading(row),
                                             style: Theme.of(context).textTheme.bodyMedium,
-                                            maxLines: 1,
+                                            maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),

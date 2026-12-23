@@ -331,11 +331,7 @@ class _UserRow extends StatelessWidget {
               // A colleague's name is typed in whichever language the owner typed it, so it
               // takes its direction from itself and its alignment from the screen. See
               // `isolated` — an Arabic name in a Latin list otherwise jumps to the far side.
-              child: Text(
-                isolated(user.name),
-                style: Theme.of(context).textTheme.titleSmall,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(isolated(user.name), style: Theme.of(context).textTheme.titleSmall),
             ),
             if (user.isOwner) ...[
               const SizedBox(width: 6),

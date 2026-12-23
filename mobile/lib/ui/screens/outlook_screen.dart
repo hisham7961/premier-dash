@@ -92,7 +92,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('outlook.title')),
+        title: ScreenTitle(strings('outlook.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<_Answer>(
