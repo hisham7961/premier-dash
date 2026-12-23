@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Closing\ClosingDeadlines;
@@ -54,39 +55,45 @@ final class ClosingDeadlineDetector implements Detector
     {
         $today = $window->businessToday();
 
-        foreach ($this->booksWithOpenPeriods($today) as [$companyId, $entityId]) {
-            $due = $this->companies->runOver([$companyId], fn (): array => $this->entities->runOnly(
+        foreach ($this->booksWithOpenPeriods($today) as [$book, $entityId]) {
+            $due = $this->companies->runOver($book->isOwn() ? [] : [$book->companyId], fn (): array => $this->entities->runOnly(
                 $entityId,
-                fn (): array => $this->openWorkByDueDate($companyId, $today),
+                fn (): array => $this->openWorkByDueDate($book, $today),
             ));
 
             foreach ($due as $date => $open) {
-                yield $this->said($companyId, (string) $date, $open, $today);
+                yield $this->said($book, (string) $date, $open, $today);
             }
         }
     }
 
-    /** @return list<array{0: int, 1: int}> one set of books and the entity they are verified to belong to */
+    /** @return list<array{0: Book, 1: int}> one set of books and the entity they are, or are verified to be, of */
     private function booksWithOpenPeriods(CarbonImmutable $today): array
     {
         return DB::table('legal_closing_periods as p')
-            ->join('legal_entity_companies as l', static function ($join): void {
+            ->leftJoin('legal_entity_companies as l', static function ($join): void {
                 $join->on('l.company_id', '=', 'p.company_id')->where('l.link_state', '=', 'verified');
             })
             ->where('p.status', '<>', ClosingLifecycle::APPROVED)
             ->where('p.period_start', '<=', $today->toDateString())
+            // Without an entity there is no filing the close could be late for. Own books are the entity's.
+            ->where(static fn ($either) => $either->whereNotNull('l.legal_entity_id')->orWhereNull('p.company_id'))
             ->distinct()
             ->orderBy('p.company_id')
-            ->get(['p.company_id', 'l.legal_entity_id'])
-            ->map(static fn (object $row): array => [(int) $row->company_id, (int) $row->legal_entity_id])
+            ->orderByRaw('coalesce(l.legal_entity_id, p.legal_entity_id)')
+            ->selectRaw('p.company_id, coalesce(l.legal_entity_id, p.legal_entity_id) as legal_entity_id')
+            ->get()
+            ->map(static fn (object $row): array => [
+                $row->company_id === null ? Book::ofEntity((int) $row->legal_entity_id) : Book::ofCompany((int) $row->company_id),
+                (int) $row->legal_entity_id,
+            ])
             ->all();
     }
 
     /** @return array<string, list<array{id: int, name: string, name_ar: string, steps: int, missing: int}>> */
-    private function openWorkByDueDate(int $companyId, CarbonImmutable $today): array
+    private function openWorkByDueDate(Book $book, CarbonImmutable $today): array
     {
-        $periods = ClosingPeriod::query()
-            ->where('company_id', '=', $companyId)
+        $periods = $book->narrow(ClosingPeriod::query())
             ->where('status', '<>', ClosingLifecycle::APPROVED)
             ->orderBy('period_start')
             ->orderBy('id')
@@ -109,7 +116,7 @@ final class ClosingDeadlineDetector implements Detector
     }
 
     /** @param  list<array{id: int, name: string, name_ar: string, steps: int, missing: int}>  $open */
-    private function said(int $companyId, string $date, array $open, CarbonImmutable $today): Candidate
+    private function said(Book $book, string $date, array $open, CarbonImmutable $today): Candidate
     {
         $days = (int) $today->diffInDays(CarbonImmutable::parse($date, $today->getTimezone())->startOfDay(), absolute: false);
         $mark = min(array_filter(self::MARKS, static fn (int $mark): bool => $mark >= $days));
@@ -118,8 +125,8 @@ final class ClosingDeadlineDetector implements Detector
 
         return new Candidate(
             type: $this->type(),
-            companyId: $companyId,
-            dedupeKey: "closing_unfinished:{$companyId}:{$date}:{$mark}",
+            companyId: $book->companyId,
+            dedupeKey: 'closing_unfinished:'.($book->companyId ?? $book->key()).":{$date}:{$mark}",
             severity: $days <= 7 ? 'danger' : 'warning',
             title: 'A filing is due on '.PeriodName::day($date, 'en').' and the closing is not finished',
             titleAr: 'موعد تقديم إقرار في '.PeriodName::day($date, 'ar').' والإقفال لم يكتمل',
@@ -139,6 +146,8 @@ final class ClosingDeadlineDetector implements Detector
             daysComparison: 'at_most',
             ageExempt: true,
             announceOnFirstRun: true,
+            // Own books have no company, and what is said of them reaches whoever holds the entity.
+            legalEntityId: $book->entityId,
         );
     }
 }
