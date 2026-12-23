@@ -555,7 +555,7 @@ class _TalkState extends State<_Talk> with Acts {
                 decoration: InputDecoration(
                   labelText: strings('assistant.ask'),
                   hintText: strings('legal.workspace.ask.placeholder'),
-                  hintMaxLines: 3,
+                  hintMaxLines: 6,
                 ),
               ),
             ),

@@ -182,47 +182,55 @@ class _Choosers extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-      child: Row(
+      child: _Fields(
         children: [
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              initialValue: metric,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: strings('abc.metricLabel'), isDense: true),
-              items: [
-                for (final choice in options.metrics)
-                  DropdownMenuItem(
-                    value: choice.id,
-                    child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: (value) => value == null ? null : onMetric(value),
-            ),
+          DropdownButtonFormField<String>(
+            initialValue: metric,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: strings('abc.metricLabel'), isDense: true),
+            items: [
+              for (final choice in options.metrics)
+                DropdownMenuItem(
+                  value: choice.id,
+                  child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) => value == null ? null : onMetric(value),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              initialValue: entities.any((e) => e.id == dimension) ? dimension : null,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: strings('abc.dimensionLabel'),
-                isDense: true,
-                helperStyle: TextStyle(color: colors.muted),
-              ),
-              items: [
-                for (final choice in entities)
-                  DropdownMenuItem(
-                    value: choice.id,
-                    child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: (value) => value == null ? null : onDimension(value),
+          DropdownButtonFormField<String>(
+            initialValue: entities.any((e) => e.id == dimension) ? dimension : null,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: strings('abc.dimensionLabel'),
+              isDense: true,
+              helperStyle: TextStyle(color: colors.muted),
             ),
+            items: [
+              for (final choice in entities)
+                DropdownMenuItem(
+                  value: choice.id,
+                  child: Text(choice.labelText(arabic), overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) => value == null ? null : onDimension(value),
           ),
         ],
       ),
     );
   }
+}
+
+/// Fields beside each other where there is room, and one under the other on a phone: half of a phone
+/// cuts the name of nearly every choice.
+class _Fields extends StatelessWidget {
+  const _Fields({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < 560
+      ? Column(spacing: 10, children: children)
+      : Row(spacing: 12, children: [for (final child in children) Expanded(child: child)]);
 }
 
 class _Body extends StatelessWidget {

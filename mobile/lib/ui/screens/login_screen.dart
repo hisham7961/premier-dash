@@ -166,6 +166,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: InputDecoration(
                             labelText: strings('auth.password'),
                             suffixIcon: IconButton(
+                              tooltip: strings(
+                                _obscure ? 'auth.showPassword' : 'auth.hidePassword',
+                              ),
                               onPressed: () => setState(() => _obscure = !_obscure),
                               icon: Icon(
                                 _obscure

@@ -145,7 +145,7 @@ class _DashboardsScreenState extends State<DashboardsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('builder.title')),
+        title: ScreenTitle(strings('builder.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<_Opening>(

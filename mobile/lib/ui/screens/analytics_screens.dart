@@ -441,14 +441,7 @@ class _SlowPayerRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Expanded(
-                  child: Text(
-                    isolated(name),
-                    style: theme.textTheme.titleSmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Expanded(child: Text(isolated(name), style: theme.textTheme.titleSmall)),
                 const SizedBox(width: 10),
                 Text(
                   '${average.arrow} ${average.text}'.trim(),
