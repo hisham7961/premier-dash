@@ -48,7 +48,7 @@ final class ScenarioEffect
         'sales' => ['Sales', 'المبيعات'],
         'profit' => ['Profit before tax', 'الربح قبل الضريبة'],
         'tax' => ['Tax on the profit', 'الضريبة على الربح'],
-        'left' => ['Left after tax', 'المتبقي بعد الضريبة'],
+        'left' => ['Left after tax', 'ما يبقى بعد الضريبة'],
     ];
 
     public function __construct(
@@ -624,9 +624,9 @@ final class ScenarioEffect
         }
 
         $had = ['sales' => SupposedAmount::read($all['revenue']), 'profit' => SupposedAmount::read($all['net_profit'])];
-        $set = static fn (string $line): array => $had[$line]->isKnown() && $sum[$line]->isKnown()
+        $set = static fn (string $line): array => $had[$line]->isKnown()
             ? self::line($had[$line], $had[$line]->plus($sum[$line]), $sum[$line])
-            : self::line($had[$line]->isKnown() ? $had[$line] : null, null, $sum[$line]);
+            : self::line(change: $sum[$line]);
 
         return [[
             ...$group,

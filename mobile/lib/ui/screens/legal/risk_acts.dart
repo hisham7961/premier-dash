@@ -19,7 +19,7 @@ import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'risk_words.dart';
 
-RisksRepository risksOf(Desk desk) => RisksRepository(desk.auth.api, desk.entityId);
+RisksRepository risksOf(Desk desk) => RisksRepository(desk.auth.api, desk.listed);
 
 /// Several lines somebody writes, long enough to be read as they are written.
 const _lines = 3;

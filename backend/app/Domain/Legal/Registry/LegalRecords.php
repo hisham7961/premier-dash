@@ -49,6 +49,7 @@ use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -99,6 +100,7 @@ final class LegalRecords
             new LegalRecordKind('authority', LegalAuthority::class, 'Legal/Rules', 'Authority', 'جهة رسمية', ['legal.authority.']),
             new LegalRecordKind('country_pack', CountryPack::class, 'Legal/Rules', 'Country file', 'ملف الدولة', ['legal.country_pack']),
             new LegalRecordKind('rule_version', LegalRuleVersion::class, 'Legal/Rules', 'Rule', 'قاعدة', ['legal.rule']),
+            new LegalRecordKind('rule_drafts', LegalRuleResearchRun::class, 'Legal/Packs', 'Drafts of rules from official texts', 'مسودات قواعد من نصوص رسمية', ['legal.rule_research.']),
             new LegalRecordKind('source', LegalSource::class, 'Legal/Monitoring', 'Legal source', 'مصدر قانوني', ['legal.source.', 'legal.source_version.', 'legal.source_text.', 'legal.source_check.']),
             new LegalRecordKind('source_change', LegalSourceChange::class, 'Legal/Monitoring', 'Change in a published text', 'تغيّر في نص منشور', ['legal.source_change.']),
             new LegalRecordKind('change_recommendation', LegalChangeRecommendation::class, 'Legal/Monitoring', 'What a change may mean', 'ما قد يعنيه التغيّر', ['legal.change_recommendation.']),

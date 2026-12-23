@@ -12,6 +12,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\DocumentsThere;
 use App\Domain\Legal\Tax\PlacedDocuments;
+use App\Domain\Legal\Tax\ProfitTaxOfBooks;
 use App\Domain\Legal\Tax\RegisteredPlace;
 use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
@@ -34,7 +35,7 @@ use InvalidArgumentException;
  * The entity's own country is one working. Every other place where it is registered for the tax is
  * another, by that place's rules and in its currency, and no two of them are added up.
  */
-final readonly class RuleWorkings
+final readonly class RuleWorkings implements ProfitTaxOfBooks
 {
     /** @var list<string> */
     public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND, WithholdingReturn::KIND];
@@ -78,6 +79,11 @@ final readonly class RuleWorkings
             WithholdingReturn::KIND => $this->withholding->of($book, $entity, $from, $to),
             default => throw new InvalidArgumentException("Nothing works out '{$kind}'."),
         };
+    }
+
+    public function onProfit(Company $book, string $from, string $to): TaxComputation
+    {
+        return $this->of(CorporateTaxComputation::KIND, $book, $from, $to);
     }
 
     /**

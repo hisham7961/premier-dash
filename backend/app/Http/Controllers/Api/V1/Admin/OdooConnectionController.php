@@ -867,6 +867,8 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $demo ? null : $ladder->toArray(),
                 'capabilities_verified' => $demo ? null : $ladder->verified(),
                 'capabilities_failed_at' => $demo ? null : $ladder->failedAt(),
+                // A page that keeps this open says when it was shown, and not that it is so now.
+                'capabilities_checked_at' => $demo ? null : CarbonImmutable::now()->toIso8601String(),
                 'failure' => $ladder->category() === null ? null : SyncFailure::describe($ladder->category()),
             ],
         ]);
@@ -925,6 +927,7 @@ final class OdooConnectionController extends Controller
                 'capabilities' => $ladder?->toArray(),
                 'capabilities_verified' => false,
                 'capabilities_failed_at' => $ladder?->failedAt(),
+                'capabilities_checked_at' => $ladder === null ? null : CarbonImmutable::now()->toIso8601String(),
             ],
         ], 502);
     }

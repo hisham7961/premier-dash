@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Reporting\Statements\FinancialStatements;
@@ -88,6 +89,8 @@ final class RecordSource
      *     query: ?Builder,
      *     map: Closure,
      *     rows: ?Closure,
+     *     closing: ?Closure,
+     *     remarks: (Closure(): list<array{en: string, ar: string}>)|null,
      *     sorts: array<string, string|Expression>,
      *     default_sort: ?string,
      *     default_direction: string,
@@ -320,7 +323,7 @@ final class RecordSource
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{query: ?Builder, map: Closure, rows: ?Closure, closing: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
+     * @return array{query: ?Builder, map: Closure, rows: ?Closure, closing: ?Closure, remarks: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
      */
     private function shape(
         ?Builder $query,
@@ -331,6 +334,7 @@ final class RecordSource
         string $key = 'id',
         ?Closure $rows = null,
         ?Closure $closing = null,
+        ?Closure $remarks = null,
     ): array {
         return [
             'query' => $query,
@@ -338,6 +342,8 @@ final class RecordSource
             'rows' => $rows,
             // Rows that stand after the last record: a register's totals.
             'closing' => $closing,
+            // What is not known about the rows of this period, as a sentence in each language.
+            'remarks' => $remarks,
             'sorts' => $sorts,
             'default_sort' => $defaultSort,
             'default_direction' => $direction,
@@ -520,6 +526,10 @@ final class RecordSource
      * Neither is a zero-rated supply: a zero-rated supply carries a tax recorded at zero and
      * is in its own report.
      *
+     * A line whose kind nobody knows here comes before both. It may be the cost of a sale, which
+     * carries no tax, and then it is no sale that went untaxed. It is listed as that, and the
+     * report says how many of them there are.
+     *
      * Customer-side only, and all three of Odoo's customer document types: invoices, credit
      * notes and sales receipts. A business that sells over a counter raises `out_receipt`
      * rather than `out_invoice`, and reading a short list as evidence that its untaxed supplies
@@ -557,7 +567,11 @@ final class RecordSource
                 'product' => $line->name,
                 'currency' => $line->currency_code,
                 'net' => (string) $line->price_subtotal,
-                'tax_state' => $line->getRawOriginal('tax_odoo_ids') === null ? 'unread' : 'none',
+                'tax_state' => match (true) {
+                    $line->display_type === null => 'kind_unknown',
+                    $line->getRawOriginal('tax_odoo_ids') === null => 'unread',
+                    default => 'none',
+                },
             ],
             [
                 'date' => 'invoice_items.invoice_date',
@@ -568,6 +582,12 @@ final class RecordSource
             'date',
             'desc',
             'invoice_items.id',
+            remarks: static function () use ($query): array {
+                $listed = (clone $query)->toBase()->reorder()->select([])
+                    ->selectRaw('count(*) as lines, count(*) filter (where invoice_items.display_type is null) as unclassified')->first();
+
+                return CommercialBasis::remarks((int) $listed->lines, (int) $listed->unclassified);
+            },
         );
     }
 

@@ -1,6 +1,7 @@
 <script setup>
 /*
- * One case: the day it has to be answered, where it stands, and the whole matter it is a step of.
+ * One case: the day it has to be answered, where it stands, the fine its decision set, and the whole matter
+ * it is a step of.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -10,17 +11,24 @@ import CaseForm from '../../components/legal/case/CaseForm.vue';
 import CaseMove from '../../components/legal/case/CaseMove.vue';
 import CasePapers from '../../components/legal/case/CasePapers.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FineList from '../../components/legal/risk/FineList.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
+import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RecordTrail from '../../components/legal/RecordTrail.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RowList from '../../components/legal/RowList.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { cases as api, risks } from '../../api/endpoints.js';
+import { useCaseCorrection } from '../../components/legal/case/useCaseCorrection.js';
+import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useFineActs } from '../../components/legal/risk/useFineActs.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
 import { formatDate } from '../../lib/format.js';
 import { contestOf, RISK_LINKS, stageTone } from '../../lib/legalCase.js';
@@ -31,6 +39,7 @@ import { useI18n } from '../../i18n/index.js';
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+const opens = useOpenable();
 const id = useRecordId('case');
 
 const record = useEntityResource((entity, signal) => api.one(entity, id.value, signal), () => id.value);
@@ -83,6 +92,21 @@ const facts = computed(() => {
 /* ── What can be done about it ─────────────────────────────────────────────────────────── */
 
 const doing = ref(null);
+const dialog = useDialog(changed);
+const correct = useCaseCorrection(dialog);
+
+/* A fine is kept on a risk, so what this decision set goes on one of those the case is about. */
+const { record: recordFine } = useFineActs(dialog);
+const fineOn = computed(() => one.value.fine_on.map((risk) => ({
+    key: risk.id,
+    risk,
+    name: named(risk),
+    to: opens(risk.to),
+    about: [t(risk.standing === null ? 'legal.case.fine.none' : 'legal.case.fine.stands')],
+})));
+const lacksARisk = computed(() => mayWrite.value && auth.can('legal.view_financial_exposure')
+    && ['decided', 'settled'].includes(one.value.stage) && one.value.chain.risks.length === 0);
+
 const next = computed(() => contestOf(one.value.type));
 /** What is known of an objection to this decision before anybody types a word. */
 const against = computed(() => ({
@@ -127,6 +151,7 @@ const said = (field, value) => ({
   <LegalPage :title="isolateFigures(title)" whose>
     <template v-if="mayWrite && one?.may_move_to?.length > 0" #actions>
       <UiButton v-if="one.stage === 'draft'" variant="secondary" @click="doing = 'revise'">{{ t('legal.case.form.revise') }}</UiButton>
+      <UiButton v-else variant="secondary" :loading="dialog.opening.value === 'correct'" @click="correct(one)">{{ t('legal.case.correct.title') }}</UiButton>
       <UiButton variant="primary" @click="doing = 'move'">{{ t('legal.case.move.title') }}</UiButton>
     </template>
     <RecordState :resource="record" :title="t('legal.case.notHere')" :body="t('legal.case.notHereBody')">
@@ -150,6 +175,19 @@ const said = (field, value) => ({
         </template>
       </LeadFigure>
 
+      <PageSection v-if="one.fines.length > 0 || fineOn.length > 0 || lacksARisk" :title="t('legal.case.fine.title')" :subtitle="lacksARisk ? t('legal.case.fine.linkFirst') : null">
+        <div class="fines">
+          <FineList v-if="one.fines.length > 0" :fines="one.fines" @changed="changed" />
+          <RowList v-if="fineOn.length > 0" :rows="fineOn">
+            <template #acts="{ row }">
+              <UiButton size="sm" variant="secondary" :loading="dialog.opening.value === `fine-${row.key}`" @click="recordFine({ entity: one.legal_entity_id, risk: row.key, standing: row.risk.standing, inCase: one.id })">
+                {{ t(row.risk.standing === null ? 'legal.risk.fine.record' : 'legal.risk.fine.later') }}
+              </UiButton>
+            </template>
+          </RowList>
+        </div>
+      </PageSection>
+
       <PageSection :title="t('legal.case.chain')" :subtitle="one.chain.whole.length === 0 ? t('legal.case.chainAlone') : null">
         <template v-if="mayWrite" #actions>
           <UiButton v-if="mayContest" variant="secondary" size="sm" @click="start('contest', others)">{{ t('legal.case.contest.title') }}</UiButton>
@@ -167,6 +205,7 @@ const said = (field, value) => ({
         <ResourceState :resource="trail" :rows="3"><div class="boxed"><RecordTrail :rows="trail.data.value.data" :words="said" /></div></ResourceState>
       </PageSection>
 
+      <LegalDialog :dialog="dialog" />
       <CaseMove :open="doing === 'move'" :one="one" @close="doing = null" @done="changed" />
       <CaseForm :open="doing === 'revise'" :draft="one" @close="doing = null" @done="changed" />
       <CaseForm :open="doing === 'object'" :title="t(`legal.case.contestDecision.${next}`)" :known="against" @close="doing = null" @done="opened" />
@@ -201,6 +240,7 @@ const said = (field, value) => ({
 .about__quiet { margin: 8px 0 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .late { margin: 4px 0 0; font-size: 14px; font-weight: 650; color: var(--danger-text); }
 .contest { margin-block-start: 14px; }
+.fines { display: grid; gap: 12px; }
 .boxed {
     padding: 8px 16px;
     background: var(--surface);

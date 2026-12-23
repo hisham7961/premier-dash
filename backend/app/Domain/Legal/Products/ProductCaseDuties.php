@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Legal\Documents\Reading\Folded;
+use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\Jurisdiction;
@@ -40,6 +41,7 @@ final readonly class ProductCaseDuties
         $note = match (true) {
             ! $this->isWorkedOut($case) => 'it_is_still_being_worked_out',
             $asked->isNotEmpty() => null,
+            $case->state === ProductSafetyVocabulary::RECALL_NOT_NEEDED => 'a_case_found_not_needed_begins_nothing',
             $begun->isNotEmpty() => 'the_rules_that_speak_of_it_do_not_reach_it',
             default => 'no_approved_rule_names_an_authority_or_a_day',
         };
@@ -51,36 +53,34 @@ final readonly class ProductCaseDuties
     }
 
     /**
-     * The authority a letter about this case goes to: the one named by the rule behind a duty that
-     * certainly applies, where it is on record for that place. Nobody is guessed at.
+     * The authority the rule behind a duty names, where it is on record for that place. Nobody is
+     * guessed at.
      */
-    public function authorityFor(ProductAdverseEvent|ProductRecall $case): ?LegalAuthority
+    public static function authorityOf(LegalObligation $duty): ?LegalAuthority
     {
         $plain = static fn (mixed $name): string => mb_strtolower(trim(Folded::text((string) $name)));
+        $outcome = (array) $duty->determinedByVersion?->outcome;
+        $names = array_filter([$plain($outcome['authority'] ?? ''), $plain($outcome['authority_ar'] ?? '')]);
+        $places = array_map(static fn (Jurisdiction $place): int => (int) $place->id, $duty->jurisdiction?->lineage() ?? []);
 
-        foreach ($this->begunBy($case)->where('applicability', 'yes') as $duty) {
-            $outcome = (array) $duty->determinedByVersion?->outcome;
-            $names = array_filter([$plain($outcome['authority'] ?? ''), $plain($outcome['authority_ar'] ?? '')]);
-            $places = array_map(static fn (Jurisdiction $place): int => (int) $place->id, $duty->jurisdiction?->lineage() ?? []);
-            $found = $names === [] ? null : LegalAuthority::query()->whereIn('jurisdiction_id', $places)->orderBy('id')->get()
-                ->first(static fn (LegalAuthority $one): bool => array_intersect($names, [$plain($one->name), $plain($one->name_ar)]) !== []);
-
-            if ($found instanceof LegalAuthority) {
-                return $found;
-            }
-        }
-
-        return null;
+        return $names === [] ? null : LegalAuthority::query()->whereIn('jurisdiction_id', $places)->orderBy('id')->get()
+            ->first(static fn (LegalAuthority $one): bool => array_intersect($names, array_filter([$plain($one->name), $plain($one->name_ar)])) !== []);
     }
 
-    /** @return Collection<int, LegalObligation> */
-    private function begunBy(ProductAdverseEvent|ProductRecall $case): Collection
+    /**
+     * The duties that stand on this case. One that was taken back, because the report was put right or
+     * the recall was not needed after all, stays in the list of duties with why, and is not asked for here.
+     *
+     * @return Collection<int, LegalObligation>
+     */
+    public function begunBy(ProductAdverseEvent|ProductRecall $case): Collection
     {
         return LegalObligation::query()
             ->where('legal_entity_id', $case->legal_entity_id)
             ->where('recurrence', 'event_driven')
             ->where('applicability_reason->event->record->table', self::TABLES[$case::class])
             ->where('applicability_reason->event->record->id', (string) $case->getKey())
+            ->whereNot(static fn ($duty) => $duty->where('lifecycle_state', LegalObligation::CLOSED)->where('closure_reason', ObligationRegistry::DID_NOT_HAPPEN))
             ->with(['rule:id,key,title,title_ar', 'determinedByVersion', 'jurisdiction'])
             ->orderByRaw('due_on is null, due_on')
             ->orderBy('id')

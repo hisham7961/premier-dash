@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -44,6 +45,8 @@ final readonly class TaxMissingData
 
     public const SALES = 'sales';
 
+    public const LINE_KINDS = 'line_kinds';
+
     public const TAXES = 'taxes';
 
     public const REGISTRATION = 'registration';
@@ -77,6 +80,7 @@ final readonly class TaxMissingData
             ...self::ofTheRates($position),
             ...self::ofTheRules($position),
             ...self::ofTheSales($position),
+            ...self::ofTheLines($position),
             ...$this->ofTheRegistrations($entity, $companies->all(), $from, $to, (string) ($position['tax'] ?? TaxType::VAT), $disclosure),
         ];
     }
@@ -217,6 +221,24 @@ final readonly class TaxMissingData
             'أنواع مبيعات لم تُحسم لها نسبة معتمدة: '.$undecided.'.'.($asked === [] ? '' : ' وما لم يُسجَّل عليها: '.$named(true).'.'),
             count: $undecided,
         )];
+    }
+
+    /**
+     * Lines counted among the sales of which Odoo has not said what kind they are. The tax on them comes
+     * out right, and how many sales there were may not.
+     *
+     * @param  array<string, mixed>  $position
+     * @return list<array<string, mixed>>
+     */
+    private static function ofTheLines(array $position): array
+    {
+        $shapes = $position['classification']['shapes'] ?? [];
+        $kindNotSaid = (int) array_sum(array_column($shapes, 'kind_not_said'));
+
+        return array_map(
+            static fn (array $said): array => self::item(self::LINE_KINDS, Unavailable::LINES_NOT_CLASSIFIED, $said['en'], $said['ar'], count: $kindNotSaid),
+            CommercialBasis::remarks((int) array_sum(array_column($shapes, 'lines')), $kindNotSaid),
+        );
     }
 
     /**

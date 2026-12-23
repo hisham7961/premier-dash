@@ -89,6 +89,7 @@ return [
     ],
     'between' => 'between :low and :high',
 
+    'fine_waits' => 'Nothing has changed yet. The lower amount counts once a second person has agreed to it.',
     'withheld' => 'Not shown to you',
     'out_of_reach' => 'One you cannot open',
 ];

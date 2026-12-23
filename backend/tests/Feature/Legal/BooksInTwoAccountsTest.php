@@ -15,6 +15,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\RuleChange;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -230,7 +231,7 @@ final class BooksInTwoAccountsTest extends TestCase
             'recorded net' => $recorded['net'],
             'paid abroad' => $others[TaxType::WITHHOLDING]['base'],
             'supplied online' => $others[TaxType::DIGITAL_SERVICES]['base'],
-            'a new rate' => (new ImpactFigure(new TaxPosition))->ofRates([[$this->rate, '6', []]], $this->entity, self::FROM, self::TO, $all, ['', ''])['total'],
+            'a new rate' => app(ImpactFigure::class)->ofChanges([RuleChange::ofRate($this->rate, '6')], $this->entity, self::FROM, self::TO, $this->reader, ['', ''])['total'],
             'tax on profit' => app(ProfitTaxStated::class)->charged($this->entity, self::FROM, self::TO, $this->reader)[0],
         ];
     }
