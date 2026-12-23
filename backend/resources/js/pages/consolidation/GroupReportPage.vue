@@ -70,9 +70,14 @@ onBeforeUnmount(stopAsking);
 const totalOf = (what) => report.value.totals?.find((total) => total.what.code === what);
 const figures = computed(() => ['income', 'gross_profit', 'expenses', 'assets', 'liabilities', 'net_worth'].map(totalOf).filter(Boolean)
     .map((total) => ({ key: total.what.code, label: said(total.what, locale.value), metric: total.all })));
-const company = (n) => tn('consolidation.report.companies', n, { n: number(n) });
+/** How many counted. Without figures none did, and what matters is how many were asked about. */
+const companies = computed(() => {
+    const n = report.value.companies.filter((one) => one.counts || !isDone.value).length;
+
+    return n > 0 ? tn('consolidation.report.companies', n, { n: number(n) }) : null;
+});
 const facts = computed(() => [
-    { key: 'of', label: word('of'), value: formatFacts([said(report.value.reach, locale.value), report.value.companies.length > 0 ? company(report.value.companies.filter((one) => one.counts).length) : null], locale.value), note: report.value.chosen.length > 0 ? formatList(report.value.chosen.map(asWritten), locale.value) : null, sentence: true },
+    { key: 'of', label: word('of'), value: formatFacts([said(report.value.reach, locale.value), companies.value], locale.value), note: report.value.chosen.length > 0 ? formatList(report.value.chosen.map(asWritten), locale.value) : null, sentence: true },
     { key: 'currency', label: word('currency'), value: report.value.currency, note: report.value.rests_on.policy ? word('byPolicy', { n: number(report.value.rests_on.policy.version) }) : null },
     { key: 'asked', label: word('asked'), value: word('askedBy', { name: asWritten(report.value.asked_by), on: formatDateTime(report.value.finished_at ?? report.value.asked_at, locale.value) }), sentence: true },
 ]);
