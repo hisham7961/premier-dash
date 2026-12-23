@@ -29,6 +29,7 @@ use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What waits for one person: the work given to them, the decisions they may take, and the duties
@@ -288,8 +289,10 @@ final class Inbox
     {
         $kept = Task::kindsWithheldFrom($reader);
         $items = [];
+        $tasks = $which->withSubjectNamed()->with(['assigner:id,name', 'assignee:id,name,is_active,deleted_at', 'completer:id,name'])->get();
+        $this->readElsewhere($reader, $tasks);
 
-        foreach ($which->withSubjectNamed()->with(['assigner:id,name', 'assignee:id,name,is_active,deleted_at', 'completer:id,name'])->get() as $task) {
+        foreach ($tasks as $task) {
             // Some work says who a dispute is with, whose bill it is about or who was hurt. It still has
             // to be done, so it is listed with its words withheld and not left out.
             $withheld = in_array($task->kind, $kept, true);
@@ -336,11 +339,39 @@ final class Inbox
                 'entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
                 'company_id' => $task->company_id === null ? null : (int) $task->company_id,
                 'place_id' => $task->jurisdiction_id,
-                'link' => RecordPage::about($task->subject),
+                'link' => RecordPage::ofWork($task),
             ];
         }
 
         return $items;
+    }
+
+    /**
+     * What work on a product is about, while its reader looks at another company.
+     *
+     * One company keeps such a record, and the work on it stays on the list. Without this the list would
+     * say that what it is about is closed to somebody who may open it. It is read over all they may open,
+     * so what is closed to them stays so.
+     *
+     * @param  Collection<int, Task>  $tasks
+     */
+    private function readElsewhere(User $reader, Collection $tasks): void
+    {
+        $elsewhere = $tasks->filter(static fn (Task $task): bool => $task->subject === null
+            && in_array($task->subject_type, RecordPage::KEPT_BY_ONE_COMPANY, true));
+
+        if ($elsewhere->isEmpty()) {
+            return;
+        }
+
+        $read = $this->context->runOverGranted(
+            $reader,
+            static fn (): Collection => Task::query()->withSubjectNamed()->findMany($elsewhere->modelKeys()),
+        )->keyBy('id');
+
+        foreach ($elsewhere as $task) {
+            $task->setRelation('subject', $read->get($task->id)?->subject);
+        }
     }
 
     /**

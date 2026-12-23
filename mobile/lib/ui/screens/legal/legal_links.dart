@@ -101,7 +101,7 @@ Future<void> Function()? legalLink(
                 filters: filters,
                 entityId: entity,
                 booksOf: books,
-                ofOneCompany: address.path.startsWith('/legal/closing/'),
+                ofOneCompany: _ofOneCompany.any(address.path.startsWith),
                 title: Strings.of(context)('legal.modules.${module.name}'),
                 page: (_) => page,
               ),
@@ -112,6 +112,14 @@ Future<void> Function()? legalLink(
   // Where every company is being read, only what the link opens is of the one it names.
   return isOfEvery ? () => filters.legal.reading(entity, open, booksOf: books) : open;
 }
+
+/// The records one company of an entity keeps, and another of the same entity does not open.
+const _ofOneCompany = [
+  '/legal/closing/',
+  '/legal/products/files/',
+  '/legal/products/recalls/',
+  '/legal/products/reports/',
+];
 
 /// The page of a plan or of a purchase that somebody asked to have approved. Null where it is another
 /// address, or this reader may not open it.
