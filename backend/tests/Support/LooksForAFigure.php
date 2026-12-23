@@ -56,6 +56,8 @@ trait LooksForAFigure
         return match (true) {
             is_array($read) => self::leftToSearch($read),
             preg_match('/^[0-9a-f]{32,128}$|^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i', $text) === 1 => null,
+            // The seal on an entry of the audit trail: two ids and a fingerprint.
+            preg_match('#^\d*/\d*/[^/:\s]+:[0-9a-f]{64}$#', $text) === 1 => null,
             preg_match('#^(/|https?://)\S*$#', $text) === 1 => preg_replace('#(?<=[/=])\d+(?=[/?&\#]|$)#', '', $text),
             preg_match('/^[a-z_]+[:#]\d+$/', $text) === 1 => preg_replace('/\d+$/', '', $text),
             default => $text,

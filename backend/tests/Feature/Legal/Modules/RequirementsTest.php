@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal\Modules;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\AuditLog;
@@ -363,7 +364,9 @@ final class RequirementsTest extends TestCase
         $this->assess($id, 'met', [])->assertUnprocessable()->assertJsonPath('problems.0', 'required:document_ids');
         $this->assess($id, 'met', [$this->documentOnFile(entity: $this->entityIn($this->country(), 'Another'))->id])
             ->assertUnprocessable()->assertJsonPath('problems.0', 'unknown:legal_document');
-        $this->assess($id, 'met', [$this->documentOnFile()->id], ['assessed_on' => now()->addDay()->toDateString()])
+        // The day after the company's own: where it is, it can be tomorrow already.
+        $tomorrow = app(EntityClock::class)->today($this->entity())->addDay()->toDateString();
+        $this->assess($id, 'met', [$this->documentOnFile()->id], ['assessed_on' => $tomorrow])
             ->assertUnprocessable()->assertJsonPath('problems.0', 'in_the_future:assessed_on');
 
         $done = $this->assess($id, 'met', [$this->documentOnFile()->id])->assertCreated();

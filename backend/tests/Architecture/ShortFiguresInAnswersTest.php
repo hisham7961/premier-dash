@@ -83,6 +83,7 @@ final class ShortFiguresInAnswersTest extends TestCase
         self::assertFigureNowhere('750', [
             'id' => 1750, 'company_id' => '27501', 'company_ids' => [7500, 7501], 'source' => ['type' => 'invoice', 'id' => 750],
             'link' => '/legal/entities/1750/books?company=7502', 'url' => 'https://files.example/exports/750',
+            'seal' => '1750/27501/0d8f269d:'.str_repeat('750a', 16),
             'digest' => str_repeat('750a', 16), 'token' => '75075075-7507-4750-8750-750750750750', 'subject' => 'case:1750',
             'by_entity' => ['1750' => ['name' => 'Synthetic One'], '1751' => ['name' => 'Synthetic Two']],
             'context' => '{"legal_entity_id": 1750, "governance_act_id": 7503}',

@@ -412,6 +412,7 @@ last line ran everything once more.
 | Decisions | `c8d8b5bb` | 2026-12-23 | 176 | 0 | 0 | By itself: 12 classes of the server, exit 0 |
 | M10, CI | `40431ae2` | 2026-12-23 | 12,752 of the server, 1,695 of the web, 2,775 of the phone | 0 | 2 of the server, 1 of the phone | run 51398639821 of `ci.yml`: every job ended with 0. This is the gate of the release, and the commit `main` was moved to. The same counts stood on `9f99827e` before it, run 51392564542 |
 | M10, from the release before and back | `40431ae2` | 2026-12-23 | the upgrade and three ways back | 0 | 0 | run 51401605341 of `ci.yml`, job “Upgrade”, in containers |
+| after the merge | `5e3127cb` | 2026-12-23 | everything but two cases of the server | 2 | 2 of the server, 1 of the phone | run 51433850781 of `ci.yml`, over documents alone. Both cases were wrong and not the product: one took the server’s tomorrow for a company’s in Dubai, where it is today from 20:00 UTC on, and one found a figure by chance inside a seal of the audit trail. Corrected |
 | M10, migrations back and forth | `e7ae636e` | 2026-12-23 | 319 forward, 208 back, 208 forward again | 0 | 0 | `tools/v4/lead/ends.sh`, on an empty database. With records: `docs/v4/DEPLOYMENT_AND_ROLLBACK.md` §8 |
 
 ### 10.4 What V4 rests on
