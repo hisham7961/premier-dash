@@ -599,6 +599,9 @@ return [
     'sanctions_list_has_no_names' => 'This list is on record without its names, so nothing can be compared with it.',
 
     // The withholding schedule: how a document stands, and where a treaty's rate stands for its supplier.
+    'withheld_abroad' => [
+        'note' => 'What the documents of customers in other countries show as tax held back. Tax a customer took off only when paying is in no document: record it on the register by hand. Nothing here comes off a tax until it is on the register with its paper and somebody else has approved it.',
+    ],
     'withholding' => [
         'note' => 'Worked out on each supplier\'s document, not on the day it was paid. A supplier is taken to be resident in the country recorded for it, which is not the legal test. Nothing is withheld or paid from here.',
         'state' => [

@@ -64,6 +64,7 @@ use App\Domain\Legal\Risk\RiskFineDecision;
 use App\Domain\Legal\Tax\OutstandingTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
 use App\Domain\Legal\Tax\ProfitTaxOfBooks;
+use App\Domain\Legal\Tax\SalesTaxedAbroad;
 use App\Domain\Legal\Tax\SupplierDocuments;
 use App\Domain\Legal\Tax\TaxDecision;
 use App\Domain\Legal\Tax\TaxLiabilityDecision;
@@ -95,6 +96,7 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\CompanyTaxChanges;
+use App\Providers\Legal\CustomersWhoHeldTaxBack;
 use App\Providers\Legal\DemandOfProducts;
 use App\Providers\Legal\DocumentsOfSuppliers;
 use App\Providers\Legal\FindingsInSearch;
@@ -270,6 +272,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
         $this->app->bind(TradeLines::class, LinesOfTrade::class);
         $this->app->bind(SupplierDocuments::class, DocumentsOfSuppliers::class);
+        $this->app->bind(SalesTaxedAbroad::class, CustomersWhoHeldTaxBack::class);
         $this->app->bind(ProductsInDemand::class, DemandOfProducts::class);
 
         // Serious harm and a recall are told at once, and what follows from them is worked out again.

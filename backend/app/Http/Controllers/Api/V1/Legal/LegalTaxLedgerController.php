@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\ProblemSentences;
+use App\Domain\Legal\Tax\TaxCredits;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Http\Controllers\Controller;
 use App\Models\Approval;
@@ -78,6 +79,12 @@ abstract class LegalTaxLedgerController extends Controller
         'not_approved' => ['Nobody has approved this yet.', 'لم يوافق أحد على هذا بعد.'],
         'expired' => ['That approval has run out. Ask for a new one.', 'انتهت مدة هذه الموافقة. اطلب موافقة جديدة.'],
         'already_consumed' => ['That approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],
+        'taxed_in_the_same_country' => ['Choose another country: this is the one the credit is claimed in.', 'اختر دولة أخرى، فهذه هي الدولة التي يُطالَب فيها بالائتمان.'],
+        'only_against_a_tax_on_a_profit' => ['Tax paid in another country comes off a tax on profit only.', 'لا تُخصم الضريبة المدفوعة في دولة أخرى إلا من ضريبة على الربح.'],
+        'the_tax_is_more_than_the_income' => ['The tax is more than the income it was taken from. Write the income before any tax or cost.', 'الضريبة أكبر من الدخل الذي أُخذت منه. اكتب الدخل قبل أي ضريبة أو تكلفة.'],
+        TaxCredits::ALREADY_ON_THE_REGISTER => ['One of these documents is already on the register of credits. Look at the list again.', 'أحد هذه المستندات موجود في سجل الائتمانات. راجع القائمة من جديد.'],
+        TaxCredits::NOT_WITHHELD_THERE => ['One of these documents is not in this period and country with a tax held back. Look at the list again.', 'أحد هذه المستندات ليس في هذه الفترة والدولة بضريبة محتجزة. راجع القائمة من جديد.'],
+        TaxCredits::COUNTRY_NOT_ON_RECORD => ['This country is not among the places on record. Add it there first.', 'هذه الدولة ليست بين الأماكن المسجَّلة. أضفها هناك أولاً.'],
     ];
 
     private const OTHERWISE = [
@@ -101,6 +108,10 @@ abstract class LegalTaxLedgerController extends Controller
         'eligibility_basis_ar' => ['what it rests on, in Arabic', 'الأساس بالعربية'],
         'evidence_kind' => ['the kind of evidence', 'نوع الدليل'],
         'evidence_reference' => ['the reference of the evidence', 'مرجع الدليل'],
+        'taxed_in_id' => ['the country the tax was paid in', 'الدولة التي دُفعت فيها الضريبة'],
+        'taxed_on' => ['what was taxed there', 'ما خضع للضريبة هناك'],
+        'income_amount' => ['the income it was taken from', 'الدخل الذي أُخذت منه'],
+        'document_id' => ['the paper that proves it', 'الورقة التي تثبته'],
         'reason' => ['the reason', 'السبب'],
         'note' => ['the reason', 'السبب'],
     ];

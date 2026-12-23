@@ -351,6 +351,8 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_book_entries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            // Where the tax was paid that is claimed against one here.
+            'legal_tax_credits.taxed_in_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_liability_events.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_tax_liability_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',

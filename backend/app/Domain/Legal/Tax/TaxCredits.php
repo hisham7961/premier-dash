@@ -51,15 +51,17 @@ final class TaxCredits extends TaxLedger
     /**
      * The register, as a reader sees it.
      *
+     * @param  bool  $mayReadTheBooks  whether the documents a credit was made from are named: they are the
+     *                                 books' own record, and the register itself costs less
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity): array
+    public function for(LegalEntity $entity, bool $mayReadTheBooks = false): array
     {
         $entries = $this->entriesOf($entity)->load(['taxedIn:id,code,name,name_ar', 'document']);
 
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => (string) $entity->name],
-            'credits' => $this->published($entries, fn (LegalTaxCredit $credit): array => $this->publish($credit)),
+            'credits' => $this->published($entries, fn (LegalTaxCredit $credit): array => $this->publish($credit, $mayReadTheBooks)),
             'counts' => [
                 ...$this->counts($entries),
 
@@ -101,6 +103,7 @@ final class TaxCredits extends TaxLedger
                 'taxed_on' => (string) $entry->taxed_on,
                 'income_amount' => $entry->income_amount,
             ]),
+            ...($entry->document_id === null ? [] : ['document_id' => (int) $entry->document_id]),
         ];
     }
 
@@ -161,7 +164,7 @@ final class TaxCredits extends TaxLedger
      * may take the credit and hands in the paper, and it takes nothing off until somebody else approves it.
      *
      * @param  list<\stdClass>  $documents  as {@see SalesTaxedAbroad} gives them: one country's, in one currency
-     * @param  array<string, mixed>  $input  the period, the paper and the claim
+     * @param  array<string, mixed>  $input  where it is claimed, the period, the paper and the claim
      * @return array{0: ?LegalTaxCredit, 1: list<string>}
      */
     public function proposeWithheld(LegalEntity $entity, array $documents, string $country, array $input, User $by): array
@@ -193,7 +196,6 @@ final class TaxCredits extends TaxLedger
 
             return $this->propose($entity, [
                 ...$input,
-                'jurisdiction_id' => (int) $entity->jurisdiction_id,
                 'tax_type' => TaxType::CORPORATE_INCOME,
                 'amount' => $added('held_back'),
                 'currency_code' => $currency,
@@ -293,7 +295,7 @@ final class TaxCredits extends TaxLedger
     }
 
     /** @return array<string, mixed> */
-    private function publish(LegalTaxCredit $credit): array
+    private function publish(LegalTaxCredit $credit, bool $mayReadTheBooks): array
     {
         return [
             ...$this->describe($credit),
@@ -315,11 +317,17 @@ final class TaxCredits extends TaxLedger
             ],
             'taxed_on' => $credit->taxed_on,
             'income' => $credit->income_amount === null ? null : Money::of((string) $credit->income_amount, (string) $credit->currency_code)->toResponseString(),
-            'paper' => $credit->document === null ? null : ['id' => (int) $credit->document->id, 'title' => (string) $credit->document->title],
-            'withheld_from' => array_map(
+            // One this reader may not open is said to be there and to be closed to them.
+            'paper' => $credit->document_id === null ? null : [
+                'id' => $credit->document === null ? null : (int) $credit->document->id,
+                'title' => $credit->document?->title, 'title_ar' => $credit->document?->title_ar,
+                'withheld' => $credit->document === null,
+            ],
+            'documents' => count((array) $credit->withheld_from),
+            'withheld_from' => $mayReadTheBooks ? array_map(
                 static fn (array $one): array => ['name' => $one['name'], 'on' => $one['on'], 'tax' => $one['tax'], 'income' => $one['income']],
                 (array) $credit->withheld_from,
-            ),
+            ) : [],
         ];
     }
 }
