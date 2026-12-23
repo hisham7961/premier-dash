@@ -56,11 +56,15 @@ The audit trail is marked with it from the first entry of the new release on. Le
 made from `APP_KEY`, and setting it later means that the earlier ones have to be read with the older
 key ([RUNBOOK.md](../RUNBOOK.md) §8). Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from this
 server and away from the backups. All the others may stay empty, and each then leaves off what it is for.
-Leave `CLAMAV_ADDRESS` empty unless a scanner answers there: with an address nobody answers at, no paper
-and no file sent to the assistant opens for anybody.
+Only the reading of scans is on in the containers until `TEXT_RECOGNITION` says `false`. Leave
+`CLAMAV_ADDRESS` empty unless a scanner answers there: with an address nobody answers at, no paper and no
+file sent to the assistant opens for anybody.
 
-On a host, three things outside the repository besides:
+On a host, four things outside the repository besides:
 
+- What reads the words on photographs and scanned pages, in Arabic and in English:
+  `sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara poppler-utils`. The
+  images bring it. Without it nothing stops, and every such file says that nobody has read it.
 - `/tmp` lies in memory and not on the disk, because a file that is encrypted on the disk lies there in
   the clear while it is made, printed or read: `tmpfs /tmp tmpfs size=1g,mode=1777 0 0` in `/etc/fstab`,
   then `mount /tmp`. PHP and the workers use it from their next start, which is in section 3. The
@@ -232,13 +236,14 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 |---|---|
 | `php artisan premier:health` | `database and redis are reachable` |
 | `php artisan horizon:status` | `Horizon is running.` With Docker: `compose exec worker` |
-| `php artisan horizon:supervisors` | One line for each group of workers in section 5 of [LIMITS.md](../LIMITS.md), each `running`. **legal** is new. An old unit file or an old worker that goes on running does not serve it, and then nothing in the legal centre is ever worked out |
-| `php artisan schedule:list` | About forty lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
+| `php artisan horizon:supervisors` | One line for each group of workers in section 5 of [LIMITS.md](../LIMITS.md), each `running`. **legal** and **reading** are new. An old unit file or an old worker that goes on running does not serve them, and then nothing in the legal centre is ever worked out and no scan is read |
+| `php artisan schedule:list` | About 45 lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
 | `php artisan premier:heartbeat --check` | How many seconds ago the clock ran. Answers 1 where it has stopped |
 | `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
 | `php artisan queue:monitor redis:legal` | It goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
 | `php artisan premier:check-audit-trail` | `Nothing in the audit log was changed or removed.` The entries from before the upgrade are counted as such |
 | `php artisan premier:seal-files --check` | How many stored files are from before every stored file was encrypted. They stay readable. `php artisan premier:seal-files` encrypts them, once there is a backup, while people work. Do it when you are sure that you stay: the old release does not open what it has encrypted (7) |
+| `php artisan premier:read-scans --check` | That scans are read here, in both languages, and how many were kept unread before. Without `--check` it has fifty of those read, the newest first, while people work. It answers 1 where the programs of 1.2 are missing |
 | `php artisan odoo:status --all` | For each account `Synchronises: yes`, also for one that was being read before, or `NO` with the step it stands at: see 5.1 |
 | `php artisan odoo:invoice-lines --all` | Whether quantities can be trusted: see 6 |
 
@@ -609,7 +614,8 @@ All three caches, not the first alone. A list of addresses kept by the new relea
 old one does not have, and the old release then answers with an error. That was tried too.
 
 Afterwards look at what section 4 lists, as far as the old release has it: `premier:health`,
-`horizon:status`, `odoo:status`. It has no lane `legal` and no audit check.
+`horizon:status`, `odoo:status`. It has neither the lane `legal` nor `reading`, and no audit check. What
+waits in the two is done by nobody there. After A it is done when this release comes back.
 
 ---
 
@@ -647,7 +653,7 @@ line says otherwise.
 
 - anything in a container: there is no Docker service on this machine. That the file can be read, and that
   the version on the command line wins over the one in the file, was tried with `docker compose config`
-- `docker compose build`, `composer install`, `npm ci` and `npm run build`
+- `docker compose build`, `composer install`, `npm ci`, `npm run build` and the `apt-get` of 1.2
 - that a container keeps the program's own number where a ceiling is not set (9). Compose's description says
   so, and here the file was only rendered
 - `systemctl`, `nginx`, `php-fpm` and a certificate
