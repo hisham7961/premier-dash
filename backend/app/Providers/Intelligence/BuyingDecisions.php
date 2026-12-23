@@ -47,6 +47,7 @@ final readonly class BuyingDecisions implements DecisionRule
     /**
      * Decide on one product of the one company in this context.
      *
+     * @param  ReorderRecommendation|Decision|null  $against  whose figures it is taken against
      * @param  string|null  $seen  the fingerprint of the request they had in front of them: with it they answer that one
      * @return array{0: ?Decision, 1: list<string>, 2: ?Approval} what was decided, or why not, and the request that waits or was refused
      */
@@ -55,7 +56,7 @@ final readonly class BuyingDecisions implements DecisionRule
         Product $product,
         string $status,
         User $by,
-        ?ReorderRecommendation $against,
+        ReorderRecommendation|Decision|null $against,
         ?string $note = null,
         ?string $reference = null,
         ?string $seen = null,
@@ -115,31 +116,37 @@ final readonly class BuyingDecisions implements DecisionRule
      * Only for the figures it was given for. Another quantity is another decision, and null says so.
      *
      * @param  string|null  $quantity  the one they had in front of them, where their page says
+     * @return array{0: ?Decision, 1: list<string>, 2: ?Approval}|null as {@see self::decide()} answers
      */
-    public function order(MetricContext $context, Product $product, User $by, ?string $quantity, ?string $note = null, ?string $reference = null): ?Decision
+    public function order(MetricContext $context, Product $product, User $by, ?string $quantity, ?string $note = null, ?string $reference = null): ?array
     {
-        return $this->oneAtATime($product, function () use ($context, $product, $by, $quantity, $note, $reference): ?Decision {
+        return $this->oneAtATime($product, function () use ($context, $product, $by, $quantity, $note, $reference): ?array {
             $stands = $this->standing($context, $product);
-            $approval = $stands?->status !== ReorderDecision::APPROVED || $stands->approvalId === null
-                ? null
-                : Approval::query()->usable()->find($stands->approvalId);
 
-            if ($approval === null || ($quantity !== null && $stands->figures()['quantity'] !== $quantity)) {
+            if ($stands?->status !== ReorderDecision::APPROVED || ($quantity !== null && $stands->figures()['quantity'] !== $quantity)) {
                 return null;
             }
 
+            $reference ??= $stands->reference;
+
+            if ($stands->approvalId === null) {
+                // Approved before there was a gate to ask. It holds for what it was given for, and goes through it now.
+                return $this->decide($context, $product, ReorderDecision::ORDERED, $by, $stands, $note, $reference);
+            }
+
             // The figures as the log has them, so that an approval covers what it was given for and nothing else.
-            [$used] = $this->gate->consume(
+            $approval = Approval::query()->usable()->find($stands->approvalId);
+            $used = $approval === null ? null : $this->gate->consume(
                 (int) $approval->id, $by, [...(array) $approval->payload, ...$stands->figures()], 'product:'.$product->id,
-            );
+            )[0];
 
             if ($used === null) {
                 return null;
             }
 
-            $this->write($used, ReorderDecision::ORDERED, $by, $note, $reference ?? $stands->reference);
+            $this->write($used, ReorderDecision::ORDERED, $by, $note, $reference);
 
-            return $this->standing($context, $product);
+            return [$this->standing($context, $product), [], null];
         });
     }
 
@@ -185,15 +192,15 @@ final readonly class BuyingDecisions implements DecisionRule
     }
 
     /** @return array<string, mixed> */
-    private static function asked(int $companyId, Product $product, string $decision, ?ReorderRecommendation $against, ?string $reference): array
+    private static function asked(int $companyId, Product $product, string $decision, ReorderRecommendation|Decision|null $against, ?string $reference): array
     {
         return [
             'company_id' => $companyId,
             'product_id' => (int) $product->id,
             'product' => (string) $product->name,
-            'unit' => $against?->position->unit,
+            'unit' => $against instanceof ReorderRecommendation ? $against->position->unit : null,
             'decision' => $decision,
-            ...Decision::figuresOf($against),
+            ...($against instanceof Decision ? $against->figures() : Decision::figuresOf($against)),
             'reference' => $reference,
         ];
     }

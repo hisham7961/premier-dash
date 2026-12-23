@@ -188,12 +188,11 @@ class ReorderController extends Controller
         $seen = $request->seenDigest();
 
         // What was approved is ordered on that approval, for the figures it was given for.
-        $decision = $status === ReorderDecision::ORDERED
+        $answer = $status === ReorderDecision::ORDERED
             ? $this->buying->order($scoped, $product, $user, self::asShown($request->againstQuantity()), $request->note(), $request->reference())
             : null;
-        $waits = null;
 
-        if ($decision === null) {
+        if ($answer === null) {
             // Whoever answers a request answers for its figures, which do not move.
             $stale = $seen === null ? $this->staleFigure($request->againstQuantity(), $against) : null;
 
@@ -201,11 +200,13 @@ class ReorderController extends Controller
                 return response()->json($stale, 409);
             }
 
-            [$decision, $problems, $waits] = $this->buying->decide($scoped, $product, $status, $user, $against, $request->note(), $request->reference(), $seen);
+            $answer = $this->buying->decide($scoped, $product, $status, $user, $against, $request->note(), $request->reference(), $seen);
+        }
 
-            if ($problems !== []) {
-                return GateWords::refusal($problems, 'planning', $seen, $waits?->payload_digest);
-            }
+        [$decision, $problems, $waits] = $answer;
+
+        if ($problems !== []) {
+            return GateWords::refusal($problems, 'planning', $seen, $waits?->payload_digest);
         }
 
         // Taking back what waited decides nothing: whatever stood before stands.
