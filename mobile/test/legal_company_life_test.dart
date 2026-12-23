@@ -369,6 +369,60 @@ void main() {
       });
     });
 
+    testWidgets('one that a tax registration shows takes one in force, and names a withheld one', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        company: _planned,
+        life: {
+          'cases': [
+            _work([
+              _stage(2, called('Registered for taxes'), 'waiting', called('Not started'), {
+                'needs': _needs('registration', 'The tax registration it led to'),
+              }),
+            ]),
+          ],
+        },
+        more: {
+          '$_at/registrations': {
+            'data': [
+              registrationOf(),
+              registrationOf({'id': 42, 'number': 'EXAMPLE-VAT-0', 'status': 'deregistered'}),
+              registrationOf({
+                'id': 43,
+                'kind_name': called('Chamber of commerce'),
+                'is_tax': false,
+              }),
+              {
+                ...registrationWithheld(const {'en': 'You may not see which.', 'ar': 'محجوب.'}),
+                'id': 44,
+              },
+            ],
+          },
+          'POST $outcome': taken,
+        },
+        then: [
+          'Registered for taxes',
+          'Finish this step',
+          'How it ended',
+          'Done',
+          'Tax or official registration',
+        ],
+      );
+      page.inOrder(['Value added tax, EXAMPLE-VAT-1', 'Tax registration, Withheld']);
+      expect(page.says('EXAMPLE-VAT-0'), isFalse, reason: 'it is no longer in force');
+      expect(page.says('Chamber of commerce'), isFalse, reason: 'it is for no tax');
+
+      await page.tap('Value added tax, EXAMPLE-VAT-1');
+      await page.tap('Save');
+      expect(page.sent(outcome), {
+        'outcome': 'done',
+        'settled_on': today,
+        'legal_entity_registration_id': 41,
+      });
+    });
+
     testWidgets('a finished one is only corrected, with a reason, and keeps what shows it', (
       tester,
     ) async {
