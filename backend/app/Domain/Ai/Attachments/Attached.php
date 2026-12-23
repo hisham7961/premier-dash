@@ -125,8 +125,8 @@ final class Attached
 
             if ($attachment->truncated && $attachment->hasText()) {
                 $notes[] = [
-                    'en' => $attachment->original_name.' is longer than what was read; the answer covers only the part that was.',
-                    'ar' => $attachment->original_name.' أطول مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.',
+                    'en' => 'There is more in '.$attachment->original_name.' than was read; the answer covers only the part that was.',
+                    'ar' => 'في '.$attachment->original_name.' أكثر مما قُرئ منه، والجواب يغطّي الجزء المقروء فقط.',
                 ];
             }
         }
@@ -157,8 +157,8 @@ final class Attached
 
         if (($unread = $seen->unread()) !== []) {
             $notes[] = [
-                'en' => 'What stands as a picture on '.PagesInWords::en($unread).' of '.$name.' was not read, so this answer does not rest on it.',
-                'ar' => 'ما كان صورةً في '.PagesInWords::ar($unread).' من '.$name.' لم يُقرأ، فلا يستند هذا الجواب إليه.',
+                'en' => 'Not everything on '.PagesInWords::en($unread).' of '.$name.' could be read, so this answer does not rest on what is missing there.',
+                'ar' => 'لم يُقرأ كل ما في '.PagesInWords::ar($unread).' من '.$name.'، فلا يستند هذا الجواب إلى ما لم يُقرأ منها.',
             ];
         }
 

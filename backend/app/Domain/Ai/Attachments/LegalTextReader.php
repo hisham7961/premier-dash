@@ -9,6 +9,7 @@ use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
 use App\Domain\Legal\Monitoring\HtmlText;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\SourceReading;
+use App\Domain\Support\TemporaryFolder;
 use App\Models\AiAttachment;
 use App\Models\LegalSourceText;
 use RuntimeException;
@@ -55,17 +56,13 @@ final readonly class LegalTextReader implements ReadsSourceText
 
     private function readPdf(string $bytes): SourceReading
     {
-        $path = tempnam(sys_get_temp_dir(), 'premier-source-');
+        $read = TemporaryFolder::during(function (string $folder) use ($bytes): Extraction {
+            if (file_put_contents($folder.'/source', $bytes) === false) {
+                throw new RuntimeException('The document could not be written where its reader can open it.');
+            }
 
-        if ($path === false || file_put_contents($path, $bytes) === false) {
-            throw new RuntimeException('The document could not be written where its reader can open it.');
-        }
-
-        try {
-            $read = $this->attachments->extract($path, Kinds::PDF, 'pdf');
-        } finally {
-            @unlink($path);
-        }
+            return $this->attachments->extract($folder.'/source', Kinds::PDF, 'pdf');
+        });
 
         if (! $read->usable()) {
             return SourceReading::unread(self::stateOf($read->state), $read->pages);

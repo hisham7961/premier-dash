@@ -14,6 +14,7 @@ use App\Domain\Reporting\Files\XbrlDocument;
 use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\Figures;
+use App\Domain\Support\TemporaryFolder;
 use Generator;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\CellAlignment;
@@ -241,16 +242,12 @@ final class ReportWriter
      */
     public static function printed(string $html): string
     {
-        $path = (string) tempnam(sys_get_temp_dir(), 'premier-print-');
-        file_put_contents($path.'.html', $html);
+        return TemporaryFolder::during(static function (string $folder) use ($html): string {
+            file_put_contents($folder.'/page.html', $html);
+            self::printToPdf($folder.'/page.html', $folder.'/page.pdf');
 
-        try {
-            self::printToPdf($path.'.html', $path.'.pdf');
-
-            return (string) file_get_contents($path.'.pdf');
-        } finally {
-            array_map(static fn (string $left): bool => @unlink($left), [$path, $path.'.html', $path.'.pdf']);
-        }
+            return (string) file_get_contents($folder.'/page.pdf');
+        });
     }
 
     /** Turn the HTML into the PDF, and leave neither behind when that did not work. */

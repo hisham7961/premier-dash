@@ -56,6 +56,9 @@ final class RedactedCopies
         return match (true) {
             // A copy of it would be a paper of its own, and no page of that one would say "draft".
             $source->isADraft() => [null, ['paper_is_a_draft']],
+            // Its words are the file in another form, whenever they were read out of it.
+            $source->attachment?->isQuarantined() === true => [null, ['paper_set_aside']],
+            $source->attachment?->awaitsAScan() === true => [null, ['paper_awaits_a_scan']],
             $reading === null, ! $reading->hasWords() => [null, ['no_words']],
             // Whoever is given the copy could not tell that the rest of it is missing.
             $reading->truncated, self::pictures($source)->unread() !== [] => [null, ['words_cut_short']],

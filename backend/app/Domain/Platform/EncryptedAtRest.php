@@ -53,6 +53,9 @@ final class EncryptedAtRest
     /** The files the platform made, on the disk. */
     public const MADE = 'report_exports';
 
+    /** Sealed files in the platform's own folders that no row names. */
+    public const IN_NO_RECORD = 'files in no record';
+
     /**
      * What was read when something was decided. The database never lets it be changed, so it stays
      * under the key it was written with. Without that key the decision stands and can no longer be
@@ -82,7 +85,7 @@ final class EncryptedAtRest
 
     private readonly Encrypter $current;
 
-    public function __construct()
+    public function __construct(private readonly UnsealedFiles $unsealed)
     {
         // Without the previous keys, so that opening something with it says which key it is under.
         $this->current = new Encrypter(Crypt::getKey(), (string) config('app.cipher'));
@@ -107,6 +110,7 @@ final class EncryptedAtRest
         $found[self::SETTINGS] = $this->rows(self::SETTINGS, ['value'], fn (int $id): array => $this->setting($id, $write));
         $found[self::FILES] = $this->rows(self::FILES, ['path'], fn (int $id): array => $this->file($id, $write));
         $found[self::MADE] = $this->rows(self::MADE, ['file_path'], fn (int $id): array => $this->made($id, $write));
+        $found[self::IN_NO_RECORD] = $this->inNoRecord($write);
 
         return $found;
     }
@@ -209,6 +213,10 @@ final class EncryptedAtRest
     /**
      * One stored original.
      *
+     * What lies on the disk says whether it is sealed, and not the row: the row is behind where sealing
+     * the older files was cut off, or where a database from before it was put back. It is written down
+     * with the rest.
+     *
      * The row is held for as long as this takes, so a file whose time to go comes meanwhile is not
      * put back. What is written is written beside the file, read back, and then renamed over it, so
      * the only copy there is is at every moment a whole one.
@@ -220,27 +228,31 @@ final class EncryptedAtRest
         return DB::transaction(function () use ($id, $write): array {
             $file = DB::table(self::FILES)->where('id', $id)->lockForUpdate()->first(['path', 'sha256', 'encryption']);
 
-            if ($file?->path === null || $file->encryption !== AiAttachment::SEALED_WITH_APP_KEY) {
+            if ($file?->path === null) {
                 return [];
             }
 
             $disk = Storage::disk((new AiAttachment)->disk());
             $stored = $disk->get($file->path);
+            $said = $file->encryption === AiAttachment::SEALED_WITH_APP_KEY;
+
+            // As it arrived, which is no matter for a key. One that is not there either was never said to be sealed.
+            if (! $said && ($stored === null || hash_equals((string) $file->sha256, hash('sha256', $stored)))) {
+                return [];
+            }
+
             [$outcome, $again, $plain] = $stored === null ? [self::UNREADABLE, null, null] : $this->sealedAgain($stored);
 
             if ($plain !== null && ! hash_equals((string) $file->sha256, hash('sha256', $plain))) {
                 return [self::UNREADABLE];
             }
 
-            if ($write && $again !== null) {
-                $beside = $file->path.'.new';
-                $disk->put($beside, $again, 'private');
+            if ($write && $again !== null && ! $this->unsealed->replace($disk, $file->path, $again)) {
+                return [self::UNWRITTEN];
+            }
 
-                if ($disk->get($beside) !== $again || ! $disk->move($beside, $file->path)) {
-                    $disk->delete($beside);
-
-                    return [self::UNWRITTEN];
-                }
+            if ($write && ! $said && $plain !== null) {
+                DB::table(self::FILES)->where('id', $id)->update(['encryption' => AiAttachment::SEALED_WITH_APP_KEY]);
             }
 
             return [$outcome];
@@ -255,31 +267,88 @@ final class EncryptedAtRest
      */
     private function made(int $id, bool $write): array
     {
-        return DB::transaction(static function () use ($id, $write): array {
+        return DB::transaction(function () use ($id, $write): array {
             $export = ReportExport::query()->whereKey($id)->lockForUpdate()->first();
 
-            if ($export?->file_path === null || $export->encryption === null) {
+            if ($export?->file_path === null) {
                 return [];
             }
 
-            $open = static fn (?array $keys): ?KeptFile => KeptFile::on(ReportExport::disk(), $export->file_path, true, $keys);
+            $said = $export->encryption !== null;
 
-            if ($open([Crypt::getKey()])?->is($export->content_sha256) === true) {
-                return [self::CURRENT];
+            // The file carries its own mark. The row can be behind it.
+            if (! $said && KeptFile::on(ReportExport::disk(), $export->file_path)?->isSealed() !== true) {
+                return [];
             }
 
-            $file = $open(null);
+            $outcome = $this->keptFile((string) $export->file_path, $export->content_sha256, $write);
 
-            if ($file?->is($export->content_sha256) !== true) {
-                return [self::UNREADABLE];
+            if ($write && ! $said && in_array($outcome, [self::CURRENT, self::OLDER], true)) {
+                DB::table(self::MADE)->where('id', $id)->update(['encryption' => ReportExport::SEALED_WITH_APP_KEY]);
             }
 
-            try {
-                return [! $write || $file->sealAgain() ? self::OLDER : self::UNWRITTEN];
-            } catch (SealBroken) {
-                return [self::UNREADABLE];
-            }
+            return [$outcome];
         });
+    }
+
+    /** One sealed file the platform made, wherever it is named. */
+    private function keptFile(string $path, ?string $digest, bool $write): string
+    {
+        $open = static fn (?array $keys): ?KeptFile => KeptFile::on(ReportExport::disk(), $path, true, $keys);
+
+        if ($open([Crypt::getKey()])?->is($digest) === true) {
+            return self::CURRENT;
+        }
+
+        $file = $open(null);
+
+        if ($file?->is($digest) !== true) {
+            return self::UNREADABLE;
+        }
+
+        try {
+            return ! $write || $file->sealAgain() ? self::OLDER : self::UNWRITTEN;
+        } catch (SealBroken) {
+            return self::UNREADABLE;
+        }
+    }
+
+    /**
+     * Sealed files that no row names: what a stopped worker left, or what lay there when an older
+     * database was put back. Nobody opens one through the platform, and an older key still would.
+     *
+     * One that is not sealed is no matter for a key; `premier:seal-files` seals it.
+     *
+     * @return array{current: int, older: int, unreadable: int, unwritten: int}
+     */
+    private function inNoRecord(bool $write): array
+    {
+        $found = [self::CURRENT => 0, self::OLDER => 0, self::UNREADABLE => 0, self::UNWRITTEN => 0];
+        $disk = Storage::disk((new AiAttachment)->disk());
+
+        foreach ($this->unsealed->arrivedInNoRecord() as $path) {
+            $stored = $disk->get($path);
+
+            if ($stored === null || ! Encrypter::appearsEncrypted($stored)) {
+                continue;
+            }
+
+            [$outcome, $again] = $this->sealedAgain($stored);
+
+            if ($write && $again !== null && ! $this->unsealed->replace($disk, $path, $again)) {
+                $outcome = self::UNWRITTEN;
+            }
+
+            $found[$outcome]++;
+        }
+
+        foreach ($this->unsealed->madeInNoRecord() as $path) {
+            if (KeptFile::on(ReportExport::disk(), $path)?->isSealed() === true) {
+                $found[$this->keptFile($path, null, $write)]++;
+            }
+        }
+
+        return $found;
     }
 
     /** @return array{0: string, 1: ?string, 2: ?string} what it was under, the same thing under the key in use where it was not, and what it says */

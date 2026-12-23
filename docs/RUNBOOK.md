@@ -433,13 +433,16 @@ $EDITOR .env.prod
 compose up -d --no-build
 
 # From here on everything new is encrypted with the new key and everything old still opens.
+# Files from before stored files were encrypted are encrypted first, should any be left.
+compose run --rm php php artisan premier:seal-files
 # What is under which key, and then everything under the new one. It can be stopped and started again.
 compose run --rm php php artisan premier:reencrypt --check
 compose run --rm php php artisan premier:reencrypt
 ```
 
-It answers 0 when everything is under the new key, and 1 when something could not be opened or could
-not be written again. Whatever that was is left as it was. Keep the old key where it is until the
+Whether a file is encrypted is read from the file and not from its row, and files that no row names are
+looked at as well. It answers 0 when everything is under the new key, and 1 with their number when
+something could not be opened or could not be written again. Whatever that was is left as it was. Keep the old key where it is until the
 reason is known. A file is written beside the old one before it takes its place, so the disk needs
 room for the largest one once more.
 
@@ -591,7 +594,8 @@ aside, has it, beside the scanner's version and how new its definitions are. Des
 **What is different then.**
 
 - A file nobody has looked at opens for nobody, reads as "waiting", and answers no question. That holds for
-  every file from before as well. What was read out of older papers stays readable on their pages.
+  every file from before as well. The dates and passages already on record stay on the page of an older paper. Its whole text does not
+  open, no copy with passages taken out is made of it, and the assistant is not given it.
 - One it finds something in is never opened, read or downloaded again. A person keeps it shut or destroys it,
   with a reason and their password. There is no third way: where the finding was a mistake, the paper is sent
   again after the definitions have been brought up to date. A destroyed file can still be in backups from

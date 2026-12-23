@@ -15,6 +15,9 @@ namespace App\Domain\Ai\Attachments\Readers;
  */
 final class Text
 {
+    /** How much of one cell of a table is kept. */
+    public const OF_A_CELL = 200;
+
     /** Below this share of printable characters, the bytes are not text. */
     private const PRINTABLE_SHARE = 0.85;
 
@@ -184,12 +187,13 @@ final class Text
     /**
      * Split long text into parts a model can take one at a time.
      *
-     * Six parts is more of one file than any answer needs; past that the file is described as
-     * longer than what was read.
+     * All of it, however many parts that makes: a part is asked for by its number, and the last one
+     * is the end of what was kept of the file. What is kept has its own limit, and a file that was
+     * longer is marked as read in part.
      *
      * @return list<string>
      */
-    public static function parts(string $text, int $characters, int $most = 6): array
+    public static function parts(string $text, int $characters): array
     {
         $parts = [];
 
@@ -197,7 +201,7 @@ final class Text
             [$chunk, $cut] = self::cap($text, $characters);
             $parts[] = $chunk;
             $text = ltrim(mb_substr($text, mb_strlen($chunk)));
-        } while ($cut && $text !== '' && count($parts) < $most);
+        } while ($cut && $text !== '');
 
         return $parts;
     }
