@@ -234,7 +234,7 @@ final class SyncRunner
             // Taken away since it was last asked about. Being refused because of the companies the
             // user may see is another matter: that is wrong for every dataset, and stays a failure.
             if ($capability !== null && ModelRegistry::mayBeLeftOut($model) && ($e->context['category'] ?? null) !== 'company_scope') {
-                CapabilityDiscovery::turnedDown($capability, $e->getMessage());
+                CapabilityDiscovery::turnedDown($capability, Redactor::string($e->getMessage()));
 
                 return $this->leaveOut($job, $capability, $startedAt);
             }
