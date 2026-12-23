@@ -444,6 +444,7 @@ class RowsCard extends StatelessWidget {
     this.rows = const [],
     this.foot = const [],
     this.empty,
+    this.most,
   });
 
   final String title;
@@ -461,6 +462,9 @@ class RowsCard extends StatelessWidget {
 
   /// Said where there are no rows.
   final String? empty;
+
+  /// How many rows are in view until somebody asks for the others.
+  final int? most;
 
   @override
   Widget build(BuildContext context) {
@@ -508,7 +512,10 @@ class RowsCard extends StatelessWidget {
               ],
             ),
           ),
-          for (final row in rows) ...[const Divider(), row],
+          if (most case final few?)
+            FewRows(rows, most: few)
+          else
+            for (final row in rows) ...[const Divider(), row],
           if (foot.isNotEmpty) ...[
             const Divider(),
             Padding(
@@ -735,6 +742,7 @@ class Folded extends StatelessWidget {
     this.subtitle,
     this.open = false,
     this.flush = false,
+    this.bare = false,
   });
 
   final String title;
@@ -745,6 +753,9 @@ class Folded extends StatelessWidget {
   /// Its children are rows of their own and run to its edges.
   final bool flush;
 
+  /// Inside a part that keeps off the edges already.
+  final bool bare;
+
   @override
   Widget build(BuildContext context) => ExpansionTile(
     initiallyExpanded: open,
@@ -752,8 +763,8 @@ class Folded extends StatelessWidget {
     shape: const Border(),
     collapsedShape: const Border(),
     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-    childrenPadding: flush ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 16, 14),
+    tilePadding: EdgeInsets.symmetric(horizontal: bare ? 0 : 16),
+    childrenPadding: flush || bare ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 16, 14),
     title: ProseText(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15)),
     subtitle: subtitle,
     children: children,
@@ -791,6 +802,34 @@ class _FirstFewState extends State<FirstFew> {
         ),
     ]);
   }
+}
+
+/// The rows of a card under hairlines, the first [most] of them until somebody asks for the others.
+///
+/// Whoever uses it puts first what decides: what is late, refused or unknown is never what is folded
+/// away without a word.
+class FewRows extends StatelessWidget {
+  const FewRows(this.rows, {super.key, required this.most});
+
+  final List<Widget> rows;
+  final int most;
+
+  @override
+  Widget build(BuildContext context) => FirstFew(
+    count: rows.length,
+    // One row more is not worth a press.
+    most: rows.length == most + 1 ? rows.length : most,
+    builder: (context, shown, more) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final row in rows.take(shown)) ...[const Divider(), row],
+        if (more.isNotEmpty) ...[
+          const Divider(),
+          Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 4), child: more.single),
+        ],
+      ],
+    ),
+  );
 }
 
 /// How many rows the server hands over at once.

@@ -35,7 +35,7 @@ const rows = computed(() => (feed.data.value?.data ?? []).filter(({ state }) => 
       <SegmentedTabs :model-value="shown" :options="FEEDS.map((value) => ({ value, label: t(`legal.change.feed.${value}`) }))" :aria-label="t('legal.change.title')" @update:model-value="which = $event" />
     </template>
     <ResourceState :resource="feed" :rows="3">
-      <ChangeRows v-if="rows.length > 0" :changes="rows" />
+      <ChangeRows v-if="rows.length > 0" :changes="rows" :most="10" />
       <p v-else class="none">{{ t(`legal.change.none.${shown}`) }}</p>
     </ResourceState>
   </PageSection>

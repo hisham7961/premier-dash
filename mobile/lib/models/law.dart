@@ -118,9 +118,36 @@ String rulesStanding(Strings strings, Json subject) => together(strings, [
   for (final one in rowsOf(subject['rules']))
     strings('legal.place.rulesOf', {
       'n': Formats(strings.locale.languageCode).count(_count(one['count'])),
-      'standing': saidOf(strings, one),
+      'standing': amidLine(saidOf(strings, one)),
     }),
 ]);
+
+/// What waits for somebody first, then what is no longer or not yet the law, then the rest as they
+/// are arranged.
+List<Json> waitingFirst(List<Json> subjects) {
+  int place(Json one) => one['waiting'] != null
+      ? 0
+      : mapOf(one['standing'])['code'] == 'in_force'
+      ? 2
+      : 1;
+
+  return [
+    for (final at in const [0, 1, 2])
+      for (final one in subjects)
+        if (place(one) == at) one,
+  ];
+}
+
+/// The texts behind a subject by name, each once however many of its passages were taken, and past
+/// the first [few] how many more.
+List<String> textsBehind(Strings strings, Json subject, {int few = 3}) {
+  final names = {for (final source in rowsOf(subject['sources'])) named(nameOf(strings, source))};
+  final more = names.length - few;
+
+  return more <= 1
+      ? [...names]
+      : [...names.take(few), strings.plural('legal.place.moreTexts', more)];
+}
 
 /// Whether anybody has begun on a subject of a place's law.
 bool isBegun(Json subject) =>
@@ -128,14 +155,17 @@ bool isBegun(Json subject) =>
     subject['waiting'] != null ||
     subject['test_only'] == true;
 
-/// "Rate: 5 percent", the first few of what a rule gives. The rest is on its own page.
-String givesInBrief(Strings strings, Json rule, {int most = 3}) => together(strings, [
-  for (final one in rowsOf(rule['gives']).take(most))
-    strings('legal.law.pair', {
-      'label': saidOf(strings, one['label']),
-      'value': named(saidOf(strings, one['value'])),
-    }),
-]);
+/// "Rate: 5 percent", the first few of what a rule gives. The rest is on its own page, and one that
+/// gives nothing says so.
+String givesInBrief(Strings strings, Json rule, {int most = 3}) => rowsOf(rule['gives']).isEmpty
+    ? strings('legal.law.givesOnly')
+    : together(strings, [
+        for (final one in rowsOf(rule['gives']).take(most))
+          strings('legal.law.pair', {
+            'label': saidOf(strings, one['label']),
+            'value': named(saidOf(strings, one['value'])),
+          }),
+      ]);
 
 /// Whose step the next one of a version is, where it is not this reader's.
 String? whoseStep(Strings strings, Json next, {required bool mine}) =>

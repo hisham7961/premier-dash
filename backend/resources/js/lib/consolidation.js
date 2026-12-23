@@ -2,7 +2,7 @@
  * What the pages of a group of companies share: the words the server sends with each code, how a
  * state is marked, and which page settles what a report waits for.
  */
-import { asWritten } from './bilingual.js';
+import { amidLine, asWritten } from './bilingual.js';
 import { formatBucket, formatDate } from './format.js';
 import { decimalSign } from './money.js';
 import { today } from './legalRisk.js';
@@ -21,7 +21,7 @@ export function asCell(word, locale) {
 export function inSentence(word, locale) {
     const words = said(word, locale);
 
-    return words ? words.charAt(0).toLowerCase() + words.slice(1) : null;
+    return words ? amidLine(words) : null;
 }
 
 export const choicesOf = (words, locale) => (words ?? []).map((word) => ({ value: word.code, label: asCell(word, locale) }));
