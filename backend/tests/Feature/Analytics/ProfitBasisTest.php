@@ -25,6 +25,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\SaysWhatWasRead;
 use Tests\TestCase;
 
 /**
@@ -77,6 +78,7 @@ use Tests\TestCase;
 final class ProfitBasisTest extends TestCase
 {
     use RefreshDatabase;
+    use SaysWhatWasRead;
 
     private const REVENUE = '12000.000';
 
@@ -363,6 +365,9 @@ final class ProfitBasisTest extends TestCase
         // assertions below are the loop's own guard: every shared id must resolve on both
         // sides, in the same order, and `dashboardValue()` fails rather than returning null
         // for an id it does not name.
+        // Nobody has paid yet, which is known only because the payments were read.
+        $this->wasRead($this->connectionId, 'payments');
+
         $shared = array_values(array_intersect(array_keys(KpiDefinitions::all()), array_keys(MetricRegistry::all())));
 
         self::assertNotEmpty($shared, 'if nothing is shared, this test has stopped testing anything');
