@@ -69,6 +69,7 @@ use App\Http\Controllers\Api\V1\Legal\DataRoomController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
+use App\Http\Controllers\Api\V1\Legal\EntityDutyController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
@@ -1539,6 +1540,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/form-of-company', [EntityProfileController::class, 'formOfCompany'])->name('form-of-company');
                     });
 
+                    // A duty somebody adds beside the ones the rules find, and what there is to choose from.
+                    Route::middleware('permission:legal.manage_obligations')->whereNumber('entity')->name('obligations.')->group(function (): void {
+                        Route::get('{entity}/obligations/choices', [EntityDutyController::class, 'choices'])->name('choices');
+                        Route::post('{entity}/obligations', [EntityDutyController::class, 'store'])->name('store');
+                    });
+
                     // The register, and the one read that turns a database refusal into a sentence
                     // before a PATCH meets it. `legal.view`, like every other read here.
                     Route::get('{entity}/governance-acts', [GovernanceActController::class, 'index'])
@@ -1893,7 +1900,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
-                    // Facts and evidence from a file somebody saved. The file joins the company's papers,
+                    // Facts, duties and evidence from a file somebody saved. The file joins the company's papers,
                     // so bringing one in costs what filing a paper costs besides what its rows cost.
                     Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
                         Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
@@ -1905,6 +1912,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
+                        });
+                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/obligations/from-file')->name('obligations.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'duties'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtDuties'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeDuties'])->name('store');
                         });
                     });
 

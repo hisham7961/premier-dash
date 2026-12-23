@@ -36,6 +36,8 @@ return [
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
         'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
+        'added_against_the_rule' => 'Somebody put it on the register, and the rule that describes it answers that it does not apply. One of the two needs another look.',
+        'added_where_the_rule_cannot_tell' => 'Somebody put it on the register. The rule that describes it cannot tell yet, because something it needs to know is missing.',
     ],
 
     // What a compliance share leaves out, and why there is none.
@@ -211,6 +213,7 @@ return [
         'the_entity_has_no_recorded_fiscal_period' => 'The rule counts from the end of the financial year, and none is recorded for this entity.',
         'no_registration_in_this_jurisdiction_states_a_date' => 'The rule counts from the registration date, and no registration here states exactly one.',
         'the_entity_has_no_recorded_formation_date' => 'The rule counts from the formation date, and none is recorded for this entity.',
+        'nobody_gave_its_date' => 'Nobody gave it a date when it was added.',
     ],
 
     // Whose move it is.
@@ -226,6 +229,7 @@ return [
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
         'ask_for_access' => 'Ask whoever manages access for the entity\'s other companies.',
         'answer_it' => 'Somebody who knows what happened has to answer it here.',
+        'add_it_with_its_date' => 'Close this one, and add the duty again with the document that states its date.',
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
         'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',

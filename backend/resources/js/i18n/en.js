@@ -11629,6 +11629,8 @@ export default {
                     obligation_override_ended: 'State of an obligation no longer set by hand',
                     obligation: {
                         recorded_from_document: 'Obligation recorded from a document',
+                        recorded_by_hand: 'Obligation added by hand',
+                        opened_again: 'Closed obligation opened again, because a rule found it',
                     },
                     task: {
                         opened: 'Task opened',
@@ -11992,7 +11994,7 @@ export default {
                         step_moved: 'Step of a workflow moved on',
                     },
                     records: {
-                        brought_in: 'File of company records or evidence taken in',
+                        brought_in: 'File of company records, obligations or evidence taken in',
                     },
                     books: {
                         read: 'File of a company’s own books read',

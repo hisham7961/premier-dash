@@ -11,11 +11,14 @@ use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Intake\RecordsFile;
 use App\Domain\Legal\Intake\RecordsImport;
 use App\Domain\Legal\Intake\TableFile;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Obligations\DutiesByHand;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Support\PeriodName;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
@@ -33,7 +36,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Facts and evidence of a company brought in from a file it saved.
+ * Facts, duties and evidence of a company brought in from a file it saved.
  *
  * The file is looked at first: every row, everything wrong with each, and nothing written. Taking it
  * in asks for the same file again and for its digest, so what is kept is what was looked at.
@@ -96,6 +99,45 @@ final class EntityIntakeController extends EntityRecordController
         ]]);
     }
 
+    /**
+     * What a list of duties has to say: its columns, the subjects, and what the rules of the company's
+     * places call the duties they describe. A row by one of those names is that duty.
+     */
+    public function duties(int $entity, DutiesByHand $byHand, EntityClock $clock): JsonResponse
+    {
+        $company = $this->reach($entity);
+
+        if ($company === null) {
+            return $this->notFound();
+        }
+
+        $today = $clock->today($company);
+
+        return response()->json(['data' => [
+            ...self::needed(RecordsFile::DUTIES),
+            'subjects' => array_map(static fn (array $topic): array => ['name' => $topic['en'], 'name_ar' => $topic['ar']], array_values(RuleCitation::topics())),
+            'places' => array_map(static fn (array $one): array => [
+                ...$one['place']->only(['id', 'name', 'name_ar']),
+                'duties' => array_map(static fn (array $duty): array => [
+                    'name' => (string) $duty['rule']->title,
+                    'name_ar' => $duty['rule']->title_ar ?? (string) $duty['rule']->title,
+                    // The one that is running, which shows how its periods are written.
+                    'period_key' => collect($duty['periods'])->first(static fn (array $one): bool => (string) $one['from'] <= $today->toDateString())['key'] ?? null,
+                ], $one['duties']),
+            ], $byHand->offered($company, $today)),
+        ]]);
+    }
+
+    public function lookAtDuties(Request $request, int $entity): JsonResponse
+    {
+        return $this->look($request, $entity, RecordsFile::DUTIES);
+    }
+
+    public function takeDuties(Request $request, int $entity): JsonResponse
+    {
+        return $this->take($request, $entity, RecordsFile::DUTIES);
+    }
+
     public function lookAtFacts(Request $request, int $entity): JsonResponse
     {
         return $this->look($request, $entity, RecordsFile::FACTS);
@@ -130,9 +172,11 @@ final class EntityIntakeController extends EntityRecordController
             return $this->refused($problems);
         }
 
-        $rows = $this->imports->preview($company, $holds, $found['rows'], $this->actor($request), fn (Collection $records): array => $holds === RecordsFile::FACTS
-            ? $this->shownFacts($records, $this->records($request))
-            : $this->shownEvidence($records));
+        $rows = $this->imports->preview($company, $holds, $found['rows'], $this->actor($request), fn (Collection $records): array => match ($holds) {
+            RecordsFile::FACTS => $this->shownFacts($records, $this->records($request)),
+            RecordsFile::EVIDENCE => $this->shownEvidence($records),
+            RecordsFile::DUTIES => $this->shownDuties($records),
+        });
 
         return response()->json(['data' => [
             'holds' => $holds,
@@ -271,12 +315,14 @@ final class EntityIntakeController extends EntityRecordController
             'kinds' => $holds === RecordsFile::FACTS ? array_count_values(array_map(static fn (array $row): string => (string) $row['said']['key'], $new)) : null,
         ], $this->actor($request));
 
-        if ($holds === RecordsFile::FACTS) {
+        // Evidence is worked out where it is accepted. A duty a rule describes is put to that rule now.
+        if ($holds !== RecordsFile::EVIDENCE) {
             $this->workOutAgain((int) $company->id);
+        }
 
-            if (array_filter($new, static fn (array $row): bool => in_array($row['said']['key'], [LegalFactKey::LICENCE, LegalFactKey::CERTIFICATE], true)) !== []) {
-                RenewLicences::dispatch((int) $company->id);
-            }
+        if ($holds === RecordsFile::FACTS
+            && array_filter($new, static fn (array $row): bool => in_array($row['said']['key'], [LegalFactKey::LICENCE, LegalFactKey::CERTIFICATE], true)) !== []) {
+            RenewLicences::dispatch((int) $company->id);
         }
 
         return response()->json(['data' => ['holds' => $holds, ...$counts, 'document' => $this->records($request)->paper($paper)]], 201);
@@ -311,6 +357,25 @@ final class EntityIntakeController extends EntityRecordController
             'reference' => $proof->reference,
             'occurred_on' => $proof->occurred_on?->toDateString(),
             'valid_until' => $proof->valid_until?->toDateString(),
+        ]])->all();
+    }
+
+    /**
+     * @param  Collection<int, LegalObligation>  $duties
+     * @return array<int, array<string, mixed>>
+     */
+    private function shownDuties(Collection $duties): array
+    {
+        $topics = RuleCitation::topics();
+
+        return $duties->mapWithKeys(static fn (LegalObligation $duty): array => [(int) $duty->id => [
+            ...array_diff_key(self::duty($duty->loadMissing(['rule', 'jurisdiction'])), ['number' => true]),
+            // Whether a rule describes it, which is what its name was read as.
+            'by_rule' => $duty->legal_rule_id !== null,
+            'place' => $duty->jurisdiction?->only(['name', 'name_ar']),
+            'subject' => ['name' => $topics[$duty->topic]['en'] ?? $duty->topic, 'name_ar' => $topics[$duty->topic]['ar'] ?? $duty->topic],
+            'period_key' => $duty->period_key,
+            'basis' => $duty->manual_provenance,
         ]])->all();
     }
 
@@ -368,7 +433,8 @@ final class EntityIntakeController extends EntityRecordController
                 // A heading of the file's own, in the letters it was written in.
                 default => ['name' => $about, 'name_ar' => $about],
             },
-            ...Words::text((trans()->has('legal_intake.problems.'.$code) ? 'legal_intake' : 'legal_entities').'.problems.'.$code),
+            ...Words::text(collect(['legal_intake', $holds === RecordsFile::DUTIES ? 'legal_duties' : 'legal_entities'])
+                ->first(static fn (string $words): bool => trans()->has("{$words}.problems.{$code}"), 'legal_entities').'.problems.'.$code),
         ];
     }
 

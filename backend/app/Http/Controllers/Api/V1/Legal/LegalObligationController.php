@@ -218,7 +218,7 @@ class LegalObligationController extends Controller
             'data' => $this->present($row) + [
                 'from_the_officer' => OfficerTrace::of('duty', (int) $row->id),
                 'applicability_reason' => $row->applicability_reason ?? [],
-                'applies_because' => StatusView::appliesBecause($row->applicability, $row->applicability_reason, $row->origin === LegalObligation::MANUAL),
+                'applies_because' => StatusView::appliesBecause($row->applicability, $row->applicability_reason, ! $row->wasFoundByARule()),
                 'unread_inputs' => $row->unreadInputs(),
                 'determined_by_version' => $this->presentVersion($row->determinedByVersion),
                 'due_by_version' => $this->presentVersion($row->dueByVersion),
@@ -558,6 +558,9 @@ class LegalObligationController extends Controller
             'manual_title' => $obligation->manualTitle()['en'] ?? null,
             'manual_title_ar' => $obligation->manualTitle()['ar'] ?? null,
             'manual_provenance' => $unnamed ? null : $obligation->manual_provenance,
+            // What somebody wrote as their reason for adding it, which stays with it when a rule finds it.
+            'basis_given' => $unnamed ? null : $obligation->basisGiven(),
+            'recorded_at' => $obligation->recorded_by === null ? null : $obligation->created_at?->toJSON(),
             'came_from' => $unnamed ? null : $obligation->cameFrom(),
 
             'recurrence' => $obligation->recurrence,

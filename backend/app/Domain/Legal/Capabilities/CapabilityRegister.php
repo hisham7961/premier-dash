@@ -127,7 +127,7 @@ final class CapabilityRegister
             new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
-                ofAnEntity: ['evidence'],
+                ofAnEntity: ['evidence', 'obligations'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
                 notices: ['legal_deadline_approaching', 'legal_obligation_overdue', 'legal_renewal_due'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
@@ -138,7 +138,7 @@ final class CapabilityRegister
                 addresses: ['entities', 'fact-keys'],
                 ofAnEntity: [
                     'access', 'activities', 'authorities', 'bank-openings', 'capital', 'changes', 'companies', 'completeness',
-                    'establishments', 'facts', 'footprint', 'lifecycle', 'memory', 'ownership', 'promotion',
+                    'establishments', 'facts', 'footprint', 'form-of-company', 'lifecycle', 'memory', 'ownership', 'promotion',
                     'registrations', 'timeline', 'twin',
                 ],
                 work: ['legal-licence-renewals'],

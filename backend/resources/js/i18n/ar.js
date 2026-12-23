@@ -12179,6 +12179,8 @@ export default {
                     obligation_override_ended: 'انتهى تحديد حالة التزام يدوياً',
                     obligation: {
                         recorded_from_document: 'سُجّل التزام من مستند',
+                        recorded_by_hand: 'أُضيف التزام يدوياً',
+                        opened_again: 'أُعيد فتح التزام مغلق لأن قاعدة وجدته',
                     },
                     task: {
                         opened: 'فُتحت مهمة',
@@ -12542,7 +12544,7 @@ export default {
                         step_moved: 'تقدّمت خطوة في مسار عمل',
                     },
                     records: {
-                        brought_in: 'أُدخل ملف بيانات أو أدلة لشركة',
+                        brought_in: 'أُدخل ملف بيانات أو التزامات أو أدلة لشركة',
                     },
                     books: {
                         read: 'قُرئ ملف من دفاتر الشركة نفسها',

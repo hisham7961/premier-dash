@@ -144,12 +144,26 @@ class LegalObligation extends Model
         'periodic', 'annual', 'rolling_threshold', 'conditional', 'one_off', 'event_driven',
     ];
 
+    /** A rule found it. */
     public const DERIVED = 'derived';
 
+    /** A person put it on the register, or it was read off a paper or a licence of the company's own. */
     public const MANUAL = 'manual';
 
+    /** It came in with a list the company keeps. */
+    public const IMPORTED = 'imported';
+
     /** @var list<string> */
-    public const ORIGINS = [self::DERIVED, self::MANUAL];
+    public const ORIGINS = [self::DERIVED, self::MANUAL, self::IMPORTED];
+
+    /** The name of a duty that somebody added and no rule describes begins with this. */
+    public const OWN_NAME = 'by_hand:';
+
+    /** Kept as the reason a duty applies where that is somebody's word. */
+    public const SAID_BY_A_PERSON = ['recorded_by_a_person' => true];
+
+    /** And under this, beside it, what a rule answered that did not find it. */
+    public const RULE_ANSWERED = 'the_rule_answered';
 
     protected $guarded = ['id'];
 
@@ -282,18 +296,41 @@ class LegalObligation extends Model
         return $this->morphMany(Task::class, 'subject');
     }
 
+    /** Whether it stands on a rule, and not on somebody's word or on a record of the company's own. */
+    public function wasFoundByARule(): bool
+    {
+        return ! in_array($this->origin, [self::MANUAL, self::IMPORTED], true);
+    }
+
+    /**
+     * What somebody wrote as their reason for adding it, or null where it was read off a paper or a
+     * record, whose note only repeats what {@see self::cameFrom()} says.
+     */
+    public function basisGiven(): ?string
+    {
+        $wasRead = str_starts_with((string) $this->obligation_key, 'contract:')
+            || in_array($this->obligation_key, [DocumentDuties::RENEWAL_KEY, LicenceRenewals::DUTY], true);
+
+        return $wasRead ? null : $this->manual_provenance;
+    }
+
     /**
      * What to call a duty no rule produced, in both languages, or null where a rule has the title.
      *
-     * Made from the key and never from the paper it came from: a contract's own title names the
-     * other side, and a list of duties is read by people who may not see that.
+     * The name it was given where somebody named it, and made from the key otherwise. Never from the
+     * paper it came from: a contract's own title names the other side, and a list of duties is read
+     * by people who may not see that.
      *
      * @return array{en: string, ar: string}|null
      */
     public function manualTitle(): ?array
     {
-        if ($this->origin !== self::MANUAL) {
+        if ($this->wasFoundByARule()) {
             return null;
+        }
+
+        if ($this->manual_title !== null) {
+            return ['en' => $this->manual_title, 'ar' => $this->manual_title_ar ?? $this->manual_title];
         }
 
         [$kind, $what] = [...explode(':', (string) $this->obligation_key, 2), ''];
@@ -403,6 +440,19 @@ class LegalObligation extends Model
         return $title === ''
             ? $this->manualTitle() ?? ['en' => (string) $this->obligation_key, 'ar' => (string) $this->obligation_key]
             : ['en' => $title, 'ar' => $arabic === '' ? $title : $arabic];
+    }
+
+    /**
+     * The same for what goes to a model. A name somebody typed is where a person's name can stand,
+     * so a duty that goes by one is only said to be one that was recorded by hand.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function calledWithoutTypedWords(): array
+    {
+        return $this->manual_title === null || $this->wasFoundByARule()
+            ? $this->called()
+            : ['en' => 'A duty recorded by hand', 'ar' => 'التزام مسجَّل يدوياً'];
     }
 
     /** Which inputs the determination could not read. Empty where it read everything it needed. */

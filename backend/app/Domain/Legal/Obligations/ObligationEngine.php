@@ -88,7 +88,7 @@ final class ObligationEngine
     public const EVENT_KINDS = [RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE];
 
     /** The longest an obligation key may be, matching the column. */
-    private const KEY_LIMIT = 128;
+    public const KEY_LIMIT = 128;
 
     /** Why the walk in progress was started, written beside every answer it changes. */
     private string $cause = LegalObligationEvaluation::SCHEDULED;
@@ -333,7 +333,7 @@ final class ObligationEngine
 
         /** @var array<string, mixed> $outcome */
         $outcome = is_array($version->outcome) ? $version->outcome : [];
-        $frequency = $this->frequencyOf($rule->kind, $outcome);
+        $frequency = self::frequencyOf($rule->kind, $outcome);
 
         if ($frequency === null) {
             $summary['declined'][] = [
@@ -601,21 +601,7 @@ final class ObligationEngine
      */
     private function keyOf(LegalEntity $entity, int $jurisdictionId, CountryPack $pack, LegalRule $rule, array &$summary): ?string
     {
-        /*
-         * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
-         * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the
-         * same obligation when a curator has said they are the same filing, by giving both the same
-         * `obligation_identity`. Two rules merge because a person said so; never because their
-         * titles are close or a model scored them alike (§15, §35).
-         *
-         * A rule that declares nothing is its own identity, which is what every rule meant before
-         * this existed, so no obligation already recorded changes key.
-         */
-        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
-            ? $rule->obligation_identity
-            : $rule->key;
-
-        $key = $pack->topic.':'.$identity;
+        $key = self::keyFor($pack, $rule);
 
         /*
          * §15's R15.12, lazily. A rule whose declared identity is not its own key used to produce an
@@ -632,7 +618,7 @@ final class ObligationEngine
          * them, because this walk is already authorised for this entity. Approving a merge is a
          * decision about rules; it does not come with access to every legal person's obligations.
          */
-        if ($identity !== $rule->key) {
+        if ($key !== $pack->topic.':'.$rule->key) {
             $this->closeSuperseded($entity, $jurisdictionId, $pack->topic.':'.$rule->key, $key, $summary);
         }
 
@@ -650,6 +636,28 @@ final class ObligationEngine
         }
 
         return $key;
+    }
+
+    /**
+     * The name a rule's duty goes by: the filing a curator said it asks for, or the rule itself.
+     *
+     * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
+     * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the same
+     * obligation when a curator has said they are the same filing, by giving both the same
+     * `obligation_identity`. Two rules merge because a person said so; never because their titles
+     * are close or a model scored them alike (§15, §35).
+     *
+     * A rule that declares nothing is its own identity, which is what every rule meant before this
+     * existed, so no obligation already recorded changes key. Whoever adds a duty by hand asks here
+     * too, so that it and the one the rule finds are one record.
+     */
+    public static function keyFor(CountryPack $pack, LegalRule $rule): string
+    {
+        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
+            ? $rule->obligation_identity
+            : $rule->key;
+
+        return $pack->topic.':'.$identity;
     }
 
     /**
@@ -966,7 +974,7 @@ final class ObligationEngine
      *
      * @param  array<string, mixed>  $outcome
      */
-    private function frequencyOf(string $kind, array $outcome): ?string
+    public static function frequencyOf(string $kind, array $outcome): ?string
     {
         $stated = match ($kind) {
             RuleOutcome::FILING_REQUIREMENT => $outcome['frequency'] ?? null,
