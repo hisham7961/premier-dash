@@ -26,7 +26,7 @@ const uncovered = computed(() => (props.module.follows_the_market ? [] : props.m
 
 const why = (line) => said(line, locale.value, 'basis');
 const shared = computed(() => sharedReasons(lines.value, why));
-const place = (line) => together([said(line, locale.value, 'jurisdiction'), line.activity], locale.value);
+const place = (line) => together([said(line, locale.value, 'jurisdiction'), said(line, locale.value, 'activity')], locale.value);
 </script>
 
 <template>
