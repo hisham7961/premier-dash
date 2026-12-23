@@ -4666,6 +4666,7 @@ export default {
                 reference: 'Reference number',
                 issued: 'Issue date',
                 ends: 'End date',
+                neverEnds: 'This kind of document has no end date. Clear it, or choose another kind.',
                 country: 'Country',
                 notRecorded: 'Not recorded',
             },

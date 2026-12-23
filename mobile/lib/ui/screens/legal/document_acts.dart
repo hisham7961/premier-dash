@@ -20,6 +20,8 @@ import 'searched_list.dart';
 /// What a person may write about a paper: its kind, its names, its number, its dates, whose it is.
 List<FormAsk> detailAsks(Strings strings, PaperWords words, Json answers, {bool fromFile = false}) {
   final place = answers['jurisdiction_id'];
+  final kind = answers['classification'];
+  final ends = words.listed('may_end_categories').contains('$kind');
 
   return [
     FormAsk.choice(
@@ -27,15 +29,19 @@ List<FormAsk> detailAsks(Strings strings, PaperWords words, Json answers, {bool 
       strings('legal.document.kind'),
       words.kinds(strings),
       required: !fromFile,
-      hint: fromFile && answers['classification'] == null
-          ? strings('legal.document.upload.kindFromFile')
-          : null,
+      hint: fromFile && kind == null ? strings('legal.document.upload.kindFromFile') : null,
     ),
     FormAsk.words('title_ar', strings('legal.document.field.titleAr'), required: !fromFile),
     FormAsk.words('title', strings('legal.document.field.titleEn'), required: !fromFile),
     FormAsk.words('reference', strings('legal.document.field.reference')),
     FormAsk.day('issued_on', strings('legal.document.field.issued')),
-    FormAsk.day('expires_on', strings('legal.document.field.ends')),
+    // Nobody is asked when an audit report ends. A day that is written there stays, to be taken out.
+    if (ends || kind == null || answers['expires_on'] != null)
+      FormAsk.day(
+        'expires_on',
+        strings('legal.document.field.ends'),
+        hint: ends || kind == null ? null : strings('legal.document.field.neverEnds'),
+      ),
     FormAsk.choice(
       'jurisdiction_id',
       strings('legal.document.field.country'),

@@ -4,9 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal\Modules;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Modules\Due\DueItem;
+use App\Domain\Legal\Modules\Due\DueNotice;
+use App\Domain\Legal\Modules\Due\DueNotices;
+use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\NotificationTypes;
 use App\Models\ComplianceRecord;
+use App\Models\LegalDocument;
 use App\Models\User;
+use App\Providers\Legal\DatedNotices;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,6 +67,25 @@ final class ContractFromItsPaperTest extends TestCase
 
         $this->assertSame('left', $this->readings($left)['renewal']['state']);
         $this->assertNull(collect($left->json('data.fields'))->firstWhere('key', 'renewal')['value']);
+    }
+
+    #[Test]
+    public function an_end_read_in_a_contract_waits_for_a_person_and_is_then_told_of_once(): void
+    {
+        [$entry, , $paper] = $this->contract();
+        $filed = "/api/v1/legal/entities/{$this->cedar->id}/documents/{$paper}";
+
+        $this->actingAs($this->keeper)->getJson($filed)->assertOk()
+            ->assertJsonPath('data.expires_on', '2029-03-31')->assertJsonPath('data.expiry_provenance', LegalDocument::AI_PROPOSED);
+        $this->travelTo('2029-03-01 09:00:00');
+        $this->assertSame([], $this->endsToldOf(), 'a day nobody has confirmed is told to nobody');
+
+        $this->actingAs($this->keeper)->postJson($filed.'/expiry-verification', ['expires_on' => '2029-03-31'])->assertOk();
+        $this->assertSame(['document'], $this->endsToldOf());
+
+        $read = $this->readings($this->actingAs($this->keeper)->getJson($this->entries($entry))->assertOk());
+        $this->compare($entry, $read['ends_on'], 'taken')->assertOk();
+        $this->assertSame([DueItem::RECORD], $this->endsToldOf(), 'the contract and its paper end together, and the contract says so');
     }
 
     #[Test]
@@ -132,6 +160,17 @@ final class ContractFromItsPaperTest extends TestCase
         $this->actingAs($stranger)->postJson("{$theirs}/compliance-records/{$entry}/readings", ['about' => 'ends_on', 'reading' => $read['ends_on']['reading'], 'outcome' => 'taken'])->assertNotFound();
         $this->actingAs($stranger)->getJson("{$theirs}/documents/{$paper}/contract-entry")->assertNotFound();
         $this->compare($entry, $read['ends_on'], 'taken', by: $stranger)->assertNotFound();
+    }
+
+    /** @return list<string> what told of a last day: the paper's own date, or the entry of a register */
+    private function endsToldOf(): array
+    {
+        $papers = app(LegalEntityContext::class)->runOnly((int) $this->cedar->id, fn (): array => app(DatedNotices::class)->of($this->cedar, NotificationTypes::LEGAL_RENEWAL_DUE));
+
+        return [
+            ...array_map(static fn (Candidate $one): string => (string) $one->data['kind'], $papers),
+            ...array_map(static fn (DueNotice $one): string => $one->item->subject, app(DueNotices::class)->worthSaying(CarbonImmutable::now())),
+        ];
     }
 
     /** @return array{0: int, 1: array<string|int, array<string, mixed>>, 2: int} the entry, what was read by what it is about, and the paper */

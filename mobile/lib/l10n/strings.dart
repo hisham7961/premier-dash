@@ -1917,6 +1917,8 @@ const Map<String, String> _en = {
   'legal.document.field.reference': 'Reference number',
   'legal.document.field.issued': 'Issue date',
   'legal.document.field.ends': 'End date',
+  'legal.document.field.neverEnds':
+      'This kind of document has no end date. Clear it, or choose another kind.',
   'legal.document.field.country': 'Country',
   'legal.document.field.notRecorded': 'Not recorded',
   'legal.document.details': 'Details',
@@ -14384,6 +14386,8 @@ const Map<String, String> _ar = {
   'legal.document.field.reference': 'الرقم المرجعي',
   'legal.document.field.issued': 'تاريخ الإصدار',
   'legal.document.field.ends': 'تاريخ الانتهاء',
+  'legal.document.field.neverEnds':
+      'لا تاريخ انتهاء لهذا النوع من المستندات. امسح التاريخ أو اختر نوعاً آخر.',
   'legal.document.field.country': 'الدولة',
   'legal.document.field.notRecorded': 'غير مدوَّن',
   'legal.document.details': 'البيانات',
