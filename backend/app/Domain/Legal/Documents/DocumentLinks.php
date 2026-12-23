@@ -81,7 +81,7 @@ final class DocumentLinks
             }
         }
 
-        [$link, $problems] = DB::transaction(function () use ($document, $column, $target, $note, $asEvidence, $by): array {
+        [$link, $problems] = DB::transaction(function () use ($document, $kind, $column, $target, $note, $asEvidence, $by): array {
             // Held, so that two people linking the same paper to the same record make one link.
             LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
 
