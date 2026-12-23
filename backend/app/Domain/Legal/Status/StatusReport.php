@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Status;
 use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Obligations\DutiesOfAnActivity;
 use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Models\Jurisdiction;
@@ -292,9 +293,7 @@ final readonly class StatusReport
             ->whereIn('legal_entity_id', $entities)
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
             ->when(($about['places'] ?? null) !== null, static fn ($q) => $q->whereIn('jurisdiction_id', $about['places']))
-            ->when(($about['activity'] ?? null) !== null, static fn ($q) => $q->whereHas(
-                'contributions', static fn ($brought) => $brought->where('activity_code', $about['activity']),
-            ));
+            ->when(($about['activity'] ?? null) !== null, static fn ($q) => DutiesOfAnActivity::narrow($q, $about['activity']));
     }
 
     private function inOrder(): string
