@@ -24,12 +24,15 @@ final class LayoutSamples
     /** Nobody's, and with a day that cannot be taken for a month. */
     private const FORMED_ON = '2001-03-25';
 
-    private const NUMBER = '1234567890';
+    private const NUMBER = '123456789012345';
 
     private const NAMES = ['entity.name' => 'Invented Company', 'entity.name_ar' => 'شركة مخترعة', 'entity.country' => 'ZZ'];
 
     /** @var array<string, int> the narrowest place each field or fact goes into */
     private array $room = [];
+
+    /** @var array<string, true> what goes into a place that may cut. A number does not, so there it is shown at its length */
+    private array $mayBeCut = [];
 
     /** @var array<string, int> the fewest decimals each amount is written with */
     private array $decimals = [];
@@ -53,6 +56,7 @@ final class LayoutSamples
             $room = $kind === LegalFormLayout::FIXED ? $place->width : $place->longest;
 
             foreach ($goes as $one) {
+                $this->mayBeCut += $place->cut ? [$one => true] : [];
                 $this->room[$one] = min($this->room[$one] ?? PHP_INT_MAX, $room ?? PHP_INT_MAX);
                 $this->decimals[$one] = min($this->decimals[$one] ?? PHP_INT_MAX, $place->rounds() === null ? $place->decimals ?? PHP_INT_MAX : PHP_INT_MAX);
             }
@@ -113,7 +117,9 @@ final class LayoutSamples
             $fact === 'period.to' => $this->from->addMonthsNoOverflow(3)->subDay()->toDateString(),
             FilingFacts::typeOf($fact) === FormField::DATE => self::FORMED_ON,
             isset(self::NAMES[$fact]) => $this->words($key, self::NAMES[$fact], 0),
-            // Every other fact is a number somebody was given. This one was given to nobody.
+            // Every other fact is a number somebody was given. This one was given to nobody, and it is as long
+            // as such numbers get, where there is room.
+            isset($this->mayBeCut[$key]) => self::NUMBER,
             default => substr(self::NUMBER, 0, max(1, min($this->room[$key] ?? PHP_INT_MAX, strlen(self::NUMBER)))),
         };
     }

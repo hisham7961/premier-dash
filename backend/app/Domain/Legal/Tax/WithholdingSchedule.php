@@ -208,24 +208,31 @@ final readonly class WithholdingSchedule
      * What Odoo's own documents of the period show as withheld, on the documents counted here.
      *
      * Taken when the document was posted. A business that withholds when it pays shows nothing here.
+     *
+     * @param  bool  $asTaxed  in the currency the rules work the tax out in, to stand beside what they come to, and
+     *                         not in that of the books
      */
-    public function withheldOnDocuments(): Metric
+    public function withheldOnDocuments(bool $asTaxed = false): Metric
     {
         if ($this->refused !== null) {
             return $this->refused;
         }
 
-        $sum = new MoneySum($this->books, CurrencyConverter::make());
+        $in = $asTaxed && $this->currency instanceof TaxCurrency ? $this->currency : null;
+        $sum = new MoneySum($in->code ?? $this->books, $in?->rates() ?? CurrencyConverter::make());
 
         foreach ($this->lines as $line) {
             if (! $line['withheld']->isAvailable()) {
                 return $line['withheld'];
             }
 
-            $sum->add((string) $line['withheld']->decimal(), $line['code'], CarbonImmutable::parse($line['document']['date']), $line['company']);
+            $sum->add(
+                (string) $line['withheld']->decimal(), $line['code'],
+                $in?->dayFor($line['document']['date']) ?? CarbonImmutable::parse($line['document']['date']), $line['company'],
+            );
         }
 
-        return Metric::summed($sum);
+        return $in?->refusal(array_column($this->lines, 'code')) ?? Metric::summed($sum);
     }
 
     /** @return array<string, int> how many documents stand in each state */

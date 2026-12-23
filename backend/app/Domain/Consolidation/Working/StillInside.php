@@ -7,14 +7,13 @@ namespace App\Domain\Consolidation\Working;
 use App\Domain\Consolidation\Reason;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\ConsolidationAccount;
-use App\Models\ConsolidationAdjustment;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 
 /**
  * What companies of the group still hold with each other once the verified dealings are out and the
  * group's own entries are in: what is owed on documents nobody verified, a loan, a dividend, interest,
- * what one put into another.
+ * what one put into another. And what an entry goes on taking out though it is not there any more.
  *
  * It is asked of the ledgers, by the contact on each line, and set against what approved entries took
  * out of the same account of the group between the same two. Whatever is left is named with its amount,
@@ -27,38 +26,16 @@ use Brick\Math\RoundingMode;
  */
 final class StillInside
 {
-    /** @var list<array{code: string, side: int, companies: list<int>, company: int|null, left: BigDecimal}> */
-    private array $entered = [];
+    /** @var array<string, true> company:other:account the books of the one name the other on */
+    private array $dealtOn = [];
+
+    /** @var array<string, true> accounts of the group on which something has no figure, for want of a rate */
+    private array $notKnown = [];
 
     /**
      * @param  array<int, Taken>  $taken  the companies in the lines of the report
      */
-    public function __construct(private readonly array $taken, private readonly Rates $rates, private readonly Placing $placing) {}
-
-    /** @param  iterable<ConsolidationAdjustment>  $entries  approved, in force in this report and not turned round */
-    public function entered(iterable $entries, string $from): self
-    {
-        foreach ($entries as $entry) {
-            $about = $entry->lines->pluck('company_id')->filter()->map(intval(...))->unique()->values()->all();
-
-            foreach ($entry->lines as $line) {
-                $place = $this->placing->ofLine($line);
-                $isFlow = in_array($line->account_class, ConsolidationAccount::FLOWS, true);
-                $net = BigDecimal::of((string) $line->debit)->minus((string) $line->credit);
-
-                // What an entry says of the result of an earlier period is in the net worth by now. One on
-                // no account of this report takes nothing off any.
-                if ($place->isPlaced && (! $isFlow || $entry->effective_on->toDateString() >= $from)) {
-                    $this->entered[] = [
-                        'code' => (string) $place->code, 'side' => $net->getSign(), 'companies' => $about,
-                        'company' => $line->company_id === null ? null : (int) $line->company_id, 'left' => $net->abs(),
-                    ];
-                }
-            }
-        }
-
-        return $this;
-    }
+    public function __construct(private readonly array $taken, private readonly Rates $rates, private readonly Placing $placing, private readonly EntriesBetween $entries) {}
 
     /**
      * @param  list<Held>  $held
@@ -67,6 +44,7 @@ final class StillInside
     public function named(array $held, TakenOut $out, string $to): array
     {
         $named = [];
+        $this->dealtOn += $out->dealtOn;
 
         foreach ($this->left($held, $out, $to) as ['of' => $one, 'section' => $section, 'amount' => $amount, 'currency' => $currency]) {
             $named[$one->company][] = Reason::of($one->other !== null ? 'still_inside' : 'may_be_inside', [
@@ -108,6 +86,77 @@ final class StillInside
     }
 
     /**
+     * What entries take out beyond what the two still hold: a loan that was paid back, or a dealing that
+     * somebody verified since. Where the books of the one name the other on that account, the report is
+     * wrong by the amount. Where they never do nobody can tell, because a line without a contact is not
+     * found, and then somebody has to look at the entry.
+     *
+     * @return array{0: array<int, list<array{code: string, with: array<string, scalar|null>}>>, 1: list<array{code: string, with: array<string, scalar|null>}>} by the company in whose books it was, and beside the figures
+     */
+    public function takenTooMuch(): array
+    {
+        $group = $this->rates->group();
+        $over = $unsure = [];
+
+        foreach ($this->entries->setAgainstNothing(CurrencyPrecision::for($group)) as $line) {
+            if (isset($this->notKnown[$line['code']]) || array_diff($line['companies'], array_keys($this->taken)) !== []) {
+                continue;
+            }
+
+            $company = $this->inWhoseBooks($line);
+            $key = implode('|', [$line['number'], $line['section'], $company]);
+            $over[$key] ??= ['amount' => BigDecimal::zero(), 'in' => $company] + $line;
+            $over[$key]['amount'] = $over[$key]['amount']->plus($line['left']);
+        }
+
+        $order = array_flip(Sections::ALL);
+        uasort($over, static fn (array $a, array $b): int => [$a['number'], $order[$a['section']]] <=> [$b['number'], $order[$b['section']]]);
+        $wrong = $named = [];
+
+        foreach ($over as ['number' => $number, 'section' => $section, 'companies' => $companies, 'in' => $company, 'amount' => $amount]) {
+            // An entry is written to the last place of the currency and what stands in the books is not, so
+            // half a place more is still the same amount.
+            $amount = $amount->toScale(CurrencyPrecision::for($group), RoundingMode::HalfDown);
+
+            if ($amount->isZero()) {
+                continue;
+            }
+
+            if ($company === null) {
+                $unsure[] = $number;
+            } else {
+                $named[] = $number;
+                $wrong[$company][] = Reason::of('entry_takes_too_much', [
+                    'number' => $number, 'amount' => (string) $amount, 'currency' => $group, 'section' => $section, 'companies' => implode(',', $companies),
+                ]);
+            }
+        }
+
+        $unsure = array_unique(array_diff($unsure, $named));
+
+        return [$wrong, $unsure === [] ? [] : [Reason::of('entries_set_against_nothing', ['numbers' => implode(',', $unsure)])]];
+    }
+
+    /**
+     * The company whose books say that it dealt with another one of the entry on this account, the one the
+     * line names before any other. Null where none does.
+     *
+     * @param  array{companies: list<int>, code: string, company: int|null}  $line
+     */
+    private function inWhoseBooks(array $line): ?int
+    {
+        foreach (array_unique([...$line['company'] === null ? [] : [$line['company']], ...$line['companies']]) as $company) {
+            foreach (array_diff($line['companies'], [$company]) as $other) {
+                if (isset($this->dealtOn[$company.':'.$other.':'.$line['code']])) {
+                    return $company;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * What is left for each two companies under each section, once the pairs and the entries are out.
      *
      * @param  list<Held>  $held
@@ -122,6 +171,10 @@ final class StillInside
 
             if ($place === null || $place->class === null) {
                 continue;
+            }
+
+            if ($one->other !== null) {
+                $this->dealtOn[$one->company.':'.$one->other.':'.$place->code] = true;
             }
 
             [$local, $amount] = $this->standing($one, $place, $out, $to);
@@ -144,7 +197,7 @@ final class StillInside
         uasort($found, static fn (array $a, array $b): int => [$a['of']->with, $order[$a['section']]] <=> [$b['of']->with, $order[$b['section']]]);
         $left = [];
 
-        foreach ($found as ['of' => $one, 'section' => $section, 'lines' => $lines]) {
+        foreach ($this->afterEntries($found) as ['of' => $one, 'section' => $section, 'lines' => $lines]) {
             [$amount, $currency, $isAll] = $this->together($one, $lines);
 
             if ($amount !== null) {
@@ -199,7 +252,7 @@ final class StillInside
     /**
      * What the lines of one section come to after the entries of the group, as it reads in the report.
      *
-     * @param  array<string, array{place: Place, local: BigDecimal, amount: Total}>  $lines
+     * @param  array<string, array{place: Place, local: BigDecimal, amount: Total, left: BigDecimal|null}>  $lines
      * @return array{0: string|null, 1: string, 2: bool} the amount, its currency, and whether no entry took anything off it
      */
     private function together(Held $one, array $lines): array
@@ -208,18 +261,16 @@ final class StillInside
         $sum = $local = $gross = BigDecimal::zero();
         $isKnown = $isAll = true;
 
-        foreach ($lines as ['place' => $place, 'local' => $net, 'amount' => $total]) {
-            $amount = $total->amount();
+        foreach ($lines as ['place' => $place, 'local' => $net, 'amount' => $total, 'left' => $left]) {
             $local = $local->plus($net->multipliedBy($place->sign()));
 
-            if ($amount === null) {
+            if ($left === null) {
                 $isKnown = false;
 
                 continue;
             }
 
-            $left = $one->other === null ? $amount : $this->afterEntries($amount, $place, $one->company, $one->other);
-            $isAll = $isAll && $left->isEqualTo($amount);
+            $isAll = $isAll && $left->isEqualTo($total->amount());
             $left = $left->toScale(CurrencyPrecision::for($group), RoundingMode::HalfUp)->multipliedBy($place->sign());
             $sum = $sum->plus($left);
             $gross = $left->isPositive() ? $gross->plus($left) : $gross;
@@ -235,22 +286,39 @@ final class StillInside
         };
     }
 
-    /** What entries took off the same account between the same two is not left, and counts once. */
-    private function afterEntries(BigDecimal $amount, Place $place, int $company, int $other): BigDecimal
+    /**
+     * Every amount with what the entries leave of it. A line of an entry goes first against what stands in
+     * the books of the company it names, then against what the other one has there, and one that names no
+     * company comes last. So what two companies lent each other on one account is told apart.
+     *
+     * @param  array<string, array{of: Held, section: string, lines: array<string, array{place: Place, local: BigDecimal, amount: Total}>}>  $found
+     * @return array<string, array{of: Held, section: string, lines: array<string, array{place: Place, local: BigDecimal, amount: Total, left: BigDecimal|null}>}> `left` is null where a rate is missing
+     */
+    private function afterEntries(array $found): array
     {
-        foreach ([$company, $other, null] as $named) {
-            foreach ($this->entered as $position => $line) {
-                if ($amount->isZero() || $line['code'] !== $place->code || $line['company'] !== $named || $line['side'] !== -$amount->getSign() || $line['left']->isZero()
-                    || ($named === null && array_intersect($line['companies'], [$company, $other]) === [])) {
-                    continue;
-                }
-
-                $less = $line['left']->isGreaterThan($amount->abs()) ? $amount->abs() : $line['left'];
-                $this->entered[$position]['left'] = $line['left']->minus($less);
-                $amount = $amount->minus($less->multipliedBy($amount->getSign()));
+        foreach ($found as $key => ['lines' => $lines]) {
+            foreach ($lines as $at => ['place' => $place, 'amount' => $amount]) {
+                $found[$key]['lines'][$at]['left'] = $left = $amount->amount();
+                $this->notKnown += $left === null ? [(string) $place->code => true] : [];
             }
         }
 
-        return $amount;
+        foreach ([static fn (Held $one): ?int => $one->company, static fn (Held $one): ?int => $one->other, static fn (): ?int => null] as $named) {
+            foreach ($found as $key => ['of' => $one, 'lines' => $lines]) {
+                foreach ($one->other === null ? [] : $lines as $at => ['place' => $place, 'left' => $left]) {
+                    $found[$key]['lines'][$at]['left'] = $left === null ? null : $this->entries->off($left, (string) $place->code, $one->company, $one->other, $named($one));
+                }
+            }
+        }
+
+        foreach ($found as ['of' => $one, 'lines' => $lines]) {
+            foreach ($one->other === null ? [] : $lines as ['place' => $place, 'left' => $left]) {
+                if ($left !== null && ! $left->toScale(CurrencyPrecision::for($this->rates->group()), RoundingMode::HalfUp)->isZero()) {
+                    $this->entries->passOver($left, (string) $place->code, $one->company, $one->other);
+                }
+            }
+        }
+
+        return $found;
     }
 }

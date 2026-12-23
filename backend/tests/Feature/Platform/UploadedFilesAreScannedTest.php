@@ -9,6 +9,7 @@ use App\Domain\Ai\Attachments\Scanning\AnswersForItself;
 use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
+use App\Domain\Legal\Workspace\ContractReading;
 use App\Http\Controllers\Api\V1\AiChatController;
 use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
+use App\Models\LegalDocument;
 use App\Models\LegalDocumentExtraction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -108,6 +110,37 @@ final class UploadedFilesAreScannedTest extends TestCase
         $scanner->answers = true;
         $this->artisan('premier:scan-files')->assertSuccessful();
         $this->taken($filed['id'])->assertOk();
+    }
+
+    /** The words of a paper are the paper. They leave as little as its file while that is held. */
+    #[Test]
+    public function the_words_of_a_held_paper_go_into_no_copy_and_to_no_assistant(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $its = $this->documentsUrl().'/'.$filed['id'];
+        $words = fn (): array => $this->actingAs($this->clerk())->getJson($its.'/words')->assertOk()->json();
+        $first = strtok(trim((string) $words()['data']['words']), "\n");
+        self::assertNotFalse($first);
+        $document = LegalDocument::query()->withoutLegalEntityScope()->findOrFail($filed['id']);
+        $told = function () use ($document): ?string {
+            $document->refresh()->load(['attachment', 'latestExtraction']);
+
+            return app(ContractReading::class)->refusal($document->forceFill(['classification' => 'contract']));
+        };
+        self::assertNull($told());
+
+        $scanner = $this->connect(answers: false);
+        $copy = fn (): TestResponse => $this->actingAs($this->clerk())->postJson($its.'/redacted-copies', ['passages' => [['text' => $first, 'kind' => 'other']], 'reason' => 'For the bank']);
+        self::assertNull($words()['data']['words']);
+        $copy()->assertUnprocessable()->assertJsonPath('problems', ['paper_awaits_a_scan']);
+        self::assertSame(ContractReading::AWAITS_A_SCAN, $told());
+        $this->shown($filed['id'])->assertJsonPath('data.may_be_redacted', false);
+
+        $scanner->answers = true;
+        AiAttachment::query()->withoutGlobalScopes()->update(['scan_state' => 'quarantined', 'scan_engine' => 'test-scanner', 'scanned_at' => now(), 'text' => null, 'state' => 'quarantined']);
+        self::assertNull($words()['data']['words']);
+        $copy()->assertUnprocessable()->assertJsonPath('problems', ['paper_set_aside']);
+        self::assertSame(ContractReading::SET_ASIDE, $told());
     }
 
     #[Test]

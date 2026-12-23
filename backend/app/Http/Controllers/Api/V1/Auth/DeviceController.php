@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
+use App\Domain\Access\SignedInDevices;
 use App\Http\Controllers\Controller;
 use App\Models\DeviceToken;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Push notification device registration.
@@ -45,10 +47,14 @@ class DeviceController extends Controller
             ? ['locale' => $data['locale']]
             : [];
 
+        $session = $user->currentAccessToken();
+
         $device = DeviceToken::updateOrCreate(
             ['token_hash' => $hash],
             [
                 'user_id' => $user->id,
+                // Its notices end with the session it is signed in with. {@see SignedInDevices}
+                'access_token_id' => $session instanceof PersonalAccessToken ? $session->getKey() : null,
                 'token' => $data['token'],
                 'platform' => $data['platform'],
                 'app_version' => $data['app_version'] ?? null,

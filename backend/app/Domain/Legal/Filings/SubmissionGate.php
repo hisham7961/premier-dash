@@ -19,7 +19,11 @@ use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalOutwardAttempt;
+use App\Models\Scopes\TaskScope;
+use App\Models\Task;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /**
@@ -33,6 +37,9 @@ use Throwable;
 final class SubmissionGate
 {
     public const FAILED = 'legal.filing_sending_failed';
+
+    /** How an attempt to send names what it was about. */
+    private const ABOUT = 'filing';
 
     public function __construct(
         private readonly FilingConnectors $connectors,
@@ -49,6 +56,7 @@ final class SubmissionGate
             ...$this->unmetByTheConnection(self::endpointFor($filing), $by),
             ...self::whyNotTheAuthoritysOwn($filing),
             ...$this->submissions->whyNotFinal($filing),
+            ...self::whyNotAgain($filing),
             $this->approvalOf($filing) === null ? 'sending_not_approved' : null,
         ]));
     }
@@ -64,6 +72,7 @@ final class SubmissionGate
             ...$this->unmetByTheConnection(self::endpointFor($filing), $by),
             ...self::whyNotTheAuthoritysOwn($filing),
             ...$this->submissions->whyNotFinal($filing),
+            ...self::whyNotAgain($filing),
         ];
 
         if ($problems !== []) {
@@ -252,6 +261,36 @@ final class SubmissionGate
         ]));
     }
 
+    /**
+     * It went out once and nobody has said yet whether it arrived. The task to find out is what settles
+     * that; an attempt whose task is still to come is open as well.
+     *
+     * @return list<string>
+     */
+    private static function whyNotAgain(LegalFiling $filing): array
+    {
+        $open = self::unanswered($filing)->contains(static fn (LegalOutwardAttempt $attempt): bool => ! Task::query()
+            ->withoutGlobalScope(TaskScope::class)
+            ->forSubject($attempt)
+            ->where('kind', Task::OUTWARD_ANSWER)
+            ->whereIn('state', Task::SETTLED)
+            ->exists());
+
+        return $open ? ['earlier_sending_unanswered'] : [];
+    }
+
+    /** @return Collection<int, LegalOutwardAttempt> the times it was given out and no answer came, the latest first */
+    private static function unanswered(LegalFiling $filing): Collection
+    {
+        return LegalOutwardAttempt::query()
+            ->where('legal_entity_id', $filing->legal_entity_id)
+            ->where('subject_kind', self::ABOUT)
+            ->where('subject_id', $filing->id)
+            ->where('state', LegalOutwardAttempt::UNKNOWN)
+            ->orderByDesc('id')
+            ->get();
+    }
+
     /** Nothing written on what was invented for trying the software goes to an authority. @return list<string> */
     private static function whyNotTheAuthoritysOwn(LegalFiling $filing): array
     {
@@ -279,7 +318,7 @@ final class SubmissionGate
             operation: AutonomyCatalogue::SUBMIT_A_FILING,
             legalEntityId: (int) $filing->legal_entity_id,
             companyId: $filing->book()->companyId,
-            subjectKind: 'filing',
+            subjectKind: self::ABOUT,
             subjectType: LegalFiling::class,
             subjectId: (int) $filing->id,
             subjectVersion: $document?->content_sha256,
@@ -291,8 +330,12 @@ final class SubmissionGate
     /** @return array<string, mixed> */
     private static function payload(LegalFiling $filing, LegalFilingArtifact $document, LegalFilingEndpoint $endpoint): array
     {
+        $before = self::unanswered($filing)->first();
+
         return [
             ...FilingRegister::payloadFor($filing, $document),
+            // Whoever says yes to a second sending is told of the first.
+            ...($before === null ? [] : ['sent_without_an_answer_on' => $before->attempted_at->toDateString()]),
             'connector' => (string) $endpoint->connector,
             'address' => (string) $endpoint->url,
             'environment' => (string) $endpoint->environment,

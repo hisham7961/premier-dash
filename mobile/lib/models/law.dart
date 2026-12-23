@@ -189,3 +189,27 @@ Json evidenceOf(List<Json> reads, Json answers) {
 
   return evidence;
 }
+
+/// The other way about: what a case on record supposes, as the form shows it.
+Json evidenceHeld(List<Json> reads, Json evidence) {
+  final answers = <String, dynamic>{};
+
+  for (final input in reads) {
+    final name = '${input['name']}';
+    final given = evidence[name];
+    if (given == null) continue;
+
+    if (given is Map && given['members'] != null) {
+      final members = listOf(given['members']);
+      answers[name] = howManyRead(input) == 'ordered_set'
+          ? rowsOf(members)
+          : [for (final one in members) '$one'];
+      answers[wholeName(input)] = given['completeness'] == 'the_caller_states_it_is_the_whole_list';
+    } else {
+      final value = given is Map ? given['value'] : given;
+      answers[name] = value is bool ? (value ? 'yes' : 'no') : '$value';
+    }
+  }
+
+  return answers;
+}

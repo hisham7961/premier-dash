@@ -522,6 +522,9 @@ final class V3ReportFamiliesTest extends TestCase
         $this->assertTrue($columns['detail']['localised']);
         $this->assertTrue($columns['remediation']['localised']);
 
+        // Nothing was read from the accounting system yet, and what could not be checked is in the report.
+        $this->assertContains('unknown', array_column($body['data']['rows'], 'state'));
+
         foreach ($body['data']['rows'] as $row) {
             $this->assertContains($row['state'], ['confirmed', 'warning', 'unknown']);
 

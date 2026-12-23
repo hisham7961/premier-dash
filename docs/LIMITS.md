@@ -217,8 +217,9 @@ They grow. The first two are the ones to watch in a backup.
 | Text of one file sent to the model at a time | 12,000 characters | `premier.ai.attachments.max_model_characters`, `AI_ATTACHMENT_MAX_MODEL_CHARACTERS` | It is told which part it has and may ask for the next |
 | Rows read of a table | 5,000 | `premier.ai.attachments.max_rows`, `AI_ATTACHMENT_MAX_ROWS` | Marked as read in part |
 | Columns read of a table | 64 | `premier.ai.attachments.max_columns`, `AI_ATTACHMENT_MAX_COLUMNS` | Marked as read in part |
+| Characters kept of one cell of a table | 200 | `Text::OF_A_CELL` | The cell ends in a mark, and the file is marked as read in part |
 | Pages of a PDF that are told apart | 200 | `premier.ai.attachments.max_pages`, `AI_ATTACHMENT_MAX_PAGES` | The text of a longer one is read all the same, and no page is named for a passage of it |
-| One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read |
+| One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read, and its page is named as not read whole |
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
 
@@ -247,6 +248,10 @@ question that does not fit is refused.
 | Different kinds of sale in one tax period | 2,000 | `RateDecision::MAX_SIGNATURES` | No tax is worked out for the period, and the reason is given |
 | Longest period of three tax pages: tax withheld, tax beside the books, tax in other countries | 1,096 days | `LegalWithholdingController::LONGEST`, `LegalTaxReconciliationController::LONGEST`, `LegalTaxesAbroadController::LONGEST` | Refused with 422 |
 | Documents put to the rules to find the country they belong to, in one answer about one registration | 5,000 | `PlacedDocuments::MOST_ASKED` | No rule is asked, those documents stay without a country, and the answer names the reason |
+| Documents shown of tax that customers in other countries held back, for one period | 500 | `TaxWithheldAbroad::MOST` | The page says how many more there are, and a shorter period shows them |
+| Exchange rates in one list copied from an authority's text | 400 | `RateLists::MOST_RATES` | Refused with 422. A longer table is copied down as several lists |
+| Taxes worked out for one look at whether books, rules and register agree | 24 | `TaxInThreePlaces::MOST` | The last period of each tax comes first. A tax there was no room for is counted, and the page asks for one company |
+| Periods of one tax in that look | 4 | `TaxInThreePlaces::PERIODS_AT_MOST` | The one that ended last is always among them. Older ones are not looked at, and the page says so |
 | Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
 | Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
 | How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |

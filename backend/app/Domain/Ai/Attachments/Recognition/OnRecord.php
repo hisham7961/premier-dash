@@ -23,7 +23,7 @@ final readonly class OnRecord
         /** Whether every page was read this way, and not only some in a file with text of its own. */
         public bool $whole,
         public array $pages,
-        /** @var list<int> pages with hardly any text that nothing looked at */
+        /** @var list<int> pages with hardly any text, or with something that could not be opened, that nothing looked at */
         public array $notLookedAt,
         /** Its words were recognised before anybody kept which pages they came from. */
         private bool $pagesUnknown = false,
@@ -123,7 +123,7 @@ final readonly class OnRecord
         }
 
         if (($unread = $this->unread()) !== []) {
-            $said[] = 'What stands as a picture on '.PagesInWords::en($unread).' was not read, so do not say of anything that the file '
+            $said[] = 'Not everything on '.PagesInWords::en($unread).' was read: it is a picture, or packed in a way that cannot be opened here. So do not say of anything that the file '
                 .'does not mention it.';
         }
 

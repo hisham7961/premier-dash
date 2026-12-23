@@ -77,7 +77,8 @@ final class PdfReader implements Reader
         // 3: names the pages that are pictures in a file that otherwise has text.
         // 4: reads every letter where it stands on the page, so an Arabic line comes out in the order
         // it is read and no word in pieces; follows fonts through the page that uses them.
-        return '4';
+        // 5: names the pages of which something could not be opened.
+        return '5';
     }
 
     public function read(string $path, string $extension): Extraction
@@ -105,7 +106,7 @@ final class PdfReader implements Reader
             $file = new PdfObjects($raw);
             $tree = $file->pages();
             $pages = $tree === null ? $pages : count($tree['pages']);
-            [$said, $streams, $maps, $short] = $this->words($file, $tree['pages'] ?? null);
+            [$said, $streams, $maps, $short, $unopened] = $this->words($file, $tree['pages'] ?? null);
             [$images, $pictured] = $this->pictures($file);
         } catch (Throwable $e) {
             return Extraction::unread(AiAttachment::FAILED, 'parse_failed', [
@@ -153,9 +154,13 @@ final class PdfReader implements Reader
 
         // A page of a contract that was scanned in gives nothing, among others that do, or only the
         // line an office stamped on it. Without a picture as large as a page it is simply an empty one.
-        if ($paged && $pictured) {
-            $bare = array_filter($said, static fn (string $page): bool => mb_strlen($page) < self::BARE_PAGE_CHARACTERS);
-            $summary[PicturesOfPages::BARE] = array_map(static fn (int $at): int => $at + 1, array_keys($bare));
+        $bare = $pictured ? array_keys(array_filter($said, static fn (string $page): bool => mb_strlen($page) < self::BARE_PAGE_CHARACTERS)) : [];
+        // One that could not be opened is no empty page either, whatever else stands on it.
+        $toLookAt = array_values(array_unique([...$bare, ...$unopened]));
+        sort($toLookAt);
+
+        if ($paged && ($pictured || $toLookAt !== [])) {
+            $summary[PicturesOfPages::BARE] = array_map(static fn (int $at): int => $at + 1, $toLookAt);
         }
 
         return Extraction::read(
@@ -208,9 +213,11 @@ final class PdfReader implements Reader
      * no page is claimed for any of it.
      *
      * @param  list<array{contents: list<int>, resources: string}>|null  $pages
-     * @return array{0: list<string>, 1: int, 2: int, 3: bool} the pages or the streams, how many streams write
-     *                                                         anything, of how many fonts it is known what their codes
-     *                                                         stand for, and whether there was more than was read
+     * @return array{0: list<string>, 1: int, 2: int, 3: bool, 4: list<int>} the pages or the streams, how many streams
+     *                                                                       write anything, of how many fonts it is known what
+     *                                                                       their codes stand for, whether there was more than
+     *                                                                       was read, and at which places a page could not be
+     *                                                                       opened whole
      */
     private function words(PdfObjects $file, ?array $pages): array
     {
@@ -219,15 +226,21 @@ final class PdfReader implements Reader
         $said = [];
         $streams = 0;
         $length = 0;
+        $unopened = [];
+        $short = false;
 
         foreach ($pages ?? array_map(static fn (int $one): array => ['contents' => [$one], 'resources' => ''], $file->withAStream()) as $page) {
-            $contents = array_filter(array_map(
-                fn (int $one): ?string => $this->isAPicture((string) $file->says($one)) ? null : $file->stream($one),
-                $page['contents'],
-            ), is_string(...));
+            $given = array_map(
+                $file->stream(...),
+                array_filter($page['contents'], fn (int $one): bool => ! $this->isAPicture((string) $file->says($one))),
+            );
+            $contents = array_filter($given, is_string(...));
             $writing = count(array_filter($contents, static fn (string $one): bool => str_contains($one, 'BT')));
 
             if ($pages === null && $writing === 0) {
+                // On which page it belongs nobody can say, only that the file holds more than was read.
+                $short = $short || (count($contents) < count($given) && self::mayBeAPage((string) $file->says($page['contents'][0])));
+
                 continue;
             }
 
@@ -235,12 +248,24 @@ final class PdfReader implements Reader
             $said[] = $text = implode("\n", $words->on(implode("\n", $contents), $page['resources']));
             $length += mb_strlen($text);
 
+            if (count($contents) < count($given) || $words->missedSomething()) {
+                $unopened[] = count($said) - 1;
+            }
+
             if ($length > Limits::storedCharacters()) {
+                $short = $short || $pages === null || count($said) < count($pages);
+
                 break;
             }
         }
 
-        return [$said, $streams, $words->mapped(), $words->stoppedShort()];
+        return [$said, $streams, $words->mapped(), $short || $words->stoppedShort(), $unopened];
+    }
+
+    /** A stream that says what it is, such as a font or a table of objects, holds none of the words. */
+    private static function mayBeAPage(string $says): bool
+    {
+        return preg_match('/\/(Type|Subtype|Length1|FunctionType|N)\b/', $says) !== 1 || preg_match('/\/Subtype\s*\/Form\b/', $says) === 1;
     }
 
     /**

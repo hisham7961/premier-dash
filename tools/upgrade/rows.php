@@ -27,6 +27,13 @@ const ON_PURPOSE = [
     'permissions' => [['description', 'updated_at'], 'whose description says anew what "View tax" opens'],
     'legal_obligations' => [WORKED_OUT, 'worked out again with the rules in force'],
     'legal_obligation_contributions' => [['legal_rule_version_id', ...WORKED_OUT], 'worked out again with the rules in force'],
+    'odoo_capabilities' => [['probed_at'], 'which Odoo is asked for again at the next synchronisation'],
+    'sync_checkpoints' => [['cursor_write_date', 'backfill_complete', 'full_import_completed_at', 'full_import_provider', 'full_import_mode',
+        'consecutive_failures', 'last_failure_kind', 'last_error_code'], 'read again from the beginning, because more is kept of each'],
+    // Where the release of Odoo does not say it. The older release wrote nought.
+    'inventory_movements' => [['quantity'], 'whose quantity this Odoo does not say'],
+    'purchase_order_items' => [['discount'], 'whose discount this Odoo does not say'],
+    'payments' => [['state'], 'called off, in the one word for it'],
 ];
 
 [, $database, $file] = $argv + [1 => '', 2 => ''];

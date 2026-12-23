@@ -222,14 +222,24 @@ then the old containers may already have been replaced. That is why section 2 ru
   decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
   A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **Who reads a change on the audit trail.** A change of a budget, a plan, a target, a limit for stock or a
-  rule for notices is filed under the company it belongs to from this release on, and is read there by whoever
-  was given that company. What is on the trail already is not changed, and such a change names no company.
+  rule for notices is filed under the company it belongs to from this release on, and so is a change of the
+  company itself: what it is called here, what it does, and whether it is counted. Whoever was given that
+  company reads it. What is on the trail already is not changed, and such a change names no company.
 - **Groups of companies.** The release before has none. An installation that ran an earlier state of this one
   may hold some, and there four things wait for a person. A pair of documents that was verified is verified
   once more, because a pair keeps whom each of the two is with. An entry of the group that waits for approval
   is taken back and put up again, because what is approved now says what its accounts are called. A company
   that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
-  approved structure. Until then a report says which of these it lacks, and it is not called complete.
+  approved structure. Until then a report says which of these it lacks, and it is not called complete. An entry
+  that is approved already is given the names its accounts had when it was written. Where one of them is another
+  account by now, the report names the entry, which is then taken back and entered again. An entry that takes
+  out what one company owes another counts for that only where it names both. A report lists one that does
+  not, and it is entered again as well.
+- **Tax on a profit that is set in bands.** The release before works out no tax on profit. An earlier state of
+  this one charged the whole profit at the rate of the band it reached, which was too much. From this release on
+  each part of it is charged at the rate approved for it, and nobody has to do anything for that. A return whose
+  document was made before says that its figures changed and has the document made again. One that was handed in
+  shows beside each line what it comes to now, and whoever answers for it decides whether it is amended.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -381,7 +391,7 @@ what somebody asks for.
 |---|---|
 | Giving a permission that decides: `legal.approve_actions`, `legal.approve_rules`, `legal.review_closing`, `legal.approve_closing`, `tax.review_calculations`, `tax.approve_returns`, `tax.approve_settings`, `finance.approve_consolidation` and `admin.recover_accounts`, be it by name, with a role, with a new account or for one company | An owner. Another administrator does not hand on the ones they hold |
 | Setting the password of an adviser from outside, or of somebody who reaches a company, a legal entity or a permission the administrator does not, and bringing such an account back once it was closed | An owner |
-| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered | Nobody, until the recovery is over |
+| Changing the name, the sign-in name, the password or the role of somebody whose account is being recovered, or giving them a company, a permission, access to a legal entity or an engagement | Nobody, until the recovery is over. Taking something away is always possible |
 | Opening the page of the queues, `/horizon` | Whoever holds `admin.manage_settings`. `admin.view_sync_health` still opens the page that says how old the figures are |
 
 - **Before the first approval that takes two people.** Somebody who signs in with a password another person
@@ -401,6 +411,54 @@ what somebody asks for.
 - **A second factor.** Each person switches it on for themselves, on the web under My account or on the
   phone under Settings. Nobody recovers somebody else's account without one.
 
+### Advisers from outside, and what a data room gives
+
+- **An adviser's signature waits for the word of a colleague.** Somebody who may manage advisers says on the
+  page of the adviser that the account is in the adviser's own hands, and how they know. That is neither whoever
+  let the adviser in nor whoever asks for the signature. Do it for each adviser whose signature is wanted: until
+  then none is asked for and none is taken, and a question that waits for one stays open and says so. Where only
+  one person manages advisers, a second is given `legal.manage_advisors` first. What was signed before stays as
+  it is and reads as signed before this was asked.
+- **What is filled in.** The migration `2027_04_15_093000` reads from the invitations, the recoveries and the
+  audit trail who let each adviser in. What a colleague says about an account is said by a person, so after the
+  upgrade nobody has said it of any account yet.
+- **What an adviser is told.** Of a question put to them, of work given to them, of their own account and of
+  days in the parts their engagement opens, and of nothing else. Whether a matter is taken on is for the business
+  to say, so what only an adviser had taken on waits for an answer again, and colleagues can be told of it once
+  more.
+- **Questions put to an adviser whose engagement has ended** are handed on to the next one where it opens the
+  record, and taken back otherwise, within an hour of the upgrade. `php artisan premier:settle-adviser-questions`
+  does it at once.
+- **Papers in a data room that is open.** What a room gives holds the pages and what they are drawn with, and
+  nothing else of the file. A paper that cannot be written out like that is not given any more: a PDF with a layer
+  switched off or with a drawing that cannot be read, and a picture of more dots than [LIMITS.md](LIMITS.md)
+  names. The log of the room says why when a guest asks for it. Look through the logs of the rooms that are
+  open, and where such a paper is still wanted, record it once more, printed to PDF anew, and put that version in
+  the room.
+- **Redacted copies of privileged papers** are privileged with their paper from the upgrade on, with its day, its
+  reason and the name of whoever marked it, and an open room stops giving them. A copy whose own mark somebody has
+  lifted stays as it is. The audit trail has no entry of its own for this. Where such a copy is to go out,
+  somebody who manages documents and may read privileged ones lifts its mark on its page.
+- **Redacted copies that were made before** stay as they are. One that is to go out again is better made anew: a
+  passage is found in more ways of writing it now, and the finished copy is read back in the same way.
+
+### Papers, documents for an authority, and the key
+
+- **Documents for an authority made before the upgrade.** Where a layout or a taxonomy puts a number or a name
+  on record beside the lines, a document from before cannot say what stood in it. A filing that is not handed in
+  yet asks for such a document once more, and for its review and approval with it. What was handed in stays as it is.
+- **Layouts that were approved before.** One that fills a place with a number in it with noughts after the number,
+  or with another figure or sign, makes no file and says which place. A new version of it puts the number on the
+  right, or fills with spaces, and is approved as any other.
+- **A sending that had no answer** keeps its filing from being sent again until its task is closed by whoever
+  found out what became of it. Whoever approves the next sending is told of the first.
+- **Papers read before.** A page nobody could unpack, and a table that was cut, are named once the paper is read
+  again, on its page. Until then its text says what it said.
+- **Papers held by the virus check** give their words to nobody while they wait, not on the page a copy is made
+  from and not to the assistant. Where many wait, `premier:scan-files` goes round every five minutes.
+- **The key.** `premier:reencrypt --check` looks at the files themselves and at those no record names, so it may
+  count more than it did. Run it once after the upgrade, before an older key is taken away: RUNBOOK §8.
+
 ## 6. Going back
 
 What to do depends on what was recorded since the upgrade. Whatever it is, it is done with the new
@@ -411,9 +469,10 @@ release's code, and the old code comes last: with that one in place `migrate:rol
 [RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
 what is new in it. Its pages, its synchronisation and its workers ran on the new schema when that was
 tried. In the legal pages the database refuses it what this release asks more for: closing a risk without
-an approval, and putting a rule in force that has no worked example. What it writes in the audit trail
-carries no mark, and the check names it when the new release comes back. To take the schema back as well,
-and the marks with it, do it with the new release's code, before the old images are up:
+an approval, putting a rule in force that has no worked example, and putting a rule or a country's pack in
+force while nobody has compared a text behind it with the official original. What it writes in the audit
+trail carries no mark, and the check names it when the new release comes back. To take the schema back as
+well, and the marks with it, do it with the new release's code, before the old images are up:
 
 ```bash
 compose stop php worker scheduler
@@ -483,10 +542,17 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_12_093000` | Nothing: that a key has no end date is deleted. The key goes on working | Nothing. The page says that no end is recorded |
 | `2027_04_12_094000` | Nothing: a port that was allowed on the page together with its host is deleted, and an account that answers there is no longer read | Name the port in `ODOO_ALLOWED_PORTS` before going back |
 | `2027_04_13_090000` | Nothing: who made each account and who set its password last is deleted, because the older release asks neither. The audit trail keeps both | Nothing. Coming forward again they are read from the trail |
+| `2027_04_15_090000` | A matter that only an adviser from outside had taken on, which waits for an answer again | Nothing |
+| `2027_04_15_091000` | Nothing: why a question to an adviser was taken back is deleted. It stays taken back | Nothing |
+| `2027_04_15_092000` | The mark of a redacted copy that is privileged with its paper | Nothing. It is lifted on the page of the copy |
+| `2027_04_15_093000` | Nothing: what colleagues said about an adviser's account, and on which word a signature rests, is deleted. The signature stays, and the audit trail says who spoke for whom, and when | Say it again after coming forward |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |
 | `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
+| `2027_03_21_090000` | Nothing: the exchange rates an authority published, and who approved them, are deleted. A limit or a tax in another currency than the books has no figure then | Restore the backup to have them, or record them again after coming forward |
+| `2027_03_21_100000` | Nothing: what somebody recorded for each place a profit is divided between is deleted. The rule that divides it stays, and the older release does not work by it | The same |
+| `2027_03_21_110000` | A credit for tax paid in another country, which no longer says in which, on what income and with which paper. It comes off the tax in full then, also where a rule lets less of it count | Take such a credit off the register before going back, and record it again after coming forward |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
@@ -509,7 +575,7 @@ On 22 and 23 December 2026, on PostgreSQL 16, on one development machine and wit
 | Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
 | Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
 | What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
-| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 191 migrations in 4 to 8 seconds, back in 2 to 9 with records in 335 of 338 tables, forward again in 4 to 13. After every step each record of `main` was the same, apart from two duties that are worked out again and the description of one permission |
+| From `main` at `d61d8c7`, with invented records in 127 of its 128 tables: 44,358 records | [`tools/upgrade/rehearse.sh`](../tools/upgrade/rehearse.sh): `premier:upgrade --dry-run`, `premier:upgrade` twice, `migrate:rollback --batch=2`, `premier:upgrade` | 205 migrations in 4 to 8 seconds, back in 2 to 9 with records in 338 of 341 tables, forward again in 4 to 13. After every step each record of `main` was the same, apart from two duties that are worked out again, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again |
 | From the same with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | the same | 28 seconds, 9 of them for the migrations and the rest for the first evaluation of 24 legal entities, which a server leaves to its workers. Back in 3, forward again in 29. Two migrations build an index over ledger lines and lines of orders, in 1 or 2 seconds each. No other works through the lines of trade |
 | A backup of that database, at an earlier state of this release | `scripts/backup.sh`, `scripts/restore.sh` | 2 minutes 39 seconds and 254 MB, and the drill 1 minute 46 seconds |
 | What everybody could do before, asked again afterwards: each of the 370 addresses of `main` at `d61d8c7`, by the owner, by one person of each role, by one who holds every permission, by one who holds none and by one who holds only what the address asks | `tools/release/walk.sh` | Nobody is shut out of an address or refused what they were given before, and nothing they were told is gone, but for 49 differences that were decided. Each stands in `tools/release/on_purpose.json` with its reason. One table of the older release held no record to ask for: what an authority registered of a decision |

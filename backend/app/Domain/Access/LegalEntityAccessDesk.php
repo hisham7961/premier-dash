@@ -55,14 +55,19 @@ final class LegalEntityAccessDesk
             return [null, array_values(array_unique($problems))];
         }
 
-        return [DB::transaction(function () use ($by, $entity, $to, $kind, $purpose, $until): UserLegalEntityAccess {
+        return DB::transaction(function () use ($by, $entity, $to, $kind, $purpose, $until): array {
             // Two people giving the same access at once meet here and not at the constraint.
-            User::query()->whereKey($to->id)->lockForUpdate()->first();
+            $held = User::query()->whereKey($to->id)->lockForUpdate()->first();
+
+            // What an account opens is weighed when it is recovered, so it stays as it is until that is over.
+            if ($held?->recovering_since !== null) {
+                return [null, ['is_being_let_back_in']];
+            }
 
             $before = $this->standingGrant($to, $entity);
             $before?->update(['revoked_at' => now(), 'revoked_by' => $by->id, 'revoked_reason' => trim($purpose)]);
 
-            return UserLegalEntityAccess::query()->create([
+            return [UserLegalEntityAccess::query()->create([
                 'user_id' => $to->id,
                 'legal_entity_id' => $entity->id,
                 'granted_by' => $by->id,
@@ -70,8 +75,8 @@ final class LegalEntityAccessDesk
                 'purpose' => trim($purpose),
                 'expires_at' => $until,
                 'replaces_id' => $before?->id,
-            ]);
-        }), []];
+            ]), []];
+        });
     }
 
     /**

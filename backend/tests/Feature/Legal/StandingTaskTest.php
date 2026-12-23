@@ -255,6 +255,57 @@ final class StandingTaskTest extends TestCase
         self::assertSame(1, LegalStandingTask::query()->withoutLegalEntityScope()->count());
     }
 
+    /**
+     * An entity is reached by holding either of its two companies. What is set for one of them, and every task it
+     * opens, is for whoever holds that one, and to somebody who holds the other it is not there.
+     */
+    #[Test]
+    public function what_is_set_for_one_of_an_entitys_companies_is_told_and_changed_only_by_whoever_holds_that_one(): void
+    {
+        $this->linkCompany($this->entity, $this->other);
+        $one = $this->userWithEverything([(int) $this->company->id]);
+        $both = $this->userWithEverything([(int) $this->company->id, (int) $this->other->id]);
+        $at = '/api/v1/legal/standing-tasks';
+        $whole = ['title' => 'Count the saffron', 'cadence' => 'weekly', 'weekday' => 0, 'hour' => 8, 'assigned_to' => $both->id];
+        $id = (int) $this->actingAs($both)->postJson($at, ['entity_id' => $this->entity->id, 'company_id' => $this->other->id, ...$whole])
+            ->assertCreated()->json('data.id');
+        $this->anHourPasses();
+        $task = Task::query()->withoutGlobalScopes()->sole();
+        self::assertSame([(int) $this->entity->id, (int) $this->other->id], [(int) $task->legal_entity_id, (int) $task->company_id]);
+
+        foreach ([$at, $at.'?entity='.$this->entity->id, '/api/v1/legal/tasks', '/api/v1/legal/inbox/everybody', '/api/v1/legal/control-tower'] as $list) {
+            self::assertStringContainsString('saffron', (string) $this->actingAs($both)->getJson($list)->assertOk()->getContent(), $list);
+            self::assertStringNotContainsString('saffron', (string) $this->actingAs($one)->getJson($list)->assertOk()->getContent(), $list);
+        }
+
+        // Neither the work nor what set it is answered for otherwise than a number nobody has.
+        $taken = [...$whole, 'title' => 'Mine now', 'assigned_to' => $one->id];
+
+        foreach ([
+            ['PUT', $at.'/%d', $id, $taken], ['PUT', $at.'/%d', $id, [...$taken, 'company_id' => $this->company->id]], ['DELETE', $at.'/%d', $id, []],
+            ['PATCH', '/api/v1/legal/tasks/%d', $task->id, ['state' => Task::DONE]], ['POST', '/api/v1/legal/tasks/%d/assignment', $task->id, ['assigned_to' => $one->id]],
+        ] as [$verb, $path, $number, $body]) {
+            $theirs = $this->actingAs($one)->json($verb, sprintf($path, $number), $body)->assertNotFound();
+            $nobodys = $this->actingAs($one)->json($verb, sprintf($path, 2_000_000_000), $body)->assertNotFound();
+            self::assertSame($nobodys->json(), $theirs->json(), $verb.' '.$path);
+        }
+
+        // Nor does setting work for that company say that it is there, or that it is this entity's.
+        foreach ([(int) $this->other->id, 2_000_000_000] as $company) {
+            $refused = $this->actingAs($one)->postJson($at, ['entity_id' => $this->entity->id, 'company_id' => $company, ...$taken])->assertUnprocessable();
+            self::assertSame([StandingTasks::NO_SUCH_COMPANY], array_column($refused->json('refusals'), 'code'));
+        }
+
+        self::assertSame([$id], LegalStandingTask::query()->withoutLegalEntityScope()->pluck('id')->map(intval(...))->all());
+        self::assertSame(['Count the saffron', (int) $this->other->id, (int) $both->id], [$this->row($id)->title, (int) $this->row($id)->company_id, (int) $this->row($id)->owner_id]);
+        self::assertSame([Task::OPEN, (int) $both->id], [$task->fresh()->state, (int) $task->fresh()->assigned_to]);
+
+        // Whoever loses the company loses its work with it, and who has it still can go on.
+        $both->companies()->detach($this->other->id);
+        self::assertStringNotContainsString('saffron', (string) $this->actingAs(User::query()->findOrFail($both->id))->getJson('/api/v1/legal/inbox')->assertOk()->getContent());
+        $this->actingAs($this->userWithEverything([(int) $this->company->id, (int) $this->other->id]))->deleteJson($at.'/'.$id)->assertOk();
+    }
+
     #[Test]
     public function the_command_only_queues_what_is_due(): void
     {

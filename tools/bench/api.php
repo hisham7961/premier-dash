@@ -730,7 +730,8 @@ $answering = @file_get_contents("/proc/{$answering}/comm") === "postgres\n" ? $a
  *
  * A request that waits behind somebody else's work takes longer and works no longer. On a machine others
  * use, this is what two releases can be compared by. Null where the database runs somewhere else. A query
- * the database divides among several processes is counted in part.
+ * the database divides among several processes is counted in part, and so is the browser that prints a PDF:
+ * most of its work is done in processes of its own, which nobody waits for.
  */
 $worked = static function () use ($answering): ?float {
     $there = $answering === null ? false : @file_get_contents("/proc/{$answering}/schedstat");
@@ -741,7 +742,7 @@ $worked = static function () use ($answering): ?float {
 
     $worked = (int) $there / 1e6;
 
-    // This process, and the programs it started that have ended: the browser that makes a PDF is one.
+    // This process, and the programs it started that have ended.
     foreach ([0, 1] as $whose) {
         $here = getrusage($whose);
         $worked += ($here['ru_utime.tv_sec'] + $here['ru_stime.tv_sec']) * 1000 + ($here['ru_utime.tv_usec'] + $here['ru_stime.tv_usec']) / 1000;

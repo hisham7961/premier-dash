@@ -823,6 +823,9 @@ class FormAsk {
   final DateTime? to;
   final Widget Function(Object? value, ValueChanged<Object?> onChanged, String? error)? draw;
 
+  /// Answered with one of [choices], which can be none for now.
+  bool get isChoice => _kind == _Asks.choice;
+
   /// This question, as a field that holds [value].
   Widget field(Object? value, ValueChanged<Object?> onChanged, {String? error}) => switch (_kind) {
     _Asks.words => WordsField(

@@ -124,13 +124,15 @@ final readonly class Consolidator
 
         $turned = GroupEntries::turned($entries);
         $standing = array_values(array_filter($entries, static fn (ConsolidationAdjustment $one): bool => ! in_array((int) $one->id, $turned, true)));
-        $still = (new StillInside($inTheLines, $rates, $placing))->entered($standing, $from);
+        $between = new EntriesBetween($standing, $placing, $from);
+        $still = new StillInside($inTheLines, $rates, $placing, $between);
         $inside = $still->named($dealings->inside(), $out, $to);
         $influenced = array_map(static fn (Worked $one): Taken => $one->taken, array_diff_key($worked, $inTheLines));
         [$earned, $paidOut] = $this->dealings->fromInfluenced($groupId, $inTheLines, $influenced, $to);
         [$twice, $mayBe] = $still->earnedTwice($earned, $paidOut, $to);
+        [$tooMuch, $unsure] = $still->takenTooMuch();
 
-        foreach ([$twice, $wrong, GroupEntries::onNoAccount($standing, $placing, (int) $run->group->company_id)] as $found) {
+        foreach ([$twice, $tooMuch, $wrong, GroupEntries::onNoAccount($standing, $placing, (int) $run->group->company_id)] as $found) {
             foreach ($found as $company => $reasons) {
                 $inside[$company] = [...$inside[$company] ?? [], ...$reasons];
             }
@@ -145,7 +147,10 @@ final readonly class Consolidator
             ...array_map(static fn (array $one): array => Reason::of('taken_out_on_a_word', $one), $dealings->onAWord($sheet->matches())),
             ...array_map(static fn (array $one): array => Reason::of('paid_and_not_matched', $one), $out->notMatched),
             ...$mayBe,
+            ...$between->notAboutBoth(),
+            ...$unsure,
             ...count($worked) < 2 ? [] : self::unseen(array_values(array_intersect($this->partners->silent($groupId, array_keys($worked)), array_keys($inTheLines)))),
+            ...$sheet->withoutCostOfSales() === [] ? [] : [Reason::of('no_cost_of_sales_there', ['companies' => implode(',', $sheet->withoutCostOfSales())])],
             ...$sheet->has('own:goods_bought_inside') ? [Reason::of('stock_may_hold_a_profit')] : [],
         ];
 

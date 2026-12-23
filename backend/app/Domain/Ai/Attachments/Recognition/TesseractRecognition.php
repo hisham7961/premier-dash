@@ -77,7 +77,8 @@ final class TesseractRecognition implements ReadsPageByPage
         return TemporaryFolder::during(function (string $folder) use ($path, $only): RecognisedPages {
             $until = microtime(true) + $this->seconds;
             [$pages, $read] = $this->opened($path, $folder);
-            $wanted = $only ?? range(1, $pages);
+            // How many it has is what the file says of itself, so no list is made of them all.
+            $wanted = $only ?? range(1, min($pages, max(1, $this->mostPages)));
             $seen = [];
 
             foreach (array_slice($wanted, 0, $this->mostPages) as $page) {
@@ -95,7 +96,7 @@ final class TesseractRecognition implements ReadsPageByPage
                 throw new RecognitionFailed;
             }
 
-            return new RecognisedPages($seen, count($wanted) - count($seen));
+            return new RecognisedPages($seen, ($only === null ? $pages : count($only)) - count($seen));
         });
     }
 

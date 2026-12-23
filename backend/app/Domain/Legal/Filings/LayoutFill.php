@@ -197,7 +197,17 @@ final class LayoutFill
         return match (true) {
             $parts === null => $this->nothing($place),
             implode('', $parts) === '' => $place->without === LayoutPlace::LEFT_OUT ? null : $this->blank($place),
-            default => $this->fitted($place, $parts, $place->cut && ! $isTheAmount && $line?->isADay() !== true),
+            default => $this->fitted($place, $parts, $place->cut && ! $isTheAmount && $line?->isADay() !== true && ! self::isANumberOnRecord($place, $line)),
+        };
+    }
+
+    /** A number somebody was given. One that is cut is another number, wherever it stands. */
+    private static function isANumberOnRecord(LayoutPlace $place, ?FilingLine $line): bool
+    {
+        return match ($place->source) {
+            LayoutPlace::FACT => ! FilingFacts::isAName($place->from),
+            LayoutPlace::FIELD, LayoutPlace::EACH_VALUE => $line?->source === FormField::FACT && ! FilingFacts::isAName($line->from),
+            default => false,
         };
     }
 
@@ -352,6 +362,11 @@ final class LayoutFill
         }
 
         $filled = str_repeat($place->filling, (int) $place->width - mb_strlen($text));
+
+        // Such a layout is refused today. One that was approved before stops here.
+        if ($filled !== '' && $this->layout->wouldChangeANumber($place)) {
+            $this->problems[] = 'layout_filling_changes_the_number:'.$this->layout->called($place);
+        }
 
         return match (true) {
             $place->align !== LayoutPlace::RIGHT => $text.$filled,

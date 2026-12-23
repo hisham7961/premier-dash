@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\SignedInDevices;
 use App\Domain\Access\Vouching;
 use App\Models\AdvisorAccountEvent;
 use App\Models\User;
@@ -85,14 +86,12 @@ final class ResetPassword extends Command
             return self::FAILURE;
         }
 
-        $revoked = $user->tokens()->count();
-
         $user->givePassword(Hash::make($plain), $user);
         $user->failed_login_count = 0;
         $user->locked_until = null;
         $user->save();
 
-        $user->tokens()->delete();
+        $revoked = SignedInDevices::end($user);
 
         // Overwrite the copy we hold before it can linger in a dump or a crash report.
         $plain = str_repeat("\0", strlen($plain));

@@ -12,6 +12,7 @@ use App\Domain\Access\OutsideAccounts;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Recovery\PrivilegedAccount;
+use App\Domain\Access\SignedInDevices;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Access\WhoDecides;
 use App\Http\Controllers\Controller;
@@ -317,24 +318,25 @@ final class UserAdminController extends Controller
             $user->companies()->sync($data['company_ids']);
             $this->syncOverrides($user, $data['permission_overrides'] ?? []);
 
+            /*
+             * The audit entry, in the same transaction as the account: a recovery reads here who gave
+             * somebody their password. No password and no hash in the context — `Redactor` would mask a
+             * key called `password` anyway, and nothing here hands it one to mask.
+             *
+             * `identifier` is recorded because it is the thing the owner reads this entry for: an
+             * account he did not create appearing in the list is the case this trail exists to
+             * answer, and "a user was created" without saying which one does not answer it.
+             */
+            $this->audit->log('admin.user_created', $user, context: [
+                'identifier' => $user->signInLabel(),
+                'role_id' => $user->role_id,
+                'company_ids' => $data['company_ids'],
+                'has_email' => $user->email !== null,
+                'must_change_password' => $user->must_change_password,
+            ]);
+
             return $user;
         });
-
-        /*
-         * The audit entry. No password and no hash in the context — `Redactor` would mask a
-         * key called `password` anyway, and nothing here hands it one to mask.
-         *
-         * `identifier` is recorded because it is the thing the owner reads this entry for: an
-         * account he did not create appearing in the list is the case this trail exists to
-         * answer, and "a user was created" without saying which one does not answer it.
-         */
-        $this->audit->log('admin.user_created', $user, context: [
-            'identifier' => $user->signInLabel(),
-            'role_id' => $user->role_id,
-            'company_ids' => $data['company_ids'],
-            'has_email' => $user->email !== null,
-            'must_change_password' => $user->must_change_password,
-        ]);
 
         return response()->json([
             // No `temporary_password` in the meta: there is no longer a password the server
@@ -412,17 +414,17 @@ final class UserAdminController extends Controller
                 'locked_until' => null,
             ])->save();
 
-            $count = $user->tokens()->count();
-            $user->tokens()->delete();
+            $count = SignedInDevices::end($user);
+
+            // While the row is held. A recovery that waits for this change reads here who made it.
+            $this->audit->log('admin.user_password_set', $user, context: [
+                'identifier' => $user->signInLabel(),
+                'sessions_revoked' => $count,
+                'must_change_password' => $user->must_change_password,
+            ]);
 
             return $count;
         });
-
-        $this->audit->log('admin.user_password_set', $user, context: [
-            'identifier' => $user->signInLabel(),
-            'sessions_revoked' => $revoked,
-            'must_change_password' => $user->must_change_password,
-        ]);
 
         return response()->json([
             'data' => ['sessions_revoked' => $revoked],
@@ -509,7 +511,7 @@ final class UserAdminController extends Controller
         $before = $user->getAttributes();
         $reached = self::reach($user);
 
-        $ended = DB::transaction(function () use ($user, $data, $request, $reached): Collection {
+        $ended = DB::transaction(function () use ($user, $data, $request, $reached, $before): Collection {
             $recovered = $this->isBeingRecovered($user);
 
             $user->fill(array_intersect_key($data, array_flip([
@@ -542,10 +544,11 @@ final class UserAdminController extends Controller
                 throw new HttpResponseException(RecoveryView::accountWaits());
             }
 
+            // While the row is held. A recovery that waits for this change reads here who made it.
+            $this->audit->logChange('admin.user_updated', $user, $before);
+
             return $this->desk->endWithTheCompanies($request->user(), $user, array_map(intval(...), $lost));
         });
-
-        $this->audit->logChange('admin.user_updated', $user, $before);
 
         // Neither is a column of the account, so the entry above does not say that it changed. Who
         // was given which company is what this trail is read for.
@@ -579,7 +582,8 @@ final class UserAdminController extends Controller
          * means "stop now", and `destroy()` still takes the tokens.
          */
         if ($this->accessWasNarrowed($data)) {
-            $user->tokens()->delete();
+            // Each notice asks again what its reader may read, so a phone goes on hearing of the rest. Closing the account ends that.
+            $user->is_active ? $user->tokens()->delete() : SignedInDevices::end($user);
             $this->audit->log('admin.user_tokens_revoked', $user, context: ['reason' => 'access_changed']);
         }
 
@@ -604,7 +608,7 @@ final class UserAdminController extends Controller
             ], 422);
         }
 
-        $user->tokens()->delete();
+        SignedInDevices::end($user);
         $user->is_active = false;
         $user->save();
         $user->delete();
@@ -668,10 +672,9 @@ final class UserAdminController extends Controller
             $user->is_active = true;
             $user->givePassword(Hash::make($temporaryPassword), $actor, mustChange: true)->save();
 
-            $user->tokens()->delete();
+            SignedInDevices::end($user);
+            $this->audit->log('admin.user_restored', $user, context: ['credential' => 'reissued']);
         });
-
-        $this->audit->log('admin.user_restored', $user, context: ['credential' => 'reissued']);
 
         return response()->json([
             'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides'])),

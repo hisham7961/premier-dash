@@ -11,6 +11,7 @@ use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Tax\CorporateTaxComputation as Tax;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxComputationLine;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -104,7 +105,7 @@ final class ProfitTaxInBandsTest extends TestCase
         self::assertSame('185.000', $page['estimated']['value']);
 
         // The list of rates says what each is charged on, because neither is the rate on the profit.
-        self::assertSame(['the first 10,000 KWD of the profit', 'the profit above 10,000 KWD'], array_column(array_column($page['rates'], 'charged_on'), 'en'));
+        self::assertSame(['the first 10,000 KWD of the profit', 'the profit above 10,000 KWD'], array_column(array_column($page['rules_in_force'], 'charged_on'), 'en'));
 
         $balance = collect($this->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-settlements?company_id='.$this->company->id.'&'.$between)->assertOk()->json('data.balances'))
             ->where('tax', TaxType::CORPORATE_INCOME)->sole();
@@ -142,6 +143,27 @@ final class ProfitTaxInBandsTest extends TestCase
 
         self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $charge->reason);
         self::assertStringContainsString('Choose a whole year', (string) $charge->detail);
+    }
+
+    /** A relief is an exception to the tax and not to one band of it. */
+    #[Test]
+    public function a_relief_that_covers_the_business_stands_in_place_of_every_band(): void
+    {
+        $this->bands(['0-10000:KWD' => '0', '10000-:KWD' => '9.25']);
+        $scope = ['scope' => 'Businesses of an invented kind', 'tax' => TaxType::CORPORATE_INCOME];
+        $lower = $this->pack($this->home, 'accounting_and_audit', ['profit.young' => [RuleOutcome::EXEMPTION, [
+            ...$scope, 'full' => false, 'rate' => '1', 'unit' => 'percent', 'treatment' => TaxRelief::REDUCED,
+        ]]])['profit.young'];
+
+        // One in every hundred of the 12,000, and not of the 2,000 above the first band.
+        $worked = $this->worked();
+        self::assertSame(['120.000', '1', (int) $lower->id], [$this->amount($worked, Tax::DUE), $worked->line(Tax::CHARGE)->rate, $worked->line(Tax::CHARGE)->ruleVersionId]);
+        self::assertNull($worked->line('band:1'));
+
+        $whole = $this->supersedeApprovedRule($lower, [...$scope, 'full' => true, 'treatment' => TaxRelief::EXEMPT], '2.0', '2.0', effectiveFrom: self::FROM);
+        $worked = $this->worked();
+        self::assertSame(['0.000', null, (int) $whole->id], [$this->amount($worked, Tax::DUE), $worked->line(Tax::CHARGE)->rate, $worked->line(Tax::CHARGE)->ruleVersionId]);
+        self::assertStringContainsString('leaves no tax', (string) $worked->line(Tax::CHARGE)->how);
     }
 
     #[Test]

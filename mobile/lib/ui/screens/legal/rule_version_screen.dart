@@ -1,13 +1,12 @@
 /// One rule in one of its versions: what it asks and of what, what it gives where it applies, the
 /// text it rests on, the cases it has to pass, and the way it still has to go.
 ///
-/// It can be tried here on made-up facts, and answers with the way it came to its answer. It is
-/// written at a computer.
+/// It can be tried here on made-up facts, and answers with the way it came to its answer. A rule that a
+/// model wrote stays a proposal until a person answers for it.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/country_names.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -18,14 +17,18 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'choosing.dart' show AskSheet;
 import 'change_screen.dart';
-import 'company_words.dart' show countryIn;
+import 'common_asks.dart' show Asking;
 import 'compliance_pieces.dart' show FactRow, LinkLine, RowTile, RowsCard;
-import 'form_asks.dart' hide saidOf;
 import 'law_pieces.dart';
 import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
+import 'rule_asks.dart';
+import 'source_pieces.dart' show SourceRights, UnderRow;
 import 'source_screen.dart';
+import 'version_acts.dart';
+import 'write_rule_screen.dart';
 
 class RuleVersionScreen extends StatelessWidget {
   const RuleVersionScreen({super.key, required this.desk, required this.id});
@@ -90,6 +93,8 @@ class _Rule {
         ],
         scope: [
           ProseText(versionLine(strings, version), style: _text.bodySmall),
+          if (version['status_note'] case final String note)
+            ProseText(isolated(note), style: _text.bodySmall),
           if (intoSubject(context, desk, pack['id'], version: mapOf(sheet['pack_version'])['id'])
               case final open?)
             LinkLine(isolated(titleIn(strings, pack) ?? ''), open)
@@ -103,7 +108,23 @@ class _Rule {
       ),
       // The one in force has nothing left to do, and its way there is only of interest to a few.
       if (sheet['live_version_id'] != version['id'] || path['next'] != null)
-        PathCard(desk: desk, title: _w('path'), path: path),
+        PathCard(
+          desk: desk,
+          title: _w('path'),
+          path: path,
+          acts: _steps(path),
+          others: [
+            if (_mayWrite) ...[
+              RecordAct(strings('legal.source.correct'), _write, quiet: true),
+              markAct(
+                strings,
+                version,
+                sheet['marks'],
+                (body) => desk.rules.actOnRule(sheet, 'status', body),
+              ),
+            ],
+          ],
+        ),
       Panel(
         title: _w('asks'),
         rows: [
@@ -137,6 +158,123 @@ class _Rule {
         ),
     ];
   }
+
+  bool get _mayWrite => desk.keepsSources && version['may_still_change'] == true;
+
+  /// True where it was written anew, and null where somebody only looked.
+  Future<Object?> _write() async {
+    final written = await openPage<int>(
+      context,
+      WriteRuleScreen(
+        desk: desk,
+        pack: idOf(mapOf(sheet['pack'])['id']),
+        into: idOf(mapOf(sheet['pack_version'])['id']),
+        correct: idOf(version['id']),
+      ),
+    );
+
+    return written == null ? null : true;
+  }
+
+  Future<Object?> _step(String step, [Json body = const {}]) =>
+      desk.rules.actOnRule(sheet, step, body).then((_) => true);
+
+  /// What each step of its way to force takes.
+  Map<String, RecordAct> _steps(Json path) {
+    final uncompared = [
+      for (final source in rowsOf(mapOf(sheet['trust'])['sources']))
+        if (source['verification_state'] != 'human_verified') source,
+    ].firstOrNull;
+
+    return {
+      'claimed': RecordAct.asking(
+        _w('answerFor'),
+        () => AskSheet(
+          title: _w('answerFor'),
+          body: _w('answerForBody'),
+          action: _w('answerFor'),
+          asks: (_) => [FormAsk.words('note', _w('whatYouRead'), required: true, lines: 3)],
+          send: (body) => _step('responsibility', body),
+        ),
+        primary: true,
+      ),
+      'cited': _cite(primary: true),
+      // A text is held beside its original on the page of its source.
+      if (uncompared != null)
+        'compared': RecordAct(strings('legal.source.openSource'), () async {
+          await openPage<void>(context, SourceScreen(desk: desk, id: idOf(uncompared['id'])));
+
+          return true;
+        }, primary: true),
+      'dated': RecordAct(_w('setDays'), _write, primary: true),
+      'tested': RecordAct(_w('putRight'), _write, primary: true),
+      'reviewed': RecordAct(
+        _w('markChecked'),
+        () => _step('status', {'status': 'reviewed'}),
+        primary: true,
+      ),
+      'asked': RecordAct(
+        strings('legal.shared.askApproval'),
+        () => _step('activation'),
+        primary: true,
+      ),
+      if (mapOf(path['approval'])['id'] case final approval?)
+        'in_force': RecordAct(
+          _w('putInForce'),
+          () => _step('activate', {'approval_id': approval}),
+          primary: true,
+        ),
+      'published': RecordAct(_w('openPack'), () async {
+        await openSubject(
+          context,
+          desk,
+          mapOf(sheet['pack'])['id'],
+          version: mapOf(sheet['pack_version'])['id'],
+        );
+
+        return true;
+      }, primary: true),
+    };
+  }
+
+  RecordAct _cite({bool primary = false}) => RecordAct.asking(_w('cite'), () {
+    final asking = Asking(context, desk.auth);
+
+    return AskSheet(
+      title: _w('cite'),
+      action: _w('cite'),
+      asks: (_) => [
+        asking.acceptedText('legal_source_version_id', required: true),
+        FormAsk.words('article_note', _w('passage'), hint: _w('passageHint')),
+      ],
+      send: (body) => _step('citations', body),
+    );
+  }, primary: primary);
+
+  RecordAct _uncite(Json source) => RecordAct.asking(
+    strings('legal.place.remove'),
+    () => FormSheet(
+      title: _w('unciteOf', {'name': named(nameOf(strings, source))}),
+      action: strings('legal.place.remove'),
+      danger: true,
+      send: (_) => desk.rules.uncite(sheet, idOf(source['version_id'])).then((_) => true),
+    ),
+    quiet: true,
+  );
+
+  /// Whether somebody held a text beside the original. One nobody has cannot carry a rule into force.
+  String? _checked(Json source) =>
+      source['verification_state'] != 'human_verified' || source['compared_on'] == null
+      ? saidOf(strings, source['verification'])
+      : strings(
+          source['compared_with'] == null
+              ? 'legal.source.comparedThenItself'
+              : 'legal.source.comparedThen',
+          {
+            'what': named(source['compared_with']),
+            'date': isolated(formatsOf(context).date(source['compared_on'] as String?)),
+          },
+        );
 
   Widget _given(Json one) => Fact(
     saidOf(strings, one['label']) ?? '',
@@ -178,7 +316,7 @@ class _Rule {
       title: _w('whereItSays'),
       empty: _w(invented ? 'inventedCitesNothing' : 'citesNothing'),
       rows: [
-        for (final source in sources)
+        for (final source in sources) ...[
           RowTile(
             title: isolated(nameOf(strings, source) ?? ''),
             chips: [
@@ -190,6 +328,7 @@ class _Rule {
                 named(source['version_label']),
                 if (source['article'] != null) named(source['article']),
               ]),
+              _checked(source),
               source['last_read_at'] == null
                   ? _w('neverRead')
                   : strings('legal.place.readOn', {
@@ -209,6 +348,11 @@ class _Rule {
             ),
             children: [if (_taken(source) case final taken?) QuoteText('${taken['passage']}')],
           ),
+          if (_mayWrite) UnderRow(child: ActRow([_uncite(source)])),
+        ],
+      ],
+      foot: [
+        if (_mayWrite) ActRow([_cite()]),
       ],
     );
   }
@@ -339,72 +483,4 @@ class _TryState extends State<_Try> {
       ),
     );
   }
-}
-
-/// A question for each thing a rule reads. None has to be answered.
-List<FormAsk> evidenceAsks(Strings strings, List<Json> reads) => [
-  for (final input in reads) ..._asked(strings, input),
-];
-
-List<FormAsk> _asked(Strings strings, Json input) {
-  final name = '${input['name']}';
-  final label = saidOf(strings, input['label']) ?? name;
-  final unit = saidOf(strings, input['unit_name']);
-  final choices = typeRead(input) == 'country_code'
-      ? ([for (final code in countryNames.keys) (code, countryIn(strings, code), null as String?)]
-          ..sort((a, b) => a.$2.compareTo(b.$2)))
-      : <Choice>[
-          for (final one in rowsOf(input['values']))
-            ('${one['code']}', saidOf(strings, one) ?? '${one['code']}', null),
-        ];
-  // Asked only where the rule takes somebody's word for it.
-  final whole = isWholeAsked(input)
-      ? FormAsk.yes(
-          wholeName(input),
-          strings('legal.law.wholeList'),
-          hint: strings('legal.law.wholeListHint'),
-        )
-      : null;
-
-  return switch ((howManyRead(input), typeRead(input))) {
-    ('ordered_set', _) => [
-      rowsAsk(
-        name,
-        label,
-        add: strings('legal.law.addOne'),
-        of: (_) => [
-          choices.isEmpty
-              ? FormAsk.words('member', strings('legal.law.which'), required: true)
-              : FormAsk.choice('member', strings('legal.law.which'), choices, required: true),
-          FormAsk.words(
-            'position',
-            strings('legal.law.howLarge'),
-            hint: saidOf(strings, input['order_unit_name']),
-            number: true,
-            required: true,
-          ),
-        ],
-        said: (row) => together(strings, [
-          choices.where((one) => one.$1 == '${row['member']}').firstOrNull?.$2 ??
-              isolated('${row['member']}'),
-          isolated('${row['position']}'),
-        ]),
-      ),
-      ?whole,
-    ],
-    ('set', _) => [
-      pickAsk(name, label, choices, other: choices.isEmpty ? orWritten(strings) : null),
-      ?whole,
-    ],
-    (_, 'boolean') => [
-      FormAsk.choice(name, label, [
-        ('yes', strings('app.yes'), null),
-        ('no', strings('app.no'), null),
-      ]),
-    ],
-    (_, 'date') => [FormAsk.day(name, label)],
-    (_, 'decimal' || 'integer') => [FormAsk.words(name, label, hint: unit, number: true)],
-    _ when choices.isNotEmpty => [FormAsk.choice(name, label, choices)],
-    _ => [FormAsk.words(name, label)],
-  };
 }

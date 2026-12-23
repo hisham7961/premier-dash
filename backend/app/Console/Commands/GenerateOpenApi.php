@@ -2581,9 +2581,9 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.revenue-categories.discover' => "Classify the accounts Odoo's own account types already identify: other income, and nothing else. Where trading revenue came from is not in the ledger.",
         'api.v1.admin.revenue-categories.update' => 'Assign a revenue category to one account.',
         'api.v1.admin.thresholds.index' => 'Low-stock and expiry rules, and which products no rule covers.',
-        'api.v1.admin.thresholds.store' => 'Add a rule at product, brand or company level.',
-        'api.v1.admin.thresholds.update' => 'Change a rule.',
-        'api.v1.admin.thresholds.destroy' => 'Remove a rule.',
+        'api.v1.admin.thresholds.store' => 'Add a rule at product, brand or company level. One that names no company holds for every company, so only the owner adds it and everybody else is answered 422.',
+        'api.v1.admin.thresholds.update' => 'Change a rule. Only the owner changes one that holds for every company, or takes the company off another.',
+        'api.v1.admin.thresholds.destroy' => 'Remove a rule. Only the owner removes one that holds for every company.',
         'api.v1.admin.audit-log' => 'The audit trail, read-only. There is no endpoint that edits or deletes an entry.',
     ];
 }

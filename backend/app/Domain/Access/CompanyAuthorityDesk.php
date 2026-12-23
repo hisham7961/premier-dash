@@ -57,7 +57,12 @@ final class CompanyAuthorityDesk
 
         return DB::transaction(function () use ($by, $to, $permission, $companyIds, $purpose, $now, $begins, $until): array {
             // Two people giving the same thing at once meet here and not at the constraint.
-            User::query()->whereKey($to->id)->lockForUpdate()->first();
+            $held = User::query()->whereKey($to->id)->lockForUpdate()->first();
+
+            // What an account opens is weighed when it is recovered, so it stays as it is until that is over.
+            if ($held?->recovering_since !== null) {
+                return [[], ['is_being_let_back_in']];
+            }
 
             $permissionId = (int) Permission::query()->where('key', $permission)->valueOrFail('id');
             $before = $this->overlapping($to, $permissionId, $companyIds, $begins, $until);

@@ -1,9 +1,10 @@
-/// A place on record as somebody who keeps the places changes it, the authorities of all of them, and
-/// the searches of the web for where the law of one is published. What is read of one place is asked of
+/// The places on record as somebody who keeps them changes them, their authorities, the days nobody works
+/// there, and the searches of the web for where the law of one is published. What is read of one place is asked of
 /// `RulesRepository`.
 library;
 
 import '../core/api_client.dart';
+import '../models/json.dart';
 import '../models/papers.dart';
 
 class PlacesRepository {
@@ -16,11 +17,38 @@ class PlacesRepository {
   /// Every authority on record, each with the place it belongs to.
   Future<List<Json>> authorities() async => rowsOf((await _api.get('/legal/authorities'))['data']);
 
+  /// Puts a place on the list. Nothing is written about its law by that.
+  Future<void> add(Json body) => _api.post(_places, body: body);
+
+  /// Adds the places the platform suggests, and answers how many there were.
+  Future<int> addFirst() async =>
+      (mapOf((await _api.post('$_places/first-places'))['data'])['places'] as num?)?.toInt() ?? 0;
+
+  /// One that something refers to is kept, and the refusal says so.
+  Future<void> remove(int id) => _api.delete('$_places/$id');
+
   Future<Json> correct(int id, Json body) => _api.patch('$_places/$id', body: body);
 
   /// Enters an authority of a place. `found` names what a search brought up, where it is made of that.
   Future<void> addAuthority(int place, Json body) =>
       _api.post('$_places/$place/authorities', body: body);
+
+  Future<void> correctAuthority(int place, int authority, Json body) =>
+      _api.patch('$_places/$place/authorities/$authority', body: body);
+
+  Future<void> removeAuthority(int place, int authority) =>
+      _api.delete('$_places/$place/authorities/$authority');
+
+  /// The weekend of a place, and the holidays of one [year] with whether that list is the whole one.
+  Future<Json> holidays(int place, int year) async =>
+      mapOf((await _api.get('$_places/$place/holidays', query: {'year': '$year'}))['data']);
+
+  /// The list replaces the one on record for the year.
+  Future<void> recordHolidays(int place, int year, Json body) =>
+      _api.put('$_places/$place/holidays/$year', body: body);
+
+  Future<void> recordWeekend(int place, Json body) =>
+      _api.put('$_places/$place/weekend', body: body);
 
   /// The newest [most] times the web was searched for where its law is published, and in `meta` what is
   /// missing to search it.

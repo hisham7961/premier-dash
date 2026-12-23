@@ -27,6 +27,7 @@ use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use InvalidArgumentException;
@@ -129,6 +130,19 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
     public static function placesAbroad(string $kind, LegalEntity $entity, string $from, string $to): array
     {
         return isset(self::ABROAD[$kind]) ? RegisteredPlaces::abroad($entity, self::ABROAD[$kind], $from, $to) : [];
+    }
+
+    /**
+     * The registration a figure of a place is about where that is another country, why there is none, or null
+     * where the entity's own working answers.
+     */
+    public static function registeredIn(Jurisdiction $place, string $kind, LegalEntity $entity, string $from, string $to): RegisteredPlace|Metric|null
+    {
+        $home = RegisteredPlaces::homeOf($entity);
+
+        return $home === '' || strtoupper((string) $place->country_code) === $home
+            ? null
+            : RegisteredPlaces::holding(self::placesAbroad($kind, $entity, $from, $to), $place) ?? RegisteredPlaces::whyNone($place);
     }
 
     /**

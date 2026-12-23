@@ -65,6 +65,8 @@ echo $told === [] ? "   the schema is as it was, in every part\n" : '   the sche
 /** The same text for the same meaning, as far as space, remarks, casts and brackets around a word go. */
 function plainly(string $said): string
 {
+    // A number in quotes with its kind behind it is the number.
+    $said = (string) preg_replace("/'(-?[0-9.]+)'::(numeric|smallint|integer|bigint)/", '$1', $said);
     $said = strtolower((string) preg_replace(['/--[^\n]*/', '/::(character varying|text)(\[\])?/', '/\s+/'], '', $said));
 
     do {

@@ -144,6 +144,7 @@ return [
         'filing' => 'Return',
         'format' => 'File',
         'sent_through' => 'Sent through',
+        'sent_unanswered' => 'Sent before, with no answer',
         'environment' => 'Connection',
         'address' => 'Address',
         'subject' => 'Subject',

@@ -336,7 +336,8 @@ What to expect of it:
   companies are matched again and people are given access again.
 - **What could still be used comes back closed.** An old copy is no authority to do anything today. A
   request nobody had answered comes back withdrawn, an agreement nobody had used comes back with its
-  time over, and a link to a data room or a release that still stood comes back taken back. Who signed
+  time over, and a link to a data room or a release that still stood comes back taken back. The engagement
+  of an adviser comes back ended, and what was still asked under it is taken back within the hour. Who signed
   what stays readable, a closed year keeps its signatures, and what is still wanted is asked for again.
 - **Files** come back only from the folder given with `--files=`, laid out as the private disk is
   (`legal-documents/<entity>/…`), which is how `restore.sh` unpacks them. A file that is not the one
@@ -432,13 +433,16 @@ $EDITOR .env.prod
 compose up -d --no-build
 
 # From here on everything new is encrypted with the new key and everything old still opens.
+# Files from before stored files were encrypted are encrypted first, should any be left.
+compose run --rm php php artisan premier:seal-files
 # What is under which key, and then everything under the new one. It can be stopped and started again.
 compose run --rm php php artisan premier:reencrypt --check
 compose run --rm php php artisan premier:reencrypt
 ```
 
-It answers 0 when everything is under the new key, and 1 when something could not be opened or could
-not be written again. Whatever that was is left as it was. Keep the old key where it is until the
+Whether a file is encrypted is read from the file and not from its row, and files that no row names are
+looked at as well. It answers 0 when everything is under the new key, and 1 with their number when
+something could not be opened or could not be written again. Whatever that was is left as it was. Keep the old key where it is until the
 reason is known. A file is written beside the old one before it takes its place, so the disk needs
 room for the largest one once more.
 
@@ -501,6 +505,10 @@ shows six digits beside the link, once. Send the link one way and say the digits
 person on the number already on record, or tell them face to face. Without them the link opens nothing.
 Where neither a push nor a mail reached the person, the page says so, and somebody calls them there as
 well: it may not have been them who asked.
+
+**An adviser from outside.** The same. Before they sign anything again, a colleague says on the page of
+the adviser that the account is in the adviser's own hands, and how they know. That is not whoever opened
+the recovery.
 
 **The owner.** The same, by two other people: nobody recovers their own account, and the owner's takes
 a second person, who agrees within 24 hours. Each of the two needs the right to recover accounts and
@@ -586,7 +594,8 @@ aside, has it, beside the scanner's version and how new its definitions are. Des
 **What is different then.**
 
 - A file nobody has looked at opens for nobody, reads as "waiting", and answers no question. That holds for
-  every file from before as well. What was read out of older papers stays readable on their pages.
+  every file from before as well. The dates and passages already on record stay on the page of an older paper. Its whole text does not
+  open, no copy with passages taken out is made of it, and the assistant is not given it.
 - One it finds something in is never opened, read or downloaded again. A person keeps it shut or destroys it,
   with a reason and their password. There is no third way: where the finding was a mistake, the paper is sent
   again after the definitions have been brought up to date. A destroyed file can still be in backups from

@@ -191,7 +191,7 @@ final class LegalDocumentsTool implements AiTool, OpensMore
         return implode(' ', array_filter([
             'Kind: '.(DocumentCategory::labels()[$document->classification]['en'] ?? $document->classification).'.',
             $parts > 1 ? 'Part '.$part.' of '.$parts.'.' : null,
-            $reading->truncated ? 'The document is longer than what was read.' : null,
+            $reading->truncated ? 'There is more in the document than was read, so do not say that it leaves something out.' : null,
             ...OnRecord::ofReading($reading)->toAModel(),
             $document->state === LegalDocument::ACTIVE ? null : 'This is not the current version of the document.',
             'Contact details and long numbers were removed before you were given this.',

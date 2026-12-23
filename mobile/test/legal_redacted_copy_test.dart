@@ -75,23 +75,29 @@ Future<LegalScreen> _open(
   String locale = 'en',
   double textScale = 1,
   Size size = const Size(390, 6000),
-}) => openLegalScreen(
-  tester,
-  LegalModule.documents,
-  page: (auth, filters) => RedactedCopyScreen(
-    desk: Desk(
-      auth: auth,
-      filters: filters,
-      entity: (legalEntities()['data'] as List).first as Json,
+}) {
+  // In somebody's hand: only there are marked words let go of once something else is pressed.
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+  return openLegalScreen(
+    tester,
+    LegalModule.documents,
+    page: (auth, filters) => RedactedCopyScreen(
+      // The app tells the server which language it is read in, and reads its refusals in that.
+      desk: Desk(
+        auth: auth..setApiLocale(locale),
+        filters: filters,
+        entity: (legalEntities()['data'] as List).first as Json,
+      ),
+      id: 1,
     ),
-    id: 1,
-  ),
-  answers: {...aroundPapers, '$_one/words': words, ...more},
-  permissions: _clerk,
-  locale: locale,
-  textScale: textScale,
-  size: size,
-);
+    answers: {...aroundPapers, '$_one/words': words, ...more},
+    permissions: _clerk,
+    locale: locale,
+    textScale: textScale,
+    size: size,
+  );
+}
 
 String _plain(String words) => words.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
@@ -433,6 +439,9 @@ void main() {
 
       fits('choosing');
       await page.enter(say('legal.redaction.typed'), locale == 'ar' ? 'أمثلة' : 'Example Supplier');
+      // It is below the edge of so small a screen, and is scrolled to before it is pressed.
+      await tester.ensureVisible(find.text(say('legal.redaction.take')));
+      await tester.pump();
       await page.tap(say('legal.redaction.take'));
       fits('what was taken out');
       await page.tap(locale == 'ar' ? 'حُذفت 3 مواضع' : enCount('legal.redaction.places', 3));

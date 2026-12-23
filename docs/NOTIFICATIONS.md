@@ -60,6 +60,7 @@ them is shown the switch, and each notice asks for its own.
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
+| `legal_adviser_request` | An adviser from outside asked for something that is missing or has to be done, or got the answer. Told to whoever was asked, and to the adviser once it is answered. A question put to the adviser comes as `legal_work_given` | `legal.view`, and `legal.manage_advisors` for what was asked | yes |
 | `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
 | `legal_sanctions_match` | Somebody confirmed that a party an entity deals with is on a sanctions list. It names nobody and goes once for a party, whichever lists name it | `legal.manage_obligations` | yes |
 | `legal_filing_answered` | An authority's system, asked by this platform, said that it accepted or rejected a filing sent to it from here, or gave an answer somebody has to read | `legal.view`, and `tax.prepare_returns` for the last | yes |
@@ -69,6 +70,12 @@ them is shown the switch, and each notice asks for its own.
 | `security_event` | A lockout, a 2FA change, a new account | `admin.view_audit_log` | **no** |
 | `malware_scan` | The malware scan found something in a file, turned one away, or the scanner stopped answering | `admin.decide_files` | **no** |
 | `account_recovery` | A recovery of an account was opened, agreed to, used, finished or ended in another way | none for the person whose account it is, `admin.recover_accounts` for the others | **no** |
+
+Somebody from outside is told by a second list, in `App\Domain\Access\Engagement`, and by no permission
+alone. It names what is written to them themselves (`legal_adviser_request`, `legal_work_given`,
+`account_recovery`) and the four types that tell of a day, where their engagement opens the part of the
+centre the day stands in. Everything else stays inside. `WhatAnAdviserIsToldTest` fails when a type is
+added that stands neither there nor under what is never told to them.
 
 Every type is named by an entry in `routes/console.php` or raised by a command of its own, and
 `NotificationScheduleTest` fails when one is not. `budget_overspent` was not, for as long as it
@@ -159,7 +166,8 @@ names no entity is refused by the dispatcher, because a row about nobody is show
 
 A legal deadline, an overdue obligation, a renewal and a regulatory change can be **taken on**:
 `POST /api/v1/notifications/{id}/acknowledge` records who and when, on every copy of the event and in
-the audit trail. Reading a notice is not answering it.
+the audit trail. Reading a notice is not answering it. An adviser from outside reads the notice and does
+not take the matter on: that is for the business.
 
 Left unanswered for `NOTIFICATIONS_ESCALATE_AFTER_HOURS` (48), the event is raised once more, at
 level 2, to the people who can act on it (`escalates_to` in the catalogue; the owner always). Its key
@@ -266,6 +274,12 @@ verdict.
 > Firebase project for this application. The request shape follows Google's published HTTP v1
 > specification and the error handling follows its documented error codes, but neither has
 > been confirmed against the live service. Treat the first real send as a test.
+
+A phone is told for as long as somebody is signed in on it. `App\Domain\Access\SignedInDevices` ends a
+session and the notices of its phone together, whether it was ended from the list of devices, by
+signing out everywhere, by a new password or with the account. So a phone that was lost goes quiet once
+it is signed out from the desk. A session that only ran out of time leaves the phone told, so that a
+deadline still reaches whoever has not opened the app for a while. `SignedInDevicesTest` holds both.
 
 ### Turning it on
 

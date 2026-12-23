@@ -104,14 +104,18 @@ final class WhoCanBeGivenWorkTest extends TestCase
     #[Test]
     public function a_company_out_of_reach_answers_like_one_that_never_was(): void
     {
-        $theirs = $this->legalEntity($this->second, ['name' => 'Zumurrud Holding']);
+        // A company keeps the books of one entity, so somebody else's entity has a company of its own.
+        $third = $this->second->replicate()->fill(['odoo_id' => 3, 'name' => 'Third Company', 'sequence' => 3]);
+        $third->save();
+        $theirs = $this->legalEntity($third, ['name' => 'Zumurrud Holding']);
         $mine = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->first->id]);
-        $neighbour = $this->userWith([Permissions::LEGAL_VIEW], [$this->second->id]);
+        $neighbour = $this->userWith([Permissions::LEGAL_VIEW], [$this->second->id, $third->id]);
         $this->actingAs($mine);
 
         // Asked rightly or wrongly, the answer about somebody else's number is the one about no number.
         foreach ([['kind' => Task::GENERAL], ['kind' => 'no_such_work'], []] as $asked) {
-            foreach (['entity' => $theirs->id, 'company' => $this->second->id] as $name => $number) {
+            // The second company belongs to an entity they reach, and they were not given it.
+            foreach ([['entity', $theirs->id], ['company', $third->id], ['company', $this->second->id]] as [$name, $number]) {
                 $stranger = $this->getJson(self::at([...$asked, $name => $number]))->assertNotFound();
                 $nobody = $this->getJson(self::at([...$asked, $name => 987654321]))->assertNotFound();
                 self::assertSame($nobody->getContent(), $stranger->getContent());
@@ -183,7 +187,9 @@ final class WhoCanBeGivenWorkTest extends TestCase
      */
     private function assertOffered(array $people, array $asked): void
     {
-        $answer = $this->actingAs($this->manager)->getJson(self::at($asked))->assertOk();
+        // Both clients say which company is being looked at, and one that is not is not found.
+        $looking = isset($asked['company']) ? ['companies' => $asked['company']] : [];
+        $answer = $this->actingAs($this->manager)->getJson(self::at([...$asked, ...$looking]))->assertOk();
 
         self::assertEqualsCanonicalizing(array_map(intval(...), $people), $answer->json('data.*.id'));
         self::assertSame(['id', 'name', 'sign_in'], array_keys($answer->json('data.0')));

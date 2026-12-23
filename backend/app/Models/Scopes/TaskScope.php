@@ -23,7 +23,9 @@ use Illuminate\Database\Eloquent\Scope;
  *   gated by the Country Builder's own permissions.
  * - `company` — bound to one `companies` row, visible to a reader who may open that company.
  * - `legal_entity` — bound to one `legal_entities` row, visible to a reader whose legal entity scope
- *   holds it. Every task M3b creates is one of these, because an obligation is.
+ *   holds it. Every task M3b creates is one of these, because an obligation is. Some of it names one of
+ *   the entity's companies besides, such as a turn of work set for that company: that is visible only to
+ *   a reader who may open the company too, because an entity is reached by holding any of its companies.
  *
  * ## Why the nullable scope columns are safe here
  *
@@ -80,9 +82,11 @@ final class TaskScope implements Scope
             }
 
             if ($entityIds !== []) {
-                $outer->orWhere(function (Builder $inner) use ($table, $entityIds): void {
+                $outer->orWhere(function (Builder $inner) use ($table, $companyIds, $entityIds): void {
                     $inner->where($table.'.scope_kind', '=', Task::SCOPE_LEGAL_ENTITY)
-                        ->whereIn($table.'.legal_entity_id', $entityIds);
+                        ->whereIn($table.'.legal_entity_id', $entityIds)
+                        ->where(static fn (Builder $either): Builder => $either
+                            ->whereNull($table.'.company_id')->orWhereIn($table.'.company_id', $companyIds));
                 });
             }
         });

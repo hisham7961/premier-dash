@@ -96,6 +96,42 @@ final class FilingLayoutTest extends TestCase
         self::assertSame(['layout_not_approved'], $this->laidOut($id, $this->describedLayout($form, ['version' => '2']))->assertUnprocessable()->json('problems'));
     }
 
+    /** The form does not ask for the number. The file begins with it all the same. */
+    #[Test]
+    public function a_number_only_the_layout_asks_for_is_corrected_and_the_document_is_made_again(): void
+    {
+        $this->entity->forceFill(['registration_number' => '100200300'])->save();
+        $form = $this->adoptedForm();
+        $layout = $this->adoptedLayout($form, [
+            'settings' => ['characters' => 'ascii', 'line_end' => 'crlf', 'records' => [['key' => 'return', 'name' => 'Return', 'type' => '']]],
+            'places' => [self::place('number', 'fact', 'entity.registration_number', 1, 12), self::place('sales', 'field', 'B1', 13, 12, ['align' => 'right', 'decimals' => 3])],
+        ]);
+        $this->signedPeriod($this->owner, $this->company, 'month', '2026-11-30');
+        $id = $this->filledFiling($form);
+        $this->laidOut($id, $layout)->assertCreated();
+        $moved = fn (): bool => $this->callAs($this->owner, 'GET', self::FILINGS.'/'.$id)->assertOk()->json('data.readiness.figures_moved');
+
+        self::assertFalse($moved());
+        $this->asked($id, 'review')->assertCreated();
+        $this->decided($id, 'review')->assertOk();
+
+        $this->entity->forceFill(['registration_number' => '900800700'])->save();
+        self::assertTrue($moved());
+        self::assertContains('held_by_document', $this->asked($id, 'approval')->assertUnprocessable()->json('problems'));
+
+        $this->travel(1)->minutes();
+        $this->laidOut($id, $layout)->assertCreated();
+        self::assertFalse($moved());
+        self::assertStringStartsWith('900800700', $this->bytesOf($this->lastDocumentOf($id)));
+
+        // A document in a table names the entity, and is held to its name.
+        $this->travel(1)->minutes();
+        $this->made($id)->assertCreated();
+        self::assertFalse($moved());
+        $this->entity->forceFill(['name' => 'Another invented name'])->save();
+        self::assertTrue($moved());
+    }
+
     /** A document that departs from the schema on record is held back. One that departs nowhere is not called valid. */
     #[Test]
     public function an_xml_file_is_held_against_the_schema_somebody_put_on_record(): void

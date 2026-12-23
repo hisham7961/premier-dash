@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Access\SignedInDevices;
 use App\Domain\Sync\DataSource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
@@ -51,7 +52,7 @@ class SessionController extends Controller
 
         if ($token instanceof PersonalAccessToken) {
             $this->audit->log('auth.logout', $user, actor: $user, context: ['token_id' => $token->getKey()]);
-            $token->delete();
+            SignedInDevices::end($user, only: (int) $token->getKey());
         }
 
         return response()->json(['message' => 'Signed out.', 'message_ar' => 'سُجّل خروجك.']);
@@ -62,9 +63,7 @@ class SessionController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $count = $user->tokens()->count();
-
-        $user->tokens()->delete();
+        $count = SignedInDevices::end($user);
 
         $this->audit->log('auth.token_revoked', $user, actor: $user, context: ['scope' => 'all', 'count' => $count]);
 
@@ -84,7 +83,8 @@ class SessionController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $currentId = $user->currentAccessToken()?->getKey();
+        $current = $user->currentAccessToken();
+        $currentId = $current instanceof PersonalAccessToken ? $current->getKey() : null;
 
         return response()->json([
             'data' => $user->tokens()->latest('last_used_at')->get()->map(fn (PersonalAccessToken $token) => [
@@ -115,7 +115,7 @@ class SessionController extends Controller
             'token_name' => $token->name,
         ]);
 
-        $token->delete();
+        SignedInDevices::end($user, only: $tokenId);
 
         return response()->json(['message' => 'Session revoked.', 'message_ar' => 'أُنهيت الجلسة.']);
     }

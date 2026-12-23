@@ -306,6 +306,7 @@ class _Start extends StatelessWidget {
         ],
       ),
       TermsPanel(start, choices: mapOf(mapOf(start['meta'])['choices']), forTheAdviser: true),
+      _signature(context),
       if (contacts.isNotEmpty)
         Panel(
           title: t('contacts'),
@@ -317,6 +318,22 @@ class _Start extends StatelessWidget {
           ],
         ),
     ];
+  }
+
+  /// The licence their name would stand on, and what a signature waits for all the same.
+  Widget _signature(BuildContext context) {
+    final strings = Strings.of(context);
+    final licence = mapOrNull(start['signs_as']);
+    final waits = [for (final one in rowsOf(start['cannot_sign'])) ?saidIn(strings, one)];
+
+    return Panel(
+      title: strings('legal.portal.sign.title'),
+      note: strings(licence == null ? 'legal.portal.sign.none' : 'legal.portal.sign.body'),
+      rows: [
+        if (licence != null) PanelRow(children: [ProseText(licenceLine(context, licence))]),
+        if (waits.isNotEmpty) PanelRow(children: [for (final line in waits) ProseText(line)]),
+      ],
+    );
   }
 }
 

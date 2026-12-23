@@ -111,7 +111,7 @@ final class FilingSubmissions
             'note' => self::textOrNull($input['note'] ?? null),
         ]);
 
-        return [$row, []];
+        return $row === null ? [null, ['already_filed']] : [$row, []];
     }
 
     /**
@@ -128,7 +128,7 @@ final class FilingSubmissions
         $answered = self::keepable($answered);
         $reference = self::textOrNull($answered['reference']);
 
-        return $this->handedIn($filing, $document, $by, $now, [
+        return $this->writtenDown($filing, $document, $by, $now, [
             'channel' => LegalFilingSubmission::CONNECTOR,
             'connector' => $connector,
             'submission_reference' => $reference,
@@ -255,10 +255,26 @@ final class FilingSubmissions
         };
     }
 
+    /**
+     * The first of two people who record the same hand-in. The other finds it recorded.
+     *
+     * @param  array<string, mixed>  $how
+     * @return LegalFilingSubmission|null null where somebody recorded it since this filing was read
+     */
+    private function handedIn(LegalFiling $filing, LegalFilingArtifact $document, User $by, CarbonImmutable $at, array $how): ?LegalFilingSubmission
+    {
+        return DB::transaction(function () use ($filing, $document, $by, $at, $how): ?LegalFilingSubmission {
+            self::holdFiling($filing);
+
+            return $filing->isFiled() ? null : $this->writtenDown($filing, $document, $by, $at, $how);
+        });
+    }
+
     /** @param  array<string, mixed>  $how */
-    private function handedIn(LegalFiling $filing, LegalFilingArtifact $document, User $by, CarbonImmutable $at, array $how): LegalFilingSubmission
+    private function writtenDown(LegalFiling $filing, LegalFilingArtifact $document, User $by, CarbonImmutable $at, array $how): LegalFilingSubmission
     {
         return DB::transaction(function () use ($filing, $document, $by, $at, $how): LegalFilingSubmission {
+            self::holdFiling($filing);
             $row = LegalFilingSubmission::query()->create([
                 'legal_filing_id' => $filing->id,
                 'company_id' => $filing->company_id,
@@ -269,7 +285,11 @@ final class FilingSubmissions
                 ...$how,
             ]);
 
-            $filing->forceFill(['status' => LegalFiling::SUBMITTED])->save();
+            // What an authority decided about it meanwhile is not undone by a second hand-in.
+            if (! $filing->isFiled()) {
+                $filing->forceFill(['status' => LegalFiling::SUBMITTED])->save();
+            }
+
             // Whatever was still being asked about it was about something that can no longer change.
             FilingApproval::closeWaiting($filing, $this->approvals, $by, 'handed_in');
 
@@ -392,6 +412,12 @@ final class FilingSubmissions
         $waited = (int) $handedInAt->diffInMinutes($now);
 
         return $now->addMinutes(max(self::ASKED_AGAIN_AFTER * 60, min($waited, self::ASKED_AGAIN_WITHIN * 60)));
+    }
+
+    /** Where the filing stands now, with nobody else recording a hand-in of it until this is over. */
+    private static function holdFiling(LegalFiling $filing): void
+    {
+        $filing->forceFill(['status' => LegalFiling::query()->whereKey($filing->id)->lockForUpdate()->firstOrFail()->status])->syncOriginalAttribute('status');
     }
 
     /** The row as it is now, with nobody else writing on it until this is over. */

@@ -1053,6 +1053,7 @@ return [
         'an_empty_list_is_not_a_whole_one' => 'A list with no days in it cannot be called complete.',
         'a_weekend_says_where_it_was_read' => 'Say where the weekend was read.',
         'the_company_is_not_one_of_this_entitys' => 'That company is not linked to this entity.',
+        'the_company_was_not_found' => 'That company was not found.',
         'whoever_set_it_may_no_longer_give_out_work' => 'Whoever set this up may no longer give out legal work here.',
         'the_entity_is_no_longer_in_use' => 'The entity is no longer in use.',
         'already_done' => 'This work is already finished.',

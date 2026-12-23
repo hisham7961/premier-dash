@@ -182,4 +182,33 @@ final class GivenWorkNoticesTest extends TestCase
         $said = Notification::query()->sole();
         self::assertSame([$this->holder->id, (int) $this->first->id, null], [(int) $said->user_id, (int) $said->company_id, $said->legal_entity_id]);
     }
+
+    /** An entity is reached by holding either of its two companies, and that is not holding the books of the other. */
+    #[Test]
+    public function work_about_one_of_an_entitys_companies_is_told_only_to_somebody_who_may_still_open_that_one(): void
+    {
+        $this->linkCompany($this->entity, $this->second);
+        $both = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->first->id, (int) $this->second->id]);
+
+        foreach ([$this->holder, $both] as $holder) {
+            Task::query()->withoutGlobalScopes()->create([
+                'scope_kind' => Task::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->entity->id, 'company_id' => $this->second->id,
+                'kind' => Task::GENERAL, 'title' => 'Count the saffron', 'state' => Task::OPEN, 'target_on' => '2026-12-27',
+                'created_by' => $this->manager->id, 'assigned_to' => $holder->id, 'assigned_by' => $this->manager->id, 'assigned_at' => now(),
+            ]);
+        }
+
+        // That it was given to them, and that its day is a week away.
+        $this->tell();
+        $this->artisan('notifications:evaluate --type='.NotificationTypes::LEGAL_DEADLINE_APPROACHING)->assertSuccessful();
+        self::assertSame(
+            [[(int) $both->id, NotificationTypes::LEGAL_WORK_GIVEN], [(int) $both->id, NotificationTypes::LEGAL_DEADLINE_APPROACHING]],
+            Notification::query()->orderBy('id')->get()->map(static fn (Notification $said): array => [(int) $said->user_id, $said->type])->all(),
+        );
+        $this->actingAs($both)->getJson('/api/v1/notifications')->assertOk()->assertJsonPath('meta.total', 2);
+
+        // Told yesterday, and the company is gone since. The entity is still theirs.
+        $both->companies()->detach($this->second->id);
+        $this->actingAs(User::query()->findOrFail($both->id))->getJson('/api/v1/notifications')->assertOk()->assertJsonPath('meta.total', 0);
+    }
 }

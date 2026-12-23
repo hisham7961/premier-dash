@@ -243,6 +243,64 @@ void main() {
     expect(page.lines, isNot(contains(en('legal.portal.review.verdict.accepted'))));
   });
 
+  testWidgets('where they start says what they sign on, and what a signature still waits for', (
+    tester,
+  ) async {
+    const waits = 'Somebody at the business first has to confirm that this account is yours alone.';
+    var page = await _start(tester);
+    expect(page.reads([en('legal.portal.sign.title'), en('legal.portal.sign.none')]), isTrue);
+
+    page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'signs_as': licence,
+            'cannot_sign': [worded(waits, 'على أحد في المنشأة أن يؤكد أولاً أن الحساب لك وحدك.')],
+          },
+        ),
+      },
+    );
+    expect(page.says(en('legal.portal.sign.none')), isFalse);
+    expect(page.reads([en('legal.portal.sign.body'), 'Example Bar Association', waits]), isTrue);
+  });
+
+  testWidgets(
+    'a signature says on whose word the account is theirs, or that nobody was asked then',
+    (tester) async {
+      const before = 'Signed before it was asked who confirms the account.';
+      final signed = {
+        'state': 'answered',
+        'state_label': named('Answered', 'أُجيب عنه'),
+        'verdict': 'accepted',
+        'verdict_label': named('Signed off', 'وُقّع عليه'),
+        'answered_at': '2026-12-21T08:00:00Z',
+        'signed_as': 'Example Bar Association',
+        'may_answer': false,
+      };
+      var page = await _question(
+        tester,
+        reviewOfARule({
+          ...signed,
+          'vouched': {'by': 'Hana Example', 'at': '2026-12-20T08:00:00Z'},
+        }),
+      );
+      expect(
+        page.lines,
+        contains(en('legal.adviser.vouchedBy', {'who': 'Hana Example', 'date': '20 Dec 2026'})),
+      );
+
+      page = await _question(
+        tester,
+        reviewOfARule({
+          ...signed,
+          'signed_before_vouching': worded(before, 'وُقّع قبل أن يُسأل من يؤكد الحساب.'),
+        }),
+      );
+      expect(page.says(before), isTrue);
+    },
+  );
+
   testWidgets('a signature names the licence it rests on, and is given on the version shown', (
     tester,
   ) async {

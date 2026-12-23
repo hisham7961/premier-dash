@@ -60,6 +60,8 @@ final class PageWords
     /** @var list<PageLine> */
     private array $lines = [];
 
+    private bool $missed = false;
+
     /** @var array<string, PdfFont> by the object it is described in */
     private array $fonts = [];
 
@@ -93,10 +95,17 @@ final class PageWords
     public function on(string $content, string $resources): array
     {
         $this->lines = $this->instead = $this->kept = [];
+        $this->missed = false;
         $this->state = $this->atFirst();
         $this->draw($content, $resources, 0);
 
         return PageLine::read($this->lines);
+    }
+
+    /** Whether the page read last has something on it that could not be opened. */
+    public function missedSomething(): bool
+    {
+        return $this->missed;
     }
 
     /** Whether there was more on the pages than is looked through. */
@@ -307,13 +316,15 @@ final class PageWords
         $number = preg_match('/\/'.preg_quote($name, '/').'\s+(\d+)\s+\d+\s+R\b/', $forms, $found) === 1 ? (int) $found[1] : null;
         $says = $number === null ? null : $this->file->says($number);
 
-        if ($says === null || $deep >= self::FORMS_IN_FORMS || preg_match('/\/Subtype\s*\/Form\b/', $says) !== 1) {
+        if ($says === null || preg_match('/\/Subtype\s*\/Form\b/', $says) !== 1) {
             return;
         }
 
-        $content = $this->file->stream($number);
+        $content = $deep >= self::FORMS_IN_FORMS ? null : $this->file->stream($number);
 
         if ($content === null) {
+            $this->missed = true;
+
             return;
         }
 

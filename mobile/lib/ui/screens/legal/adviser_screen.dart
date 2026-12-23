@@ -1,5 +1,5 @@
-/// One person from outside: whether they have come in, the licences somebody here was shown, and
-/// what they are and were engaged for.
+/// One person from outside: whether they have come in, the licences somebody here was shown, who
+/// says that the account is theirs, and what they are and were engaged for.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +53,7 @@ class AdviserScreen extends StatelessWidget {
           _invitation(context, adviser, invitation),
         _engagements(context, adviser),
         _licences(context, adviser),
+        if (hasOpened(adviser)) _vouching(context, adviser),
       ],
     );
   }
@@ -206,6 +207,58 @@ class AdviserScreen extends StatelessWidget {
           t('record'),
           () => licenceSheet(context, auth, adviser, mapOf(meta['choices'])),
         ),
+      ]),
+    );
+  }
+
+  /// Who says that the account is the adviser's own, or else what ended the last word there was.
+  Widget _vouching(BuildContext context, Json adviser) {
+    final strings = Strings.of(context);
+    String t(String key, [Json? args]) => strings('legal.adviser.vouch.$key', args);
+    final meta = mapOf(adviser['meta']);
+    final vouching = mapOf(adviser['vouching']);
+    final given = rowsOf(vouching['given']);
+    final ended = mapOrNull(vouching['ended']);
+    final against = rowsOf(meta['cannot_vouch']);
+
+    PanelRow said(String words, {Object? by, Object? at, Object? quote}) => PanelRow(
+      children: [
+        ProseText(words),
+        if (quote != null) QuoteText('$quote'),
+        ProseText(byAndAt(context, by, at), style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+
+    // What to ask the adviser about besides, and why it is somebody else who confirms it. That the
+    // reader did so already stands in the list.
+    final besides = [
+      for (final one in [
+        ...rowsOf(vouching['linked']),
+        for (final why in against)
+          if (why['key'] != 'you_vouch_already') why,
+      ])
+        ?saidIn(strings, one),
+    ];
+
+    return Panel(
+      title: t('title'),
+      note: saidIn(strings, meta['vouching_note']),
+      rows: [
+        if (given.isEmpty && ended == null) PanelRow(children: [ProseText(t('none'))]),
+        for (final one in given)
+          said(t('by', {'who': named(one['by'])}), at: one['at'], quote: one['how']),
+        if (ended != null)
+          said(saidIn(strings, ended) ?? '', by: ended['by'], at: ended['at'], quote: ended['why']),
+        if (besides.isNotEmpty) PanelRow(children: [for (final line in besides) ProseText(line)]),
+      ],
+      foot: ActRow([
+        if (against.isEmpty) RecordAct.asking(t('act'), () => vouchSheet(strings, auth, adviser)),
+        if (given.isNotEmpty)
+          RecordAct.asking(
+            t('takeBack'),
+            () => takeVouchingBackSheet(strings, auth, adviser),
+            quiet: true,
+          ),
       ]),
     );
   }

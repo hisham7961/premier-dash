@@ -10,11 +10,13 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 
 ## Recovery of accounts
 - Two other people need `admin.recover_accounts` with `admin.view`, each with an authenticator, before anybody can let the owner back in. An owner who is alone has no way in through the platform; `docs/RUNBOOK.md` §9 has the way by hand.
-- A recovery waits 30 minutes, 120 with a second person; a link lives an hour, the set-up twenty minutes, five wrong answers end it; three recoveries for a person in seven days, ten for an administrator in a day. A link tapped on a phone opens in the browser. (See `reports/fixrec.md` for what changed since.)
+- A recovery waits 30 minutes, 120 with a second person; a link lives an hour, the set-up twenty minutes, five wrong answers end it; three recoveries for a person in seven days, ten for an administrator in a day. A link tapped on a phone opens in the browser. The second person has 24 hours. A link that takes a new password comes with six digits that are told by voice. A password or sign-in name somebody else gave in the last 14 days takes a second person, unless an owner opens the recovery. A link for a new password given out before the update has to be made again, and the phone app has to be built anew, because the old one cannot send the six digits.
 
 ## Who may give what
 - An administrator no longer gives back a permission the owner had withheld from somebody by leaving the refusal out of a saved list. The trail (`admin.permissions_changed`) shows what was changed about whom.
-- Only an owner gives a permission that approves (see `reports/fixrec.md` for the list).
+- Only an owner gives a permission that approves (nine of them; `reports/fixrec.md` has the list). Whoever holds one from before keeps it: look through them once after the update and take away what should not stay.
+- The approval gate takes no second yes from an account the asker made or whose password they set last. A colleague who still uses a password the owner gave them is therefore no second person for what the owner asks: have them change it.
+- Whoever is not an owner sets no password of an adviser or of somebody who reaches more than they do.
 - Tax: the migration gives `tax.approve_settings` to nobody, so only the owner agrees to a change of tax settings and nobody agrees to one the owner asks for, the first set-up included: give it to a second person; the same for `tax.review_calculations` and `tax.approve_returns` where the owner prepares.
   Reading takes the old permission and the new one, acting only the new one; sending a return takes `legal.approve_actions` too. That there is a registration for some tax and the day it ends is read with `legal.view`; which tax, number and state are not. A grant for one company holds even where the person's own setting takes that permission away. Penalties, transfer pricing files, tax certificates and other papers, and the balances of tax accounts in the ledger keep their old permissions.
 
@@ -22,13 +24,27 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 - A year end takes four people (preparer, reviewer, two approvers), a month or a quarter three, the owner counted as one; in a smaller business the page says that nobody is left for a part. The reviewer may be one of the two for a reopening or an exception. What was accepted as missing changes what was reviewed, so the review is given again. An exception that runs out after the signature is reported and does not undo it. Years with one signature from before stand on it.
 - `reports_visible` (owner, 19 December) hides tax reports only where no tax is on record, because the decision of 22 December is later. An estimate past its day that nobody said anything about is named, not counted. Two periods that only overlap are both counted, with a warning. The register takes taxes only; any other fine stays with its risk, where a decided one stands in the calendar and the cash forecast and counts once. The cash statement leaves out a tax that has no filing duty on record, on purpose, and the executives' review says so.
 
+## What a tax comes to
+- A tax on profit set in bands is charged part by part, at the rate approved for each. A part without an approved rule leaves no figure, and the page names it.
+- **For the owner to decide:** a sale that falls under a registration abroad stands in the home country's estimate as well as in the other country's, and the page says so. Taking it out of the home estimate is a question of tax law and not of the platform.
+- Not worked out, each with its reason on the page: what the other side of a payment gets back; the tax at home on a single payment received where the rate is in bands; what a changed credit, limit or penalty costs; an exemption that raises the rate on the rest, or stands beside a division of the same profit; a tax a customer took off only when paying, which is typed on the register.
+- "Tax collected" in the ordinary reports adds every line of tax Odoo posted on a sale, the tax customers held back among them. The tax centre keeps the two apart.
+- The data quality page compares books, rules and register for four periods of a tax at most.
+
 ## Consolidation
-Only the owner holds the three permissions as shipped and nobody approves what they wrote, so a second person needs a grant before anything can be approved. Even the combined view needs an approved policy. A group put away cannot be brought back. Goodwill, what was paid for a company, profit left in stock, loans and dividends between companies are not worked out; the report names each, and an approved entry of the group settles it. (See `reports/fixgroup.md`.)
+- Only the owner holds the three permissions as shipped and nobody approves what they wrote, so a second person needs a grant before anything can be approved. Even the combined view needs an approved policy. A group put away cannot be brought back.
+- Loans, dividends, interest and equity between companies are named with their amount until an approved entry of the group takes them out. Goodwill, what was paid for a company and profit left in stock are named and not worked out: that takes a person's judgement, carried by an approved entry.
+- An entry in Odoo that names no contact cannot be found as a dealing between companies, and goods delivered and on no invoice yet are said in words without an amount. Every report of several companies says so.
+- Contacts are recognised as companies of the group by name, tax number, register or a person's word; the unclear ones are listed with their amount and settled once.
+- Whoever tried an earlier state of this release verifies pairs once more and puts waiting entries up again (`docs/UPGRADE.md` §5). Nobody has tried any of it on a real Odoo.
 
 ## Odoo accounts
 - An account that was being read is carried over with a record of where its permission came from, one allowed only through `ODOO_ALLOWED_HOSTS` too. A first reading holds up only the alerts of its own companies; figures are as old as the oldest account in view and each account in trouble is named; any account can be compared with its own Odoo. The workers need one restart with the upgrade.
 - From the moment of deployment every amount is right, but quantities from invoices are withheld or shown as estimates until the lines are read again: `docs/UPGRADE.md` §5 and `DEPLOYMENT_AND_ROLLBACK.md` §6 have the exact steps (`odoo:invoice-lines --all` first, then the reading account by account, look, allow the removal, `odoo:verify-completeness`, and the way back). It was never measured on a real Odoo.
 - Lines of a document Odoo removed no longer count in tax figures. `odoo:verify-readonly` fails where a model the platform needs may not be read. `odoo:compare-figures` starts a comparison of one account.
+- Only 19.0 over JSON-2 was ever read for real, by the owner's own installation. What the other releases (14.0 to 18.0, 20.0, 20.1) call by another name is taken from Odoo's published source, and what a release does not say is shown as not known. Trying one is the owner's: `docs/v4/DEPLOYMENT_AND_ROLLBACK.md` §5. Subscriptions of Odoo 16 and older stay unread, because their names could not be verified.
+- **To confirm:** an expense whose kind Odoo does not say (15 and older) now counts with the everyday operating expenses and is shown as an estimate; before, it was in no figure.
+- The lines of tax of the accounts concerned are read again once, by themselves, at the next synchronisation, because what a tax was charged on is now counted once a document.
 
 ## Law and rules
 - The platform ships no rate, form or taxonomy of any country as approved. A rule goes in force only on a text that was accepted **and** compared with the official one; rules already in force are not switched off. Texts nobody compared are listed and become work (`premier:follow-uncompared-texts --dry-run` counts them).
@@ -37,6 +53,9 @@ Only the owner holds the three permissions as shipped and nobody approves what t
 - A limit in another currency is compared only at the exchange rate its rule names; a rule that says nothing is not compared. The books take no rate more than a month old, so days without a fresh one are said to be unknown. Limits are watched wherever a company has a branch or registration, deals or sells.
 - The platform looks back once, at most 24 months (`LEGAL_LOOK_BACK_MONTHS`) or to the day of formation, by the law of then; what nothing is recorded about is said as such, neither done nor late, and is left out of the share.
 - R7.12: acts on a public rule carry the person and a null `company_id`.
+- Once, in the first night after the upgrade, every company is looked back over. New duties, periods "nothing is recorded" about and duties that are late can appear at once; that is what the law on record says and no fault of the update.
+- A fact recorded for one country answers rules of that country only. Duties are worked out again after the upgrade, and one that only a fact of another country had answered is open again.
+- No rule about products is shipped either: what a product needs in a market is asked only once a rule for it is approved. The classifications recorded before are carried over.
 
 ## Notices, risks, guardrails
 - Whoever is given a duty, a task, a risk or a case is told within the hour. What is still open after its day is asked about again, weekly for a month and then every thirty days.
@@ -48,18 +67,28 @@ Only the owner holds the three permissions as shipped and nobody approves what t
 - Restoring one company from a backup: whatever could still be used comes back closed (open requests withdrawn, unused agreements expired, links and releases taken back, advisers' engagements ended); signatures stay readable and a closed year keeps them.
 - A company without Odoo: entries are typed or brought in by file, a mistake is reversed by a second entry, nothing is deleted; its books are closed as others are, and a return and a payment of tax can be of them.
 - Dividends: parts are rounded down to the smallest coin and what is left over goes to those who lost most; a treaty on record is pointed out and never taken off; one person records a payment, never more than its owner still has to come.
+- For books kept outside Odoo the tax on sales, the tax withheld and the cash flow statement are not worked out, because an entry does not say what they need; a return takes them typed from its papers. The reports over Odoo's own tax lines and ledger, the simulator's before and after, and a budget for legal costs read Odoo alone.
 
 ## Lists over all companies
 Several at once cost `reports.view_combined`; without it the list of companies shows only those of the books chosen at the top. Exposure, risk grid, forecast, comparison with the books and payments stay one company at a time, on purpose, and the page says so.
 
 ## Advisers
-One engaged for duties but not risks still sees that a confirmed critical risk exists, without its title. Closed to advisers are forms of company, rule drafts, trying a rule, discovery, dealings across borders, transfer pricing, simulations, expansion and custom reports. A signature under a rule or report needs a licence from the country it is about. R28.7 and R28.21 answer 404 on purpose where the rows say 403. (See `reports/fixadv.md` for what a signature needs now.)
+- One engaged for duties but not risks still sees that a confirmed critical risk exists, without its title. Closed to advisers are forms of company, rule drafts, trying a rule, discovery, dealings across borders, transfer pricing, simulations, expansion and custom reports. A signature under a rule or report needs a licence from the country it is about. R28.7 and R28.21 answer 404 on purpose where the rows say 403.
+- **To do after the update:** an adviser's signature counts only once a second colleague has said that the account is in the adviser's own hands and how they know. Where one person alone manages advisers, a second needs `legal.manage_advisors`. A new link, address, name or password given by somebody else ends it. Signatures given before stay and say that they are from before.
+- **For the owner to decide:** which registers an engagement for "Compliance reports" shows. It shows all of them today, and the form says so.
+- Copies that left a room before the update are with whoever took them and are not made anew: `docs/UPGRADE.md` §5 says to look through the logs of open rooms.
+- A question put to an adviser ends with the engagement it was asked under, or goes on to the next one that opens the record.
 
 ## The assistant
 What is kept (answers, files, reviews, exports, links) closes with the access that opened it; a review kept before this stays closed until a new one is asked for. Besides the answerer three named classes write to a model (a change explained, a rule drafted, a model verified). An estimate written as a fact is named in the answer. A real model was never run: it needs an authorisation, a budget and a provider.
 
 ## Files
 With a scanner connected a file opens for nobody until it was scanned, and a person decides about one with a finding; without one every screen says that nothing was scanned. Files the platform makes are sealed on disk (`php artisan premier:seal-files` seals those from before). The scanner is off as shipped and takes 3 to 4 GB of memory more (RUNBOOK §10). Reading scans and photographs is on wherever its programs are, and the image brings them (`TEXT_RECOGNITION=false` turns it off); `php artisan premier:read-scans` reads what was filed before. On invented pages it read 97 to 99 words in 100 and most figures; a wrong figure happens, so everything it reads is a proposal. Arabic figures written ٠ to ٩ are never given, and the file says so. A picture of a law is never taken for its text.
+A PDF read before this release keeps its old words until somebody has it read again; from now on Arabic in it comes out in its order.
+**To do after the update** (`docs/UPGRADE.md` §5): run `php artisan premier:reencrypt --check`, which says how many files are still under an older key; make documents for an authority that were not handed in yet once more where they carry a number or name on record; look at approved layouts that fill with noughts. A long file reaches the assistant in all its parts now, and what was cut or could not be opened is named; a paper read before says so only once somebody reads it again.
+
+## Contracts
+A contract is drafted only from templates the business wrote and approved. What is not on record stays an open place with a name, and a draft with open places is not approved. A model words a single clause where somebody asks, marked until a person takes it over, and an answer with a figure or a law in it is thrown away. Every page says draft and not signed.
 
 ## A budget for legal costs
 What was spent stays unknown until accounts of the books are given to "Legal and compliance costs" at `/admin/accounts` (web only). Setting the budget takes `targets.manage`.

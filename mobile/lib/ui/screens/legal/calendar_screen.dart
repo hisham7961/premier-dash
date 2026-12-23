@@ -28,6 +28,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import 'working_days.dart';
 
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key, required this.auth, required this.filters});
@@ -208,6 +209,7 @@ class _CalendarState extends State<_Calendar> {
           initial: _filters.isEmpty ? widget.first : _answer,
           load: () => _ask(_filters),
           builder: (context, answer) => _Dates(
+            desk: Desk.ofEvery(auth: widget.auth, filters: widget.filters),
             answer: answer,
             viewed: widget.view.isNotEmpty,
             link: (address) =>
@@ -220,8 +222,14 @@ class _CalendarState extends State<_Calendar> {
 }
 
 class _Dates extends StatelessWidget {
-  const _Dates({required this.answer, required this.viewed, required this.link});
+  const _Dates({
+    required this.desk,
+    required this.answer,
+    required this.viewed,
+    required this.link,
+  });
 
+  final Desk desk;
   final Json answer;
 
   /// Only one place's dates are here, so none is not the whole calendar being empty.
@@ -319,7 +327,7 @@ class _Dates extends StatelessWidget {
             rows: [for (final one in undated) entry(one)],
           ),
         if (rowsOf(meta['working_days']) case final known when known.isNotEmpty)
-          _workingDays(context, strings, known),
+          WorkingDays(desk: desk, known: known),
         ExplainNotes([
           strings('legal.calendar.howRead'),
           strings('legal.calendar.howCertain'),
@@ -341,44 +349,6 @@ class _Dates extends StatelessWidget {
         ),
       ),
   ];
-
-  /// What is on record about the days nobody works. A year nobody recorded is not a year without
-  /// holidays, and which of the two it is has to be said.
-  Widget _workingDays(BuildContext context, Strings strings, List<Json> known) {
-    final theme = Theme.of(context);
-
-    return FoldedParts([
-      (
-        title: strings('legal.calendar.workingDays'),
-        said: strings('legal.calendar.workingDaysIntro'),
-        children: [
-          for (final (index, (:place, :weekend, :years)) in byPlace(known).indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
-            for (final line in [
-              weekend == null
-                  ? strings('legal.calendar.weekendUnknown')
-                  : strings('legal.calendar.weekendIs', {
-                      'days': formatsOf(context).list([
-                        for (final day in weekend) weekdayName(day, strings.locale.languageCode),
-                      ]),
-                    }),
-              for (final (:year, :whole) in years)
-                strings(
-                  switch (whole) {
-                    null => 'legal.calendar.year.none',
-                    true => 'legal.calendar.year.whole',
-                    false => 'legal.calendar.year.part',
-                  },
-                  {'year': isolated('$year')},
-                ),
-            ])
-              ProseText(line, style: theme.textTheme.bodyMedium),
-          ],
-        ],
-      ),
-    ]);
-  }
 }
 
 /// A month's name, and under it its days with what falls on each. A day is named once.

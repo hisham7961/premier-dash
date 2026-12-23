@@ -193,7 +193,7 @@ final class AttachmentTool implements AiTool
         }
 
         if ($attachment->truncated) {
-            $bits[] = 'the file is longer than what was read';
+            $bits[] = 'there is more in the file than was read, so do not say that it leaves something out, and give no total as that of the whole file';
         }
 
         $formulas = (int) ($attachment->summary['formula_cells'] ?? 0);

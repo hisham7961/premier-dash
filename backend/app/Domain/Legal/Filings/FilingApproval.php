@@ -38,7 +38,7 @@ final class FilingApproval
         return LegalFilingArtifact::query()
             ->where('legal_filing_id', '=', $filing->id)
             ->when($handedIn !== null, static fn ($query) => $query->whereKey($handedIn))
-            ->with(['export', 'taxonomy'])
+            ->with(['export', 'taxonomy', 'layout'])
             ->orderByDesc('id')
             ->first();
     }
