@@ -3,8 +3,10 @@
  * The tax a cash-flow statement knows of: what each authority is owed, for which period, on which
  * day, and what of it the statement counts.
  *
- * A return that was handed in is a commitment. What the rules work out for a period with no return
- * is counted with the assumptions and in no other balance. One that is listed and not counted says why.
+ * A return that was handed in and an assessment are commitments. What the rules work out for a period
+ * with neither is counted with the assumptions and in no other balance. Each says whether it is on
+ * record or estimated, and one that is listed and not counted says why, so that nothing is taken for
+ * counted twice.
  */
 import { computed } from 'vue';
 import FigureStrip from '../../FigureStrip.vue';
@@ -52,7 +54,11 @@ const table = computed(() => ({
             // One tax is here once for each period it is owed for.
             named: word('named', { what, period }),
             // An amount that is missing brings its own reason, beneath the table.
-            under: [period, item.standing !== 'owed' && isAvailable(item.amount) && word(`standing.${item.standing}`)].filter(Boolean),
+            under: [
+                period,
+                inLocale(item.kind, 'label', locale.value),
+                item.standing !== 'owed' && isAvailable(item.amount) && (inLocale(item, 'why', locale.value) ?? word(`standing.${item.standing}`)),
+            ].filter(Boolean),
             when: whenOf(item),
             amount: item.amount,
             counted: item.counted,

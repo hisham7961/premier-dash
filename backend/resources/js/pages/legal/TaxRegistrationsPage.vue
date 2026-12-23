@@ -5,6 +5,7 @@
  * pages read it.
  */
 import { computed } from 'vue';
+import EarlierRegistrations from '../../components/legal/tax/EarlierRegistrations.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -74,13 +75,7 @@ const rows = computed(() => found.value.registrations.filter((row) => !isInactiv
 const inactive = computed(() => found.value.registrations.filter(isInactive).map(rowOf));
 /** What the tax settings of each company said before what they say now. */
 const before = computed(() => found.value.companies.flatMap((company) => (company.before ?? []).map((one, at) => ({
-    key: `${company.company_id} ${at}`,
-    name: company.company,
-    about: [
-        numbered({ number: one.number }),
-        when({ stands: 'ended', effective_from: one.from, effective_to: one.until }),
-        one.replaced_at && t(one.stated_by ? 'legal.taxRegister.before.by' : 'legal.taxRegister.before.replaced', { name: asWritten(one.stated_by), on: day(one.replaced_at) }),
-    ],
+    ...one, key: `${company.company_id} ${at}`, company: company.company,
 }))));
 
 /* ── What does not agree ───────────────────────────────────────────────────────────────── */
@@ -130,7 +125,7 @@ const facts = computed(() => [
 
       <PageSection v-if="inactive.length > 0" :title="t('legal.taxRegister.inactive')" :subtitle="t('legal.taxRegister.inactiveNote')"><RowList :rows="inactive" /></PageSection>
 
-      <PageSection v-if="before.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><RowList :rows="before" /></PageSection>
+      <PageSection v-if="before.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><EarlierRegistrations :registrations="before" /></PageSection>
 
       <PageSection :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">
         <RowList v-if="differences.length > 0" :rows="differences">
