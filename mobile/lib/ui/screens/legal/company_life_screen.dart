@@ -1,7 +1,8 @@
 /// A company from the decision to form it to the day it is struck off: the work under way step by
 /// step, what it still has to end, whose business passed to whom, and everything that happened.
 ///
-/// Read-only on a phone. A step is finished at a desk, with the document that shows it at hand.
+/// Following the work forms and closes nothing by itself: a registrar does. What a person may do
+/// about each of these is in `company_life_acts.dart`.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,18 +11,26 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_forms.dart';
+import 'company_life_acts.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'decision_acts.dart' show writeAndOpen;
 import 'decision_screen.dart';
 import 'paper_pieces.dart';
 
-typedef _Read = ({Json life, Json note, List<Json> passed, Json timeline});
+/// `meta` holds the work that could be opened, and `passed` the whole answer about takeovers.
+typedef _Read = ({Json life, Json meta, Json passed, Json timeline});
 
 class CompanyLifeScreen extends StatelessWidget {
-  const CompanyLifeScreen({super.key, required this.desk});
+  const CompanyLifeScreen({super.key, required this.desk, this.onWritten});
 
   final CompanyDesk desk;
+
+  /// Asks the page this one was opened from again, once something was written.
+  final Future<void> Function()? onWritten;
 
   Future<_Read> _load() async {
     final (life, passed, timeline) = (
@@ -33,7 +42,7 @@ class CompanyLifeScreen extends StatelessWidget {
 
     return (
       life: mapOf((await life)['data']),
-      note: mapOf(mapOf((await life)['meta'])['note']),
+      meta: mapOf((await life)['meta']),
       passed: await passed,
       timeline: await timeline,
     );
@@ -49,16 +58,29 @@ class CompanyLifeScreen extends StatelessWidget {
       load: _load,
       regions: (context, read) {
         final cases = rowsOf(read.life['cases']);
-        final isClosing =
-            read.life['status'] == 'liquidating' ||
-            cases.any((one) => one['kind'] == 'dissolution' && one['state'] == 'open');
+        bool isOpen(String kind) =>
+            cases.any((one) => one['kind'] == kind && one['state'] == 'open');
+        final isClosing = read.life['status'] == 'liquidating' || isOpen('dissolution');
         final inTheWay = rowsOf(mapOf(read.life['closing'])['registrations']);
+
+        // The page beneath still calls it planned for a moment after it was entered as registered.
+        final isPlanned = read.life['kind'] == 'planned';
+        final next = isPlanned ? 'incorporation' : 'dissolution';
+        final plan = desk.mayWrite && read.life['status'] != 'dissolved' && !isOpen(next)
+            ? rowsOf(read.meta['plans']).where((plan) => plan['kind'] == next).firstOrNull
+            : null;
+
+        final forms = RecordForms(desk);
+        final requests = rowsOf(read.life['bank_openings']);
+        Future<void> written() => Future.wait([SectionedPage.refresh(context), ?onWritten?.call()]);
 
         return [
           if (mapOrNull(read.life['formation']) case final formation?)
-            _Forming(desk, formation, read.note),
+            _Forming(forms, formation, mapOf(read.meta['note']), onWritten: written),
           for (final one in cases)
-            if (one['state'] == 'open') CasePanel(one),
+            if (one['state'] == 'open')
+              CasePanel(forms, one, requests: requests, onWritten: written),
+          if (plan != null && isPlanned) _Start(forms, plan, onWritten: written),
           // What a closing waits for is worth reading only while somebody is closing the company.
           if (isClosing && inTheWay.isNotEmpty)
             Panel(
@@ -79,30 +101,83 @@ class CompanyLifeScreen extends StatelessWidget {
                   ),
               ],
             ),
-          _Timeline(desk, read.timeline),
-          if (!desk.isPlanned) _Passed(read.passed),
+          _Timeline(desk, read.timeline, onWritten: written),
+          if (!isPlanned) _Passed(forms, read.passed, onWritten: written),
           for (final one in cases)
-            if (one['state'] != 'open') CasePanel(one),
+            if (one['state'] != 'open')
+              CasePanel(forms, one, requests: requests, onWritten: written),
+          // Few companies are ever closed, so the way to start on it comes last.
+          if (plan != null && !isPlanned)
+            _Start(forms, plan, note: mapOf(read.meta['note']), onWritten: written),
         ];
       },
     );
   }
 }
 
+/// Work that nobody has started on yet, and the way to start.
+class _Start extends StatelessWidget {
+  const _Start(this.forms, this.plan, {required this.onWritten, this.note = const {}});
+
+  final RecordForms forms;
+
+  /// A row of `plans`: the kind of work, and the steps it can take.
+  final Json plan;
+  final Json note;
+  final Future<void> Function() onWritten;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Panel(
+      title: nameOf(strings, plan) ?? '',
+      rows: [
+        PanelRow(
+          children: [
+            ProseText(
+              [
+                strings('legal.lifecycle.open.${plan['kind']}'),
+                textIn(strings, note),
+              ].join(' ').trim(),
+            ),
+          ],
+        ),
+      ],
+      foot: ActRow([
+        RecordAct(strings('legal.lifecycle.open.action'), () => forms.openWork(context, plan)),
+      ], done: (_) => onWritten()),
+    );
+  }
+}
+
 /// What a planned company still needs before it can be entered as one that exists.
 class _Forming extends StatelessWidget {
-  const _Forming(this.desk, this.formation, this.note);
+  const _Forming(this.forms, this.formation, this.note, {required this.onWritten});
 
-  final CompanyDesk desk;
+  final RecordForms forms;
   final Json formation;
 
   /// That following the work forms nothing by itself.
   final Json note;
+  final Future<void> Function() onWritten;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final decision = mapOrNull(formation['decision']);
+    final act = switch (formation['ready']) {
+      true => RecordAct(
+        strings('legal.lifecycle.promote.action'),
+        () => forms.promote(context, mapOrNull(formation['proof'])),
+        primary: true,
+      ),
+      _ when decision == null => RecordAct(
+        strings('legal.lifecycle.writeDecision'),
+        () => writeAndOpen(context, forms, kinds: const ['incorporation']),
+      ),
+      _ => null,
+    };
 
     return Panel(
       title: strings('legal.lifecycle.formation'),
@@ -117,12 +192,15 @@ class _Forming extends StatelessWidget {
             if (decision != null)
               LinkText(
                 strings('legal.decision.open'),
-                onTap: () =>
-                    openPage<void>(context, DecisionScreen(desk: desk, id: idOf(decision['id']))),
+                onTap: () => openPage<void>(
+                  context,
+                  DecisionScreen(desk: forms.desk, id: idOf(decision['id']), onWritten: onWritten),
+                ),
               ),
           ],
         ),
       ],
+      foot: act == null || !forms.desk.mayWrite ? null : ActRow([act], done: (_) => onWritten()),
     );
   }
 }
@@ -130,10 +208,24 @@ class _Forming extends StatelessWidget {
 /// Forming a company, or closing it, step by step: who has each step, what shows that it was done,
 /// and what it waits for.
 class CasePanel extends StatelessWidget {
-  const CasePanel(this.one, {super.key});
+  const CasePanel(
+    this.forms,
+    this.one, {
+    super.key,
+    required this.requests,
+    required this.onWritten,
+  });
+
+  final RecordForms forms;
 
   /// A row of `cases` from `/legal/entities/{id}/lifecycle`.
   final Json one;
+
+  /// What the company asked its banks for: one that opened an account shows that a step was done.
+  final List<Json> requests;
+  final Future<void> Function() onWritten;
+
+  bool get _isOpen => one['state'] == 'open';
 
   static const _marks = <String, Mark>{
     'done': Mark.good,
@@ -143,9 +235,6 @@ class CasePanel extends StatelessWidget {
     'awaiting_proof': Mark.warning,
   };
 
-  static String? _decision(Strings strings, Json? act) =>
-      act == null ? null : decisionTitle(strings, act);
-
   static RecordRow _step(Strings strings, Json stage) {
     final task = mapOf(stage['task']);
     final settled = stage['is_settled'] == true;
@@ -154,7 +243,7 @@ class CasePanel extends StatelessWidget {
     final due = dayIn(strings, task['due_on']);
     final bank = mapOrNull(stage['bank_opening']);
     final registration = mapOrNull(stage['registration']);
-    final paper = mapOrNull(stage['evidence']);
+    final decision = mapOrNull(stage['decision']);
 
     return RecordRow(
       record: stage,
@@ -187,30 +276,19 @@ class CasePanel extends StatelessWidget {
           (label: strings('legal.lifecycle.stoppedBy'), value: task['blocked_reason'] as String?),
         (
           label: strings('legal.record.paper'),
-          value: paper?['title_masked'] == true
-              ? strings('legal.record.paperWithheld')
-              : inLanguage(strings, paper?['title'], paper?['title_ar']),
+          value: paperName(strings, mapOrNull(stage['evidence'])),
         ),
         (
           label: strings('legal.record.decision'),
-          value: _decision(strings, mapOrNull(stage['decision'])),
+          value: decision == null ? null : decisionTitle(strings, decision),
         ),
         (
           label: strings('legal.record.registration.title'),
-          value: registration == null
-              ? null
-              : together(strings, [
-                  nameOf(strings, registration['kind_name']),
-                  registration['number'] as String?,
-                ]),
+          value: registration == null ? null : registrationName(strings, registration),
         ),
         (
           label: strings('legal.lifecycle.bankRequest'),
-          value: bank == null
-              ? null
-              : bank['masked'] == true
-              ? strings('legal.bank.nameWithheld')
-              : bank['bank_name'] as String?,
+          value: bank == null ? null : bankName(strings, bank),
         ),
         (label: strings('legal.lifecycle.saidBy'), value: stage['settled_by'] as String?),
         (label: strings('legal.shared.note'), value: stage['note'] as String?),
@@ -218,9 +296,31 @@ class CasePanel extends StatelessWidget {
     );
   }
 
+  /// What may be done about a step. Work that was given up stays as it was left; of any other, what
+  /// was said about a finished step can still be corrected.
+  List<RecordAct> _acts(BuildContext context, Strings strings, Json stage) {
+    final isSettled = stage['is_settled'] == true;
+
+    return [
+      if (isSettled ? one['state'] != 'given_up' : _isOpen)
+        RecordAct(
+          strings(isSettled ? 'legal.lifecycle.correct' : 'legal.lifecycle.settle'),
+          () => forms.endStep(context, stage, requests),
+          primary: !isSettled,
+          quiet: isSettled,
+        ),
+      if (_isOpen && !isSettled)
+        RecordAct(
+          strings(stage['task'] == null ? 'legal.lifecycle.assign' : 'legal.lifecycle.reassign'),
+          () => forms.giveStep(context, stage),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final mayWrite = forms.desk.mayWrite;
     final stages = rowsOf(one['stages']);
     final closed = dayIn(strings, one['closed_on']);
     final note = (one['closing_note'] ?? one['note']) as String?;
@@ -235,8 +335,22 @@ class CasePanel extends StatelessWidget {
       rows: [
         if (note != null)
           PanelRow(children: [Text(isolated(note), style: Theme.of(context).textTheme.bodyMedium)]),
-        for (final stage in stages) RecordFold(_step(strings, stage)),
+        for (final stage in stages)
+          RecordFold(
+            _step(strings, stage),
+            acts: mayWrite ? _acts(context, strings, stage) : const [],
+            onWritten: onWritten,
+          ),
       ],
+      foot: mayWrite && _isOpen
+          ? ActRow([
+              RecordAct(
+                strings('legal.lifecycle.giveUp'),
+                () => forms.giveUpWork(context, one),
+                quiet: true,
+              ),
+            ], done: (_) => onWritten())
+          : null,
     );
   }
 }
@@ -244,10 +358,11 @@ class CasePanel extends StatelessWidget {
 /// What happened to a company, the latest first. Nothing on it is ever taken off, and what was
 /// withdrawn says so.
 class _Timeline extends StatefulWidget {
-  const _Timeline(this.desk, this.timeline);
+  const _Timeline(this.desk, this.timeline, {required this.onWritten});
 
   final CompanyDesk desk;
   final Json timeline;
+  final Future<void> Function() onWritten;
 
   @override
   State<_Timeline> createState() => _TimelineState();
@@ -313,7 +428,10 @@ class _TimelineState extends State<_Timeline> {
     return PanelRow(
       onTap: act == null
           ? null
-          : () => openPage<void>(context, DecisionScreen(desk: widget.desk, id: idOf(act))),
+          : () => openPage<void>(
+              context,
+              DecisionScreen(desk: widget.desk, id: idOf(act), onWritten: widget.onWritten),
+            ),
       children: [
         FigureRow(
           start: Text(nameOf(strings, event) ?? '', style: theme.textTheme.bodyMedium),
@@ -335,12 +453,17 @@ class _TimelineState extends State<_Timeline> {
 
 /// Whose business passed to whom. Each company keeps its own record.
 class _Passed extends StatelessWidget {
-  const _Passed(this.rows);
+  const _Passed(this.forms, this.passed, {required this.onWritten});
 
-  final List<Json> rows;
+  final RecordForms forms;
+
+  /// The answer of `/legal/entities/{id}/successions`.
+  final Json passed;
+  final Future<void> Function() onWritten;
 
   static RecordRow _row(Strings strings, Json row) {
     final paid = mapOrNull(row['consideration']);
+    final decision = mapOrNull(row['decision']);
 
     return RecordRow(
       record: row,
@@ -355,7 +478,7 @@ class _Passed extends StatelessWidget {
         (label: strings('legal.succession.effect'), value: textIn(strings, row['effect'])),
         (
           label: strings('legal.record.decision'),
-          value: CasePanel._decision(strings, mapOrNull(row['decision'])),
+          value: decision == null ? null : decisionTitle(strings, decision),
         ),
         (
           label: strings('legal.succession.consideration'),
@@ -375,6 +498,8 @@ class _Passed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final rows = rowsOf(passed['data']);
+    final mayWrite = forms.desk.mayWrite;
 
     return RecordPanel(
       title: strings('legal.succession.title'),
@@ -388,6 +513,22 @@ class _Passed extends StatelessWidget {
           if (row['withdrawn_at'] != null) _row(strings, row),
       ],
       empty: strings('legal.succession.none'),
+      onWritten: onWritten,
+      acts: (row) => [
+        if (mayWrite)
+          RecordAct(
+            strings('legal.record.never.action'),
+            () => forms.takeBackSuccession(context, row.record),
+            quiet: true,
+          ),
+      ],
+      // Both are companies on this platform, so there is nothing to choose where this is the only one.
+      foot: mayWrite && forms.desk.companies.length > 1
+          ? RecordAct(
+              strings('legal.succession.add'),
+              () => forms.succeed(context, rowsOf(mapOf(passed['meta'])['structures'])),
+            )
+          : null,
     );
   }
 }

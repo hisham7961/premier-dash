@@ -1,5 +1,5 @@
-/// One part of a company's record: what it lacks, what is on record, and the edits a phone is good
-/// for. Entering a company from nothing, with its documents at hand, stays at a desk.
+/// One part of a company's record: what it lacks, what is on record, and what may be written in it.
+/// Entering a company from nothing, with its documents at hand, stays at a desk.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +103,7 @@ class _Part {
       'presence' => [_places(), ..._facts()],
       'registrations' => [_registrations()],
       'ownership' => [HoldingsPanel(mapOf(read.section['register'])), ..._facts()],
-      'people' => [..._facts(), SignersPanel(page.desk)],
+      'people' => [..._facts(), SignersPanel(forms, onWritten: _written)],
       'activities' => [..._facts(), BooksFootprint(page.desk)],
       _ => _facts(),
     },
