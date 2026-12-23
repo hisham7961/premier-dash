@@ -94,9 +94,10 @@ works it out, the others wait for it.
 |---|---|---|---|
 | Attempts on one account | 5 a minute | limiter `login` | 429 |
 | Attempts from one address | 20 a minute | limiter `login` | 429 |
-| Wrong passwords in a row | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
+| Wrong passwords and codes in a row, at whatever door | 5 | `premier.login.max_attempts`, `LOGIN_MAX_ATTEMPTS` | The account is locked, and an entry is written in the audit log |
 | How long it stays locked | 15 minutes | `premier.login.lockout_minutes`, `LOGIN_LOCKOUT_MINUTES` | It opens by itself |
 | Codes of the second factor in one sign-in | 10 a minute | limiter `two-factor` | 429 |
+| A code from the authenticator that was right | 120 seconds | `SecondFactorCheck::A_CODE_LIVES_SECONDS` | It is remembered that long, which is longer than it is good for, and is not taken a second time at any door |
 | The password asked for again inside a session | 5 a minute | limiter `password-verify` | 429 |
 | A sign-in on one device | 10,080 minutes | `premier.token_ttl_minutes`, `SANCTUM_TOKEN_TTL_MINUTES` | The device signs in again |
 | After the password was given for an administrative act | 15 minutes | `premier.admin_reauth_window_minutes`, `ADMIN_REAUTH_WINDOW_MINUTES` | The password is asked for again |
@@ -111,6 +112,11 @@ works it out, the others wait for it.
 | A recovery nobody finished | 24 hours | `RecoveryTerms::STANDS_HOURS` | It ends within five minutes, and the person can sign in again |
 | Recoveries of one account in 7 days | 3 | `RecoveryTerms::OPENED_PER_PERSON` | Refused with a sentence |
 | Recoveries opened by one administrator in 24 hours | 10 | `RecoveryTerms::OPENED_PER_ADMINISTRATOR` | Refused with a sentence |
+| How long a second person has to agree to a recovery | 24 hours | `RecoveryTerms::SECOND_PERSON_HOURS` | The recovery is over, and the person can sign in again |
+| After somebody else gave a person a password or another name to sign in with | 14 days | `RecoveryTerms::CHANGED_DAYS` | Until then a recovery of their account takes a second person, unless an owner opens it |
+| After a person stopped a recovery of their account | 30 days | `RecoveryTerms::CONTESTED_DAYS` | Until then the next one takes a second person |
+| Attempts to stop a recovery, for one name from one address | 5 a minute | limiter `recovery-stop` | 429, and the answer names what else can be done. Nobody can use it up from another address |
+| The same from one address, whatever the name | 20 a minute | limiter `recovery-stop` | The same |
 
 ## 5. Work behind the screens
 

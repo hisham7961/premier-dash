@@ -75,6 +75,43 @@ void main() {
     expect(find.text('Agree'), findsOneWidget);
   });
 
+  testWidgets('once somebody else would have to agree, it says so and not when the link works', (
+    tester,
+  ) async {
+    Json issued([Json over = const {}]) => recovery({
+      'state': said('issued', 'Link given out', 'أُعطي الرابط'),
+      'link': {'made': 1, 'at_most': 5, 'expires_at': '2099-01-01T10:00:00Z'},
+      'may': {'make_link': true, 'withdraw': true, 'answer': false, 'agree': false},
+      'digest': null,
+      'no_longer_good_because': null,
+      ...over,
+    });
+
+    final good = await openRecovery(tester, issued());
+    expect(good.says('The link works now and until'), isTrue);
+    expect(good.says('Has to be finished by'), isTrue);
+
+    final gone = await openRecovery(
+      tester,
+      issued({
+        'may': {'make_link': false, 'withdraw': true, 'answer': false, 'agree': false},
+        'no_longer_good_because': said(
+          'takes_two_people_now',
+          'Since the recovery was opened, this account has come to need a second person.',
+          'أصبح هذا الحساب يحتاج إلى موافقة شخص ثانٍ.',
+        ),
+      }),
+    );
+    expect(gone.says('this account has come to need a second person.'), isTrue);
+    expect(gone.says('The link works'), isFalse);
+    expect(find.text('Withdraw the recovery'), findsOneWidget);
+
+    // Before anybody answered, what runs out is their time to do it.
+    final waiting = await openRecovery(tester, recovery());
+    expect(waiting.says('Has to be agreed to by'), isTrue);
+    expect(waiting.says('Has to be finished by'), isFalse);
+  });
+
   testWidgets(
     'the list says whose password somebody still signs in with, and the form what it means',
     (tester) async {

@@ -31,6 +31,12 @@ interface SecondPerson
      */
     public function spend(AccountRecovery $recovery, User $by): array;
 
+    /** Whoever agreed, or nobody while no one has. */
+    public function whoAgreed(AccountRecovery $recovery): ?User;
+
+    /** @return list<string> the permissions that decide what takes two people, anywhere in the platform */
+    public function permissionsThatDecide(): array;
+
     /** The recovery is over before anybody answered. `$by` is nobody where its time ran out. */
     public function drop(AccountRecovery $recovery, ?User $by): void;
 }

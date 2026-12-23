@@ -292,9 +292,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('finish', [RecoveryController::class, 'finish'])->name('finish');
         });
 
-        // "I did not ask for this." It takes what signing in takes, so it spends the same allowance.
+        // "I did not ask for this." It takes what signing in takes, and has an allowance of its own, so
+        // that nobody can spend it for them at the sign-in page.
         Route::post('recovery/contest', [RecoveryController::class, 'contest'])
-            ->middleware(['recovery.refusals', 'throttle:login'])
+            ->middleware(['recovery.refusals', 'throttle:recovery-stop'])
             ->name('recovery.contest');
     });
 

@@ -153,6 +153,25 @@ class AuthRepository {
     body: {'current_password': current, 'password': next, 'password_confirmation': confirmation},
   );
 
+  /// Adds an authenticator to this account. It counts once a code from it was right.
+  Future<Map<String, dynamic>> beginSecondFactor(String password) =>
+      _api.post('/auth/two-factor/begin', body: {'current_password': password});
+
+  Future<Map<String, dynamic>> confirmSecondFactor(String code) =>
+      _api.post('/auth/two-factor/confirm', body: {'code': code});
+
+  /// [proof] is the password and, beside it, a code or a recovery code.
+  Future<Map<String, dynamic>> newRecoveryCodes(Map<String, dynamic> proof) =>
+      _api.post('/auth/two-factor/recovery-codes', body: proof);
+
+  Future<Map<String, dynamic>> switchSecondFactorOff(Map<String, dynamic> proof) =>
+      _api.delete('/auth/two-factor', body: proof);
+
+  /// Every device this account is signed in on.
+  Future<Map<String, dynamic>> sessions() => _api.get('/auth/sessions');
+
+  Future<Map<String, dynamic>> endSession(int id) => _api.delete('/auth/sessions/$id');
+
   /// Registers this handset for push. The token comes from whatever messaging service the
   /// build is wired to; the app does not invent one, and a build with no push service simply
   /// never calls this.

@@ -673,6 +673,7 @@ class SessionUser {
     this.selectedCompanyIds = const [],
     required this.mustChangePassword,
     required this.twoFactorEnabled,
+    this.recoveryCodesLeft,
     this.passwordMinLength = 4,
     this.locale,
     this.roleName,
@@ -729,6 +730,9 @@ class SessionUser {
   final List<int> selectedCompanyIds;
   final bool mustChangePassword;
   final bool twoFactorEnabled;
+
+  /// How many of the recovery codes are not used up. Null without a second factor.
+  final int? recoveryCodesLeft;
 
   /// How short a password this installation accepts, as the server states it.
   ///
@@ -802,6 +806,7 @@ class SessionUser {
       selectedCompanyIds: selectedCompanyIds,
       mustChangePassword: mustChangePassword,
       twoFactorEnabled: twoFactorEnabled,
+      recoveryCodesLeft: recoveryCodesLeft,
       passwordMinLength: passwordMinLength,
       locale: locale,
       roleName: roleName,
@@ -867,6 +872,7 @@ class SessionUser {
           .toList(),
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,
+      recoveryCodesLeft: (security['recovery_codes_left'] as num?)?.toInt(),
       passwordMinLength: (mapOf(security['password_policy'])['min_length'] as num?)?.toInt() ?? 4,
       // The account's language lives under `preferences`, which is where the server puts it.
       locale: (mapOf(user['preferences'])['locale'] ?? user['locale']) as String?,
