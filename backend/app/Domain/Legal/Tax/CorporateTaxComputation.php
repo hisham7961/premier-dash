@@ -58,7 +58,7 @@ final class CorporateTaxComputation
     public const DUE = 'corporate_tax_due';
 
     /** The figures of it that something else may name. */
-    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
+    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXED_HERE, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
 
     public function __construct(
         private readonly TaxAdjustments $adjustments,
