@@ -4186,7 +4186,7 @@ const Map<String, String> _en = {
   'legal.tax.workedIn':
       'Worked out in {law}, the currency the rule names. The books are kept in {books}.',
   'legal.tax.abroad.title': 'Registered in other countries',
-  'legal.tax.abroad.body': 'Each by its own approved rules and in its own currency. Nothing here is in the figures of this entity\u2019s own country, or added to another place.',
+  'legal.tax.abroad.body': 'Each by its own approved rules and in its own currency. Nothing here is added to the figures of this entity\u2019s own country or of another place.',
   'legal.tax.abroad.in': '{tax} in {place}',
   'legal.tax.abroad.registered': 'Registered there in this period',
   'legal.tax.abroad.there': 'Falls under it',
@@ -18547,7 +18547,7 @@ const Map<String, String> _ar = {
   'legal.tax.inYours.body': 'عملتك بسعر صرف {on}، للاطلاع فقط.',
   'legal.tax.workedIn': 'محتسبة بعملة {law} التي تنص عليها القاعدة. أما الدفاتر فبعملة {books}.',
   'legal.tax.abroad.title': 'التسجيل في دول أخرى',
-  'legal.tax.abroad.body': 'كل مكان بقواعده المعتمدة وبعملته. ولا يدخل شيء مما هنا في أرقام دولة هذا الكيان، ولا يُضاف إلى مكان آخر.',
+  'legal.tax.abroad.body': 'كل مكان بقواعده المعتمدة وبعملته. ولا يُضاف شيء مما هنا إلى أرقام دولة هذا الكيان ولا إلى أرقام مكان آخر.',
   'legal.tax.abroad.in': '{tax} في {place}',
   'legal.tax.abroad.registered': 'أيام التسجيل هناك في هذه الفترة',
   'legal.tax.abroad.there': 'ما يخضع له',
