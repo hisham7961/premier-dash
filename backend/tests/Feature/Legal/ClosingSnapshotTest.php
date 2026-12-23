@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
@@ -228,7 +229,7 @@ final class ClosingSnapshotTest extends TestCase
         app(CompanyContext::class)->resolve($stranger);
 
         self::assertNull(CalculationArtifact::query()->find($stored->id));
-        self::assertNull(app(CalculationArtifacts::class)->holding((int) $this->company->id, $stored->subject, $stored->payload_digest));
+        self::assertNull(app(CalculationArtifacts::class)->holding(Book::ofCompany($this->company), $stored->subject, $stored->payload_digest));
     }
 
     /** 0.1 has no exact binary form, so a digest over one could differ between two machines. */

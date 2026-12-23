@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 3 |
-| `partial` | 126 |
-| `implemented` | 331 |
+| `partial` | 115 |
+| `implemented` | 342 |
 | `tested` | 211 |
 | `verified` | 254 |
 | `externally blocked` | 10 |
@@ -52,11 +52,11 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 24 | 40 | 40 | 31 | — | 135 |
-| M2 | — | 8 | 32 | 27 | 12 | 4 | 83 |
+| M2 | — | 6 | 34 | 27 | 12 | 4 | 83 |
 | M3 | — | 23 | 40 | 25 | 19 | 1 | 108 |
 | M4 | 1 | 20 | 22 | 39 | 34 | — | 116 |
 | M5 | — | 12 | 3 | 13 | 68 | — | 96 |
-| M6 | — | 14 | 15 | 49 | 14 | — | 92 |
+| M6 | — | 5 | 24 | 49 | 14 | — | 92 |
 | M7 | — | 9 | 32 | 2 | 35 | 4 | 82 |
 | M8 | — | 2 | 63 | 13 | 16 | — | 94 |
 | M9 | 2 | 8 | 23 | 1 | 25 | — | 59 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**89** now `partial`, **325** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 883 of 935 sub-capabilities.
+**78** now `partial`, **336** now `implemented`, **211** now `tested`, **254** now `verified`, **4** now `externally blocked` — 883 of 935 sub-capabilities.
 
 ## Index
 
@@ -7097,17 +7097,17 @@ milestones.
 
 Owner §19 asks for an intelligent advisor that studies expansion and the formation of new companies by comparing countries across sixteen named dimensions: formation cost, foreign ownership, permitted activities, residence, taxes, reliefs/exemptions, banking, payment gateways, import/export, domestic and international sales, operating and renewal costs, audit requirements, warehouses and employees, legal restrictions, dissolution procedures and risks. Recommendations must be tied to the owner's own user, company and activity data, with the legal source of every statement documented. The normative English section adds that each figure must carry an explicit as-of date, currency, range, source and assumptions, that unknowns and the expert verification still required must be visible, that nothing (eligibility, account opening, licensing, tax outcome) may be guaranteed, and that planned companies must be supported without modifying any live entity, across several jurisdictions whose applicability conditions differ.
 
-| `partial` | `implemented` | `tested` | `verified` | `externally blocked` |
-|---|---|---|---|---|
-| 3 | 2 | 18 | 2 | 1 |
+| `implemented` | `tested` | `verified` | `externally blocked` |
+|---|---|---|---|
+| 5 | 18 | 2 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R19.1` | M6 | `tested` ⟵ | Store an expansion study as a scoped, versioned record holding the user-defined business profile (intended activities, target markets, owner nationalities and intended ownership percentage, residence need, headcount, premises/warehousing, expected turnover band, reporting currency) plus the list of jurisdiction ids being compared; the stored row holds the question only, never the computed figures. |
 | `R19.2` | M6 | `tested` ⟵ | Declare the owner's sixteen comparison dimensions exactly once as a closed bilingual catalogue: formation_cost, foreign_ownership, permitted_activities, residence, taxes, reliefs, banking, payment_gateways, import_export, domestic_and_international_sales, operating_and_renewal_costs, audit_requirements, warehouses_and_employment, legal_restrictions, dissolution, risks. |
 | `R19.3` | M6 | `tested` ⟵ | Compute a comparison matrix of dimension x jurisdiction for a study over two or more jurisdictions, where every cell is an honest envelope — available, estimated with a stated basis, or unavailable with a reason — and an unresearched cell is never rendered as blank, zero or compliant. |
-| `R19.4` | M2 | `partial` ⟵ | Persist the comparison content per jurisdiction and dimension with, on every row: an as-of date, the currency for money values, a low/high range where the figure is a range, the assumptions it rests on in both languages, the applicability conditions it holds under, and a reference to the legal source version it was taken from. |
-| `R19.5` | M2 | `partial` ⟵ | Gate authority on source approval: a comparison cell may be presented as authoritative only when the source version behind it is approved/reviewed; a draft, researched-but-unapproved or AI-proposed value is labelled with its status and excluded from the authoritative view of the comparison. |
+| `R19.4` | M2 | `implemented` ⟵ | Persist the comparison content per jurisdiction and dimension with, on every row: an as-of date, the currency for money values, a low/high range where the figure is a range, the assumptions it rests on in both languages, the applicability conditions it holds under, and a reference to the legal source version it was taken from. |
+| `R19.5` | M2 | `implemented` ⟵ | Gate authority on source approval: a comparison cell may be presented as authoritative only when the source version behind it is approved/reviewed; a draft, researched-but-unapproved or AI-proposed value is labelled with its status and excluded from the authoritative view of the comparison. |
 | `R19.6` | M6 | `tested` ⟵ | A jurisdiction whose coverage status is not verified, reviewed or active yields 'unknown' for every dimension and may not contribute to any ranking, score or recommendation ordering in the comparison. |
 | `R19.7` | M1 | `tested` ⟵ | Represent a cost range (low..high in one currency) end to end — engine, JSON response and screen — without introducing a second money value object, so §19's required 'range' can actually be stated rather than collapsed to a point estimate. |
 | `R19.8` | M6 | `tested` ⟵ | Total formation cost and operating/renewal cost per jurisdiction from itemised components using exact decimal arithmetic, and return an explainable trace naming every item with its amount, currency, as-of date and source. |
@@ -7121,7 +7121,7 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 | `R19.16` | M6 | `implemented` ⟵ | Provide the dissolution/liquidation dimension: the statutory exit steps, their cost and expected duration per jurisdiction, each with an as-of date and source, reported as unavailable where unresearched. |
 | `R19.17` | M6 | `implemented` ⟵ | Provide the risk dimension: per-jurisdiction risk entries with category, severity, bilingual description and a source reference, surfaced in the comparison and always labelled as potential rather than as an imposed penalty or the result of a live enforcement check. |
 | `R19.18` | M6 | `tested` ⟵ | Attach a bilingual no-guarantee and expert-verification notice to every expansion-advisor response, and allow any cell to be marked as requiring expert verification so the requirement is visible per figure and not only once per screen. |
-| `R19.19` | M6 | `partial` ⟵ | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
+| `R19.19` | M6 | `implemented` ⟵ | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
 | `R19.20` | M1 | `tested` ⟵ | Let a study target a planned legal entity, and guarantee that creating or running a study writes nothing to a registered legal entity, to `companies`, or to any Odoo-mirrored table. |
 | `R19.21` | M1 | `tested` ⟵ | Keep the study scoped while the jurisdiction registry stays public: study and profile rows are reachable only through the legal-entity scope, and narrowing by jurisdiction never widens which entities a reader can see. |
 | `R19.22` | M6 | `tested` ⟵ | Expose the advisor over scoped, permissioned HTTP routes inside the Legal & Compliance Center API: list/create/read a study and run a comparison, behind legal.view, with money cells additionally behind legal.view_financial_exposure and withheld (not zeroed) for readers who lack it. |
@@ -7169,31 +7169,27 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* Reuse backend/app/Domain/Analytics/Support/Metric.php (ok/estimated/unavailable) and Unavailable.php; a new reason constant must be added to Unavailable or tests/Architecture/UnavailableReasonCoverageTest.php fails. §35: unknown is not compliant, missing is not zero.
 
-**`R19.4` — M2 · `partial`**
+**`R19.4` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Migration creating the jurisdiction profile/comparison fact table with NOT NULL as_of_date and source reference, a CHECK that a money value carries a currency and that low <= high; a test refusing a fact submitted with no source reference and a test refusing one with no as-of date.
 
-*Evidence.* backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php creates expansion_facts unique on (jurisdiction_id, dimension) carrying every element the requirement names: as_of NOT NULL, currency with the CHECK expansion_facts_money_names_its_currency, amount_low/amount_high with expansion_facts_a_band_has_two_ends_in_order and expansion_facts_a_figure_is_a_point_or_a_band, statement + statement_ar held non-blank by expansion_facts_statements_are_not_blank, the `assumptions` jsonb in both languages, the `applicability` jsonb of conditions, and legal_source_version_id (restrictOnDelete) with source_locator and legal_rule_version_id; backend/app/Domain/Legal/Expansion/ComparisonMatrix.php carries all of it onto the wire, and recorded_at is kept apart from as_of. Findings are written by backend/app/Domain/Legal/Expansion/PlaceResearch.php behind `legal.manage_jurisdictions` (backend/app/Http/Controllers/Api/V1/Legal/ExpansionResearchController.php), which refuses one with no day, no source or no place in the source.
+*Evidence.* backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php creates expansion_facts unique on (jurisdiction_id, dimension) carrying every element the requirement names: as_of NOT NULL, currency with the CHECK expansion_facts_money_names_its_currency, amount_low/amount_high with expansion_facts_a_band_has_two_ends_in_order and expansion_facts_a_figure_is_a_point_or_a_band, statement + statement_ar held non-blank by expansion_facts_statements_are_not_blank, the `assumptions` jsonb in both languages, the `applicability` jsonb of conditions, and legal_source_version_id (restrictOnDelete) with source_locator and legal_rule_version_id; backend/app/Domain/Legal/Expansion/ComparisonMatrix.php carries all of it onto the wire, and recorded_at is kept apart from as_of. Findings are written by backend/app/Domain/Legal/Expansion/PlaceResearch.php behind `legal.manage_jurisdictions` (backend/app/Http/Controllers/Api/V1/Legal/ExpansionResearchController.php), which refuses one with no day, no source or no place in the source. Whoever writes a finding down is asked, in both languages, what it assumes and which official text on file it was read in (backend/resources/js/components/legal/expansion/FindingForm.vue, mobile/lib/ui/screens/legal/expansion_forms.dart). A correction begins with both as they are and keeps them. backend/resources/js/components/legal/expansion/PlaceAnswer.vue and mobile/lib/ui/screens/legal/expansion_subject_screen.dart show them and open the text.
 
-*Tests.* `an_unresearched_cell_says_nobody_has_looked_rather_than_nothing`, `a_money_cell_is_normalised_and_carries_the_figure_in_its_own_currency_too`, `a_cost_range_stays_a_range_from_the_table_to_the_envelope`, `two_cells_under_different_conditions_are_not_compared_head_to_head`, `a_total_is_only_as_current_as_its_oldest_item`, `a_cell_whose_rate_is_missing_is_refused_and_never_dropped`, `what_was_found_is_kept_with_its_day_and_its_source_and_a_later_finding_replaces_it`, `a_finding_that_could_not_be_relied_on_is_refused`, `it_costs_the_key_that_writes_public_legal_knowledge`
-
-*Remaining.* [S16.13] Whoever writes down a finding about a country cannot say what it assumes, nor choose the official source on file it was read from.
+*Tests.* `an_unresearched_cell_says_nobody_has_looked_rather_than_nothing`, `a_money_cell_is_normalised_and_carries_the_figure_in_its_own_currency_too`, `a_cost_range_stays_a_range_from_the_table_to_the_envelope`, `two_cells_under_different_conditions_are_not_compared_head_to_head`, `a_total_is_only_as_current_as_its_oldest_item`, `a_cell_whose_rate_is_missing_is_refused_and_never_dropped`, `what_was_found_is_kept_with_its_day_and_its_source_and_a_later_finding_replaces_it`, `a_finding_that_could_not_be_relied_on_is_refused`, `it_costs_the_key_that_writes_public_legal_knowledge`, `a finding can say what it assumes and which official text it was read in`, `correcting an answer keeps what it assumes and the text it was read in, and both are shown`, `a correction keeps what the answer assumes and the text it was read in`
 
 *Notes.* Depends on M2's source registry and versioned packs, which do not exist in the repo yet; the public jurisdiction registry it hangs off does (table `jurisdictions`, backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php). This table is also where the owner's 'warehouses and employees' and 'legal restrictions' dimensions live as sourced content rather than as prose.
 
-**`R19.5` — M2 · `partial`**
+**`R19.5` — M2 · `implemented`**
 
 > Moved from `planned` (reconciliation).
 
 *Acceptance.* Test that a cell built from a draft source carries source_status 'draft' and is omitted by the authoritative-only projection, and an architecture test that no §19 code path reads an unapproved source version when building an authoritative figure.
 
-*Evidence.* backend/app/Domain/Legal/Expansion/ComparisonMatrix.php publishes an `authoritative` flag per cell and ::isAuthoritative() is R19.5's rule in one place — a proposal is never authoritative, and a cell citing a source version is authoritative only while that version's status is in LegalSourceVersion::CITABLE; the status itself travels with the cell (`provenance`, `needs_expert_verification`) so a draft or AI-proposed value is labelled rather than hidden, and backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php enforces the mark at the schema with the CHECK expansion_facts_a_proposal_needs_an_expert.
+*Evidence.* backend/app/Domain/Legal/Expansion/ComparisonMatrix.php publishes an `authoritative` flag per cell and ::isAuthoritative() is R19.5's rule in one place — a proposal is never authoritative, and a cell citing a source version is authoritative only while that version's status is in LegalSourceVersion::CITABLE; the status itself travels with the cell (`provenance`, `needs_expert_verification`) so a draft or AI-proposed value is labelled rather than hidden, and backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php enforces the mark at the schema with the CHECK expansion_facts_a_proposal_needs_an_expert. A cell read in a text on file names it (`source`: its name, version, article, where it opens, whether it was accepted, and that standing in words), and both clients show and open it. A figure read in a text nobody has accepted is named among what to find out next (backend/app/Domain/Legal/Expansion/PlaceRemarks.php).
 
-*Tests.* `a_cell_is_authoritative_only_where_somebody_has_looked`, `a_models_cell_must_carry_the_expert_mark`, `an_evaluated_cell_says_which_of_the_profiles_fields_it_was_answered_against`
-
-*Remaining.* [S16.13] Whoever writes down a finding about a country cannot say what it assumes, nor choose the official source on file it was read from.
+*Tests.* `a_cell_is_authoritative_only_where_somebody_has_looked`, `a_models_cell_must_carry_the_expert_mark`, `an_evaluated_cell_says_which_of_the_profiles_fields_it_was_answered_against`, `a_share_over_the_limit_names_the_question_the_finding_and_the_text_it_was_read_in`, `correcting an answer keeps what it assumes and the text it was read in, and both are shown`, `a correction keeps what the answer assumes and the text it was read in`
 
 *Notes.* §35: 'an AI suggestion is not law, a draft is not a filing'; M2 acceptance: 'draft rules cannot activate'. Existing filter to imitate: LegalFactKey::AUTHORITATIVE in backend/app/Domain/Legal/LegalFactKey.php, which excludes ai_proposed from anything an engine computes from.
 
@@ -7353,17 +7349,15 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* Imitate SimulationEngine::BASIS / ::BASIS_AR in backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php — the existing 'this is a simulation' sentence carried on every estimated figure. Arabic is the product's default language, not a translation layer: a null Arabic string is incomplete, never silent.
 
-**`R19.19` — M6 · `partial`**
+**`R19.19` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* Test that a recommendation response enumerates the legal_entity_facts rows it used with their provenance, and that a fact recorded as 'ai_proposed' is absent from that list and from the computation.
 
-*Evidence.* backend/app/Domain/Legal/Expansion/StudyRecommendations.php reads the recorded facts of the company a study is about, cites each by its key, its number and where it came from, never repeats its value, and leaves out whatever a model proposed. A study about a company nobody has formed says that it has no file. Served by /legal/expansion-studies/{study}/recommendations and shown on both clients as "What the file on this company says".
+*Evidence.* backend/app/Domain/Legal/Expansion/PlaceRemarks.php says of each place compared, and of the places together, what to find out or do next: what nobody has looked up or reviewed, a share of the owners that a finding or a kind of company does not allow, an activity that is closed or open under a condition, residence, an audit, tax rules or rates that are missing, a relief to ask about, what the markets ask for, a serious risk, and a finding no expert has checked or whose text is not accepted. Each remark names what it rests on: the question the study asks, the finding with its day and text, or the approved rule with its version. It is drawn from the comparison this reader is given, never from what a model proposed, is said of a company nobody has formed as well, and calls no place legal, safe or best. backend/app/Domain/Legal/Expansion/StudyRecommendations.php adds what the file of a company on record has to do with it, market by market, and cites each fact by its key, its number and where it came from, never its value. Served by /legal/expansion-studies/{study}/recommendations for the day chosen and shown with what each rests on by backend/resources/js/components/legal/expansion/NextSteps.vue and mobile/lib/ui/screens/legal/expansion_next.dart.
 
-*Tests.* `a_verified_fact_is_read_and_cited_by_id_key_and_provenance`, `a_fact_a_model_proposed_is_in_neither_the_derivation_nor_the_citations`, `a_citation_carries_no_value`, `no_recommendation_asserts_what_a_law_requires`, `the_route_answers_the_recommendations_with_their_notes`
-
-*Remaining.* [S16.4] The advisor recommends nothing about the places it compares.
+*Tests.* `a_verified_fact_is_read_and_cited_by_id_key_and_provenance`, `a_fact_a_model_proposed_is_in_neither_the_derivation_nor_the_citations`, `a_citation_carries_no_value`, `no_recommendation_asserts_what_a_law_requires`, `the_route_answers_the_recommendations_with_their_notes`, `a_company_nobody_has_formed_is_told_what_to_find_out_about_each_place`, `a_share_over_the_limit_names_the_question_the_finding_and_the_text_it_was_read_in`, `a_remark_drawn_from_an_approved_rule_names_the_rule_and_its_text`, `what_a_model_proposed_about_a_place_is_not_reasoned_from`, `a_reader_who_may_not_see_costs_learns_nothing_of_the_currency_one_is_quoted_in`, `the_companys_own_file_is_cited_where_somebody_checked_it_and_nowhere_else`, `every_remark_has_words_in_both_languages_and_none_of_them_approves_of_a_place`, `a_verified_market_fact_settles_its_own_market_and_no_other`, `a company not yet formed is told what to find out about each place, with what every remark rests on`, `what follows is worked out by the rules of the day chosen, as the comparison is`, `what is said of the file of the company names the facts it rests on, and never what they hold`, `a company not yet formed is told what to find out about each place, and on what`, `where one place is read alone, so is what follows for it`, `a study about a company on file says what that file has on it`
 
 *Notes.* Owner §19: 'link recommendations to user, company and activity data, with documentation of legal sources'. The filter already exists as LegalFactKey::AUTHORITATIVE (observed|asserted|verified) in backend/app/Domain/Legal/LegalFactKey.php, and `legal_entity_facts` already holds ACTUAL_ACTIVITY, MARKET, CUSTOMER_COUNTRY, SUPPLIER_COUNTRY, EMPLOYEE_COUNT and TAX_CLASSIFICATION — nothing in §19 reads them yet.
 
@@ -7479,7 +7473,7 @@ milestones.
 
 The owner asks for one integrated legal-and-tax simulation engine with What-if Analysis that can study twelve named decisions — sales growth, forming a company, opening a branch, adding an activity, entering a market, moving activity or revenue between companies, importing products, selling SaaS abroad, hiring in a new country, distributing dividends, changing legal or tax structure, and crossing a tax registration threshold — and show, for each, the financial, legal and tax impact together with the risks and the costs. It must also support Legal Tax Optimization: surfacing the lawful options, reliefs and exemptions actually available, and never suggesting tax evasion or illegitimate structures. The normative section binds this to extending the existing V3 What-if and cash-flow engines rather than building a second one, versioning every assumption, baseline snapshot and legal rule pack, giving evidence and sensitivity ranges where feasible, never treating a simulation as a filing, liability or ledger change, and keeping approved planning scenarios distinct from verified facts.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 8 | 18 | 2 |
 
@@ -7488,19 +7482,19 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 | `R20.1` | M6 | `tested` ⟵ | The V4 legal and tax simulator runs through the existing V3 engines extended in place — SimulationEngine, Lever, ScenarioLibrary/ScenarioDefinition and CashFlowEngine — with no second simulator class, no legal-only baseline and no separate legal_scenarios table. |
 | `R20.2` | M6 | `tested` ⟵ | Declare every §20 scenario type in a bilingual catalogue alongside Lever::catalogue() — id, group, what it touches, English and Arabic label, a `modelled` flag derived from one single list, and a stated reason in both languages where it is not modelled — and refuse an unmodelled scenario type by name rather than accepting it and ignoring it. |
 | `R20.3` | M6 | `tested` ⟵ | Simulate a rise in sales (owner: ارتفاع المبيعات) through the existing selling_price / discount / sales_volume levers and carry its legal and tax consequences — change in statutory liability, registration thresholds approached or crossed — into the same result payload. |
-| `R20.4` | M6 | `partial` ⟵ | Simulate forming a new company (owner: تأسيس شركة جديدة) in a chosen jurisdiction and entity form: formation cost, required registrations, resulting tax types and obligations, and the group-level financial effect — computed against a planned legal entity without creating or modifying any live entity, Odoo record or registration. |
-| `R20.5` | M6 | `partial` ⟵ | Simulate opening a branch or establishment (owner: فتح فرع), distinguished from a subsidiary: permanent-establishment consequence, local registrations, establishment-level obligations and one-off plus recurring cost. |
-| `R20.6` | M6 | `partial` ⟵ | Simulate adding a business activity (owner: إضافة نشاط) to an existing entity: licence and permit requirements, activity-specific obligations, the industry profile and regulator engaged, and the cost of the licence and its renewal. |
-| `R20.7` | M6 | `partial` ⟵ | Simulate entering a new market (owner: دخول سوق جديد) — selling into a jurisdiction without establishing there: nexus and registration tests, indirect-tax and withholding consequences, market-entry obligations, cost and risk, per jurisdiction. |
-| `R20.8` | M6 | `partial` ⟵ | Simulate relocating an activity or a stream of revenue between group companies (owner: نقل نشاط أو إيرادات بين الشركات): the before-and-after figures for both entities, the intercompany and transfer-pricing documentation obligations raised, and the tax effect in each jurisdiction. |
+| `R20.4` | M6 | `implemented` ⟵ | Simulate forming a new company (owner: تأسيس شركة جديدة) in a chosen jurisdiction and entity form: formation cost, required registrations, resulting tax types and obligations, and the group-level financial effect — computed against a planned legal entity without creating or modifying any live entity, Odoo record or registration. |
+| `R20.5` | M6 | `implemented` ⟵ | Simulate opening a branch or establishment (owner: فتح فرع), distinguished from a subsidiary: permanent-establishment consequence, local registrations, establishment-level obligations and one-off plus recurring cost. |
+| `R20.6` | M6 | `implemented` ⟵ | Simulate adding a business activity (owner: إضافة نشاط) to an existing entity: licence and permit requirements, activity-specific obligations, the industry profile and regulator engaged, and the cost of the licence and its renewal. |
+| `R20.7` | M6 | `implemented` ⟵ | Simulate entering a new market (owner: دخول سوق جديد) — selling into a jurisdiction without establishing there: nexus and registration tests, indirect-tax and withholding consequences, market-entry obligations, cost and risk, per jurisdiction. |
+| `R20.8` | M6 | `implemented` ⟵ | Simulate relocating an activity or a stream of revenue between group companies (owner: نقل نشاط أو إيرادات بين الشركات): the before-and-after figures for both entities, the intercompany and transfer-pricing documentation obligations raised, and the tax effect in each jurisdiction. |
 | `R20.9` | M6 | `tested` ⟵ | Simulate importing products (owner: استيراد المنتجات): customs duty, import VAT and the registrations or permits an importer needs, each from approved rule versions, in exact decimal, with an explicit unknown where a tariff classification is not held. |
 | `R20.10` | M6 | `tested` ⟵ | Simulate supplying SaaS or digital services to other countries (owner: تقديم خدمات SaaS لدول أخرى): digital-services registration thresholds, place-of-supply treatment and withholding, per destination jurisdiction. |
 | `R20.11` | M6 | `tested` ⟵ | Simulate employing people in a new country (owner: توظيف موظفين في دولة جديدة): employer registrations, payroll and social-contribution cost, permanent-establishment risk and the recurring cost by headcount and salary band. |
-| `R20.12` | M6 | `partial` ⟵ | Simulate distributing profits (owner: توزيع الأرباح): withholding tax on the distribution, the treaty position where a reviewed source holds one, the distributable-reserve constraint, and the cash effect on the group. |
-| `R20.13` | M6 | `partial` ⟵ | Simulate a change of legal or tax structure (owner: تغيير الهيكل القانوني أو الضريبي) — entity-form conversion, group or consolidated tax regime, interposing a holding company: the obligations the change creates and ends, the change in tax rate and base, and the one-off cost. |
+| `R20.12` | M6 | `implemented` ⟵ | Simulate distributing profits (owner: توزيع الأرباح): withholding tax on the distribution, the treaty position where a reviewed source holds one, the distributable-reserve constraint, and the cash effect on the group. |
+| `R20.13` | M6 | `implemented` ⟵ | Simulate a change of legal or tax structure (owner: تغيير الهيكل القانوني أو الضريبي) — entity-form conversion, group or consolidated tax regime, interposing a holding company: the obligations the change creates and ends, the change in tax rate and base, and the one-off cost. |
 | `R20.14` | M6 | `tested` ⟵ | Simulate crossing a tax registration threshold (owner: تجاوز حدود التسجيل الضريبي): compute the rolling measure against the threshold amount from the approved rule version, name the period in which it would be crossed, and list the registration obligations and their deadlines that follow. |
 | `R20.15` | M6 | `tested` ⟵ | Introduce a statutory tax and liability term into SimulationEngine::scenario(), computed from approved rule versions in exact decimal (Money / BigDecimal) and propagated through net profit, with a per-component explainable trace naming each rule applied; move Lever::TAX out of declared-and-not-modelled only once that term genuinely exists. |
-| `R20.16` | M6 | `partial` ⟵ | Extend CashFlowEngine and CashFlowStatement with a legal-and-tax schedule so simulated statutory liabilities and estimated compliance costs appear on the cash-flow statement, carrying Stratum::ASSUMED when modelled and Stratum::CONFIRMED only when filed and dated — rather than a legal-only cash engine. |
+| `R20.16` | M6 | `implemented` ⟵ | Extend CashFlowEngine and CashFlowStatement with a legal-and-tax schedule so simulated statutory liabilities and estimated compliance costs appear on the cash-flow statement, carrying Stratum::ASSUMED when modelled and Stratum::CONFIRMED only when filed and dated — rather than a legal-only cash engine. |
 | `R20.17` | M6 | `tested` ⟵ | Every simulation run records the assumptions it used, the baseline source snapshot it read and the legal rule-pack versions it applied, so a run can be replayed and reproduced; a replay under a changed lever vocabulary or a superseded rule pack reports the scenario unrunnable with the reason named instead of silently dropping an assumption. |
 | `R20.18` | M6 | `tested` ⟵ | Every scenario result publishes the legal consequences it implies — obligations created or ended, registrations and licences required, authorities involved and resulting deadlines — each linked to the jurisdiction, the rule id and version and the source evidence, with unknown shown wherever coverage is absent. |
 | `R20.19` | M6 | `tested` ⟵ | Publish the risks a scenario raises with severity, and the potential penalty exposure it implies, drawn from §21's risk vocabulary — keeping potential exposure distinct from any imposed penalty and asserting no probability the facts do not support. |
@@ -7553,73 +7547,63 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* The financial half of this scenario is real V3 behaviour. Nothing in the payload is legal or tax: there is no tax term in the profit chain and no threshold data (see R20.15, R20.14).
 
-**`R20.4` — M6 · `partial`**
+**`R20.4` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_entity with jurisdiction and entity form returns formation cost, required registrations and obligation counts each carrying a rule version and source citation; a test asserts the run writes no row to legal_entities, legal_entity_registrations or any mirror table.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php: the duties, registrations and licences the rules of the place would ask of a company of that form, each with its rule version and source, the researched cost with its day and source, and what no rule answers in words. Nothing is written to a legal entity, a registration or a mirrored table.
+*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php: the duties, registrations and licences the rules of the place would ask of a company of that form, each with its rule version and source, the researched cost with its day and source, and what no rule answers in words. Nothing is written to a legal entity, a registration or a mirrored table. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. For a company nobody has formed: its sales, each cost with who stated it, the profit of its first year, the tax by the rules of its place, what is left, and the years after. A profit is given only where no cost it needs is missing; the missing one is named and asked for in the form. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_new_company_is_told_what_it_would_cost_and_what_it_would_have_to_hold`, `asking_any_type_of_scenario_changes_no_other_record`, `a_place_with_no_rules_is_not_a_place_that_asks_for_nothing`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_new_company_is_told_what_it_would_cost_and_what_it_would_have_to_hold`, `asking_any_type_of_scenario_changes_no_other_record`, `a_place_with_no_rules_is_not_a_place_that_asks_for_nothing`, `a_company_nobody_has_formed_is_given_a_profit_only_where_nothing_it_needs_is_missing`, `the_group_is_shown_only_to_who_may_see_companies_as_one_figure_and_the_books_to_who_may_see_them`, `a_run_that_shows_companies_together_closes_when_its_reader_loses_one_of_them`, `scenarios_beside_each_other_compare_profit_and_what_is_left_and_rank_nothing`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse target: LegalEntity::KIND_PLANNED already exists (backend/app/Models/LegalEntity.php:47) and a planned entity is deliberately excluded from every compliance count (same file, ~line 105-121). Entity forms, formation costs and the jurisdiction rule packs this reads are M1/M2 prerequisites that do not exist yet.
 
-**`R20.5` — M6 · `partial`**
+**`R20.5` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_branch returns a result that differs from new_entity for the same jurisdiction and names the permanent-establishment and registration difference; a test asserts the two kinds do not return an identical obligation set.
 
-*Evidence.* A branch is put to the same rules as a company beside it (backend/app/Domain/Legal/Simulation/ScenarioComparison.php) and only what differs is listed. Whether it is a taxable presence is always answered, by a rule or as unknown.
+*Evidence.* A branch is put to the same rules as a company beside it (backend/app/Domain/Legal/Simulation/ScenarioComparison.php) and only what differs is listed. Whether it is a taxable presence is always answered, by a rule or as unknown. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. What the branch sells and costs is set against the books of its company and taxed by the rules of the place of the branch; at home it is one profit with the rest. Whether the company's own country charges a branch abroad as well is said not to be worked out. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_branch_is_set_beside_a_company_and_its_taxable_presence_is_always_answered`, `two_situations_are_compared_by_what_differs`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_branch_is_set_beside_a_company_and_its_taxable_presence_is_always_answered`, `two_situations_are_compared_by_what_differs`, `a_branch_is_taxed_by_the_rules_of_its_place_and_at_home_on_top_of_what_the_company_makes`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse target: backend/app/Models/LegalEntityEstablishment.php and the dated-facts migration 2026_12_30_093000 already model establishments separately from entities. Branch-versus-subsidiary tax treatment needs approved per-jurisdiction rules (M2) and human legal review.
 
-**`R20.6` — M6 · `partial`**
+**`R20.6` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_activity naming an activity returns required licences and obligations each with a rule id and version; a test asserts that an activity with no reviewed rule coverage returns an explicit unknown rather than an empty list that reads as 'no requirements'.
 
-*Evidence.* An activity is added to what the business is recorded as doing, and each duty names the activity that brings it and the authority whose text it was read from. An activity no approved rule names is said to be named by none, never to need nothing. The activity's name comes from the platform, then from the reader's own records (backend/app/Domain/Legal/ActivityNames.php).
+*Evidence.* An activity is added to what the business is recorded as doing, and each duty names the activity that brings it and the authority whose text it was read from. An activity no approved rule names is said to be named by none, never to need nothing. The activity's name comes from the platform, then from the reader's own records (backend/app/Domain/Legal/ActivityNames.php). The cost of the licence and of its renewal come from the author or from an approved rule that states a fee, and otherwise are said to be unknown and asked for in the form (backend/app/Domain/Legal/Simulation/ScenarioCosts.php, backend/app/Domain/Legal/Simulation/SupposedChanges.php). What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `an_added_activity_names_its_licence_or_says_that_no_rule_names_it`, `an_activity_goes_by_its_name_and_a_duty_by_the_authority_whose_text_it_was_read_from`, `a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `an_added_activity_names_its_licence_or_says_that_no_rule_names_it`, `an_activity_goes_by_its_name_and_a_duty_by_the_authority_whose_text_it_was_read_from`, `a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan`, `an_activity_names_what_its_licence_and_the_renewal_cost_or_says_that_nobody_has`, `what an activity does to profit is shown with who stated each cost, the tax by its rule, and the years after the first`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what an activity does to profit names each cost, the rules of the tax and later years`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Depends on §15 industry/activity profiles (M5) for the activity vocabulary. §35: unknown is not compliant and missing is not zero.
 
-**`R20.7` — M6 · `partial`**
+**`R20.7` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind new_market returns a per-jurisdiction registration verdict with its evidence, and an explicit unknown for any jurisdiction with no approved rule pack; a test asserts a jurisdiction that was merely added to the registry is not reported as covered.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/TradeScenario.php answers each destination for itself: its registration limit against the sales supposed there, its taxes and its duties. A destination with no approved rules is "no coverage" and is never counted among those that ask for nothing.
+*Evidence.* backend/app/Domain/Legal/Simulation/TradeScenario.php answers each destination for itself: its registration limit against the sales supposed there, its taxes and its duties. A destination with no approved rules is "no coverage" and is never counted among those that ask for nothing. What entering each market costs once and what selling there costs in a year are asked for market by market, and the ones that lack an amount are named (backend/app/Domain/Legal/Simulation/SupposedChanges.php). What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. The tax is the one of the company's own place; whether a market charges this profit as well is answered with its duties and no amount is worked out for it. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `each_destination_answers_for_itself_and_adding_one_does_not_cover_it`, `a_place_nobody_has_rules_for_is_never_counted_as_one_that_asks_for_nothing`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `each_destination_answers_for_itself_and_adding_one_does_not_cover_it`, `a_place_nobody_has_rules_for_is_never_counted_as_one_that_asks_for_nothing`, `markets_are_given_a_profit_only_where_every_one_of_them_has_its_costs`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Reuse §19's jurisdiction comparison rather than writing a second comparator. §34: a country added is not a country certified.
 
-**`R20.8` — M6 · `partial`**
+**`R20.8` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind relocation naming a source and a target company returns a two-sided impact carrying both entities' simulated figures and the intercompany obligations created; an isolation test asserts both legs resolve only against companies and legal entities the reader may reach.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/RelocationScenario.php shows both companies before and after under the rules of each, with what the rules ask of a dealing between them. A reader who reaches one side is shown nothing of the other, companies of two Odoo databases are never added, and nothing is converted between books in two currencies.
+*Evidence.* backend/app/Domain/Legal/Simulation/RelocationScenario.php shows both companies before and after under the rules of each, with what the rules ask of a dealing between them. A reader who reaches one side is shown nothing of the other, and companies of two Odoo databases are never added. The profit of each side is taxed by the approved rules of its own place before and after the move, as the difference of two charges and never a rate on the amount that moved; where one side has no approved rule, that is said and no tax is given for the two together (backend/app/Domain/Legal/Simulation/ScenarioEffect.php). Between books in two currencies an amount is converted only at the rate the author states or one kept in Odoo, which is shown with its day (backend/app/Domain/Legal/Simulation/StatedRate.php).
 
-*Tests.* `moving_sales_shows_both_companies_before_and_after`, `a_reader_of_one_company_is_shown_nothing_of_the_other`, `two_odoo_databases_are_never_added_together`, `untaxed_sales_that_move_are_counted_on_both_sides`, `a_question_that_names_two_entities_opens_only_for_a_reader_of_both`
-
-*Remaining.* [S16.7] Moving revenue between two companies says nothing about tax
+*Tests.* `moving_sales_shows_both_companies_before_and_after`, `a_reader_of_one_company_is_shown_nothing_of_the_other`, `two_odoo_databases_are_never_added_together`, `untaxed_sales_that_move_are_counted_on_both_sides`, `a_question_that_names_two_entities_opens_only_for_a_reader_of_both`, `sales_that_move_are_taxed_on_both_sides_by_the_rules_of_each`, `two_currencies_are_added_only_on_a_rate_somebody_stated`, `a_run_is_worked_out_again_from_what_it_kept_and_an_older_one_is_not_called_different`
 
 *Notes.* Depends on §14 cross-border and intercompany records (M5). MetricContext::withCompanies() narrowing is the scoping primitive to reuse; it never widens.
 
@@ -7659,31 +7643,27 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* Payroll is not in the V3 mirror; the salary input is an assumption, not a measured figure, and must be versioned with the scenario (R20.17).
 
-**`R20.12` — M6 · `partial`**
+**`R20.12` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind dividends with an amount returns withholding and net-to-shareholder as exact decimal carrying the rule version applied; a test asserts a missing treaty or rate returns unknown rather than a 0% withholding.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/DistributionScenario.php: what is withheld and what arrives, exactly, with the rule version. No rule, or two that both claim the day, is unknown and never nought. backend/app/Domain/Legal/Simulation/TreatyPosition.php sets a treaty on record beside it as what could be claimed and what would have to be shown, and lowers nothing by itself; none on record is said as that. Whether there are reserves to pay from was not tested, and the answer says so.
+*Evidence.* backend/app/Domain/Legal/Simulation/DistributionScenario.php: what is withheld and what arrives, exactly, with the rule version. No rule, or two that both claim the day, is unknown and never nought. backend/app/Domain/Legal/Simulation/TreatyPosition.php sets a treaty on record beside it as what could be claimed and what would have to be shown, and lowers nothing by itself; none on record is said as that. Whether there are reserves to pay from was not tested, and the answer says so. The money that goes to the owners leaves the balance of the cash-flow statement with the tax withheld from it, on the day the author gives, or is listed there with its amount and no day (backend/app/Domain/Legal/Simulation/ScenarioOutflows.php). It is neither sales nor a cost: the company is left with all of it less, and the companies together only with what is withheld where the shareholder is one of them, which is asked for where it is not stated (backend/app/Domain/Legal/Simulation/ScenarioEffect.php).
 
-*Tests.* `a_distribution_is_withheld_from_exactly_and_an_unknown_rate_is_not_nought`, `withholding_on_a_distribution_is_exact_and_cites_the_rule_it_came_from`, `a_distribution_with_no_withholding_rule_in_force_is_unknown_and_not_nought`, `two_withholding_rates_in_force_are_refused_rather_than_chosen_between`, `a_distribution_reports_that_distributable_reserves_were_not_tested`, `a_treaty_is_offered_with_what_would_have_to_be_shown_and_lowers_nothing_by_itself`, `a_treaty_nobody_recorded_is_unknown_and_is_not_said_to_be_missing`, `two_texts_that_claim_one_day_are_not_chosen_between_and_an_unknown_rate_is_not_lowered`
-
-*Remaining.* [S16.3] A scenario of distributing profits, laid on the cash-flow statement, takes only the tax withheld out of the balance.
+*Tests.* `a_distribution_is_withheld_from_exactly_and_an_unknown_rate_is_not_nought`, `withholding_on_a_distribution_is_exact_and_cites_the_rule_it_came_from`, `a_distribution_with_no_withholding_rule_in_force_is_unknown_and_not_nought`, `two_withholding_rates_in_force_are_refused_rather_than_chosen_between`, `a_distribution_reports_that_distributable_reserves_were_not_tested`, `a_treaty_is_offered_with_what_would_have_to_be_shown_and_lowers_nothing_by_itself`, `a_treaty_nobody_recorded_is_unknown_and_is_not_said_to_be_missing`, `two_texts_that_claim_one_day_are_not_chosen_between_and_an_unknown_rate_is_not_lowered`, `profits_paid_out_leave_the_bank_whole_and_not_only_the_tax_on_them`, `profits_paid_out_leave_the_companies_together_only_as_far_as_the_shareholder_is_none_of_them`
 
 *Notes.* Shareholder and beneficial-owner data sits behind Permissions::LEGAL_VIEW_SENSITIVE_PARTIES and the amounts behind LEGAL_VIEW_FINANCIAL_EXPOSURE (backend/app/Domain/Access/Permissions.php:336, 351) — the simulator must withhold, not omit silently.
 
-**`R20.13` — M6 · `partial`**
+**`R20.13` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A scenario of kind structure_change naming a from-form and a to-form returns the delta in obligations and in tax treatment with rule-version evidence; a test asserts the scenario has no path that mutates a live entity's form, registrations or tax settings.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php puts the form it has and the form it would have to the same rules, and lists what would begin, what would end and which rates would change. The entity's own form, registrations and tax settings have no path to be written from here.
+*Evidence.* backend/app/Domain/Legal/Simulation/EstablishmentScenario.php puts the form it has and the form it would have to the same rules, and lists what would begin, what would end and which rates would change. The entity's own form, registrations and tax settings have no path to be written from here. What it does to sales, profit, tax and what is left is worked out by backend/app/Domain/Legal/Simulation/ScenarioEffect.php from what its author typed, what somebody looked up, the approved rules and the books the reader may see, for the company and for the companies together. One profit is charged under both forms, the one in the books or one whose sales and costs the author states, and what the change costs once is taken off. What winding up costs, where somebody read it, is listed and said not to be taken off. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart, with what nobody has stated beside the way back to the question.
 
-*Tests.* `a_change_of_form_says_what_would_begin_and_what_would_end_and_touches_no_entity`, `only_the_scenario_and_its_run_are_ever_written`
-
-*Remaining.* [S16.6] Ten of the twelve kinds of scenario never show what the decision does to the sales or the profit of the company or the group.
+*Tests.* `a_change_of_form_says_what_would_begin_and_what_would_end_and_touches_no_entity`, `only_the_scenario_and_its_run_are_ever_written`, `one_profit_is_charged_under_both_forms_and_the_change_is_paid_for_once`, `what nobody stated is listed beside the way back to the question, and no table of missing figures is drawn`, `what nobody stated is listed beside the way back to it, for whoever may take it`
 
 *Notes.* Must not become a migration tool for real entities: the owner asked to study the change, §20 forbids treating a simulation as a change.
 
@@ -7711,17 +7691,15 @@ The owner asks for one integrated legal-and-tax simulation engine with What-if A
 
 *Notes.* Lever::TAX exists today only as declared-and-not-modelled with the stated reason 'Needs tax to be a line in the profit chain, which it is not' (backend/app/Domain/Intelligence/WhatIf/Lever.php), and scenario() has no tax term. The tax calculation engine itself is M4 — this row is the simulator's use of it, and must not fork a second tax calculator.
 
-**`R20.16` — M6 · `partial`**
+**`R20.16` — M6 · `implemented`**
 
 > Moved from `planned` (M6).
 
 *Acceptance.* A cash-flow statement requested with a §20 scenario attached shows the legal and tax outflows inside the existing strata breakdown; a test asserts a modelled liability is reported as ASSUMED and never as ACTUAL or CONFIRMED.
 
-*Evidence.* backend/app/Domain/Legal/Simulation/ScenarioOutflows.php and backend/app/Http/Support/ScenarioCash.php give the cash-flow statement the payments of one chosen scenario. They stand as assumed in their own column of the closing balance, never as recorded. A payment with no day is listed and put in no month; a scenario out of reach or whose rules have moved is refused and not left out in silence. Both clients show it above the statement. What the law already owes is the tax schedule of the statement itself.
+*Evidence.* backend/app/Domain/Legal/Simulation/ScenarioOutflows.php and backend/app/Http/Support/ScenarioCash.php give the cash-flow statement the payments of one chosen scenario. They stand as assumed in their own column of the closing balance, never as recorded. A payment with no day is listed and put in no month; a scenario out of reach or whose rules have moved is refused and not left out in silence. Both clients show it above the statement. What the law already owes is the tax schedule of the statement itself. Everything the scenario would take out of the bank is there and not only the tax: money to the owners, salaries and employer contributions every month, yearly fees on their day of every year, each from the day the author gives (backend/app/Domain/Legal/Simulation/ScenarioOutflows.php, backend/app/Domain/Intelligence/CashFlow/SupposedCashSchedule.php). What has no day is listed with its amount, and the statement says that its balances are too high without it. What a scenario has no payment for, the goods of an import or the running of a new company, is named with its amount as left out (backend/resources/js/components/legal/scenario/ScenarioPayments.vue, mobile/lib/ui/screens/legal/scenario_payments.dart).
 
-*Tests.* `what_a_scenario_would_have_the_business_pay_is_assumed_and_never_recorded`, `a_payment_nobody_dated_is_listed_and_put_in_no_month`, `a_scenario_out_of_reach_or_out_of_date_is_refused_and_not_left_out`, `a scenario is laid beside the bills with what is counted of it, and can be taken off`, `a scenario is laid beside the bills with what is counted of it, and taken off`
-
-*Remaining.* [S16.3] A scenario of distributing profits, laid on the cash-flow statement, takes only the tax withheld out of the balance.
+*Tests.* `what_a_scenario_would_have_the_business_pay_is_assumed_and_never_recorded`, `a_payment_nobody_dated_is_listed_and_put_in_no_month`, `a_scenario_out_of_reach_or_out_of_date_is_refused_and_not_left_out`, `a scenario is laid beside the bills with what is counted of it, and can be taken off`, `a scenario is laid beside the bills with what is counted of it, and taken off`, `profits_paid_out_leave_the_bank_whole_and_not_only_the_tax_on_them`, `people_who_would_be_hired_are_paid_every_month_from_the_day_their_author_gives`, `a_fee_paid_every_year_is_counted_on_its_day_and_only_there`, `what_two_places_would_cost_is_not_paid_twice_and_the_goods_of_an_import_are_named`
 
 *Notes.* Reuse targets: backend/app/Domain/Intelligence/CashFlow/CashFlowEngine.php assembles exactly six named schedules with no contributor list, and Stratum.php already publishes the ACTUAL/CONFIRMED/EXPECTED/ASSUMED claim-strength vocabulary with definitions, labels and rank. docs/v4/ARCHITECTURE_AND_REUSE.md:2371 proposes adding the schedule as a seventh dependency, or a CashSchedule interface if more than one is needed.
 

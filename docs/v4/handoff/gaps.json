@@ -1174,7 +1174,8 @@
     "backend/resources/js/components/legal/scenario/ScenarioPayments.vue, mobile/lib/ui/screens/legal/scenario_payments.dart"
    ],
    "where": "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Simulation/ScenarioOutflows.php gives the cash-flow statement everything a scenario takes out of the bank: the money to the owners beside the tax withheld from it, salaries and employer contributions every month, yearly fees on their day of every year. The form asks for the days. What has none is listed with its amount and the statement says its balances are too high without it; what a scenario has no payment for, such as the goods of an import, is named as left out with its amount. Both clients show it above the statement: backend/resources/js/components/legal/scenario/ScenarioPayments.vue and mobile/lib/ui/screens/legal/scenario_payments.dart."
   },
   "S16.4": {
    "piece": "sim",
@@ -1194,7 +1195,8 @@
     "search rests_on and facts_considered for a study in both clients: not used"
    ],
    "where": "backend/app/Domain/Legal/Expansion/StudyRecommendations.php and the two study pages",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Expansion/PlaceRemarks.php says of each place compared what to find out or do next, and names what each remark rests on: the question asked, the finding with its day and text, or the approved rule with its version. It does so for a company nobody has formed as well and approves of no place. The remark about markets in backend/app/Domain/Legal/Expansion/StudyRecommendations.php is now said market by market. Both study pages show it with its grounds: backend/resources/js/components/legal/expansion/NextSteps.vue and mobile/lib/ui/screens/legal/expansion_next.dart."
   },
   "S16.5": {
    "piece": "risk",
@@ -1241,7 +1243,8 @@
     "backend/resources/js/i18n/en.js l.9412, backend/resources/js/lib/scenarioTables.js, mobile/lib/ui/screens/legal/scenario_tables.dart (searched)"
    ],
    "where": "backend/app/Http/Support/LegalSimulation.php and backend/app/Domain/Legal/Simulation/EstablishmentScenario.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Simulation/ScenarioEffect.php works out for each of the twelve kinds what changes in sales, profit, tax and what is left, for the company and for the companies together, and what nobody has stated is named and asked for in the form. backend/app/Domain/Legal/Simulation/ScenariosSideBySide.php compares scenarios on profit and on what is left too, and ranks nothing. The companies together are shown only to who may see them combined, and two currencies are added only at a rate somebody stated or one kept in Odoo. Shown by backend/resources/js/components/legal/scenario/WhatItDoes.vue and mobile/lib/ui/screens/legal/scenario_effect.dart."
   },
   "S16.7": {
    "piece": "sim",
@@ -1264,7 +1267,8 @@
     "search liability in both clients: the reason is not printed for a move"
    ],
    "where": "backend/app/Domain/Legal/Simulation/ScenarioCosts.php and RelocationScenario.php beside it, then the scenario pages of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "A move of sales shows the tax of both sides by the approved rules of each, before and after, or says which side has none (backend/app/Domain/Legal/Simulation/ScenarioEffect.php). An activity asks for the cost of its licence and of the renewal, and a market for the cost of entering and of selling there; where nobody stated one the page says so and leads back to the question (backend/app/Domain/Legal/Simulation/ScenarioCosts.php, backend/app/Domain/Legal/Simulation/SupposedChanges.php, backend/resources/js/components/legal/scenario/CostsAndDates.vue, mobile/lib/ui/screens/legal/scenario_parts.dart)."
   },
   "S16.8": {
    "piece": "risk",
@@ -1389,7 +1393,8 @@
     "backend/resources/js/components/legal/expansion/PlaceAnswer.vue l.88, mobile/lib/ui/screens/legal/expansion_subject_screen.dart l.419"
    ],
    "where": "backend/resources/js/components/legal/expansion/FindingForm.vue and mobile/lib/ui/screens/legal/expansion_forms.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Both forms ask what a finding assumes, in both languages, and which official text on file it was read in (backend/resources/js/components/legal/expansion/FindingForm.vue, mobile/lib/ui/screens/legal/expansion_forms.dart). A correction begins with both as they stand, so neither is lost. backend/resources/js/components/legal/expansion/PlaceAnswer.vue and mobile/lib/ui/screens/legal/expansion_subject_screen.dart show them, open the text and say whether it was accepted."
   },
   "S16.14": {
    "piece": "company",
