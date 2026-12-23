@@ -13,6 +13,7 @@ import AddDuty from '../../components/legal/duty/AddDuty.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import DataTable from '../../components/DataTable.vue';
 import DutiesOfEach from '../../components/legal/duty/DutiesOfEach.vue';
+import EarlierPeriods from '../../components/legal/duty/EarlierPeriods.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
@@ -37,7 +38,7 @@ import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { companyOf, EVERY, underItsCompany, withCompany } from '../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { counted, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATUSES } from '../../lib/legalDuty.js';
+import { counted, isUntold, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATUSES } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
 const { entityId, choose } = useLegalEntity();
@@ -63,9 +64,11 @@ watch([entityId, every], () => { report.value = null; });
 
 const counts = computed(() => report.value.counts);
 const method = computed(() => (every.value ? report.value.companies[0]?.counts.score : report.value.score)?.meta?.method ?? {});
+/** Those the share is of: what nothing is recorded about since an earlier period is in neither part of it. */
+const measured = computed(() => counts.value.applicable - (counts.value.nothing_recorded ?? 0));
 
 const covers = computed(() => [
-    counts.value.applicable > 0 && tn('legal.duty.metOf', counts.value.applicable, { met: formatNumber(counts.value.compliant, { locale: locale.value }) }),
+    measured.value > 0 && tn('legal.duty.metOf', measured.value, { met: formatNumber(counts.value.compliant, { locale: locale.value }) }),
     counts.value.not_applicable > 0 && tn('legal.duty.doesNotApply', counts.value.not_applicable),
     report.value.uncovered.subjects_uncovered > 0 && tn('legal.duty.noRuleFor', report.value.uncovered.subjects_uncovered),
     t('legal.duty.judgedOn', { date: formatDate(report.value.today, locale.value) }),
@@ -104,6 +107,7 @@ const menus = computed(() => [
             { value: '', label: t('legal.duty.anyDay') },
             { value: 'overdue', label: t('legal.duty.pastItsDay') },
             { value: 'soon', label: t('legal.duty.withinDays', { days: meta.value?.due_soon_days ?? 30 }) },
+            { value: 'nothing_recorded', label: t('legal.duty.earlier.filter') },
         ],
     },
 ]);
@@ -111,7 +115,10 @@ const menus = computed(() => [
 const addressOf = (row) => ({ name: 'legal.duty', params: { duty: row.id }, query: underItsCompany(row, every.value) });
 /** Each company is judged by the day it is where that company is. */
 const todayOf = (row) => (every.value ? report.value.companies.find((one) => one.legal_entity_id === row.legal_entity_id)?.counts.today : report.value.today);
-const late = (row) => row.due_on !== null && row.due_on < todayOf(row) && !['compliant', 'not_applicable'].includes(row.status);
+const late = (row) => row.due_on !== null && row.due_on < todayOf(row) && !isUntold(row) && !['compliant', 'not_applicable'].includes(row.status);
+const untold = computed(() => (every.value ? report.value.companies.map((one) => one.counts.counts) : [counts.value]).some((its) => its.nothing_recorded > 0));
+/** What earlier periods asked for is left out of the list until somebody asks for it. */
+const none = computed(() => t(list.narrowed(NARROWS) === 0 && untold.value ? 'legal.duty.earlier.nothingElse' : 'legal.duty.noneMatch'));
 const where = (row) => placeAndPeriod(inLocale(row.jurisdiction, 'name', locale.value), row.period_key, { t, locale: locale.value });
 
 /* ── Every entity ──────────────────────────────────────────────────────────────────────── */
@@ -163,7 +170,7 @@ function open(id) {
           </UiField>
         </FilterBar>
         <ResourceState :resource="list.resource">
-          <StateBlock v-if="rows.length === 0" state="empty" :body="t('legal.duty.noneMatch')" :retryable="false" />
+          <StateBlock v-if="rows.length === 0" state="empty" :body="none" :retryable="false" />
           <div v-else class="framed">
             <DataTable :columns="columns" :rows="rows" :row-to="addressOf">
               <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
@@ -196,6 +203,12 @@ function open(id) {
           <p v-if="total > rows.length" class="more">{{ isolateFigures(t('legal.duty.firstOnly', { shown: rows.length, total })) }}</p>
         </ResourceState>
       </PageSection>
+
+      <EarlierPeriods
+        v-if="report.earlier"
+        :earlier="report.earlier"
+        :to="{ ...list.address({ status: undefined, topic: undefined, due: 'nothing_recorded' }), hash: '#duties' }"
+      />
 
       <PageSection v-if="!every && report.missing.items.length > 0" :title="t('legal.duty.missing')" :subtitle="t('legal.duty.missingIntro')">
         <MissingPieces :pieces="report.missing.items" />

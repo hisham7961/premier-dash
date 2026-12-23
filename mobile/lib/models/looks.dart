@@ -8,7 +8,7 @@ import 'json.dart';
 import 'papers.dart';
 
 /// What comes round for an entity without being one of the subjects that are watched.
-const passes = ['re_evaluation', 'standing_task'];
+const passes = ['re_evaluation', 'look_back', 'standing_task'];
 
 String lookState(Json look) => '${mapOf(look['state'])['code']}';
 
@@ -76,15 +76,24 @@ String gapLine(Strings strings, Json gap) {
   });
 }
 
-/// What came of a look that found nothing to list.
-String emptyHanded(Strings strings, Json look) {
-  if (mapOf(look['subject'])['code'] != 're_evaluation') return strings('legal.monitoring.nothing');
+String _subjectOf(Json look) => '${mapOf(look['subject'])['code']}';
 
-  return switch (listOf(look['touched']).length) {
+/// Whether what came of it is one sentence and not a list: it found nothing, or it is a look back.
+bool isOneSentence(Json look) =>
+    lookState(look) == 'finished' && (foundBy(look) == 0 || _subjectOf(look) == 'look_back');
+
+/// That sentence.
+String emptyHanded(Strings strings, Json look) => switch (_subjectOf(look)) {
+  're_evaluation' => switch (listOf(look['touched']).length) {
     0 => strings('legal.monitoring.nothingMoved'),
     final moved => strings.plural('legal.monitoring.moved', moved),
-  };
-}
+  },
+  'look_back' => switch (foundBy(look)) {
+    0 => strings('legal.monitoring.nothingPlaced'),
+    final placed => strings.plural('legal.monitoring.placed', placed),
+  },
+  _ => strings('legal.monitoring.nothing'),
+};
 
 /// The books a look opened, and how many more there were that this reader may not name.
 String booksRead(Strings strings, Json look) {
