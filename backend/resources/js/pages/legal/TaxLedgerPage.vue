@@ -4,12 +4,14 @@
  * what being late could cost.
  *
  * Two authorities are never owed one sum, so nothing here is added up. A payment nobody recorded is
- * not a payment of nought, and says so.
+ * not a payment of nought, and says so. A liability goes when it is paid, or by what is recorded here
+ * with its document, and turning the register off is neither.
  */
 import { computed } from 'vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
+import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LatenessList from '../../components/legal/tax/LatenessList.vue';
@@ -20,15 +22,19 @@ import NothingYet from '../../components/legal/NothingYet.vue';
 import OptionalSection from '../../components/legal/OptionalSection.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import TaxEvents from '../../components/legal/tax/TaxEvents.vue';
 import TaxLedgerTabs from '../../components/legal/tax/TaxLedgerTabs.vue';
 import UiButton from '../../components/UiButton.vue';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { taxLedger as api } from '../../api/endpoints.js';
+import { balanceRemarks } from '../../components/legal/tax/balanceRemarks.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
-import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { useEntityResource, useFilingPeriod, useLegalView } from '../../composables/useLegalScope.js';
 import { useSettlementActs } from '../../components/legal/tax/useSettlementActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
@@ -44,16 +50,26 @@ const auth = useAuthStore();
 const { entityId, books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 
+// An earlier day shows what was on record by then. A day still to come is no answer of this ledger.
+const { view } = useLegalView(['day']);
+const chosenDay = computed(() => view.value.as_of ?? null);
+const asOf = computed(() => (chosenDay.value !== null && chosenDay.value < today() ? chosenDay.value : null));
+
 const asked = () => `${book.value?.id} ${period.value.key}`;
 const about = () => ({ company_id: book.value.id, from: period.value.from, to: period.value.to });
-const ledger = useEntityResource(async (entity, signal) => (book.value === null ? { data: null } : api.settlements(entity, about(), signal)), asked);
+const ledger = useEntityResource(
+    async (entity, signal) => (book.value === null ? { data: null } : api.settlements(entity, { ...about(), ...(asOf.value ? { as_of: asOf.value } : {}) }, signal)),
+    () => `${asked()} ${asOf.value}`,
+);
 const lateness = useEntityResource(async (entity, signal) => (book.value === null ? { data: null } : api.lateness(entity, about(), signal)), asked);
 
 const found = computed(() => ledger.data.value?.data ?? null);
 const late = computed(() => (lateness.data.value?.data ? lateness.data.value : null));
 const dialog = useDialog(() => { ledger.load(); lateness.load(); });
-const act = useSettlementActs(dialog, { entityId, book, period, taxes: computed(() => found.value?.taxes ?? []) });
-const mayRecord = computed(() => auth.can('legal.manage_obligations'));
+const act = useSettlementActs(dialog, { entityId, book, period, taxes: computed(() => found.value?.taxes ?? []), kinds: computed(() => found.value?.event_kinds ?? []) });
+// Nothing is written on a day that is over.
+const mayRecord = computed(() => asOf.value === null && auth.can('legal.manage_obligations'));
+const mayChange = computed(() => asOf.value === null && auth.can('tax.prepare_calculations'));
 
 const comma = computed(() => (locale.value === 'ar' ? '، ' : ', '));
 const named = (row) => [inLocale(row, 'label', locale.value), inLocale(row.place, 'name', locale.value)].join(comma.value);
@@ -63,31 +79,29 @@ const said = (metric) => amountOf(metric.value, metric.currency);
 
 /* ── Tax by tax ────────────────────────────────────────────────────────────────────────── */
 
+const KIND_TONES = { recorded_liability: 'warning', estimated_obligation: 'info', settled_liability: 'positive' };
 const owes = (row) => isAvailable(row.outstanding) && decimalSign(row.outstanding.value) > 0;
 
 const balances = computed(() => found.value.balances.map((row) => ({
     ...row,
     id: `${row.place.id} ${row.tax} ${row.period.from} ${row.period.to}`,
     name: named(row),
-    isLate: owes(row) && row.due_on !== null && row.due_on < today(),
-    remarks: [
-        row.basis === 'filed' && row.filing?.submitted_on && t('legal.taxLedger.balances.filed', { on: day(row.filing.submitted_on) }),
-        row.basis === 'worked_out' && (row.filing?.submitted_on
-            ? t('legal.taxLedger.balances.filedSilent', { on: day(row.filing.submitted_on) })
-            : t('legal.taxLedger.balances.workedOut')),
-        row.duty?.applies === 'unknown' && t('legal.taxLedger.balances.open'),
-        row.in_books && t('legal.taxLedger.balances.inBooks', { number: asWritten(row.in_books.number) }),
-        isAvailable(row.given_back) && t('legal.taxLedger.balances.givenBack', { amount: said(row.given_back) }),
-        isAvailable(row.awaited) && decimalSign(row.awaited.value) > 0 && t('legal.taxLedger.balances.awaited', { amount: said(row.awaited) }),
-    ].filter(Boolean),
+    // The day it was assessed for, or the day of a penalty, where that is what is left.
+    due_on: row.owed_on ?? row.due_on,
+    isLate: owes(row) && (row.owed_on ?? row.due_on) !== null && (row.owed_on ?? row.due_on) < (asOf.value ?? today()),
+    remarks: balanceRemarks(row, { t, tn, locale: locale.value, period: period.value }),
 })));
 const known = computed(() => balances.value.filter((row) => isAvailable(row.due)));
 const unknown = computed(() => balances.value.filter((row) => !isAvailable(row.due)).map((row) => ({
     key: row.id,
     row,
     name: row.name,
+    state: inLocale(row.kind, 'label', locale.value),
+    tone: KIND_TONES[row.kind?.key],
     about: [unavailableText(row.due, t, locale.value), isAvailable(row.paid) && `${t('legal.taxLedger.balances.paid')}: ${said(row.paid)}`, ...row.remarks],
 })));
+
+const kindNotes = computed(() => (found.value.kinds ?? []).map((kind) => `${inLocale(kind, 'label', locale.value)}: ${inLocale(kind, 'note', locale.value)}`));
 
 const columns = computed(() => [
     { key: 'name', label: t('legal.taxLedger.balances.tax'), primary: true, prose: true },
@@ -99,6 +113,7 @@ const columns = computed(() => [
 
 const standing = computed(() => {
     const word = (key, tone, ...more) => ({ word: t(`legal.taxLedger.standing.${key}`), why: [t(`legal.taxLedger.standing.${key}Why`), ...more].join(' '), tone });
+    const someEnded = balances.value.some((row) => isAvailable(row.removed));
     const owed = known.value.filter(owes);
     const open = balances.value.filter((row) => !isAvailable(row.outstanding)).length;
     const overdue = owed.filter((row) => row.isLate).length;
@@ -115,15 +130,18 @@ const standing = computed(() => {
     }
     if (open === balances.value.length) return word('unknown', 'warning');
 
-    return word('settled', open > 0 ? 'neutral' : 'positive', ...alsoUnknown);
+    const settled = word('settled', open > 0 ? 'neutral' : 'positive', ...alsoUnknown);
+
+    return someEnded ? { ...settled, why: [t('legal.taxLedger.standing.endedWhy'), ...alsoUnknown].join(' ') } : settled;
 });
 const facts = computed(() => [
     { key: 'period', label: t('legal.filing.period'), value: filingPeriodLabel(period.value, t) },
     { key: 'books', label: t('legal.filing.books'), value: book.value.name },
 ]);
 
-/* ── What was paid, and what was asked back ────────────────────────────────────────────── */
+/* ── What changed it, what was paid, and what was asked back ────────────────────────────────────────────── */
 
+const events = computed(() => found.value.events ?? []);
 const by = (row) => t('legal.taxLedger.pay.by', { name: asWritten(row.recorded_by), on: day(row.recorded_at) });
 
 const payments = computed(() => found.value.payments.map((row) => ({
@@ -158,27 +176,35 @@ const claims = computed(() => found.value.claims.map((row) => ({
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity period>
+  <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity period :follows="['day']">
     <template #choices><BookPicker :books="books" :book="book" @choose="choose" /></template>
     <TaxLedgerTabs />
+    <RegisterAtRest register="taxLedger" still="liability" />
 
     <ResourceState :resource="ledger" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxLedger.noBooks')" />
       <template v-else>
+        <p v-if="chosenDay !== null && asOf === null" class="asof">{{ t('legal.taxLedger.asOf.notYet') }}</p>
+        <div v-if="found.as_of" class="asof" role="status">
+          <strong>{{ t('legal.taxLedger.asOf.title', { on: day(found.as_of.day) }) }}</strong>
+          <p>{{ inLocale(found.as_of, 'note', locale) }} {{ found.as_of.known_later ? t('legal.taxLedger.asOf.late') : '' }}</p>
+        </div>
+
         <StandingLead :label="t('legal.taxLedger.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 
         <PageSection v-if="known.length > 0" :title="t('legal.taxLedger.balances.title')" framed>
           <DataTable class="balances" :columns="columns" :rows="known">
             <template #cell-name="{ row }">
-              <span>{{ row.name }}</span>
+              <span class="tax">{{ row.name }} <StatusChip v-if="row.kind" :tone="KIND_TONES[row.kind.key]" :label="inLocale(row.kind, 'label', locale)" /></span>
               <p v-for="remark in row.remarks" :key="remark" class="remark">{{ isolateFigures(remark) }}</p>
-              <p v-if="row.filing || mayRecord" class="acts">
+              <p v-if="row.filing || mayRecord || mayChange" class="acts">
                 <router-link v-if="row.filing" class="acts__go" :to="{ name: 'legal.filing', params: { filing: row.filing.id } }">{{ t('legal.taxLedger.balances.openFiling') }}</router-link>
                 <template v-if="mayRecord">
                   <UiButton size="sm" @click="act.pay(row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
                   <UiButton v-if="row.in_books" size="sm" variant="ghost" @click="act.forgetEntry(row)">{{ t('legal.taxLedger.entry.forget') }}</UiButton>
                   <UiButton v-else size="sm" variant="ghost" @click="act.nameEntry(row)">{{ t('legal.taxLedger.entry.name') }}</UiButton>
                 </template>
+                <UiButton v-if="mayChange" size="sm" variant="ghost" @click="act.change(row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
               </p>
             </template>
             <template #cell-due_on="{ row }">
@@ -196,11 +222,22 @@ const claims = computed(() => found.value.claims.map((row) => ({
 
         <PageSection v-if="unknown.length > 0" :title="t('legal.taxLedger.balances.unknown')" :subtitle="t('legal.taxLedger.balances.unknownNote')">
           <RowList :rows="unknown">
-            <template v-if="mayRecord" #acts="{ row }"><UiButton size="sm" @click="act.pay(row.row)">{{ t('legal.taxLedger.pay.record') }}</UiButton></template>
+            <template v-if="mayRecord || mayChange" #acts="{ row }">
+              <UiButton v-if="mayRecord" size="sm" @click="act.pay(row.row)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
+              <UiButton v-if="mayChange" size="sm" variant="ghost" @click="act.change(row.row)">{{ t('legal.taxLedger.event.record') }}</UiButton>
+            </template>
           </RowList>
         </PageSection>
 
-        <OptionalSection :title="t('legal.taxLedger.late.title')" :resource="lateness" :count="late?.data.late.length ?? 0">
+        <PageSection v-if="found.events" :title="t('legal.taxLedger.event.title')" :subtitle="t('legal.taxLedger.event.note')">
+          <template v-if="mayChange && events.length > 0" #actions><UiButton size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton></template>
+          <TaxEvents v-if="events.length > 0" :events="events" :may="mayChange" @take-back="act.takeBackChange" />
+          <NothingYet v-else :text="t('legal.taxLedger.event.none')">
+            <UiButton v-if="mayChange" size="sm" :loading="dialog.opening.value === 'change'" @click="act.change()">{{ t('legal.taxLedger.event.record') }}</UiButton>
+          </NothingYet>
+        </PageSection>
+
+        <OptionalSection v-if="asOf === null" :title="t('legal.taxLedger.late.title')" :resource="lateness" :count="late?.data.late.length ?? 0">
           <LatenessList :answer="late" />
         </OptionalSection>
 
@@ -238,6 +275,8 @@ const claims = computed(() => found.value.claims.map((row) => ({
             <UiButton v-if="mayRecord" size="sm" :loading="dialog.opening.value === 'refund'" @click="act.askBack()">{{ t('legal.taxLedger.refund.record') }}</UiButton>
           </NothingYet>
         </PageSection>
+
+        <ExplainNotes :title="t('legal.taxLedger.balances.kinds')" :notes="kindNotes" />
       </template>
     </ResourceState>
 
@@ -246,6 +285,10 @@ const claims = computed(() => found.value.claims.map((row) => ({
 </template>
 
 <style scoped>
+.asof { max-width: 62ch; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.asof strong { color: var(--text); }
+.asof p { margin: 0; }
+.tax { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 /* A row says several things of one tax, and its figures belong to the first of them. */
 .balances :deep(td) { vertical-align: top; }
 .remark { margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
