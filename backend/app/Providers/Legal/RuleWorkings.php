@@ -91,7 +91,7 @@ final readonly class RuleWorkings implements ProfitTaxOfBooks
         };
     }
 
-    public function onProfit(Company $book, string $from, string $to): TaxComputation
+    public function onProfit(Company|LegalEntity $book, string $from, string $to): TaxComputation
     {
         return $this->of(CorporateTaxComputation::KIND, $book, $from, $to);
     }
