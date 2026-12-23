@@ -16,6 +16,7 @@ import RequirementSource from '../../components/legal/compliance/RequirementSour
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
+import WorkOn from '../../components/legal/work/WorkOn.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
@@ -25,6 +26,7 @@ import {
     applicabilityFields, assessmentFields, blockingFields, controlLinkFields, evidenceFields, requirementEdits, requirementHeld, reviewFields,
 } from '../../lib/complianceForms.js';
 import { formatDate, formatList } from '../../lib/format.js';
+import { isOpenReview } from '../../lib/legalWork.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
 
@@ -45,6 +47,8 @@ const words = computed(() => answer.data.value.meta.words);
 const standing = computed(() => asked.value.retired_at === null);
 const entered = computed(() => asked.value.origin === 'entered');
 const subject = computed(() => `compliance-requirements/${id.value}`);
+/** Somebody was asked to review it and has not finished. That one is given on, and no second is asked for. */
+const isAsked = computed(() => asked.value.work.some(isOpenReview));
 
 const patch = (payload) => api.reviseRequirement(entityId.value, id.value, payload);
 
@@ -120,13 +124,17 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
         <p v-if="mayWrite && standing" class="do">
           <UiButton v-if="asked.applicability === 'applies'" size="sm" variant="primary" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton>
           <UiButton size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
-          <UiButton size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
+          <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
           <UiButton v-if="asked.status === 'blocked'" size="sm" :loading="busy === 'unblock'" @click="unblock">{{ t('legal.compliance.requirement.unblock') }}</UiButton>
           <UiButton v-else-if="asked.applicability === 'applies'" size="sm" variant="ghost" @click="block">{{ t('legal.compliance.requirement.block') }}</UiButton>
           <UiButton v-if="entered && asked.applicability !== 'does_not_apply'" size="sm" variant="ghost" @click="setAside">{{ t('legal.compliance.requirement.setAside') }}</UiButton>
           <UiButton v-if="entered && asked.applicability === 'does_not_apply'" size="sm" :loading="busy === 'takeUp'" @click="takeUp">{{ t('legal.compliance.requirement.takeUp') }}</UiButton>
         </p>
       </section>
+
+      <PageSection v-if="asked.work.length > 0" :title="t('legal.workOn.title')">
+        <WorkOn :work="asked.work" @changed="answer.load()" />
+      </PageSection>
 
       <PageSection :title="t('legal.compliance.requirement.whereItSays')">
         <RequirementSource :requirement="asked" :words="words" :workspace="workspace" :entity="entityId" />

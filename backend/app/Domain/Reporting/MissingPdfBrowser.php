@@ -13,9 +13,20 @@ namespace App\Domain\Reporting;
  */
 final class MissingPdfBrowser extends \RuntimeException
 {
+    /** What is recorded of it, and what a stopped file is known by afterwards. */
+    public const RECORDED = 'This server has no headless browser installed, so PDF reports cannot be rendered. CSV and XLSX are unaffected.';
+
     public function __construct()
     {
-        parent::__construct('This server has no headless browser installed, so PDF reports cannot be rendered. CSV and XLSX are unaffected.');
+        parent::__construct(self::RECORDED);
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function said(): array
+    {
+        ['message' => $en, 'message_ar' => $ar] = self::answer();
+
+        return ['en' => $en, 'ar' => $ar];
     }
 
     /** @return array{error: string, message: string, message_ar: string} the same for whoever asked for the file */

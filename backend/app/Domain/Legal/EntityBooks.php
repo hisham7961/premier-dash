@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
@@ -101,7 +102,8 @@ final class EntityBooks
      * currency of its jurisdiction, not in whichever currency its Odoo company happens to keep
      * books in. Where it declares none, the company currency of its companies, but **only if they
      * agree**: adding dinars to dirhams because both are "the company currency" is the error this
-     * falls back through rather than into.
+     * falls back through rather than into. An entity that is not on Odoo and brought in its own entries
+     * has the one currency those are in.
      *
      * @param  list<int>  $companies
      */
@@ -114,7 +116,7 @@ final class EntityBooks
         }
 
         if ($companies === []) {
-            return null;
+            return OwnBooks::currencyOf($entity);
         }
 
         $currencies = DB::table('companies')
@@ -197,16 +199,20 @@ final class EntityBooks
      * @param  list<int>  $companies
      * @param  string  $instead  see {@see self::whyKeptApart()}
      * @param  string  $what  see {@see self::whyNotReadBackTo()}
+     * @param  LegalEntity|null  $of  whose books these are, so that one not on Odoo is told what its own entries lack
+     * @param  string  $unsaid  what that is: see {@see OwnBooks::doNotSay()}
      */
-    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from, string $instead = self::READ_APART, string $what = self::DOCUMENTS): ?Metric
-    {
+    public static function whyNothingCanBeAdded(
+        array $companies,
+        ?string $currency,
+        string $from,
+        string $instead = self::READ_APART,
+        string $what = self::DOCUMENTS,
+        ?LegalEntity $of = null,
+        string $unsaid = OwnBooks::TAXES,
+    ): ?Metric {
         return match (true) {
-            $companies === [] => Metric::unavailable(
-                Unavailable::NO_COMPANY_IN_SCOPE,
-                'No company is linked to this legal entity with a verified link.',
-                [],
-                'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
-            ),
+            $companies === [] => $of === null ? self::whyThereAreNone() : self::whyNotOnOdoo($of, $unsaid),
             ($withheld = self::whyNotReadable($companies)) !== null => $withheld,
             ($apart = self::whyKeptApart($companies, $instead)) !== null => $apart,
             $currency === null => Metric::unavailable(
@@ -217,6 +223,27 @@ final class EntityBooks
             ),
             default => self::whyNotReadBackTo($companies, $from, $what),
         };
+    }
+
+    /**
+     * Why a figure that only a company on Odoo has is missing for an entity with none confirmed: its own
+     * entries do not say it, or there are no books at all.
+     *
+     * @param  string  $unsaid  see {@see OwnBooks::doNotSay()}
+     */
+    public static function whyNotOnOdoo(LegalEntity $entity, string $unsaid = OwnBooks::TAXES): Metric
+    {
+        return OwnBooks::areKept($entity) ? OwnBooks::doNotSay($unsaid) : self::whyThereAreNone();
+    }
+
+    /** There are no books: no company on Odoo is confirmed as this entity's, and it brought in no entries. */
+    public static function whyThereAreNone(): Metric
+    {
+        return Metric::missing(
+            Unavailable::NO_COMPANY_IN_SCOPE,
+            (string) __('legal_books.read_from.neither', [], 'en'),
+            (string) __('legal_books.read_from.neither', [], 'ar'),
+        );
     }
 
     /**
@@ -266,9 +293,9 @@ final class EntityBooks
         if (self::anyNeverRead($companies, $what)) {
             return Metric::unavailable(
                 Unavailable::NEVER_SYNCED,
-                $called['en'].' have never been read from Odoo for these books.',
+                $called['en'].' have never been read from Odoo in full for these books.',
                 [],
-                'لم تُقرأ '.$called['ar'].' لهذه الدفاتر من أودو قط.',
+                'لم تكتمل قط قراءة '.$called['ar'].' لهذه الدفاتر من أودو.',
             );
         }
 
@@ -321,7 +348,8 @@ final class EntityBooks
 
     /**
      * Whether some of these books were never read. A record that is here proves a reading, whether or
-     * not anything still says when.
+     * not anything still says when, unless a first reading is on record that has not come to its end:
+     * then it is one of those that have arrived so far.
      *
      * @param  list<int>  $companies
      */
@@ -329,17 +357,20 @@ final class EntityBooks
     {
         $step = self::READ_IN[$what][0];
 
+        $onRecord = static fn ($read) => $read
+            ->from('sync_checkpoints as s')
+            ->where('s.step_key', $step)
+            ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
+            ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id'));
+
         return DB::table('companies as c')
             ->whereIn('c.id', $companies)
-            ->whereNotExists(static fn ($held) => $held
-                ->from($step.' as held')
-                ->whereColumn('held.company_id', 'c.id'))
-            ->whereNotExists(static fn ($read) => $read
-                ->from('sync_checkpoints as s')
-                ->where('s.step_key', $step)
-                ->whereNotNull('s.last_success_at')
-                ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
-                ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))
+            ->where(static fn ($unproven) => $unproven
+                ->whereNotExists(static fn ($held) => $held
+                    ->from($step.' as held')
+                    ->whereColumn('held.company_id', 'c.id'))
+                ->orWhereExists($onRecord))
+            ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))
             ->exists();
     }
 

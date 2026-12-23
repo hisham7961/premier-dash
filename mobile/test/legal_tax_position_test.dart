@@ -175,6 +175,7 @@ void main() {
     Map<String, dynamic>? entities,
     List<Map<String, dynamic>>? engagements,
     List<Map<String, dynamic>> companies = const [],
+    Map<String, dynamic> also = const {},
     double textScale = 1,
     Brightness brightness = Brightness.light,
   }) => openLegalScreen(
@@ -183,7 +184,7 @@ void main() {
     permissions: permissions,
     engagements: engagements,
     companies: companies,
-    answers: {'/legal/entities/1/tax-position': position},
+    answers: {'/legal/entities/1/tax-position': position, ...also},
     // A test states the period it means and does not depend on the day it runs.
     page: (auth, filters) =>
         TaxPositionScreen(auth: auth, filters: filters, now: DateTime.utc(2026, 11, 15)),
@@ -423,6 +424,132 @@ void main() {
     expect(page.lines, containsAllInOrder(['Estimated tax', '18,450.500 KWD']));
     expect(page.lines, containsAllInOrder(['Credits applied', '30.000 KWD']));
     expect(page.lines, containsAllInOrder(['After credits', '18,420.500 KWD']));
+  });
+
+  group('Registered for a tax in another country', () {
+    const otherland = {
+      'id': 9,
+      'name': 'Otherland',
+      'name_ar': 'بلاد أخرى',
+      'country_code': 'YY',
+      'registered': {'from': '2026-10-01', 'to': '2026-12-31'},
+    };
+    const abroad = {
+      'registered_abroad': [
+        {'kind': 'vat_return', ...otherland},
+      ],
+    };
+    Map<String, dynamic> row([Map<String, dynamic> over = const {}]) => {
+      'data': [
+        {
+          'kind': 'vat_return',
+          'tax': 'vat',
+          'label': 'Value added tax',
+          'label_ar': 'ضريبة القيمة المضافة',
+          'place': otherland,
+          'company': {'id': 1, 'name': 'First Trading'},
+          'currency': 'AED',
+          'documents': {
+            'sales': 1,
+            'open_sales': 2,
+            'purchases': 1,
+            'open_purchases': 0,
+            'said_by': [
+              {
+                'by': 'recorded_place',
+                'sales': 1,
+                'label': 'By the place somebody recorded',
+                'label_ar': 'بالمكان الذي سجّله أحدهم',
+              },
+            ],
+            'why_open': {'en': 'Nobody recorded the place of 2.', 'ar': 'لم يسجّل أحد مكان 2.'},
+          },
+          'figures': [
+            {
+              'key': 'output_tax',
+              'label': 'Tax worked out on what was sold',
+              'label_ar': 'الضريبة المحتسبة على المبيعات',
+              'amount': {...estimate('360.00'), 'currency': 'AED', 'decimals': 2},
+            },
+            {
+              'key': 'net_tax',
+              'label': 'What the return comes to',
+              'label_ar': 'صافي الإقرار',
+              'amount': unavailable(
+                'worked_out_from_an_unknown',
+                'Two of its documents are not placed.',
+                'اثنان من مستنداته بلا مكان.',
+              ),
+            },
+          ],
+          'refused': null,
+          'may_open': false,
+          ...over,
+        },
+      ],
+      'meta': {'note': 'Nothing here is added to the figures above.'},
+    };
+
+    testWidgets('is asked about only where there is such a registration', (tester) async {
+      final page = await open(tester, _position());
+
+      expect(page.asked.any((request) => request.path.endsWith('/taxes-abroad')), isFalse);
+      expect(page.says('Registered in other countries'), isFalse);
+    });
+
+    testWidgets('has its own figures and currency, and the number nobody could place', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(over: abroad),
+        also: {'/legal/entities/1/taxes-abroad': row()},
+      );
+
+      final asked = page.asked.singleWhere((request) => request.path.endsWith('/taxes-abroad'));
+      expect(asked.query, {'from': '2026-10-01', 'to': '2026-12-31'});
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'Registered in other countries',
+          'Value added tax in Otherland',
+          '360.00 AED',
+          'Falls under it',
+          'Not settled',
+        ]),
+      );
+      expect(page.says('1 sales document. 1 purchase document.'), isTrue);
+      expect(page.says('By the place somebody recorded: 1'), isTrue);
+      expect(page.says('Nobody recorded the place of 2.'), isTrue);
+      expect(page.says('Two of its documents are not placed.'), isTrue);
+      expect(page.says('Nothing here is added to the figures above.'), isTrue);
+      // The entity's own country is read as it was.
+      expect(page.says('18,450.500 KWD'), isTrue);
+    });
+
+    testWidgets('a place whose rules give no answer says why, in the reader’s language', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(over: abroad),
+        locale: 'ar',
+        also: {
+          '/legal/entities/1/taxes-abroad': row({
+            'documents': null,
+            'refused': {
+              'en': 'No approved rule states a rate there.',
+              'ar': 'لا قاعدة معتمدة تحدد نسبة هناك.',
+            },
+          }),
+        },
+      );
+
+      expect(page.says('ضريبة القيمة المضافة في بلاد أخرى'), isTrue);
+      expect(page.says('لا قاعدة معتمدة تحدد نسبة هناك.'), isTrue);
+      expect(page.says('360.00'), isFalse);
+      expect(page.driftingFigures(), isEmpty);
+    });
   });
 
   testWidgets('what is missing is named, with the books it is missing from', (tester) async {

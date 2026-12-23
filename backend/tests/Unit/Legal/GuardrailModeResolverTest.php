@@ -130,7 +130,8 @@ final class GuardrailModeResolverTest extends TestCase
         $mode = ModeResolver::resolve([self::policy(['mode' => 'enforcement'] + $policy)], self::finding($context));
 
         self::assertNull($mode->policy);
-        self::assertSame(GuardrailMode::OBSERVE, $mode->posture);
+        // As where nobody wrote one at all: it advises, and nothing of that policy's firmness is left.
+        self::assertSame(GuardrailMode::DEFAULT_POSTURE, $mode->posture);
     }
 
     #[Test]

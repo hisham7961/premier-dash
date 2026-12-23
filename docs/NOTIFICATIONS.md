@@ -56,10 +56,13 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
+| `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
+| `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
 | `security_event` | A lockout, a 2FA change, a new account | `admin.view_audit_log` | **no** |
+| `malware_scan` | The malware scan found something in a file, turned one away, or the scanner stopped answering | `admin.decide_files` | **no** |
 | `account_recovery` | A recovery of an account was opened, agreed to, used, finished or ended in another way | none for the person whose account it is, `admin.recover_accounts` for the others | **no** |
 
 Every type is named by an entry in `routes/console.php` or raised by a command of its own, and
@@ -90,7 +93,7 @@ The hard part of an alerting system is the silence, not the noise.
 - **Business figures while the first sync is still running.** A half-filled mirror has orders
   without their invoices and stock without its thresholds, so `suppress_during_initial_sync`
   holds those types back until the connection's first full read has finished. The four
-  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event` — are evaluated
+  platform-health types — `sync_failing`, both `odoo_key_*`, `security_event`, `malware_scan` — are evaluated
   anyway: none of them reads a figure out of the mirror, and the first of them is the alert
   that says the mirror is not being filled.
 
@@ -158,6 +161,19 @@ level 2, to the people who can act on it (`escalates_to` in the catalogue; the o
 is the first one with a suffix, so it cannot be raised twice, and there is no level 3. A matter that
 was settled in the meantime is not escalated.
 
+Taking something on is not the end of it. A duty, a risk, a case, a letter, a piece of work, a
+registration and a date of a register are asked about again for as long as they are open: the morning
+after their day, once a week for a month, and every thirty days from then on (`LeadTime`). The question
+goes first to whoever has it, by the record or because they took the last one on. Where none of them can
+be told, it goes to everybody who may hear it. A question asked again is a notice of its own, so its
+silence climbs like that of any other. What ran out more than a year ago and was never told of stays in
+its register: an installation does not begin with its backlog.
+
+Whoever is given a duty, a task, a risk or a case, or is asked to step in, is told within the hour
+(`legal_work_given`), with the day it is wanted by. Of a risk or a case the notice says only that there
+is one, because what it is about can name anybody. Taking on the notice of a request to step in answers
+the request.
+
 ### Quiet hours
 
 Quiet hours suppress the *push*, not the record. The notification is written and is there in
@@ -165,9 +181,13 @@ the morning; `push_result` says `quiet_hours`. It is not queued for later either
 about something six hours old is noise, and the alert has already been delivered to the one
 place that always works.
 
-A recovery of an account is the exception. It is sent at any hour, by every channel that is
+A recovery of an account is an exception. It is sent at any hour, by every channel that is
 connected and past the daily cap, to the devices it has just signed out as well, because the person
 has to be able to stop it while it is going on (`urgent` in the catalogue).
+
+Serious harm from a product and a recall are the other one, because a law can count the time to report
+them in hours. The notice names the case and how serious it was said to be. The product, the country
+and the person are read on the page.
 
 ### The daily cap
 
@@ -350,6 +370,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | | `guardrail:advised:{entity}:risk-{id}`, `:obligation-{id}` | once for the breach confirmed last, however many operations go ahead over it |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
+| `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |
 | `account_recovery` | `account_recovery:{recovery}:{what happened}` | once for each thing that happened, and once for each link that is used |
 
 A unique index on `(user_id, dedupe_key)` enforces it in the database, so two runners racing

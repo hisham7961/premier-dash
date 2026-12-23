@@ -134,6 +134,10 @@ final readonly class DeadlineResolver
         ObligationPeriod $period,
         CarbonImmutable $asOf,
     ): Deadline {
+        if ($period->isSupposed()) {
+            return Deadline::none(FilingCycles::NO_FIRST_DAY);
+        }
+
         [$evidence, $gaps] = FactEvidence::gather(
             $entity,
             is_array($version->inputs) ? $version->inputs : [],

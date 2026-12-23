@@ -12,6 +12,9 @@ import { unavailableText } from './metric.js';
 /** The parts that are cut by country, in the order a reader is shown them. */
 export const MOVEMENTS = ['sales', 'received', 'paid'];
 
+/** Whom something was sold to. The last is everybody of whom Odoo does not say, on neither side. */
+export const CUSTOMERS = ['business', 'individual', 'not_known'];
+
 const PARTS = [...MOVEMENTS, 'own_entities'];
 
 export const partsOpen = (parts) => PARTS.filter((part) => parts[part]?.is_open);
@@ -48,10 +51,30 @@ export function stripOf(parts, lead, say) {
     ];
 }
 
-/** The records behind one line, out of the same books. */
-export function linkBehind(part, row, company) {
+/** What a line was added up from, counted. Of sales the invoices and the credit notes, which take money back and no sale. */
+export function countedIn(part, cell, { tn, locale }) {
+    const of = (what, count) => tn(`legal.crossBorder.dealing.${what}`, count);
+    if (part !== 'sales') return of(['received', 'paid'].includes(part) ? 'payments' : 'documents', cell.documents);
+
+    const credited = cell.documents - cell.invoices;
+
+    return formatList([cell.invoices > 0 || credited === 0 ? of('invoices', cell.invoices) : null, credited > 0 ? of('creditNotes', credited) : null], locale);
+}
+
+/**
+ * The records behind one line, out of the same books.
+ *
+ * @param {string} [customer] one of `CUSTOMERS`, where the line is of theirs alone
+ */
+export function linkBehind(part, row, company, customer) {
     const about = MOVEMENTS.includes(part)
-        ? { of: part === 'sales' ? 'sales' : 'payments', side: part === 'sales' ? undefined : part, country: row.country?.code ?? 'none' }
+        ? {
+            of: part === 'sales' ? 'sales' : 'payments',
+            side: part === 'sales' ? undefined : part,
+            country: row.isEverywhere ? undefined : row.country?.code ?? 'none',
+            state: row.state === undefined ? undefined : row.state ?? 'none',
+            customer,
+        }
         : { of: 'own_entities', side: part, other: row.entity.id };
 
     return { path: '/legal/cross-border/by-country/records', query: { ...about, ...(company ? { company } : {}) } };
@@ -67,9 +90,19 @@ export function missingAmounts(rows, { t, locale }) {
 }
 
 /** What a list of records is of, as its page is titled. */
-export function titleOf({ of, side, country }, entity, { t, locale }) {
+export function titleOf({ of, side, country, state, customer }, entity, { t, locale }) {
     if (of === 'own_entities') {
         return t(`legal.crossBorder.dealing.behind.${side === 'bought' ? 'bought' : 'sold'}`, { who: inLocale(entity, 'name', locale) ?? t('legal.shared.entity') });
+    }
+
+    if (state || customer) {
+        const what = t(customer ? `legal.crossBorder.dealing.soldTo.${customer}` : 'legal.crossBorder.dealing.sales');
+        const where = country && country !== 'none' ? countryName(country, locale) : null;
+
+        if (state === 'none') return t('legal.crossBorder.dealing.soldNoState', { what, where: where ?? t('legal.crossBorder.dealing.everywhere') });
+        if (state) return t('legal.crossBorder.dealing.soldIn', { what, where: formatList([state, where], locale) });
+
+        return where ? t('legal.crossBorder.dealing.soldIn', { what, where }) : country === 'none' ? t('legal.crossBorder.dealing.soldNowhere', { what }) : what;
     }
 
     const what = of === 'payments' && side === 'paid' ? 'paid' : of === 'payments' ? 'received' : 'sales';

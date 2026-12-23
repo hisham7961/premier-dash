@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Audit;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -329,6 +330,13 @@ final class HistoricalAudit
         // Each is `not_checked` with its own reason, and none of them is clean. The order is from
         // the cheapest question to the most expensive, so a sweep over a business with no companies
         // linked does not resolve rules forty times to discover the same thing forty times.
+
+        if ($companies === [] && OwnBooks::areKept($entity)) {
+            // Its books are here and say nothing of tax, which is what a period is examined for.
+            $unsaid = OwnBooks::doNotSay(OwnBooks::TAXES);
+
+            return $this->notChecked($row, (string) $unsaid->reason, ['en' => (string) $unsaid->detail, 'ar' => (string) $unsaid->detailAr]);
+        }
 
         if ($companies === []) {
             return $this->notChecked($row, Unavailable::NO_COMPANY_IN_SCOPE, [

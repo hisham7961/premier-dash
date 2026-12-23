@@ -6,15 +6,20 @@ namespace App\Domain\Sync;
 
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\CapabilityLadder;
+use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ReadOnlyRights;
 use App\Domain\Odoo\ServerIdentity;
+use App\Domain\Support\Redactor;
 use App\Jobs\RefreshOdooCapabilities;
 use App\Models\Company;
 use App\Models\OdooConnection;
 use App\Models\SyncJob;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * The test of one Odoo account: whom it asks, what is kept of the answer, and what is read behind it.
@@ -49,14 +54,16 @@ final readonly class AccountCheck
         $result = $ladder->signedIn() ? $provider->testConnection() : null;
         $now = CarbonImmutable::now();
 
-        $connection->forceFill([
+        // The demonstration data answers for no server, so an account it answered for was not asked.
+        $connection->forceFill($demo ? AccountHealth::NOT_ASKED : [
             'health_state' => match (true) {
-                $result === null => 'failing',
-                $ladder->verified() => 'healthy',
-                default => 'degraded',
+                $result === null => AccountHealth::FAILING,
+                $ladder->verified() => AccountHealth::HEALTHY,
+                default => AccountHealth::DEGRADED,
             },
             'last_health_check_at' => $now,
             'last_error' => $result === null ? mb_substr((string) $ladder->said(), 0, 1000) : null,
+            'last_error_code' => $result === null ? $ladder->category() : null,
             ...($result === null ? [] : ['consecutive_failures' => 0]),
         ]);
 
@@ -91,10 +98,51 @@ final readonly class AccountCheck
             $connection->version_info = $result;
         }
 
-        if ($ladder->stateOf(CapabilityLadder::REACHABLE) === CapabilityLadder::PASSED || $connection->capability_ladder === null) {
+        $answered = $ladder->stateOf(CapabilityLadder::REACHABLE) === CapabilityLadder::PASSED;
+
+        if ($answered || $connection->capability_ladder === null) {
             $connection->capability_ladder = $ladder->toArray();
             $connection->capabilities_checked_at = $now;
         }
+
+        // Somebody has to put this right, and until then the account is read no further than a new one.
+        if ($answered && $result === null && SyncFailure::isPermanent($ladder->category())) {
+            $connection->carried_over_at = null;
+        }
+    }
+
+    /**
+     * Ask an account that was being read before an upgrade what a new one answers before it is read.
+     *
+     * The cycle that is about to read it does this, so nobody has to press anything after an upgrade.
+     * What cannot be asked today is asked again with a later cycle, and until then the account is read
+     * as it was. Once its server has said what its user may do there is nothing left to ask.
+     *
+     * @return bool whether it was asked just now
+     */
+    public function askAfterAnUpgrade(OdooConnection $connection): bool
+    {
+        // One question in a quarter of an hour, also where the server does not answer: the cycle comes
+        // by every minute.
+        if ($connection->carried_over_at === null
+            || self::progress($connection) === self::DONE
+            || ! Cache::add('odoo:asked-after-an-upgrade:'.$connection->id, true, CarbonImmutable::now()->addMinutes(self::MINUTES_TO_READ))) {
+            return false;
+        }
+
+        try {
+            $this->run($connection);
+        } catch (Throwable $e) {
+            // That it could not be asked is no reason to stop reading it.
+            Log::channel('odoo')->warning('account.not_asked_after_an_upgrade', [
+                'connection_id' => $connection->id,
+                'error' => Redactor::string($e->getMessage()),
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -145,12 +193,17 @@ final readonly class AccountCheck
             'capability_ladder' => null,
             'capabilities_checked_at' => null,
             'server_capabilities' => null,
-            'health_state' => 'unknown',
+            // What was read before an upgrade was read with what has just been changed.
+            'carried_over_at' => null,
+            ...AccountHealth::NOT_ASKED,
             ...($anotherServer ? ['version_info' => null, 'server_series' => null, 'server_major' => null, 'server_detected_at' => null] : []),
         ]);
 
         // The field map was the old one's, and what a user may see of a record is that user's own.
         CapabilityDiscovery::invalidate($connection);
+
+        // So was the pause: whatever went wrong until now went wrong with what has just been changed.
+        CircuitBreaker::of($connection)->reset();
     }
 
     /** Whether anything has come across from this account: a job that wrote, and not one that merely ended. */

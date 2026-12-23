@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import BankRequests from './BankRequests.vue';
 import BooksSection from './BooksSection.vue';
 import FactSection from './FactSection.vue';
+import MonthsSection from './MonthsSection.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDateRange } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -24,15 +25,21 @@ const says = computed(() => {
         ? t('legal.record.yearNow', { name: meta.today.name, span: formatDateRange(meta.today.from, meta.today.to, locale.value) })
         : textOf(meta, locale.value);
 });
+/** What is on record about the places it answers to, beside its own year and not in place of it. */
+const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).map((year) => ({ id: year.id, says: textOf(year, locale.value) })));
 </script>
 
 <template>
-  <FactSection kind="fiscal_period"><p v-if="says" class="year">{{ isolateFigures(says) }}</p></FactSection>
+  <FactSection kind="fiscal_period">
+    <p v-if="says" class="year">{{ isolateFigures(says) }}</p>
+    <p v-for="year in there" :key="year.id" class="year">{{ year.says }}</p>
+  </FactSection>
   <FactSection kind="tax_classification" />
   <FactSection kind="tax_residency" />
   <FactSection kind="bank_account" />
   <BankRequests />
   <FactSection kind="accounting_source" />
+  <MonthsSection v-if="may.money" />
   <BooksSection v-if="may.money" />
 </template>
 

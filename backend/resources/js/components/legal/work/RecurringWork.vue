@@ -9,6 +9,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
+import WorkOn from './WorkOn.vue';
 import { legalWork as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -105,6 +106,7 @@ async function remove() {
             <p>{{ isolateFigures(lineFor(row)) }}</p>
             <p v-if="row.detail" class="round__quiet"><bdi>{{ row.detail }}</bdi></p>
             <p v-if="lastOf(row)" class="round__quiet">{{ isolateFigures(lastOf(row)) }}</p>
+            <WorkOn v-if="row.work" :work="[row.work]" bare @changed="list.load()" />
           </div>
           <p v-if="row.enabled && row.next_on" class="round__next">{{ isolateFigures(t('legal.inbox.recurring.next', { date: formatDate(row.next_on, locale) })) }}</p>
           <StatusChip v-else-if="!row.enabled" tone="neutral" :label="t('legal.inbox.recurring.off')" />

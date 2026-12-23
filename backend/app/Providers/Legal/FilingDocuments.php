@@ -142,9 +142,10 @@ final class FilingDocuments
         $content = $this->contents->of($filing);
         $refused = FilingSheet::refusals($content);
         $facts = [];
+        $leftOut = [];
 
         if ($refused === [] && $tagged) {
-            [$facts, $refused] = InstanceFacts::of($filing, $content, $taxonomy);
+            [$facts, $refused, $leftOut] = InstanceFacts::of($filing, $content, $taxonomy);
             $refused = $refused === [] && $facts === [] ? FilingWords::say(['nothing_to_report']) : $refused;
         }
 
@@ -152,9 +153,9 @@ final class FilingDocuments
             return [null, $refused];
         }
 
-        $export = $this->write($filing, $content, $format, $tagged ? $taxonomy : null, $facts, $locale, $by);
+        $export = $this->write($filing, $content, $format, $tagged ? $taxonomy : null, $facts, $leftOut, $locale, $by);
 
-        return [$this->keep($filing, $content, $export, $tagged ? $taxonomy : null, $locale, $by), []];
+        return [$this->keep($filing, $content, $export, $tagged ? $taxonomy : null, $leftOut, $locale, $by), []];
     }
 
     public function recordDownload(LegalFilingArtifact $document, User $by): void
@@ -167,13 +168,17 @@ final class FilingDocuments
         ], actor: $by, companyId: (int) $document->company_id);
     }
 
-    /** @param  list<array<string, mixed>>  $facts */
+    /**
+     * @param  list<array<string, mixed>>  $facts
+     * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut  the lines a document in a taxonomy does not report
+     */
     private function write(
         LegalFiling $filing,
         FilingContent $content,
         string $format,
         ?LegalTaxonomy $taxonomy,
         array $facts,
+        array $leftOut,
         string $locale,
         User $by,
     ): ReportExport {
@@ -199,14 +204,14 @@ final class FilingDocuments
                 'rules' => PackVersions::named(PackVersions::behind($content->ruleVersionIds)),
                 'taxonomy' => $taxonomy === null ? null : $taxonomy->named()[$arabic ? 'ar' : 'en'],
             ]),
-            static function () use ($filing, $content, $format, $taxonomy, $facts, $arabic, $locale): array {
+            static function () use ($filing, $content, $format, $taxonomy, $facts, $leftOut, $arabic, $locale): array {
                 $sheet = FilingSheet::of($filing, $content, $locale, $taxonomy);
                 $built = [
                     'title' => $sheet['title'],
                     'class' => ArtifactClass::DRAFT,
                     'headers' => $sheet['headers'],
                     'types' => $sheet['types'],
-                    'notes' => $sheet['notes'],
+                    'notes' => [...$sheet['notes'], ...InstanceFacts::said($leftOut, $arabic)],
                     'rows' => self::each($sheet['rows']),
                 ];
 
@@ -240,19 +245,24 @@ final class FilingDocuments
                         currency: $fact['currency'],
                         decimals: $fact['decimals'],
                         sign: $fact['sign'],
+                        members: $fact['members'],
                     ), $facts),
                 )];
             },
         );
     }
 
-    /** Record what was made, from what, and what was found when it was checked. */
-    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, ?LegalTaxonomy $taxonomy, string $locale, User $by): LegalFilingArtifact
+    /**
+     * Record what was made, from what, and what was found when it was checked.
+     *
+     * @param  list<array{key: string, label: string, label_ar: string, why: string, why_ar: string}>  $leftOut
+     */
+    private function keep(LegalFiling $filing, FilingContent $content, ReportExport $export, ?LegalTaxonomy $taxonomy, array $leftOut, string $locale, User $by): LegalFilingArtifact
     {
         $this->runner->hold($export, ReportExport::HELD_FOR_FILING);
         $bytes = (string) $export->file()?->contents();
 
-        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $locale, $by, $bytes): LegalFilingArtifact {
+        return DB::transaction(function () use ($filing, $content, $export, $taxonomy, $leftOut, $locale, $by, $bytes): LegalFilingArtifact {
             $document = LegalFilingArtifact::query()->create([
                 'legal_filing_id' => $filing->id,
                 'legal_entity_id' => $filing->legal_entity_id,
@@ -271,6 +281,7 @@ final class FilingDocuments
                         : FilingChecks::ofInstance($bytes, (string) $export->format, $taxonomy, $this->validator)),
                     // Whether it was held against something of the authority's own, or something made up to try the software.
                     'invented' => $taxonomy?->isInvented() === true || $filing->form?->isInvented() === true,
+                    'left_out' => $leftOut,
                 ],
                 'made_from' => [
                     'kind' => $content->kind,

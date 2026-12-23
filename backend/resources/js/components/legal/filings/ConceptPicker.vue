@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Choosing what a figure is called, from the names the taxonomy's own files declare. Only a name
- * that can hold a value of this kind is offered.
+ * Choosing what a figure is called, from the names the taxonomy's own files declare. The server
+ * offers only those that take a value of its kind, for the kind of period it is of.
  */
 import { computed, ref, useId, watch } from 'vue';
 import ResourceState from '../../ResourceState.vue';
@@ -14,8 +14,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     taxonomy: { type: Number, required: true },
-    /** Whether what is being named is an amount. */
-    money: { type: Boolean, required: true },
+    /** What is being named, as the vocabulary names it. */
+    figure: { type: String, required: true },
 });
 /** `{ namespace, name, holds, period_type, unit }`, or null. */
 const chosen = defineModel({ type: Object, default: null });
@@ -24,12 +24,12 @@ const { t, locale } = useI18n();
 const group = useId();
 const search = ref('');
 
-const found = useResource((signal) => api.concepts(props.taxonomy, search.value, signal), { immediate: true });
+const found = useResource((signal) => api.concepts(props.taxonomy, { search: search.value, figure: props.figure }, signal), { immediate: true });
 watch(search, () => found.load());
 
-const offered = computed(() => (found.data.value?.data ?? []).filter(({ holds }) => (holds === 'monetary') === props.money));
+const offered = computed(() => found.data.value?.data ?? []);
 const count = (n) => formatNumber(n, { locale: locale.value });
-/** The server lists the first hundred it finds, whatever they hold. */
+/** The server lists the first hundred it finds. */
 const more = computed(() => {
     const { data = [], meta } = found.data.value ?? {};
 

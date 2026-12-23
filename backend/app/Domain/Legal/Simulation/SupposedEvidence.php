@@ -308,7 +308,7 @@ final class SupposedEvidence
      */
     public static function asSupplied(array $spec): array
     {
-        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key']);
+        unset($spec['fact_key'], $spec['derived_key'], $spec['sale_key'], $spec['record_key'], $spec['country'], $spec['state']);
 
         return [...$spec, 'source' => RuleInputs::FROM_SUPPLIED];
     }

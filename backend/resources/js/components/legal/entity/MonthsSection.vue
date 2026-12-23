@@ -1,0 +1,200 @@
+<script setup>
+/*
+ * The books of a company that is not on Odoo, a month at a time: what came in, what went out, and
+ * the months nobody has said anything about.
+ *
+ * An entry is typed here one at a time. A month in which nothing happened has none, so that can be
+ * said too: until somebody does, no figure takes it for nought.
+ */
+import { computed, reactive, ref } from 'vue';
+import FactList from '../FactList.vue';
+import MonthEntries from './MonthEntries.vue';
+import OpeningRows from '../OpeningRows.vue';
+import PageSection from '../../PageSection.vue';
+import ResourceState from '../../ResourceState.vue';
+import UiButton from '../../UiButton.vue';
+import UiSelect from '../../UiSelect.vue';
+import { currencyOptions } from '../../../lib/entityForms.js';
+import { entityRecord as api } from '../../../api/endpoints.js';
+import { formatBucket, formatDate } from '../../../lib/format.js';
+import { formatDecimal } from '../../../lib/money.js';
+import { inLanguage, nameIn, today } from '../../../lib/legalRisk.js';
+import { isAvailable, unavailableText } from '../../../lib/metric.js';
+import { nameOf } from '../../../lib/entityWords.js';
+import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const { entityId, company, may, dialog, paper, changed } = useEntityRecord();
+const year = ref(null);
+const months = useAbout((entity, signal) => api.bookMonths(entity, year.value ? { year: year.value } : {}, signal), () => year.value);
+const meta = computed(() => months.data.value?.meta ?? null);
+/** A company read from Odoo has nothing to keep here, unless entries of its own were booked before. */
+const shows = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.accounts.length > 0);
+
+const TONES = { booked: 'positive', quiet: 'neutral', running: 'info', unknown: 'warning' };
+const named = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
+const inWords = (metric) => `${formatDecimal(metric.value, { decimals: metric.decimals, locale: locale.value })} ${metric.currency}`;
+/** What came in and what went out, or why neither can be added up. */
+function came({ income, expenses }) {
+    if (!income) return null;
+    const lacks = [income, expenses].find((metric) => !isAvailable(metric));
+
+    return lacks ? unavailableText(lacks, t, locale.value) : t('legal.books.months.came', { income: inWords(income), expenses: inWords(expenses) });
+}
+const quietIn = (month) => meta.value.quiet.find(({ from, to }) => from.slice(0, 7) <= month && month <= to.slice(0, 7));
+const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
+    key: one.month, month: one,
+    name: named(one.month), about: came(one),
+    state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
+    quiet: one.state === 'quiet' ? quietIn(one.month) : null,
+})));
+
+/** A month is asked for when it is first opened. */
+const opened = reactive(new Set());
+
+const factsOf = (word) => [
+    { key: 'by', label: t('legal.books.months.saidBy'), value: t('legal.record.byOn', { who: nameIn(word.said_by), on: formatDate(word.said_at, locale.value) }), sentence: true },
+    { key: 'source', label: t('legal.record.source'), value: word.source_note },
+    { key: 'paper', label: t('legal.record.paper'), value: word.document ? (word.document.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, word.document.title, word.document.title_ar)) : null },
+];
+
+/* ── One entry ───────────────────────────────────────────────────────────────────────── */
+
+const SIDES = ['debit', 'credit'];
+const ANOTHER = 'another';
+const keyOf = ({ code, name, type }) => JSON.stringify([code, name, type]);
+
+/** The accounts anything was booked to, and a new one. The first entry of all names both. */
+function accountBoxes(side) {
+    const used = meta.value.accounts;
+    const isNew = (values) => used.length === 0 || values[`${side}_account`] === ANOTHER;
+
+    return [
+        ...(used.length === 0 ? [] : [{
+            key: `${side}_account`, type: 'choice', label: t(`legal.books.entry.${side}`), hint: t(`legal.books.entry.${side}Hint`), required: true, wide: true,
+            options: [
+                ...used.map((one) => ({ value: keyOf(one), label: t('legal.books.entry.account', { name: [one.code, one.name].filter(Boolean).join(' '), kind: nameOf(one.type_name, locale.value) }) })),
+                { value: ANOTHER, label: t('legal.books.entry.another') },
+            ],
+        }]),
+        { key: `${side}_name`, type: 'text', label: t(`legal.books.entry.${side}Name`), hint: used.length === 0 ? t(`legal.books.entry.${side}Hint`) : null, required: true, wide: true, when: isNew },
+        { key: `${side}_type`, type: 'choice', label: t('legal.books.entry.kind'), required: true, options: meta.value.account_types.map((one) => ({ value: one.key, label: nameOf(one, locale.value) })), when: isNew },
+        { key: `${side}_code`, type: 'text', label: t('legal.books.entry.code'), when: isNew },
+    ];
+}
+
+/** What was picked, as the server takes it: the account's own name, kind and number. */
+function withAccounts(sent) {
+    const body = { ...sent };
+
+    for (const side of SIDES) {
+        const picked = body[`${side}_account`];
+        delete body[`${side}_account`];
+        if (!picked || picked === ANOTHER) continue;
+        const [code, name, type] = JSON.parse(picked);
+        // An account a file knew by its number alone is named by it.
+        Object.assign(body, { [`${side}_name`]: name ?? code, [`${side}_type`]: type, ...(code ? { [`${side}_code`]: code } : {}) });
+    }
+
+    return body;
+}
+
+function add(month = null) {
+    const isThere = ref(false);
+    const start = month === null || today().startsWith(month) ? today() : `${month}-01`;
+
+    dialog.ask({
+        title: t('legal.books.entry.add'), body: t('legal.books.entry.addBody'), action: t('legal.books.entry.book'), size: 'lg', said: t('legal.books.entry.booked'),
+        fields: [
+            { key: 'entry_date', type: 'date', label: t('legal.shared.date'), start, required: true },
+            { key: 'amount', type: 'money', label: t('legal.books.entry.amount'), currency: 'currency', startCurrency: meta.value.currency ?? company.value?.functional_currency ?? '', required: true },
+            ...SIDES.flatMap(accountBoxes),
+            { key: 'description', type: 'text', label: t('legal.books.entry.what'), wide: true },
+            { key: 'reference', type: 'text', label: t('legal.books.entry.number') },
+            paper(),
+            { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.books.entry.sourceHint'), wide: true },
+            // Asked only once the server has said that the same entry is already there.
+            { key: 'again', type: 'yes_no', label: t('legal.books.entry.again'), wide: true, when: () => isThere.value },
+        ],
+        send: async (sent) => {
+            try {
+                return await api.bookEntry(entityId.value, withAccounts(sent));
+            } catch (error) {
+                isThere.value = isThere.value || (error?.payload?.problems ?? []).includes('already_here:again');
+                throw error;
+            }
+        },
+        after: ({ data }) => {
+            year.value = Number(data.date.slice(0, 4));
+            opened.add(data.date.slice(0, 7));
+            changed();
+        },
+    });
+}
+
+const reverse = (entry) => dialog.ask({
+    title: t('legal.books.entry.reverse'), body: t('legal.books.entry.reverseBody'), action: t('legal.books.entry.reverse'), danger: true, said: t('legal.books.entry.reversed'),
+    fields: [
+        { key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true },
+        { key: 'entry_date', type: 'date', label: t('legal.shared.date'), hint: t('legal.books.entry.reverseDay'), start: entry.date, required: true },
+        paper(),
+    ],
+    send: (sent) => api.reverseEntry(entityId.value, entry.id, sent),
+});
+
+/* ── A month in which nothing was booked ─────────────────────────────────────────────── */
+
+const silent = computed(() => (months.data.value?.data ?? []).filter(({ state }) => state === 'unknown').map(({ month }) => ({ value: month, label: named(month) })).reverse());
+const sayQuiet = (month = '') => dialog.ask({
+    title: t('legal.books.months.quiet'), body: t('legal.books.months.quietBody'), action: t('legal.books.months.quiet'), said: t('legal.books.months.quietSaid'),
+    fields: [
+        { key: 'from', type: 'choice', label: t('legal.books.months.first'), start: month, required: true, options: silent.value },
+        { key: 'until', type: 'choice', label: t('legal.books.months.last'), hint: t('legal.books.months.lastHint'), options: ({ from }) => silent.value.filter(({ value }) => value >= from) },
+        paper(),
+        { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.books.entry.sourceHint'), wide: true },
+    ],
+    send: (sent) => api.nothingBooked(entityId.value, sent),
+});
+const takeBack = (word) => dialog.ask({
+    title: t('legal.books.months.takeBack'), body: t('legal.books.months.takeBackBody'), action: t('legal.books.months.takeBack'), danger: true,
+    fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
+    send: (sent) => api.closeBooks(entityId.value, word.id, sent),
+});
+</script>
+
+<template>
+  <PageSection v-if="shows" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
+    <template v-if="may.write && meta" #actions>
+      <UiButton size="sm" @click="add()">{{ t('legal.books.entry.add') }}</UiButton>
+    </template>
+    <ResourceState :resource="months" :rows="4">
+      <label v-if="meta.years.length > 1" class="months__year">
+        <span>{{ t('legal.books.months.year') }}</span>
+        <UiSelect :model-value="meta.year" :options="meta.years.map((one) => ({ value: one, label: String(one) }))" @update:model-value="year = Number($event)" />
+      </label>
+      <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows" @opened="opened.add($event.key)">
+        <MonthEntries v-if="row.month.state === 'booked' && opened.has(row.key)" :month="row.key" @reverse="reverse" />
+        <template v-else-if="row.quiet">
+          <FactList :facts="factsOf(row.quiet)" />
+          <div v-if="may.write" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.quiet)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
+        </template>
+        <template v-else-if="row.month.state !== 'booked'">
+          <p class="months__why">{{ t(`legal.books.months.why.${row.month.state}`) }}</p>
+          <div v-if="may.write" class="months__acts">
+            <UiButton size="sm" @click="add(row.key)">{{ t('legal.books.entry.add') }}</UiButton>
+            <UiButton v-if="row.month.state === 'unknown'" size="sm" variant="ghost" @click="sayQuiet(row.key)">{{ t('legal.books.months.quiet') }}</UiButton>
+          </div>
+        </template>
+      </OpeningRows>
+      <p v-else class="months__none">{{ t('legal.books.months.none') }}</p>
+    </ResourceState>
+  </PageSection>
+</template>
+
+<style scoped>
+.months__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: 10px; margin-block-end: 10px; font-size: 13.5px; color: var(--text-muted); justify-content: start; }
+.months__why { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.months__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.months__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

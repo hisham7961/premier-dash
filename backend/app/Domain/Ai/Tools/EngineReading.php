@@ -66,7 +66,7 @@ final class EngineReading
      */
     public const NOT_AN_IDENTITY = [
         'account', 'billing_cycle', 'category', 'city', 'connection', 'country', 'currency',
-        'delivery_status', 'document_type', 'expense_category', 'expiry_window',
+        'customer_kind', 'customer_state', 'delivery_status', 'document_type', 'expense_category', 'expiry_window',
         'fiscal_position', 'invoice_status', 'order_status', 'payment_journal',
         'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location',
         'subscription_plan', 'subscription_state', 'supplier_country', 'tax', 'tax_category', 'tax_classification',

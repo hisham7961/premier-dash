@@ -113,12 +113,26 @@ class CompanyRepository {
   Future<Json> fileNeeds(String holds) => _data(_api.get(_fileOf(holds)));
 
   /// Every row of the file, as the record it would become or with what is wrong with it. Nothing of
-  /// it is kept.
-  Future<Json> lookAtFile(String holds, ChosenFile file) => _upload('${_fileOf(holds)}/look', file);
+  /// it is kept. [columns] is what was said of those whose heading does not tell what they are, by
+  /// the letter above each.
+  Future<Json> lookAtFile(
+    String holds,
+    ChosenFile file, [
+    Map<String, String> columns = const {},
+  ]) => _upload('${_fileOf(holds)}/look', file, _byLetter(columns));
 
-  /// Takes in the file that was looked at. The digest says that it is still the same one.
-  Future<Json> takeFile(String holds, ChosenFile file, String digest) =>
-      _upload(_fileOf(holds), file, {'file_sha256': digest});
+  /// Takes in the file that was looked at, read as it was then. The digest says that it is still the
+  /// same one.
+  Future<Json> takeFile(
+    String holds,
+    ChosenFile file,
+    String digest, [
+    Map<String, String> columns = const {},
+  ]) => _upload(_fileOf(holds), file, {'file_sha256': digest, ..._byLetter(columns)});
+
+  Json _byLetter(Map<String, String> columns) => {
+    for (final MapEntry(key: letter, value: holds) in columns.entries) 'columns[$letter]': holds,
+  };
 
   // ─── Its own books ───
 
@@ -136,6 +150,24 @@ class CompanyRepository {
   /// Puts away a file nobody accepted, or takes one back that was.
   Future<Json> closeBooks(int id, {String? reason}) =>
       _data(_api.post('$_company/books/$id/close', body: {'reason': ?reason}));
+
+  /// One year of its own books, month by month, and the accounts anything was booked to.
+  Future<Json> bookMonths({int? year}) =>
+      _api.get('$_company/books/months', query: {'year': ?year});
+
+  /// What was booked in one month, written `2026-03`: entries somebody typed, and lines from files.
+  Future<Json> bookedIn(String month) =>
+      _data(_api.get('$_company/books/entries', query: {'month': month}));
+
+  /// Books one entry. It counts at once, and only [reverseEntry] undoes it.
+  Future<Json> bookEntry(Json said) => _data(_api.post('$_company/books/entries', body: said));
+
+  Future<Json> reverseEntry(int id, Json said) =>
+      _data(_api.post('$_company/books/entries/$id/reverse', body: said));
+
+  /// Says that nothing was booked in some months, so that they are nought and no longer unknown.
+  Future<Json> nothingBooked(Json said) =>
+      _data(_api.post('$_company/books/quiet-months', body: said));
 
   // ─── What is written ───
 

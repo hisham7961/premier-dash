@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Models\AuditLog;
+use App\Models\LegalAccountingEntry;
+use App\Models\LegalAccountingImport;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RecordsALegalEntity;
+use Tests\TestCase;
+
+/**
+ * An entry typed one at a time into the books of a company that is not on Odoo: it counts at once,
+ * nobody changes it, and a mistake is undone by a second entry that says why.
+ */
+final class TypedEntriesTest extends TestCase
+{
+    use RecordsALegalEntity;
+    use RefreshDatabase;
+
+    private const SALE = [
+        'entry_date' => '2026-02-03', 'amount' => '1250.50', 'description' => 'Consulting', 'source_note' => 'Receipt 12',
+        'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Fees', 'credit_type' => 'income', 'credit_code' => '4000',
+    ];
+
+    private LegalEntity $entity;
+
+    private LegalEntity $second;
+
+    private User $clerk;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        CarbonImmutable::setTestNow('2026-06-20 10:00:00');
+        $this->seedPermissions();
+        $this->entity = $this->entityOf(null, ['name' => 'Example Consulting', 'formation_date' => '2026-01-10']);
+        $this->second = $this->entityOf(null, ['name' => 'Example Components']);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->second);
+    }
+
+    #[Test]
+    public function an_entry_counts_at_once_and_a_second_one_undoes_it(): void
+    {
+        $entry = $this->book(self::SALE)->assertCreated()->json('data');
+        $this->assertSame(['1250.5000', 'AED', 'Bank', '4000', true], [$entry['amount'], $entry['currency'], $entry['debit']['name'], $entry['credit']['code'], $entry['may_be_reversed']]);
+        $this->assertSame(['booked', '1250.50', '0.00'], $this->february());
+
+        $reverse = $this->entityUrl($this->entity, 'books/entries/'.$entry['id'].'/reverse');
+        $this->actingAs($this->clerk)->postJson($reverse)->assertUnprocessable()->assertJsonPath('problems', ['missing:reason']);
+        $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'x', 'entry_date' => '2026-02-02'])->assertUnprocessable()->assertJsonPath('problems', ['before_the_entry:entry_date']);
+        $undone = $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'The customer never paid'])->assertCreated()->json('data');
+
+        $this->assertSame(['Fees', 'Bank', $entry['id']], [$undone['debit']['name'], $undone['credit']['name'], $undone['reverses']['id']]);
+        $this->assertSame(['booked', '0.00', '0.00'], $this->february());
+        // Once, and never the reversal itself. Both stay to be read.
+        $this->actingAs($this->clerk)->postJson($reverse, ['reason' => 'Again'])->assertUnprocessable()->assertJsonPath('problems', ['already_reversed:import']);
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries/'.$undone['id'].'/reverse'), ['reason' => 'x'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['a_reversal_stays:import']);
+        $this->assertSame([$undone['id'], $entry['id']], array_column($this->reading('books/entries', 'month=2026-02')->json('data.entries'), 'id'));
+
+        // Taking it away is not a way round that, on the route of the files or in the database.
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$entry['id'].'/close'), ['reason' => 'x'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['a_typed_entry_is_reversed:import']);
+
+        foreach (['update' => ['debit' => '9'], 'delete' => null] as $act => $with) {
+            try {
+                DB::transaction(static fn () => DB::table('legal_accounting_entries')->where('legal_accounting_import_id', $entry['id'])->{$act}(...($with === null ? [] : [$with])));
+                $this->fail('a booked line took an '.$act);
+            } catch (QueryException $refusal) {
+                $this->assertStringContainsString('stays as it was booked', $refusal->getMessage());
+            }
+        }
+    }
+
+    #[Test]
+    public function an_entry_that_does_not_stand_up_is_refused_with_every_reason(): void
+    {
+        $this->book([])->assertUnprocessable()->assertJsonPath('problems', [
+            'missing:entry_date', 'missing:amount', 'say_what_it_rests_on:source_note',
+            'missing:debit_name', 'missing:debit_type', 'missing:credit_name', 'missing:credit_type',
+        ]);
+        $this->book(['entry_date' => '2026-06-21', 'amount' => '1.255'] + self::SALE)->assertUnprocessable()
+            ->assertJsonPath('problems', ['not_here_yet:entry_date', 'more_decimals_than_the_currency_has:amount']);
+        $this->book(['credit_name' => 'BANK', 'credit_type' => 'asset', 'credit_code' => null] + self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['same_account_twice:credit_name']);
+
+        $this->book(self::SALE)->assertCreated();
+        // One account is of one kind, and one receipt is most often one entry.
+        $this->book(['amount' => '5', 'credit_type' => 'liability'] + self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['this_account_is_of_another_kind:credit_type']);
+        $this->book(self::SALE)->assertUnprocessable()->assertJsonPath('problems', ['already_here:again']);
+        $this->book(['again' => true] + self::SALE)->assertCreated();
+
+        // A paper of another company is not one this can rest on, and is not said to exist.
+        $theirs = $this->paperOf($this->second, 'bank_document', 'Statement');
+        $this->book(['amount' => '7', 'source_note' => null, 'evidence_document_id' => $theirs->id] + self::SALE)
+            ->assertUnprocessable()->assertJsonPath('problems', ['unknown:evidence_document_id']);
+    }
+
+    #[Test]
+    public function books_are_written_by_whoever_may_and_never_across_companies(): void
+    {
+        $id = $this->book(self::SALE)->assertCreated()->json('data.id');
+
+        $reader = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->entity);
+        $this->actingAs($reader)->getJson($this->entityUrl($this->entity, 'books/months'))->assertOk();
+        $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertForbidden();
+        $this->actingAs($reader)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => '2026-03', 'source_note' => 'x'])->assertForbidden();
+
+        $noMoney = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], $this->entity);
+        $this->actingAs($noMoney)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertForbidden();
+
+        // Under the address of another company the entry is not there, and nothing of it is said.
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->second, 'books/entries/'.$id.'/reverse'), ['reason' => 'x'])->assertNotFound();
+        $this->assertSame([], $this->actingAs($this->clerk)->getJson($this->entityUrl($this->second, 'books/entries', 'month=2026-02'))->json('data.entries'));
+        $stranger = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->second);
+        $this->actingAs($stranger)->postJson($this->entityUrl($this->entity, 'books/entries'), self::SALE)->assertNotFound();
+        $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->count());
+
+        // The trail says that it was booked. What was booked is said in the books.
+        $trail = AuditLog::query()->where('action', 'legal.books.entry_typed')->sole();
+        $this->assertSame((int) $this->entity->id, (int) $trail->legal_entity_id);
+        $this->assertStringNotContainsString('1250', $trail->toJson());
+        $this->assertStringNotContainsString('Consulting', $trail->toJson());
+    }
+
+    #[Test]
+    public function a_month_is_nought_only_once_somebody_has_said_so(): void
+    {
+        $this->book(self::SALE)->assertCreated();
+        $this->assertSame(['2026-06' => 'running', '2026-05' => 'unknown', '2026-04' => 'unknown', '2026-03' => 'unknown', '2026-02' => 'booked', '2026-01' => 'unknown'], $this->states());
+
+        $say = fn (array $said): TestResponse => $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), $said);
+        $say(['from' => '2026-03'])->assertUnprocessable()->assertJsonPath('problems', ['say_what_it_rests_on:source_note']);
+        $say(['from' => '2026-02', 'until' => '2026-03', 'source_note' => 'x'])->assertUnprocessable()->assertJsonPath('problems', ['something_was_booked_then:from']);
+        $say(['from' => '2026-05', 'until' => '2026-06', 'source_note' => 'x'])->assertUnprocessable()->assertJsonPath('problems', ['that_month_is_not_over:until']);
+
+        $word = $say(['from' => '2026-03', 'until' => '2026-05', 'source_note' => 'The shop was closed'])->assertCreated()->json('data.id');
+        $this->assertSame(['quiet', 'quiet', 'quiet'], array_values(array_intersect_key($this->states(), ['2026-05' => 1, '2026-04' => 1, '2026-03' => 1])));
+
+        // An entry that turns up later is what happened, and the word gives way to it.
+        $this->book(['entry_date' => '2026-04-02', 'amount' => '10'] + self::SALE)->assertCreated();
+        $this->assertSame('booked', $this->states()['2026-04']);
+
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/'.$word.'/close'), ['reason' => 'It was open in May'])->assertOk();
+        $this->assertSame(['unknown', 'booked', 'unknown'], array_values(array_intersect_key($this->states(), ['2026-05' => 1, '2026-04' => 1, '2026-03' => 1])));
+    }
+
+    /** The same receipt can be typed and stand in the accountant's file as well. Nobody finds that out for the reader. */
+    #[Test]
+    public function a_file_over_days_with_typed_entries_says_how_many_there_are(): void
+    {
+        $this->factOn($this->entity, 'accounting_source', ['label' => 'Example ledger', 'kind' => 'import']);
+        $this->book(self::SALE)->assertCreated();
+        $file = "Date,Reference,Account code,Account name,Account type,Description,Debit,Credit,Currency\n2026-02-01,A,1100,Bank account,asset,x,5,,AED\n2026-02-28,A,4000,Fees,income,x,,5,AED\n";
+
+        $read = $this->actingAs($this->clerk)->post($this->entityUrl($this->entity, 'books'), ['file' => UploadedFile::fake()->createWithContent('books.csv', $file)], ['Accept' => 'application/json'])->assertCreated();
+        $read->assertJsonPath('data.typed_entries', 1);
+        $this->assertSame(2, LegalAccountingEntry::query()->withoutGlobalScopes()->accepted()->count());
+    }
+
+    /** @param  array<string, mixed>  $said */
+    private function book(array $said): TestResponse
+    {
+        return $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/entries'), $said);
+    }
+
+    private function reading(string $path, string $query = ''): TestResponse
+    {
+        return $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, $path, $query))->assertOk();
+    }
+
+    /** @return array{0: string, 1: ?string, 2: ?string} */
+    private function february(): array
+    {
+        $month = collect($this->reading('books/months')->json('data'))->firstWhere('month', '2026-02');
+
+        return [$month['state'], $month['income']['value'], $month['expenses']['value']];
+    }
+
+    /** @return array<string, string> */
+    private function states(): array
+    {
+        return array_column($this->reading('books/months')->json('data'), 'state', 'month');
+    }
+}

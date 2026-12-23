@@ -207,9 +207,9 @@ final class CorrespondenceVocabulary
     /**
      * The letter gives a period and no date came of it.
      *
-     * The day it runs from is not recorded, or it is counted in working days and this platform does
-     * not hold the authority's holidays. There is a deadline and nobody has worked it out, which is
-     * neither "states none" nor "not read".
+     * The day it runs from is not recorded, or it is counted in working days and the weekend or a year's
+     * holidays of the letter's place are not on record. There is a deadline and nobody has worked it out,
+     * which is neither "states none" nor "not read".
      */
     public const DEADLINE_NOT_COUNTED = 'period_not_counted';
 

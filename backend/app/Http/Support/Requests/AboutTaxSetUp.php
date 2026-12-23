@@ -19,7 +19,8 @@ final class AboutTaxSetUp implements SaysWhatIsAsked
 {
     /** What of a registration is said, in the order it is read. */
     private const OF_A_REGISTRATION = [
-        'status', 'number', 'jurisdiction_id', 'authority_id', 'registered_on', 'effective_from', 'effective_to', 'filing_period_days', 'group_registration', 'notes',
+        'status', 'number', 'jurisdiction_id', 'authority_id', 'registered_on', 'effective_from', 'effective_to',
+        'filing_frequency', 'filing_period_days', 'filing_periods_from', 'group_registration', 'notes',
     ];
 
     private const OF_A_COMPANY = [
@@ -126,7 +127,8 @@ final class AboutTaxSetUp implements SaysWhatIsAsked
             'status' => $said->from($field, 'legal_entities.registration_statuses', $value),
             'jurisdiction_id' => $said->words($field, AboutTheLaw::named(Jurisdiction::query()->find($value))),
             'authority_id' => $said->words($field, AboutTheLaw::named(LegalAuthority::query()->find($value))),
-            'registered_on', 'effective_from', 'effective_to', 'registered_from', 'registered_until' => $said->day($field, $value),
+            'registered_on', 'effective_from', 'effective_to', 'filing_periods_from', 'registered_from', 'registered_until' => $said->day($field, $value),
+            'filing_frequency' => $said->from($field, 'legal_entities.filing_frequencies', $value),
             'filing_period_days' => $said->count($field, $value),
             'group_registration', 'reports_visible' => $said->words($field, Said::both($value === true ? 'yes' : 'no')),
             'enabled_categories' => $said->items($field, array_map(self::line(...), array_map(strval(...), (array) $value))),

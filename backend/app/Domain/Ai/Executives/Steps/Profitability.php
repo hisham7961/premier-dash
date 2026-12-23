@@ -92,11 +92,7 @@ final readonly class Profitability implements ExecutiveStep
             $this->judged($told, $read['baseline']['net_profit'], $id);
         }
 
-        if ($at->books->isEmpty()) {
-            $told->doubt('no_books');
-        }
-
-        return $told;
+        return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
     }
 
     /** A law may work its tax out in other money than the books are kept in. One is not taken from the other. */

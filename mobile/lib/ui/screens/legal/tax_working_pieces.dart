@@ -30,14 +30,18 @@ Metric resultOf(Json working) => Metric.from(
   rowsOf(working['lines']).where((line) => line['level'] == 'total').lastOrNull?['amount'],
 );
 
-/// "Value added tax, 1 Jul 2026 to 30 Sep 2026".
+/// "Value added tax, 1 Jul 2026 to 30 Sep 2026", with the place abroad where it is about one.
 String keptName(BuildContext context, Json kept) {
   final strings = Strings.of(context);
-
-  return strings('legal.taxWork.working.keptTitle', {
+  final place = nameOf(strings, kept['place']);
+  final said = {
     'what': strings('legal.taxWork.kind.${kept['kind']}'),
     'period': isolated(formatsOf(context).range('${kept['from']}', '${kept['to']}') ?? ''),
-  });
+  };
+
+  return place == null
+      ? strings('legal.taxWork.working.keptTitle', said)
+      : strings('legal.taxWork.working.keptTitleIn', {...said, 'place': isolated(place)});
 }
 
 String keptBy(BuildContext context, Json kept) => Strings.of(context)(

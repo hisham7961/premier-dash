@@ -15,6 +15,7 @@ use App\Domain\Legal\Status\StatusReport;
 use App\Domain\Legal\Status\UncoveredRegister;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForAnObligation;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ListAcross;
 use App\Models\CountryPack;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -30,39 +31,73 @@ final class ObligationStatusController extends Controller
 {
     use AnswersForAnObligation;
 
+    /** What the whole answer is about, asked in the same words of one entity and of several. */
+    private const ABOUT = [
+        'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+        'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
+    ];
+
     public function __construct(private readonly StatusReport $report) {}
 
     /** Every entity this reader reaches, with what is confirmed wrong ahead of any share. */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->report->overview(), 'meta' => StatusReport::method()]);
+        $only = $request->validate(self::ABOUT + ['legal_form' => ['sometimes', 'nullable', 'string', 'max:120']]);
+
+        return response()->json(['data' => $this->report->overview($only), 'meta' => StatusReport::method()]);
     }
 
     public function show(Request $request, LegalEntity $legalEntity): JsonResponse
     {
-        $only = $request->validate([
-            'status' => ['sometimes', 'nullable', Rule::in(LegalObligation::STATUSES)],
-            'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
-            'due' => ['sometimes', 'nullable', Rule::in(StatusReport::DUE)],
-            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
-            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
-        ]);
-
-        $report = $this->report->of($legalEntity, $only);
+        $report = $this->report->of($legalEntity, $request->validate(self::narrowing()));
 
         return response()->json([
             'data' => $report,
-            'meta' => StatusReport::method() + [
-                'limit' => StatusReport::LIMIT,
-                'due' => StatusReport::DUE,
-                'due_soon_days' => ControlTower::DUE_SOON_DAYS,
-                // How far the texts behind each rule were checked, once per rule version.
-                'rule_trust' => (object) RuleProvenance::of(array_map(
-                    static fn (array $row): ?int => $row['rule_version']['id'] ?? null,
-                    $report['rows'],
-                )),
-            ],
+            'meta' => StatusReport::method() + ['limit' => StatusReport::LIMIT] + self::said($report['rows']),
         ]);
+    }
+
+    /** What every company that was asked about owes, as one list. No share is worked out over them together. */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        $only = $request->validate(self::narrowing() + ListAcross::PAGE);
+
+        return $lists->over($request, function (array $companies, int $off) use ($only): JsonResponse {
+            [$page, $size] = ListAcross::page($only);
+            $found = $this->report->across($companies, $only, $page, $size);
+
+            return response()->json([
+                'data' => ListAcross::naming($companies, $found['rows']),
+                'meta' => StatusReport::method() + self::said($found['rows']) + [
+                    'confirmed_critical' => $found['confirmed_critical'],
+                    'topics' => $found['topics'],
+                ] + ListAcross::pages($found['total'], $page, $size) + ListAcross::about(ListAcross::counting($companies, $found['counted']), $off),
+            ]);
+        });
+    }
+
+    /** @return array<string, list<mixed>> */
+    private static function narrowing(): array
+    {
+        return self::ABOUT + [
+            'status' => ['sometimes', 'nullable', Rule::in(LegalObligation::STATUSES)],
+            'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
+            'due' => ['sometimes', 'nullable', Rule::in(StatusReport::DUE)],
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>
+     */
+    private static function said(array $rows): array
+    {
+        return [
+            'due' => StatusReport::DUE,
+            'due_soon_days' => ControlTower::DUE_SOON_DAYS,
+            // How far the texts behind each rule were checked, once per rule version.
+            'rule_trust' => (object) RuleProvenance::of(array_map(static fn (array $row): ?int => $row['rule_version']['id'] ?? null, $rows)),
+        ];
     }
 
     /** What nobody has told this platform about one entity, and whose move each piece is. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -63,12 +64,18 @@ final class MissingFacts
 
     public const NAME_THE_PARTY = 'name_the_party';
 
+    /** For a company that is not on Odoo: its books are here once somebody brings them. */
+    public const BRING_ENTRIES = 'bring_in_its_entries';
+
+    public const ASK_WHO_KEEPS_THEM = 'ask_who_keeps_its_books';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
         self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
+        self::BRING_ENTRIES, self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
@@ -77,7 +84,7 @@ final class MissingFacts
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
     private const ELSEWHERE = [
         self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
-        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::ASK_WHO_KEEPS_THEM,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -111,6 +118,9 @@ final class MissingFacts
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'part_of_the_window_has_not_been_read' => self::WAIT_FOR_ODOO,
         'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
+        'some_months_have_no_entry_in_its_own_books' => self::BRING_ENTRIES,
+        'its_own_entries_are_in_several_currencies' => self::STATE_CURRENCY,
+        'an_entry_of_its_own_books_does_not_say_this' => self::ASK_WHO_KEEPS_THEM,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
         // Who owns the entity, and from where.
@@ -122,7 +132,11 @@ final class MissingFacts
         // Whom it dealt with. Some of these stand beside a figure that may be more than what is certain.
         'the_reader_may_not_see_this_part_of_the_books' => self::ASK_FOR_ACCESS,
         'the_rule_does_not_say_which_country' => self::CORRECT_RULE,
+        'the_rule_does_not_say_which_state' => self::CORRECT_RULE,
+        'the_state_is_not_on_the_register_of_places' => self::CORRECT_RULE,
         'some_customers_have_no_country_on_record' => self::COMPLETE_IN_ODOO,
+        'some_customers_have_no_state_on_record' => self::COMPLETE_IN_ODOO,
+        'odoo_does_not_say_of_some_customers_whether_they_are_businesses' => self::COMPLETE_IN_ODOO,
         'only_payments_recorded_in_odoo_are_counted' => self::CHECK_THE_BANK,
         'odoo_does_not_say_which_payments_are_transfers' => self::CHECK_THE_BANK,
         'the_statement_lines_do_not_say_where_a_transfer_came_from' => self::CHECK_THE_BANK,
@@ -145,6 +159,7 @@ final class MissingFacts
         'no_registration_in_this_jurisdiction_states_a_date' => self::RECORD,
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
         self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
+        FilingCycles::NO_FIRST_DAY => self::RECORD,
     ];
 
     /** No rule describes the duty, and whoever added it named no day. */
@@ -238,7 +253,7 @@ final class MissingFacts
 
             foreach ($missing as $piece) {
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
-                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? '', $piece['why']['code']]);
+                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? $piece['state'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -283,6 +298,7 @@ final class MissingFacts
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
             // Sales to one country and sales to another are two figures, and two things to find.
             'country' => $source === RuleInputs::FROM_DERIVED ? ($declared['country'] ?? null) : null,
+            'state' => $source === RuleInputs::FROM_DERIVED ? ($declared['state'] ?? null) : null,
             'called' => self::called($declared)
                 // What a person is asked has no page of its own whose words could be used instead.
                 ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),
@@ -290,6 +306,7 @@ final class MissingFacts
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
+                    $remedy === self::BRING_ENTRIES => RecordPage::PAGES[LegalEntity::class].$entity.'/money',
                     in_array($remedy, self::ELSEWHERE, true) => null,
                     $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
                     $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
