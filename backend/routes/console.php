@@ -158,8 +158,9 @@ Schedule::command('premier:escalate-guardrail-holds')
     ->description('Put a held operation nobody has answered in front of more people');
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
-// at an hour each entity chose, on its own clock, so what a run left is told here too.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request')
+// at an hour each entity chose, on its own clock, so what a run left is told here too. And whoever is
+// given something to do hears of it within the hour.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')

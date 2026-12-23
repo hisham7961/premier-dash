@@ -101,6 +101,18 @@ return [
         'named' => ':entity: :title. Date: :on.',
         'unnamed' => ':entity, date: :on.',
     ],
+    // Somebody was given something. Read by them, and by those who give work out when they do not answer.
+    'given' => [
+        'duty' => 'A duty to take on',
+        'task' => 'A task to take on',
+        'step_in' => 'A request to step in on a duty',
+        'given_by' => 'Given by :by on :on.',
+        'given_on' => 'Given on :on.',
+        'asked_by' => 'Asked for by :by on :on.',
+        'asked_on' => 'Asked for on :on.',
+        'falls_due' => 'Due date: :on.',
+        'aimed_for' => 'Target date: :on.',
+    ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [

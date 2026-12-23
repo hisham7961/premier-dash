@@ -96,6 +96,18 @@ return [
         'named' => ':entity: :title. التاريخ: :on.',
         'unnamed' => ':entity، التاريخ: :on.',
     ],
+    // أُسند إلى أحدهم عمل. يقرؤه هو، ومن يوزّعون العمل إن لم يُجب.
+    'given' => [
+        'duty' => 'إسناد التزام',
+        'task' => 'إسناد مهمة',
+        'step_in' => 'طلب تدخّل في التزام',
+        'given_by' => 'الإسناد من :by بتاريخ :on.',
+        'given_on' => 'تاريخ الإسناد: :on.',
+        'asked_by' => 'الطلب من :by بتاريخ :on.',
+        'asked_on' => 'تاريخ الطلب: :on.',
+        'falls_due' => 'موعد الاستحقاق: :on.',
+        'aimed_for' => 'التاريخ المستهدف: :on.',
+    ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'notice_decision' => [

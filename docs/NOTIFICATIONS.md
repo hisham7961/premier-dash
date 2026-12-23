@@ -55,6 +55,7 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
+| `legal_work_given` | Somebody was given a duty or a task, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -156,6 +157,17 @@ Left unanswered for `NOTIFICATIONS_ESCALATE_AFTER_HOURS` (48), the event is rais
 level 2, to the people who can act on it (`escalates_to` in the catalogue; the owner always). Its key
 is the first one with a suffix, so it cannot be raised twice, and there is no level 3. A matter that
 was settled in the meantime is not escalated.
+
+Taking something on is not the end of it. A duty, a risk, a case, a letter, a piece of work, a
+registration and a date of a register are asked about again for as long as they are open: the morning
+after their day, once a week for a month, and every thirty days from then on (`LeadTime`). The question
+goes first to whoever has it, by the record or because they took the last one on. Where none of them can
+be told, it goes to everybody who may hear it. A question asked again is a notice of its own, so its
+silence climbs like that of any other. What ran out more than a year ago and was never told of stays in
+its register: an installation does not begin with its backlog.
+
+Whoever is given a duty or a task, or is asked to step in, is told within the hour (`legal_work_given`),
+with the day it is wanted by. Taking on the notice of a request to step in answers the request.
 
 ### Quiet hours
 

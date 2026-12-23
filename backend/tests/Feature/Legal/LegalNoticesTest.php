@@ -266,9 +266,12 @@ final class LegalNoticesTest extends TestCase
 
         $this->tell('2026-12-20');
 
-        $said = Notification::query()->where('user_id', $holder->id)->orderBy('id')->get()
-            ->map(static fn (Notification $notice): bool => str_contains((string) json_encode($notice->toArray()), 'Saffron'))->all();
-        self::assertSame([true, false, false, false], $said);
+        // Told that each was given to them, and that its day is near. The words stand only in what can name nobody.
+        $kinds = Task::query()->withoutGlobalScopes()->pluck('kind', 'id');
+        $said = Notification::query()->where('user_id', $holder->id)->orderBy('id')->get();
+        $about = static fn (Notification $notice): string => $kinds[$notice->data['record_id']];
+        self::assertSame([Task::GENERAL], $said->filter(static fn (Notification $notice): bool => str_contains((string) json_encode($notice->toArray()), 'Saffron'))->map($about)->unique()->values()->all());
+        self::assertEqualsCanonicalizing([Task::GENERAL, ...Task::NAMES_PARTIES], $said->where('type', NotificationTypes::LEGAL_DEADLINE_APPROACHING)->map($about)->all());
     }
 
     #[Test]
@@ -317,11 +320,11 @@ final class LegalNoticesTest extends TestCase
         ]);
 
         $this->tell('2026-12-20');
-        self::assertSame(['A task reaches its target date in 7 days'], $this->toldTo($holder));
+        self::assertEqualsCanonicalizing(['A task to take on', 'A task reaches its target date in 7 days'], $this->toldTo($holder));
         self::assertSame([], $this->toldTo($manager));
 
         $this->tell('2026-12-28');
-        self::assertSame('A task has passed its target date', $this->toldTo($holder)[1]);
+        self::assertSame('A task has passed its target date', $this->toldTo($holder)[2]);
         $this->travelTo(CarbonImmutable::parse('2026-12-30 08:00:00', 'Asia/Kuwait'));
         $this->artisan('notifications:escalate')->assertSuccessful();
 
