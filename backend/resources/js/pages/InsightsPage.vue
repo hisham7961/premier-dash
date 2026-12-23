@@ -11,6 +11,7 @@
  * and names the ones this reader's permissions do not open. "Nothing found" and "we did not
  * look" are different sentences and both are written here.
  */
+import FirstFew from '../components/FirstFew.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
@@ -248,8 +249,9 @@ watch(includeDismissed, load);
                 :body="tn('insights.quietBody', completed, { n: completed })"
             />
 
-            <ol v-if="items.length" class="findings">
-                <li v-for="(item, index) in items" :key="item.kind + index" class="finding">
+            <FirstFew v-if="items.length" v-slot="{ rows: shownItems }" :rows="items" :most="6">
+            <ol class="findings">
+                <li v-for="(item, index) in shownItems" :key="item.kind + index" class="finding">
                     <UiCard padded>
                         <div class="finding__top">
                             <StatusChip :tone="tone[item.severity]" :label="t(`insights.severity.${item.severity}`)" />
@@ -328,6 +330,7 @@ watch(includeDismissed, load);
                     </UiCard>
                 </li>
             </ol>
+            </FirstFew>
 
             <!-- What could not be checked. Never folded away: its absence is what makes an
                  empty list read as reassurance. -->

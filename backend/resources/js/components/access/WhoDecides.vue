@@ -5,6 +5,7 @@
  * Only an owner hands these out, and somebody may have one with their role, by name, for some
  * companies or through an engagement. It is only read here: a person's own rows are where it changes.
  */
+import FirstFew from '../FirstFew.vue';
 import { computed } from 'vue';
 import PageSection from '../PageSection.vue';
 import ResourceState from '../ResourceState.vue';
@@ -35,7 +36,7 @@ const rows = computed(() => held.data.value.data.map((permission) => ({
 <template>
   <ResourceState :resource="held" :rows="4">
     <PageSection :title="word('title')" :subtitle="`${word('note')} ${word('owners', { names: owners })}`">
-      <RowList :rows="rows" />
+      <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="5"><RowList :rows="shown" /></FirstFew>
     </PageSection>
   </ResourceState>
 </template>
