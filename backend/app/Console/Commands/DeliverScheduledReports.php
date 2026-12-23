@@ -10,24 +10,30 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
-use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Legal\Guardrails\GuardrailOutcome;
+use App\Domain\Notifications\Candidate;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\Detectors\BidiText;
+use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Notifications\NotificationTypes;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\ReportSubjects;
+use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\SavedReport;
+use App\Domain\Reporting\StoppedExport;
 use App\Domain\Support\Redactor;
-use App\Models\Company;
 use App\Models\LegalGuardrailDecision;
-use App\Models\Notification;
 use App\Models\ReportExport;
 use App\Models\ReportSchedule;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -52,13 +58,36 @@ use Throwable;
  */
 class DeliverScheduledReports extends Command
 {
+    use BidiText;
+
+    /** Why a delivery stood aside, as its owner reads it. */
+    private const ACCOUNT_CLOSED = [
+        'en' => 'The account this report belongs to is no longer active.',
+        'ar' => 'لم يعد الحساب الذي يخصه هذا التقرير نشطاً.',
+    ];
+
+    private const MAY_NOT_EXPORT = [
+        'en' => 'This account no longer has permission to export reports.',
+        'ar' => 'لم تعد لهذا الحساب صلاحية تصدير التقارير.',
+    ];
+
+    private const FIGURES_CLOSED = [
+        'en' => 'This account no longer has access to the figures in this report.',
+        'ar' => 'لم تعد أرقام هذا التقرير متاحة لهذا الحساب.',
+    ];
+
+    private const NO_COMPANIES = [
+        'en' => 'This account has no company access.',
+        'ar' => 'لا يصل هذا الحساب إلى أي شركة.',
+    ];
+
     protected $signature = 'premier:deliver-scheduled-reports
                             {--id= : Deliver one schedule by id, whatever its cadence says}
                             {--dry-run : Report what would be delivered and write nothing}';
 
     protected $description = 'Produce the reports people have scheduled, once each per slot';
 
-    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities): int
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, NotificationDispatcher $notices): int
     {
         $now = CarbonImmutable::now()->timezone(BusinessTime::zone());
 
@@ -69,8 +98,7 @@ class DeliverScheduledReports extends Command
             ->orderBy('id')
             ->get();
 
-        $delivered = 0;
-        $skipped = 0;
+        $delivered = $stoodAside = $done = 0;
 
         foreach ($schedules as $schedule) {
             if (! $this->option('id') && ! $schedule->isDue($now)) {
@@ -86,27 +114,26 @@ class DeliverScheduledReports extends Command
             }
 
             if (! $this->claim($schedule, $slot)) {
-                $skipped++;
+                $done++;
 
                 continue;
             }
 
             try {
-                $this->deliver($schedule, $runner, $companies, $selection, $entities, $now);
-                $delivered++;
+                $made = $this->deliver($schedule, $runner, $companies, $selection, $entities, $notices, $now);
+                $made ? $delivered++ : $stoodAside++;
             } catch (Throwable $e) {
                 // The slot stays claimed. A report that failed because its data is wrong
                 // would fail again in a minute, and an hourly scheduler would then produce
                 // a failure every hour until somebody looked; one failure a slot, recorded,
                 // is what the owner can actually act on.
-                $reason = $this->reasonFor($e);
-
-                $this->record($schedule, 'failed', $reason);
-                $this->components->error("#{$schedule->id} {$schedule->name}: ".$reason);
+                $this->record($schedule, 'failed', StoppedExport::why($e->getMessage() === '' ? $e::class : $e->getMessage()));
+                $this->reportTheFault($schedule, $e);
+                $stoodAside++;
             }
         }
 
-        $this->components->info("Scheduled reports: {$delivered} delivered, {$skipped} already done.");
+        $this->components->info("Scheduled reports: {$delivered} delivered, {$stoodAside} not delivered, {$done} already done.");
 
         return self::SUCCESS;
     }
@@ -134,37 +161,29 @@ class DeliverScheduledReports extends Command
     }
 
     /**
-     * Produce one schedule's file as its owner, or record why not.
+     * Produce one schedule's file as its owner, or record why not. Whether there is a file.
      */
-    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, CarbonImmutable $now): void
+    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, NotificationDispatcher $notices, CarbonImmutable $now): bool
     {
         $user = $schedule->user;
 
         if ($user === null || ! $user->is_active) {
-            $this->record($schedule, 'skipped', 'The account this report belongs to is no longer active.');
-
-            return;
+            return $this->record($schedule, 'skipped', self::ACCOUNT_CLOSED);
         }
 
         if (! $user->hasPermission(Permissions::REPORTS_EXPORT)) {
-            $this->record($schedule, 'skipped', 'This account no longer has permission to export reports.');
-
-            return;
+            return $this->record($schedule, 'skipped', self::MAY_NOT_EXPORT);
         }
 
         $definition = SavedReport::fromInput(is_array($schedule->definition) ? $schedule->definition : []);
         $report = ReportCatalogue::has($definition->report) ? ReportCatalogue::get($definition->report) : null;
 
         if ($report === null) {
-            $this->record($schedule, 'skipped', 'This account no longer has access to the figures in this report.');
-
-            return;
+            return $this->record($schedule, 'skipped', self::FIGURES_CLOSED);
         }
 
         if ($schedule->format === 'pdf' && ReportWriter::browser() === null) {
-            $this->record($schedule, 'skipped', 'This server cannot write PDF files.');
-
-            return;
+            return $this->record($schedule, 'skipped', StoppedExport::why((new MissingPdfBrowser)->getMessage()));
         }
 
         /*
@@ -183,20 +202,20 @@ class DeliverScheduledReports extends Command
          */
         $companies->resolve($user, $selection->resolve($user, null));
 
-        if ($companies->isEmpty()) {
-            $this->record($schedule, 'skipped', 'This account has no company access.');
+        // And the legal entities behind them, for a report that needs to know whose books they are. One
+        // that is not on Odoo is here without a company, and a report about it is delivered all the same.
+        $entities->resolve($user);
+        $subjects = app(ReportSubjects::class);
 
-            return;
+        if (! $subjects->isAboutAnybody($report->id)) {
+            return $this->record($schedule, 'skipped', self::NO_COMPANIES);
         }
 
-        // And the legal entities behind them, for a report that needs to know whose books they are.
-        $entities->resolve($user);
+        $about = $subjects->entities($report->id);
 
         // Asked once the companies are settled: a permission can be theirs for some of them only.
         if (! $report->permitsFile($user)) {
-            $this->record($schedule, 'skipped', 'This account no longer has access to the figures in this report.');
-
-            return;
+            return $this->record($schedule, 'skipped', self::FIGURES_CLOSED);
         }
 
         // The preset is asked for only where there is one: `custom` is not a preset and asking for it
@@ -209,6 +228,7 @@ class DeliverScheduledReports extends Command
             'from' => $range->start->toDateString(),
             'to' => $range->end->toDateString(),
             'companies' => $companies->ids(),
+            ...($about === [] ? [] : ['legal_entity_ids' => $about]),
             /*
              * The setup the owner actually saved. A schedule stores a whole report definition —
              * its grouping, its bucket size, its sort, its tax basis, its warehouse — and this
@@ -219,26 +239,18 @@ class DeliverScheduledReports extends Command
             ...array_diff_key($definition->options, array_flip(['page', 'per_page'])),
         ];
 
-        $produce = fn (): ReportExport => $runner->run($user, $definition->report, $schedule->format, $filters, [
-            'locale' => in_array($user->locale, ['ar', 'en'], true) ? $user->locale : 'en',
-            'period' => $filters['from'].' → '.$filters['to'],
-            'companies' => Company::query()
-                ->whereIn('id', $companies->ids())
-                ->get()
-                ->map(fn (Company $c): string => $c->displayName())
-                ->implode(', '),
-            'generated' => $now->format('Y-m-d H:i'),
-            'synced' => $this->syncedAt(),
-            // Says on the file itself that nobody pressed a button for it, which matters
-            // when the figures are read weeks later.
-            'scheduled' => $schedule->name,
-        ]);
+        // The file says itself that nobody pressed a button for it, which matters when its figures
+        // are read weeks later.
+        $produce = fn (): ReportExport => $runner->run(
+            $user, $definition->report, $schedule->format, $filters,
+            ReportMeta::build($filters, $user->locale === 'ar' ? 'ar' : 'en', ['scheduled' => $schedule->name]),
+        );
 
         [$outcome, $export] = app(GuardrailGate::class)->run(new GuardrailAttempt(
             operation: GuardedOperation::EXPORT,
             actor: $user,
             companyIds: $companies->ids(),
-            legalEntityIds: [],
+            legalEntityIds: $about,
             subjectKey: 'report:'.$definition->report,
             request: ['schedule' => (int) $schedule->id, 'filters' => $filters, 'format' => $schedule->format],
             summary: ['report' => $definition->report, 'format' => $schedule->format, 'from' => $filters['from'], 'to' => $filters['to']],
@@ -246,58 +258,56 @@ class DeliverScheduledReports extends Command
         ), $produce, static fn (ReportExport $made): bool => $made->status !== ReportExport::FAILED);
 
         if ($export === null) {
-            $this->standAside($schedule, $outcome, $user);
-
-            return;
+            return $this->standAside($schedule, $outcome);
         }
 
-        $schedule->forceFill([
-            'last_export_id' => $export->id,
-            'last_status' => $export->status === 'failed' ? 'failed' : 'delivered',
-            'last_reason' => $export->error,
-        ])->saveQuietly();
+        $schedule->forceFill(['last_export_id' => $export->id])->saveQuietly();
 
-        if ($export->status !== 'failed') {
-            $this->notify($schedule, $report->label, $report->labelAr, $export->id);
+        // Its owner can stop a file while it is being made, like any other of theirs.
+        if ($export->status !== ReportExport::COMPLETED) {
+            return $this->record($schedule, $export->status === ReportExport::FAILED ? 'failed' : 'skipped', StoppedExport::why($export->error));
         }
 
+        $schedule->forceFill(['last_status' => 'delivered', 'last_reason' => null, 'last_reason_ar' => null])->saveQuietly();
+        $this->tell($notices, $schedule, $report->label, $report->labelAr, $export->id);
         $this->components->info("#{$schedule->id} {$schedule->name}: {$export->status}");
+
+        return true;
     }
 
     /**
-     * Tell the owner their file is ready.
+     * Tell the owner their file is ready, unless they turned that off.
      *
      * Keyed on the slot, so the notification cannot be doubled even if this method is ever
      * reached twice: the notifications table makes the key unique per reader.
      */
-    private function notify(ReportSchedule $schedule, string $label, string $labelAr, int $exportId): void
+    private function tell(NotificationDispatcher $notices, ReportSchedule $schedule, string $label, string $labelAr, int $exportId): void
     {
-        Notification::query()->updateOrCreate(
-            [
-                'user_id' => $schedule->user_id,
-                'dedupe_key' => 'scheduled_report:'.$schedule->id.':'.$schedule->last_slot,
-            ],
-            [
-                'type' => 'scheduled_report',
-                'severity' => 'info',
-                'title' => 'Your scheduled report is ready',
-                'title_ar' => 'التقرير المجدول جاهز',
-                'body' => $schedule->name.' — '.$label,
-                'body_ar' => $schedule->name.' — '.$labelAr,
-                'data' => ['export_id' => $exportId, 'schedule_id' => $schedule->id],
-                'deep_link' => '/exports',
-            ],
-        );
+        $notices->dispatch(new Candidate(
+            type: NotificationTypes::SCHEDULED_REPORT,
+            companyId: null,
+            dedupeKey: 'scheduled_report:'.$schedule->id.':'.$schedule->last_slot,
+            severity: 'info',
+            title: 'Your scheduled report is ready',
+            titleAr: 'التقرير المجدول جاهز',
+            body: self::isolated($schedule->name).' — '.$label,
+            bodyAr: self::isolated($schedule->name).' — '.$labelAr,
+            data: ['export_id' => $exportId, 'schedule_id' => $schedule->id],
+            deepLink: '/exports',
+            onlyForUserId: (int) $schedule->user_id,
+            ageExempt: true,
+            announceOnFirstRun: true,
+        ), new DetectionWindow(since: null, now: CarbonImmutable::now()));
     }
 
     /**
-     * A guardrail stopped this delivery. The schedule says so in the owner's language.
+     * A guardrail stopped this delivery, and the schedule says so.
      *
      * A held one gives its slot back. The next firing asks again, finds the same request waiting,
      * and produces the file once somebody has released it, so a report released at noon still
      * arrives that day. A refused one keeps the slot: asking every hour would change nothing.
      */
-    private function standAside(ReportSchedule $schedule, GuardrailOutcome $outcome, User $user): void
+    private function standAside(ReportSchedule $schedule, GuardrailOutcome $outcome): bool
     {
         if ($outcome->effect === LegalGuardrailDecision::HELD) {
             ReportSchedule::query()->whereKey($schedule->id)->update(['last_slot' => null]);
@@ -306,43 +316,31 @@ class DeliverScheduledReports extends Command
 
         $decision = $outcome->governing();
 
-        $this->record($schedule, 'skipped', mb_substr(
-            (string) ($user->locale === 'en' ? $decision?->reason_en : $decision?->reason_ar),
-            0,
-            480,
-        ));
+        return $this->record($schedule, 'skipped', ['en' => $decision?->reason_en, 'ar' => $decision?->reason_ar]);
     }
 
-    private function record(ReportSchedule $schedule, string $status, string $reason): void
+    /** @param  array{en: ?string, ar: ?string}  $why */
+    private function record(ReportSchedule $schedule, string $status, array $why): false
     {
-        $schedule->forceFill(['last_status' => $status, 'last_reason' => $reason])->saveQuietly();
-        $this->components->warn("#{$schedule->id} {$schedule->name}: {$reason}");
+        $kept = array_map(static fn (?string $said): ?string => $said === null ? null : mb_substr($said, 0, 480), $why);
+
+        $schedule->forceFill(['last_status' => $status, 'last_reason' => $kept['en'], 'last_reason_ar' => $kept['ar']])->saveQuietly();
+        $this->components->warn("#{$schedule->id} {$schedule->name}: {$kept['en']}");
+
+        return false;
     }
 
     /**
-     * A failure the owner can read, without the stack trace that produced it.
+     * What went wrong, for whoever runs the platform. The owner of the schedule reads that it stopped.
      *
-     * An exception message can carry a file path, a query, or a header the Odoo layer was
-     * holding when it failed; what belongs on a schedule the owner reads is the class and a
-     * short message, through the redactor and trimmed. It is also what the console prints,
-     * so a secret cannot reach a terminal by the shorter route either.
+     * An exception message can carry a file path, a query, or a header the Odoo layer was holding when
+     * it failed, so it goes through the redactor before it reaches a log or a terminal.
      */
-    private function reasonFor(Throwable $e): string
+    private function reportTheFault(ReportSchedule $schedule, Throwable $e): void
     {
-        return mb_substr(
-            Redactor::string(class_basename($e).': '.$e->getMessage()),
-            0,
-            480,
-        );
-    }
+        $said = mb_substr(Redactor::string(class_basename($e).': '.$e->getMessage()), 0, 480);
 
-    /** When the mirrored data behind a delivered file was last refreshed, in business time. */
-    private function syncedAt(): ?string
-    {
-        // Scoped to the accounts in the reader's own scope, and the OLDEST successful step of
-        // each: see `ProvenanceLine`, which implements both halves of the rule once. Read
-        // unscoped off the checkpoints, this reported the newest step of every account — so a
-        // figure drawn from an account a month behind carried another account's freshness.
-        return app(ProvenanceLine::class)->statedAt();
+        Log::error('report.schedule_failed', ['schedule_id' => (int) $schedule->id, 'error' => $said]);
+        $this->components->error("#{$schedule->id} {$schedule->name}: ".$said);
     }
 }

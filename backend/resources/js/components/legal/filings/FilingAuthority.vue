@@ -61,8 +61,9 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
         about: [
             t(row.channel === 'connector' ? 'legal.filing.authorityPart.sentBy' : 'legal.filing.authorityPart.by', { name: asWritten(row.submitted_by) }),
             made && t('legal.filing.authorityPart.what', { format: formatName(made.format), language: t(`legal.filing.documents.in.${made.language}`) }),
-            row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : t('legal.filing.authorityPart.noReference'),
-            row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : t('legal.filing.authorityPart.noReceipt'),
+            row.nothing_to_show && t('legal.filing.authorityPart.hadNeither'),
+            row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReference'),
+            row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReceipt'),
             row.note && asWritten(row.note),
             ...answer(row),
         ],
@@ -79,7 +80,7 @@ const nothingYet = computed(() => `legal.filing.authorityPart.${{ approved: 'not
 
 const gate = useCompanyResource((signal) => api.sending(props.one.id, signal), () => [props.one.id, props.one.status]);
 const missing = computed(() => (gate.data.value?.data?.missing ?? []));
-const approves = computed(() => auth.can('tax.approve_returns'));
+const approves = computed(() => !props.one.register && auth.can('tax.approve_returns'));
 /** Everything but the approval that sending needs of its own is in place. */
 const askable = computed(() => approves.value && missing.value.length > 0 && missing.value.every(({ code }) => code === 'sending_not_approved'));
 /** It leaves this platform, which takes the permission for that as well as the one for returns. */

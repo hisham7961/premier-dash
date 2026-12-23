@@ -49,6 +49,7 @@ final class DateStanding
             $trust['verification']['code'] === 'disputed' => [self::UNCERTAIN, 'its_text_is_disputed'],
             $trust['verification']['code'] === 'human_verified' => [self::CONFIRMED, 'a_rule_somebody_checked'],
             $trust['verification']['code'] === 'machine_checked' => [self::RECORDED, 'a_rule_only_a_machine_checked'],
+            $trust['verification']['code'] === RuleProvenance::NO_OFFICIAL_PLACE => [self::UNCERTAIN, 'its_text_names_no_official_place'],
             default => [self::UNCERTAIN, 'nobody_checked_its_text'],
         };
     }

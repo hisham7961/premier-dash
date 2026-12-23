@@ -14,7 +14,7 @@ import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
-import { answered, nextOf } from '../../../lib/filings.js';
+import { answered, nextOf, versionName } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -57,7 +57,7 @@ async function chooseForm() {
         body: t(forms.length > 0 ? 'legal.filing.lines.chooseFormBody' : 'legal.filing.lines.noForms'),
         fields: [{
             key: 'form', type: 'choice', label: t('legal.filing.form'), wide: true, placeholder: t('legal.filing.noForm'),
-            options: forms.map((form) => ({ value: form.id, label: t('legal.filing.formVersion', { form: said(form, 'title'), version: form.version }) })),
+            options: forms.map((form) => ({ value: form.id, label: versionName(form, { t, locale: locale.value }) })),
         }],
         held: { form: props.one.form_definition_id },
         send: ({ form }) => api.chooseForm(props.one.id, form ? Number(form) : null),

@@ -69,13 +69,6 @@ String someOf(Strings strings, Iterable<Object?> names) {
       : shown;
 }
 
-/// A person to choose, told apart by what they sign in with where two have the same name.
-(String, String, String?) personChoice(Json person) => (
-  '${person['id']}',
-  '${person['name']}',
-  person['sign_in'] == person['name'] ? null : person['sign_in'] as String?,
-);
-
 /// The name of where it stands. A change can undo a review before anybody approves the close.
 String standingName(Json readiness) {
   final state = '${readiness['state']}';

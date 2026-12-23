@@ -371,7 +371,16 @@ class _ActRowState extends State<ActRow> with Acts {
       answer = await showSheet<Object>(context, chosen.sheet!());
     }
 
-    if (answer case final answered? when mounted) await _take(answered);
+    if (answer case final answered? when mounted) {
+      // A change that waits for somebody else has not happened, and the answer to it says so.
+      final waits = answered is Json
+          ? mapOf(mapOf(answered['meta'])['waits'])
+          : const <String, dynamic>{};
+      if (inLanguage(Strings.of(context), waits['text'], waits['text_ar']) case final words?) {
+        sayDone(context, words);
+      }
+      await _take(answered);
+    }
   }
 
   @override
@@ -547,9 +556,12 @@ class PanelRow extends StatelessWidget {
 /// What a reader looks for once in a while, each part behind a line that says what it comes to, so
 /// that most readers need not open it.
 class FoldedParts extends StatelessWidget {
-  const FoldedParts(this.parts, {super.key});
+  const FoldedParts(this.parts, {super.key, this.rows = false});
 
   final List<({String title, String? said, List<Widget> children})> parts;
+
+  /// What each part holds are rows of a panel.
+  final bool rows;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -564,6 +576,7 @@ class FoldedParts extends StatelessWidget {
             key: ValueKey(part.title),
             title: part.title,
             said: part.said,
+            rows: rows,
             children: part.children,
           ),
         ],
@@ -580,6 +593,7 @@ class FoldedPart extends StatelessWidget {
     this.said,
     required this.children,
     this.inset = 16,
+    this.rows = false,
   });
 
   final String title;
@@ -589,6 +603,9 @@ class FoldedPart extends StatelessWidget {
   /// How far in from the edges. Nought where what holds it stands clear of them already.
   final double inset;
 
+  /// The children are rows of a panel, which stand clear of the edges themselves.
+  final bool rows;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -597,7 +614,7 @@ class FoldedPart extends StatelessWidget {
       shape: const Border(),
       collapsedShape: const Border(),
       tilePadding: EdgeInsets.symmetric(horizontal: inset, vertical: 2),
-      childrenPadding: EdgeInsets.fromLTRB(inset, 0, inset, 14),
+      childrenPadding: rows ? EdgeInsets.zero : EdgeInsets.fromLTRB(inset, 0, inset, 14),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(title, style: theme.textTheme.titleMedium),
       subtitle: said == null ? null : ProseText(said!, style: theme.textTheme.bodySmall),

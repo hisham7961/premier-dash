@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -286,7 +287,7 @@ class _Packages extends StatelessWidget {
         if (stands && row['made_from_approved_figures'] != true) said('unapproved'),
         if (row['kept'] != true) said('gone'),
         if (row['withheld'] == true)
-          [said('withheld'), ?wordsIn(strings, row['withheld_because'])].join('. '),
+          [said('withheld'), ?saidOf(strings, row['withheld_because'])].join('. '),
       ],
       children: [
         if (row['download_url'] != null)

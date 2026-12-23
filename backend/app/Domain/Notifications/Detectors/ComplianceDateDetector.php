@@ -13,15 +13,15 @@ use Closure;
 /**
  * A date in a compliance register is near, or has passed: a permit, a visa, a trademark, a breach.
  *
- * What is due is worked out by the registers and handed in, already in words that name nobody. This
- * decides whom it reaches, the way the risk alert does: through one company the entity is verified
- * against, because that is the grant the dispatcher can check. An entity with none raises nothing.
+ * What is due is worked out by the registers and handed in, already in words that name nobody. Whoever
+ * was let into the entity is told of it. A company the entity is confirmed to be is only where the
+ * notice is filed, so an entity that has none is watched like every other.
  */
 final class ComplianceDateDetector implements Detector
 {
     use ReadsVerifiedLinks;
 
-    /** @param  Closure(CarbonImmutable): iterable<array{key: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
+    /** @param  Closure(CarbonImmutable): iterable<array{key: string, matter: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
     public function __construct(private readonly Closure $due) {}
 
     public function type(): string
@@ -34,15 +34,9 @@ final class ComplianceDateDetector implements Detector
         $companies = $this->companiesByEntity();
 
         foreach (($this->due)($window->now) as $date) {
-            $company = $companies[$date['entity']] ?? null;
-
-            if ($company === null) {
-                continue;
-            }
-
             yield new Candidate(
                 type: $this->type(),
-                companyId: $company,
+                companyId: $companies[$date['entity']] ?? null,
                 dedupeKey: $date['key'],
                 severity: $date['days'] <= 7 ? 'danger' : 'warning',
                 title: $date['title'],
@@ -58,6 +52,7 @@ final class ComplianceDateDetector implements Detector
                 legalEntityId: $date['entity'],
                 // A register only some may open is announced to them and to nobody else.
                 alsoRequires: $date['requires'] === null ? [] : [$date['requires']],
+                matter: $date['matter'],
             );
         }
     }

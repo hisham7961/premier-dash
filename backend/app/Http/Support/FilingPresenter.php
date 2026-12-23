@@ -8,6 +8,7 @@ use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingChecks;
@@ -48,6 +49,7 @@ final class FilingPresenter
         private readonly FilingDocuments $documents,
         private readonly FilingReadiness $readiness,
         private readonly ApprovalGate $gate,
+        private readonly TaxRegisterView $registers,
     ) {}
 
     /** @return array<string, mixed> */
@@ -119,9 +121,13 @@ final class FilingPresenter
         $last = $documents->firstWhere('id', FilingApproval::documentOf($filing)?->id);
         $approved = FilingApproval::approvedDocuments($filing)->modelKeys();
         $waiting = FilingApproval::waiting($filing);
+        // A register that is off keeps its returns, and each of them says so.
+        $register = $filing->legalEntity === null ? null : $this->registers->state($filing->legalEntity, CapabilityRegister::FILINGS);
+        $rests = ($register['on'] ?? true) === false;
 
         return [
             ...self::summary($filing),
+            'register' => $rests ? $register : null,
             'readiness' => $withheld === null ? $readiness : self::withoutTheFigures($readiness, $content, $withheld),
             'lines' => $reads ? self::lines($filing, $content, $last, RegistrationDisclosure::visibleTo($reader)) : null,
             'lines_are' => $filing->isFiled() ? 'as_filed' : 'as_they_are_now',
@@ -144,7 +150,7 @@ final class FilingPresenter
                 'digest' => (string) $waiting->payload_digest,
                 'requested_by' => $waiting->requester?->name,
                 'requested_at' => $waiting->requested_at?->toIso8601String(),
-                'may_decide' => $this->gate->mayAnswer($reader, $waiting),
+                'may_decide' => ! $rests && $this->gate->mayAnswer($reader, $waiting),
                 'you_prepared_it' => $this->gate->prepared($reader, $waiting),
             ],
             'submissions' => LegalFilingSubmission::query()
@@ -155,9 +161,9 @@ final class FilingPresenter
                 ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $filing, $reader))
                 ->all(),
             'versions' => self::versions($filing),
-            'may' => self::may($filing, $readiness, $reads && $lacks === null, $approved !== [], $reader),
+            'may' => self::may($filing, $readiness, $reads && $lacks === null, $approved !== [], $rests, $reader),
             // Named where the reader could make one but for a permission, so that they know what to ask for.
-            'document_needs' => $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS) ? MissingPermission::field($lacks, $reader) : null,
+            'document_needs' => ! $rests && $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS) ? MissingPermission::field($lacks, $reader) : null,
             'from_the_officer' => OfficerTrace::of('filing', (int) $filing->id),
         ];
     }
@@ -192,6 +198,8 @@ final class FilingPresenter
                 'outcome' => (string) $document->validation['outcome'],
                 'outcome_label' => $outcome['en'],
                 'outcome_label_ar' => $outcome['ar'],
+                // Made on a form or in a taxonomy that was made up to try the software.
+                'invented' => ($document->validation['invented'] ?? false) === true,
                 'checked_by' => $document->validation['validator'].' '.$document->validation['validator_version'],
                 // A finding can quote an amount.
                 'findings' => ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $carries) ? $document->validation['findings'] : null,
@@ -344,6 +352,8 @@ final class FilingPresenter
             'submitted_by' => $row->submitter?->name,
             'reference' => $row->submission_reference,
             'receipt' => $named($row->receipt),
+            // What was said on the day it was recorded. A receipt that came later stands beside it.
+            'nothing_to_show' => (bool) $row->said_nothing_to_show,
             'note' => $row->note,
             'outcome' => $row->outcome,
             'outcome_on' => $row->outcome_on?->toDateString(),
@@ -386,12 +396,16 @@ final class FilingPresenter
     /**
      * What this reader may do to it as it is. The server asks again when they do.
      *
+     * While its register is off nothing is begun and nothing is changed. That a return was handed in and
+     * what the authority said to it is written down all the same.
+     *
      * @param  array<string, mixed>  $readiness
      * @return array<string, mixed>
      */
-    private static function may(LegalFiling $filing, array $readiness, bool $takesAFile, bool $approved, User $reader): array
+    private static function may(LegalFiling $filing, array $readiness, bool $takesAFile, bool $approved, bool $rests, User $reader): array
     {
-        $manages = $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS);
+        $prepares = $reader->hasPermission(Permissions::TAX_PREPARE_RETURNS);
+        $manages = $prepares && ! $rests;
         $open = ! $filing->isFiled();
 
         return [
@@ -401,8 +415,8 @@ final class FilingPresenter
             'taxonomy_formats' => ReportDefinition::TAXONOMY_FORMATS,
             'request_review' => $manages && in_array(FilingApproval::REVIEW, $readiness['may_ask'], true),
             'request_approval' => $manages && in_array(FilingApproval::APPROVE, $readiness['may_ask'], true),
-            'record_submission' => $manages && $open && $approved,
-            'record_outcome' => $manages && $filing->status === LegalFiling::SUBMITTED,
+            'record_submission' => $prepares && $open && $approved,
+            'record_outcome' => $prepares && $filing->status === LegalFiling::SUBMITTED,
             'amend' => $manages && ! $open && $filing->amendment === null,
         ];
     }

@@ -15,9 +15,9 @@ use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\Statements\AccountEntries;
 use App\Http\Support\Consolidation\CompaniesNamed;
 use App\Http\Support\Consolidation\Figures;
+use App\Http\Support\Consolidation\GroupReportView;
 use App\Http\Support\Consolidation\ReasonsInWords;
 use App\Http\Support\Consolidation\RunFile;
-use App\Http\Support\Consolidation\RunView;
 use App\Jobs\RunConsolidation;
 use App\Models\ConsolidationGroup;
 use App\Models\ConsolidationRun;
@@ -40,7 +40,7 @@ final class ReportController extends ConsolidationController
 
     private const PARTS_PER_PAGE = 50;
 
-    public function __construct(private readonly RunView $view) {}
+    public function __construct(private readonly GroupReportView $view) {}
 
     public function index(Request $request, ConsolidationGroup $group): JsonResponse
     {
@@ -48,9 +48,9 @@ final class ReportController extends ConsolidationController
 
         $page = ConsolidationRun::query()->where('consolidation_group_id', $group->id)
             ->when(isset($asked['kind']), static fn ($of) => $of->where('kind', $asked['kind']))
-            ->with(RunView::WITH)->latest('id')->paginate(self::PER_PAGE);
+            ->with(GroupReportView::WITH)->latest('id')->paginate(self::PER_PAGE);
 
-        return response()->json(['data' => array_map(RunView::short(...), $page->items()), 'meta' => self::pages($page)]);
+        return response()->json(['data' => array_map(GroupReportView::short(...), $page->items()), 'meta' => self::pages($page)]);
     }
 
     /** Asking is reading: it takes no more than the report itself does. */
@@ -106,8 +106,8 @@ final class ReportController extends ConsolidationController
         $companies = CompaniesNamed::of($parts->pluck('company_id')->filter());
 
         return response()->json([
-            'data' => $parts->map(static fn (ConsolidationRunPart $part): array => RunView::part($part, $figures, $companies, $run->currency_code))->values()->all(),
-            'meta' => self::pages($page) + ['line' => RunView::line($line, $figures, $run->currency_code), 'report' => RunView::short($run->loadMissing(RunView::WITH))],
+            'data' => $parts->map(static fn (ConsolidationRunPart $part): array => GroupReportView::part($part, $figures, $companies, $run->currency_code))->values()->all(),
+            'meta' => self::pages($page) + ['line' => GroupReportView::line($line, $figures, $run->currency_code), 'report' => GroupReportView::short($run->loadMissing(GroupReportView::WITH))],
         ]);
     }
 
@@ -116,7 +116,7 @@ final class ReportController extends ConsolidationController
     {
         $asked = $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
 
-        if (! RunView::hasEntries($part)) {
+        if (! GroupReportView::hasEntries($part)) {
             return self::refused(['part_has_no_entries']);
         }
 
@@ -138,8 +138,8 @@ final class ReportController extends ConsolidationController
                 // What the entries come to now, and whether that is still what the report took of them.
                 'net' => (new Figures(ReasonsInWords::among()))->of((string) $net, (string) $part->local_currency),
                 'agrees' => $part->local_amount !== null && $net->isEqualTo((string) $part->local_amount),
-                'part' => RunView::part($part, new Figures(ReasonsInWords::among($part->missing)), CompaniesNamed::of([$part->company_id]), $run->currency_code),
-                'report' => RunView::short($run->loadMissing(RunView::WITH)),
+                'part' => GroupReportView::part($part, new Figures(ReasonsInWords::among($part->missing)), CompaniesNamed::of([$part->company_id]), $run->currency_code),
+                'report' => GroupReportView::short($run->loadMissing(GroupReportView::WITH)),
             ],
         ]);
     }

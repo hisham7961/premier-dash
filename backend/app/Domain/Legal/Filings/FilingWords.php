@@ -111,6 +111,7 @@ final class FilingWords
         'approval_not_standing' => ['The approval was given to another document.', 'أُعطي الاعتماد لمستند آخر.'],
         'file_not_as_approved' => ['The file kept here is not the one that was approved.', 'الملف المحفوظ هنا ليس هو الذي اعتُمد.'],
         'submitted_in_the_future' => ['It cannot have been handed in at a time that has not come yet.', 'لا يمكن أن يكون قد قُدِّم في وقت لم يأتِ بعد.'],
+        'nothing_to_show_for_it' => ['Give the authority\'s number for it or its receipt. If you have neither, say so.', 'اذكر رقم الجهة أو أرفق إيصالها. وإن لم يكن لديك أيٌّ منهما فصرّح بذلك.'],
         'outcome_in_the_future' => ['The answer cannot be dated on a day that has not come yet.', 'لا يمكن أن يكون تاريخ الرد في يوم لم يأتِ بعد.'],
         'outcome_before_submission' => ['The answer cannot be dated before the filing was handed in.', 'لا يمكن أن يسبق تاريخ الرد تاريخ التقديم.'],
         'receipt_already_recorded' => ['A receipt for this is already on record.', 'إيصال هذا التقديم مسجَّل من قبل.'],
@@ -131,6 +132,7 @@ final class FilingWords
         'no_reference_to_ask_about' => ['The authority gave no number to ask about it by.', 'لم تعطِ الجهة رقماً يُستفسر به عنه.'],
         'answer_not_understood' => ['The authority\'s system answered something this platform does not understand. Nothing was recorded.', 'ردّ نظام الجهة بما لا تفهمه هذه المنصة. ولم يُسجَّل شيء.'],
         'sending_not_approved' => ['Nobody has approved sending this document.', 'لم يعتمد أحد إرسال هذا المستند.'],
+        'invented_is_not_sent' => ['It is written on a form or in a taxonomy that was invented for trying the software. Nothing of that kind is sent to an authority.', 'أُعدّ على نموذج أو تصنيف مخترع لتجربة البرنامج، ولا يُرسل شيء من ذلك إلى جهة.'],
     ];
 
     /**

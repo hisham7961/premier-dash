@@ -493,6 +493,15 @@ final class TaskClassifier
             $why = 'the specialist for this question needs a permission the reader does not hold';
         }
 
+        // With no company in scope there are no books, and one specialist alone reads anything else. A step
+        // of a review keeps its own: what it cannot read is not somebody else's to put into words.
+        if ($about?->task === null && $profile->key !== AgentRegistry::LEGAL
+            && $context->holdsLegalRecordsOnly() && AgentRegistry::get(AgentRegistry::LEGAL)->permits($context)) {
+            $profile = AgentRegistry::get(AgentRegistry::LEGAL);
+            $task = 'legal_standing';
+            $why = 'no company from Odoo is in scope, and this specialist reads the records of a legal entity';
+        }
+
         return new TaskClass(
             task: $task,
             agent: $profile,

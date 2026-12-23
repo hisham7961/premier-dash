@@ -351,6 +351,44 @@ test('an approved filing is recorded as handed in, with the receipt added on the
     });
 });
 
+test('whoever has neither a number nor a receipt says so before it is recorded', async () => {
+    const answers = at(1, approved(), {
+        '/legal/filings/1/submission': MISSING,
+        '/legal/entities/1/documents': { data: [], meta: {} },
+        'POST /legal/filings/1/submissions': { data: {} },
+    });
+
+    await visit('/legal/filings/1?view=authority', answers, {}, async (page) => {
+        const neither = 'I have neither a number from the authority nor its receipt';
+        const button = () => openForm(page).all('button').find((piece) => piece.text().trim() === 'Record that it was handed in');
+
+        await page.click('Record that it was handed in');
+        await page.fill('Handed in on', '2026-12-15');
+        assert.ok(openForm(page).text().includes(neither) && button().props.disabled, 'a day alone shows nothing');
+
+        await page.fill('Reference', 'EX-77');
+        assert.ok(!openForm(page).text().includes(neither) && !button().props.disabled, 'the number is enough');
+
+        await page.fill('Reference', '');
+        await page.fill(neither, true);
+        await press(page, 'Record that it was handed in');
+        assert.deepEqual(written(page).at(-1), ['POST /legal/filings/1/submissions', { submitted_at: '2026-12-15', nothing_to_show: true }]);
+    });
+});
+
+test('what was recorded on somebody’s word says so, and a receipt that came later stands beside it', async () => {
+    const handed = (over) => whole(1, 'submitted', { readiness: { state: 'handed_in' }, lines_are: 'as_filed', documents: [document(9, { is_approved: true })], submissions: [submission({ reference: null, nothing_to_show: true, ...over })] });
+    const said = 'Whoever recorded it said they had neither a number nor a receipt';
+
+    await visit('/legal/filings/1?view=authority', at(1, handed({}), { '/legal/filings/1/submission': MISSING }), {}, async (page) => {
+        assert.ok(page.text().includes(said));
+        assert.ok(!page.text().includes('No receipt is recorded') && !page.text().includes('No reference is recorded'), 'said once');
+    });
+    await visit('/legal/filings/1?view=authority', at(1, handed({ receipt: { id: 80, title: 'Receipt', title_ar: 'إيصال' } }), { '/legal/filings/1/submission': MISSING }), {}, async (page) => {
+        inOrder(page.text(), said, 'Receipt:');
+    });
+});
+
 test('a paper that was added is not added twice when what it was for is refused', async () => {
     let tries = 0;
     const answers = at(1, approved(), {

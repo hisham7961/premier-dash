@@ -983,8 +983,11 @@ final class ApprovalOperation
      *
      * An entry of a group states amounts out of whole balance sheets. The page of the group asks for
      * every permission a balance sheet asks for, and the list of approvals is no cheaper way to them.
+     * A plan of cash and a purchase are decided on pages that open with the dashboard.
      */
     private const ALSO_COSTS = [
+        self::PLANNED_CASH_APPROVE => [Permissions::DASHBOARD_VIEW],
+        self::REORDER_APPROVE => [Permissions::DASHBOARD_VIEW],
         self::CONSOLIDATION_ADJUSTMENT_APPROVE => [
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,

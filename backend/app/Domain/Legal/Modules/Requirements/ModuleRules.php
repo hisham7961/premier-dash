@@ -112,7 +112,7 @@ final readonly class ModuleRules
      */
     public function answersFor(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        $held = $this->activityCodes($entity, $asOf);
+        $activities = $this->activities($entity, $asOf);
         $answers = [];
 
         foreach ($this->reach($entity, $asOf) as $jurisdictionId => $only) {
@@ -123,9 +123,17 @@ final readonly class ModuleRules
 
                 $declared = is_array($version->inputs) ? $version->inputs : [];
                 $subjects = $this->subjectsOf($entity, $module->kinds(), $declared, $jurisdictionId);
+                $here = [];
+
+                // Of what the entity does, what it does where this rule is. The rest is not asked about.
+                foreach ($activities as $key => $facts) {
+                    $here[$key] = FactEvidence::holdingAt($version, $key, RuleInputs::STRING, $facts);
+                }
+
+                $held = self::codesOf($here);
 
                 foreach ($subjects ?? [[null, []]] as [$recordId, $supplied]) {
-                    [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, $supplied);
+                    [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf, $supplied, place: $version);
 
                     foreach ($this->askedAbout($declared, $evidence, $gaps, $held) as [$activity, $asked, $missing]) {
                         $answers[] = new RuleAnswer(
@@ -212,12 +220,7 @@ final readonly class ModuleRules
      */
     public function activityCodes(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        return array_map(static function (array $activities): array {
-            $codes = array_map(strval(...), array_keys($activities));
-            sort($codes);
-
-            return $codes;
-        }, $this->activities($entity, $asOf));
+        return self::codesOf($this->activities($entity, $asOf));
     }
 
     /**
@@ -227,34 +230,60 @@ final readonly class ModuleRules
      */
     public function activityNames(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        return array_replace(...array_values($this->activities($entity, $asOf)));
+        return array_replace(...array_values(self::named($this->activities($entity, $asOf))));
     }
 
-    /** @return array<string, array<string, string>> By fact key, then the name recorded for each code. */
+    /** @return array<string, list<LegalEntityFact>> by the fact they are recorded under */
     private function activities(LegalEntity $entity, CarbonImmutable $asOf): array
     {
-        $held = [];
+        $found = [];
 
         foreach (self::ACTIVITY_KEYS as $key) {
-            $held[$key] = [];
-
-            $facts = LegalEntityFact::query()
+            $found[$key] = LegalEntityFact::query()
                 ->where('legal_entity_id', $entity->id)
                 ->ofKind($key)
                 ->conclusive($key)
                 ->standingOn($asOf)
-                ->get();
+                ->get()
+                ->all();
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array<string, list<LegalEntityFact>>  $activities
+     * @return array<string, array<string, string>> by fact key, then the name recorded for each code
+     */
+    private static function named(array $activities): array
+    {
+        return array_map(static function (array $facts): array {
+            $named = [];
 
             foreach ($facts as $fact) {
                 $code = is_array($fact->value) ? ($fact->value['code'] ?? null) : null;
 
                 if (is_string($code) && $code !== '') {
-                    $held[$key][$code] = is_string($fact->value['label'] ?? null) ? $fact->value['label'] : $code;
+                    $named[$code] = is_string($fact->value['label'] ?? null) ? $fact->value['label'] : $code;
                 }
             }
-        }
 
-        return $held;
+            return $named;
+        }, $activities);
+    }
+
+    /**
+     * @param  array<string, list<LegalEntityFact>>  $activities
+     * @return array<string, list<string>>
+     */
+    private static function codesOf(array $activities): array
+    {
+        return array_map(static function (array $named): array {
+            $codes = array_map(strval(...), array_keys($named));
+            sort($codes);
+
+            return $codes;
+        }, self::named($activities));
     }
 
     /**

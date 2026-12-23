@@ -37,7 +37,7 @@ final readonly class EffectiveMode
         public array $overruled = [],
     ) {}
 
-    /** Nobody wrote a policy about this, so it is watched and nothing more. */
+    /** Nobody wrote a policy about this, so the platform advises and stops nothing. */
     public static function unwritten(): self
     {
         return new self(

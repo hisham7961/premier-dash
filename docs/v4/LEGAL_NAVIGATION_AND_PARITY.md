@@ -51,13 +51,13 @@ name further down.
 | 9 | Finding what a company owes | What applies, Compliance status | `/legal/discovery`, `/legal/discovery/duties`, `/legal/status`, `/legal/status/:duty` | yes | yes | |
 | 10 | Tax compliance | Tax position, Other taxes, Tax ledger, Tax registrations, Registration limits, Tax settings | `/legal/tax-position`, `/legal/tax-position/reconciliation`, `/legal/tax-position/workings`, `/legal/tax-position/workings/:working`, `/legal/tax-position/alternatives`, `/legal/other-taxes`, `/legal/other-taxes/withholding`, `/legal/tax-ledger`, `/legal/tax-ledger/:register`, `/legal/tax-registrations`, `/legal/tax-registrations/standing`, `/legal/tax-registrations/matters`, `/legal/thresholds`, `/legal/tax` | yes | yes | tax settings |
 | 11 | Continuous audit | Financial audit | `/legal/audit`, `/legal/audit/checks/:check`, `/legal/audit/findings/:finding`, `/legal/audit/years/:year`, `/legal/audit/periods/:run` | yes | yes | |
-| 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/:period` | yes | yes | |
+| 12 | Tax readiness and closing | Financial closing | `/legal/closing`, `/legal/closing/people`, `/legal/closing/:period` | yes | yes | |
 | 13 | Filing and regulatory reports | Government filings | `/legal/filings`, `/legal/filings/:filing`, `/legal/filings/reports`, `/legal/filings/reports/:report`, `/legal/filings/adjustments`, `/legal/filings/forms`, `/legal/filings/forms/:form`, `/legal/filings/taxonomies`, `/legal/filings/taxonomies/:taxonomy`, `/legal/filings/connections` | yes | yes | setting up filing |
 | 14 | Across borders and between companies | Cross-border | `/legal/cross-border`, `/legal/cross-border/documents/:id`, `/legal/cross-border/classes/:id`, `/legal/cross-border/classifications`, `/legal/cross-border/by-country`, `/legal/cross-border/by-country/records`, `/legal/cross-border/presence`, `/legal/cross-border/related-parties`, `/legal/cross-border/related-parties/:id`, `/legal/cross-border/agreements`, `/legal/cross-border/agreements/:id`, `/legal/cross-border/transfer-pricing`, `/legal/cross-border/transfer-pricing/:id`, `/legal/cross-border/entities`, `/legal/cross-border/treaties` | yes | yes | |
 | 15 | Industries | Industries | `/legal/industries`, `/legal/industries/coverage` | yes | yes | |
 | 16 | Products | Products & markets | `/legal/products`, `/legal/products/:id`, `/legal/products/files/:file`, `/legal/products/recalls`, `/legal/products/recalls/:recall`, `/legal/products/reports`, `/legal/products/reports/:report`, `/legal/products/parties` | yes | yes | |
 | 17 | Digital and technology | Digital & technology | `/legal/technology`, `/legal/technology/:module`, `/legal/technology/:module/records/:record`, `/legal/technology/:module/requirements/:requirement` | yes | yes | |
-| 18 | Governance and the life of a company | Governance, Entities | `/legal/governance`, `/legal/governance/:act`, `/legal/entities/:entity/:part?` | yes | reads | |
+| 18 | Governance and the life of a company | Governance, Entities | `/legal/governance`, `/legal/governance/:act`, `/legal/entities/:entity/:part?` | yes | yes | |
 | 19 | Expansion | Expansion | `/legal/expansion`, `/legal/expansion/:study` | yes | yes | |
 | 20 | Simulator | Simulator | `/legal/simulator`, `/legal/simulator/:scenario`, `/legal/simulator/compare/:scenarios` | yes | yes | |
 | 21 | Risks and penalties | Risks, Cases | `/legal/risks`, `/legal/risks/:risk`, `/legal/cases`, `/legal/cases/:case` | yes | yes | |
@@ -122,30 +122,30 @@ amounts they see there, the server decides for each.
 
 | Address | On the web | On the phone | Asks for |
 |---|---|---|---|
-| `/legal/tax-position` | `TaxPositionPage.vue` | `tax_position_screen.dart` | `legal.view` |
-| `/legal/tax-position/reconciliation` | `TaxReconciliationPage.vue` | `tax_reconciliation_screen.dart` | `legal.view` |
-| `/legal/tax-position/workings` | `TaxWorkingsPage.vue` | `tax_workings_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-position/workings/:working` | `TaxWorkingPage.vue` | `tax_working_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-position/alternatives` | `TaxAlternativesPage.vue` | `tax_alternatives_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/other-taxes` | `OtherTaxesPage.vue` | `other_taxes_screen.dart` | `legal.view` |
-| `/legal/other-taxes/withholding` | `TaxWithholdingPage.vue` | `tax_withholding_screen.dart` | `legal.view` |
-| `/legal/tax-ledger` | `TaxLedgerPage.vue` | `tax_ledger_screen.dart` | `legal.view` |
-| `/legal/tax-ledger/:register` | `TaxLedgerRegisterPage.vue` | `tax_register_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
-| `/legal/tax-registrations` | `TaxRegistrationsPage.vue` | `tax_registrations_screen.dart` | `legal.view` |
-| `/legal/tax-registrations/standing` | `TaxStandingPage.vue` | `tax_standing_screen.dart` | `legal.view` |
-| `/legal/tax-registrations/matters` | `TaxMattersPage.vue` | `tax_matters_screen.dart` | `legal.view` |
+| `/legal/tax-position` | `TaxPositionPage.vue` | `tax_position_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-position/reconciliation` | `TaxReconciliationPage.vue` | `tax_reconciliation_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-position/workings` | `TaxWorkingsPage.vue` | `tax_workings_screen.dart` | `legal.view`, `finance.view_tax`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-position/workings/:working` | `TaxWorkingPage.vue` | `tax_working_screen.dart` | `legal.view`, `finance.view_tax`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-position/alternatives` | `TaxAlternativesPage.vue` | `tax_alternatives_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/other-taxes` | `OtherTaxesPage.vue` | `other_taxes_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/other-taxes/withholding` | `TaxWithholdingPage.vue` | `tax_withholding_screen.dart` | `legal.view`, `tax.view_exposure` |
+| `/legal/tax-ledger` | `TaxLedgerPage.vue` | `tax_ledger_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-ledger/:register` | `TaxLedgerRegisterPage.vue` | `tax_register_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
+| `/legal/tax-registrations` | `TaxRegistrationsPage.vue` | `tax_registrations_screen.dart` | `legal.view`, `tax.view_registrations` |
+| `/legal/tax-registrations/standing` | `TaxStandingPage.vue` | `tax_standing_screen.dart` | `legal.view`, `tax.view_registrations` |
+| `/legal/tax-registrations/matters` | `TaxMattersPage.vue` | `tax_matters_screen.dart` | `legal.view`, `tax.view_registrations` |
 | `/legal/thresholds` | `ThresholdsPage.vue` | `thresholds_screen.dart` | `legal.view` |
 | `/legal/filings` | `FilingsPage.vue` | `filings_screen.dart` | `legal.view` |
 | `/legal/filings/:filing` | `FilingPage.vue` | `filing_screen.dart` | `legal.view` |
 | `/legal/filings/reports` | `FilingReportsPage.vue` | `filing_reports_screen.dart` | `legal.view`, `reports.view` |
 | `/legal/filings/reports/:report` | `CustomReportPage.vue` | `custom_report_screen.dart` | `legal.view`, `reports.view` |
-| `/legal/filings/adjustments` | `FilingAdjustmentsPage.vue` | `filing_adjustments_screen.dart` | `legal.view`, `legal.view_financial_exposure` |
+| `/legal/filings/adjustments` | `FilingAdjustmentsPage.vue` | `filing_adjustments_screen.dart` | `legal.view`, `legal.view_financial_exposure`, `tax.view_exposure` |
 | `/legal/filings/forms` | `FilingFormsPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/forms/:form` | `FilingFormPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies` | `FilingTaxonomiesPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/taxonomies/:taxonomy` | `FilingTaxonomyPage.vue` | web only: setting up filing | `legal.view` |
 | `/legal/filings/connections` | `FilingConnectionsPage.vue` | web only: setting up filing | `legal.view` |
-| `/legal/tax` | `TaxPage.vue` | web only: tax settings | `admin.view`, `admin.manage_settings` |
+| `/legal/tax` | `TaxPage.vue` | web only: tax settings | `finance.view`, `finance.view_tax`, `tax.view_registrations` |
 
 ### Audit & closing
 
@@ -157,6 +157,7 @@ amounts they see there, the server decides for each.
 | `/legal/audit/years/:year` | `AuditYearPage.vue` | `audit_year_screen.dart` | `legal.view` |
 | `/legal/audit/periods/:run` | `AuditComparisonPage.vue` | `audit_comparison_screen.dart` | `legal.view` |
 | `/legal/closing` | `ClosingPage.vue` | `closing_screen.dart` | `legal.view` |
+| `/legal/closing/people` | `ClosingPeoplePage.vue` | `closing_people_screen.dart` | `legal.view` |
 | `/legal/closing/:period` | `ClosingPeriodPage.vue` | `closing_period_screen.dart` | `legal.view` |
 
 ### Industry & products
@@ -295,16 +296,6 @@ is the name under which the phone's own list gives the same reason (`legalWebOnl
 | redacting a document | | Marking what is taken out of a document, and making the copy | The words are marked on the page itself, and what is left is read through once more before anybody else gets it | The copy with who made it, from which version and why, and putting it into a room |
 | opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
 | reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |
-
-## Not on the phone yet
-
-These are neither sources nor credentials, so §35 gives them no exception. They can be read on the phone and
-not done there:
-
-- the steps of forming and of closing a company, saying it was registered, and mergers and takeovers;
-- asking a bank for an account and recording what it answered;
-- moving shares from one owner to another;
-- writing a decision of a company's bodies, having it put on record, and entering what an authority did.
 
 ## What was there before the center
 

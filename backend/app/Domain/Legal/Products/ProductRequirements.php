@@ -91,6 +91,25 @@ final readonly class ProductRequirements
     }
 
     /**
+     * What these rules ask of a registration or a licence of one file, and nothing else they ask.
+     *
+     * For a long list of files, which looks the rules of a market up once: {@see self::governing()}.
+     *
+     * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing
+     * @return list<array<string, mixed>>
+     */
+    public function onPapers(ProductComplianceProfile $file, array $governing, CarbonImmutable $asOf): array
+    {
+        $about = array_filter($governing, static fn (array $pair): bool => in_array(
+            $pair[1]->outcome['subject'] ?? null,
+            [ProductRequirement::REGISTRATION, ProductRequirement::LICENCE],
+            true,
+        ));
+
+        return array_values(array_map(fn (array $pair): array => $this->ask($file, $pair[0], $pair[1], $asOf), $about));
+    }
+
+    /**
      * The product rules in force in a market, its own and those of the country above it.
      *
      * @return array{0: list<array{0: LegalRule, 1: LegalRuleVersion}>, 1: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}

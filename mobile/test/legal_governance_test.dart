@@ -1,5 +1,6 @@
 /// How a company is governed, on a handset. What a body decided and what an authority did about it
-/// are two things, and no word on these pages lets the first stand for the second.
+/// are two things, and no word on these pages lets the first stand for the second. Whoever asks for
+/// one to be put on record and whoever agrees to it are two people.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -416,24 +417,7 @@ void main() {
 
   group('Who owns it, who may sign and what it is licensed for', () {
     final owners = [holding('Owner One', '60.000000'), holding('Owner Two', '25.000000')];
-    final signer = {
-      'act_id': 71,
-      'kind': 'signatory_authority',
-      'holder': 'Example Director',
-      'role': 'Managing director',
-      'scope': 'All contracts',
-      'signs': 'jointly',
-      'signs_name': called('Together with somebody else'),
-      'jointly_with': 'Example Chair',
-      'limit': {'amount': '5000', 'currency': 'KWD'},
-      'from': '2024-01-15',
-      'to': null,
-      'delegator': null,
-      'state': 'in_force',
-      'state_name': called('In force'),
-      'ended_because': null,
-      'masked': false,
-    };
+    final signer = authorityOf();
 
     testWidgets('each owner carries a per-cent sign, and what is not known is said', (
       tester,
@@ -504,7 +488,9 @@ void main() {
   });
 
   group('What the page asks and offers', () {
-    testWidgets('nothing is written from here, whatever its reader may do', (tester) async {
+    testWidgets('it opens with the record, and asks for no form before somebody writes', (
+      tester,
+    ) async {
       final page = await open(tester, recordOf(acts: [registered]));
       expect(
         {for (final one in page.asked) one.path},
@@ -519,11 +505,45 @@ void main() {
         },
       );
       expect(page.asked.expand((one) => one.query.keys), isNot(contains('companies')));
-
-      await page.tap('Move the registered address');
       expect(page.asked.map((one) => one.method).toSet(), {'GET'});
-      for (final act in ['Change', 'Add', 'Mark as checked', 'Set aside', 'Save']) {
-        expect(page.lines, isNot(contains(act)));
+    });
+
+    testWidgets('what may be done is offered only to whoever may do it', (tester) async {
+      const byAWriter = {
+        'Write down a decision',
+        'Take this authority back',
+        'Ask for approval',
+        'Change',
+        'Delete the draft',
+        'Write one that replaces it',
+        'Take this decision back',
+        'Enter an answer',
+      };
+      // What an authority did is taken back only by somebody who may also say that it did it.
+      const byAnApprover = {...byAWriter, 'Take this answer back'};
+
+      for (final (permissions, offered) in [
+        (const ['legal.view', 'legal.view_sensitive_parties'], const <String>{}),
+        (writer, byAWriter),
+        (trusted, byAnApprover),
+      ]) {
+        final seen = <String>{};
+        for (final then in const [
+          ['Example Director'],
+          ['Appoint a representative'],
+          ['Move the registered address', 'Registered with Example Registry'],
+        ]) {
+          final page = await open(
+            tester,
+            recordOf(authorities: [authorityOf()], acts: [draftOf(), registered]),
+            permissions: permissions,
+            then: then,
+          );
+          seen.addAll(page.lines);
+          expect(page.written, isEmpty);
+        }
+
+        expect(seen.intersection(byAnApprover), offered, reason: '$permissions');
       }
     });
 
@@ -553,6 +573,509 @@ void main() {
 
       expect(page.says('No legal entity'), isTrue);
       expect(page.asked.map((one) => one.path), everyElement('/legal/entities'));
+    });
+  });
+
+  group('A decision that is written down', () {
+    const acts = '$_at/governance-acts';
+    const title = 'Appoint a representative';
+
+    testWidgets('is a draft first, and opens on its own page', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(),
+          'POST $acts': (201, {'data': draftOf()}),
+          '$acts/71': {'data': draftOf()},
+        },
+        then: ['Write down a decision', 'Another decision', 'Save the draft'],
+      );
+      expect(page.says('Still needed: Title, in English, Decided by'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.enter('Title, in English', title);
+      for (final press in ['Decided by', 'The board', 'How it was decided', 'At a meeting']) {
+        await page.tap(press);
+      }
+      await page.day('Decided on', '12/01/2026');
+      await page.enter('What was decided', 'Somebody to speak for the company in Kuwait');
+      await page.tap('Save the draft');
+
+      expect(page.sent(acts), {
+        'title': title,
+        'decided_by_body': 'board',
+        'decision_mode': 'meeting',
+        'decided_on': '2026-12-01',
+        'kind': 'resolution_other',
+        'particulars': {'business': 'Somebody to speak for the company in Kuwait'},
+      });
+      page.inOrder([title, 'Another decision', 'A draft. It decides nothing.', 'Ask for approval']);
+    });
+
+    testWidgets('of a meeting keeps each line of it, and who was there', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            facts: [
+              holding('Owner One', '60', {'id': 501}),
+            ],
+          ),
+          'POST $acts': (201, {'data': draftOf()}),
+          '$acts/71': {'data': draftOf()},
+        },
+        then: [
+          'Write down a decision',
+          'Shareholders\u2019 meeting',
+          'Decided by',
+          'An extraordinary general meeting',
+          'How it was decided',
+          'At a meeting',
+        ],
+      );
+      await page.enter('Title, in English', 'Meeting of the year');
+      await page.day('Decided on', '12/01/2026');
+      await page.enter('What was decided', 'The accounts of the year');
+      await page.tap('Add a line');
+      await page.enter('Item', 'Approve the accounts');
+      await page.tap('Add');
+      for (final press in ['Add somebody', 'Shareholder', 'Owner One']) {
+        await page.tap(press);
+      }
+      await page.enter('Represented by', 'Example Attorney');
+      await page.tap('Add');
+      await page.tap('Save the draft');
+
+      expect(page.sent(acts), containsPair('kind', 'shareholder_meeting'));
+      expect(
+        page.sent(acts),
+        containsPair('particulars', {
+          'business': 'The accounts of the year',
+          'agenda': ['Approve the accounts'],
+          'attendance': [
+            {'holding_id': 501, 'represented_by': 'Example Attorney'},
+          ],
+        }),
+      );
+    });
+
+    testWidgets('can be changed as a draft, and keeps what no box shows', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              draftOf(null, {
+                'body_detail': 'Audit committee',
+                'particulars': {'business': 'One of them'},
+              }),
+            ],
+          ),
+          'PATCH $acts/71': taken,
+        },
+        then: [title, 'Change'],
+      );
+      await page.enter('Title, in English', 'Appoint two representatives');
+      await page.enter('What was decided', 'Two of them');
+      await page.tap('Save');
+
+      expect(page.sent('$acts/71'), {
+        'body_detail': 'Audit committee',
+        'title': 'Appoint two representatives',
+        'title_ar': 'تعيين ممثل',
+        'decided_by_body': 'board',
+        'decision_mode': 'meeting',
+        'decided_on': '2026-05-12',
+        'minute_reference': 'EXAMPLE-MIN-3',
+        'kind': 'resolution_other',
+        'particulars': {'business': 'Two of them'},
+      });
+    });
+
+    testWidgets('can be deleted as a draft, and its page goes with it', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(acts: [draftOf()]),
+          'DELETE $acts/71': taken,
+        },
+        then: [title, 'Delete the draft'],
+      );
+      int lists() => page.asked.where((one) => one.path == acts).length;
+      final before = lists();
+      expect(page.written, isEmpty);
+
+      await page.tap('Delete the draft');
+      expect(page.written, ['DELETE $acts/71']);
+      expect(page.says('Who may sign for it'), isTrue, reason: 'back among the decisions');
+      expect(page.lines, isNot(contains('Delete the draft')));
+      expect(lists(), before + 1, reason: 'the list is asked for again');
+    });
+
+    testWidgets('goes on record once a second person agreed to the words it has now', (
+      tester,
+    ) async {
+      Future<LegalScreen> draft(Json? asked, [List<String> then = const []]) => open(
+        tester,
+        {
+          ...recordOf(acts: [draftOf(asked)]),
+          'POST $acts/71/recording': (202, taken),
+          'POST $acts/71/record': taken,
+        },
+        then: [title, ...then],
+      );
+      Json asked(String status, {bool isThisVersion = true}) => {
+        'approval_id': 9,
+        'status': status,
+        'is_this_version': isThisVersion,
+      };
+
+      final nobody = await draft(null, ['Ask for approval']);
+      expect(nobody.lines, isNot(contains('Put on record')));
+      expect(nobody.written, isEmpty);
+      await nobody.tap('Ask for approval');
+      expect(nobody.written, ['POST $acts/71/recording']);
+
+      final waiting = await draft(asked('pending'));
+      expect(waiting.says('Request 9 is waiting for a decision.'), isTrue);
+      expect(waiting.lines, isNot(contains('Put on record')));
+      expect(waiting.lines, isNot(contains('Ask for approval')));
+
+      final agreed = await draft(asked('approved'), ['Put on record']);
+      expect(agreed.says('Request 9 was approved.'), isTrue);
+      expect(agreed.written, isEmpty);
+      await agreed.tap('Put on record');
+      expect(agreed.sent('$acts/71/record'), {'approval_id': 9});
+
+      final changed = await draft(asked('approved', isThisVersion: false));
+      expect(changed.lines, contains('Ask for approval'), reason: 'they agreed to other words');
+      expect(changed.lines, isNot(contains('Put on record')));
+    });
+
+    testWidgets('is refused in the server\u2019s own words, in Arabic to an Arabic reader', (
+      tester,
+    ) async {
+      const why = 'تغيّر ما كان هذا سيحلّ محلّه منذ طُلب. ارفضه واطلبه من جديد.';
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              draftOf({'approval_id': 9, 'status': 'approved', 'is_this_version': true}),
+            ],
+          ),
+          'POST $acts/71/record': refusal(
+            'changed_since_it_was_asked',
+            'What it would replace has changed since this was asked for.',
+            why,
+          ),
+        },
+        locale: 'ar',
+        then: ['تعيين ممثل', 'تدوين القرار', 'تدوين القرار'],
+      );
+
+      expect(page.says(why), isTrue);
+      expect(page.says('What it would replace'), isFalse);
+      expect(page.says('تدوين هذا القرار'), isTrue, reason: 'the question stays open');
+      expect(page.driftingFigures(), isEmpty);
+    });
+  });
+
+  group('What an authority did', () {
+    const proofs = '$_at/governance-acts/71/registrations';
+    const title = 'Appoint a representative';
+
+    testWidgets('is entered whole, and a second person is asked to hold it against its document', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(acts: [actOf()]),
+          'POST $proofs/attestation': (202, taken),
+        },
+        then: [title, 'Enter an answer', 'What it did', 'Registered', 'Ask for approval'],
+      );
+      expect(
+        page.says(
+          'Still needed: Authority, Filed on, Registered on, Its number there and What it issued.',
+        ),
+        isTrue,
+      );
+      expect(page.written, isEmpty);
+
+      await page.enter('Authority', 'Example Registry');
+      await page.day('Filed on', '12/01/2026');
+      await page.day('Registered on', '12/10/2026');
+      await page.enter('Its number there', 'EXAMPLE-REF-2');
+      for (final press in ['What it issued', 'Certificate', 'Ask for approval']) {
+        await page.tap(press);
+      }
+      expect(page.sent('$proofs/attestation'), {
+        'outcome': 'registered',
+        'external_party': 'Example Registry',
+        'filed_on': '2026-12-01',
+        'registered_on': '2026-12-10',
+        'authority_reference': 'EXAMPLE-REF-2',
+        'instrument_kind': 'certificate',
+        'requirement': 'unknown',
+      });
+    });
+
+    testWidgets('counts once it was agreed to, and what it changed on the record is said', (
+      tester,
+    ) async {
+      const enter = 'Enter what the authority did';
+      const applied = 'The company\u2019s record now says what was registered.';
+      Future<LegalScreen> agreed(List<String> permissions, [List<String> then = const []]) => open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({
+                'requests': [
+                  requestOf('attest', {
+                    'says': proofOf({'authority_reference': 'EXAMPLE-REF-2'}),
+                  }),
+                ],
+              }),
+            ],
+          ),
+          'POST $proofs/attest': (
+            201,
+            {
+              'data': <String, dynamic>{},
+              'meta': {
+                'applied': {'state': 'applied', ...said(applied), 'reasons': <Json>[]},
+              },
+            },
+          ),
+        },
+        permissions: permissions,
+        then: [title, ...then],
+      );
+
+      final page = await agreed(trusted, [enter]);
+      page.inOrder(['Example Registry', 'EXAMPLE-REF-2', 'Request 31 was approved.']);
+      expect(page.written, isEmpty);
+      await page.tap(enter);
+      expect(page.sent('$proofs/attest'), {'approval_id': 31});
+      expect(page.says(applied), isTrue);
+
+      final unable = await agreed(writer);
+      expect(unable.says('Request 31 was approved.'), isTrue);
+      expect(unable.times(enter), 1, reason: 'it is named, and not offered');
+    });
+
+    testWidgets('is taken back with a reason, and what that costs is said when it is asked', (
+      tester,
+    ) async {
+      const cost = 'This was the last proof that the company exists.';
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({
+                'registrations': [proofOf()],
+              }),
+            ],
+          ),
+          'POST $proofs/81/withdrawal': (
+            202,
+            {
+              'data': <String, dynamic>{},
+              'meta': {
+                'reasons': [said(cost)],
+              },
+            },
+          ),
+        },
+        permissions: trusted,
+        then: [
+          title,
+          'Registered with Example Registry',
+          'Take this answer back',
+          'Ask for approval',
+        ],
+      );
+      expect(page.says('Still needed: Why.'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.enter('Why', 'Copied from another filing');
+      await page.tap('Ask for approval');
+      expect(page.sent('$proofs/81/withdrawal'), {'reason': 'Copied from another filing'});
+      page.inOrder(['Sent for approval', cost]);
+    });
+  });
+
+  group('What becomes of a decision on record', () {
+    const act = '$_at/governance-acts/71';
+    const title = 'Appoint a representative';
+
+    testWidgets('it is taken back by two people, and with a reason', (tester) async {
+      const back = 'Take this decision back';
+      Future<LegalScreen> open71(List<Json> requests, List<String> then) => open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({'requests': requests}),
+            ],
+          ),
+          'POST $act/withdrawal': (202, taken),
+          'POST $act/withdraw': taken,
+        },
+        then: [title, ...then],
+      );
+
+      final page = await open71(const [], [back, 'Ask for approval']);
+      expect(page.says('Still needed: Why.'), isTrue);
+      await page.enter('Why', 'It was never taken');
+      await page.tap('Ask for approval');
+      expect(page.sent('$act/withdrawal'), {'reason': 'It was never taken'});
+
+      final waiting = await open71([
+        requestOf('withdraw', {'status': 'pending', 'reason': 'It was never taken'}),
+      ], const []);
+      expect(waiting.says('Request 31 is waiting for a decision.'), isTrue);
+      expect(waiting.times(back), 1, reason: 'it is asked for already, and not offered again');
+
+      final agreed = await open71(
+        [
+          requestOf('withdraw', {'reason': 'It was never taken'}),
+        ],
+        [back],
+      );
+      expect(agreed.written, isEmpty);
+      await agreed.tap(back);
+      expect(agreed.sent('$act/withdraw'), {'approval_id': 31});
+    });
+
+    testWidgets('another is written in its place with its words, and with days of its own', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({
+                'particulars': {'business': 'One of them'},
+              }),
+            ],
+          ),
+          'POST $_at/governance-acts': (
+            201,
+            {
+              'data': draftOf(null, {'id': 73}),
+            },
+          ),
+          '$_at/governance-acts/73': {
+            'data': draftOf(null, {'id': 73}),
+          },
+        },
+        then: [title, 'Write one that replaces it', 'Save the draft'],
+      );
+      expect(page.says('Still needed: Decided on.'), isTrue);
+
+      await page.day('Decided on', '12/01/2026');
+      await page.tap('Save the draft');
+      expect(page.sent('$_at/governance-acts'), {
+        'supersedes_act_id': 71,
+        'title': title,
+        'title_ar': 'تعيين ممثل',
+        'decided_by_body': 'board',
+        'decision_mode': 'meeting',
+        'decided_on': '2026-12-01',
+        'kind': 'resolution_other',
+        'particulars': {'business': 'One of them'},
+      });
+    });
+
+    testWidgets('the one written in its place ends it, with a reason', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({
+                'supersedes': {...registered}..remove('registrations'),
+              }),
+              registered,
+            ],
+          ),
+          'POST $_at/governance-acts/72/supersession': taken,
+        },
+        then: [title, 'Replace the earlier one'],
+      );
+      await page.enter('Why', 'The address has changed again');
+      await page.tap('Replace the earlier one');
+
+      expect(page.sent('$_at/governance-acts/72/supersession'), {
+        'successor_act_id': 71,
+        'reason': 'The address has changed again',
+      });
+    });
+
+    testWidgets('a decision to expand names the one thing it led to', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            places: [placeOf()],
+            registrations: [registrationOf()],
+            acts: [
+              actOf({'kind': 'expansion_decision'}),
+            ],
+          ),
+          'POST $act/outcome': taken,
+        },
+        then: [title, 'Name what it led to', 'It led to', 'Head office', 'Save'],
+      );
+
+      expect(page.sent('$act/outcome'), {'vehicle': 'establishment', 'id': 31});
+    });
+
+    testWidgets('an authority is taken back by a decision that names it', (tester) async {
+      final page = await open(
+        tester,
+        {
+          ...recordOf(authorities: [authorityOf()], acts: [actOf()]),
+          'POST $_at/governance-acts': (
+            201,
+            {
+              'data': draftOf(null, {'id': 73}),
+            },
+          ),
+          '$_at/governance-acts/73': {
+            'data': draftOf(null, {'id': 73}),
+          },
+        },
+        then: ['Example Director', 'Take this authority back', 'Save the draft'],
+      );
+      expect(page.says('First day without it'), isTrue);
+      expect(page.written, isEmpty);
+
+      await page.enter('Title, in English', 'No longer signs');
+      for (final press in ['Decided by', 'The board', 'How it was decided', 'At a meeting']) {
+        await page.tap(press);
+      }
+      await page.day('Decided on', '12/01/2026');
+      await page.day('First day without it', '12/02/2026');
+      await page.enter('What was revoked', 'Signing for the company');
+      await page.tap('Save the draft');
+
+      expect(page.sent('$_at/governance-acts'), {
+        'supersedes_act_id': 71,
+        'title': 'No longer signs',
+        'decided_by_body': 'board',
+        'decision_mode': 'meeting',
+        'decided_on': '2026-12-01',
+        'operative_from': '2026-12-02',
+        'kind': 'authority_revocation',
+        'particulars': {'what_was_revoked': 'Signing for the company'},
+      });
     });
   });
 

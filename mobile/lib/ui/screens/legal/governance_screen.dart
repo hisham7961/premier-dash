@@ -14,9 +14,11 @@ import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'decision_acts.dart' show writeAndOpen;
 import 'decision_screen.dart';
 import 'entities_screen.dart' show CompanyLine;
 import 'legal_modules.dart';
@@ -24,10 +26,13 @@ import 'legal_page.dart';
 import 'paper_pieces.dart';
 
 class GovernanceScreen extends StatelessWidget {
-  const GovernanceScreen({super.key, required this.auth, required this.filters});
+  const GovernanceScreen({super.key, required this.auth, required this.filters, this.onWritten});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// Asks the page this one was opened from again, once something was written.
+  final Future<void> Function()? onWritten;
 
   @override
   Widget build(BuildContext context) => LegalPage(
@@ -38,6 +43,8 @@ class GovernanceScreen extends StatelessWidget {
     entity: true,
     regions: (context, subject) {
       final desk = CompanyDesk.of(auth, filters, subject);
+      final forms = RecordForms(desk);
+      Future<void> written() => Future.wait([SectionedPage.refresh(context), ?onWritten?.call()]);
 
       return [
         CompanyLine(desk.company),
@@ -51,7 +58,7 @@ class GovernanceScreen extends StatelessWidget {
           load: desk.record.ownership,
           builder: (context, register) => _Owners(register),
         ),
-        SignersPanel(desk),
+        SignersPanel(forms, onWritten: written),
         AsyncSection<(List<Json>, Json)>(
           rows: 2,
           load: () async {
@@ -65,7 +72,7 @@ class GovernanceScreen extends StatelessWidget {
         AsyncSection<List<Json>>(
           rows: 4,
           load: desk.record.decisions,
-          builder: (context, acts) => _Decisions(desk, acts),
+          builder: (context, acts) => _Decisions(forms, acts, onWritten: written),
         ),
       ];
     },
@@ -219,10 +226,11 @@ class _Licences extends StatelessWidget {
 
 /// The decisions of the company's bodies, the latest first, each opening on its own page.
 class _Decisions extends StatelessWidget {
-  const _Decisions(this.desk, this.acts);
+  const _Decisions(this.forms, this.acts, {required this.onWritten});
 
-  final CompanyDesk desk;
+  final RecordForms forms;
   final List<Json> acts;
+  final Future<void> Function() onWritten;
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +244,10 @@ class _Decisions extends StatelessWidget {
         if (acts.isEmpty) SaidInstead(strings('legal.governance.noActs')),
         for (final act in acts)
           PanelRow(
-            onTap: () => openPage<void>(context, DecisionScreen(desk: desk, id: idOf(act['id']))),
+            onTap: () => openPage<void>(
+              context,
+              DecisionScreen(desk: forms.desk, id: idOf(act['id']), onWritten: onWritten),
+            ),
             children: [
               FigureRow(
                 start: Text(
@@ -252,6 +263,11 @@ class _Decisions extends StatelessWidget {
             ],
           ),
       ],
+      foot: forms.desk.mayWrite
+          ? ActRow([
+              RecordAct(strings('legal.decision.write'), () => writeAndOpen(context, forms)),
+            ], done: (_) => onWritten())
+          : null,
     );
   }
 }

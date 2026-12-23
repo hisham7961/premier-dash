@@ -230,6 +230,12 @@ class LegalRuleVersion extends Model
         return RuleExpression::digest([$this->expression, $this->inputs, $this->outcome]);
     }
 
+    /** One digest over its question alone: its test and what it reads, whatever follows from them. */
+    public function asking(): string
+    {
+        return RuleExpression::digest([$this->expression, $this->inputs]);
+    }
+
     /**
      * Run this version against supplied evidence.
      *

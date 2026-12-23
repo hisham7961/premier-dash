@@ -64,6 +64,7 @@ final class LegalScenarioDefinition implements JsonSerializable
             'supposed_turnover' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
             'headcount' => [ScenarioInput::INTEGER, false],
+            'yearly_costs_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::NEW_BRANCH => [
@@ -71,6 +72,7 @@ final class LegalScenarioDefinition implements JsonSerializable
             'supposed_turnover' => [ScenarioInput::DECIMAL, false],
             'currency' => [ScenarioInput::CURRENCY, false],
             'headcount' => [ScenarioInput::INTEGER, false],
+            'yearly_costs_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::NEW_ACTIVITY => [
@@ -108,9 +110,13 @@ final class LegalScenarioDefinition implements JsonSerializable
             'customers_are_businesses' => [ScenarioInput::BOOLEAN, false],
         ],
 
+        // When each is paid is asked apart: people start on one day, are paid on another, and what an
+        // employer owes on top of the pay goes to an authority on a third.
         LegalScenarioType::HIRING => [
             'salary_bands' => [ScenarioInput::BANDS, true],
             'currency' => [ScenarioInput::CURRENCY, true],
+            'salaries_paid_from' => [ScenarioInput::DATE, false],
+            'contributions_paid_from' => [ScenarioInput::DATE, false],
         ],
 
         LegalScenarioType::DIVIDENDS => [

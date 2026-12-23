@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -40,8 +41,8 @@ use Illuminate\Support\Facades\DB;
  * §29 lists `legal.rule_version.activate` as an approved operation and §7 gives it a qualified
  * reviewer. `activate()` consumes an approval bound to the expression digest and the outcome, so a
  * rule edited between the request and the activation no longer matches the approval. Four database
- * guards sit under that: an active row must name an approval, must cite an accepted text, must have a
- * case it can be held to, and must not be `ai_proposed`.
+ * guards sit under that: an active row must name an approval, must rest on accepted texts that somebody
+ * compared with the original, must have a case it can be held to, and must not be `ai_proposed`.
  *
  * ## What a model may do here
  *
@@ -753,6 +754,10 @@ final class LegalRuleRegistry
             if (! $citable) {
                 $problems[] = 'cites_no_accepted_text';
             }
+
+            // Accepted is not the same as compared with what was published. Both are asked, of every
+            // accepted text it quotes, and the database asks the same on the way in.
+            $problems = [...$problems, ...TextComparisons::problemsBehind($version)];
         }
 
         return $problems;
