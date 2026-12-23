@@ -1,4 +1,5 @@
-/// A legal entity's past tax periods, each against the approved rule of its own dates.
+/// A legal entity's past periods, each against the approved rules of its own dates: a tax, or what
+/// the law of each year asked for.
 ///
 /// Not the checks on the books, and kept apart from them: those ask whether a company's records
 /// agree with each other, and this asks what the law said a past period should have come to.
@@ -7,17 +8,23 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
-import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
+import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
-import 'audit_finding_screen.dart';
+import 'audit_duties_screen.dart';
+import 'audit_period_finding.dart';
 import 'audit_pieces.dart';
 
-/// How long its periods are, when the entity was formed, and the first record held of it.
+/// What was compared and how long its periods are, when the entity was formed, and the first record
+/// held of it.
 List<String> _basis(Strings strings, Formats formats, AuditRow run) => [
+  strings('legal.audit.law.subject.${run['subject']}'),
   strings('legal.audit.law.by.${run['period_frequency']}'),
   run['formation_on_record'] == null
       ? strings('legal.audit.law.noFormation')
@@ -103,9 +110,10 @@ class AuditComparisons extends StatelessWidget {
             rows: [
               for (final run in runs)
                 AuditRowTile(
-                  title: _range(formats, run) ?? '',
+                  title: strings('legal.audit.law.subject.${run['subject']}'),
                   onTap: () => _open(context, countOf(run['id'])),
                   children: [
+                    Text(_range(formats, run) ?? '', style: theme.textTheme.bodySmall),
                     Text(
                       strings('legal.audit.law.by.${run['period_frequency']}'),
                       style: theme.textTheme.bodySmall,
@@ -131,16 +139,22 @@ class AuditComparisons extends StatelessWidget {
   }
 }
 
-Widget _about(BuildContext context, Strings strings, Map<String, dynamic> meta) => AuditNote(
+Widget _about(
+  BuildContext context,
+  Strings strings,
+  Map<String, dynamic> meta, {
+  bool ofDuties = false,
+}) => AuditNote(
   title: strings('legal.audit.about'),
   children: paragraphs(context, [
+    if (ofDuties) strings('legal.audit.law.countsAsShown'),
     wordsOf(strings, meta, 'law_in_force_note'),
     wordsOf(strings, meta, 'not_an_audit_opinion'),
     wordsOf(strings, meta, 'source_is_read_only'),
   ]),
 );
 
-/// Which past periods to compare with the rules of their own dates.
+/// What to compare with the rules of its own time, and over which past periods.
 class _StartSheet extends StatefulWidget {
   const _StartSheet({required this.books});
 
@@ -151,6 +165,7 @@ class _StartSheet extends StatefulWidget {
 }
 
 class _StartSheetState extends State<_StartSheet> with Acts {
+  String _subject = comparedSubjects.first;
   String _frequency = 'quarter';
   String? _from;
   String _to = Formats.apiDate(DateTime.now());
@@ -159,7 +174,8 @@ class _StartSheetState extends State<_StartSheet> with Acts {
     int? made;
     await act(() async {
       final answer = await widget.books.calls.startComparison(
-        frequency: _frequency,
+        subject: _subject,
+        frequency: lengthsFor(_subject).isEmpty ? null : _frequency,
         to: _to,
         from: _from,
       );
@@ -171,6 +187,7 @@ class _StartSheetState extends State<_StartSheet> with Acts {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final lengths = lengthsFor(_subject);
 
     return ActSheet(
       title: strings('legal.audit.law.compare'),
@@ -181,14 +198,28 @@ class _StartSheetState extends State<_StartSheet> with Acts {
       onDone: _begin,
       children: [
         ChoiceMenu<String>(
-          value: _frequency,
-          label: strings('legal.audit.law.frequency'),
+          value: _subject,
+          label: strings('legal.audit.law.what'),
           choices: [
-            for (final length in ['month', 'quarter', 'year'])
-              (length, strings('legal.audit.law.by.$length')),
+            for (final subject in comparedSubjects)
+              (subject, strings('legal.audit.law.subject.$subject')),
           ],
-          onChanged: (length) => setState(() => _frequency = length ?? _frequency),
+          onChanged: (subject) => setState(() => _subject = subject ?? _subject),
         ),
+        if (goesOnAlone(_subject))
+          ProseText(
+            strings('legal.audit.law.goesOnAlone'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        if (lengths.isNotEmpty)
+          ChoiceMenu<String>(
+            value: _frequency,
+            label: strings('legal.audit.law.frequency'),
+            choices: [
+              for (final length in lengths) (length, strings('legal.audit.law.by.$length')),
+            ],
+            onChanged: (length) => setState(() => _frequency = length ?? _frequency),
+          ),
         DayField(
           label: strings('legal.audit.law.from'),
           value: _from,
@@ -208,7 +239,7 @@ class _StartSheetState extends State<_StartSheet> with Acts {
   }
 }
 
-/// One comparison: what differed, and which periods could not be compared and why.
+/// One comparison: what differed or is not on record, and which periods could not be compared and why.
 class AuditComparisonScreen extends StatelessWidget {
   const AuditComparisonScreen({
     super.key,
@@ -242,12 +273,6 @@ class AuditComparisonScreen extends StatelessWidget {
 /// Said by the periods themselves, each with its reason, under what was not compared.
 const _saidByThePeriods = ['period_precedes_mirrored_history', 'period_precedes_formation'];
 
-const _differences = [
-  ('tax_recorded', 'col.recorded'),
-  ('tax_estimated', 'col.byRule'),
-  ('difference', 'col.difference'),
-];
-
 class _Comparison extends StatefulWidget {
   const _Comparison({
     required this.books,
@@ -271,6 +296,10 @@ class _ComparisonState extends State<_Comparison> with Acts {
 
   bool get _mayRun => mapOf(widget.meta['may'])['run'] == true;
 
+  /// The server carries it by itself. The tax on sales goes forward only from this page.
+  bool get _isCarried => widget.run['is_carried'] == true;
+  bool get _waits => widget.run['waits_for_somebody'] == true;
+
   Map<String, dynamic> get _now => _reached ?? widget.run;
   Map<String, dynamic> get _counts => mapOf(_now['period_counts']);
   int get _left => countOf(_counts['not_attempted']);
@@ -279,16 +308,22 @@ class _ComparisonState extends State<_Comparison> with Acts {
   @override
   void initState() {
     super.initState();
-    if (widget.going && _mayRun && _unfinished) {
+    if (widget.going && !_isCarried && _mayRun && _unfinished) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _carryOn());
     }
   }
 
-  /// It goes forward a few periods at a time, and only while this page is open.
+  /// It goes forward a few periods at a time, and only while this page is open. What the server
+  /// carries is put back to work, and goes on without the page.
   Future<void> _carryOn() async {
     if (!mounted) return;
 
     await act(() async {
+      if (_isCarried) {
+        await widget.books.calls.continueComparison(countOf(widget.run['id']));
+
+        return;
+      }
       while (mounted && _unfinished) {
         final answer = await widget.books.calls.continueComparison(countOf(widget.run['id']));
         if (mounted) setState(() => _reached = mapOf(answer['data']));
@@ -300,21 +335,13 @@ class _ComparisonState extends State<_Comparison> with Acts {
     if (mounted) setState(() => _reached = null);
   }
 
-  Future<void> _ask(BuildContext context, int finding) async {
-    final asked = await showAct(
-      context,
-      CorrectionSheet(ask: (payload) => widget.books.calls.askAboutPeriod(finding, payload)),
-    );
-    if (asked && context.mounted) await _done(context, 'asked');
-  }
-
-  /// It is said, the [page] of the finding is left, and this one is read again: what the page showed
-  /// is no longer so.
-  Future<void> _done(BuildContext page, String words) async {
-    sayDone(page, Strings.of(page)('legal.audit.finding.$words'));
-    Navigator.of(page).pop();
-    if (mounted) await askAgain(context);
-  }
+  /// Who sees to it that it goes on, and how long it takes, of one that no page carries.
+  String? _meanwhile(Strings strings) => _isCarried
+      ? [
+          strings(_waits ? 'legal.audit.law.waits' : 'legal.audit.law.goesOnAlone'),
+          ...timeLines(strings, widget.run),
+        ].join(' ')
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -322,6 +349,9 @@ class _ComparisonState extends State<_Comparison> with Acts {
     final formats = formatsOf(context);
     final total = countOf(_counts['total']);
     final settled = total - _left;
+    final examined = countOf(_counts['examined']);
+    final ofDuties = widget.run['subject'] == 'duties';
+    final name = periodNames(strings, formats, widget.run);
 
     final findings = [
       for (final finding in rowsOf(widget.run['findings']))
@@ -335,7 +365,49 @@ class _ComparisonState extends State<_Comparison> with Acts {
       if (closed != null) ?wordsOf(strings, closed, 'figures_reason'),
     ].join(' ');
 
-    return Column(
+    // Whose tax a line is about and of which place, where the comparison is about more than one.
+    final taxes = taxesOf(widget.run);
+    final several = {
+      for (final line in taxes)
+        '${mapOf(line['company'])['id']}/${mapOf(line['jurisdiction'])['id']}',
+    }.length;
+    String aboutOf(AuditRow line) => several < 2
+        ? ''
+        : formats.facts([
+            mapOf(line['company'])['name'] as String?,
+            wordsOf(strings, mapOf(line['jurisdiction']), 'name'),
+          ]);
+    AuditRow lineOf(AuditRow finding) {
+      final evidence = rowsOf(finding['evidence']).firstOrNull ?? const {};
+
+      return taxes
+              .where(
+                (line) =>
+                    listOf(finding['affected_periods']).contains(line['period']) &&
+                    mapOf(line['company'])['id'] == evidence['company_id'] &&
+                    mapOf(line['jurisdiction'])['id'] == evidence['jurisdiction_id'],
+              )
+              .firstOrNull ??
+          const {};
+    }
+
+    final rest = ReasonGroup.of(strings, [
+      for (final line in taxes)
+        if (restOf(strings, line) case final why?) {...line, 'reason': why, 'reason_ar': why},
+    ]);
+    final keptBack = [
+      for (final one in rowsOf(widget.run['withheld']))
+        if (one['what'] != 'finding_figures' || closed == null) ?wordsOf(strings, one, 'reason'),
+    ];
+    final standing = standingOf(widget.run);
+    final colors = PremierColors.of(context);
+    // What stands in place of a count of duties while no year was read: a nought would be an answer.
+    final instead = !ofDuties || examined > 0
+        ? null
+        : (_unfinished ? null : notComparedLine(strings, _counts)) ??
+              strings('legal.audit.law.noneYet');
+
+    final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
@@ -346,20 +418,42 @@ class _ComparisonState extends State<_Comparison> with Acts {
               'total': formats.count(total),
             }),
             percent: total == 0 ? 0 : 100 * settled / total,
-            action: _mayRun ? strings('legal.audit.law.carryOn') : null,
+            last: _meanwhile(strings),
+            action: _mayRun && (!_isCarried || _waits) ? strings('legal.audit.law.carryOn') : null,
             onAct: busy ? null : _carryOn,
           ),
         if (refusals.isNotEmpty) RefusalNote(refusals),
         AuditLead(
-          label: strings('legal.audit.law.lead'),
-          count: countOf(_counts['examined']),
-          said: _answered(strings, _counts),
+          label: strings(ofDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead'),
+          count: ofDuties ? standing['nothing_on_record'] ?? 0 : examined,
+          statement: instead,
+          said: instead == null || _unfinished
+              ? _answered(strings, _counts)
+              : strings('legal.audit.law.leadNote'),
           days: _range(formats, widget.run),
-          lines: _basis(strings, formats, widget.run),
+          lines: [
+            ..._basis(strings, formats, widget.run),
+            if (_isCarried && widget.run['state'] != 'open') ...timeLines(strings, widget.run),
+          ],
         ),
+        if (ofDuties && examined > 0)
+          FigureStrip(
+            figures: [
+              for (final stands in ['not_met', 'after_its_day', 'not_settled', 'on_record'])
+                Figure(
+                  strings('legal.audit.law.stands.$stands'),
+                  Metric(state: MetricState.ok, raw: standing[stands] ?? 0),
+                  kind: MetricKind.count,
+                  tone: stands == 'on_record' ? null : standsTone(colors, stands),
+                ),
+            ],
+          ),
         const AuditStanding(),
+        if (ofDuties) ...[
+          if (examined > 0) DutyYears(books: widget.books, run: widget.run),
+        ]
         // Where nothing could be compared, that no difference was found would be no answer.
-        if (findings.isNotEmpty || countOf(_counts['examined']) > 0)
+        else if (findings.isNotEmpty || examined > 0)
           AuditList(
             title: strings('legal.audit.found'),
             note: overAll.isEmpty ? null : overAll,
@@ -368,21 +462,35 @@ class _ComparisonState extends State<_Comparison> with Acts {
               for (final finding in findings)
                 _Difference(
                   finding: finding,
+                  name: name,
+                  about: aboutOf(lineOf(finding)),
                   saidAbove: shared != null,
-                  onTap: () => openPage<void>(
+                  onTap: () => openPeriodFinding(
                     context,
-                    _PeriodFindingScreen(
-                      books: widget.books,
-                      finding: finding,
-                      onFinished: (page) => _done(page, 'finished'),
-                      onAsk: mapOf(widget.meta['may'])['act'] == true
-                          ? (page) => _ask(page, countOf(finding['id']))
-                          : null,
-                    ),
+                    books: widget.books,
+                    finding: finding,
+                    name: name,
+                    mayAsk: mapOf(widget.meta['may'])['act'] == true,
                   ),
                 ),
             ],
           ),
+        if (rest.isNotEmpty)
+          AuditList(
+            title: strings('legal.audit.law.rest'),
+            note: strings('legal.audit.law.restNote'),
+            rows: [
+              for (final group in rest)
+                ReasonRow(
+                  names: [
+                    for (final line in group.rows)
+                      formats.facts([name('${line['period']}'), aboutOf(line)]),
+                  ],
+                  reason: group.reason,
+                ),
+            ],
+          ),
+        for (final why in keptBack) ProseText(why, style: Theme.of(context).textTheme.bodySmall),
         if (notCompared.isNotEmpty)
           AuditList(
             title: strings('legal.audit.law.notComparedTitle'),
@@ -390,39 +498,37 @@ class _ComparisonState extends State<_Comparison> with Acts {
             rows: [
               for (final group in notCompared)
                 ReasonRow(
-                  names: [
-                    for (final period in group.rows)
-                      periodLabel(strings, formats, '${period['period_key']}'),
-                  ],
+                  names: [for (final period in group.rows) name('${period['period_key']}')],
                   reason: group.reason,
                 ),
             ],
           ),
-        AuditNotes([_about(context, strings, widget.meta)]),
+        AuditNotes([_about(context, strings, widget.meta, ofDuties: ofDuties)]),
       ],
     );
+
+    return Following(going: _isCarried && widget.run['state'] == 'open' && !_waits, child: page);
   }
 }
 
 String _kindOf(Strings strings, AuditRow finding) =>
     strings('legal.audit.law.type.${finding['finding_type']}');
 
-String _periodsOf(Strings strings, Formats formats, AuditRow finding) => formats.list([
-  for (final key in listOf(finding['affected_periods'])) periodLabel(strings, formats, '$key'),
-]);
-
-Widget _money(AuditRow finding, String figure, TextStyle? style) => MoneyText(
-  mapOf(finding['figures'])[figure],
-  currency: finding['currency'] as String?,
-  decimals: moneyDecimals([finding['currency_decimals']]),
-  style: style,
-);
-
 /// One period in the list: what was found about it, and the figures side by side.
 class _Difference extends StatelessWidget {
-  const _Difference({required this.finding, required this.saidAbove, required this.onTap});
+  const _Difference({
+    required this.finding,
+    required this.name,
+    required this.about,
+    required this.saidAbove,
+    required this.onTap,
+  });
 
   final AuditRow finding;
+  final String Function(String key) name;
+
+  /// Whose tax it is and of which place, where the comparison is about more than one.
+  final String about;
 
   /// What was found stands over the list, because it is the same for every period in it.
   final bool saidAbove;
@@ -435,167 +541,22 @@ class _Difference extends StatelessWidget {
     final figures = mapOf(finding['figures']);
 
     return AuditRowTile(
-      title: _periodsOf(strings, formatsOf(context), finding),
+      title: periodsOf(formatsOf(context), finding, name),
       onTap: onTap,
       children: [
+        if (about.isNotEmpty) Text(about, style: theme.textTheme.bodySmall),
         if (!saidAbove) ProseText(_kindOf(strings, finding), style: theme.textTheme.bodyMedium),
-        for (final (figure, label) in _differences)
+        for (final (figure, label) in comparedFigures)
           if (figures[figure] != null)
             Wrap(
               spacing: 5,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(strings('legal.audit.$label'), style: theme.textTheme.bodySmall),
-                _money(finding, figure, theme.textTheme.labelLarge),
+                moneyOf(finding, figure, theme.textTheme.labelLarge),
               ],
             ),
       ],
-    );
-  }
-}
-
-/// What was found about one past period, with the rules it was read under.
-class _PeriodFindingScreen extends StatelessWidget {
-  const _PeriodFindingScreen({
-    required this.books,
-    required this.finding,
-    required this.onAsk,
-    required this.onFinished,
-  });
-
-  final AuditBooks books;
-  final AuditRow finding;
-
-  /// The work of one of its requests was said to be done.
-  final void Function(BuildContext page) onFinished;
-
-  /// Null where this reader may not ask for anything.
-  final void Function(BuildContext page)? onAsk;
-
-  static const _figures = [
-    ..._differences,
-    ('sales_base', 'law.sales'),
-    ('sales_base_at_a_decided_rate', 'law.salesAtARate'),
-    ('sales_base_without_a_decided_rate', 'law.salesWithoutARate'),
-  ];
-
-  /// `Version 2025.01, 1 Jul 2025 – 30 Sep 2025`. One nothing has replaced yet says since when.
-  static String _read(Strings strings, Formats formats, AuditRow rule) {
-    final version = '${rule['version'] ?? ''}';
-    final from = rule['from'];
-    final days = switch ((from, rule['to'])) {
-      (null, _) => null,
-      (_, null) => strings('legal.audit.law.since', {'date': isolated(formats.date('$from'))}),
-      (_, final to) => formats.range('$from', '$to'),
-    };
-
-    return [
-      if (version.isNotEmpty) strings('legal.audit.law.version', {'version': isolated(version)}),
-      ?days,
-    ].join(strings('list.separator'));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    final figures = mapOf(finding['figures']);
-    final shown = [
-      for (final (figure, label) in _figures)
-        if (figures[figure] != null) (figure, label),
-    ];
-    final rules = rowsOf(finding['rules']);
-    final requests = rowsOf(finding['requests']);
-
-    return AuditPage(
-      title: strings('legal.audit.finding.one'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_periodsOf(strings, formats, finding), style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              ProseText(
-                wordsOf(strings, finding, 'finding_type_description') ?? '',
-                style: theme.textTheme.bodyLarge,
-              ),
-            ],
-          ),
-          if (finding['figures_state'] == 'not_permitted')
-            ProseText(
-              wordsOf(strings, finding, 'figures_reason') ?? '',
-              style: theme.textTheme.bodyMedium,
-            )
-          else if (shown.isNotEmpty)
-            SectionCard(
-              padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (figure, label) in shown)
-                    AuditFact(
-                      strings('legal.audit.$label'),
-                      child: _money(finding, figure, theme.textTheme.bodyLarge),
-                    ),
-                ],
-              ),
-            ),
-          const AuditStanding(),
-          if (rules.isNotEmpty)
-            AuditList(
-              title: strings('legal.audit.law.rules'),
-              rows: [
-                for (final rule in rules)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          wordsOf(strings, rule, 'title') ?? '—',
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        Text(_read(strings, formats, rule), style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          SectionCard(
-            title: strings('legal.audit.finding.toDo'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProseText(
-                  wordsOf(strings, finding, 'remediation') ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 14),
-                Text(strings('legal.audit.finding.confidence'), style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                ProseText(
-                  wordsOf(strings, finding, 'confidence_description') ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                if (onAsk != null) ...[
-                  const SizedBox(height: 14),
-                  AuditButton(
-                    strings('legal.audit.finding.ask'),
-                    primary: true,
-                    onPressed: () => onAsk!(context),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (requests.isNotEmpty)
-            RequestList(requests, books: books, onFinished: () => onFinished(context)),
-        ],
-      ),
     );
   }
 }

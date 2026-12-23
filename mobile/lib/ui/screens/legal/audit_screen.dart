@@ -1,7 +1,8 @@
-/// The continuous audit of the books a legal entity answers for, and its past tax periods.
+/// The continuous audit of the books a legal entity answers for, and the law of its past periods.
 ///
 /// Three questions, one at a time: what is open in the books now, what the same checks say about
-/// every year before, and what each past tax period should have come to under the rule in force then.
+/// every year before, and what each past period should have come to in tax, or had to be filed,
+/// renewed or registered, under the rules in force then.
 library;
 
 import 'package:material_ui/material_ui.dart';

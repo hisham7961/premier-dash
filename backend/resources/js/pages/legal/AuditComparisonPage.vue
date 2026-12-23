@@ -180,7 +180,7 @@ const short = computed(() => (counts.value === null ? null : notComparedLine(cou
 const instead = computed(() => {
     if (!isOfDuties.value || counts.value.examined > 0) return null;
 
-    return unfinished.value ? t('legal.audit.law.noneYet') : short.value;
+    return (unfinished.value ? null : short.value) ?? t('legal.audit.law.noneYet');
 });
 
 /** What this reader is not shown and no finding says so of itself. */
