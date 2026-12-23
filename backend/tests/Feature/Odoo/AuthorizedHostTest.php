@@ -264,6 +264,106 @@ final class AuthorizedHostTest extends TestCase
         HostGuard::fromConfig()->assertSafe('https://user:secret@'.self::AUTHORIZED.'/');
     }
 
+    // ── The port beside the host ──────────────────────────────────────────────────────
+
+    /** An Odoo on a server of its own often answers elsewhere than on 443, and only a server setting could allow it. */
+    #[Test]
+    public function a_port_is_open_on_its_own_host_only(): void
+    {
+        $this->actingAs($this->admin());
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED, 'port' => 8443])->assertCreated()->assertJsonPath('data.ports', [8443]);
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => 'a-third.odoo.test'])->assertCreated();
+
+        self::assertTrue($this->goesOut(self::AUTHORIZED.':8443'));
+        self::assertTrue($this->goesOut(self::AUTHORIZED), 'and the usual one as before');
+        self::assertFalse($this->goesOut(self::AUTHORIZED.':9443'));
+        self::assertFalse($this->goesOut('a-third.odoo.test:8443'));
+        self::assertFalse($this->goesOut(self::FROM_ENV.':8443'), 'nor on a host the server itself allows');
+    }
+
+    #[Test]
+    public function the_port_of_a_pasted_address_is_taken_and_who_authorised_the_host_stays(): void
+    {
+        $first = $this->admin();
+        $this->actingAs($first)->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED, 'note' => 'The second account'])->assertCreated();
+        $this->actingAs($this->admin())->postJson('/api/v1/admin/odoo/hosts', ['host' => 'https://'.self::AUTHORIZED.':8443/web'])->assertOk()->assertJsonPath('data.port', 8443);
+
+        $host = OdooAuthorizedHost::query()->sole();
+        self::assertSame([$first->id, 'The second account'], [$host->authorized_by, $host->note]);
+        self::assertNotSame($first->id, $host->ports()->sole()->authorized_by);
+    }
+
+    /** What the address check refuses it refuses on every port, for a request and when somebody allows the port. */
+    #[Test]
+    public function no_port_leads_into_a_private_network(): void
+    {
+        foreach (['10.0.0.5', '127.0.0.1', '169.254.169.254', '::ffff:192.168.1.4'] as $inside) {
+            $guard = new HostGuard([self::AUTHORIZED], [443], true, static fn (): array => [$inside], static fn (): array => [8443]);
+
+            try {
+                $guard->assertSafe('https://'.self::AUTHORIZED.':8443/');
+                self::fail($inside.' was reached through an allowed port');
+            } catch (UnsafeOdooHostException $e) {
+                self::assertStringContainsString('non-public', $e->getMessage());
+            }
+        }
+
+        $this->actingAs($this->admin());
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => '10.0.0.5:8443'])->assertStatus(422)->assertJsonPath('error', 'host_is_an_address');
+        self::assertSame(0, OdooAuthorizedHost::query()->count());
+    }
+
+    #[Test]
+    public function a_closed_port_stays_closed_and_the_host_open_until_the_host_is_closed_too(): void
+    {
+        $this->actingAs($this->admin());
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED, 'port' => 8443])->assertCreated();
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED, 'port' => 9443])->assertOk();
+
+        $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED, 'port' => 8443])->assertOk();
+        self::assertSame([false, true, true], [$this->goesOut(self::AUTHORIZED.':8443'), $this->goesOut(self::AUTHORIZED.':9443'), $this->goesOut(self::AUTHORIZED)]);
+
+        // The other one goes with the host, and does not come back with it.
+        $this->deleteJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertOk();
+        self::assertFalse($this->goesOut(self::AUTHORIZED.':9443'));
+        $this->postJson('/api/v1/admin/odoo/hosts', ['host' => self::AUTHORIZED])->assertOk();
+        self::assertSame([true, false], [$this->goesOut(self::AUTHORIZED), $this->goesOut(self::AUTHORIZED.':9443')]);
+
+        $trail = DB::table('audit_logs')->pluck('action')->countBy();
+        self::assertSame([2, 1, 1, 1], [
+            $trail['admin.odoo_host_authorized'], $trail['admin.odoo_host_port_allowed'],
+            $trail['admin.odoo_host_port_revoked'], $trail['admin.odoo_host_authorization_revoked'],
+        ]);
+    }
+
+    #[Test]
+    public function a_port_that_cannot_be_an_odoo_is_refused_with_its_reason_and_nothing_is_kept(): void
+    {
+        $this->actingAs($this->admin());
+
+        foreach ([
+            'port_another_service' => ['host' => self::AUTHORIZED, 'port' => 25],
+            'port_no_such_port' => ['host' => 'https://'.self::AUTHORIZED.':99999/'],
+            'port_not_encrypted' => ['host' => 'http://'.self::AUTHORIZED.':8069/web'],
+            'port_said_twice' => ['host' => self::AUTHORIZED.':8443', 'port' => 9443],
+        ] as $error => $typed) {
+            $this->postJson('/api/v1/admin/odoo/hosts', $typed)->assertStatus(422)->assertJsonPath('error', $error);
+        }
+
+        self::assertSame(0, OdooAuthorizedHost::query()->count());
+    }
+
+    private function goesOut(string $hostAndPort): bool
+    {
+        try {
+            HostGuard::fromConfig()->assertSafe('https://'.$hostAndPort.'/');
+
+            return true;
+        } catch (UnsafeOdooHostException) {
+            return false;
+        }
+    }
+
     // ── What may be authorised ────────────────────────────────────────────────────────
 
     #[Test]

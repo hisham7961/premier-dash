@@ -66,6 +66,7 @@ export const GOVERNS = { structures: 'structure', policies: 'policy', charts: 'c
 /** The page of the group where each thing a report waits for is settled. */
 const SETTLED_ON = {
     no_structure: 'structures',
+    no_structure_before: 'structures',
     not_in_the_structure: 'structures',
     kept_twice: 'structures',
     investment_not_said: 'structures',
@@ -77,11 +78,31 @@ const SETTLED_ON = {
     entry_in_another_currency: 'entries',
     investment_not_taken_out: 'entries',
     stock_may_hold_a_profit: 'entries',
+    still_inside: 'entries',
+    entry_names_one_that_is_not_there: 'entries',
     dealings_changed: 'matches',
     dealings_left_in: 'matches',
+    dealings_may_be_inside: 'matches',
+    may_be_inside: 'matches',
 };
 
-export const settledOn = ({ code }) => SETTLED_ON[code] ?? null;
+/** The list on that page it is found in, where that is not the first one. */
+const LISTED_UNDER = { dealings_changed: 'verified', dealings_may_be_inside: 'contacts', may_be_inside: 'contacts' };
+
+/** @returns {{ page: string, list: string|null }|null} */
+export const settledOn = ({ code }) => (SETTLED_ON[code] ? { page: SETTLED_ON[code], list: LISTED_UNDER[code] ?? null } : null);
+
+/* ── Two documents, and whom each is with ──────────────────────────────────────────────── */
+
+/** What is said of a pair that somebody has to look into before it is verified. */
+const LOOKED_INTO = ['changed_since', 'contact_not_settled', 'contact_not_recognised', 'with_somebody_else', 'in_books_that_do_not_count'];
+
+export const isOpen = (remark, match) => LOOKED_INTO.includes(remark.code) && !match.counts;
+
+const isOrMayBeWith = (one, company) => company != null && [one.with, ...one.may_be].some((other) => other?.id === company.id);
+
+/** Whether each of two documents names the company of the other, or may do so. Any other two are never one dealing. */
+export const areWithEachOther = (one, other) => isOrMayBeWith(one, other.company) && isOrMayBeWith(other, one.company);
 
 /** Which accounts stand with which: a balance on a balance, equity on equity, income and expenses on each other. */
 const FAMILIES = [['asset', 'liability'], ['equity'], ['income', 'cost_of_sales', 'expense']];
@@ -90,6 +111,20 @@ export const standsWith = (one, other) => FAMILIES.some((family) => family.inclu
 
 /** The day or the month a rate is of, as it is written: `2026-03-31` or `2026-03`. */
 export const stretchOf = (period, locale) => (/^\d{4}-\d{2}$/.test(period ?? '') ? formatBucket(`${period}-01`, 'month', locale, { long: true }) : formatDate(period, locale));
+
+/** The day a rate was given on, where it is older than the day or the month it stands for. */
+export const olderRate = ({ given_on: given, period }) => (given && given < (period.length === 7 ? `${period}-01` : period) ? given : null);
+
+/**
+ * The days a part of a report is of, or null where they are the ones anybody expects: those of the
+ * report, everything up to its end, or everything before it begins.
+ */
+export function ownDays({ days }, { from, to }) {
+    if (!days) return null;
+    const dayBefore = new Date(Date.parse(`${from}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+
+    return (days.from === null ? [to, dayBefore].includes(days.to) : days.from === from && days.to === to) ? null : days;
+}
 
 /** From the first day of the year to the end of the last month that is over. */
 export function monthsThatAreOver(day = today()) {

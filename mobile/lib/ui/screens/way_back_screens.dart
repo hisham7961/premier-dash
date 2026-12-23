@@ -5,6 +5,8 @@
 /// codes, said once. There is no other order and no step that can be left out, and nothing here signs
 /// anybody in: that is done on the sign-in screen like everybody's, with the new authenticator.
 ///
+/// Where they choose a new password, the six digits that whoever checked them told them come before it.
+///
 /// ## On a phone
 ///
 /// A link that is tapped opens in the browser, where the same can be done. Each installation has an
@@ -60,6 +62,7 @@ class WayBackScreen extends StatefulWidget {
 
 class _WayBackScreenState extends State<WayBackScreen> with Acts {
   final _link = TextEditingController();
+  final _number = TextEditingController();
   final _password = TextEditingController();
   final _again = TextEditingController();
   final _code = TextEditingController();
@@ -99,7 +102,7 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     _goOn();
   }
 
-  late final _fields = [_link, _password, _again, _code];
+  late final _fields = [_link, _number, _password, _again, _code];
 
   @override
   void dispose() {
@@ -192,10 +195,12 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
         _word!,
         _password.text,
         again: _choosesPassword ? _again.text : null,
+        number: _choosesPassword ? _number.text : null,
       );
       _enrolment = given;
       _session = '${given['session']}';
       _word = null;
+      _number.clear();
       _password.clear();
       _again.clear();
       await widget.auth.keepRecovery(_session!, until: '${given['expires_at']}');
@@ -300,7 +305,9 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final policy = PasswordPolicy.from(mapOf(behind['password_policy']));
-    final filled = _password.text.isNotEmpty && (!_choosesPassword || _again.text.isNotEmpty);
+    final filled =
+        _password.text.isNotEmpty &&
+        (!_choosesPassword || (_again.text.isNotEmpty && _number.text.trim().isNotEmpty));
 
     return [
       ProseText(
@@ -309,6 +316,19 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
       ),
       _SignsInAs(behind['signs_in_as']),
       NoteBox(lines: [strings('recover.where')]),
+      if (_choosesPassword)
+        TextField(
+          controller: _number,
+          keyboardType: TextInputType.number,
+          autocorrect: false,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: strings('recover.number'),
+            helperText: strings('recover.numberHint'),
+            helperMaxLines: 3,
+          ),
+        ),
       SecretField(
         controller: _password,
         label: strings(_choosesPassword ? 'recover.newPassword' : 'recover.password'),

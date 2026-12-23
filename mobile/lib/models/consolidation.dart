@@ -139,6 +139,7 @@ List<(String, Signal)> standingOf(Strings strings, Json report) => [
 
 const _settledOn = <String, GroupPart>{
   'no_structure': GroupPart.structures,
+  'no_structure_before': GroupPart.structures,
   'not_in_the_structure': GroupPart.structures,
   'kept_twice': GroupPart.structures,
   'investment_not_said': GroupPart.structures,
@@ -150,12 +151,51 @@ const _settledOn = <String, GroupPart>{
   'entry_in_another_currency': GroupPart.entries,
   'investment_not_taken_out': GroupPart.entries,
   'stock_may_hold_a_profit': GroupPart.entries,
+  'still_inside': GroupPart.entries,
+  'entry_names_one_that_is_not_there': GroupPart.entries,
   'dealings_changed': GroupPart.matches,
   'dealings_left_in': GroupPart.matches,
+  'dealings_may_be_inside': GroupPart.matches,
+  'may_be_inside': GroupPart.matches,
 };
 
 /// The page of the group where a reason is settled, or null where it is settled elsewhere.
 GroupPart? settledOn(Json reason) => _settledOn[reason['code']];
+
+const _listedUnder = {
+  'dealings_changed': 'verified',
+  'dealings_may_be_inside': 'contacts',
+  'may_be_inside': 'contacts',
+};
+
+/// The list on that page it is found in, where that is not the first one.
+String? listedUnder(Json reason) => _listedUnder[reason['code']];
+
+// ─── Two documents, and whom each is with ───
+
+const _lookedInto = {
+  'changed_since',
+  'contact_not_settled',
+  'contact_not_recognised',
+  'with_somebody_else',
+  'in_books_that_do_not_count',
+};
+
+/// Whether what is said of a pair is something to look into before it is verified.
+bool isOpen(Json remark, Json match) =>
+    _lookedInto.contains(remark['code']) && match['counts'] != true;
+
+bool _isOrMayBeWith(Json document, Object? company) {
+  final wanted = _idIn(company);
+
+  return wanted != null &&
+      [document['with'], ...rowsOf(document['may_be'])].any((other) => _idIn(other) == wanted);
+}
+
+/// Whether each of two documents names the company of the other, or may do so. Any other two are
+/// never one dealing.
+bool areWithEachOther(Json one, Json other) =>
+    _isOrMayBeWith(one, other['company']) && _isOrMayBeWith(other, one['company']);
 
 /// Two companies can lack the same thing, and it is said once.
 List<Json> onceEach(Iterable<Json> reasons) =>
@@ -204,6 +244,30 @@ String stretchOf(Strings strings, Object? period) {
   final written = '${period ?? ''}';
 
   return written.length == 7 ? formats.bucket(written, 'month') : formats.date(written);
+}
+
+/// The day a rate was given on, where it is older than the day or the month it stands for.
+String? olderRate(Json rate) {
+  final (given, period) = (rate['given_on'], '${rate['period']}');
+  final from = period.length == 7 ? '$period-01' : period;
+
+  return given is String && given.compareTo(from) < 0 ? given : null;
+}
+
+/// The days a part of a report is of, or null where they are the ones anybody expects: those of the
+/// report, everything up to its end, or everything before it begins.
+({String? from, String to})? ownDays(Json part, Json period) {
+  final days = mapOrNull(part['days']);
+  if (days == null) return null;
+  final (from, to) = (days['from'] as String?, '${days['to']}');
+  final before = Formats.apiDate(
+    DateTime.parse('${period['from']}T00:00:00Z').subtract(const Duration(days: 1)),
+  );
+  final isExpected = from == null
+      ? to == period['to'] || to == before
+      : from == period['from'] && to == period['to'];
+
+  return isExpected ? null : (from: from, to: to);
 }
 
 /// From the first day of the year to the end of the last month that is over.

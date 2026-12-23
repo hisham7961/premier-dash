@@ -13,11 +13,13 @@ use App\Domain\Legal\Advisers\Standings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EngagementView;
 use App\Http\Support\Refusal;
+use App\Http\Support\SignInNameIsFree;
 use App\Http\Support\Words;
 use App\Models\AdvisorInvitation;
 use App\Models\AdvisorStanding;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -100,19 +102,29 @@ final class AdvisorController extends Controller
         /** @var User $by */
         $by = $request->user();
 
-        foreach (['username', 'email'] as $name) {
-            if (filled($asked[$name] ?? null) && User::findBySignInIdentifier((string) $asked[$name]) !== null) {
-                return Refusal::because(['name_is_taken'], self::WORDS);
+        $names = array_filter(['username' => $asked['username'] ?? null, 'email' => $asked['email'] ?? null], filled(...));
+
+        foreach ($names as $field => $name) {
+            $holder = SignInNameIsFree::holderOf($field, $name);
+
+            if ($holder !== null) {
+                return Refusal::because([$holder->trashed() ? 'name_of_a_closed_account' : 'name_is_taken'], self::WORDS);
             }
         }
 
-        [$adviser, $invitation, $token] = $this->invitations->invite($by, [
-            'name' => $asked['name'],
-            'username' => $asked['username'] ?? null,
-            'email' => $asked['email'] ?? null,
-            'role' => $asked['role'],
-            'locale' => $asked['locale'] ?? null,
-        ]);
+        try {
+            [$adviser, $invitation, $token] = $this->invitations->invite($by, [
+                'name' => $asked['name'],
+                'username' => $names['username'] ?? null,
+                'email' => $names['email'] ?? null,
+                'role' => $asked['role'],
+                'locale' => $asked['locale'] ?? null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Somebody else took it since it was looked for.
+            return Refusal::because(['name_is_taken'], self::WORDS);
+        }
+
         $this->audit->log('advisor.invited', $adviser, [], ['role' => $asked['role'], 'until' => $invitation->expires_at?->toIso8601String()], $by);
 
         return $this->withLink($adviser, $by, $token, 201);

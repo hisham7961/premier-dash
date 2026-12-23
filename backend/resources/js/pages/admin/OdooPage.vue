@@ -50,13 +50,15 @@ import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog
 import AccountHealth from '../../components/odoo/AccountHealth.vue';
 import SetupGuide from '../../components/odoo/SetupGuide.vue';
 import ProtocolCard from '../../components/odoo/ProtocolCard.vue';
+import KeyDialog from '../../components/odoo/KeyDialog.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
-import { HEALTH_TONES, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
+import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
+import { saidIn } from '../../lib/bilingual.js';
 import { ApiError } from '../../api/client.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -79,6 +81,17 @@ const selectedId = ref(null);
 
 const connection = computed(() => accounts.value.find((account) => account.id === selectedId.value) ?? null);
 const key = computed(() => connection.value?.api_key ?? null);
+
+/** On a day, never, or nobody has recorded it, which is not the same as never. */
+const keyEnds = computed(() => {
+    const { ends, expired, expires_at: on, days_remaining: days } = key.value ?? {};
+    if (ends === 'never') return t('admin.odoo.keyNeverEnds');
+    if (!on) return t('admin.odoo.keyEndNotRecorded');
+
+    const date = formatDate(on, locale.value);
+
+    return isolateFigures(expired ? t('admin.odoo.keyEndedOn', { date }) : tn('admin.odoo.keyExpires', days, { date, days }));
+});
 const health = computed(() => connection.value?.health ?? null);
 
 /*
@@ -159,8 +172,8 @@ const nameDraft = ref('');
 const nameBusy = ref(false);
 const nameError = ref('');
 
-const keyOpen = ref(false);
-const keyForm = ref({ api_key: '', expires_at: '', current_password: '' });
+/** `key` for a new key, `end` for the end date of the one that is installed, null while nothing is open. */
+const keyDialog = ref(null);
 const keyBusy = ref(false);
 const keyErrors = ref({});
 
@@ -172,14 +185,6 @@ const providerAck = ref(false);
 const addOpen = ref(false);
 const removeOpen = ref(false);
 const busy = ref(false);
-
-/* Odoo 19 caps an API key's life at three months; offering a later date would only produce
-   a rejection, so the picker stops there. */
-const maxExpiry = computed(() => {
-    const date = new Date();
-    date.setMonth(date.getMonth() + 3);
-    return date.toISOString().slice(0, 10);
-});
 
 /*
  * Settle on an account after every load.
@@ -344,7 +349,7 @@ function actOn(step) {
     switch (step) {
         case 'host_authorized': return authoriseHost();
         case 'host_approved': return approveHost();
-        case 'credential': keyOpen.value = true; return null;
+        case 'credential': openKey('key'); return null;
         case 'protocol': return reach('odoo-protocol-login');
         case 'database_name': return reach('odoo-database-name');
         case 'companies_selected': return router.push({ path: '/admin/companies' });
@@ -362,13 +367,14 @@ function actOn(step) {
 const hostsDrawn = ref(0);
 
 async function authoriseHost() {
-    const host = connection.value?.host?.host;
-    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host }))) return;
+    const { host, port } = connection.value?.host ?? {};
+    if (!host || busy.value || !window.confirm(t('admin.odoo.setup.authoriseConfirm', { host: hostWithPort(connection.value.host) }))) return;
 
     busy.value = true;
 
     try {
-        await admin.authorizeOdooHost({ host });
+        // The port of the account's address with it: without that its first request would be refused.
+        await admin.authorizeOdooHost({ host, port });
         hostsDrawn.value += 1;
         ui.toast(t('admin.odoo.hosts.authorized'), 'success');
         await load();
@@ -443,14 +449,17 @@ async function setActive(isActive) {
     }
 }
 
-async function installKey() {
+function openKey(mode) {
+    keyErrors.value = {};
+    keyDialog.value = mode;
+}
+
+async function installKey(payload) {
     keyBusy.value = true;
     keyErrors.value = {};
     try {
-        await admin.installKey(selectedId.value, keyForm.value);
-        // The plaintext never stays in memory longer than the request needs it.
-        keyForm.value = { api_key: '', expires_at: '', current_password: '' };
-        keyOpen.value = false;
+        await admin.installKey(selectedId.value, payload);
+        keyDialog.value = null;
         ui.toast(t('app.saved'), 'success');
         await load();
     } catch (cause) {
@@ -801,7 +810,7 @@ onMounted(async () => {
                     <AlertBanner
                         :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
                         :icon="connection.host?.approved ? 'i' : '!'"
-                        :title="connection.host?.host ?? t('admin.odoo.approval.noHost')"
+                        :title="hostWithPort(connection.host) ?? t('admin.odoo.approval.noHost')"
                         :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
                     >
                         <!-- The other yes: whether this installation may reach the address at all, and who said so. -->
@@ -832,7 +841,7 @@ onMounted(async () => {
                     </div>
                 </UiCard>
 
-                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="t('admin.odoo.keyMaxLifetime')">
+                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="saidIn(key?.asks?.says, locale)">
                     <div class="key">
                         <div class="key__status">
                             <StatusChip
@@ -841,17 +850,19 @@ onMounted(async () => {
                                 :label="t('admin.odoo.keyInstalled', { last4: key.last_four })"
                             />
                             <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
-                            <p v-if="key?.installed && key.expires_at" class="t-body-sm muted figures">
-                                {{ isolateFigures(tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining })) }}
-                            </p>
+                            <p v-if="key?.installed" class="t-body-sm muted figures">{{ keyEnds }}</p>
                             <!-- Each account carries its own key with its own expiry, so the
                                  date above is about this account and nothing else. -->
                             <p v-if="several" class="t-body-sm muted">{{ t('admin.odoo.keyPerAccount') }}</p>
                         </div>
 
                         <div class="key__actions">
-                            <UiButton variant="primary" size="sm" @click="keyOpen = true">
+                            <UiButton variant="primary" size="sm" @click="openKey('key')">
                                 {{ key?.installed ? t('admin.odoo.replaceKey') : t('admin.odoo.installKey') }}
+                            </UiButton>
+                            <!-- Odoo shows a key once, so its end can be put right without it. -->
+                            <UiButton v-if="key?.installed && key.asks?.have_an_end !== false" size="sm" @click="openKey('end')">
+                                {{ t('admin.odoo.keyCorrectEnd') }}
                             </UiButton>
                             <UiButton v-if="key?.installed" size="sm" variant="danger" @click="clearOpen = true">
                                 {{ t('admin.odoo.clearKey') }}
@@ -923,39 +934,7 @@ onMounted(async () => {
             </template>
         </template>
 
-        <UiModal :open="keyOpen" :title="t('admin.odoo.installKey')" @close="keyOpen = false">
-            <div class="form form--stack">
-                <!-- Which account the key is being installed on. This is the one act on the
-                     screen that hands a credential to a particular Odoo database, so the
-                     account is named inside the dialog and not only behind it. -->
-                <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
-                <UiField :label="t('admin.odoo.keyValue')" :error="keyErrors.api_key" required>
-                    <UiInput v-model="keyForm.api_key" type="password" autocomplete="off" />
-                </UiField>
-                <UiField
-                    :label="t('admin.odoo.keyExpiry')"
-                    :error="keyErrors.expires_at"
-                    :hint="t('admin.odoo.keyMaxLifetime')"
-                    required
-                >
-                    <UiInput v-model="keyForm.expires_at" type="date" :max="maxExpiry" />
-                </UiField>
-                <UiField
-                    :label="t('admin.odoo.currentPassword')"
-                    :error="keyErrors.current_password"
-                    :hint="t('admin.odoo.currentPasswordHint')"
-                    required
-                >
-                    <UiInput v-model="keyForm.current_password" type="password" autocomplete="current-password" />
-                </UiField>
-                <p v-if="keyErrors._" class="t-body-sm error">{{ keyErrors._ }}</p>
-            </div>
-
-            <template #footer>
-                <UiButton variant="ghost" @click="keyOpen = false">{{ t('app.cancel') }}</UiButton>
-                <UiButton variant="primary" :loading="keyBusy" @click="installKey">{{ t('app.save') }}</UiButton>
-            </template>
-        </UiModal>
+        <KeyDialog :mode="keyDialog" :account="connection" :busy="keyBusy" :errors="keyErrors" @close="keyDialog = null" @save="installKey" />
 
         <UiModal :open="clearOpen" :title="t('admin.odoo.clearKey')" size="sm" @close="clearOpen = false">
             <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
@@ -1026,7 +1005,6 @@ onMounted(async () => {
 @media (min-width: 900px) {
     .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
 }
-.form--stack { display: flex; flex-direction: column; }
 .form__submit { display: flex; }
 .account {
     display: grid;

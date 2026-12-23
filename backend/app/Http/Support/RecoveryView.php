@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Recovery\IdentityCheck;
+use App\Domain\Access\Recovery\MadeLink;
 use App\Domain\Access\Recovery\Recoveries;
 use App\Domain\Access\Recovery\RecoveryTerms;
 use App\Domain\Access\Recovery\SecondPerson;
@@ -141,6 +142,24 @@ final readonly class RecoveryView
             'has_second_factor' => $reader->hasTwoFactorEnabled(),
             'others_who_can' => $this->recoveries->couldLetBackIn($reader),
         ];
+    }
+
+    /**
+     * What whoever made a link is told this once: the link, and the number where one goes with it. How
+     * that is told follows how they made sure who the person is, because it reaches nobody else that way.
+     *
+     * @return array<string, string>
+     */
+    public static function toldOnce(AccountRecovery $recovery, MadeLink $made): array
+    {
+        $note = static fn (string $name, string $said): array => [
+            $name => (string) __(self::WORDS.'.'.$said, locale: 'en'),
+            $name.'_ar' => (string) __(self::WORDS.'.'.$said, locale: 'ar'),
+        ];
+
+        return ['link' => url(self::PAGE.$made->word)]
+            + $note('note', 'link_said_once')
+            + ($made->spokenNumber === null ? [] : ['spoken_number' => $made->spokenNumber] + $note('spoken_note', 'number_said_once.'.$recovery->identity_channel));
     }
 
     /** @return array<string, mixed> what the person with the link is greeted with */

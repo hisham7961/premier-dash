@@ -1,6 +1,7 @@
 /// Documents between two companies of the group that stand beside nothing: a sale nobody recorded as
 /// bought, or a bill for a sale nobody recorded. Two that belong together are put together by hand,
-/// and are still checked like any other pair.
+/// and are still checked like any other pair. Only two that are with each other's company belong
+/// together, and where the contact may be one of several companies the list says which.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +21,7 @@ import '../legal/compliance_pieces.dart' show RowsCard;
 import '../legal/paper_pieces.dart' show LinkText, PanelRow, RecordAct;
 import 'group_pieces.dart';
 
-/// One document of a dealing: which it is, whose, its day and what it comes to before tax.
+/// One document of a dealing: which it is, whose, with whom, its day and what it comes to before tax.
 class DocumentLines extends StatelessWidget {
   const DocumentLines(this.desk, this.document, {super.key, this.label, this.opens = true});
 
@@ -66,6 +67,11 @@ class DocumentLines extends StatelessWidget {
           end: MetricText(Metric.from(shown['untaxed']), strong: true),
         ),
         ProseText(_aboutDocument(context, shown), style: theme.bodySmall),
+        if (shown['partner'] case final partner?)
+          ProseText(
+            '${strings('consolidation.matches.contact')} ${named(partner)}',
+            style: theme.bodySmall,
+          ),
         if (shown['reference'] case final reference?)
           ProseText(
             '${strings('consolidation.matches.reference')} ${isolated('$reference')}',
@@ -134,7 +140,11 @@ class LoneDocuments extends StatelessWidget {
         final shown = [
           for (final one in all)
             if (company == null ||
-                [one['company'], one['with']].any((side) => '${mapOf(side)['id']}' == company))
+                [
+                  one['company'],
+                  one['with'],
+                  ...rowsOf(one['may_be']),
+                ].any((side) => '${mapOf(side)['id']}' == company))
               one,
         ];
 
@@ -160,20 +170,15 @@ class LoneDocuments extends StatelessWidget {
     );
   }
 
-  /// What a document can be put together with: the other side of another company, those that name
-  /// each other first.
+  /// What a document can be put together with: the other side of the company it is with, where that is
+  /// with this one's in turn.
   static List<Json> _others(List<Json> all, Json one) {
-    Object? id(Object? company) => mapOf(company)['id'];
     final other = _otherSide[codeOf(one['kind'])];
-    final fit = [
-      for (final candidate in all)
-        if (codeOf(candidate['kind']) == other && id(candidate['company']) != id(one['company']))
-          candidate,
-    ];
-    bool names(Json candidate) =>
-        id(candidate['company']) == id(one['with']) && id(candidate['with']) == id(one['company']);
 
-    return [...fit.where(names), ...fit.where((candidate) => !names(candidate))];
+    return [
+      for (final candidate in all)
+        if (codeOf(candidate['kind']) == other && areWithEachOther(one, candidate)) candidate,
+    ];
   }
 }
 
@@ -190,7 +195,10 @@ class _Alone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String word(String key) => strings('consolidation.alone.$key');
+    final small = Theme.of(context).textTheme.bodySmall;
+    String word(String key, [Map<String, Object?>? args]) =>
+        strings('consolidation.alone.$key', args);
+    final mayBe = [for (final company in rowsOf(document['may_be'])) named(company['name'])];
 
     return PanelRow(
       children: [
@@ -198,7 +206,12 @@ class _Alone extends StatelessWidget {
         if (document['with'] case final other?)
           ProseText(
             together(strings, ['${word('with')} ${companyIn(strings, other)}']),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: small,
+          )
+        else if (mayBe.isNotEmpty)
+          ProseText(
+            word('mayBe', {'companies': formatsOf(context).choice(mayBe)}),
+            style: small?.copyWith(color: PremierColors.of(context).warning),
           ),
         if (desk.prepares && others.isNotEmpty)
           GroupActs(

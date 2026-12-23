@@ -61,7 +61,7 @@ final class LegalRelatedPartyController extends Controller
             ], array_filter($rows, static fn (array $row): bool => $row['provenance'] !== 'ai_proposed'))),
             'meta' => [
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'names_withheld' => ! $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
                 'amounts_withheld' => ! $mayReadAmounts,
                 'proposals' => array_values(array_filter($rows, static fn (array $row): bool => $row['provenance'] === 'ai_proposed' && $row['effective_to'] === null)),
@@ -194,7 +194,7 @@ final class LegalRelatedPartyController extends Controller
                 'total' => $page->total(), 'per_page' => $page->perPage(),
                 'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(),
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'names_withheld' => ! $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
                 'amounts_withheld' => ! $mayReadAmounts,
                 ...self::note('as_declared_on_the_day'),
@@ -217,7 +217,7 @@ final class LegalRelatedPartyController extends Controller
             'data' => $data,
             'meta' => [
                 'from' => $from->toDateString(), 'to' => $to->toDateString(),
-                'books_are_whole' => $this->books->areWhole($entity),
+                ...$this->books->besideAList($entity, $from->toDateString()),
                 'amounts_withheld' => ! $request->user()->hasPermission(Permissions::FINANCE_VIEW),
                 ...self::note($data['other_side']['is_open'] ? 'two_ledgers' : 'one_ledger'),
             ],

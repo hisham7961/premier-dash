@@ -125,7 +125,8 @@
     "row R22.22, its own 'remains': 'Nothing in the platform drafts a contract'"
    ],
    "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents, then the documents pages of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "A contract is drafted from the page of contract drafts and from the contract's own entry (web pages/legal/ContractTextsPage.vue, phone lib/ui/screens/legal/contract_texts_screen.dart), from an answer of the assistant that offers it (app/Domain/Ai/Tools/Definitions/LegalContractDraftTool.php, which writes nothing) and by the officer (app/Domain/Legal/Officer/Steps/Contracts.php), for a contract on the register that does not run yet and has no draft, where exactly one approved template fits. The officer's list says \"Draft contracts, letters and replies\"."
   },
   "S1.2": {
    "piece": "own",
@@ -202,7 +203,8 @@
     "grep legal_document_id over the duty files of both clients: nothing"
    ],
    "where": "backend/resources/js/components/legal/duty/DutyEvidence.vue and mobile/lib/ui/screens/legal/duty_evidence.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Evidence of a duty opens its paper, a paper on file is chosen as evidence on the duty's own page and checked byte by byte, and a payment or an invoice is chosen from the books of the duty's own companies and opens its entry for whoever may see it. app/Http/Support/EvidenceTargets.php, app/Domain/Legal/Obligations/DutyTransactions.php; components/legal/duty/EvidencePiece.vue, lib/ui/screens/legal/duty_evidence.dart. A journal entry has no page of its own and stays a reference somebody types."
   },
   "S1.5": {
    "piece": "center",
@@ -475,7 +477,8 @@
     "mobile/lib/ui/screens/legal/thresholds_screen.dart"
    ],
    "where": "backend/app/Domain/Legal/Derived/ThresholdPosition.php and backend/app/Domain/Legal/Obligations/ObligationEngine.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Nearness, warning and forecast are given for every place with a branch or a registration and for every country or state the books show customers in: backend/app/Domain/Legal/Derived/LimitPlaces.php, backend/app/Domain/Legal/Derived/SoldInto.php, on the page about limits, in the watch and in the duties. A place known only from the sales is asked what its law says of selling there and nothing else, also by a rule that reads nothing but those sales. A limit left out is named with its reason, and customers without a country or a state are said as places that may be missing. Both clients: backend/resources/js/pages/legal/ThresholdsPage.vue, mobile/lib/ui/screens/legal/thresholds_screen.dart."
   },
   "S6.6": {
    "piece": "ask",
@@ -552,7 +555,8 @@
     "backend/app/Domain/Legal/Profile/FiscalCalendar.php (its quarters are used only by the closing)"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationPeriod.php and ObligationEngine.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The periods an authority gave a registration (how often, or every so many days, and from which day) place its duties, its returns and their due dates: backend/app/Domain/Legal/Obligations/FilingCycles.php, asked by the nightly evaluation, duties added by hand, the dates ahead, the preview of a new pack and the last day of a return. They go before what the rule says and are read as they stood on the day. A rule can say a quarter or a half of the company's own financial year. Asked and shown on both clients (backend/resources/js/composables/useRecordActs.js, mobile/lib/ui/screens/legal/company_forms.dart). A length without a first day is shown as supposed and given no date unless it is as long as the rule's own period."
   },
   "S6.9": {
    "piece": "when",
@@ -576,7 +580,8 @@
     "backend/app/Domain/Legal/Audit/FindingType.php (no finding of a missing return)"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php and backend/app/Jobs",
-   "state": "open"
+   "state": "closed",
+   "how": "Periods that were over before anybody looked are placed once, by the law and the record of their own days, back to a stated horizon (24 months, a setting) and never before the company was formed: backend/app/Domain/Legal/Obligations/EarlierPeriods.php, backend/app/Jobs/LookBackAtDuties.php. They stand as `nothing is recorded about it`, neither met nor missed, with one notice a company. A new rule, fact, registration or place has the look taken again. What nobody can tell of then is counted with the fact that is missing. On both clients: backend/resources/js/components/legal/duty/EarlierPeriods.vue, mobile/lib/ui/screens/legal/status_screen.dart."
   },
   "S6.10": {
    "piece": "when",
@@ -600,7 +605,8 @@
     "search register_by in both clients: only scenarioTables.js and scenario_tables.dart"
    ],
    "where": "backend/app/Domain/Legal/Obligations/ObligationEngine.php, backend/app/Domain/Legal/Derived/ThresholdPosition.php and the limits page of both clients",
-   "state": "open"
+   "state": "closed",
+   "how": "The day a limit was passed is read out of the documents by the law of each day (backend/app/Domain/Legal/Derived/LimitPassages.php), and the last day to register is counted from it by the rule the limit names. Both stand in the duty, the calendar, the notice and on the page about limits of both clients (backend/resources/js/pages/legal/ThresholdsPage.vue, mobile/lib/ui/screens/legal/thresholds_screen.dart). Where the day is not certain it is `on that day or before` and no last day is counted. The duty keeps the day and not the figure; the page about limits tells a reader without the right to figures neither."
   },
   "S6.11": {
    "piece": "law",
@@ -864,7 +870,8 @@
     "grep past period|backfill|from formation|crossed_on in Domain/Legal and Providers"
    ],
    "where": "backend/app/Domain/Legal/Audit/ with backend/app/Domain/Legal/Obligations/ObligationEngine.php, then AuditPage.vue / AuditComparisonPage.vue and audit_screen.dart / audit_comparison_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "From the day of formation somebody can ask of each year which returns, renewals, registrations and limits its law asked for, beside what is on record (backend/app/Domain/Legal/Audit/DutiesOfAYear.php, backend/app/Domain/Legal/Audit/LimitsOfAYear.php), and whether the tax on purchases, the tax held back and the tax on profit of each period agree with the rules of then (backend/app/Domain/Legal/Audit/PurchaseTaxOfThen.php, backend/app/Domain/Legal/Audit/WithholdingOfThen.php, backend/app/Domain/Legal/Audit/ProfitTaxOfThen.php). A run is about one subject and is carried in the background. Nothing on record is said as that, never as missed. The running year is not judged. For a company that is not on Odoo the duties and the tax on profit are judged, and the other taxes are refused with the reason, because no entry says what was taxed. Both clients: backend/resources/js/pages/legal/AuditComparisonPage.vue, backend/resources/js/pages/legal/AuditPage.vue, mobile/lib/ui/screens/legal/audit_comparison_screen.dart, mobile/lib/ui/screens/legal/audit_duties_screen.dart."
   },
   "S11.2": {
    "piece": "file",
@@ -1126,7 +1133,8 @@
     "WhatApplies.php, WhatAppliesPage.vue, DiscoveryPage.vue, what_applies_screen.dart, discovery_screen.dart"
    ],
    "where": "backend/resources/js/pages/legal/DiscoveryPage.vue and mobile/lib/ui/screens/legal/discovery_screen.dart, or take the address away",
-   "state": "open"
+   "state": "closed",
+   "how": "Decided: the address stays, and the page about what applies shows it on both clients as a region of its own, one line for a company, a place and an activity, and a line opens its duties there: backend/resources/js/components/legal/duty/DutiesByActivity.vue, mobile/lib/ui/screens/legal/discovery_screen.dart. The grid was written anew (backend/app/Domain/Legal/Obligations/ApplicabilityMatrix.php), because it also counted closed duties and earlier periods and so differed from the page beside it."
   },
   "S16.1": {
    "piece": "risk",
@@ -1635,7 +1643,8 @@
     "Search for adjudicat and SanctionsPotentialMatch across backend/app: outside the module only a count of what is pending (ModuleStanding.php)"
    ],
    "where": "backend/resources/js/components/legal/compliance/panels/ScreeningPanel.vue and mobile/lib/ui/screens/legal/compliance_checks.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The page of sanctions shows every decided likeness with the listed name, the decision, who took it, when and why, on both clients. A confirmed one marks the party wherever its exact name stands, tells whoever answers for the company's duties without naming anybody, and opens one risk whose weight a person states; the mark is taken off by an act with a reason. app/Domain/Legal/Modules/Sanctions/SanctionsDecisions.php and ListedParties.php beside it, app/Providers/Legal/SanctionsNotices.php; migration 2027_03_31_094000."
   },
   "S22.4": {
    "piece": "engines",
@@ -1678,7 +1687,8 @@
     "backend/resources/js/components/legal/documents/DocumentFields.vue line 70 and mobile/lib/ui/screens/legal/document_acts.dart line 38 ask for the date whatever the kind"
    ],
    "where": "backend/app/Domain/Legal/Documents/DocumentCategory.php",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Documents/DocumentCategory.php names the kinds that can end. For those the date is asked for, read, proposed and counted, contracts and bank papers among them; for the others neither client asks for it. An end that was confirmed in a paper reaches the register, the marks, the calendar and the notices, and is told of once where the contract's entry gives the same day."
   },
   "S22.6": {
    "piece": "papers",
@@ -1697,7 +1707,8 @@
     "backend/resources/js/lib/complianceForms.js lines 10, 33 and 48 and mobile/lib/models/compliance_forms.dart lines 217, 252 and 272 ask for it and send it; neither client ever sends provenance"
    ],
    "where": "backend/app/Domain/Legal/Modules/Records/ComplianceRecords.php and ComplianceRegisterController::sharedRules()",
-   "state": "open"
+   "state": "closed",
+   "how": "A passage typed with a contract's obligation is kept on saving, on changing and in a new version, and is shown on both clients to whoever may read the names in it (app/Domain/Legal/Modules/Records/ComplianceRecords.php). A register that is not read out of papers refuses a passage in words and does not drop it."
   },
   "S22.7": {
    "piece": "papers",
@@ -1717,7 +1728,8 @@
     "backend/app/Domain/Legal/Documents/DocumentDuties.php turns a confirmed clause into a legal duty and never into the contract's entry"
    ],
    "where": "backend/app/Domain/Legal/Documents/DocumentDuties.php with backend/app/Domain/Legal/Modules/Records",
-   "state": "open"
+   "state": "closed",
+   "how": "What was read in a contract's paper stands beside its entry with its passage: days, value, renewal, the last day to give notice and each duty. A person takes each over or leaves it, under their name, and reading again asks nobody twice; a new entry can begin from the paper. app/Domain/Legal/Modules/Records/PaperReadings.php; components/legal/compliance/ReadInItsPaper.vue, lib/ui/screens/legal/compliance_paper.dart; migration 2027_03_31_091000. More ends are recognised than before, in the words contracts use in both languages, and an Arabic PDF is read in its order."
   },
   "S22.8": {
    "piece": "papers",
@@ -1738,7 +1750,8 @@
     "Search in English and Arabic for a contract draft across backend/app, lang, config, routes, resources/js and mobile: nothing"
    ],
    "where": "backend/app/Domain/Legal/Officer/Steps and backend/app/Domain/Legal/Documents",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Documents/Contracts/ContractTexts.php is the one writer: templates of clauses the business writes and somebody approves, drafts filled from the company's file and the contract's entry, open places kept in the text by name, one clause worded by a model where somebody asks and marked until a person takes it over, a version for every change, an approval of one version through the one gate, a paper in the archive that says draft on every page, and the signed contract named on the draft when it comes back. Only headings are shipped and never a clause; a clause that rests on a rule names it. Nothing signs or sends one. Pages for reading and writing on both clients; migration 2027_03_31_095000."
   },
   "S22.9": {
    "piece": "work",
@@ -1864,7 +1877,8 @@
     "R23.8 says a period in working days is never counted"
    ],
    "where": "backend/app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php",
-   "state": "open"
+   "state": "closed",
+   "how": "A period in working days is counted over the weekend and the holidays on record for the authority's country, and the letter says which days it passed over. Where the weekend or a year is missing there is no day and the letter names what is missing; recording it counts the open letters again and never one whose day a person confirmed. app/Domain/Legal/Documents/Correspondence/ResponseDeadline.php, app/Domain/Legal/Calendar/WorkingDays.php."
   },
   "S22.15": {
    "piece": "wide",
@@ -1944,7 +1958,8 @@
     "backend/app/Domain/Legal/Documents/Correspondence/SeverityGrade.php adds a point for a stated amount"
    ],
    "where": "backend/app/Domain/Legal/Documents/Reading/ValueReader.php and backend/app/Domain/Legal/Documents/Correspondence/NoticeReading.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Amounts are read from papers and letters with their currency, their passage and how sure the reading is (app/Domain/Legal/Documents/Reading/AmountsInText.php and ValueReader.php). One in a letter is in neither its record nor its grade until a person records it (app/Domain/Legal/Documents/Correspondence/NoticeReading.php), and whoever may not see what a letter puts a figure on sees none. Not read as amounts: limits, rates for each day, amounts in words only, and the figures of statements and audit reports."
   },
   "S31.1": {
    "piece": "center",

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\EntityBooks;
@@ -26,7 +25,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class RelatedDealingsRows implements LegalReports
 {
-    public function __construct(private CompanyContext $companies, private DeclaredParties $parties) {}
+    public function __construct(private DeclaredParties $parties) {}
 
     public function answers(string $report): bool
     {
@@ -45,13 +44,13 @@ final readonly class RelatedDealingsRows implements LegalReports
 
     public function rows(string $report, string $from, string $to): array
     {
-        return array_merge(...array_map(function (Company $company) use ($from, $to): array {
-            $entity = $this->parties->whose($company, $from, $to, inTheBooks: true);
+        return array_merge(...array_map(function (Company|LegalEntity $book) use ($from, $to): array {
+            $entity = $this->parties->whose($book, $from, $to, inTheBooks: true);
 
-            return $entity instanceof LegalEntity
-                ? $this->ofCompany($company, $entity, $from, $to)
-                : [self::remark($company, $entity)];
-        }, array_values($this->companies->companies()->all())));
+            return $book instanceof Company && $entity instanceof LegalEntity
+                ? $this->ofCompany($book, $entity, $from, $to)
+                : [self::remark($book, $entity)];
+        }, $this->parties->books()));
     }
 
     /** @return list<array<string, mixed>> */
@@ -168,8 +167,8 @@ final readonly class RelatedDealingsRows implements LegalReports
      * @param  array<string, mixed>  $about
      * @return array<string, mixed>
      */
-    private static function remark(Company $company, array $because, array $about = []): array
+    private static function remark(Company|LegalEntity $book, array $because, array $about = []): array
     {
-        return ['company' => $company->displayName(), ...$about, ...self::both('note', $because), 'level' => StatementLine::MEMO];
+        return ['company' => $book->displayName(), ...$about, ...self::both('note', $because), 'level' => StatementLine::MEMO];
     }
 }

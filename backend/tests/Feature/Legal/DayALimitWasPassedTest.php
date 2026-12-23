@@ -121,8 +121,17 @@ final class DayALimitWasPassedTest extends TestCase
         $row = $this->row($this->taxClerk());
         self::assertSame(['since' => '2026-07-01'], $row['registered']);
         self::assertSame([null, null], [$row['duty']['due_on'], $row['duty']['no_date']]);
-        self::assertSame(MissingFacts::REGISTERED, $this->duty()->applicability_reason['deadline']);
+        self::assertSame(MissingFacts::NO_LAST_DAY, $this->duty()->applicability_reason['deadline']);
         self::assertSame([], MissingFacts::of($this->duty()));
+
+        // That it is registered is told where registrations are. The duty is opened by more people than those.
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
+
+        foreach (['obligations/'.$this->duty()->id, "obligations?companies={$this->company->id}"] as $page) {
+            $told = $this->ask($reader, 'GET', $page)->assertOk();
+            self::assertStringContainsString(MissingFacts::NO_LAST_DAY, (string) $told->getContent(), $page);
+            self::assertStringNotContainsString(MissingFacts::REGISTERED, (string) $told->getContent(), $page);
+        }
     }
 
     /** Nobody looks for the day further back than usual where there is a registration, so the day could give it away as well. */

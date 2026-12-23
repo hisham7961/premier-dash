@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Support\PeriodName;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
@@ -16,9 +17,10 @@ use Illuminate\Support\Facades\Log;
 /**
  * Warns before the Odoo API key expires.
  *
- * Odoo 19 caps API key lifetime at three months, so an unattended platform silently stops
- * synchronising every quarter. Reminders go out at the configured thresholds, and the
- * expiry itself raises a danger-level alert that stays until a new key is installed.
+ * From 18.0 on Odoo gives an ordinary user's key at most three months unless somebody has allowed
+ * more, so an unattended platform silently stops synchronising every quarter. Reminders go out at
+ * the configured thresholds, and the expiry itself raises a danger-level alert that stays until a
+ * new key is installed. A key that has no end is not spoken of.
  *
  * This command never rotates a key: rotation needs a login to Odoo, and automating it would
  * mean holding credentials that can create keys. The owner does it; the platform reminds.
@@ -50,19 +52,23 @@ class OdooKeyReminders extends Command
         $sent = 0;
 
         foreach (OdooConnection::query()->where('is_active', true)->get() as $connection) {
-            if ($connection->api_key_expires_at === null) {
-                if ($connection->api_key_encrypted !== null) {
-                    $this->warn("Connection '{$connection->name}' has a key with no recorded expiry date — reminders cannot be scheduled for it.");
-                }
+            $end = KeyLife::endsAt($connection);
+
+            if ($end === null) {
+                match (KeyLife::state($connection)) {
+                    KeyLife::NOT_RECORDED => $this->warn("Connection '{$connection->name}' has a key with no recorded expiry date — reminders cannot be scheduled for it."),
+                    KeyLife::NEVER => $this->line("Connection '{$connection->name}': the key has no end date. No reminder due."),
+                    default => null,
+                };
 
                 continue;
             }
 
-            $days = $connection->keyDaysRemaining();
-            $on = $connection->api_key_expires_at->toDateString();
+            $days = (int) KeyLife::daysLeft($connection);
+            $on = $end->toDateString();
             $expires = ['en' => PeriodName::day($on, 'en'), 'ar' => PeriodName::day($on, 'ar')];
 
-            if ($connection->keyIsExpired()) {
+            if (KeyLife::isOver($connection)) {
                 $sent += $this->raise(
                     $connection,
                     'odoo_key_expired',
@@ -71,7 +77,7 @@ class OdooKeyReminders extends Command
                     'انتهت صلاحية مفتاح أودو — '.$connection->name,
                     "Synchronisation has stopped. Generate a new API key for the integration user in Odoo and install it on the Odoo connection page. The key ending {$connection->api_key_last_four} expired on {$expires['en']}.",
                     "توقفت المزامنة. أنشئ مفتاح API جديدًا لمستخدم التكامل في أودو وثبّته في صفحة الاتصال بأودو. انتهى المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}.",
-                    "expired:{$connection->api_key_expires_at->toDateString()}",
+                    "expired:{$on}",
                 );
 
                 continue;
@@ -100,7 +106,7 @@ class OdooKeyReminders extends Command
                 "The key ending {$connection->api_key_last_four} expires on {$expires['en']}. "
                     .'Generate a replacement for the integration user in Odoo and install it before that date, or synchronisation will stop.',
                 "ينتهي المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}. أنشئ مفتاحًا بديلًا قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
-                "t{$threshold}:{$connection->api_key_expires_at->toDateString()}",
+                "t{$threshold}:{$on}",
             );
         }
 
@@ -142,7 +148,7 @@ class OdooKeyReminders extends Command
             data: [
                 'connection_id' => $connection->id,
                 'last_four' => $connection->api_key_last_four,
-                'expires_at' => $connection->api_key_expires_at?->toDateString(),
+                'expires_at' => KeyLife::endsAt($connection)?->toDateString(),
             ],
             // The account, not the screen. The Integration Center settles on the account named
             // in `?connection=<id>`, so a reminder about one account's key opens that account
