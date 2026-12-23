@@ -427,7 +427,10 @@ class _FilterSheetState extends State<_FilterSheet> {
       context: context,
       firstDate: DateTime(now.year - 5),
       lastDate: now,
-      initialDateRange: _custom,
+      // A range to begin with: the days still to choose are named in letters too faint to read.
+      initialDateRange:
+          _custom ??
+          DateTimeRange(start: DateTime(now.year, now.month), end: DateUtils.dateOnly(now)),
     );
     if (picked == null) return;
     setState(() {

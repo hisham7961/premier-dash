@@ -4,14 +4,16 @@
 ///
 /// No page is named here. The tabs and the menu are pressed as they stand, an address is opened the way
 /// a notice opens it, and on every page each thing that can be pressed is pressed once: what comes of
-/// it, a page, a form or a choice, is looked at like the page itself. "Once" is once for the whole app:
-/// the same line of code drawn on every row, or on every page, is one thing.
+/// it, a page, a form or a choice, is looked at like the page itself. Of rows that are alike the first
+/// is pressed, and more only for as long as they lead to pages nobody has seen; a row that is named by
+/// the app itself is a door of its own. What stands on every page is pressed on one.
 ///
 /// `TOUR_DIR`        where one file for each look is written, and `stops.json`, all there is to open
 /// `TOUR_LANGUAGE`   `ar` or `en`
 /// `TOUR_THEMES`     `light,dark`: a page is looked at in both, and what a press opens in the first
 /// `TOUR_WIDTHS`     `phone`, and `large` for a reader who has their text at one and a half
 /// `TOUR_ADDRESSES`  a file with the addresses to try, those that `tour/pages.mjs` finds
+/// `TOUR_WORDS`      a file with the words of the app itself in this language
 /// `TOUR_PART`       `0/3` for the first of three that share the work
 /// `TOUR_FROM`       the number of the stop to begin at, where one before it ended the run
 /// `TOUR_ONLY`       a pattern that the name or the address of a stop has to fit
@@ -63,7 +65,7 @@ const _longest = 9000.0;
 const _finger = 44.0;
 
 /// Of one page no more than this is pressed.
-const _mostPresses = 40;
+const _mostPresses = 80;
 
 /// How far what was pressed is followed: a row, what its page opens, and what that opens.
 const _deepest = 4;
@@ -96,8 +98,9 @@ void main() {
 /// Opening says false where the app has no such page, or not for this reader.
 typedef _Stop = ({String name, String? address, Future<bool> Function() open});
 
-/// Something on the page that can be pressed.
-typedef _Place = ({String key, String words, Offset at});
+/// Something on the page that can be pressed: the line of code that draws it, everything that led to
+/// that line within its page, and what it says.
+typedef _Place = ({String line, String way, String words, Offset at});
 
 /// What is looked at: the stop it was reached from, and what was pressed on the way, with the line of
 /// code the last press was at.
@@ -146,12 +149,24 @@ class _Tour {
   /// Whoever was signed in when the walk began, and nobody for a guest.
   late final int? _who;
 
+  /// How the app is shown where it is neither open nor waiting for somebody to sign in.
+  final _shown = ValueNotifier<AuthStage?>(null);
+
+  /// What the app itself says, by which a door is told from a record.
+  late final Set<String> _ownWords = switch (_env['TOUR_WORDS']) {
+    final file? => (jsonDecode(File(file).readAsStringSync()) as List).cast<String>().toSet(),
+    _ => const {},
+  };
+
   /// What went wrong since it was last read, by the framework's own account and by what nobody caught.
   final _wrong = <Json>[];
 
-  /// The lines of code whose buttons were pressed, and the pages whose answers were held back.
+  /// What was pressed, and the pages whose answers were held back.
   final _pressed = <String>{};
   final _held = <String>{};
+
+  /// Where each part was made, once it was asked: every press asks it of everything on the page.
+  final _madeAt = Expando<({({String file, String at})? line})>();
   final _clock = Stopwatch()..start();
   int _looks = 0;
   bool _isAnew = true;
@@ -239,7 +254,7 @@ class _Tour {
 
     await tester.pumpWidget(
       ListenableBuilder(
-        listenable: _auth,
+        listenable: Listenable.merge([_auth, _shown]),
         builder: (context, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: _auth.navigatorKey,
@@ -257,7 +272,12 @@ class _Tour {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: homeFor(stage: _auth.stage, auth: _auth, filters: _filters, settings: _settings),
+          home: homeFor(
+            stage: _shown.value ?? _auth.stage,
+            auth: _auth,
+            filters: _filters,
+            settings: _settings,
+          ),
         ),
       ),
     );
@@ -280,9 +300,21 @@ class _Tour {
     };
 
     return [
-      if (tabs.isEmpty)
-        (name: 'the start', address: null, open: () async => true)
-      else ...[
+      if (tabs.isEmpty) ...[
+        (name: 'the start', address: null, open: () async => true),
+        for (final stage in AuthStage.values)
+          if (!{AuthStage.starting, AuthStage.ready, _auth.stage}.contains(stage))
+            (
+              name: 'the start, ${stage.name}',
+              address: null,
+              open: () async {
+                _shown.value = stage;
+                await _settle();
+
+                return true;
+              },
+            ),
+      ] else ...[
         for (final (at, name) in tabs.take(tabs.length - 1).indexed)
           (
             name: name,
@@ -379,21 +411,22 @@ class _Tour {
         await _stretch();
         seen = _words();
       }
-      final place = _places().where((one) => _isNew(one.key)).firstOrNull;
+      final place = _places().where(_isNew).firstOrNull;
       if (place == null) return _dress(height: _high);
       _client.wrote.clear();
       final now = (
         name: called.name,
         address: called.address,
         pressed: [...called.pressed, place.words],
-        by: place.key.startsWith('mobile/') ? place.key : called.by,
+        by: place.line.startsWith('mobile/') ? place.line : called.by,
       );
       await tester.tapAt(place.at);
       await _settle();
 
       if (_layers.open.length > depth) {
         await _dress(height: _high);
-        await _look(now);
+        final page = await _look(now);
+        if (page.isNotEmpty && _isFirst('page $page')) _notYet(place.way);
         if (far < _deepest && _layers.open.length > depth) {
           await _pressAll(stop, now, _layers.open.length, far + 1);
         }
@@ -413,18 +446,40 @@ class _Tour {
     await _dress(height: _high);
   }
 
-  /// Whether nobody has pressed this yet, of all that share the work, or before a stop ended the run.
-  bool _isNew(String key) {
+  /// Whether this is neither a row like one that was pressed, nor something that stands on every page.
+  bool _isNew(_Place place) =>
+      !_pressed.contains(place.way) &&
+      _isFirst('${place.line} ${place.words}') &&
+      _isFirst(place.way);
+
+  /// Whether nobody was here before, of all that share the work, or before a stop ended the run.
+  bool _isFirst(String key) {
     if (!_pressed.add(key)) return false;
-    final name = base64Url.encode(utf8.encode(key));
     try {
-      File('$_directory/pressed/${name.substring(0, math.min(name.length, 240))}')
-          .createSync(recursive: true, exclusive: true);
+      _mark(key).createSync(recursive: true, exclusive: true);
 
       return true;
     } on FileSystemException {
       return false;
     }
+  }
+
+  /// One more row like this may lead to a page that nobody has seen either.
+  void _notYet(String way) {
+    _pressed.remove(way);
+    if (_mark(way) case final mark when mark.existsSync()) mark.deleteSync();
+  }
+
+  File _mark(String key) => File('$_directory/pressed/${_inShort(key)}');
+
+  /// A long name in sixteen signs, the same in every share of the walk.
+  static String _inShort(String text) {
+    var sum = 0xcbf29ce484222325;
+    for (final unit in text.codeUnits) {
+      sum = (sum ^ unit) * 0x100000001b3;
+    }
+
+    return sum.toUnsigned(64).toRadixString(16).padLeft(16, '0');
   }
 
   /// Closes whatever lies over the first [depth] layers.
@@ -439,6 +494,7 @@ class _Tour {
 
   /// The start, as somebody finds it who has just opened the app.
   Future<void> _home() async {
+    _shown.value = null;
     // Signing out is one of the things that can be pressed. Nobody else would find the pages after it.
     if (_auth.stage != AuthStage.ready || _auth.user?.id != _who) {
       await _auth.bootstrap(biometricRequired: false);
@@ -510,30 +566,56 @@ class _Tour {
 
   /// Where a part of the page was written: the nearest line of the app's own code.
   ({String? file, String? at}) _written(Element element) {
-    ({String? file, String? at}) found = (file: null, at: null);
-    bool isElsewhere(Element one) {
-      final place =
-          one.toDiagnosticsNode().toJsonMap(
-                InspectorSerializationDelegate(
-                  service: WidgetInspectorService.instance,
-                  subtreeDepth: 0,
-                ),
-              )['creationLocation']
-              as Map<String, Object?>?;
-      final path = '${place?['file'] ?? ''}';
-      final start = path.lastIndexOf('/lib/');
-      if (start < 0 || path.contains('/packages/') || path.contains('.pub-cache')) return true;
-      found = (
-        file: 'mobile${path.substring(start)}',
-        at: '${one.widget.runtimeType}:${place!['line']}:${place['column']}',
-      );
+    ({String? file, String? at})? found = _lineOf(element);
+    if (found == null) element.visitAncestorElements((one) => (found = _lineOf(one)) == null);
 
-      return false;
+    return found ?? (file: null, at: null);
+  }
+
+  /// The line of the app's own code a part was made at. A part of the framework has none.
+  ({String file, String at})? _lineOf(Element one) {
+    final widget = one.widget;
+    if (_madeAt[widget] case final known?) return known.line;
+    final place =
+        one.toDiagnosticsNode().toJsonMap(
+              InspectorSerializationDelegate(
+                service: WidgetInspectorService.instance,
+                subtreeDepth: 0,
+              ),
+            )['creationLocation']
+            as Map<String, Object?>?;
+    final path = '${place?['file'] ?? ''}';
+    final start = path.lastIndexOf('/lib/');
+    final isElsewhere = start < 0 || path.contains('/packages/') || path.contains('.pub-cache');
+    final line = isElsewhere
+        ? null
+        : (
+            file: 'mobile${path.substring(start)}',
+            at: '${widget.runtimeType}:${place!['line']}:${place['column']}',
+          );
+    _madeAt[widget] = (line: line);
+
+    return line;
+  }
+
+  /// Every line of the app's own code between something on a page and the page itself.
+  String _wayTo(Element element) {
+    final lines = <String>[];
+    bool isWithin(Element one) {
+      final name = one.widget.runtimeType.toString();
+      final isPage = RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name);
+      if (isPage) {
+        lines.add(name);
+      } else if (_lineOf(one) case (:final file, :final at)) {
+        lines.add('$file:$at');
+      }
+
+      return !isPage;
     }
 
-    if (isElsewhere(element)) element.visitAncestorElements(isElsewhere);
+    if (isWithin(element)) element.visitAncestorElements(isWithin);
 
-    return found;
+    return lines.join(' ');
   }
 
   /// Every part that a program which reads the page aloud can use, with the element it is of.
@@ -593,10 +675,15 @@ class _Tour {
             box.height > 1 &&
             (Offset.zero & Size(_wide, _height)).contains(box.center))
           (
-            key: switch (_written(element)) {
+            line: switch (_written(element)) {
               (:final file?, :final at?) => '$file:$at',
               _ => data.label,
             },
+            way: [
+              _wayTo(element),
+              for (final line in data.label.split('\n').take(1))
+                if (_ownWords.contains(line.trim())) line.trim(),
+            ].join(' '),
             words: _short(
               [data.label, data.tooltip].firstWhere((one) => one.isNotEmpty, orElse: () => ''),
               60,
@@ -776,12 +863,15 @@ class _Tour {
 
   Future<void> _keep(String folder, _Called called, String theme, String state) async {
     final view = tester.binding.renderViews.first;
+    final way = called.pressed;
+    // A name of a file has an end, and a way through the app has not: the last of it tells most.
     final name = [
       _reader,
       ...[
         called.address ?? called.name,
-        ...called.pressed,
-      ].map((one) => _short(one.replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-'), 40)),
+        if (way.length > 2) '$_looks',
+        ...way.skip(math.max(0, way.length - 2)),
+      ].map((one) => _short(one.replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-'), 30)),
       _language,
       theme,
       if (state != 'ordinary') state,
@@ -792,6 +882,15 @@ class _Tour {
       image.dispose();
       File('$folder/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
     });
+  }
+
+  /// What a field is called, where its name stands in it or over it.
+  static String? _nameOf(Element field) {
+    if (field.findAncestorWidgetOfExactType<TextField>()?.decoration?.labelText case final name?) {
+      return name;
+    }
+
+    return field.findAncestorWidgetOfExactType<Semantics>()?.properties.label;
   }
 
   /// Every text that is drawn, with the colour and the size it is written in. A text of several
@@ -864,7 +963,7 @@ class _Tour {
           ink: field.style.color ?? const Color(0xFF000000),
           size: field.style.fontSize ?? 16,
           bold: (field.style.fontWeight ?? FontWeight.w400).value >= 700,
-          said: {'text': text, 'drawn': false, ..._place(element)},
+          said: {'text': text, 'drawn': false, 'of': _nameOf(element), ..._place(element)},
         );
       }
     }
@@ -948,12 +1047,13 @@ class _Tour {
     final ratio = _ratio(seen, ground);
     if (ratio >= asked - 0.005) return null;
 
-    // Letters so heavy that they cover more than the ground between them.
-    if (grounds.skip(1).firstOrNull case final next?
-        when ratio < 1.3 &&
-            _ratio(seen, colour(next.key)) >= asked &&
-            next.value * 5 > grounds.first.value) {
-      return null;
+    // Letters so heavy that they cover more than the ground between them, or a ground of many colours.
+    if (ratio < 1.3) {
+      final apart = [
+        for (final MapEntry(:key, :value) in grounds)
+          if (_ratio(seen, colour(key)) >= asked) value,
+      ].fold(0, (sum, one) => sum + one);
+      if (apart * 5 > grounds.first.value) return null;
     }
 
     String written(Color one) =>

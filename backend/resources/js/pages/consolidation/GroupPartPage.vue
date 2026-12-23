@@ -84,6 +84,8 @@ const subtitle = computed(() => (listed.data.value ? formatFacts([said(meta.valu
           </template>
           <template v-for="side in ['debit', 'credit']" :key="side" #[`cell-${side}`]="{ value }">
             <MoneyText v-if="decimalSign(value.amount) !== 0" :value="value.amount" :currency="value.currency" :decimals="value.decimals" />
+            <!-- Something has to stand here: a cell given nothing at all is filled by the table itself, with the answer as it came. -->
+            <span v-else />
           </template>
         </DataTable>
       </div>

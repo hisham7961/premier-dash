@@ -160,7 +160,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: ScreenTitle(widget.title),
         actions: [
           if (widget.filters != null && widget.askKind != null)
             AskAboutButton(
@@ -1328,10 +1328,15 @@ class _Line extends StatelessWidget {
             ),
           if (!isNote) ...[
             const SizedBox(height: 4),
-            Row(
-              children: [
-                Flexible(
-                  child: Directionality(
+            // The total goes under the rest where one line has no room for both.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  Directionality(
                     textDirection: TextDirection.ltr,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1387,18 +1392,17 @@ class _Line extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
-                const Spacer(),
-                MoneyText(
-                  line['total'] ?? line['subtotal'],
-                  currency: currency,
-                  decimals: moneyDecimals([line['currency_decimals'], decimals]),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  MoneyText(
+                    line['total'] ?? line['subtotal'],
+                    currency: currency,
+                    decimals: moneyDecimals([line['currency_decimals'], decimals]),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             // The discount is the whole explanation of a line that looks wrong, so it is drawn
             // only where there is one — a column of "0%" on a phone is noise, and the price

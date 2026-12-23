@@ -6859,6 +6859,8 @@ const Map<String, String> _en = {
   // meant, and it is what `fieldErrors['email']` is still keyed on.
   'auth.signInName': 'Username or email address',
   'auth.password': 'Password',
+  'auth.showPassword': 'Show the password',
+  'auth.hidePassword': 'Hide the password',
   'auth.twoFactor': 'Verification code',
   'settings.twoFactorOn': 'Two-factor authentication on',
   'settings.twoFactorOff': 'Two-factor authentication off',
@@ -21438,6 +21440,8 @@ const Map<String, String> _ar = {
   'auth.email': 'البريد الإلكتروني',
   'auth.signInName': 'اسم المستخدم أو البريد الإلكتروني',
   'auth.password': 'كلمة المرور',
+  'auth.showPassword': 'إظهار كلمة المرور',
+  'auth.hidePassword': 'إخفاء كلمة المرور',
   'auth.twoFactor': 'رمز التحقق',
   'settings.twoFactorOn': 'التحقق بخطوتين مفعّل',
   'settings.twoFactorOff': 'التحقق بخطوتين غير مفعّل',

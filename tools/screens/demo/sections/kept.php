@@ -24,6 +24,8 @@ use App\Jobs\RunLegalOfficer;
 use App\Models\AccountRecovery;
 use App\Models\Company;
 use App\Models\LegalExecutiveRun;
+use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalOfficerRun;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -52,6 +54,20 @@ return static function (LegalDemoWorld $world): void {
         foreach ([[VatReturn::KIND, $quarter->startOfQuarter(), $quarter->endOfQuarter()], [CorporateTaxComputation::KIND, $year->startOfYear(), $year->endOfYear()]] as [$kind, $from, $to]) {
             $owner("/legal/entities/{$trading->id}/tax-workings", ['kind' => $kind, 'company_id' => $first->id, 'from' => $from->toDateString(), 'to' => $to->toDateString()]);
         }
+
+        // ── How a file for an authority is laid out, written down and not yet approved ──────
+
+        $form = LegalFormDefinition::query()->where('code', 'EXAMPLE-VAT-RETURN')->where('status', LegalFormDefinition::APPROVED)->orderBy('id')->first();
+        $owner('/legal/filing-layouts', [
+            'form_definition_id' => $form?->id, 'code' => 'EXAMPLE-FILE', 'version' => '1', 'kind' => LegalFormLayout::FIXED, 'test_only' => true,
+            'title' => 'Example file of the return', 'title_ar' => 'ملف الإقرار المثال', 'published_at' => 'Page 9 of an invented gazette', 'effective_from' => '2026-01-01',
+            'settings' => ['characters' => 'ascii', 'line_end' => 'crlf', 'records' => [['key' => 'return', 'name' => 'Return', 'type' => 'R']]],
+            'places' => [
+                ['key' => 'type', 'name' => 'Kind of line', 'source' => 'record_type', 'from' => null, 'record' => 'return', 'position' => 1, 'width' => 1],
+                ['key' => 'number', 'name' => 'Tax number', 'source' => 'field', 'from' => 'A2', 'record' => 'return', 'position' => 2, 'width' => 15],
+                ['key' => 'sales', 'name' => 'Taxable sales', 'source' => 'field', 'from' => 'B1', 'record' => 'return', 'position' => 17, 'width' => 14, 'align' => 'right', 'filling' => '0', 'decimals' => 3, 'mark' => 'none', 'sign' => 'none'],
+            ],
+        ]);
 
         // ── A round of the officer, and a review for the board ──────────────────────────────
 
