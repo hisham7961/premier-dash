@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Tax;
+
+use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Models\LegalEntity;
+use App\Models\LegalTaxLiabilityEvent;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * What is on record about how the liabilities of one set of books changed, read only.
+ *
+ * Those that were refused and those taken back are among them. Whoever adds up asks for the ones that
+ * stand, and whoever looks at the history is shown all of it.
+ */
+final readonly class LiabilityHistory
+{
+    public function __construct(private ReadableBooks $books) {}
+
+    /** @return Collection<int, LegalTaxLiabilityEvent> */
+    public function of(LegalEntity $entity, int $companyId, string $from, string $to): Collection
+    {
+        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxLiabilityEvent::query()
+            ->with(['recorder', 'withdrawer', 'document', 'correspondence'])
+            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
+            ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
+            ->orderBy('happened_on')->orderBy('id')
+            ->get());
+    }
+}

@@ -78,6 +78,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::CONTRACT_SIGN => [null, 'document_id'],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => [null, 'document_id'],
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */

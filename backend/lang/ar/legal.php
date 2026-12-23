@@ -349,6 +349,7 @@ return [
         'legal.tax_credit.approve' => 'اعتماد ائتمان ضريبي في السجل',
         'legal.tax_period_result.approve' => 'اعتماد النتيجة الخاضعة للضريبة عن فترة',
         'legal.tax_ledger.release' => 'رفع رقم ضريبي معتمد من سجله',
+        'legal.tax_liability.resolve' => 'تغيير المستحق من ضريبة بغير سداد',
         'legal.closing_period.review' => 'تسجيل مراجعة محاسب لفترة إقفال',
         'legal.closing_period.approve' => 'اعتماد فترة إقفال',
         'legal.compliance_record.decide' => 'البتّ في سجل امتثال',
