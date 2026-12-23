@@ -14,6 +14,7 @@ use App\Models\OdooConnection;
 use App\Models\SubscriptionPlan;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncJob;
+use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
@@ -110,7 +111,7 @@ final class SubscriptionMirrorTest extends TestCase
         self::assertSame($plan->id, (int) $order->subscription_plan_id, 'the plan is resolved to the mirrored row');
         self::assertSame(7, (int) $order->subscription_plan_odoo_id);
         self::assertSame('Monthly', $order->subscription_plan_name);
-        self::assertSame(0, bccomp_safe((string) $order->recurring_monthly, '120'), "Odoo's own monthly figure is read, not derived");
+        self::assertTrue(BigDecimal::of((string) $order->recurring_monthly)->isEqualTo('120'), "Odoo's own monthly figure is read, not derived");
         self::assertSame('2027-02-01', substr((string) $order->next_invoice_date, 0, 10));
         self::assertSame('2026-02-01', substr((string) $order->subscription_start_date, 0, 10));
         self::assertSame('2025-06-01', substr((string) $order->first_contract_date, 0, 10));
@@ -262,10 +263,10 @@ final class SubscriptionMirrorTest extends TestCase
 
         // A yearly plan restates into months by arithmetic; a fortnightly one by a calendar
         // convention. `BillingPeriod` says which, and nothing in the mirror flattens the two.
-        self::assertSame(0, bccomp_safe((string) $period(8)->monthlyFrom('1200'), '100'));
+        self::assertTrue(BigDecimal::of((string) $period(8)->monthlyFrom('1200'))->isEqualTo('100'));
         self::assertTrue($period(8)->isExactInMonths());
         self::assertFalse($period(9)->isExactInMonths());
-        self::assertSame(0, bccomp_safe((string) $period(7)->monthlyFrom('120'), '120'));
+        self::assertTrue(BigDecimal::of((string) $period(7)->monthlyFrom('120'))->isEqualTo('120'));
 
         // And a plan whose cycle this database did not give us has none. Null, not monthly.
         self::assertNull($period(10));

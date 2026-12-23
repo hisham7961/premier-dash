@@ -57,7 +57,7 @@ final class FirstReadingOfASecondAccountTest extends TestCase
 
         $this->seedPermissions();
         [$this->old, $this->known, , $this->new, $this->arriving] = $this->seedTwoConnections();
-        $this->userWithEverything([]);
+        $this->userWithEverything([$this->known->id, $this->arriving->id]);
 
         $this->old->forceFill(['initial_sync_completed_at' => CarbonImmutable::now()->subYear()])->save();
     }

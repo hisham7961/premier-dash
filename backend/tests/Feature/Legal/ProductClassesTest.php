@@ -69,6 +69,8 @@ final class ProductClassesTest extends TestCase
             ['Example tariff', 'T-1', null, '2026-05-31', 'earlier'],
         ], self::plain($answer));
 
+        // The standing in a market carries the class once somebody has looked the market up.
+        $this->ask($this->clerk, 'PATCH', "product-files/{$this->file}", ['research_state' => 'researched'])->assertOk();
         $then = $this->ask($this->reader, 'GET', "product-files/{$this->file}?as_of=2026-05-31")->assertOk();
         self::assertSame(['T-1', 'T-1'], [$then->json('data.classification.code'), $then->json('data.status.classification.code')]);
         self::assertSame(['now', 'later'], [self::standing($then, 'T-1'), self::standing($then, 'T-2')]);

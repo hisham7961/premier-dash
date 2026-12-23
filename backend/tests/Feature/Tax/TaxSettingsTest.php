@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Tax;
 
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Support\PeriodName;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 use App\Domain\Tax\TaxConsistency;
@@ -309,7 +310,7 @@ final class TaxSettingsTest extends TestCase
 
         self::assertNotNull($findings, 'no finding for tax posted after the registration ended');
         self::assertSame('high', $findings['severity']);
-        self::assertStringContainsString($lapsed, $findings['detail']);
+        self::assertStringContainsString(PeriodName::day($lapsed, 'en'), $findings['detail']);
         self::assertSame(1, $findings['evidence']['lines']);
         self::assertFalse($response->json('meta.agrees'));
     }
