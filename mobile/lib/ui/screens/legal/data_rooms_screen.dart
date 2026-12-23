@@ -1,11 +1,12 @@
-/// The rooms of papers one business shares with somebody who has no account here: which are open,
-/// for whom and until when.
+/// The rooms of papers one business shares with somebody who has no account here, or every one the
+/// reader may open: which are open, for whom and until when.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -15,6 +16,7 @@ import 'adviser_pieces.dart';
 import 'compliance_pieces.dart';
 import 'data_room_acts.dart';
 import 'data_room_screen.dart';
+import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
@@ -37,8 +39,13 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
   final _rooms = GlobalKey<AsyncSectionState<Json>>();
   Desk? _desk;
 
-  Future<void> _open(BuildContext context, Desk desk, int id) async {
-    await openPage<void>(context, DataRoomScreen(desk: desk, id: id));
+  Future<void> _open(BuildContext context, Desk desk, Json room) async {
+    await desk.openUnder(
+      context,
+      room,
+      (desk) => DataRoomScreen(desk: desk, id: idOf(room['id'])),
+      title: Strings.of(context)('legal.modules.dataRoom'),
+    );
     await _rooms.currentState?.refresh();
   }
 
@@ -47,7 +54,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
     if (desk == null || read == null) return;
 
     final made = await showSheet<Json>(context, roomSheet(context, desk, mapOf(read['meta'])));
-    if (made != null && context.mounted) await _open(context, desk, idOf(made['id']));
+    if (made != null && context.mounted) await _open(context, desk, made);
   }
 
   @override
@@ -60,24 +67,44 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      several: true,
+      follows: const {ViewPart.form},
       floatingAction: FloatingActionButton.extended(
         onPressed: () => _make(context),
         icon: const Icon(Icons.add_rounded),
         label: Text(strings('legal.room.make.title')),
       ),
       regions: (context, subject) {
-        final desk = _desk = Desk(
-          auth: widget.auth,
-          filters: widget.filters,
-          entity: subject.entity,
-        );
+        final desk = _desk = deskOf(subject, widget.auth, widget.filters);
+        Future<Json> page(int page) =>
+            roomsOf(desk).list(page: page, document: widget.document, view: subject.view);
 
         return [
           AsyncSection<Json>(
             key: _rooms,
-            load: () => roomsOf(desk).list(document: widget.document),
+            load: () => page(1),
             rows: 5,
-            builder: (context, first) => _list(context, desk, first),
+            builder: (context, first) => desk.every
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 14,
+                    children: [
+                      EachCompany(
+                        mapOf(first['meta']),
+                        desk: desk,
+                        figures: [
+                          for (final (words, count, tone) in const [
+                            ('legal.room.openNow', 'open', null),
+                            ('legal.room.preparing', 'preparing', null),
+                            ('legal.adviser.waitsForApproval', 'waiting', Urgency.warning),
+                          ])
+                            (label: strings(words), count: (counts) => counts[count], tone: tone),
+                        ],
+                      ),
+                      _list(context, desk, first, page),
+                    ],
+                  )
+                : _list(context, desk, first, page),
           ),
           // Clear of the button that floats over the last row.
           const SizedBox(height: 50),
@@ -86,7 +113,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
     );
   }
 
-  Widget _list(BuildContext context, Desk desk, Json first) {
+  Widget _list(BuildContext context, Desk desk, Json first, Future<Json> Function(int page) page) {
     final strings = Strings.of(context);
     String t(String key) => strings('legal.room.$key');
 
@@ -112,11 +139,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
-          PagedRows(
-            first: first,
-            page: (page) => roomsOf(desk).list(page: page, document: widget.document),
-            row: (row) => _room(context, desk, row),
-          ),
+          PagedRows(first: first, page: page, row: (row) => _room(context, desk, row)),
         ],
       ),
     );
@@ -129,6 +152,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
 
     return RowTile(
       title: isolated('${row['name'] ?? ''}'),
+      company: desk.whose(strings, row),
       quiet: const {'over', 'ended'}.contains(row['state']),
       chips: [roomState(strings, row, waits: row['waits_for_approval'] == true)],
       lines: [
@@ -144,7 +168,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
                 : strings.plural('legal.room.linkCount', links),
         ]),
       ],
-      onTap: () => _open(context, desk, idOf(row['id'])),
+      onTap: () => _open(context, desk, row),
     );
   }
 }
