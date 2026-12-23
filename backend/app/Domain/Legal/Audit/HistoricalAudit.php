@@ -473,8 +473,7 @@ final class HistoricalAudit
      * not resolve rules forty times to discover the same thing forty times.
      *
      * What the law of a year asked for is owed with or without books, and the tax on a profit is worked out
-     * from entries and one company at a time, or from those of a company that is not on Odoo. Neither is
-     * refused for what only the documents lack.
+     * from entries and one company at a time. Neither is refused for what only the documents lack.
      *
      * @return array{0: string, 1: array{en: string, ar: string}}|null
      */
@@ -484,20 +483,12 @@ final class HistoricalAudit
         $isOfTheBooks = $run->subject !== AuditSubject::DUTIES;
         $isOfDocuments = AuditSubject::readsDocuments((string) $run->subject);
 
-        $keepsItsOwn = $isOfTheBooks && $companies === [] && OwnBooks::areKept($entity);
+        // The entries of a company that is not on Odoo say what its profit was, and nothing of a tax that was
+        // charged on a sale or a purchase, or held back from somebody.
+        if ($isOfTheBooks && $companies === [] && ($isOfDocuments || ! OwnBooks::areKept($entity))) {
+            $why = EntityBooks::whyNotOnOdoo($entity, $run->subject === AuditSubject::WITHHOLDING_TAX ? OwnBooks::DEALINGS : OwnBooks::TAXES);
 
-        if ($keepsItsOwn && $isOfDocuments) {
-            // Its books are here, and an entry says neither what was taxed nor whom an expense was paid to.
-            $unsaid = OwnBooks::doNotSay($run->subject === AuditSubject::WITHHOLDING_TAX ? OwnBooks::DEALINGS : OwnBooks::TAXES);
-
-            return [(string) $unsaid->reason, ['en' => (string) $unsaid->detail, 'ar' => (string) $unsaid->detailAr]];
-        }
-
-        if ($isOfTheBooks && $companies === [] && ! $keepsItsOwn) {
-            return [Unavailable::NO_COMPANY_IN_SCOPE, [
-                'en' => 'No company is linked to this legal entity with a verified link, so there are no books to examine for this period.',
-                'ar' => 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق، فلا دفاتر تُفحَص لهذه الفترة.',
-            ]];
+            return [(string) $why->reason, ['en' => (string) $why->detail, 'ar' => (string) $why->detailAr]];
         }
 
         if ($isOfDocuments && $run->currency_code === null) {

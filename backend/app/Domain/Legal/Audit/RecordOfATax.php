@@ -45,8 +45,9 @@ final readonly class RecordOfATax
     ) {}
 
     /** @param  list<int>  $places  any of them may be the place the return was made to */
-    public static function of(TaxesOnRecord $known, LegalEntity $entity, Book $book, array $places, string $tax, string $from, string $to): self
+    public static function of(TaxesOnRecord $known, LegalEntity $entity, Book|int $book, array $places, string $tax, string $from, string $to): self
     {
+        $companies = Book::of($book)->companyIds();
         // What a place calls its tax on value added is asked for a return that could be of either. None here is.
         $rows = array_values(array_filter(
             $known->of($entity, $book, $from, $to, static fn (): string => TaxType::VAT),
@@ -60,7 +61,6 @@ final readonly class RecordOfATax
         usort($rows, static fn (TaxOnRecord $one, TaxOnRecord $other): int => $one->from <=> $other->from);
         $next = $from;
         $total = null;
-        $companies = $book->companyIds();
 
         foreach ($rows as $row) {
             if ($row->from !== $next || $row->to > $to) {
