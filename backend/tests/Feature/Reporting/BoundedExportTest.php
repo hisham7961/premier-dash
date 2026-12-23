@@ -134,6 +134,22 @@ final class BoundedExportTest extends TestCase
     }
 
     #[Test]
+    public function a_worker_finishes_a_report_of_a_month_in_which_nothing_happened(): void
+    {
+        Queue::fake();
+        $id = $this->actingAs($this->exporter())->postJson('/api/v1/exports', [
+            'report' => 'sales_by_product', 'format' => 'csv', 'from' => '2020-01-01', 'to' => '2020-01-31', 'mode' => 'async',
+        ])->assertStatus(202)->json('data.id');
+
+        $this->runJobFor($id);
+
+        $export = ReportExport::query()->findOrFail($id);
+        self::assertSame(ReportExport::COMPLETED, $export->status, (string) $export->error);
+        self::assertSame(0, $export->row_count);
+        self::assertStringContainsString('Revenue (orders)', (string) $export->file()?->contents());
+    }
+
+    #[Test]
     public function a_report_cancelled_before_a_worker_sees_it_is_never_built(): void
     {
         Queue::fake();
