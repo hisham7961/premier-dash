@@ -178,6 +178,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Duties that were marked as met.** Entering evidence used to be enough for that. From this release on
+  somebody has to accept the evidence first, so such a duty is under review after the upgrade and says
+  what it waits for. Its evidence, its owner and its history stay, and accepting the evidence on the page
+  of the duty makes it met again. `premier:upgrade` says how many there are. One that was closed stays
+  as it was closed.
 - **Rules that were in force before.** From this release on a rule goes in force only on texts that
   somebody compared with the official original. A rule that is in force already stays in force and goes on
   deciding. Each text it rests on that nobody compared is listed under Legal, Official sources, and the

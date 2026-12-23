@@ -11,8 +11,8 @@ const { routes } = await import('../router.js');
  * @param {{entity?: number, record?: number}} examples the company an address names, and any other record
  */
 export function legalPages({ entity = 7, record = 7 } = {}) {
-    // The first that fits. Several scenarios are told apart by commas, and a year has four figures.
-    const fitting = (only) => [`${record},${record + 1}`, String(record), '2026'].find((one) => new RegExp(`^(?:${only})$`).test(one));
+    // The first that fits. Several scenarios are told apart by commas, a year has four figures and a day is written out.
+    const fitting = (only) => [`${record},${record + 1}`, String(record), '2026', '2026-03-31'].find((one) => new RegExp(`^(?:${only})$`).test(one));
 
     /** Each address of one route: every word it may stand for, and nothing where a part may be left out. */
     const written = (path) => path.split('/').slice(1).reduce((all, part) => {

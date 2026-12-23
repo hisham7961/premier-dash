@@ -134,11 +134,13 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
 
       <StateBlock v-if="isToCome" state="empty" :title="t('legal.onADay.notYet')" :body="t('legal.onADay.notYetBody')" :retryable="false" />
 
-      <PageSection v-else-if="day === null && turningDays.length > 0" :title="t('legal.onADay.turning')">
-        <ul class="turning">
-          <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
-        </ul>
-      </PageSection>
+      <ResourceState v-else-if="day === null" :resource="life" :rows="2">
+        <PageSection v-if="turningDays.length > 0" :title="t('legal.onADay.turning')">
+          <ul class="turning">
+            <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
+          </ul>
+        </PageSection>
+      </ResourceState>
 
       <ResourceState v-else-if="isShown" :resource="held" :rows="8">
         <ResourceState :resource="twin" :rows="8">

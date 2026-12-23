@@ -109,8 +109,8 @@ class _CompanyDayScreenState extends State<CompanyDayScreen> {
               )
             else if (day == null)
               AsyncSection<Json>(
-                title: strings('legal.onADay.turning'),
                 load: _desk.record.timeline,
+                rows: 2,
                 builder: (context, timeline) =>
                     _Turning(timeline, onChosen: (on) => setState(() => _day = on)),
               )
