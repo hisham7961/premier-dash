@@ -61,7 +61,7 @@ final class CapabilityRegister
     /** What can be written on a tax register that is off: what was paid, given back, assessed or ended, and which entry of the books it is. */
     private const ENDS_A_LIABILITY = [
         'POST entities/{entity}/tax-payments', 'DELETE tax-payments/{payment}', 'POST tax-payments/{payment}/document',
-        'POST entities/{entity}/tax-book-entries', 'DELETE tax-book-entries/{entry}',
+        'POST entities/{entity}/tax-book-entries', 'DELETE tax-book-entries/{entry}', 'POST tax-book-entries/{entry}/document',
         'POST entities/{entity}/tax-refund-claims', 'POST tax-refund-claims/{claim}/steps',
         'POST entities/{entity}/tax-liability-events', 'DELETE tax-liability-events/{event}',
     ];

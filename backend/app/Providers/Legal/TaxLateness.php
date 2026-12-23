@@ -69,7 +69,7 @@ final readonly class TaxLateness
             }
 
             $paid = $payments->filter(static fn (LegalTaxPayment $one): bool => $one->jurisdiction_id === $row['place']['id'] && $one->tax_domain === $row['tax']
-                && $one->period_from->toDateString() === $row['period']['from'] && $one->period_to->toDateString() === $row['period']['to']);
+                && $one->hasAPaper() && $one->period_from->toDateString() === $row['period']['from'] && $one->period_to->toDateString() === $row['period']['to']);
             $delays = array_values(array_filter([
                 Lateness::ofTheReturn($row['due_on'], $this->handedInOn($row, $book), $asOf, $row['due'], $paid),
                 Lateness::ofThePayment($row['due_on'], $asOf, $row['due'], $paid),
@@ -111,7 +111,8 @@ final readonly class TaxLateness
 
         $filing = $this->books->opened(Book::of($book)->companyIds(), static fn (): LegalFiling => LegalFiling::query()->with('obligation')->findOrFail($row['filing']['id']));
 
-        return FiledTax::firstHandedInOn($filing) ?? $row['filing']['submitted_on'];
+        // One that was turned down is as if none had been handed in, for what a delay costs.
+        return FiledTax::firstHandedInOn($filing) ?? ($row['turned_down'] ? null : $row['filing']['submitted_on']);
     }
 
     /**
@@ -237,8 +238,8 @@ final readonly class TaxLateness
             $filing => [['en' => 'The day the return was recorded as handed in.', 'ar' => 'اليوم المسجَّل لتقديم الإقرار.']],
             $delay->late instanceof Metric => [Unavailable::because($delay->late)],
             ! $anyPaid => [[
-                'en' => 'No payment is recorded for this period, so all of the tax is taken as unpaid. If it was paid, record the payment.',
-                'ar' => 'لا يوجد سداد مسجَّل عن هذه الفترة، فتُعدّ الضريبة كلها غير مسددة. وإن كانت قد سُدِّدت فسجّل السداد.',
+                'en' => 'No payment with a document is recorded for this period, so all of the tax is taken as unpaid. If it was paid, record the payment with its document.',
+                'ar' => 'لا يوجد سداد مسجَّل بمستنده عن هذه الفترة، فتُعدّ الضريبة كلها غير مسددة. وإن كانت قد سُدِّدت فسجّل السداد مع مستنده.',
             ]],
             default => [['en' => 'The payments recorded for this period, each on its day.', 'ar' => 'المدفوعات المسجَّلة عن هذه الفترة، كلٌّ في يومها.']],
         };

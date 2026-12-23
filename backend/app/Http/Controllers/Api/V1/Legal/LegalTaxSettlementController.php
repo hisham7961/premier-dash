@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Book;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\LiabilityHistory;
 use App\Domain\Legal\Tax\TaxDomain;
+use App\Domain\Legal\Tax\TaxEntriesOffered;
 use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxSettlements;
 use App\Domain\Legal\Tax\TaxSettlementWords;
@@ -75,6 +77,10 @@ final class LegalTaxSettlementController extends Controller
         $by = static fn (?string $day): bool => $asOf === null || ($day !== null && $day <= $asOf);
         $reader = $this->by($request);
         $rows = $balances->of($entity, $book, $asked['from'], $asked['to'], $reader, asOf: $asOf);
+        // What an entry owes is among the payables, and costs what they do.
+        $offered = $asOf === null && $kept->companyId !== null && $reader->hasPermission(Permissions::FINANCE_VIEW_PAYABLES)
+            ? TaxEntriesOffered::in($kept->companyId) : null;
+        $rows = array_map(static fn (array $row): array => [...$row, 'entries_offered' => $offered?->for($row) ?? []], $rows);
 
         return response()->json(['data' => [
             'company' => EntityBooks::told($book),
@@ -110,7 +116,7 @@ final class LegalTaxSettlementController extends Controller
                 'needs_a_paper' => $kind !== LegalTaxLiabilityEvent::PENALTY,
                 'needs_approval' => $kind !== LegalTaxLiabilityEvent::PENALTY,
             ], LegalTaxLiabilityEvent::KINDS),
-            'kinds' => array_map(TaxRecordKind::named(...), [TaxRecordKind::RECORDED_LIABILITY, TaxRecordKind::ESTIMATED_OBLIGATION, TaxRecordKind::SETTLED_LIABILITY]),
+            'kinds' => array_map(TaxRecordKind::named(...), [TaxRecordKind::RECORDED_LIABILITY, TaxRecordKind::ESTIMATED_OBLIGATION, TaxRecordKind::SETTLED_LIABILITY, TaxRecordKind::OWED_BACK]),
         ]]);
     }
 
@@ -251,6 +257,8 @@ final class LegalTaxSettlementController extends Controller
             'reference' => $row->reference,
             'paper' => TaxSettlementView::paper($row->document_id, $row->document),
             'note' => $row->note,
+            // Without a document it is taken off nothing until one or the books show it.
+            'counts' => $row->hasAPaper(),
         ];
     }
 

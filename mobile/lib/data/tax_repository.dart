@@ -50,6 +50,8 @@ class TaxRepository {
       _api.post('/legal/tax-refund-claims/$claim/steps', body: body);
 
   Future<Json> nameEntry(Json body) => _post('tax-book-entries', body);
+  Future<Json> proveEntry(int entry, Json body) =>
+      _api.post('/legal/tax-book-entries/$entry/document', body: body);
   Future<Json> forgetEntry(int entry, Json body) =>
       _api.delete('/legal/tax-book-entries/$entry', body: body);
 

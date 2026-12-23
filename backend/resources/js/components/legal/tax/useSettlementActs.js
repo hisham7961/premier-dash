@@ -135,9 +135,22 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
             title: t('legal.taxLedger.entry.name'),
             action: t('app.save'),
             body: t('legal.taxLedger.entry.body'),
-            fields: [{ key: 'number', type: 'text', label: t('legal.taxLedger.entry.number'), hint: t('legal.taxLedger.entry.numberHint'), required: true, wide: true }],
+            fields: [
+                // The one it may be, where the books hold one. Whoever names it says that it is.
+                { key: 'number', type: 'text', label: t('legal.taxLedger.entry.number'), hint: t('legal.taxLedger.entry.numberHint'), start: row.entries_offered?.[0]?.number ?? '', required: true, wide: true },
+                { key: 'share', type: 'number', label: t('app.inCurrency', { label: t('legal.taxLedger.entry.share'), currency: book.value.currency ?? '' }), hint: t('legal.taxLedger.entry.shareHint') },
+                paper(),
+            ],
             said: t('legal.taxLedger.entry.named'),
             send: (body) => api.nameEntry(entityId.value, { ...about(row), ...body }),
+        }),
+
+        proveEntry: (row) => dialog.ask({
+            title: t('legal.taxLedger.entry.addPaper'),
+            action: t('app.save'),
+            fields: [{ ...paper(), required: true }],
+            said: t('legal.taxLedger.entry.paperAdded'),
+            send: ({ document_id: document }) => api.proveEntry(row.in_books.id, document),
         }),
 
         forgetEntry: (row) => dialog.ask({

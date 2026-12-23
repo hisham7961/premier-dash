@@ -65,10 +65,12 @@ final class FilingDecision implements DecisionRule, NamesWhoPrepared
         ];
     }
 
-    /** Whoever opened this version, wrote in it or made a document of it. */
+    /** Whoever opened this version, wrote in it, made a document of it or set the amount it states. */
     public function preparers(Approval $request): array
     {
-        return self::filing($request)?->preparers() ?? [];
+        $filing = self::filing($request);
+
+        return $filing === null ? [] : FilingPreparers::of($filing);
     }
 
     public function decided(Approval $decided, User $by): void

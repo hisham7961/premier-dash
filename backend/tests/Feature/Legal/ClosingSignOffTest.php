@@ -21,6 +21,8 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsBooks;
@@ -74,8 +76,8 @@ final class ClosingSignOffTest extends TestCase
             Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_BANK_BALANCES,
         ], $here);
-        // Reads the figures and nothing more. Being named is what lets them record the review.
-        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $here);
+        // Reads the figures, and was given the review of these books. Being named is what sends it to them.
+        $this->reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_REVIEW_CLOSING], $here);
         $this->approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], $here);
         // Opening a period again takes two of them.
         $this->second = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_CLOSING], $here);
@@ -207,16 +209,33 @@ final class ClosingSignOffTest extends TestCase
         $this->nameTheReviewer($id);
         $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
 
-        // The same grants as the reviewer, and not named.
+        // Reads the same figures, and was not given the review.
         $this->decide($twin, $id, 'review')->assertForbidden()->assertJsonPath('problems', ['not_permitted']);
 
-        // Named, and no longer able to read what they would be signing for.
-        $this->loses($this->reviewer, Permissions::FINANCE_VIEW);
+        // Named, and the review was taken from them since.
+        $this->loses($this->reviewer, Permissions::LEGAL_REVIEW_CLOSING);
         $this->decide($this->reviewer, $id, 'review')->assertForbidden();
 
         // Not named, and trusted with every review.
         $anyReview = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_REVIEW_CLOSING], [(int) $this->company->id]);
         $this->decide($anyReview, $id, 'review')->assertOk();
+    }
+
+    /** The second person is never of the first one's choosing: an owner gives the review, and naming somebody does not. */
+    #[Test]
+    public function only_somebody_who_was_given_the_review_can_be_named(): void
+    {
+        $id = $this->readyNovember();
+        $reads = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], [(int) $this->company->id]);
+
+        $this->callAs($this->closer, 'PUT', self::URL.$id.'/reviewer', ['reviewer_id' => $reads->id])
+            ->assertStatus(422)->assertJsonPath('problems', ['reviewer_may_not_review']);
+        self::assertNotContains($reads->id, array_column($this->callAs($this->closer, 'GET', self::URL.$id.'/reviewers')->json('data'), 'id'));
+
+        // Named while they could, and refused once it was taken back: the name alone opens nothing.
+        ClosingPeriod::query()->withoutGlobalScopes()->whereKey($id)->update(['reviewer_id' => $reads->id, 'reviewer_assigned_at' => now()]);
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
+        $this->decide($reads, $id, 'review')->assertForbidden();
     }
 
     #[Test]
@@ -409,6 +428,50 @@ final class ClosingSignOffTest extends TestCase
         // Taking it back puts the finding in the way again.
         $this->callAs($this->closer, 'DELETE', self::URL.$id.'/findings/entries_balance/explanation')->assertOk();
         self::assertContains('entries_balance', $this->holds($id));
+    }
+
+    /** Whoever reviewed it read these words and this paper. Others take the review with them. */
+    #[Test]
+    public function the_words_and_the_papers_somebody_reviewed_are_the_ones_that_are_signed(): void
+    {
+        Storage::fake('local');
+        $this->journalEntry($this->company, '2026-11-25', [['1010', '40', '0'], ['4900', '0', '30']], 'bank', 'BNK1/2026/11/7');
+        $id = $this->readyNovember();
+        $found = $this->finding($id, 'entries_balance');
+        $says = fn (string $words): TestResponse => $this->callAs($this->closer, 'PUT', self::URL.$id.'/findings/entries_balance/explanation', [
+            'finding_digest' => $found['finding_digest'], 'explanation' => $words,
+        ])->assertOk();
+        $attaches = fn (string $name): int => (int) $this->actingAs($this->closer)->post(self::URL.$id.'/documents', [
+            'file' => UploadedFile::fake()->createWithContent($name, 'Written for this test: '.$name),
+        ], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+        $state = fn (): string => $this->callAs($this->closer, 'GET', self::URL.$id)->assertOk()->json('data.readiness.state');
+        $review = function () use ($id): void {
+            $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
+            $this->decide($this->reviewer, $id, 'review')->assertOk();
+        };
+
+        $says('A rounding entry the auditor asked for.');
+        $letter = $attaches('letter.txt');
+        $this->nameTheReviewer($id);
+        $review();
+
+        // The same words again are the same words.
+        $says('A rounding entry the auditor asked for.');
+        self::assertSame(ClosingReadiness::REVIEW_RECORDED, $state());
+
+        $says('Nobody knows what it is.');
+        self::assertNotSame(ClosingReadiness::REVIEW_RECORDED, $state());
+        $review();
+
+        $this->callAs($this->closer, 'DELETE', '/api/v1/legal/closing/documents/'.$letter)->assertSuccessful();
+        self::assertNotSame(ClosingReadiness::REVIEW_RECORDED, $state());
+        $review();
+
+        // What the approver read is what they sign, and not what was written meanwhile.
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertCreated();
+        $says('Something else again.');
+        $this->decide($this->approver, $id, 'approval')->assertConflict();
+        self::assertNotSame(ClosingLifecycle::APPROVED, $this->period($id)->status);
     }
 
     /** The words were about one entry. There are two now. */

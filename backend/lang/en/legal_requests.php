@@ -261,6 +261,8 @@ return [
         'per_cent' => ':figure per cent',
         'in_a_place' => ':place, :amount',
         'signs_one_version' => 'The version that was reviewed, and no other.',
+        'tax_is_an_entry' => 'An entry of the books is this tax',
+        'tax_counted_from_its_entry' => 'The tax would be counted from the entry named, and paid when the entry is.',
         'liability_event_counted' => 'It would count in what is owed.',
         'liability_event_taken_back' => 'It is on record and would stop counting in what is owed.',
         'before_the_change' => ':what, before the change',

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRule;
 use App\Domain\Approvals\NamesWhoPrepared;
+use App\Domain\Legal\Filings\FilingPreparers;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\LegalFiling;
@@ -65,7 +66,7 @@ final class TaxDecision implements DecisionRule, NamesWhoPrepared
     {
         $record = self::recordOf($request);
 
-        return $record instanceof LegalFiling ? $record->preparers() : array_values(array_map(intval(...), array_filter([
+        return $record instanceof LegalFiling ? FilingPreparers::of($record) : array_values(array_map(intval(...), array_filter([
             $record?->getAttribute(match (true) {
                 $record instanceof TransferPricingWorkpaper => 'drafted_by',
                 $record instanceof CrossBorderDetermination => 'determined_by',

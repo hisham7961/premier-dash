@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Tax\TaxType;
@@ -15,6 +16,7 @@ use App\Models\Company;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
@@ -78,6 +80,27 @@ final class FineOfARiskTest extends TestCase
         self::assertSame('50.000', $paid->json('data.left.value'));
         self::assertSame(['0.000', '50.000'], $this->lowerThan($before));
         self::assertSame([null, '80.000'], $this->exposed());
+
+        // Turning the part of the center off ends no fine. What is owed leaves the cash all the same.
+        $this->callAs($this->owner, 'PUT', '/api/v1/legal/modules/'.CapabilityRegister::RISKS, ['on' => false, 'legal_entity_id' => $this->entity->id])->assertOk();
+        self::assertSame(['0.000', '50.000'], $this->lowerThan($before));
+        self::assertStringNotContainsString('/legal/risks', (string) json_encode($this->statement()));
+    }
+
+    /** A cost somebody is bound to pay is paid with the part that lists cases on or off. */
+    #[Test]
+    public function a_committed_cost_stays_in_the_cash_when_the_cases_are_turned_off(): void
+    {
+        $before = $this->statement();
+        DB::table('legal_costs')->insert([
+            'legal_entity_id' => $this->entity->id, 'category' => 'advisor_fee', 'state' => 'committed', 'amount' => '70', 'currency' => 'KWD', 'due_on' => '2026-12-20',
+            'period_start' => '2026-12-01', 'period_end' => '2026-12-31', 'description' => 'A record', 'description_ar' => 'سجل', 'recorded_at' => now(),
+        ]);
+        $counted = $this->lowerThan($before);
+        self::assertContains('70.000', $counted);
+
+        $this->callAs($this->owner, 'PUT', '/api/v1/legal/modules/cases', ['on' => false, 'legal_entity_id' => $this->entity->id])->assertOk();
+        self::assertSame($counted, $this->lowerThan($before));
     }
 
     #[Test]

@@ -26,9 +26,12 @@ final class TaxRecordKind
     /** It was recorded, and nothing of it is left to pay. */
     public const SETTLED_LIABILITY = 'settled_liability';
 
+    /** A return asks money back and nothing of it has come. It is in no total of what is owed. */
+    public const OWED_BACK = 'owed_back';
+
     /** @var list<string> */
     public const ALL = [
-        self::ACTIVE_REGISTRATION, self::INACTIVE_REGISTRATION, self::RECORDED_LIABILITY, self::ESTIMATED_OBLIGATION, self::SETTLED_LIABILITY,
+        self::ACTIVE_REGISTRATION, self::INACTIVE_REGISTRATION, self::RECORDED_LIABILITY, self::ESTIMATED_OBLIGATION, self::SETTLED_LIABILITY, self::OWED_BACK,
     ];
 
     /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> what it is called and what that means, in both languages */
@@ -56,6 +59,11 @@ final class TaxRecordKind
             'Settled liability', 'التزام مسوّى',
             'It was recorded, and payments or a documented event leave nothing of it to pay.',
             'كان مسجَّلاً، ولم يبقَ منه ما يُدفع بعد السداد أو بعد حدث موثَّق.',
+        ],
+        self::OWED_BACK => [
+            'Owed back, not received', 'مستحق استرداده ولم يُستلم',
+            'What is on record asks money back from the authority, and it is not on record as received. It is counted in no total.',
+            'ما هو مسجَّل يطلب استرداد مبلغ من الجهة، ولم يُسجَّل استلامه. ولا يُحتسب في أي مجموع.',
         ],
     ];
 

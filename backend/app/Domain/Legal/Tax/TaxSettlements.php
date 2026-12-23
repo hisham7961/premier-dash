@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Book;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Money\CurrencyPrecision;
@@ -94,6 +95,15 @@ final readonly class TaxSettlements
 
         $about = $this->liability($entity, $input);
         $book = $about['company_id'] === null ? Book::ofEntity($entity) : Book::ofCompany($about['company_id']);
+
+        // Whoever may not see how much is owed takes nothing off it. Asked for here, because the balances
+        // are themselves read from this register.
+        if (app(OutstandingTax::class)->left(
+            $entity, $book, (int) $about['jurisdiction_id'], (string) $about['tax_domain'], (string) $about['period_from'], (string) $about['period_to'], $by,
+        )->reason === Unavailable::NOT_PERMITTED) {
+            return [null, ['may_not_see_what_is_owed']];
+        }
+
         $reference = trim($input['reference']);
 
         return $this->books->opened($book->companyIds(), fn (): array => DB::transaction(function () use ($entity, $book, $about, $input, $paidOn, $reference, $by): array {

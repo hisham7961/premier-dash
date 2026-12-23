@@ -46,6 +46,7 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
         }
 
         $books = $this->booksOf($context);
+        // Turning a part of the center off ends nothing that is owed. Only the way to its page goes.
         $costs = $this->states->awake('cases', array_keys($books));
         $fines = $this->states->awake(CapabilityRegister::RISKS, array_keys($books));
         $until = $horizon->to()->toDateString();
@@ -54,8 +55,8 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
         foreach ($books as $id => $own) {
             // One company at a time, by its number: the reader holds its books, or nobody is asking.
             array_push($found, ...$this->entities->runOnly($id, fn (): array => $this->of($id, [
-                ...(in_array($id, $costs, true) ? self::costs($id, $until) : []),
-                ...(in_array($id, $fines, true) ? self::fines($id, $until) : []),
+                ...self::linkedWhere(in_array($id, $costs, true), self::costs($id, $until)),
+                ...self::linkedWhere(in_array($id, $fines, true), self::fines($id, $until)),
             ], $own, $context, $horizon, count($found))));
         }
 
@@ -64,6 +65,15 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
 
     /**
      * @param  list<array{key: string, label: string, label_ar: string, amount: Metric, on: ?string, page: string}>  $owed
+     * @return list<array{key: string, label: string, label_ar: string, amount: Metric, on: ?string, page: ?string}>
+     */
+    private static function linkedWhere(bool $isOpen, array $owed): array
+    {
+        return $isOpen ? $owed : array_map(static fn (array $one): array => [...$one, 'page' => null], $owed);
+    }
+
+    /**
+     * @param  list<array{key: string, label: string, label_ar: string, amount: Metric, on: ?string, page: ?string}>  $owed
      * @param  list<int>  $books
      * @return list<LegalPayment> as this reader may have them, in the order they are to be paid
      */
@@ -94,7 +104,7 @@ final readonly class LegalCostsInCash implements LegalPaymentSource
                 $one['on'] < $from => LegalPayment::PAYMENT_NOT_RECORDED,
                 default => LegalPayment::OWED,
             },
-            page: $mayRead ? RecordPage::of($one['page'], $id) : null,
+            page: $mayRead && $one['page'] !== null ? RecordPage::of($one['page'], $id) : null,
         ), $owed, array_keys($owed));
     }
 

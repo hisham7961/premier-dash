@@ -53,7 +53,7 @@ final class TaxLiabilitySchedule
      *     filed: array<string, Metric>, worked_out: array<string, Metric>,
      *     filed_total: Metric, worked_out_total: Metric,
      *     items: list<array<string, mixed>>, counted: array{filed: int, worked_out: int}, standings: array<string, int>,
-     *     notes: array{overdue: int, undated: int, overlapping: int},
+     *     notes: array{overdue: int, undated: int, overlapping: int, beside: int},
      *     spoken_for: array<string, string>, entries: list<string>
      * }
      */
@@ -64,7 +64,7 @@ final class TaxLiabilitySchedule
         $workedOut = array_fill_keys($horizon->buckets(), Metric::ok($nothing));
         $totals = [Stratum::CONFIRMED => Metric::ok($nothing), Stratum::ASSUMED => Metric::ok($nothing)];
         $counted = [Stratum::CONFIRMED => 0, Stratum::ASSUMED => 0];
-        $notes = ['overdue' => 0, 'undated' => 0, 'overlapping' => 0];
+        $notes = ['overdue' => 0, 'undated' => 0, 'overlapping' => 0, 'beside' => 0];
         $items = $spokenFor = $entries = [];
 
         foreach ($this->source->fallingDue($context, $horizon) as $tax) {
@@ -101,6 +101,7 @@ final class TaxLiabilitySchedule
             }
 
             $notes['overlapping'] += $goesIn && $tax->overlaps ? 1 : 0;
+            $notes['beside'] += $goesIn && $tax->isBesideAnEntry ? 1 : 0;
 
             // A plan to pay it would be the same money again.
             if (($goesIn && $figure->isAvailable()) || in_array($tax->standing, TaxLiability::SPOKEN_FOR, true)) {
@@ -150,7 +151,7 @@ final class TaxLiabilitySchedule
     /**
      * What a reader has to be told about the taxes in the statement, and about those that are not.
      *
-     * @param  array{items: list<array<string, mixed>>, counted: array{filed: int, worked_out: int}, standings: array<string, int>, notes: array{overdue: int, undated: int, overlapping: int}, ...}  $taxes
+     * @param  array{items: list<array<string, mixed>>, counted: array{filed: int, worked_out: int}, standings: array<string, int>, notes: array{overdue: int, undated: int, overlapping: int, beside: int}, ...}  $taxes
      * @return list<array<string, mixed>>
      */
     public static function warnings(array $taxes): array
@@ -176,6 +177,9 @@ final class TaxLiabilitySchedule
         $say('tax_periods_that_overlap', $taxes['notes']['overlapping'],
             'Two periods of one tax share some of their days, and no record says how much of each belongs to them. Both are counted in full. Check their dates.',
             'تتشارك فترتان لضريبة واحدة في بعض أيامهما، ولا سجل يحدّد نصيب كل منهما منها. وكلتاهما محتسبة بالكامل، فراجع تواريخهما.');
+        $say('tax_beside_an_open_entry', $taxes['notes']['beside'],
+            'The books hold an open entry that may be the same tax as one counted here. Until somebody says so, both are counted. If it is, name the entry on the tax ledger.',
+            'في الدفاتر قيد مفتوح قد يكون هو نفسه ضريبة محتسبة هنا. وإلى أن يُذكر ذلك يُحتسب الاثنان معاً. فإن كان هو، فاذكر القيد في سجل الضرائب.');
         $say('tax_counted_in_another_period', ($taxes['standings'][TaxLiability::IN_ITS_PARTS] ?? 0) + ($taxes['standings'][TaxLiability::IN_A_LONGER_PERIOD] ?? 0),
             'Some periods of one tax lie inside others. Each day is counted once, and each line says in which.',
             'بعض فترات الضريبة الواحدة تقع داخل فترات أخرى. ويُحتسب كل يوم مرة واحدة، ويذكر كل سطر في أيها.');

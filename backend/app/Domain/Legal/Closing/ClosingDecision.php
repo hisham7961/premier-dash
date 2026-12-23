@@ -92,7 +92,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
             ClosingApproval::APPROVE => ClosingDuties::whyNotApprove($period, $by),
             // Opening it again and accepting what is missing are two approvers' decisions, and whoever
             // reviewed the period may be one of them: neither signs the period.
-            default => null,
+            default => ClosingDuties::whyNotDecide($period, $by),
         };
     }
 
@@ -103,6 +103,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
 
         return [
             ...($first === null ? [] : [(int) $first]),
+            ...($period === null ? [] : ClosingDuties::whoEnteredFigures($period)),
             ...($period === null ? [] : match (ClosingApproval::subjectOf($request)) {
                 ClosingApproval::REVIEW => ClosingDuties::whoApproved($period),
                 ClosingApproval::APPROVE => ClosingDuties::whoReviewed($period),
