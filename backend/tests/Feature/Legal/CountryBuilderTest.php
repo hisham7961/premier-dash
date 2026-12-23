@@ -46,6 +46,13 @@ final class CountryBuilderTest extends TestCase
 
     private const SUBJECT = 'value_added_tax';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+    }
+
     #[Test]
     public function a_version_is_published_only_on_a_run_of_its_own_wording_that_passed(): void
     {
