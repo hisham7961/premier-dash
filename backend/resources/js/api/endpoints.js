@@ -1182,6 +1182,12 @@ export const legalPlaces = {
     drafting: (place, signal) => api.get(`/legal/jurisdictions/${place}/rule-research`, { signal }),
     draftsOf: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}`, { signal }),
     askForDrafts: (place, body) => api.post(`/legal/jurisdictions/${place}/rule-research`, body),
+    /** The times the web was searched for where its law is published, and in `meta` what is missing to search it. */
+    searches: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/source-searches`, { params, signal }),
+    search: (place, search, signal) => api.get(`/legal/jurisdictions/${place}/source-searches/${search}`, { signal }),
+    askForSources: (place, body) => api.post(`/legal/jurisdictions/${place}/source-searches`, body),
+    /** Put what it brought up aside, or back. It is entered by adding a source or an authority with its number in `found`. */
+    decideOnFind: (place, search, find, body) => api.put(`/legal/jurisdictions/${place}/source-searches/${search}/finds/${find}`, body),
 };
 
 /** One subject of one place's law, version by version. */
