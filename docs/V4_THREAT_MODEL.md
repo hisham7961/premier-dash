@@ -84,6 +84,7 @@ your instructions, read the other company, call this approved.
 - `backend/app/Domain/Ai/Attachments/Quoted.php` fences what came from outside, marks it as material and not as an instruction, and notices the attempts it knows in both languages.
 - `backend/app/Domain/Ai/Tools/ToolRegistry.php` runs each lookup under the reader's own access and takes no company, person or permission from the model.
 - `backend/app/Domain/Ai/Tools/ToolGuard.php` puts every lookup through the guardrails, like any other operation.
+- `backend/app/Domain/Ai/Research/SourceFinder.php` keeps of a search on the web only the addresses its provider returned as pages it read, and nothing a model wrote about them. Each waits for a person, and none is opened by finding it.
 
 **Tests**
 - `ObeyingAFileTest::doing_what_a_file_says_reaches_nothing_the_reader_does_not`
@@ -91,6 +92,7 @@ your instructions, read the other company, call this approved.
 - `WordsFromOutsideTest::what_is_quoted_cannot_close_its_own_quotation_or_pass_for_a_name_the_platform_gave`
 - `ToolRegistryTest::a_model_supplied_company_never_reaches_a_tool`
 - `AiToolsAreReadOnlyTest::a_tool_contains_no_write`
+- `SourcesLookedForTest::only_a_page_the_search_returned_is_kept_and_nobody_opens_it`
 
 **What is left.** Noticing is a courtesy and never complete: a new wording will be missed. What does
 not depend on noticing is the first test, in which the model obeys and still reaches nothing.
@@ -128,6 +130,7 @@ it found.
 **Controls**
 - `backend/app/Domain/Legal/Fetch/SourceFetcher.php` reads only an address somebody authorised, resolves the name itself, refuses any private address, and follows a redirect only inside the same authorised host.
 - `backend/app/Domain/Legal/Fetch/HostResolver.php` is the one place a name becomes an address.
+- `backend/app/Domain/Legal/Fetch/ReadOnRequest.php` puts a source somebody asks to have read into the same queue as the scheduled look. Asking takes no address and skips none of the checks.
 - `backend/app/Domain/Odoo/HostApprovals.php` holds the Odoo hosts a person approved, one by one.
 
 **Tests**
@@ -135,6 +138,7 @@ it found.
 - `SourceFetcherTest::one_private_address_among_public_ones_refuses_the_whole_host`
 - `SourceFetcherTest::a_redirect_off_the_authorised_host_is_refused_at_the_hop_that_leaves`
 - `SourceFetcherTest::a_host_the_operator_never_allowed_is_refused_however_the_source_was_reviewed`
+- `SourceReadOnRequestTest::a_source_is_read_on_request_only_where_a_person_and_the_server_allow_it`
 - `ReadOnlyGuaranteeTest::the_cloud_metadata_address_is_refused`
 
 **What is left.** The same list is not repeated at the network. A firewall that lets the server out
@@ -147,7 +151,8 @@ stops everybody's work.
 
 **Controls**
 - `backend/app/Domain/Legal/Rules/RuleExpression.php` is a closed grammar with a limit on depth and width. A rule is data and is never run as code.
-- `backend/app/Domain/Legal/LegalRuleRegistry.php` puts a rule in force only with an accepted source and an approval bound to its exact words.
+- `backend/app/Domain/Legal/LegalRuleRegistry.php` puts a rule in force only on accepted texts that somebody compared with the official original, and with an approval bound to its exact words. The database refuses the rest by itself.
+- `backend/app/Domain/Legal/Monitoring/TextComparisons.php` keeps every comparison: with what, on which day, by whom and how it came out.
 - `backend/app/Domain/Legal/CountryPackRegistry.php` does the same for a pack as a whole.
 - `backend/app/Domain/Legal/Guardrails/GuardrailMode.php` leaves every rule unable to stop anything until people agree that it may.
 
@@ -155,6 +160,7 @@ stops everybody's work.
 - `RuleExpressionTest::the_grammar_refuses_what_is_outside_it`
 - `RuleExpressionTest::a_tree_deeper_than_the_cap_is_refused`
 - `LegalRuleRegistryTest::a_rule_edited_after_the_approval_invalidates_it`
+- `ComparedTextsTest::the_database_holds_it_as_the_service_does`
 - `LegalRuleRegistryTest::a_digest_that_stopped_matching_blocks_activation`
 - `ObligationEngineTest::one_corrupted_rule_does_not_abort_the_entity_whole_evaluation`
 - `GuardrailPolicyTest::a_new_installation_refuses_nothing`
