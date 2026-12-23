@@ -16,6 +16,7 @@ use App\Models\ClosingException;
 use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalAdviceRequest;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -127,12 +128,14 @@ final class ClosingReadiness
     {
         $checklist = $this->checklist($period);
         $blockers = $this->blockers($period);
+        $unanswered = AdviceAwaited::holds(AdviceAwaited::tiedTo([$period]));
         $ledger = $this->explained($period, $this->ledger->for($period));
 
         $holding = self::identified([
             ...$this->calendarHolds($period),
             ...$this->checklistHolds($checklist),
             ...$this->blockerHolds($blockers),
+            ...$unanswered,
         ], $ledger);
         $noticed = self::identified($this->ledgerHolds($ledger), $ledger);
 
@@ -171,7 +174,7 @@ final class ClosingReadiness
             'exceptions' => ClosingExceptions::described($period, array_column($everything, 'digest')),
             'approval' => $approval,
             'source_fingerprint' => $fingerprint,
-            'how_this_was_measured' => $this->howMeasured($signed ? [] : $holding, $checklist, $blockers, $ledger)
+            'how_this_was_measured' => $this->howMeasured($signed ? [] : $holding, $checklist, $blockers, $ledger, count($unanswered))
                 + ['accepted_as_missing' => count($accepted)],
             'disclaimer' => self::disclaimer(),
         ];
@@ -336,6 +339,9 @@ final class ClosingReadiness
 
         $readiness['exceptions'] = array_map(static fn (array $one): array => ClosingExceptions::shownTo($reader, $one), $readiness['exceptions']);
         $readiness['checklist']['items'] = array_map(static fn (array $item): array => self::stepShownTo($reader, $item), $readiness['checklist']['items']);
+        $signed = $readiness['state'] === self::APPROVAL_RECORDED;
+        $readiness['missing_data'] = InformationAsked::shownTo($reader, $period, $readiness['missing_data'], $signed);
+        $readiness += AdviceAwaited::shownTo($reader, $period, $signed);
         $readiness['how_this_was_measured']['reasons_holding_the_close'] = count($readiness['holding_the_close']);
 
         if (! $reader->hasPermission(Permissions::FINANCE_VIEW)) {
@@ -407,7 +413,7 @@ final class ClosingReadiness
      * @param  array<string, mixed>  $finding
      * @return array<string, mixed>
      */
-    private static function toPrint(array $finding, ?Company $books): array
+    public static function toPrint(array $finding, ?Company $books): array
     {
         $scaled = static fn (array $row): array => [
             ...$row,
@@ -576,15 +582,21 @@ final class ClosingReadiness
      *
      * No amount anywhere, because the table holds none — see `ClosingBlocker`'s docblock for why.
      *
+     * Who was asked is one of two: `requested_from`, a bank or anybody else outside, in the words
+     * somebody wrote, or `asked_of`, the colleague who has it on their list now.
+     *
      * @return list<array<string, mixed>>
      */
     public function blockers(ClosingPeriod $period): array
     {
-        return ClosingBlocker::query()
+        $entries = ClosingBlocker::query()
             ->where('closing_period_id', '=', $period->id)
             ->with(['raiser', 'answerer'])
             ->orderBy('id')
-            ->get()
+            ->get();
+        $work = InformationAsked::workOf($entries->modelKeys());
+
+        return $entries
             ->map(static fn (ClosingBlocker $row): array => [
                 'id' => (int) $row->id,
                 'subject' => (string) $row->subject,
@@ -592,6 +604,7 @@ final class ClosingReadiness
                 'affects' => (string) $row->affects,
                 'affects_ar' => (string) $row->affects_ar,
                 'requested_from' => $row->requested_from,
+                'asked_of' => $work->get($row->id)?->assignee?->name,
                 'due_on' => $row->due_on?->toDateString(),
                 'status' => (string) $row->status,
                 'blocking' => (bool) $row->blocking,
@@ -606,8 +619,9 @@ final class ClosingReadiness
 
     /**
      * How much of what a person has to do is still open in each period: steps nobody has recorded as
-     * done, and information that was asked for and has not come. Only what holds the close, and
-     * without running the checks on the ledger, so a list of periods can say it.
+     * done, and information that was asked for, here or by an adviser from outside, and has not come.
+     * Only what holds the close, and without running the checks on the ledger, so a list of periods can
+     * say it.
      *
      * @param  iterable<ClosingPeriod>  $periods
      * @return array<int, array{steps: int, missing: int}> by period
@@ -627,13 +641,14 @@ final class ClosingReadiness
             ->where('blocking', '=', true)
             ->get(['closing_period_id'])
             ->countBy('closing_period_id');
+        $unanswered = AdviceAwaited::tiedTo($periods)->where('state', LegalAdviceRequest::OPEN)->countBy('closing_period_id');
 
         return $periods->mapWithKeys(static fn (ClosingPeriod $period): array => [(int) $period->id => [
             'steps' => count(array_filter(
                 array_diff_key(ChecklistRegistry::forScope((string) $period->scope), ($done->get($period->id) ?? collect())->keyBy('item_key')->all()),
                 static fn (ChecklistItem $item): bool => $item->blocking,
             )),
-            'missing' => (int) ($missing[$period->id] ?? 0),
+            'missing' => (int) ($missing[$period->id] ?? 0) + (int) ($unanswered[$period->id] ?? 0),
         ]])->all();
     }
 
@@ -972,6 +987,10 @@ final class ClosingReadiness
      * reopening, un-completing, a new entry in the register, an exception that is taken back and an
      * invoice posted into the month each change it, and the approval stops standing.
      *
+     * Of what an adviser from outside asked for it covers which questions there were, and not how each
+     * of them stands. That is between the business and its adviser, who may have done with an answer
+     * long after the period was signed.
+     *
      * It does not cover how the checks came out. A finding can appear on figures nobody has touched,
      * and `noticed_since_approval` is where that is said.
      *
@@ -987,6 +1006,7 @@ final class ClosingReadiness
     public function fingerprint(ClosingPeriod $period, array $ledger): string
     {
         $accepted = ClosingExceptions::onRecord($period)->pluck('id')->map(intval(...))->sort()->values()->all();
+        $asked = AdviceAwaited::tiedTo([$period])->pluck('id')->map(intval(...))->all();
 
         return ApprovalDigest::of([
             'closing_period_id' => (int) $period->id,
@@ -1042,6 +1062,7 @@ final class ClosingReadiness
             // Named only where there is one, so that a period approved before there could be any is
             // still the period that was approved.
             ...($accepted === [] ? [] : ['accepted_as_missing' => $accepted]),
+            ...($asked === [] ? [] : ['adviser_requests' => $asked]),
         ]);
     }
 
@@ -1079,7 +1100,7 @@ final class ClosingReadiness
      * @param  array<string, mixed>  $ledger
      * @return array<string, mixed>
      */
-    private function howMeasured(array $holding, array $checklist, array $blockers, array $ledger): array
+    private function howMeasured(array $holding, array $checklist, array $blockers, array $ledger, int $unanswered): array
     {
         /** @var list<array<string, mixed>> $items */
         $items = $checklist['items'];
@@ -1095,7 +1116,7 @@ final class ClosingReadiness
             'missing_data_entries_open' => count(array_filter(
                 $blockers,
                 static fn (array $b): bool => $b['status'] === ClosingBlocker::OPEN,
-            )),
+            )) + $unanswered,
             'reconciliation_checks_run' => (int) $ledger['checks_run'],
             'findings_explained' => count(array_filter(
                 $ledger['findings'],

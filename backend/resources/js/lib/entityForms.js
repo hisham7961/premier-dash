@@ -38,6 +38,16 @@ export function currencyOptions(locale, first = []) {
 const placesByCode = (places, locale) => (places ?? [])
     .map((place) => ({ value: place.code, label: placeName(place, locale) })).sort(byName(locale));
 
+const saysOneCountry = ({ where }) => where === 'in_one_country';
+
+/** What is asked only once another answer calls for it: which country, where it is said of one. */
+const CALLED_FOR = {
+    has_none: {
+        country: { required: true, when: saysOneCountry },
+        jurisdiction_code: { when: (values) => saysOneCountry(values) && Boolean(values.country), within: 'country' },
+    },
+};
+
 /**
  * The boxes for one kind of record, as `lib/formFields.js` describes them.
  *
@@ -49,13 +59,17 @@ const placesByCode = (places, locale) => (places ?? [])
  */
 export function boxesFor(kind, { locale, places, entities, people, currencies }) {
     return kind.fields.flatMap((field) => {
-        const box = { key: field.key, label: nameOf(field, locale), required: field.required };
+        const { within, ...called } = CALLED_FOR[kind.key]?.[field.key] ?? {};
+        const box = { key: field.key, label: nameOf(field, locale), required: field.required, ...called };
 
         switch (field.type) {
             case 'choice': return [{ ...box, type: 'choice', options: field.choices.map((one) => ({ value: one.key, label: nameOf(one, locale) })) }];
             case 'country': return [{ ...box, type: 'choice', options: countryOptions(locale) }];
             case 'currency': return [{ ...box, type: 'choice', options: currencyOptions(locale, currencies) }];
-            case 'jurisdiction': return [{ ...box, type: 'choice', options: placesByCode(places, locale) }];
+            case 'jurisdiction': return [{
+                ...box, type: 'choice',
+                options: within ? (values) => placesByCode((places ?? []).filter((place) => place.country_code === values[within]), locale) : placesByCode(places, locale),
+            }];
             case 'month': return [{ ...box, type: 'choice', options: monthOptions(locale) }];
             case 'entity': return [{
                 ...box, type: 'choice', when: (values) => values.is_entity === undefined || values.is_entity === 'yes',

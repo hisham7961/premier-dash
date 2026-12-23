@@ -89,8 +89,9 @@ function where(row) {
     return formatFacts([row.company, row.connection, row.dataset && t(`quality.dataset.${row.dataset}`, {}, row.dataset)], locale.value);
 }
 
-/* An ISO date, which is read as a date rather than as a string of digits. */
+/* An ISO date or moment, which is read as one rather than as a string of digits. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 /*
  * Evidence is whatever the check wrote down: a table name, a count, a date, a flag, and
@@ -108,6 +109,7 @@ function evidence(row) {
         else if (Array.isArray(value)) said = tn('quality.examples', value.length, { n: value.length });
         else if (typeof value === 'object') said = tn('quality.examples', 1, { n: 1 });
         else if (ISO_DATE.test(String(value))) said = formatDate(String(value), locale.value);
+        else if (ISO_MOMENT.test(String(value))) said = formatDateTime(String(value), locale.value);
         else said = String(value);
 
         return { key, value: said, known: !Array.isArray(value) && typeof value !== 'object' };

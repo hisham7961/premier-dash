@@ -20,6 +20,7 @@ import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'product_file_acts.dart';
 import 'product_markets_screen.dart';
+import 'product_trade.dart';
 
 class ProductFileScreen extends StatelessWidget {
   const ProductFileScreen({super.key, required this.auth, required this.filters, required this.id});
@@ -66,6 +67,7 @@ class ProductFileScreen extends StatelessWidget {
                 title: strings('legal.products.file.limitKind.${limit['kind']}'),
                 lines: [named(inLanguage(strings, limit['summary'], limit['summary_ar']))],
               ),
+          ?soldHere(context, file),
           _Standing(file, acts: acts),
           _Asks(file),
           FoldedParts([
@@ -153,6 +155,7 @@ class _Standing extends StatelessWidget {
             null => null,
           },
         ),
+        ...tradeFacts(context, file),
         ActRow([if (acts.mayWrite) RecordAct.asking(said('updateResearch'), acts.research)]),
       ],
     );

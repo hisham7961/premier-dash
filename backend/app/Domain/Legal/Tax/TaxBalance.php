@@ -26,17 +26,19 @@ final readonly class TaxBalance
     /**
      * @param  iterable<LegalTaxPayment>  $payments  the ones that stand
      * @param  iterable<LegalTaxRefundClaim>  $claims
-     * @param  string  $books  the currency to add up in where what is due names none
+     * @param  ?string  $books  the currency to add up in where what is due names none, or null where those books name none
      * @param  iterable<LegalTaxLiabilityEvent>  $events  penalties and what was taken off, the ones that stand
      * @param  ?Money  $paidInTheBooks  what the entry the tax was tied to shows as paid
      * @return array{due: Metric, charged: Metric, paid: Metric, given_back: Metric, removed: Metric, awaited: Metric, outstanding: Metric}
      */
-    public static function of(Metric $due, iterable $payments, iterable $claims, string $books, iterable $events = [], ?Money $paidInTheBooks = null): array
+    public static function of(Metric $due, iterable $payments, iterable $claims, ?string $books, iterable $events = [], ?Money $paidInTheBooks = null): array
     {
         $payments = [...$payments];
         $claims = [...$claims];
         $events = [...$events];
-        $currency = $due->money()->currency ?? self::theOneCurrencyOf([...$payments, ...$claims, ...$events]) ?? $books;
+        $rows = [...$payments, ...$claims, ...$events];
+        // With nothing on record there is nothing to add, and any code will do. This one is ISO's own for no currency.
+        $currency = $due->money()->currency ?? self::theOneCurrencyOf($rows) ?? $books ?? (string) ($rows[0]->currency_code ?? 'XXX');
         $paid = self::sum($currency);
         $back = self::sum($currency);
         $awaited = self::sum($currency);
@@ -65,7 +67,7 @@ final readonly class TaxBalance
         }
 
         foreach ($events as $event) {
-            ($event->addsToWhatIsOwed() ? $charged : $removed)->addMoney($event->money(), $event->happened_on, (int) $event->company_id);
+            ($event->addsToWhatIsOwed() ? $charged : $removed)->addMoney($event->money(), $event->happened_on, $event->book()->companyId);
         }
 
         [$added, $taken] = [

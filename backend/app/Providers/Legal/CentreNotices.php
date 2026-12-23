@@ -36,6 +36,7 @@ final class CentreNotices implements LegalNotices
         private readonly AdviserNotices $advisers,
         private readonly GivenNotices $given,
         private readonly ProductCaseNotices $products,
+        private readonly SanctionsNotices $sanctions,
         private readonly FilingAnswerNotices $answers,
         private readonly CentrePartsAtRest $resting,
     ) {}
@@ -77,7 +78,7 @@ final class CentreNotices implements LegalNotices
         // The day of a permit, a visa, a contract or a step, told from the registers and not the calendar.
         $ofARegister = isset($data['subject'], $data['subject_id'], $data['due_on']);
 
-        if ($legalEntityId === null || (! $ofTheOfficer && ! $ofARegister && ! isset($data['kind']) && ! isset($data['run_id']) && ! isset($data['given']) && ! isset($data['product_case']))) {
+        if ($legalEntityId === null || (! $ofTheOfficer && ! $ofARegister && ! isset($data['kind']) && ! isset($data['run_id']) && ! isset($data['given']) && ! isset($data['product_case']) && ! isset($data['sanctions_match']))) {
             return false;
         }
 
@@ -95,6 +96,7 @@ final class CentreNotices implements LegalNotices
             return $entity instanceof LegalEntity && $this->heldTo($entity, fn (): bool => match (true) {
                 isset($data['given']) => $this->given->stands($data),
                 isset($data['product_case']) => $this->products->stands($data),
+                isset($data['sanctions_match']) => $this->sanctions->stands($entity, $data),
                 $ofARegister => $this->registers->stands($entity, $data),
                 isset($data['kind']) => $this->dated->stands($entity, $data),
                 default => $this->found->stands($data),
@@ -112,6 +114,7 @@ final class CentreNotices implements LegalNotices
             NotificationTypes::LEGAL_ADVISER_REQUEST => $this->advisers->of($entity, $window),
             NotificationTypes::LEGAL_WORK_GIVEN => $this->given->of($entity),
             NotificationTypes::LEGAL_PRODUCT_CASE => $this->products->of($entity),
+            NotificationTypes::LEGAL_SANCTIONS_MATCH => $this->sanctions->of($entity),
             NotificationTypes::LEGAL_FILING_ANSWERED => $this->answers->of($entity),
             // What a text says today, and the day an announced one takes effect.
             NotificationTypes::LEGAL_REGULATION_CHANGED => [...$this->found->of($entity, $type, $window), ...$this->dated->of($entity, $type)],

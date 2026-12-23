@@ -58,6 +58,7 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
 | `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
+| `legal_sanctions_match` | Somebody confirmed that a party an entity deals with is on a sanctions list. It names nobody and goes once for a party, whichever lists name it | `legal.manage_obligations` | yes |
 | `legal_filing_answered` | An authority's system, asked by this platform, said that it accepted or rejected a filing sent to it from here, or gave an answer somebody has to read | `legal.view`, and `tax.prepare_returns` for the last | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
@@ -101,8 +102,8 @@ The hard part of an alerting system is the silence, not the noise.
   "Finished" is latched once, on `odoo_connections.initial_sync_completed_at`, when every step
   in `MapperRegistry` reports `backfill_complete`. It used to be a live question — "does any
   checkpoint say false?" — and because every checkpoint is *created* false, adding one model to
-  the registry a year after go-live answered yes at the next incremental tick and silenced all
-  twelve types. Nothing ever answered no again, either: only `initial` and `backfill` set the
+  the registry a year after go-live answered yes at the next incremental tick and silenced
+  every type. Nothing ever answered no again, either: only `initial` and `backfill` set the
   column, and the scheduler runs neither. A connection with no checkpoints at all has not
   started rather than stalled, so a demo or fixture install does not wait. Nor does anything wait
   for a model this Odoo does not have, or for the three datasets an account may do without
@@ -232,7 +233,7 @@ through an APNs key uploaded to the Firebase console. There is no separate APNs 
 because adding one would mean a second credential to rotate for no additional reach.
 
 A push carries a headline and an identifier. The headline comes from the **type**, not from
-the notification — `NotificationTypes::pushTextFor()`, the same twelve sentences for everyone
+the notification — `NotificationTypes::pushTextFor()`, the same sentence for everyone
 — because the row's own title and body were written for a screen that had already asked who
 was looking. The figures stay behind the lock screen, in the app: a notification shade is
 readable by whoever is holding the phone, and the text passes through Google on the way.

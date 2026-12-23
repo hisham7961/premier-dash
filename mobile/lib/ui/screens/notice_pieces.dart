@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/papers.dart';
+import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'account_pieces.dart';
 import 'account_sync_screen.dart';
+import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
 import 'legal/act_sheet.dart';
 import 'legal/compliance_pieces.dart' show LinkLine, RowsCard;
@@ -48,6 +50,11 @@ Future<void> Function()? followNotice(
     return () => openPage<void>(context, FilesSetAsideScreen(auth: auth));
   }
 
+  // Work in the background that fails or waits is told on the page of faults.
+  if (address == '/admin/errors' && _maySeeFaults(auth.user)) {
+    return () => openPage<void>(context, ErrorsScreen(auth: auth));
+  }
+
   final account = accountLink(context, address, auth);
   if (account != null) return account;
 
@@ -65,6 +72,9 @@ Future<void> Function()? followNotice(
     _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
   });
 }
+
+bool _maySeeFaults(SessionUser? user) =>
+    user != null && user.can('admin.view') && user.can('admin.view_errors');
 
 /// The page about the Odoo account an address names, or null where this reader may not open it. An
 /// address written before accounts were named leaves the choice to the page.

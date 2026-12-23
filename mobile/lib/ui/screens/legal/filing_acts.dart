@@ -14,6 +14,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../state/legal_scope.dart' show ownBooks;
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -55,7 +56,10 @@ Json? _find(List<Json> rows, Object? id) =>
 /// narrows the next, and one that leaves nothing to choose is not asked for.
 Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options) {
   String said(String key, [Json? args]) => strings('legal.filing.open.$key', args);
-  final books = rowsOf(options['books']);
+  // The books an entity keeps by itself have no number, so the form chooses them by the one of nobody.
+  final books = [
+    for (final book in rowsOf(options['books'])) {...book, 'id': book['id'] ?? ownBooks},
+  ];
   // What is owed and has not been opened for every one of the books.
   final owed = [
     for (final duty in rowsOf(options['obligations']))
@@ -83,7 +87,9 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
   List<Json> takers(Json answers) => rowsOf(duty(answers)?['authorities']);
   List<Json> forms(Json answers) => rowsOf(_find(takers(answers), answers['authority'])?['forms']);
   List<Json> left(Json answers) {
-    final taken = {for (final filing in rowsOf(duty(answers)?['filings'])) filing['company_id']};
+    final taken = {
+      for (final filing in rowsOf(duty(answers)?['filings'])) filing['company_id'] ?? ownBooks,
+    };
 
     return [
       for (final book in books)
@@ -148,7 +154,7 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
             FormAsk.choice(
               'book',
               said('books'),
-              choices(left(answers), (row) => isolated('${row['name']}')),
+              choices(left(answers), (row) => called(row, 'name')),
               required: true,
             ),
           if (forms(answers).length > 1)
@@ -170,7 +176,10 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
     send: (answers) => desk.filings.open({
       'legal_obligation_id': int.parse('${answers['duty']}'),
       'authority_id': int.parse('${answers['authority']}'),
-      'company_id': int.tryParse('${answers['book']}'),
+      'company_id': switch (int.parse('${answers['book']}')) {
+        ownBooks => null,
+        final company => company,
+      },
       if (answers['form'] != null) 'form_definition_id': int.parse('${answers['form']}'),
       if (duty(answers)?['period_from'] == null) ...{
         'period_from': answers['from'],

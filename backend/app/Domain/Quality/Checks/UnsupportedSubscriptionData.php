@@ -139,7 +139,7 @@ final class UnsupportedSubscriptionData extends MirrorCheck
         $evidence = [
             'state' => $state,
             'shape' => $shape,
-            'probed_at' => $verifiedAt,
+            'probed_at' => self::moment($verifiedAt),
         ];
 
         if ($state === SubscriptionAvailability::NOT_PROBED) {

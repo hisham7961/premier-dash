@@ -190,7 +190,7 @@ final class PackComparison
     /** @return list<array{en: string, ar: string}> */
     private static function sources(LegalRuleVersion $version): array
     {
-        return $version->citations
+        return $version->loadMissing('citations.sourceVersion.source')->citations
             ->map(static function ($citation): array {
                 $text = $citation->sourceVersion;
                 $article = $citation->article() === null ? '' : ', '.$citation->article();

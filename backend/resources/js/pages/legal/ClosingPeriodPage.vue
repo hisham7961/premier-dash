@@ -41,7 +41,7 @@ const show = (chosen) => router.replace({ query: { ...route.query, view: chosen 
 </script>
 
 <template>
-  <LegalPage :title="title" :whose="one?.company">
+  <LegalPage :title="title" :whose="inLocale(one, 'company', locale)">
     <StateBlock v-if="missing" state="empty" :title="t('legal.closing.notHere')" :body="t('legal.closing.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <ClosingStanding :one="one" :dialog="dialog" />

@@ -98,7 +98,7 @@ final class AuditTool implements AiTool, OpensMore
     public function opens(array $arguments): array
     {
         return array_values(array_unique(array_merge(...array_values(array_map(
-            static fn (LedgerCheck $check): array => $check->permission() === null ? [] : Permissions::figuresNeed($check->permission()),
+            static fn (LedgerCheck $check): array => array_merge(...array_map(Permissions::figuresNeed(...), BooksAudit::needs($check))),
             $this->audit->checks(),
         )))));
     }

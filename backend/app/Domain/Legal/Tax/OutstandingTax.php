@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -17,5 +18,6 @@ use App\Models\User;
  */
 interface OutstandingTax
 {
-    public function left(LegalEntity $entity, int $companyId, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric;
+    /** @param  Book|int  $book  whose books it is owed on: a company's, or the entity's own */
+    public function left(LegalEntity $entity, Book|int $book, int $jurisdictionId, string $tax, string $from, string $to, User $reader): Metric;
 }

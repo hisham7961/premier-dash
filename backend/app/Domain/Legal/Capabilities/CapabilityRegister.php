@@ -144,7 +144,7 @@ final class CapabilityRegister
     private static function declared(): array
     {
         return [
-            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search'], ofAnEntity: ['amounts']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
                 ofAnEntity: ['evidence', 'obligations'],
@@ -291,11 +291,12 @@ final class CapabilityRegister
                 ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
             ),
-            new Capability('cases', true, addresses: ['case-vocabulary', 'cases'], ofAnEntity: ['cases', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability('cases', true, addresses: ['case-vocabulary', 'cases'], ofAnEntity: ['cases', 'cost-budget', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
             new Capability(self::CONTROLS, true,
                 addresses: self::COMPLIANCE_ADDRESSES,
                 ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
                 work: ['compliance-register-upkeep'],
+                notices: ['legal_sanctions_match'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
                 betterWith: [
                     Prerequisite::SANCTIONS_LISTS, Prerequisite::CORPORATE_REGISTER, Prerequisite::INSURER_RECORDS,

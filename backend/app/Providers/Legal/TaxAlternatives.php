@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -63,7 +65,7 @@ final readonly class TaxAlternatives
     ) {}
 
     /** @return list<array<string, mixed>> */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    public function of(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         return [
             ...$this->fromProfit($entity, $book, $from, $to, $reader),
@@ -73,7 +75,7 @@ final readonly class TaxAlternatives
     }
 
     /** @return list<array<string, mixed>> */
-    private function fromProfit(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromProfit(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $places = ProfitTaxPlaces::of($entity, $to);
         $withheld = self::withheld(CorporateTaxComputation::KIND, $reader);
@@ -108,7 +110,7 @@ final readonly class TaxAlternatives
     }
 
     /** @return list<array<string, mixed>> */
-    private function fromSales(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromSales(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $home = $entity->jurisdiction;
 
@@ -135,13 +137,14 @@ final readonly class TaxAlternatives
      *
      * @return list<array<string, mixed>>
      */
-    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?SoldTo $only = null): array
+    private function onSalesIn(Jurisdiction $place, string $tax, RatesInForce $rates, LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader, ?SoldTo $only = null): array
     {
-        $companies = [(int) $book->id];
-        $in = TaxCurrency::statedBy($rates->governing(), strtoupper((string) $book->currency_code), $to);
+        $companies = Book::of($book)->companyIds();
+        $in = TaxCurrency::statedBy($rates->governing(), (string) EntityBooks::currencyOf($book), $to);
         $withheld = self::withheld($tax === TaxType::SALES ? SalesTaxByPlace::KIND : VatReturn::KIND, $reader);
         $refused = match (true) {
             $withheld !== null => $withheld,
+            $companies === [] => EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS),
             $in instanceof Metric => $in,
             default => EntityBooks::whyNotReadBackTo($companies, $from),
         };
@@ -192,7 +195,7 @@ final readonly class TaxAlternatives
      *
      * @return list<array<string, mixed>>
      */
-    private function fromTreaties(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    private function fromTreaties(LegalEntity $entity, Company|LegalEntity $book, string $from, string $to, User $reader): array
     {
         $home = $entity->jurisdiction;
 
@@ -200,7 +203,7 @@ final readonly class TaxAlternatives
             return [];
         }
 
-        $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $book->currency_code);
+        $schedule = WithholdingSchedule::of($this->rules, $entity, Book::of($book)->companyIds(), $from, $to, EntityBooks::currencyOf($book));
         $withheld = self::withheld(WithholdingReturn::KIND, $reader);
         $groups = [];
 

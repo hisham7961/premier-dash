@@ -11,7 +11,7 @@ final readonly class Sighting
     public const LISTED = 200;
 
     /**
-     * @param  list<array{kind: string, id: int|string}>  $about
+     * @param  list<array{kind: string, id: int|string, ...}>  $about  what else is said of one never makes it another
      * @param  int|null  $companyId  whose books it is in, or null for a matter of the whole entity
      * @param  list<string>  $needs  what a reader has to hold, besides the compliance centre, to be told
      * @param  list<int>  $needsCompanies  the companies whose books were added together to see it, every

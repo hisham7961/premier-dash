@@ -49,10 +49,11 @@ use Tests\TestCase;
  * check", which was the sentence a reader trusted to mean the conditions were behaviourally
  * covered — and `DataQualityCoverageTest`, the only exhaustive test over the registry, never calls
  * `run()`: it holds each check's shape, its place in §30's list and its finding contract. So an
- * inverted predicate in one of the other eleven would pass every test in the repository.
+ * inverted predicate in one that no test runs would pass every test in the repository.
  *
- * `DataQualityCoverageTest::every_condition_is_either_exercised_or_listed_as_unexercised()` holds
- * the split and names the eleven. Writing a seeded case plus its control for each of them is
+ * The checks of the synchronisation's steps are in `StepsInWordsTest`, and
+ * `DataQualityCoverageTest::every_condition_is_either_exercised_or_listed_as_unexercised()` names
+ * those nobody has run yet. Writing a seeded case plus its control for each of them is
  * outstanding work; what is no longer outstanding is knowing which they are. A control is the half
  * that matters — a seeded condition alone is satisfied by a check that reports a finding for
  * everything, which is the same failure as a check that reports one for nothing.

@@ -32,6 +32,8 @@ require $backend.'/vendor/autoload.php';
 
 $app = require $backend.'/bootstrap/app.php';
 $app->make(Console::class)->bootstrap();
+// Laravel's own prints what broke and lets the script end with 0, as if nothing had.
+restore_exception_handler();
 config(['database.connections.pgsql.database' => $database, 'logging.default' => 'null']);
 DB::purge('pgsql');
 DB::beginTransaction();

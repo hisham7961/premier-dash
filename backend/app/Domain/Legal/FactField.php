@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Legal\Rules\EntityAttribute;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
@@ -104,6 +105,8 @@ final class FactField
         LegalFactKey::FISCAL_PERIOD.'.grain' => ['month', 'quarter', 'year'],
         LegalFactKey::LICENCE.'.renewal_state' => ['not_started', 'in_progress', 'renewed', 'not_renewing'],
         LegalFactKey::CERTIFICATE.'.renewal_state' => ['not_started', 'in_progress', 'renewed', 'not_renewing'],
+        LegalFactKey::HAS_NONE.'.what' => [...LegalRegistrationKind::KNOWN, EntityAttribute::A_BRANCH, EntityAttribute::A_WAREHOUSE, EntityAttribute::A_PLACE],
+        LegalFactKey::HAS_NONE.'.where' => [LegalFactKey::IN_ONE_COUNTRY, EntityAttribute::ABROAD, EntityAttribute::ANYWHERE],
     ];
 
     /** The pairs of dates that run one way. */

@@ -30,8 +30,10 @@ class ExpansionRepository {
   Future<Json> comparison(int id, {String? on}) =>
       _data(_api.get('$_studies/$id/comparison', query: {'as_of': ?on}));
 
-  /// What is on file about the company itself that the study turns on.
-  Future<Json> advice(int id) => _data(_api.get('$_studies/$id/recommendations'));
+  /// What to find out or do next about each place by the rules in force on [on], and what the
+  /// company's own file leaves open, with what is said of either beside them.
+  Future<Json> advice(int id, {String? on}) =>
+      _api.get('$_studies/$id/recommendations', query: {'as_of': ?on});
 
   /// What a study can ask about: places, countries, activities and currencies.
   Future<Json> choices() => _data(_api.get('/legal/expansion-choices'));

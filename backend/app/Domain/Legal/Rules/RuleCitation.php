@@ -60,18 +60,32 @@ final class RuleCitation
      */
     public static function texts(LegalRuleVersion $version): array
     {
-        return $version->sourceVersions->map(static fn (LegalSourceVersion $source): array => [
+        return $version->sourceVersions
+            // Where in the text to look, as whoever wrote the rule noted it. The text's own section is wider.
+            ->map(static fn (LegalSourceVersion $source): array => self::text($source, $source->pivot?->article_note))
+            ->values()->all();
+    }
+
+    /**
+     * One text, by the version of it that was read.
+     *
+     * The caller loads `source`.
+     *
+     * @return array<string, mixed>
+     */
+    public static function text(LegalSourceVersion $source, ?string $article = null): array
+    {
+        return [
             'source_version_id' => (int) $source->id,
             'name' => (string) $source->source?->name,
             'name_ar' => (string) ($source->source?->name_ar ?: $source->source?->name),
             'version' => (string) $source->version_label,
             'document' => $source->document_identifier,
-            // Where in the text to look, as whoever wrote the rule noted it. The text's own section is wider.
-            'article' => $source->pivot?->article_note ?? $source->article_section,
+            'article' => $article ?? $source->article_section,
             'published_on' => $source->published_on?->toDateString(),
             'read_on' => $source->retrieved_at?->toDateString(),
             'to' => RecordPage::PAGES[LegalSource::class].$source->legal_source_id,
-        ])->values()->all();
+        ];
     }
 
     /**

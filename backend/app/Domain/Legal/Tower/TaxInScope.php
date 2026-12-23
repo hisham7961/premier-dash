@@ -37,20 +37,14 @@ final readonly class TaxInScope
      */
     public function of(TowerScope $scope): array
     {
-        $from = $scope->now->startOfQuarter();
-        $to = $scope->now->endOfQuarter();
-        $period = ['key' => $from->year.'-Q'.$from->quarter, 'from' => $from->toDateString(), 'to' => $to->toDateString()];
+        $period = self::quarterOf($scope->now);
         $disclosure = $scope->tax();
         $companies = [];
 
         foreach ($scope->entities as $id => $entity) {
-            $sales = $this->sales->for($entity, $period['from'], $period['to'], $disclosure);
-            $others = $this->others->for($entity, $period['from'], $period['to'], $disclosure);
+            ['estimated' => $estimated, 'recorded' => $recorded] = $this->ofOne($entity, $scope);
 
-            $companies[(int) $id] = [
-                'estimated' => $this->estimate($entity, $sales, $others, $scope, $period),
-                'recorded' => EntitiesSideBySide::recorded($sales['figures']),
-            ];
+            $companies[(int) $id] = ['estimated' => $estimated, 'recorded' => $recorded];
         }
 
         // Up to today: no books hold an exchange rate for a day that has not come.
@@ -77,27 +71,55 @@ final readonly class TaxInScope
     }
 
     /**
-     * One company's taxes that a rule and the books let anybody work out, added in its own currency.
-     * The others are named on the figure with the reason each has none.
+     * One company's two amounts, and what each is made of: every tax with the rules and the number of
+     * lines behind it, and what the books say was collected and paid.
      *
-     * @param  array<string, mixed>  $sales
-     * @param  array<string, mixed>  $others
-     * @param  array{key: string, from: string, to: string}  $period
+     * @return array{
+     *     period: array{key: string, from: string, to: string}, estimated: Metric, recorded: Metric,
+     *     taxes: array<string, array{0: Metric, 1: list<int>, 2: int}>, collected: Metric, paid: Metric,
+     * }
      */
-    private function estimate(LegalEntity $entity, array $sales, array $others, TowerScope $scope, array $period): Metric
+    public function ofOne(LegalEntity $entity, TowerScope $scope): array
     {
-        $taxes = [
-            TaxType::VAT => [
-                $sales['credits']['liability_after_credits'],
-                array_column($sales['figures']['tax_estimated']->meta['rates'] ?? [], 'rule_version_id'),
-                array_sum(array_column($sales['figures']['tax_estimated']->meta['rates'] ?? [], 'lines')),
-            ],
-        ];
+        $period = self::quarterOf($scope->now);
+        $sales = $this->sales->for($entity, $period['from'], $period['to'], $scope->tax());
+        $others = $this->others->for($entity, $period['from'], $period['to'], $scope->tax());
+        $rates = $sales['figures']['tax_estimated']->meta['rates'] ?? [];
+        $taxes = [TaxType::VAT => [
+            $sales['credits']['liability_after_credits'], array_column($rates, 'rule_version_id'), array_sum(array_column($rates, 'lines')),
+        ]];
 
         foreach ($others['taxes'] as $tax => $one) {
             $taxes[$tax] = [$one['credits']['liability_after_credits'], array_column($one['rules_in_force'], 'rule_version_id'), 0];
         }
 
+        return [
+            'period' => $period,
+            'estimated' => $this->estimate($entity, $taxes, $others['currency'], $scope, $period),
+            'recorded' => EntitiesSideBySide::recorded($sales['figures']),
+            'taxes' => $taxes,
+            'collected' => $sales['figures']['tax_collected'],
+            'paid' => $sales['figures']['tax_paid'],
+        ];
+    }
+
+    /** @return array{key: string, from: string, to: string} */
+    private static function quarterOf(CarbonImmutable $day): array
+    {
+        $from = $day->startOfQuarter();
+
+        return ['key' => $from->year.'-Q'.$from->quarter, 'from' => $from->toDateString(), 'to' => $day->endOfQuarter()->toDateString()];
+    }
+
+    /**
+     * One company's taxes that a rule and the books let anybody work out, added in its own currency.
+     * The others are named on the figure with the reason each has none.
+     *
+     * @param  array<string, array{0: Metric, 1: list<int>, 2: int}>  $taxes
+     * @param  array{key: string, from: string, to: string}  $period
+     */
+    private function estimate(LegalEntity $entity, array $taxes, ?string $inCurrency, TowerScope $scope, array $period): Metric
+    {
         $worked = array_filter($taxes, static fn (array $one): bool => $one[0]->money() !== null);
         $meta = [
             'period' => $period,
@@ -120,7 +142,7 @@ final readonly class TaxInScope
         }
 
         $books = EntityBooks::verifiedCompanies($entity);
-        $currency = (string) ($others['currency'] ?? reset($worked)[0]->money()->currency);
+        $currency = $inCurrency ?? reset($worked)[0]->money()->currency;
         $sum = new MoneySum($currency, $this->converter);
 
         foreach ($worked as [$figure]) {
@@ -152,7 +174,7 @@ final readonly class TaxInScope
     }
 
     /** @return array{name: string, name_ar: string} */
-    private static function named(string $tax): array
+    public static function named(string $tax): array
     {
         [$name, $nameAr] = TowerWords::pair('taxes.'.$tax);
 

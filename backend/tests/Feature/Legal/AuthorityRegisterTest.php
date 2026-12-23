@@ -181,7 +181,7 @@ final class AuthorityRegisterTest extends TestCase
         $this->assertSame(['withheld', true, null, null], [$masked['state'], $masked['withheld'], $masked['classes'][0]['class'], $masked['history'][0]['move']]);
 
         foreach (['100000.1', '150000.3', '149999.99', '5000', '0.31', 'Preference'] as $figure) {
-            $this->assertStringNotContainsString($figure, (string) json_encode($masked));
+            self::assertFigureNowhere($figure, $masked);
         }
     }
 

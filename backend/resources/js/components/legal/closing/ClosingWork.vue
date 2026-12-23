@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import ClosingAdvice from './ClosingAdvice.vue';
 import ClosingExceptions from './ClosingExceptions.vue';
 import ClosingMissing from './ClosingMissing.vue';
 import PageSection from '../../PageSection.vue';
@@ -13,7 +14,7 @@ import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
 import { closing as api } from '../../../api/endpoints.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { heldByTheBooks } from '../../../lib/closing.js';
+import { heldByTheBooks, wouldGiveUp } from '../../../lib/closing.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -55,13 +56,10 @@ const steps = computed(() => readiness.value.checklist.items.map((step) => ({
 })));
 const mayRecord = (step) => props.one.may.steps.includes(step.key);
 
-/** Somebody who could still review or approve the period gives that up by working on it, and is told so first. */
-const wouldGiveUp = computed(() => props.one.steps.some(({ step, why_not: why }) => step !== 'prepare' && why === null));
-
 const complete = (step) => ({
     title: label(step),
     action: t('legal.closing.work.markDone'),
-    body: [inLocale(step, 'evidence', locale.value), wouldGiveUp.value && t('legal.closing.work.countsAsPreparing')].filter(Boolean).join(' '),
+    body: [inLocale(step, 'evidence', locale.value), wouldGiveUp(props.one) && t('legal.closing.work.countsAsPreparing')].filter(Boolean).join(' '),
     fields: [
         { key: 'evidence_reference', type: 'text', label: t('legal.closing.work.reference'), hint: t('legal.closing.work.referenceHint'), wide: true },
         { key: 'note', type: 'long', label: t('legal.closing.work.note') },
@@ -100,6 +98,7 @@ const undo = (step) => ({
   </PageSection>
 
   <ClosingMissing :one="one" :dialog="dialog" />
+  <ClosingAdvice :one="one" :dialog="dialog" />
   <ClosingExceptions :one="one" :dialog="dialog" />
 </template>
 

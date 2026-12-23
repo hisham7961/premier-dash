@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Insights;
 
+use App\Domain\Support\PeriodName;
 use JsonSerializable;
 
 /**
@@ -129,13 +130,13 @@ final class Unavailable implements JsonSerializable
                 ? 'No '.$what.' has been recorded yet. It is observed from each synchronisation '
                     .'onwards and never reconstructed from the past, so this becomes answerable '
                     .'once there is a record to measure over.'
-                : 'This period begins before '.$from.', the first day '.$what.' was observed. The '
+                : 'This period begins before '.PeriodName::day($from, 'en').', the first day '.$what.' was observed. The '
                     .'record is never filled in backwards, so earlier periods stay unanswerable '
                     .'rather than being measured from a shorter history.',
             'ar' => $from === null
                 ? 'لم يُسجَّل '.$whatAr.' بعد. فهو يُلاحَظ من كل مزامنة فصاعداً ولا يُعاد بناؤه من '
                     .'الماضي، فيصير هذا قابلاً للإجابة متى وُجد سجلّ يُقاس عليه.'
-                : 'تبدأ هذه المدة قبل '.$from.'، وهو أول يوم لوحظ فيه '.$whatAr.'. والسجلّ لا '
+                : 'تبدأ هذه المدة قبل '.PeriodName::day($from, 'ar').'، وهو أول يوم لوحظ فيه '.$whatAr.'. والسجلّ لا '
                     .'يُملأ إلى الوراء أبداً، فتبقى المدد الأسبق بلا جواب بدل قياسها على تاريخ أقصر.',
         ]);
     }

@@ -7,18 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
+import 'closing_advice.dart';
 import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
 import 'compliance_pieces.dart' show StateChip;
 import 'market_pieces.dart' show NothingYet, RecordRow;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart' show askOver;
+import 'work_pieces.dart';
 
 class ClosingWork extends StatelessWidget {
   const ClosingWork({super.key, required this.desk, required this.one, required this.onFigures});
@@ -54,6 +57,7 @@ class ClosingWork extends StatelessWidget {
           Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
         _Steps(desk: desk, one: one, onFigures: onFigures),
         _Missing(desk: desk, one: one),
+        if (ClosingAdvice.isThere(one)) ClosingAdvice(desk: desk, one: one),
         if (ClosingExceptions.isThere(one)) ClosingExceptions(desk: desk, one: one),
       ],
     );
@@ -185,6 +189,9 @@ class _Step extends StatelessWidget {
 }
 
 /// What somebody else has to send before the period can be closed, and what they answered.
+///
+/// Asked of a colleague, it is a task on their list. They answer it here themselves, whatever else they
+/// may do on the period. What a bank or a supplier sends is written down by whoever prepares it.
 class _Missing extends StatelessWidget {
   const _Missing({required this.desk, required this.one});
 
@@ -207,22 +214,25 @@ class _Missing extends StatelessWidget {
       title: strings('legal.closing.missing.title'),
       rows: [
         if (rows.isEmpty) NothingYet(strings('legal.closing.missing.none')),
-        for (final row in rows) _question(context, strings, acts, row, may),
+        for (final row in rows) _question(context, strings, acts, row),
       ],
       foot: may ? ActRow([acts.askFor]) : null,
     );
   }
 
-  Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row, bool may) {
+  Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row) {
     String said(String key, [Json? args]) => strings('legal.closing.missing.$key', args);
     String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
     final open = row['status'] == 'open';
     final holds = open && row['blocking'] == true;
     final due = open ? row['due_on'] as String? : null;
     final late = due != null && due.compareTo(today) < 0;
+    final title = inLanguage(strings, row['subject'], row['subject_ar']) ?? '';
+    final work = mapOf(row['work']);
+    final can = [...acts.settle(row), ?handOn(strings, desk.auth, work['hand_on'], title: title)];
 
     return RecordRow(
-      title: inLanguage(strings, row['subject'], row['subject_ar']) ?? '',
+      title: title,
       end: StateChip(
         holds ? said('holds') : said('state.${row['status']}'),
         switch (row['status']) {
@@ -235,15 +245,20 @@ class _Missing extends StatelessWidget {
         said('neededFor', {
           'what': written(inLanguage(strings, row['affects'], row['affects_ar']) ?? ''),
         }),
-        if (row['requested_from'] case final who?) said('askedOf', {'who': named(who)}),
+        if (row['asked_of'] ?? row['requested_from'] case final who?)
+          said('askedOf', {'who': named(who)}),
+        if (work['stopped_because'] case final String why)
+          strings('legal.inbox.stopped', {'reason': written(why)}),
         if (due != null && !late) said('neededBy', {'date': day(due)}),
         if (row['answered_by'] != null)
           said('recordedBy', {'name': named(row['answered_by']), 'date': day(row['answered_at'])}),
       ],
       children: [
         if (late) SaidText((text: said('late', {'date': day(due)}), tone: Urgency.danger)),
+        if (saidOf(strings, row['why_not']) case final why?)
+          SaidText((text: why, tone: Urgency.danger)),
         if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty) QuoteText('$answer'),
-        if (may && open) ActRow(acts.settle(row)),
+        if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
       ],
     );
   }

@@ -32,6 +32,12 @@ use Illuminate\Database\Eloquent\Scope;
  * kind rather than coalescing a null — so a row cannot be company-scoped and belong to no company.
  * `LegalSchemaScopeTest` forbids a nullable column as a *sole* predicate, which this is not.
  *
+ * ## A pass that runs as nobody
+ *
+ * Inside `CompanyContext::runOver()` nobody is signed in, so nobody was granted a company, and the
+ * companies are the ones the pass was given. Without that the reminders of a day read no work of a
+ * company at all, and whoever holds it was never reminded of its day.
+ *
  * ## It fails closed per branch
  *
  * An empty company set adds no company branch, so no company-scoped task matches. A reader with
@@ -60,7 +66,7 @@ final class TaskScope implements Scope
         $table = $model->getTable();
         // Every company the reader may open, and not the one they are looking at: work somebody has
         // to do does not go away when they turn to another company, and the board is one board.
-        $companyIds = $companies->grantedIds();
+        $companyIds = $companies->answersOnNobodysBehalf() ? $companies->ids() : $companies->grantedIds();
         $entityIds = app(LegalEntityContext::class)->ids();
 
         $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds): void {

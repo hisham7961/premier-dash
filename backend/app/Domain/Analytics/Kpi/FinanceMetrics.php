@@ -10,11 +10,13 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The accounting view: revenue, cost, profit, cash and what is owed.
@@ -31,7 +33,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * Every figure here is guarded twice: once for permission, and once for whether the table it
  * reads has ever been synchronised at all. The second guard exists because a sum over an
- * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced().
+ * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced(). Over several
+ * Odoo accounts of which one was never read the sum is too small, and says so. See summed().
  *
  * Where several of the owner's companies are read at once, a cash transfer between two of them
  * is eliminated from the figures that would otherwise count it twice — `collections`,
@@ -47,16 +50,20 @@ class FinanceMetrics
     /** The synchronisation step that fills `invoices`. */
     private const INVOICE_STEP = 'invoices';
 
+    private const PARTLY_READ = 'The books of at least one Odoo account in view have never been read, so its companies are missing from this figure.';
+
+    private const PARTLY_READ_AR = 'لم تُقرأ قط دفاتر حساب واحد على الأقل من حسابات أودو المعروضة، فشركاته غائبة عن هذا الرقم.';
+
     /**
-     * Per-instance memo for neverSynced(), keyed by company scope and step.
+     * Per-instance memo for accounts(), keyed by company scope and step.
      *
      * One finance view asks the same question of the ledger eight times. The answer cannot
      * change inside a single request — the sync runs in another process — so it is looked up
      * once.
      *
-     * @var array<string, bool>
+     * @var array<string, array{all: int, unread: int}>
      */
-    private array $mirrored = [];
+    private array $accounts = [];
 
     public function __construct(
         private readonly MoneyAggregator $aggregator,
@@ -84,12 +91,12 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::INVOICE_STEP,
             $this->invoiceQuery($context, Invoice::INVOICED_SALES_TYPES),
             $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
-            'company_currency_code',
             'invoice_date',
-            $context->reportingCurrency,
         );
     }
 
@@ -111,12 +118,12 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::INVOICE_STEP,
             $this->invoiceQuery($context, ['out_refund']),
             'ABS('.($context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed').')',
-            'company_currency_code',
             'invoice_date',
-            $context->reportingCurrency,
         );
     }
 
@@ -137,12 +144,12 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->ledgerQuery($context)->income(),
             'credit - debit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -186,12 +193,12 @@ class FinanceMetrics
             );
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $query,
             'debit - credit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -229,7 +236,7 @@ class FinanceMetrics
         return Metric::ok($revenueMoney->minus($costMoney), [
             'revenue' => $revenueMoney->toResponseString(),
             'cost_of_sales' => $costMoney->toResponseString(),
-        ]);
+        ])->asSureAs($revenue, $cost);
     }
 
     /**
@@ -277,7 +284,7 @@ class FinanceMetrics
             ->multipliedBy(100)
             ->toScale(2, RoundingMode::HalfUp);
 
-        return Metric::ok($percent, ['unit' => 'percent']);
+        return Metric::ok($percent, ['unit' => 'percent'])->asSureAs($gross, $revenue);
     }
 
     /**
@@ -296,14 +303,14 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->ledgerQuery($context)
                 ->expense()
                 ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES),
             'debit - credit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -336,7 +343,7 @@ class FinanceMetrics
         return Metric::ok($grossMoney->minus($expenseMoney), [
             'gross_profit' => $grossMoney->toResponseString(),
             'operating_expenses' => $expenseMoney->toResponseString(),
-        ]);
+        ])->asSureAs($gross, $expenses);
     }
 
     /**
@@ -387,15 +394,15 @@ class FinanceMetrics
             return $missing;
         }
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->withoutIntercompanyLegs(
                 $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
                 $context,
             ),
             'debit',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -434,15 +441,15 @@ class FinanceMetrics
 
         $asOf ??= $context->range->end;
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->receivable(),
             AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
                 AccountingEntryLine::RECONCILED_ALIAS,
             ),
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -462,15 +469,15 @@ class FinanceMetrics
         // Negated, because a payable's residual is negative in the same sense a receivable's
         // is positive: the account is credited when the bill arrives. Same reasoning as
         // receivablesAsOf() for why this is residual rather than `credit - debit`.
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->ledgerWithResidualAsOfQuery($context, $asOf)->payable(),
             '-('.AccountingEntryLine::residualAsOfSql(
                 $this->quoteDate($asOf).'::date',
                 AccountingEntryLine::RECONCILED_ALIAS,
             ).')',
-            'company_currency_code',
             'date',
-            $context->reportingCurrency,
         );
     }
 
@@ -520,12 +527,12 @@ class FinanceMetrics
 
         $asOf ??= $context->range->end;
 
-        return $this->aggregator->sum(
+        return $this->summed(
+            $context,
+            self::LEDGER_STEP,
             $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
             'debit - credit',
-            'company_currency_code',
             $this->quoteDate($asOf).'::date',
-            $context->reportingCurrency,
         );
     }
 
@@ -614,13 +621,7 @@ class FinanceMetrics
                 $query->whereRaw("{$ageExpression} BETWEEN ? AND ?", [$from, $to]);
             }
 
-            $result[$key] = $this->aggregator->sum(
-                $query,
-                $residual,
-                'company_currency_code',
-                'date',
-                $context->reportingCurrency,
-            );
+            $result[$key] = $this->summed($context, self::LEDGER_STEP, $query, $residual, 'date');
         }
 
         $total = Money::zero($context->reportingCurrency);
@@ -644,7 +645,7 @@ class FinanceMetrics
                 'One or more ageing buckets could not be converted, so the total would be understated.',
                 detailAr: 'تعذّر تحويل عملة شريحة واحدة على الأقل من شرائح الأعمار، فلو جُمعت الشرائح لجاء المجموع أقل من الحقيقة.',
             )
-            : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets']);
+            : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets'])->asSureAs(...array_values($result));
 
         return $result;
     }
@@ -803,20 +804,57 @@ class FinanceMetrics
      */
     private function neverSynced(MetricContext $context, string $stepKey): ?Metric
     {
-        $ids = $context->companyIds;
-        sort($ids);
-        $memo = $stepKey.'|'.implode(',', $ids);
+        ['all' => $all, 'unread' => $unread] = $this->accounts($context, $stepKey);
 
-        $this->mirrored[$memo] ??= $this->mirrorExists($context, $stepKey)
-            || Freshness::hasEverSynced([$stepKey], $context->companyIds);
-
-        return $this->mirrored[$memo]
-            ? null
-            : Metric::unavailable(Unavailable::NEVER_SYNCED);
+        return $unread < $all ? null : Metric::unavailable(Unavailable::NEVER_SYNCED);
     }
 
-    /** Has anything at all landed in this mirror for the companies in scope? */
-    private function mirrorExists(MetricContext $context, string $stepKey): bool
+    /**
+     * One figure over the companies in scope, and an estimate where an account of theirs was never read.
+     *
+     * What that account holds is missing from the sum. The sum is too small then and cannot show it.
+     *
+     * @param  'ledger_lines'|'invoices'  $stepKey
+     * @param  Builder<Invoice>|Builder<AccountingEntryLine>  $query
+     */
+    private function summed(MetricContext $context, string $stepKey, Builder $query, string $amount, string $on): Metric
+    {
+        $figure = $this->aggregator->sum($query, $amount, 'company_currency_code', $on, $context->reportingCurrency);
+
+        return $this->accounts($context, $stepKey)['unread'] === 0
+            ? $figure
+            : $figure->doubted(self::PARTLY_READ, self::PARTLY_READ_AR);
+    }
+
+    /**
+     * How many Odoo accounts stand behind the companies in scope, and how many were never read.
+     *
+     * @return array{all: int, unread: int}
+     */
+    private function accounts(MetricContext $context, string $stepKey): array
+    {
+        $ids = $context->companyIds;
+        sort($ids);
+
+        return $this->accounts[$stepKey.'|'.implode(',', $ids)] ??= (function () use ($ids, $stepKey): array {
+            $accounts = Company::query()->whereIn('id', $ids)->get(['id', 'odoo_connection_id'])
+                ->groupBy('odoo_connection_id')
+                ->map(static fn (Collection $companies): array => $companies->modelKeys());
+
+            return [
+                'all' => $accounts->count(),
+                'unread' => $accounts->reject(fn (array $companies): bool => $this->mirrorExists($companies, $stepKey)
+                    || Freshness::hasEverSynced([$stepKey], $companies))->count(),
+            ];
+        })();
+    }
+
+    /**
+     * Has anything at all landed in this mirror for these companies?
+     *
+     * @param  list<int>  $companies
+     */
+    private function mirrorExists(array $companies, string $stepKey): bool
     {
         $query = $stepKey === self::INVOICE_STEP
             ? Invoice::query()
@@ -824,7 +862,7 @@ class FinanceMetrics
 
         return $query
             ->withoutGlobalScope(CompanyScope::class)
-            ->whereIn('company_id', $context->companyIds)
+            ->whereIn('company_id', $companies)
             ->exists();
     }
 }

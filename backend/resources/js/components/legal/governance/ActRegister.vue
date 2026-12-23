@@ -11,6 +11,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { chipOf, titleOfAct, whenDecided } from '../../../lib/decisionWords.js';
+import { dividendLine } from '../../../lib/dividendWords.js';
 import { isolateFigures } from '../../figureText.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
@@ -42,7 +43,7 @@ const rows = computed(() => (acts.data.value?.data ?? [])
     .filter((act) => props.kinds === null || props.kinds.includes(act.kind))
     .map((act) => ({
         id: act.id, title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
-        about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+        about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value), dividendLine(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     })));
 const narrowed = computed(() => kind.value !== '' || state.value !== '');
 </script>

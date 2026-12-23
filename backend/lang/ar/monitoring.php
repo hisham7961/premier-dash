@@ -83,6 +83,10 @@ return [
             'ahead' => 'مهمة يحل تاريخها المستهدف :when',
             'passed' => 'مهمة تجاوزت تاريخها المستهدف',
         ]],
+        'closing' => ['needed_by' => [
+            'ahead' => 'معلومة ينتظرها إقفال يحل موعدها :when',
+            'passed' => 'معلومة ينتظرها إقفال لم تصل في موعدها',
+        ]],
         'registration' => ['runs_out' => [
             'ahead' => 'ترخيص أو تسجيل تنتهي مدته :when',
             'passed' => 'انتهت مدة ترخيص أو تسجيل',
@@ -97,6 +101,17 @@ return [
         ]],
         'act' => ['ends' => ['ahead' => 'قرار أو تفويض للشركة ينتهي :when']],
         'change' => ['takes_effect' => ['ahead' => 'تغيير نظامي معلن يسري :when']],
+        'agreement' => [
+            'ends' => [
+                'ahead' => 'اتفاق مع طرف ذي علاقة ينتهي :when',
+                'passed' => 'انتهى اتفاق مع طرف ذي علاقة',
+            ],
+            'payable' => ['ahead' => 'توزيع أرباح متفق عليه مع طرف ذي علاقة يحل موعد دفعه :when'],
+        ],
+        'dividend' => ['pay_by' => [
+            'ahead' => 'موعد دفع الأرباح الموزَّعة للمالكين يحل :when',
+            'passed' => 'انقضى موعد دفع أرباح موزَّعة ولم يُدوَّن دفعها كلها',
+        ]],
     ],
 
     'notice_about' => [
@@ -119,6 +134,12 @@ return [
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
+    'limit_passed' => [
+        'elsewhere' => ':limit، :place',
+        'on' => ':limit، جرى تجاوزه في :day',
+        'by' => ':limit، جرى تجاوزه في :day أو قبله',
+        'register' => ':passed، وآخر يوم للتسجيل :day',
+    ],
     'notice_decision' => [
         'title' => 'قرار ينتظر من يصدره',
         'whose' => ':what، بشأن :whose، طُلب بتاريخ :on.',
@@ -232,6 +253,16 @@ return [
         'an_entry_of_its_own_books_does_not_say_this' => 'الكيان ليس على أودو، ولا تذكر قيود دفاتره الخاصة ما تسأل عنه القاعدة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',
         'no_formation_date_is_recorded_for_this_entity' => 'لا يوجد تاريخ تأسيس مسجَّل لهذا الكيان.',
+        'nothing_on_record_answers_this_of_a_company' => 'هذا ليس مما يجيب عنه سجل الشركة.',
+        'no_legal_form_is_recorded' => 'لم يُسجَّل شكل قانوني لهذا الكيان.',
+        'it_was_formed_under_the_law_of_another_country' => 'تأسس الكيان وفق قانون بلد آخر، فليس شكله من الأشكال التي يسمّيها هذا القانون.',
+        'two_forms_answer_to_that_name' => 'تستعمل قاعدتان الاسم المدوَّن في سجله لشكلين مختلفين.',
+        'two_rules_on_forms_claim_the_day' => 'تسري في ذلك اليوم نسختان من قاعدة عن أشكال الشركات.',
+        'no_rule_in_force_names_the_forms_of_company' => 'لا توجد قاعدة معتمدة تصف أشكال الشركات حيث تأسس، فلا يمكن مطابقة شكله بأحدها.',
+        'no_rule_in_force_names_this_form' => 'لا توجد قاعدة معتمدة تصف الشكل المدوَّن في سجله.',
+        'its_registration_is_suspended' => 'تسجيله موقوف، ولم يذكر أحد ما الذي ما زال مطلوبًا منه.',
+        'the_register_and_the_tax_settings_disagree' => 'يقول سجله إن التسجيل انتهى أو لم يبدأ بعد، وتقول إعداداته الضريبية إنه مسجَّل.',
+        'it_is_recorded_only_for_a_wider_place' => 'المعلومة مسجَّلة لمكان أوسع من المكان المسؤول عنه، فلا يمكن القول بها عن هذا المكان.',
         'this_entity_records_no_country' => 'لا توجد دولة مسجَّلة لهذا الكيان، فلا يُعرف ما هو خارجها.',
         'nobody_has_recorded_who_owns_it' => 'لم يسجّل أحد مَن يملك هذا الكيان.',
         'the_holdings_are_in_several_classes' => 'الحصص موزعة على فئات أسهم متعددة، وكل نسبة تخص فئتها وحدها.',
@@ -253,9 +284,9 @@ return [
 
     'no_date' => [
         'the_filing_rule_names_no_dating_rule' => 'قاعدة الإقرار لا تذكر القاعدة التي تحدّد موعده.',
-        'the_dating_rule_has_no_version_in_force' => 'القاعدة التي تحدّد موعد هذا الإقرار ليست لها نسخة معتمدة لهذه الفترة.',
-        'the_dating_rule_does_not_cover_this_entity' => 'القاعدة التي تحدّد موعد هذا الإقرار لا تشمل هذا الكيان.',
-        'the_dating_rule_is_undecidable' => 'القاعدة التي تحدّد موعد هذا الإقرار تحتاج معلومة لم يسجّلها أحد.',
+        'the_dating_rule_has_no_version_in_force' => 'القاعدة التي تحدّد الموعد ليست لها نسخة معتمدة لتلك الأيام.',
+        'the_dating_rule_does_not_cover_this_entity' => 'القاعدة التي تحدّد الموعد لا تشمل هذا الكيان.',
+        'the_dating_rule_is_undecidable' => 'القاعدة التي تحدّد الموعد تحتاج معلومة لم يسجّلها أحد.',
         'the_anchor_is_not_one_this_platform_can_place' => 'تحسب القاعدة من حدث لا تستطيع المنصة تحديد تاريخه.',
         'the_anchor_date_is_not_on_record' => 'التاريخ الذي تحسب منه القاعدة غير مسجَّل.',
         'no_jurisdiction_in_the_chain_states_a_timezone' => 'لا توجد منطقة زمنية مسجَّلة لهذا النطاق القضائي ولا لما فوقه.',
@@ -266,6 +297,16 @@ return [
         'the_entity_has_no_recorded_formation_date' => 'تحسب القاعدة من تاريخ التأسيس، ولا تاريخ تأسيس مسجَّل لهذا الكيان.',
         'nobody_gave_its_date' => 'لم يذكر له أحد موعدًا عند إضافته.',
         'nobody_recorded_when_its_periods_begin' => 'حدّدت الجهة لهذا التسجيل فترات خاصة به، ولم يسجّل أحد يومًا تبدأ فيه إحداها.',
+        'the_limit_names_no_dating_rule' => 'لا تذكر القاعدة التي تضع هذا الحدّ المهلة المتاحة للتسجيل.',
+        'the_limit_does_not_say_what_it_is_measured_on' => 'لا تذكر القاعدة التي تضع هذا الحدّ الرقم الذي يُقارَن به، فلا يمكن معرفة يوم تجاوزه.',
+        'the_books_do_not_show_the_limit_as_passed' => 'لا تُظهر الدفاتر تجاوز هذا الحدّ، فلا يوم يُحسب منه الموعد.',
+        'the_day_it_was_passed_is_in_books_not_read_yet' => 'لم تُقرأ بعد من أودو كل مستندات الفترة السابقة، فلا يمكن معرفة يوم تجاوز الحدّ.',
+        'the_day_it_was_passed_turns_on_months_without_entries' => 'لم يسجّل أحد شيئًا عن بعض الأشهر السابقة، فقد يكون الحدّ قد جرى تجاوزه قبل ما تُظهره القيود.',
+        'the_day_it_was_passed_turns_on_customers_without_an_address' => 'لبعض العملاء في أودو دولة أو ولاية أو صفة غير مسجَّلة، فقد يكون الحدّ قد جرى تجاوزه قبل ما يُظهره المؤكَّد.',
+        'the_day_it_was_passed_turns_on_an_exchange_rate' => 'ينقص سعر صرف لبعض الأيام السابقة، فلا يمكن معرفة يوم تجاوز الحدّ.',
+        'the_day_it_was_passed_turns_on_sales_without_a_tax' => 'لا تحمل أي مبيعات في الفترة السابقة ضريبة، فلا يُعرف كم منها احتُسب من الحدّ.',
+        'the_law_of_the_days_before_is_not_settled' => 'تشمل نسختان معتمدتان من هذا الحدّ الأيام السابقة، فلا يمكن معرفة يوم تجاوزه.',
+        'a_registration_ended_after_the_limit_was_passed' => 'كان الكيان مسجَّلًا لهذه الضريبة بعد تجاوز الحدّ، ثم انتهى ذلك التسجيل. ولم يُسجَّل من أي يوم تبدأ مهلة التسجيل من جديد.',
     ],
 
     'remedy' => [
@@ -289,6 +330,7 @@ return [
         'name_the_party' => 'اذكر الكيان ضمن الأطراف ذات العلاقة واختر جهة اتصاله في أودو.',
         'bring_in_its_entries' => 'أضف قيود تلك الأشهر، أو سجّل أنه لم يُقيَّد فيها شيء.',
         'ask_who_keeps_its_books' => 'اسأل من يمسك دفاتر الكيان، أو مستشارًا ضريبيًا، ثم أضف الالتزام يدويًا إن كان ينطبق.',
+        'ask_the_authority' => 'اسأل الجهة التي أوقفته، أو مستشارًا، عمّا ما زال مطلوبًا منه.',
     ],
 
     // How far a source can still be relied on.
@@ -588,6 +630,7 @@ return [
     'not_looked' => [
         'the_books_could_not_be_read' => 'تعذّرت قراءة دفاتر هذه الشركة.',
         'a_limit_could_not_be_compared' => 'تعذّرت مقارنة حد واحد على الأقل برقم.',
+        'a_limit_elsewhere_may_be_missing' => 'لا تُظهر الدفاتر كل مكان تبيع فيه الشركة، فقد يكون هناك حد في مكان آخر لم يُنظر فيه.',
         'two_versions_of_a_limit_claim_today' => 'نسختان معتمدتان من حد واحد تشملان اليوم نفسه، فلم تُستخدم أي منهما.',
         'some_ledger_checks_could_not_run' => 'بعض الفحوص الدفترية لا يكفيها المسجَّل.',
         'orders_were_never_read' => 'لم تُقرأ طلبات هذه الشركة من Odoo قط.',
@@ -647,6 +690,8 @@ return [
         'closing' => 'فترة محاسبية',
         'task' => 'مهمة',
         'approval' => 'موافقة',
+        'agreement' => 'اتفاق مع طرف ذي علاقة',
+        'dividend' => 'توزيع أرباح',
     ],
 
     'calendar_moment' => [
@@ -666,7 +711,9 @@ return [
         'ceases' => 'آخر يوم للعمل به',
         'period_ends' => 'نهاية الفترة',
         'aimed_for' => 'الموعد المستهدف',
+        'needed_by' => 'مطلوب قبل',
         'lapses' => 'تنقضي الموافقة',
+        'payable' => 'موعد الدفع',
     ],
 
     'date_standing' => [
@@ -700,9 +747,11 @@ return [
         'the_letter_states_no_date' => 'لا تذكر الرسالة موعدًا للرد.',
         'the_books_own_calendar' => 'آخر يوم في هذه الفترة المحاسبية.',
         'the_team_chose_it' => 'موعد اخترتموه أنتم، وتجاوزه لا يخالف قاعدة.',
+        'the_closing_waits_for_it' => 'الموعد الذي يحتاجها فيه الإقفال، وقد اختاره من طلبها.',
         'an_approval_is_good_for_a_time' => 'أُعطيت الموافقة ولم تُستخدم، وبعد هذا اليوم يجب طلبها من جديد.',
         'the_evidence_says_so' => 'بعد هذا اليوم لا يثبت الدليل شيئًا.',
         'no_approved_rule_follows_it_yet' => 'قرأ أحدهم هذا اليوم في النص الجديد، ولا قاعدة معتمدة تتبعه بعد.',
+        'nothing_says_whether_it_was_paid' => 'كان هذا اليوم قد مضى حين دُوِّن توزيع الأرباح، ولا شيء يبيّن هل دُفعت.',
     ],
 
     // نوع اليوم في المكان الذي يقع فيه الموعد.
@@ -780,6 +829,7 @@ return [
         'lifecycle_stage' => 'خطوة في تأسيس كيان أو إنهائه',
         'adviser_review' => 'رأي مطلوب من مستشار خارجي',
         'adviser_request' => 'الرد على ما طلبه المستشار',
+        'closing_information' => 'تقديم ما ينتظره إقفال',
         'general' => 'عمل قانوني آخر',
     ],
     'cadence' => [
@@ -831,6 +881,7 @@ return [
         'integrity:no_original' => 'ليس لهذا المستند ملف، فلا يُثبت شيئًا.',
         'integrity' => 'الملف المخزّن لا يطابق ما حُفظ أول مرة، فلا يُثبت شيئًا. أخبر من يدير المنصة.',
         'quarantined' => 'عُزل هذا الملف بعد فحص البرمجيات الخبيثة، فلا يُثبت شيئًا.',
+        'waiting:scan' => 'ما زال هذا الملف ينتظر فحص الفيروسات. يمكن تقديمه بعد انتهاء الفحص.',
         'transaction_not_found' => 'هذه الدفعة أو الفاتورة ليست في دفاتر هذا الكيان، أو ليست لك صلاحية فتحها.',
         'only_a_transaction_names_an_entry' => 'لا تُسمّى دفعة أو فاتورة إلا في دليل نوعه «معاملة». اختر هذا النوع.',
         'the_version_it_replaces_was_not_found' => 'الدليل المراد تصحيحه ليس ضمن هذا الالتزام.',
@@ -856,6 +907,9 @@ return [
         'the_person_may_not_read_legal_work' => 'لا يملك هذا الشخص صلاحية فتح المركز القانوني.',
         'the_person_does_not_reach_this_entity' => 'لم يُمنح هذا الشخص صلاحية على هذا الكيان.',
         'the_person_does_not_reach_this_company' => 'لم يُمنح هذا الشخص صلاحية على هذه الشركة.',
+        'they_are_to_review_it' => 'هذا الشخص هو المراجع المعيّن لهذه الفترة المحاسبية، ومن يردّ يكون قد عمل عليها. أسنده إلى غيره.',
+        'they_reviewed_it' => 'راجع هذا الشخص هذه الفترة المحاسبية، ومن يردّ يكون قد عمل عليها. أسنده إلى غيره.',
+        'they_approved_it' => 'اعتمد هذا الشخص هذه الفترة المحاسبية، ومن يردّ يكون قد عمل عليها. أسنده إلى غيره.',
         'an_override_says_why' => 'اذكر سبب استبدال الحالة المحسوبة.',
         'an_override_cannot_say' => 'لا يمكن للتقدير أن يقول ذلك. فالاستيفاء يحتاج دليلًا، وعدم الانطباق يحتاج قاعدة.',
         'the_status_already_says_that' => 'الحالة المحسوبة تقول ذلك أصلًا.',

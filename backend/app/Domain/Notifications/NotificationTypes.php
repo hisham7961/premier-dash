@@ -81,6 +81,9 @@ final class NotificationTypes
     /** A product seriously harmed somebody, or product is being taken back from the market. */
     public const LEGAL_PRODUCT_CASE = 'legal_product_case';
 
+    /** Somebody confirmed that a party a company deals with is on a sanctions list. */
+    public const LEGAL_SANCTIONS_MATCH = 'legal_sanctions_match';
+
     /** An authority's system answered about a filing that was sent to it from here. */
     public const LEGAL_FILING_ANSWERED = 'legal_filing_answered';
 
@@ -269,10 +272,10 @@ final class NotificationTypes
                 'permission' => Permissions::LEGAL_VIEW,
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
-                'description' => 'A licence, a registration or a document lapses within the number of days you set.',
-                'description_ar' => 'ترخيص أو تسجيل أو مستند تنتهي مدته خلال عدد الأيام الذي تحدده.',
-                'push_body' => 'A licence or registration is due for renewal.',
-                'push_body_ar' => 'حان تجديد ترخيص أو تسجيل.',
+                'description' => 'A licence, a registration, a document or an agreement with a related party lapses within the number of days you set.',
+                'description_ar' => 'ترخيص أو تسجيل أو مستند أو اتفاق مع طرف ذي علاقة تنتهي مدته خلال عدد الأيام الذي تحدده.',
+                'push_body' => 'A licence, a document or an agreement runs out soon, or has run out.',
+                'push_body_ar' => 'ترخيص أو مستند أو اتفاق تنتهي مدته قريباً، أو انتهت.',
                 'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
                 'about' => 'legal_entity',
             ],
@@ -472,6 +475,22 @@ final class NotificationTypes
                 // Which product, how serious and who was hurt are read on the page.
                 'push_body' => 'Something about a product needs you now.',
                 'push_body_ar' => 'أمر يتعلق بأحد المنتجات يحتاج إليك الآن.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_SANCTIONS_MATCH => [
+                'name' => 'A party on a sanctions list',
+                'name_ar' => 'طرف وارد في قائمة عقوبات',
+                // Whoever answers for the duties of the company and can take up the risk it opened.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Somebody confirmed that a party the company deals with is on a sanctions list. The notice does not say who.',
+                'description_ar' => 'أكد أحدهم أن طرفاً تتعامل معه الشركة وارد في قائمة عقوبات. ولا يذكر الإشعار من هو.',
+
+                // Who it is, on which list and who confirmed it are read on the page.
+                'push_body' => 'A confirmed party waits for somebody to take it up.',
+                'push_body_ar' => 'طرف مؤكَّد ينتظر من يتولى أمره.',
                 'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'about' => 'legal_entity',
             ],

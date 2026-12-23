@@ -71,6 +71,10 @@ final readonly class Liquidity implements ExecutiveStep
     {
         $told = new StepTold('cash_flow', MetricRegistry::version());
 
+        if ($at->readsOwnBooks()) {
+            return $told->found('own_books_no_cash', [], StepTold::UNKNOWN)->doubt('own_books_no_cash');
+        }
+
         foreach ($at->books as $book) {
             $id = (int) $book->id;
             $days = (int) $at->run->days_ahead;

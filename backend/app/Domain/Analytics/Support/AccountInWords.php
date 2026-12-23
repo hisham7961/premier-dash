@@ -57,6 +57,31 @@ final class AccountInWords
     }
 
     /**
+     * How old figures are, in the form each language counts in: hours at first, and whole days after.
+     *
+     * @param  int  $inHours  below this many the hours are said
+     * @return array{en: string, ar: string}
+     */
+    public static function age(int $hours, int $inHours = 24): array
+    {
+        [$count, $en, $ar] = $hours < $inHours
+            ? [$hours, 'hour', ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة', 'ساعة']]
+            : [intdiv($hours, 24), 'day', ['يوم واحد', 'يومان', 'أيام', 'يوماً', 'يوم']];
+        $tail = $count % 100;
+
+        return [
+            'en' => $count.' '.$en.($count === 1 ? '' : 's'),
+            'ar' => match (true) {
+                $count === 1 => $ar[0],
+                $count === 2 => $ar[1],
+                $tail >= 3 && $tail <= 10 => $count.' '.$ar[2],
+                $tail > 10 => $count.' '.$ar[3],
+                default => $count.' '.$ar[4],
+            },
+        ];
+    }
+
+    /**
      * Why nothing is being read from this account, and what to do about it. Null where nothing is known
      * to be wrong with the account itself.
      *

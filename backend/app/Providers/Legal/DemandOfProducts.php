@@ -10,6 +10,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Intelligence\Abc\AbcEngine;
 use App\Domain\Intelligence\Abc\AbcEntry;
 use App\Domain\Intelligence\Abc\AbcThresholds;
@@ -21,6 +22,9 @@ use App\Domain\Legal\Products\ProductOutlook;
 use App\Domain\Legal\Products\ProductSales;
 use App\Domain\Legal\Products\ProductsInDemand;
 use App\Models\Company;
+use App\Models\InventoryBalance;
+use App\Models\SalesOrder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The engines' own answers about a product, for the legal centre: its place in the ranking by sales,
@@ -66,6 +70,10 @@ final readonly class DemandOfProducts implements ProductsInDemand
         // Nothing sold is an answer. A total that cannot be given is not, and then the engine says why.
         $nothingSold = $ranking->totalEntities === 0 && ($result->totals[self::SALES] ?? null)?->isAvailable() === true;
 
+        if ($nothingSold && self::neverRead('sales_orders', SalesOrder::class, $companies)) {
+            return new ProductSales($year->startDate(), $year->endDate(), withheld: self::inBoth('sales_never_read'));
+        }
+
         if (! $ranking->available && ! $nothingSold) {
             return new ProductSales($year->startDate(), $year->endDate(), withheld: self::notRanked((string) $ranking->reason, $ranking->reasonAr));
         }
@@ -98,6 +106,10 @@ final readonly class DemandOfProducts implements ProductsInDemand
             [$low, $withheld] = [[], self::inBoth('low_too_many', ['count' => number_format(self::MOST)])];
         }
 
+        if ($withheld === null && $low === [] && self::neverRead('quants', InventoryBalance::class, $companies)) {
+            $withheld = self::inBoth('stock_never_read');
+        }
+
         return ['products' => array_values(array_unique(array_column($low, 'product_id'))), 'withheld' => $withheld];
     }
 
@@ -124,6 +136,17 @@ final readonly class DemandOfProducts implements ProductsInDemand
         }
 
         return $lines;
+    }
+
+    /**
+     * Whether nobody has read these books yet, so that finding nothing in them says nothing.
+     *
+     * @param  class-string<Model>  $held
+     * @param  list<int>  $companies
+     */
+    private static function neverRead(string $step, string $held, array $companies): bool
+    {
+        return ! Freshness::hasEverSynced([$step], $companies) && ! $held::query()->whereIn('company_id', $companies)->exists();
     }
 
     /** @param  list<int>  $companies */

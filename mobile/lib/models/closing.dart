@@ -82,8 +82,18 @@ String standingName(Json readiness) {
 String periodName(Strings strings, Json one) =>
     inLanguage(strings, one['name'], one['name_ar']) ?? '${one['label'] ?? ''}';
 
-/// Reasons a close is held that the page already shows as rows of their own: a step, a question.
-const _rows = {'checklist_item_outstanding', 'missing_data_unanswered'};
+/// Whether this reader could still review or approve the period. Doing some of the work on it ends
+/// that, and is said first.
+bool wouldGiveUp(Json one) =>
+    rowsOf(one['steps']).any((part) => part['step'] != 'prepare' && part['why_not'] == null);
+
+/// Reasons a close is held that the page already shows as rows of their own: a step, a question, one of
+/// an adviser.
+const _rows = {
+  'checklist_item_outstanding',
+  'missing_data_unanswered',
+  'adviser_request_unanswered',
+};
 
 /// What holds the close and is nobody's step: the calendar, and the books themselves.
 List<Json> heldByTheBooks(Json readiness) => [

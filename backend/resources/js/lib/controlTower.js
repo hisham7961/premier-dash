@@ -12,7 +12,11 @@ export const SHARES = [
     { key: 'data_completeness', label: 'dataCompleteness', of: (company) => company.complete },
 ];
 
-/** Amounts, each of one kind: what the books hold, what rules estimate, what an authority asked for. */
+/**
+ * Amounts, each of one kind: what the books hold, what rules estimate, what an authority asked for.
+ * `from` is given where an amount is not made of anything of its own: a projection opens on what it
+ * was worked out from.
+ */
 export const AMOUNTS = [
     { key: 'tax_recorded', label: 'taxRecorded', of: (company) => company.tax_recorded },
     { key: 'estimated_tax_liability', label: 'taxLiability', of: (company) => company.tax_estimated },
@@ -20,7 +24,7 @@ export const AMOUNTS = [
     { key: 'potential_penalty_exposure', label: 'penaltyExposure', of: (company) => company.penalties_possible },
     { key: 'legal_cost_incurred', label: 'costIncurred', of: (company) => company.cost_incurred },
     { key: 'legal_cost_committed', label: 'costCommitted', of: (company) => company.cost_committed },
-    { key: 'legal_cost_forecast', label: 'costForecast', of: () => null },
+    { key: 'legal_cost_forecast', label: 'costForecast', of: () => null, from: (company) => company.cost_incurred },
 ];
 
 const REGISTERS = [

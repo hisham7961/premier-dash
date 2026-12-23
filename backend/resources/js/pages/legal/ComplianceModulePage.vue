@@ -28,6 +28,7 @@ import MarketsPanel from '../../components/legal/compliance/panels/MarketsPanel.
 import ModuleApplies from '../../components/legal/compliance/ModuleApplies.vue';
 import PageSection from '../../components/PageSection.vue';
 import PartiesPanel from '../../components/legal/compliance/panels/PartiesPanel.vue';
+import RecordState from '../../components/legal/RecordState.vue';
 import RegimePanel from '../../components/legal/compliance/panels/RegimePanel.vue';
 import RegisterSection from '../../components/legal/compliance/RegisterSection.vue';
 import RegistersOfEvery from '../../components/legal/compliance/RegistersOfEvery.vue';
@@ -150,7 +151,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
     <ResourceState v-if="every" :resource="across" :rows="6">
       <RegistersOfEvery :answer="across.data.value" :asked="asked" :workspace="workspace" />
     </ResourceState>
-    <ResourceState v-else :resource="answer" :rows="6">
+    <RecordState v-else :resource="answer" :title="t('legal.compliance.noArea')" :body="t('legal.compliance.noAreaBody')">
       <div v-if="!tool">
         <ModuleApplies :module="module" :planned="planned" />
         <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
@@ -193,7 +194,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
       </PageSection>
 
       <ExplainNotes v-if="!tool" :notes="[answer.data.value.meta.absence_note]" :title="t('legal.compliance.howToRead')" />
-    </ResourceState>
+    </RecordState>
 
     <DeclaredForm v-bind="form" :entity="entityId" @close="actions.close" @saved="actions.saved" />
   </LegalPage>
