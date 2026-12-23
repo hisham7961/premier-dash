@@ -164,6 +164,12 @@ final class HistoricalAudit
             return [null, ['unknown_frequency:'.$frequency]];
         }
 
+        // Two of the same would read the same years beside each other and say everything twice.
+        if (AuditSubject::isCarried($subject) && LegalAuditRun::query()->where('legal_entity_id', $entity->id)->where('subject', $subject)
+            ->where('state', LegalAuditRun::OPEN)->get()->contains(static fn (LegalAuditRun $run): bool => ! $run->waitsForSomebody())) {
+            return [null, ['the_same_is_under_way']];
+        }
+
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
         $formation = $this->formationDate($entity);
@@ -241,6 +247,16 @@ final class HistoricalAudit
         ));
 
         return [$run->fresh(), []];
+    }
+
+    /**
+     * Have a run that lost the job carrying it go on, or say that it needs nobody for that.
+     *
+     * @return bool whether a job is wanted for it
+     */
+    public function takeUp(LegalAuditRun $run): bool
+    {
+        return $run->waitsForSomebody() && $run->forceFill(['stopped_at' => null])->touch();
     }
 
     /**

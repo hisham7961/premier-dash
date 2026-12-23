@@ -578,6 +578,7 @@ return [
     'audit_step_refused' => 'This could not be done. The reasons are listed.',
     'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
     'audit_run_not_found' => 'No such audit run for this legal entity.',
+    'audit_period_not_found' => 'This audit has no such period.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
 

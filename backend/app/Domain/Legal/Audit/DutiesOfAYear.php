@@ -298,7 +298,8 @@ final readonly class DutiesOfAYear implements PeriodCheck
             scope: $scope,
             evidence: [[
                 'kind' => $kind, 'period_key' => $period->key,
-                'rule_id' => $those[0]['rule_id'], 'jurisdiction_id' => $those[0]['jurisdiction_id'], 'rule_version_ids' => $versions,
+                'rule_id' => $those[0]['rule_id'], 'rule_kind' => $those[0]['kind'],
+                'jurisdiction_id' => $those[0]['jurisdiction_id'], 'rule_version_ids' => $versions,
                 'rules' => self::whenEachSpoke($versions, $period),
                 'asked_for' => count($asked), 'how_many' => count($those),
                 'duties' => array_map(
