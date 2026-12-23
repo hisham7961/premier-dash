@@ -4166,6 +4166,7 @@ export default {
                 form: 'النموذج {what}',
                 period: 'عن {what}',
                 on: 'بتاريخ {what}',
+                quantity: 'الكمية {what}',
             },
             problem: {
                 not_pending: 'سبق البتّ فيه',

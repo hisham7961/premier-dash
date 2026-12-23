@@ -185,6 +185,11 @@ return [
         'counts_from' => 'Counts from',
         'reverses_entry' => 'Reverses entry number',
         'entry_lines' => 'Debit and credit',
+        'expected_on' => 'Expected on',
+        'quantity' => 'Quantity',
+        'reorder_point' => 'Reorder point',
+        'expected_cost' => 'Expected cost',
+        'stock' => 'Stock',
     ],
 
     'says' => [
@@ -248,6 +253,7 @@ return [
         'every_company' => 'Every company',
         'estimates_stop' => 'No more estimates of a tax whose registration is on record as ended.',
         'what_is_owed_stays' => 'What is owed, filed and registered can still be read, and is still owed.',
+        'no_quantity_worked_out' => 'None was worked out for it',
     ],
 
     'word' => [
@@ -428,6 +434,21 @@ return [
             'advisory' => 'It warns or watches and stops nothing',
             'approval' => 'It holds the operation until somebody allows it',
             'enforcement' => 'It refuses the operation where a breach is established',
+        ],
+        'planned_cash' => [
+            'inflow' => 'Money expected to come in',
+            'outflow' => 'Money expected to go out',
+        ],
+        'buying' => [
+            'approved' => 'Buy it',
+            'ordered' => 'Buy it. The order is placed already.',
+        ],
+        'stock' => [
+            'out_of_stock' => 'Out of stock',
+            'critical' => 'Critical',
+            'at_risk' => 'At risk',
+            'adequate' => 'Adequate',
+            'not_assessable' => 'Could not be assessed',
         ],
     ],
 ];

@@ -11,6 +11,7 @@ use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingReviewers;
 use App\Http\Controllers\Controller;
+use App\Http\Support\BothDigests;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\User;
@@ -118,7 +119,9 @@ class ClosingDecisionController extends Controller
             )
             : $this->gate->reject((int) $waiting->id, $this->user($request), (string) $data['seen_digest'], $data['note'] ?? null);
 
-        return $decided === null ? $this->refused($problems) : $this->readinessOf($period, $request);
+        return $decided === null
+            ? BothDigests::beside($this->refused($problems), (string) $data['seen_digest'], (string) $waiting->payload_digest)
+            : $this->readinessOf($period, $request);
     }
 
     private function readinessOf(ClosingPeriod $period, Request $request): JsonResponse

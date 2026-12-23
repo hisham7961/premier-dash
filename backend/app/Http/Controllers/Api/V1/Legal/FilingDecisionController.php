@@ -9,6 +9,7 @@ use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingRegister;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
+use App\Http\Support\BothDigests;
 use App\Http\Support\FilingPresenter;
 use App\Models\LegalFiling;
 use Illuminate\Http\JsonResponse;
@@ -81,7 +82,9 @@ class FilingDecisionController extends Controller
             ? $this->gate->approve((int) $waiting->id, $by, (string) $data['seen_digest'], $data['note'] ?? null, $data['qualification'] ?? null)
             : $this->gate->reject((int) $waiting->id, $by, (string) $data['seen_digest'], $data['note'] ?? null);
 
-        return $decided === null ? self::refused($problems) : response()->json(['data' => $this->presented($request, $filing)]);
+        return $decided === null
+            ? BothDigests::beside(self::refused($problems), (string) $data['seen_digest'], (string) $waiting->payload_digest)
+            : response()->json(['data' => $this->presented($request, $filing)]);
     }
 
     /** @return array<string, mixed> */

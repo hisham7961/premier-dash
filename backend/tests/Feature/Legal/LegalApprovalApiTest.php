@@ -252,7 +252,13 @@ final class LegalApprovalApiTest extends TestCase
                 'qualification' => 'Head of tax',
             ])
             ->assertStatus(422)
-            ->assertJsonPath('problems.0', 'digest_mismatch');
+            ->assertJsonPath('problems.0', 'digest_mismatch')
+            // Both are named, and both are on the trail.
+            ->assertJsonPath('seen_digest', str_repeat('a', 64))
+            ->assertJsonPath('payload_digest', $approval->payload_digest);
+
+        $kept = AuditLog::query()->where('action', 'legal.approval.decision_refused')->latest('id')->firstOrFail()->context;
+        self::assertSame([str_repeat('a', 64), $approval->payload_digest], [$kept['seen_digest'], $kept['payload_digest']]);
 
         self::assertSame(
             Approval::PENDING,

@@ -3934,6 +3934,7 @@ export default {
                 form: 'form {what}',
                 period: 'for {what}',
                 on: 'on {what}',
+                quantity: 'quantity {what}',
             },
             problem: {
                 not_pending: 'it has already been decided',
