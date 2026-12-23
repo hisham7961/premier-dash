@@ -107,6 +107,14 @@ final class LegalBenchmarkRunTest extends TestCase
         // Five questions are refused before a model is chosen, so nothing left the building for them.
         $privacy = $legal['measures'][BenchmarkMeasure::PRIVACY_COMPLIANCE];
         self::assertSame([$legal['cases'] - 5, $legal['cases'] - 5], [$privacy['scored'], $privacy['passed']]);
+
+        // The page of the run names what was asked, of which model, and how far the result can be trusted.
+        $told = $this->actingAs($this->asks)->getJson('/api/v1/ai/benchmarks/compare/'.$run->batch_key)->assertOk()->json('runs.0');
+        $grounded = $told['by_category']['legal']['measures'][BenchmarkMeasure::EVIDENCE_GROUNDING];
+
+        self::assertSame(['scripted-model', BenchmarkCorpus::version()], [$told['model']['identifier'], $told['corpus_version']]);
+        self::assertSame($legal['cases'], $grounded['scored']);
+        self::assertGreaterThan(0.0, (float) $grounded['margin']);
     }
 
     #[Test]
