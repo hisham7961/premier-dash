@@ -31,7 +31,7 @@ class RecordRow {
   const RecordRow({
     required this.record,
     required this.name,
-    required this.standing,
+    this.standing,
     this.about,
     this.aside,
     this.lines = const [],
@@ -39,7 +39,9 @@ class RecordRow {
 
   final Json record;
   final String name;
-  final Standing standing;
+
+  /// Null for one that stands in only one way, such as a payment: a word for it would say nothing.
+  final Standing? standing;
 
   /// Since when, or where: one line under the name.
   final String? about;

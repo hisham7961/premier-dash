@@ -1388,6 +1388,9 @@ export const entityRecord = {
     transfer: (entity, payload) => api.post(recordOf(entity, '/ownership/transfers'), payload),
     succeed: (entity, payload) => api.post(recordOf(entity, '/successions'), payload),
     withdrawSuccession: (entity, succession, payload) => api.post(recordOf(entity, `/successions/${succession}/withdraw`), payload),
+    /** That an owner was paid of a dividend. It pays nobody. */
+    dividendPaid: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/dividend-payments`), payload),
+    takeBackDividendPayment: (entity, act, payment, payload) => api.post(recordOf(entity, `/governance-acts/${act}/dividend-payments/${payment}/withdraw`), payload),
     ledTo: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/outcome`), payload),
 
     openCase: (entity, payload) => api.post(recordOf(entity, '/lifecycle/cases'), payload),

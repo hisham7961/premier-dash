@@ -37,6 +37,7 @@ use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
+use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
@@ -138,6 +139,7 @@ final class RecordPage
     public const PART_OF = [
         ClosingBlocker::class => ['closing_period_id', ClosingPeriod::class],
         ClosingException::class => ['closing_period_id', ClosingPeriod::class],
+        LegalDividendPayment::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],

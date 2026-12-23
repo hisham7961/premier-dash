@@ -80,6 +80,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\DataRoomController;
+use App\Http\Controllers\Api\V1\Legal\DividendPaymentController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
@@ -2160,6 +2161,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/governance-acts/{act}/outcome', [EntityGovernanceController::class, 'outcome'])->name('governance-acts.outcome');
                             Route::post('{entity}/successions', [EntityGovernanceController::class, 'succeed'])->name('successions.store');
                             Route::post('{entity}/successions/{succession}/withdraw', [EntityGovernanceController::class, 'withdrawSuccession'])->name('successions.withdraw');
+                        });
+
+                        // What an owner was paid of a dividend, written down once it was paid. Neither of
+                        // these pays anybody. Whoever writes it down has to be able to see whose it is.
+                        Route::whereNumber(['entity', 'act', 'payment'])->middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                            Route::post('{entity}/governance-acts/{act}/dividend-payments', [DividendPaymentController::class, 'store'])->name('dividend-payments.store');
+                            Route::post('{entity}/governance-acts/{act}/dividend-payments/{payment}/withdraw', [DividendPaymentController::class, 'withdraw'])->name('dividend-payments.withdraw');
                         });
 
                         Route::patch('{entity}/onboarding', [EntityOnboardingController::class, 'say'])
