@@ -742,6 +742,8 @@ return [
         'registration_renewal' => 'Renew a registration',
         'risk_corrective_action' => 'Put a risk right',
         'recall_action' => 'Act on a product recall',
+        'report_action' => 'Act on a report of harm',
+        'product_file_action' => 'Act on the papers of a product',
         'correspondence_action' => 'Act on a letter from an authority',
         'audit_remediation' => 'Put right what an audit found',
         'audit_review' => 'Look at what an audit found',

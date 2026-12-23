@@ -731,6 +731,8 @@ return [
         'registration_renewal' => 'تجديد تسجيل',
         'risk_corrective_action' => 'معالجة خطر',
         'recall_action' => 'إجراء في استرداد منتج',
+        'report_action' => 'إجراء بشأن بلاغ ضرر',
+        'product_file_action' => 'إجراء بشأن مستندات منتج',
         'correspondence_action' => 'إجراء بشأن رسالة من جهة رسمية',
         'audit_remediation' => 'معالجة ما وجده التدقيق',
         'audit_review' => 'مراجعة ما وجده التدقيق',

@@ -158,7 +158,8 @@ final class LegalInboxTest extends TestCase
             $listed = $this->inbox($reader)['data'];
             $dated = $this->getJson('/api/v1/legal/calendar?from=2026-12-01&to=2026-12-31&kinds[]=task')->assertOk()->json('data.entries');
 
-            self::assertSame([3, 6], [count($listed), count($dated)]);
+            // Everybody's work is dated, and a person's own list holds one of each kind.
+            self::assertSame([count(Task::NAMES_PARTIES), 2 * count(Task::NAMES_PARTIES)], [count($listed), count($dated)]);
 
             foreach ([...$listed, ...$dated] as $item) {
                 self::assertSame([! $may, $may ? 'Write to Saffron' : null], [$item['is_title_withheld'], $item['title']['en'] ?? null], $item['link']);
