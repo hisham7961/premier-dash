@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
+import '../../../models/work.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -19,6 +20,7 @@ import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_notices.dart';
 import 'compliance_pieces.dart';
+import 'work_pieces.dart';
 
 class ComplianceEntryScreen extends StatelessWidget {
   const ComplianceEntryScreen({super.key, required this.desk, required this.id, this.area});
@@ -51,6 +53,7 @@ class ComplianceEntryScreen extends StatelessWidget {
             lines: [said(strings, record, 'kind_label'), desk.entityName(strings)],
           ),
           _Stands(desk, record, kind),
+          WorkOn(rowsOf(record['work']), auth: desk.auth),
           if (deadlines.isNotEmpty) _Clocks(deadlines, settled: record['standing'] == 'ended'),
           if (mapOrNull(record['decided']) case final decided?) _Decision(desk, decided),
           if (mapOrNull(meta['notices']) case final words?) NoticesCard(desk, record, words),
@@ -186,7 +189,9 @@ class _Stands extends StatelessWidget {
               area: said(strings, record, 'module_label'),
             );
           }),
-        reviewAct(desk, strings, 'compliance-records/$_id'),
+        // One review at a time. The one that is open is given to somebody else beneath.
+        if (!rowsOf(record['work']).any(isOpenReview))
+          reviewAct(desk, strings, 'compliance-records/$_id'),
         for (final status in listOf(may['move_to']))
           PageAct(
             strings('legal.compliance.entry.markAs', {

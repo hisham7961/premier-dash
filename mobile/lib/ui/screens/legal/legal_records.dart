@@ -30,6 +30,7 @@ import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'engagement_screen.dart';
 import 'entity_access_screen.dart';
+import 'everybodys_work_screen.dart';
 import 'executive_review_screen.dart';
 import 'executive_reviews_screen.dart';
 import 'expansion_study_screen.dart';
@@ -117,6 +118,9 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   // A list that opens on the one row the link was about.
   if (asked('task') case final task? when address.path == LegalModule.inbox.address) {
     return InboxScreen(auth: auth, filters: filters, task: task);
+  }
+  if (address.path == '${LegalModule.inbox.address}/everybody') {
+    return EverybodysWorkScreen(auth: auth, filters: filters);
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);

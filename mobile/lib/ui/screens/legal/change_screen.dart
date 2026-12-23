@@ -22,6 +22,7 @@ import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
+import 'work_pieces.dart';
 
 class ChangeScreen extends StatelessWidget {
   const ChangeScreen({super.key, required this.desk, required this.id});
@@ -88,6 +89,7 @@ class _Change {
   List<Widget> get parts => [
     RecordHead(title: nameOf(strings, source) ?? '', lines: [placeOfSource(strings, source)]),
     _whatChanged(),
+    WorkOn(rowsOf(change['work']), auth: desk.auth),
     _compared(),
     _reading(),
     // Whom it concerns is counted among every business here, which is not an adviser's to read.
