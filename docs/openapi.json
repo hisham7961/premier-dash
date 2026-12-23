@@ -3222,6 +3222,523 @@
                 }
             }
         },
+        "/api/v1/admin/recoveries": {
+            "get": {
+                "operationId": "adminRecoveriesIndex",
+                "summary": "Recoveries of accounts whose holder lost the authenticator and the recovery codes, the open ones first, with the waiting times and what the forms offer.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminRecoveriesStore",
+                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api, recovery-open",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/people": {
+            "get": {
+                "operationId": "adminRecoveriesPeople",
+                "summary": "Whom a recovery could be opened for, by name or by what they sign in with, with what stands against it and why a second person would have to agree.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/recoveries/terms": {
+            "put": {
+                "operationId": "adminRecoveriesTerms",
+                "summary": "How many minutes pass before a link works. The owner sets it, and never below what is built in.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}": {
+            "get": {
+                "operationId": "adminRecoveriesShow",
+                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. No link and no secret is in it.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/approval": {
+            "post": {
+                "operationId": "adminRecoveriesApprove",
+                "summary": "Agree as the second person to exactly what was shown, which `seen_digest` says. Never whoever opened it and never whose account it is.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/link": {
+            "post": {
+                "operationId": "adminRecoveriesLink",
+                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/refusal": {
+            "post": {
+                "operationId": "adminRecoveriesRefuse",
+                "summary": "Say no as the second person, which ends the recovery.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/withdrawal": {
+            "post": {
+                "operationId": "adminRecoveriesWithdraw",
+                "summary": "End a recovery. The password and the second factor stay as they were.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/revenue-categories": {
             "get": {
                 "operationId": "adminRevenueCategoriesIndex",
@@ -4332,6 +4849,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4469,6 +4989,200 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/users/{user}/company-permissions": {
+            "get": {
+                "operationId": "adminUsersCompanyPermissionsIndex",
+                "summary": "What one person may do for named companies only, beside what their role gives for every company they reach: every grant with who gave it, what for, from when and until when, what became of it, and the permission it needs beside it where it opens nothing alone. `meta.can_give` is what this reader may give them, and for which of their companies.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminUsersCompanyPermissionsStore",
+                "summary": "Give one permission for each of the named companies, or for none of them. It counts for those companies and no other, from the first day until the last, and only while the person has the company at all. Nobody gives a permission to themselves, one they do not hold for that company, or one that outlasts their own; one that decides is given by an owner alone. A grant that stands for the same company is replaced and kept. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users/{user}/company-permissions/{grant}/revocation": {
+            "post": {
+                "operationId": "adminUsersCompanyPermissionsRevoke",
+                "summary": "End one grant now, with the reason. It stops counting at once: the next thing that asks finds it gone. Kept on record. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "grant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/users/{user}/password": {
             "put": {
                 "operationId": "adminUsersPasswordSet",
@@ -4508,6 +5222,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -8694,7 +9411,7 @@
         "/api/v1/auth/reauthenticate": {
             "post": {
                 "operationId": "authReauthenticate",
-                "summary": "Confirm the password, and the second factor where one is enrolled, to reopen the administrative window on this token. Issues nothing and revokes nothing.",
+                "summary": "Confirm the password, and the second factor where one is enrolled, to reopen the administrative window on this token. Issues nothing and revokes nothing. With `strong`, a code from the authenticator is needed whatever the account is asked elsewhere, a recovery code is not taken for it, and one act that asks for it may follow within five minutes.",
                 "tags": [
                     "Authentication"
                 ],
@@ -8721,6 +9438,206 @@
                     }
                 },
                 "x-rate-limit": "api, login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/begin": {
+            "post": {
+                "operationId": "authRecoveryBegin",
+                "summary": "Use a recovery link, with the password. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/contest": {
+            "post": {
+                "operationId": "authRecoveryContest",
+                "summary": "Stop the recovery of your own account. Takes what signing in takes: the name you sign in with in `email`, the password, and a code from the authenticator or a recovery code. Everything that does not match gets one answer, whether or not the account exists.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "login",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/enrolment": {
+            "post": {
+                "operationId": "authRecoveryEnrolment",
+                "summary": "What the authenticator scans, once more, for a page that was opened again half way. Takes the word of the session in `session`.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/finish": {
+            "post": {
+                "operationId": "authRecoveryFinish",
+                "summary": "Prove the new authenticator with a code from it. It takes the place of the old one, the old recovery codes stop working, and the new ones are in this answer and nowhere else. Signs nobody in.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/look": {
+            "post": {
+                "operationId": "authRecoveryLook",
+                "summary": "Whose account a recovery link is for, whether it works yet, and whether they enter the password they have or choose a new one. The link is read from `token` in the body. Answers without a session. A link that ran out, was used, was taken back or never existed gets one answer.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
                 "requestBody": {
                     "required": true,
                     "content": {

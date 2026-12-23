@@ -8708,5 +8708,140 @@
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"
+ },
+ "R37.1": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Permissions.php carries admin.recover_accounts, sensitive and given to no role as shipped; every route under admin/recoveries in backend/routes/api.php asks for it, and app/Http/Controllers/Api/V1/Admin/AccountRecoveryController.php opens a recovery for the person that is named. Giving the permission follows app/Domain/Access/Escalation.php.",
+  "tests": [
+   "a_recovery_is_read_only_by_whoever_may_recover_accounts"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.2": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/StrongReauthentication.php: the password and a code from the authenticator, good for five minutes and one act, never a recovery code and never the same code twice. app/Http/Middleware/EnsureStrongAuthentication.php asks for it on opening, on making a link and on agreeing, and turns away whoever has no second factor. No setting takes it off.",
+  "tests": [
+   "each_act_takes_a_password_and_a_code_given_for_it_a_moment_ago",
+   "a_code_confirms_once_and_a_recovery_code_never"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.3": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/IdentityCheck.php: how, by which channel, what was checked and why, all four required. The channels are the ones the administrator chooses (in person, a video call, the number already known); a message, an e-mail and a call that comes in are not on the list. What was written is stored encrypted, is read on the page of the recovery, and stands in the audit log and in the approval as nothing or as a digest.",
+  "tests": [
+   "how_somebody_was_checked_is_required_and_stands_in_no_log"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.4": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryTrail.php writes one entry for each step with who, whom and which. app/Http/Middleware/RecordRefusedRecoveries.php stands ahead of the permission, the limits and the confirmation and writes down whatever they turn away. The page of a recovery shows both.",
+  "tests": [
+   "every_step_is_one_entry_that_names_who_whom_and_which",
+   "what_was_turned_away_at_the_door_is_on_the_trail"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.5": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryDoor.php ends every session and token, revokes the devices and forgets the sign-ins that wait for a code, in the transaction that opens the recovery. app/Http/Controllers/Api/V1/Auth/LoginController.php asks again under a lock at the one place a session begins, app/Http/Middleware/EnsureAccountActive.php on every request, and nobody sets another password for the account meanwhile.",
+  "tests": [
+   "everything_that_was_open_ends_when_a_recovery_begins",
+   "nobody_signs_in_until_it_is_over",
+   "nobody_gives_the_account_another_password_meanwhile"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.6": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/Recoveries.php makes the link, says it once and keeps its digest; it works for an hour and once. app/Domain/Access/Recovery/RecoveryUse.php gives one answer to one that ran out, was used, was taken back or never was. The word stands behind the # of the address and in the body of a request, so no server and no log sees it. What a restored backup brings back is ended by app/Domain/Platform/Restore/CutOffWork.php.",
+  "tests": [
+   "a_link_works_once_in_its_hour_and_one_answer_covers_every_other_case",
+   "the_link_and_what_follows_from_it_are_never_in_an_address_and_are_kept_by_nobody",
+   "another_link_replaces_the_one_before_and_there_are_five",
+   "a_link_from_before_a_backup_opens_nothing_after_it_is_restored"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryUse.php and app/Http/Controllers/Api/V1/Auth/RecoveryController.php: the password, then a new authenticator, then new recovery codes. What the link starts is no session of the platform and reaches those three answers only, for twenty minutes. The old second factor and codes are replaced when a code from the new one is right. Nobody is signed in by it.",
+  "tests": [
+   "what_the_link_starts_reaches_the_new_second_factor_and_nothing_else",
+   "finishing_replaces_the_second_factor_and_signs_nobody_in",
+   "a_new_password_meets_the_policy_and_counts_only_once_it_is_finished"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.8": {
+  "state": "implemented",
+  "evidence": "app/Providers/Access/RecoveryNotices.php sends notices through app/Domain/Notifications/NotificationDispatcher.php when a recovery is opened, used, finished, stopped, withdrawn, not agreed to or ran out: one to the person and one to everybody else who may recover accounts, the owner among them. That somebody agreed is told to whoever opened it. They go out at any hour, past the daily cap, and to the devices the recovery signed out. Nobody can turn them off.",
+  "tests": [
+   "the_person_and_whoever_may_recover_accounts_hear_of_each_step"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.9": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/RecoveryTerms.php: a link waits 30 minutes, or 120 where a second person agreed, and the owner can only make that longer. Three recoveries for a person in seven days, ten for an administrator in a day, five links, five wrong answers. app/Providers/AppServiceProvider.php limits opening and use by person, address and link. The person stops it from the sign-in page with their password and second factor, whoever may recover accounts withdraws it, and what nobody finishes ends by app/Jobs/ExpireAccountRecovery.php.",
+  "tests": [
+   "an_account_is_recovered_three_times_in_a_week_and_ten_are_opened_in_a_day",
+   "people_can_be_made_to_wait_longer_and_never_less",
+   "five_wrong_answers_use_it_up",
+   "a_link_is_not_tried_at_without_end",
+   "the_person_stops_it_with_what_signing_in_takes",
+   "a_recovery_nobody_finished_ends_by_itself"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.10": {
+  "state": "implemented",
+  "evidence": "app/Domain/Access/Recovery/PrivilegedAccount.php says why one administrator is not enough: the owner, administration, an approval (for one company as well), consolidation, more reach than whoever opens it, or a recovery its holder stopped lately. app/Providers/Access/RecoveryApproval.php and app/Providers/Access/RecoveryDecision.php put it to the one approval gate, bound to exactly what was shown, and neither whoever opened it nor the person can agree. Nobody recovers their own account, which the database refuses too. The owner keeps the password they have.",
+  "tests": [
+   "nobody_recovers_their_own_account",
+   "a_privileged_account_takes_a_second_person",
+   "a_right_for_one_company_takes_a_second_person_as_well",
+   "saying_no_ends_it_and_opens_the_account_again",
+   "a_recovery_that_was_changed_after_it_was_agreed_to_makes_no_link",
+   "the_question_to_the_second_person_stands_in_no_list_of_approvals",
+   "the_owner_keeps_the_password_they_have"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
+ },
+ "R37.11": {
+  "state": "implemented",
+  "evidence": "Web: resources/js/pages/admin/RecoveriesPage.vue, resources/js/pages/admin/RecoveryPage.vue and resources/js/components/recovery/OpenRecovery.vue for the administrator; resources/js/outside/RecoverPage.vue, resources/js/outside/StopRecoveryPage.vue and the hint on resources/js/pages/LoginPage.vue for the person. Phone: mobile/lib/ui/screens/recoveries_screen.dart, mobile/lib/ui/screens/recovery_screen.dart and mobile/lib/ui/screens/way_back_screens.dart, with the hint on mobile/lib/ui/screens/login_screen.dart. Both carry the whole way in English and Arabic. A tapped link opens in the browser; on the phone it is pasted, and the authenticator is added by its key.",
+  "tests": [
+   "is confirmed before it is sent, each time it is done",
+   "was turned away leaves its confirmation for the next try",
+   "travel in the body of a request and in no address",
+   "are read out of a link of this server and of no other",
+   "are kept on this phone while they are good, and no longer"
+  ],
+  "remaining": "Its tests are written and have not been run. No page was looked at in a picture.",
+  "landed": "M10"
+ },
+ "R37.12": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/NoWayRoundTheSecondFactorTest.php reads the code: a session begins in one place and after the second factor was asked about, a recovery signs nobody in and leaves no account without one, no column, setting or list excuses anybody, and no command and no job opens, agrees to or finishes a recovery. docs/RUNBOOK.md says what is left where the owner is the only one, and that it is no part of the platform.",
+  "tests": [
+   "a_session_begins_in_one_place_and_only_after_the_second_factor_was_asked_about",
+   "a_recovery_signs_nobody_in_and_leaves_no_account_without_a_second_factor",
+   "nothing_excuses_anybody",
+   "no_command_and_no_job_lets_anybody_in"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M10"
  }
 }
