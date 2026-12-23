@@ -21,6 +21,7 @@ import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart';
+import 'request_words.dart' show requestHistory;
 
 /// Whether a request is about sending one of our letters, which has a page of its own.
 bool isAboutLetter(Json request) => request['operation'] == 'legal.correspondence.send';
@@ -592,6 +593,79 @@ class _LetterAsked extends StatelessWidget {
                 openPage<void>(context, DocumentScreen(desk: desk, id: idOf(paper['document_id']))),
           ),
       ],
+    );
+  }
+}
+
+/// Changes that were asked for and hold nothing yet, on the page of what they would change: what each
+/// would make different, who asked, and whose decision it is. A decision is taken in the request
+/// itself.
+class WaitingChanges extends StatelessWidget {
+  const WaitingChanges(
+    this.changes, {
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.onDecided,
+  });
+
+  /// The `waiting` of the answer the page was drawn from.
+  final List<Json> changes;
+  final AuthController auth;
+  final FiltersController filters;
+  final Future<void> Function() onDecided;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    Widget row(Json one) {
+      final isTheirs = one['may_decide'] == true;
+
+      return PanelRow(
+        children: [
+          Text(
+            labelOf(strings, one['operation_label'], '${one['operation']}'),
+            style: theme.textTheme.titleSmall,
+          ),
+          ProseText(requestHistory(strings, one).first, style: theme.textTheme.bodySmall),
+          if (one['request_note'] case final note?) QuoteText('$note'),
+          for (final line in rowsOf(one['summary'])) _About(line, auth: auth, filters: filters),
+          if (!isTheirs)
+            ProseText(
+              strings(
+                one['needs_somebody_else'] == true
+                    ? 'legal.approval.needsSomebodyElse'
+                    : 'legal.approval.notYours',
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+          // An engagement opens what waits to be read, and never the request itself.
+          if (!auth.fromOutside)
+            ActRow(
+              [
+                RecordAct.asking(
+                  strings(isTheirs ? 'legal.approval.decide' : 'legal.approval.look'),
+                  () => ApprovalSheet(auth: auth, filters: filters, id: idOf(one['id'])),
+                  primary: isTheirs,
+                ),
+              ],
+              done: (answer) async {
+                if (answer is String && context.mounted) {
+                  await legalLink(context, answer, auth: auth, filters: filters)?.call();
+                }
+                await onDecided();
+              },
+            ),
+        ],
+      );
+    }
+
+    return Panel(
+      title: strings('legal.approval.changes.title'),
+      note: strings('legal.approval.changes.note'),
+      rows: [for (final one in changes) row(one)],
     );
   }
 }

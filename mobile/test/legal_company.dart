@@ -16,6 +16,9 @@ const mask = '\u2022\u2022\u2022';
 
 const writer = ['legal.view', 'legal.manage_entities'];
 
+/// Keeps the company's file, and its standing with a tax authority as well.
+const taxWriter = [...writer, 'tax.manage_registrations'];
+
 Json called(String english, [String? arabic]) => {'name': english, 'name_ar': arabic};
 
 Json said(String english, [String? arabic]) => {'text': english, 'text_ar': arabic ?? english};
@@ -185,7 +188,12 @@ Json catalogueOf([List<Json> kinds = const []]) => {
       {'key': 'warehouse', ...called('Warehouse', 'مستودع')},
     ],
     'registration_kinds': [
-      {'key': 'vat', ...called('Value added tax', 'ضريبة القيمة المضافة')},
+      {'key': 'vat', ...called('Value added tax', 'ضريبة القيمة المضافة'), 'is_tax': true},
+      {
+        'key': 'chamber_of_commerce',
+        ...called('Chamber of commerce', 'غرفة التجارة'),
+        'is_tax': false,
+      },
     ],
     'registration_statuses': [
       {'key': 'active', ...called('Active', 'سارٍ')},
@@ -253,8 +261,12 @@ Json placeOf([Json over = const {}]) => {
 
 Json registrationOf([Json over = const {}]) => {
   'id': 41,
+  'masked': false,
+  'withheld_because': null,
   'kind': 'vat',
+  'kind_is_known': true,
   'kind_name': called('Value added tax', 'ضريبة القيمة المضافة'),
+  'is_tax': true,
   'number': 'EXAMPLE-VAT-1',
   'status': 'active',
   'status_name': called('Active', 'سارٍ'),
@@ -272,6 +284,45 @@ Json registrationOf([Json over = const {}]) => {
   'verified_at': null,
   'verified_by': null,
   'evidence': null,
+  ...over,
+};
+
+/// One for a tax, as it goes out to somebody who may not see which.
+Json registrationWithheld(Json why) => {
+  for (final key in registrationOf().keys) key: null,
+  'id': 41,
+  'is_tax': true,
+  'kind_is_known': true,
+  'kind_name': called('Tax registration', 'تسجيل ضريبي'),
+  'masked': true,
+  'withheld_because': why,
+};
+
+/// A change that was asked for and holds nothing yet, on the page of what it would change.
+Json waitingOf([Json over = const {}]) => {
+  'id': 61,
+  'operation': 'legal.tax_registration.change',
+  'operation_label': const {
+    'en': 'Change a registration with a tax authority',
+    'ar': 'تغيير تسجيل لدى جهة ضريبية',
+  },
+  'subject_id': 41,
+  'status': 'pending',
+  'payload_digest': 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
+  'summary': const [
+    {
+      'label': {'en': 'Takes effect on', 'ar': 'يسري اعتباراً من'},
+      'kind': 'day',
+      'on': '2027-01-01',
+    },
+  ],
+  'requested_by': 'First Clerk',
+  'requested_at': '2026-12-20T09:12:00+03:00',
+  'request_note': null,
+  'is_mine': false,
+  'may_decide': false,
+  'may_withdraw': false,
+  'needs_somebody_else': false,
   ...over,
 };
 
@@ -379,6 +430,7 @@ Map<String, Object> recordOf({
   List<Json> places = const [],
   List<Json> warehouses = const [],
   List<Json> registrations = const [],
+  List<Json> waiting = const [],
   Json ownership = const {},
   List<Json> authorities = const [],
   Json? standing,
@@ -406,7 +458,15 @@ Map<String, Object> recordOf({
       'data': places,
       'meta': {'warehouses': warehouses},
     },
-    '$at/registrations': {'data': registrations},
+    '$at/registrations': {
+      'data': registrations,
+      'meta': {
+        'as_of': null,
+        'taxes': const ['vat'],
+        'taxes_withheld_because': null,
+        'waiting': waiting,
+      },
+    },
     '$at/ownership': {'data': ownershipOf(ownership)},
     '$at/authorities': {'data': authorities},
     '$at/governance-standing': {'data': standing ?? standingOf()},

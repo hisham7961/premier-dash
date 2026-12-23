@@ -251,7 +251,14 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
     Object? answer;
     final done = await act(() async => answer = await widget.send(_said));
     if (!mounted) return;
-    if (done) return Navigator.of(context).pop(answer ?? true);
+    if (done) {
+      // A change that waits for somebody else has not happened yet, so it is not left to look done.
+      if (answer case {'meta': {'waits': final Object said}}) {
+        sayDone(context, textIn(strings, said));
+      }
+
+      return Navigator.of(context).pop(answer ?? true);
+    }
 
     final (beside, rest) = refusedBoxes(strings, refused!, _shown);
     if (beside.isEmpty) return;
@@ -963,6 +970,13 @@ extension PlaceForms on RecordForms {
 
 /// Whom it is registered with.
 extension RegistrationForms on RecordForms {
+  /// Whether this reader keeps the record of [registration], or of one of that kind: those for a tax
+  /// take a permission of their own, and the others are the company's file.
+  bool keeps(Json registration) => registration['is_tax'] == true ? desk.keepsTaxes : desk.mayWrite;
+
+  /// The kinds this reader may add one of.
+  List<Json> get registrationKinds => rowsOf(_offers['registration_kinds']).where(keeps).toList();
+
   List<Box> _registrationBoxes(Strings strings, _Offered offered) => [
     Box.words('number', strings('legal.record.registration.number')),
     Box.choice(
@@ -1021,7 +1035,7 @@ extension RegistrationForms on RecordForms {
           'kind',
           strings('legal.record.registration.kind'),
           required: true,
-          choices: _named(strings, _offers['registration_kinds']),
+          choices: _named(strings, registrationKinds),
         ),
         ..._registrationBoxes(strings, offered),
         ..._behind(strings, offered, _decided('registration')),
@@ -1107,7 +1121,9 @@ extension ParticularsForms on RecordForms {
         offers: [for (final name in forms) (name, name)],
       ),
       Box.words('registration_number', label('registration_number')),
-      Box.words('tax_identification_number', label('tax_identification_number')),
+      // Another number waits for somebody else, and is written by whoever manages tax registrations.
+      if (desk.keepsTaxes)
+        Box.words('tax_identification_number', label('tax_identification_number')),
       Box.day('formation_date', label('formation_date')),
       Box.choice(
         'functional_currency',

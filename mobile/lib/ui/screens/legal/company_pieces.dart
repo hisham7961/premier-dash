@@ -55,6 +55,10 @@ class CompanyDesk {
 
   String name(Strings strings) => legalEntityName(strings, company);
 
+  /// Its standing with a tax authority is kept by whoever manages tax registrations: those for a
+  /// tax, and the tax number the company itself carries.
+  bool get keepsTaxes => auth.user?.can('tax.manage_registrations') ?? false;
+
   /// What another company on this platform is called, or that it is not among this reader's.
   String nameOfCompany(Strings strings, Object? id) =>
       switch (companies.where((row) => row['id'] == id).firstOrNull) {

@@ -358,6 +358,18 @@ const _registered = <String, Mark>{
 };
 
 RecordRow registrationRow(Strings strings, Json registration) {
+  // One for a tax, and which one is not for this reader. That it is there is said, and why no more is.
+  if (registration['masked'] == true) {
+    final withheld = strings('legal.shared.withheld');
+
+    return RecordRow(
+      record: registration,
+      name: nameOf(strings, registration['kind_name']) ?? withheld,
+      standing: (label: withheld, mark: Mark.none),
+      lines: [(label: withheld, value: labelOf(strings, registration['withheld_because'], ''))],
+    );
+  }
+
   final status = nameOf(strings, registration['status_name']) ?? '${registration['status']}';
   final mark = _registered[registration['status']] ?? Mark.none;
   // Nobody has compared it with its document yet, so it is not drawn as settled.
@@ -447,7 +459,11 @@ List<RecordLine> particulars(Strings strings, Json company) {
     ),
     line('entity_form', company['entity_form']),
     line('registration_number', company['registration_number']),
-    line('tax_identification_number', company['tax_identification_number']),
+    line('tax_identification_number', switch (company['tax_number_withheld_because']) {
+      // Withheld is not the same as nobody having recorded one.
+      final Object why => labelOf(strings, why, strings('legal.shared.withheld')),
+      null => company['tax_identification_number'],
+    }),
     line('formation_date', dayIn(strings, company['formation_date'])),
     if (company['dissolution_date'] != null)
       line('dissolution_date', dayIn(strings, company['dissolution_date'])),

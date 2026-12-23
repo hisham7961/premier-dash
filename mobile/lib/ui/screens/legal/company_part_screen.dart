@@ -1,5 +1,5 @@
-/// One part of a company's record: what it lacks, what is on record, and the edits a phone is good
-/// for. Entering a company from nothing, with its documents at hand, stays at a desk.
+/// One part of a company's record: what it lacks, what is on record, and what may be written there.
+/// The page that enters a company part by part draws the same records (`entering_screen.dart`).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,26 +11,47 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'approval_sheet.dart' show WaitingChanges;
 import 'company_footprint.dart';
 import 'company_forms.dart';
+import 'company_links.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
 import 'paper_pieces.dart';
 
-typedef _Read = ({
-  Json section,
+/// What the records of one part are drawn from.
+typedef PartRead = ({
   Json kinds,
   List<Json> facts,
 
   /// The company's own row, for the part that says who it is.
   Json? company,
 
-  /// The whole answer about its places, for the part that names them.
+  /// The whole answers about its places and its registrations, for the parts that name them.
   Json? places,
-  List<Json>? registrations,
+  Json? registrations,
 });
+
+Future<PartRead> readPart(CompanyDesk desk, String part) async {
+  final record = desk.record;
+  final (kinds, facts) = (record.kinds(), record.facts());
+  final company = part == 'identity' ? LegalRepository(desk.auth.api).entity(desk.id) : null;
+  final places = part == 'presence' ? record.places() : null;
+  final registrations = part == 'registrations' ? record.registrations() : null;
+  // Awaited together and not with the `wait` of a record, which wraps a refusal in an error of its
+  // own: the page would then say that something broke, and not that it is not permitted.
+  await Future.wait([kinds, facts, ?company, ?places, ?registrations]);
+
+  return (
+    kinds: await kinds,
+    facts: await facts,
+    company: mapOrNull((await company)?['data']),
+    places: await places,
+    registrations: await registrations,
+  );
+}
 
 class CompanyPartScreen extends StatelessWidget {
   const CompanyPartScreen({
@@ -50,70 +71,85 @@ class CompanyPartScreen extends StatelessWidget {
   /// Asks the page this one was opened from again, once something was written.
   final Future<void> Function() onWritten;
 
-  Future<_Read> _load() async {
-    final record = desk.record;
-    final (twin, kinds, facts) = (record.twin(), record.kinds(), record.facts());
-    final company = part == 'identity' ? LegalRepository(desk.auth.api).entity(desk.id) : null;
-    final places = part == 'presence' ? record.places() : null;
-    final registrations = part == 'registrations' ? record.registrations() : null;
-    // Awaited together and not with the `wait` of a record, which wraps a refusal in an error of
-    // its own: the page would then say that something broke, and not that it is not permitted.
-    await Future.wait([twin, kinds, facts, ?company, ?places, ?registrations]);
+  Future<(Json, PartRead)> _load() async {
+    final (twin, read) = (desk.record.twin(), readPart(desk, part));
+    await Future.wait<Object?>([twin, read]);
 
     return (
-      section: rowsOf((await twin)['sections']).firstWhere((section) => section['key'] == part),
-      kinds: await kinds,
-      facts: await facts,
-      company: mapOrNull((await company)?['data']),
-      places: await places,
-      registrations: await registrations,
+      rowsOf((await twin)['sections']).firstWhere((section) => section['key'] == part),
+      await read,
     );
   }
 
   @override
-  Widget build(BuildContext context) => CompanyPage<_Read>(
+  Widget build(BuildContext context) => CompanyPage<(Json, PartRead)>(
     desk: desk,
     title: title,
     load: _load,
-    regions: (context, read) => _Part(this, context, read).regions(),
+    regions: (context, answer) {
+      final (section, read) = answer;
+      final records = PartRecords(
+        context,
+        desk: desk,
+        part: part,
+        section: section,
+        read: read,
+        onWritten: () => Future.wait([SectionedPage.refresh(context), onWritten()]),
+      );
+
+      return [
+        _Stands(section),
+        ...switch (part) {
+          'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
+          'people' => [...records.panels(), SignersPanel(desk)],
+          'activities' => [...records.panels(), BooksFootprint(desk)],
+          _ => records.panels(),
+        },
+      ];
+    },
   );
 }
 
-/// What the page shows, given everything it read.
-class _Part {
-  _Part(this.page, this.context, this.read)
-    : strings = Strings.of(context),
-      forms = RecordForms(page.desk, read.kinds);
+/// The records of one part of a company, each kind with what may be written there.
+class PartRecords {
+  PartRecords(
+    this.context, {
+    required this.desk,
+    required this.part,
+    required this.section,
+    required this.read,
+    required this.onWritten,
+  }) : strings = Strings.of(context),
+       forms = RecordForms(desk, read.kinds);
 
-  final CompanyPartScreen page;
   final BuildContext context;
-  final _Read read;
+  final CompanyDesk desk;
+  final String part;
+
+  /// How the part stands, as the server says it.
+  final Json section;
+  final PartRead read;
+
+  /// Asks for everything again, once something was written.
+  final Future<void> Function() onWritten;
   final Strings strings;
   final RecordForms forms;
   final String today = todayHere();
 
-  bool get _mayWrite => page.desk.mayWrite;
+  bool get _mayWrite => desk.mayWrite;
 
-  Future<void> _written() => Future.wait([SectionedPage.refresh(context), page.onWritten()]);
-
-  List<Widget> regions() => [
-    _Stands(read.section),
-    ...switch (page.part) {
-      'identity' => [_particulars(), ..._facts(), _companies()],
-      'presence' => [_places(), ..._facts()],
-      'registrations' => [_registrations()],
-      'ownership' => [HoldingsPanel(mapOf(read.section['register'])), ..._facts()],
-      'people' => [..._facts(), SignersPanel(page.desk)],
-      'activities' => [..._facts(), BooksFootprint(page.desk)],
-      _ => _facts(),
-    },
-  ];
+  List<Widget> panels() => switch (part) {
+    'identity' => [_particulars(), ..._facts(), _companies()],
+    'presence' => [_places(), ..._facts()],
+    'registrations' => [_registrations(), ..._facts(), ?_waiting()],
+    _ => _facts(),
+  };
 
   // ─── Facts ───
 
   static const _over = {'withdrawn', 'ended', 'replaced'};
 
-  List<Widget> _facts() => [for (final kind in forms.kindsIn(page.part)) _kind(kind)];
+  List<Widget> _facts() => [for (final kind in forms.kindsIn(part)) _kind(kind)];
 
   Widget _kind(Json kind) {
     final mine = read.facts.where((fact) => fact['fact_key'] == kind['key']);
@@ -134,7 +170,7 @@ class _Part {
           if (_over.contains(fact['state'])) factRow(strings, fact, kind, today: today),
       ],
       empty: strings('legal.record.none'),
-      onWritten: _written,
+      onWritten: onWritten,
       acts: (row) => _mayWrite && row.record['masked'] != true ? _factActs(kind, row.record) : [],
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))
@@ -146,7 +182,7 @@ class _Part {
     if (fact['verified_at'] == null && fact['state'] != 'not_yet')
       RecordAct(
         strings('legal.record.check.action'),
-        () => forms.check(context, () => page.desk.record.checkFact(idOf(fact['id']))),
+        () => forms.check(context, () => desk.record.checkFact(idOf(fact['id']))),
         primary: true,
       ),
     RecordAct(strings('legal.record.change'), () => forms.changeFact(context, kind, fact)),
@@ -162,7 +198,7 @@ class _Part {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
-    'fiscal_period' => switch (mapOf(read.section['year'])) {
+    'fiscal_period' => switch (mapOf(section['year'])) {
       {'name': final String name, 'from': final Object from, 'to': final Object to} => strings(
         'legal.record.yearNow',
         {'name': named(name), 'span': formatsOf(context).range('$from', '$to')},
@@ -181,7 +217,7 @@ class _Part {
         .map((fact) => activityName(strings, fact))
         .firstOrNull;
 
-    for (final one in rowsOf(mapOf(read.section['compared'])['actual'])) {
+    for (final one in rowsOf(mapOf(section['compared'])['actual'])) {
       if (labelOf(one['fact_id']) case final label?) {
         said.putIfAbsent('${one['standing']}', () => []).add(named(label));
       }
@@ -215,8 +251,8 @@ class _Part {
         ),
         // What the law asks of a form is asked for only where the company is known to have one, and
         // is not among what an engagement opens.
-        if ('${company['entity_form'] ?? ''}'.isNotEmpty && !page.desk.auth.fromOutside)
-          FormOfCompany(page.desk, key: ValueKey(company['entity_form'])),
+        if ('${company['entity_form'] ?? ''}'.isNotEmpty && !desk.auth.fromOutside)
+          FormOfCompany(desk, key: ValueKey(company['entity_form'])),
       ],
       foot: _mayWrite
           ? ActRow([
@@ -229,7 +265,7 @@ class _Part {
                 strings('legal.record.change'),
                 () => forms.changeParticulars(context, company),
               ),
-            ], done: (_) => _written())
+            ], done: (_) => onWritten())
           : null,
     );
   }
@@ -248,17 +284,30 @@ class _Part {
           if (!linkIsLive(link)) linkRow(strings, link),
       ],
       empty: strings(
-        page.desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
+        desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
       ),
-      onWritten: _written,
+      onWritten: onWritten,
       acts: (row) => [
-        if (_mayWrite && row.record['link_state'] == 'proposed')
+        if (_mayWrite) ...[
+          if (row.record['link_state'] == 'proposed')
+            RecordAct(
+              strings('legal.record.companies.confirm'),
+              () => forms.confirmLink(context, row.record),
+              primary: true,
+            ),
           RecordAct(
-            strings('legal.record.companies.confirm'),
-            () => forms.confirmCompany(context, row.record),
-            primary: true,
+            strings('legal.record.companies.undo'),
+            () => forms.undoLink(context, row.record),
+            quiet: true,
           ),
+        ],
       ],
+      foot: _mayWrite && !desk.isPlanned
+          ? RecordAct(
+              strings('legal.record.companies.linkAction'),
+              () => forms.linkCompany(context),
+            )
+          : null,
     );
   }
 
@@ -279,13 +328,13 @@ class _Part {
           if (place['is_open'] != true) placeRow(strings, place),
       ],
       empty: strings('legal.record.place.none'),
-      onWritten: _written,
+      onWritten: onWritten,
       acts: (row) => [
         if (_mayWrite) ...[
           if (row.record['verified_at'] == null)
             RecordAct(
               strings('legal.record.check.action'),
-              () => forms.check(context, () => page.desk.record.checkPlace(row.id)),
+              () => forms.check(context, () => desk.record.checkPlace(row.id)),
               primary: true,
             ),
           RecordAct(
@@ -305,36 +354,49 @@ class _Part {
     );
   }
 
-  Widget _registrations() => RecordPanel(
-    title: strings('legal.record.registration.titles'),
-    rows: [
-      for (final one in read.registrations!)
-        if (!registrationIsOver(one, today)) registrationRow(strings, one),
-    ],
-    earlier: [
-      for (final one in read.registrations!)
-        if (registrationIsOver(one, today)) registrationRow(strings, one),
-    ],
-    empty: strings('legal.record.registration.none'),
-    onWritten: _written,
-    acts: (row) => [
-      if (_mayWrite) ...[
-        if (row.record['verified_at'] == null)
-          RecordAct(
-            strings('legal.record.check.action'),
-            () => forms.check(context, () => page.desk.record.checkRegistration(row.id)),
-            primary: true,
-          ),
-        RecordAct(
-          strings('legal.record.change'),
-          () => forms.changeRegistration(context, row.record),
-        ),
+  Widget _registrations() {
+    final all = rowsOf(read.registrations!['data']);
+
+    return RecordPanel(
+      title: strings('legal.record.registration.titles'),
+      rows: [
+        for (final one in all)
+          if (!registrationIsOver(one, today)) registrationRow(strings, one),
       ],
-    ],
-    foot: _mayWrite
-        ? RecordAct(strings('legal.record.add'), () => forms.addRegistration(context))
-        : null,
-  );
+      earlier: [
+        for (final one in all)
+          if (registrationIsOver(one, today)) registrationRow(strings, one),
+      ],
+      empty: strings('legal.record.registration.none'),
+      onWritten: onWritten,
+      acts: (row) => [
+        if (row.record['masked'] != true && forms.keeps(row.record)) ...[
+          if (row.record['verified_at'] == null)
+            RecordAct(
+              strings('legal.record.check.action'),
+              () => forms.check(context, () => desk.record.checkRegistration(row.id)),
+              primary: true,
+            ),
+          RecordAct(
+            strings('legal.record.change'),
+            () => forms.changeRegistration(context, row.record),
+          ),
+        ],
+      ],
+      foot: forms.registrationKinds.isEmpty
+          ? null
+          : RecordAct(strings('legal.record.add'), () => forms.addRegistration(context)),
+    );
+  }
+
+  /// What was asked for about its standing with a tax authority and holds nothing yet.
+  Widget? _waiting() {
+    final changes = rowsOf(mapOf(read.registrations!['meta'])['waiting']);
+
+    return changes.isEmpty
+        ? null
+        : WaitingChanges(changes, auth: desk.auth, filters: desk.filters, onDecided: onWritten);
+  }
 }
 
 /// How the part stands, in a word and in counts, and what it lacks by name.
