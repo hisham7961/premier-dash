@@ -44,6 +44,7 @@ final class BooksReading
         Link::PAYMENT => Permissions::FINANCE_VIEW,
         Link::ORDER => Permissions::SALES_VIEW,
         Link::PURCHASE_ORDER => Permissions::PURCHASES_VIEW,
+        Link::PRODUCT => Permissions::LEGAL_VIEW,
     ];
 
     private const TABLES = [
@@ -51,6 +52,7 @@ final class BooksReading
         Link::PAYMENT => 'payments',
         Link::ORDER => 'sales_orders',
         Link::PURCHASE_ORDER => 'purchase_orders',
+        Link::PRODUCT => 'products',
     ];
 
     private const ONLY_THOSE_OPEN_TO_YOU = [
@@ -461,9 +463,12 @@ final class BooksReading
             return null;
         }
 
-        $account = $this->accounts[$companyId] ??= (int) Company::query()->whereKey($companyId)->value('odoo_connection_id');
+        return CurrencyPrecision::for($currency, $this->accountOf($companyId));
+    }
 
-        return CurrencyPrecision::for($currency, $account);
+    private function accountOf(int $companyId): int
+    {
+        return $this->accounts[$companyId] ??= (int) Company::query()->whereKey($companyId)->value('odoo_connection_id');
     }
 
     /**
@@ -505,8 +510,9 @@ final class BooksReading
         $held = [];
 
         foreach ($asked as $type => $ids) {
+            // The companies of one Odoo account share its products, so a product names none of them.
             $held[$type] = DB::table(self::TABLES[$type])
-                ->where('company_id', $companyId)
+                ->where($type === Link::PRODUCT ? ['odoo_connection_id' => $this->accountOf($companyId)] : ['company_id' => $companyId])
                 ->whereNull('removed_at')
                 ->whereIn('id', $ids)
                 ->pluck('id')->map(intval(...))->all();

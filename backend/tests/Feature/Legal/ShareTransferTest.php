@@ -224,7 +224,7 @@ final class ShareTransferTest extends TestCase
         $this->assertSame($this->clerk->id, $line->user_id);
         $kept = (string) json_encode([$line->changes, $line->context]);
         $this->assertStringNotContainsString('Holder', $kept);
-        $this->assertStringNotContainsString('15', $kept);
+        self::assertFigureNowhere('15', $kept);
 
         $changes = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'changes'))->json('data');
         $this->assertCount(1, $changes);

@@ -20,6 +20,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import AnswerTurn from '../components/AnswerTurn.vue';
+import PageCertainty from '../components/PageCertainty.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import UiButton from '../components/UiButton.vue';
@@ -766,14 +767,16 @@ watch(locale, loadStatus);
 
                             <!--
                                 A sentence only where there is something to say. A file that
-                                was read says so by being readable; a scan with no text layer
-                                has to say it in words, because silence reads as success.
+                                was read says so by being readable; a scan with no text layer,
+                                or one whose words came out of a picture, has to say it in
+                                words, because silence reads as success.
                             -->
-                            <p v-if="!file.readable" class="file__detail">{{ file.detail }}</p>
+                            <p v-if="!file.readable || file.recognition" class="file__detail">{{ file.detail }}</p>
 
                             <p v-for="(warning, i) in file.warnings" :key="i" class="file__warning">
                                 {{ warning }}
                             </p>
+                            <PageCertainty v-if="file.recognition" :recognition="file.recognition" />
                         </li>
                     </ul>
                 </section>

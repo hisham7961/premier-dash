@@ -22,6 +22,9 @@ final readonly class PartsInSearch
 
     public const COMPANY = 'company';
 
+    /** Of one set of books, which is a company's on Odoo or an entity's own. */
+    public const BOOKS = 'books';
+
     public const NOBODY = 'nobody';
 
     /** A plan: about one entity, or about none. */
@@ -50,21 +53,23 @@ final readonly class PartsInSearch
             return $kind;
         }
 
-        $awake = $of === self::COMPANY
-            ? ($this->states->staysOpen($part) ? $this->companies->ids() : $this->states->awakeCompanies($part, $this->companies->ids()))
-            : $this->entitiesOf($part);
+        $books = ! in_array($of, [self::COMPANY, self::BOOKS], true) ? []
+            : ($this->states->staysOpen($part) ? $this->companies->ids() : $this->states->awakeCompanies($part, $this->companies->ids()));
+        $awake = $of === self::COMPANY ? $books : $this->entitiesOf($part);
 
-        if ($awake === [] && ! $this->isThereForWhoeverHasNoEntity($part, $of)) {
+        if ($awake === [] && $books === [] && ! $this->isThereForWhoeverHasNoEntity($part, $of)) {
             return null;
         }
 
         $asked = $kind['query'];
-        $kind['query'] = static function (string $like) use ($asked, $of, $awake): ?Builder {
+        $kind['query'] = static function (string $like) use ($asked, $of, $awake, $books): ?Builder {
             $rows = $asked($like);
 
             return $rows === null ? null : match ($of) {
                 self::NOBODY => $rows,
                 self::COMPANY => $rows->whereIn('company_id', $awake),
+                self::BOOKS => $rows->where(static fn (Builder $kept): Builder => $kept->whereIn('company_id', $books)
+                    ->orWhere(static fn (Builder $own): Builder => $own->whereNull('company_id')->whereIn('legal_entity_id', $awake))),
                 self::ENTITY_OR_NOBODY => $rows->where(static fn (Builder $about): Builder => $about->whereNull('legal_entity_id')->orWhereIn('legal_entity_id', $awake)),
                 default => $rows->whereIn('legal_entity_id', $awake),
             };

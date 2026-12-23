@@ -31,7 +31,7 @@ class RecordRow {
   const RecordRow({
     required this.record,
     required this.name,
-    required this.standing,
+    this.standing,
     this.about,
     this.aside,
     this.lines = const [],
@@ -39,7 +39,9 @@ class RecordRow {
 
   final Json record;
   final String name;
-  final Standing standing;
+
+  /// Null for one that stands in only one way, such as a payment: a word for it would say nothing.
+  final Standing? standing;
 
   /// Since when, or where: one line under the name.
   final String? about;
@@ -296,6 +298,15 @@ const _beside = <String, List<String>>{
   'ultimate_beneficial_owner': ['percentage'],
 };
 
+/// On an earlier day it is said only where it was known by then.
+bool _knownToBeListed(Json fact, String? day) {
+  if (fact['listed'] == null) return false;
+  if (day == null) return fact['state'] == 'in_force';
+
+  final since = mapOf(fact['listed'])['confirmed_at'];
+  return since is String && since.length >= 10 && since.substring(0, 10).compareTo(day) <= 0;
+}
+
 /// One fact as a row that opens. [kind] is its row of `/legal/fact-keys`, and [day] the earlier day a
 /// page shows it for.
 RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String? day}) {
@@ -329,7 +340,10 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String?
   return RecordRow(
     record: fact,
     name: name,
-    standing: standingOf(strings, fact, today: today, day: day),
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    standing: _knownToBeListed(fact, day)
+        ? (label: strings('legal.compliance.listed.is'), mark: Mark.bad)
+        : standingOf(strings, fact, today: today, day: day),
     about: ends != null && (day != null || fact['state'] == 'in_force')
         ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
         : heldFor(strings, fact),

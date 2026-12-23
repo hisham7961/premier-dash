@@ -64,6 +64,7 @@ final class AdviserDoors
         'legal.jurisdictions.index',
         'legal.jurisdictions.show',
         'legal.jurisdictions.holidays.index',
+        'legal.jurisdictions.exchange-rates.index',
         'legal.authorities.index',
         'legal.compliance-places.index',
     ];
@@ -159,7 +160,7 @@ final class AdviserDoors
     private const DAYS = [
         'obligations' => ['duty', 'evidence'],
         'documents' => ['document', 'letter'],
-        'corporate' => ['registration', 'act'],
+        'corporate' => ['registration', 'act', 'agreement', 'dividend'],
         'cases' => ['case', 'risk'],
         'rules' => ['rule', 'change'],
     ];

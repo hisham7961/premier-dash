@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Rules;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
@@ -172,7 +173,7 @@ final class RuleOutcome
      * @var list<string>
      */
     public const COSTS = [
-        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'operating', 'administrative', 'legal_and_compliance', 'selling_and_marketing', 'payroll', 'hosting_and_software',
         'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
@@ -304,6 +305,11 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // At which exchange rate a figure of books kept in another currency is brought into the
+            // limit's own, and for which day where the law names one. Left out, the two are not
+            // compared: a limit is passed at one day's rate and not at another's.
+            'conversion_basis' => ['limit_conversion', false],
+            'conversion_day' => ['date', false],
             // Which tax it is a limit of, so that a business near two of them is told which is which.
             // Read off the rule's own name where it is left out.
             'tax' => ['tax_type', false],
@@ -610,6 +616,8 @@ final class RuleOutcome
             'price_treatment' => in_array($value, RateTerms::PRICE_TREATMENTS, true) ? [] : $wrong,
             'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
             'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
+            'limit_conversion' => in_array($value, LimitCurrency::CONVERSIONS, true) ? [] : $wrong,
+            'date' => RuleInputs::problemsWithValue(RuleInputs::DATE, $value, $field),
             'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
             'form_code' => is_string($value) && preg_match(self::FORM_CODE, $value) === 1 ? [] : $wrong,
             'duty_event' => in_array($value, DutyEvent::ALL, true) ? [] : $wrong,
@@ -641,6 +649,19 @@ final class RuleOutcome
             // Two hundred sales and two hundred dollars are different limits, and no figure could be
             // held against one written in the other's unit.
             $problems[] = 'the_unit_is_not_what_is_measured:registration_threshold';
+        }
+
+        if ($kind === self::REGISTRATION_THRESHOLD) {
+            $namesADay = in_array($outcome['conversion_basis'] ?? null, LimitCurrency::OF_A_NAMED_DAY, true);
+
+            // Either without the other is half an exchange rate.
+            if ($has('conversion_day') !== $namesADay) {
+                $problems[] = ($namesADay ? 'a_named_day_needs_its_date' : 'a_date_is_for_a_named_day').':registration_threshold';
+            }
+
+            if ($has('conversion_basis') && ($outcome['unit'] ?? null) === 'count') {
+                $problems[] = 'a_number_has_no_exchange_rate:registration_threshold';
+            }
         }
 
         if ($kind === self::PENALTY && ! $has('amount') && ! $has('rate')) {

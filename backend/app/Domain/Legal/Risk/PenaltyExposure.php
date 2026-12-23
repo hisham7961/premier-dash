@@ -209,6 +209,37 @@ final class PenaltyExposure
     }
 
     /**
+     * What the two totals are added up from, for one legal entity and one period.
+     *
+     * One entry for each penalty that counts, with its bounds, the day it is dated on and the risks
+     * it came from. Several risks stand behind one entry where only one of their penalties can apply
+     * and nobody has decided which. Without a currency to state a total in there is no total, and so
+     * nothing it is made of.
+     *
+     * Whoever asks has to have settled first that the reader may see the amounts.
+     *
+     * @return array{potential: list<array<string, mixed>>, imposed: list<array<string, mixed>>}
+     */
+    public function counted(LegalEntity $entity, string $from, string $to, ?int $jurisdictionId = null): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+
+        if ($currency === null) {
+            return ['potential' => [], 'imposed' => []];
+        }
+
+        $this->ratesOf = EntityBooks::ratesOf($companies, $currency);
+        $resolved = $this->resolveExclusivity(
+            $this->risks($entity, $from, $to, $jurisdictionId)->reject(static fn (LegalRisk $r): bool => $r->isProposal() || $r->isClosed()),
+            $currency,
+            new RiskDisclosure(exposure: false, parties: false),
+        );
+
+        return ['potential' => $resolved['potential'], 'imposed' => $resolved['imposed']];
+    }
+
+    /**
      * The exposure month by month, as a series a forecaster can read — R21.21.
      *
      * Returns the bucket-to-amount map and the rule versions the amounts rest on, and nothing else:

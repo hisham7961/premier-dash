@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../widgets/page_certainty.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'document_acts.dart';
@@ -218,13 +219,15 @@ class PaperFile extends PaperPart {
     final same = rowsOf(paper['same_file_as']);
     // A file the malware scan holds is what the note at the top of the page is about.
     final shut = isShut(paper);
+    final recognition = mapOrNull(file?['recognition']);
     final sentences = file == null
         ? [w('about.none')]
         : [
-            if (file!['readable'] == true) '${file!['sentence']}',
+            // Words that came out of a picture are announced at the top of the page.
+            if (file!['readable'] == true && recognition == null) '${file!['sentence']}',
             if (file!['readable'] == true && listOf(paper['values']).isEmpty) w('values.none'),
+            for (final remark in listOf(file!['remarks'])) '$remark',
             if (!shut) ?mapOrNull(file!['scan'])?['sentence'] as String?,
-            if (reading?['truncated'] == true) w('about.cut'),
           ];
 
     return (
@@ -261,6 +264,7 @@ class PaperFile extends PaperPart {
           if (paper['encrypted_at_rest'] case final bool sealed)
             Fact(w('about.storage'), w(sealed ? 'about.sealed' : 'about.unsealed')),
           if (paper['sha256'] case final String sum) _Fingerprint(strings, sum),
+          if (recognition != null) PageCertainty(recognition),
         ],
         if (same.isNotEmpty) ...[
           const SizedBox(height: 6),

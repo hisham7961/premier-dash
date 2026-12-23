@@ -53,6 +53,9 @@ final class ExpenseCategory
 
     public const ADMINISTRATIVE = 'administrative';
 
+    /** What the legal centre keeps a budget for. Its estimates are on the legal register, never here. */
+    public const LEGAL_AND_COMPLIANCE = 'legal_and_compliance';
+
     public const SELLING_AND_MARKETING = 'selling_and_marketing';
 
     public const PAYROLL = 'payroll';
@@ -92,8 +95,15 @@ final class ExpenseCategory
                 'label' => 'Administrative expenses',
                 'label_ar' => 'مصروفات إدارية',
                 'permission' => null,
-                'description' => 'General administration — professional fees, office costs, insurance.',
-                'description_ar' => 'الإدارة العامة من أتعاب مهنية وتكاليف مكتبية وتأمين.',
+                'description' => 'General administration — professional fees, office costs, insurance. What lawyers, courts and authorities cost has a kind of its own.',
+                'description_ar' => 'الإدارة العامة من أتعاب مهنية وتكاليف مكتبية وتأمين. ولما يُدفع للمحامين والمحاكم والجهات الرسمية تصنيف خاص به.',
+            ],
+            self::LEGAL_AND_COMPLIANCE => [
+                'label' => 'Legal and compliance costs',
+                'label_ar' => 'التكاليف القانونية وتكاليف الامتثال',
+                'permission' => null,
+                'description' => 'Lawyers and advisers, courts, filing and renewal fees, translation and certification, and fines.',
+                'description_ar' => 'أتعاب المحامين والمستشارين، ورسوم المحاكم، ورسوم التقديم والتجديد، والترجمة والتصديق، والغرامات.',
             ],
             self::SELLING_AND_MARKETING => [
                 'label' => 'Selling and marketing',
@@ -190,6 +200,12 @@ final class ExpenseCategory
             self::DIRECT_COSTS => AccountingEntryLine::COGS_TYPES,
             self::DEPRECIATION => ['expense_depreciation'],
         ];
+    }
+
+    /** Whether only an owner can say which accounts are of this kind. */
+    public static function isGivenByHand(string $category): bool
+    {
+        return $category !== self::OTHER && ! array_key_exists($category, self::discoverable());
     }
 
     /** The extra permission a category needs, if any. */

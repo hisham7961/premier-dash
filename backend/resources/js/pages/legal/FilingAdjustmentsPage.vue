@@ -136,7 +136,7 @@ function record(direction, rule = null) {
                 key: 'rule', type: 'choice', label: t('legal.filing.adjustments.rule'), placeholder: t('legal.filing.adjustments.ruleUnknown'),
                 options: rules.map((one, index) => ({ value: String(index), label: called(one) })), start: rule === null ? undefined : String(rules.indexOf(rule)),
             }]),
-            { key: 'amount', type: 'number', label: t('app.inCurrency', { label: t('legal.filing.adjustments.amount'), currency: book.value.currency }), hint: t('legal.filing.adjustments.amountHint') },
+            { key: 'amount', type: 'number', label: book.value.currency ? t('app.inCurrency', { label: t('legal.filing.adjustments.amount'), currency: book.value.currency }) : t('legal.filing.adjustments.amount'), hint: t('legal.filing.adjustments.amountHint') },
             { key: 'basis', type: 'long', label: t('legal.filing.adjustments.basis'), hint: t('legal.filing.adjustments.basisHint'), required: true },
         ],
         said: t('legal.filing.adjustments.recorded'),

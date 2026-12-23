@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
@@ -16,6 +17,7 @@ use App\Domain\Legal\Modules\WrittenAmount;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalCostBudget;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -111,6 +113,18 @@ class LegalCostController extends Controller
                 'horizon_months' => $horizon,
                 'separation_note' => __('legal.costs_are_never_one_number'),
             ],
+        ]);
+    }
+
+    /** What the year was meant to cost, what the books say it cost so far, and what is still to be paid. */
+    public function budget(Request $request, LegalEntity $entity, LegalCostBudget $budget): JsonResponse
+    {
+        $thisYear = BusinessTime::today()->year;
+        $asked = $request->validate(['year' => ['sometimes', 'integer', 'min:2000', 'max:2100']]);
+
+        return response()->json([
+            'data' => $budget->of($entity, (int) ($asked['year'] ?? $thisYear), $this->reader($request)),
+            'meta' => ['years' => [$thisYear - 1, $thisYear, $thisYear + 1]],
         ]);
     }
 

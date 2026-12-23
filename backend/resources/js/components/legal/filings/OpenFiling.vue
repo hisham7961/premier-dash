@@ -14,6 +14,7 @@ import { useAct } from '../../../composables/useAct.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { versionName } from '../../../lib/filings.js';
 import { formatDate, formatList } from '../../../lib/format.js';
+import { bookKey, OWN_BOOKS } from '../../../lib/legalEntities.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -35,7 +36,9 @@ const only = (rows) => (rows.length === 1 ? String(rows[0].id) : '');
 const owed = computed(() => props.options.obligations.filter(({ filings }) => filings.length < Math.max(1, props.options.books.length)));
 const duty = computed(() => find(owed.value, chosen.obligation));
 const authorities = computed(() => duty.value?.authorities ?? []);
-const books = computed(() => props.options.books.filter(({ id }) => !(duty.value?.filings ?? []).some((filing) => filing.company_id === id)));
+const books = computed(() => props.options.books
+    .filter(({ id }) => !(duty.value?.filings ?? []).some((filing) => filing.company_id === id))
+    .map((row) => ({ ...row, id: bookKey(row.id) })));
 const forms = computed(() => find(authorities.value, chosen.authority)?.forms ?? []);
 
 const asOptions = (rows, label) => rows.map((row) => ({ value: String(row.id), label: label(row) }));
@@ -71,7 +74,7 @@ async function send() {
         made.value = await api.open({
             legal_obligation_id: Number(chosen.obligation),
             authority_id: Number(chosen.authority),
-            company_id: Number(chosen.book),
+            company_id: chosen.book === OWN_BOOKS ? null : Number(chosen.book),
             ...(chosen.form ? { form_definition_id: Number(chosen.form) } : {}),
             ...(needsDays.value ? { period_from: chosen.from, period_to: chosen.to } : {}),
         });
@@ -91,7 +94,7 @@ async function send() {
     </UiField>
     <p v-else-if="duty && authorities.length === 0" class="note">{{ t('legal.filing.open.noAuthority') }}</p>
     <UiField v-if="books.length > 1" :label="t('legal.filing.open.books')" for-id="filing-books" required>
-      <UiSelect id="filing-books" v-model="chosen.book" :options="asOptions(books, (row) => row.name)" :placeholder="t('legal.frame.choose')" />
+      <UiSelect id="filing-books" v-model="chosen.book" :options="asOptions(books, (row) => named(row, 'name'))" :placeholder="t('legal.frame.choose')" />
     </UiField>
     <UiField v-if="forms.length > 1" :label="t('legal.filing.form')" for-id="filing-form">
       <UiSelect id="filing-form" v-model="chosen.form" :options="asOptions(forms, (row) => versionName(row, { t, locale }))" :placeholder="t('legal.filing.open.noForm')" />

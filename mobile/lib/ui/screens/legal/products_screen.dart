@@ -24,10 +24,12 @@ import 'compliance_pieces.dart' show FirstFew, RowsCard, StateChip;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
+import 'paper_pieces.dart' show SaidText;
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_makers_screen.dart';
 import 'product_markets_screen.dart';
+import 'product_trade.dart';
 import 'products_first.dart';
 
 class ProductsScreen extends StatelessWidget {
@@ -247,9 +249,11 @@ class _EveryProduct extends StatelessWidget {
               'shown': formats.count(shown),
               'total': formats.count(total),
             }),
+          ...salesNotes(strings, formats, meta['sales']),
         ];
       },
       row: (row, meta) {
+        final sold = soldWithoutLine(strings, row['sold_without']);
         final held = [
           for (final square in rowsOf(row['markets']))
             if (square['state'] != 'not_recorded') square,
@@ -275,6 +279,7 @@ class _EveryProduct extends StatelessWidget {
                 standingSignal(square['state']),
               ),
           ],
+          children: [if (sold != null) SaidText((text: sold, tone: Urgency.warning))],
           onTap: () => openAndReturn(
             context,
             ProductMarketsScreen(auth: auth, filters: filters, id: idOf(row['id'])),

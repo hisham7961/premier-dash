@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
+use App\Domain\Support\WhoseBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * One of the two and never both. A missing company is never written as the number nought here: that is
  * a company nobody holds, and a query for it finds nothing without saying so.
  */
-final readonly class Book
+final readonly class Book implements WhoseBooks
 {
     private function __construct(public ?int $companyId, public ?int $entityId) {}
 

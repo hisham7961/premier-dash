@@ -13,6 +13,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Modules\Sanctions\ListedParties;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Tax\RegistrationDisclosure;
@@ -50,6 +51,7 @@ final readonly class EntityRecords
         private DocumentDisclosure $papers,
         private RegistrationDisclosure $taxes,
         private array $held,
+        private ListedParties $listed = new ListedParties,
     ) {}
 
     public static function for(?User $reader): self
@@ -119,6 +121,10 @@ final readonly class EntityRecords
             'withdrawn_at' => $fact->withdrawn_at?->toIso8601String(),
             'closing_note' => $masked ? null : $fact->closing_note,
             'closing_note_masked' => $masked && $written($fact->closing_note),
+            // Somebody confirmed that this party is on a sanctions list. Said only beside its name.
+            'listed' => $fact->isSensitive() && ! $masked
+                ? $this->listed->markOf((int) $fact->legal_entity_id, $fact->value['name'] ?? $fact->value['bank_name'] ?? null)
+                : null,
         ];
     }
 

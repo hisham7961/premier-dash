@@ -20,6 +20,7 @@ import UiButton from '../../components/UiButton.vue';
 import { admin, closing as api } from '../../api/endpoints.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { personOption } from '../../lib/closing.js';
+import { OWN_BOOKS } from '../../lib/legalEntities.js';
 import { today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isOver, useCompanyGrants } from '../../composables/useCompanyGrants.js';
@@ -41,10 +42,13 @@ const dialog = useDialog(() => list.load());
 /* ── Whether there are enough ──────────────────────────────────────────────────────────── */
 
 const companies = computed(() => answer.value.companies);
+/** With those of a company that is not on Odoo, which the permission given for one company does not reach. */
+const own = computed(() => (answer.value.own_books ?? []).map((row) => ({ ...row, id: `${OWN_BOOKS} ${row.id}`, name: inLocale(row, 'name', locale.value) })));
+const books = computed(() => [...companies.value, ...own.value]);
 const isShort = ({ approvers }) => approvers < meta.value.approvers_of_a_sensitive_decision;
-const short = computed(() => companies.value.filter(isShort));
+const short = computed(() => books.value.filter(isShort));
 const enough = computed(() => {
-    if (companies.value.length === 1) return tn('legal.closing.people.count', companies.value[0].approvers);
+    if (books.value.length === 1) return tn('legal.closing.people.count', books.value[0].approvers);
 
     return short.value.length > 0 ? tn('legal.closing.people.short', short.value.length) : word('enough');
 });
@@ -100,12 +104,12 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
 
     <ClosingTabs />
     <ResourceState :resource="list" :rows="6">
-      <NothingYet v-if="companies.length === 0" :text="word('noCompany')" />
+      <NothingYet v-if="books.length === 0" :text="word('noCompany')" />
       <template v-else>
         <StandingLead :label="word('lead')" :standing="enough" :tone="short.length > 0 ? 'warning' : 'neutral'" :why="word('needs')" />
 
         <PageSection :title="word('byCompany')" framed>
-          <DataTable :columns="columns" :rows="companies">
+          <DataTable :columns="columns" :rows="books">
             <template #cell-name="{ row }"><bdi class="company">{{ row.name }}</bdi></template>
             <template v-for="part in PARTS" :key="part" #[`cell-${part}`]="{ row }">
               <span class="cell">
@@ -117,7 +121,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
           </DataTable>
         </PageSection>
 
-        <PageSection :title="word('given')" :subtitle="word('givenNote')">
+        <PageSection :title="word('given')" :subtitle="own.length > 0 ? `${word('givenNote')} ${word('notToOwn')}` : word('givenNote')">
           <NothingYet v-if="given.length === 0" :text="word('nothingGiven')" />
           <RowList v-else :rows="given">
             <template #acts="{ row: { grant } }">

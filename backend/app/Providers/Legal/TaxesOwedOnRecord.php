@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 
@@ -21,11 +21,11 @@ final readonly class TaxesOwedOnRecord implements TaxesOwed
         $entity->loadMissing('jurisdiction');
         $out = [];
 
-        foreach (Company::query()->whereKey($this->books->of($entity))->orderBy('id')->get() as $book) {
+        foreach ($this->books->withWhatWasKept($entity) as $book) {
             foreach ($this->balances->of($entity, $book, $from, $to, $reader) as $row) {
                 $out[] = [
                     'book' => $book->displayName(),
-                    'book_id' => (int) $book->id,
+                    'book_id' => Book::of($book)->companyId,
                     'tax' => $row['tax'],
                     'label' => $row['label'],
                     'label_ar' => $row['label_ar'],

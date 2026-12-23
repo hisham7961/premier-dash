@@ -37,11 +37,11 @@ final readonly class WorkKinds
     /** @return array<string, array<string, mixed>> */
     public function kinds(User $reader): array
     {
-        $parties = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($reader);
         $live = "'".implode("', '", Task::LIVE)."'";
 
         return [
-            // Some work says in its title whom it is about. Those words cost what the parties cost.
+            // Some work says in its title whom it is about. Those words cost what they cost on that record.
             'legal_task' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/inbox',
@@ -51,7 +51,7 @@ final readonly class WorkKinds
                 'order' => 'asc',
                 'query' => static fn (string $like): Builder => Task::query()
                     ->where('title', 'ilike', $like)
-                    ->when(! $parties, static fn (Builder $q): Builder => $q->whereNotIn('kind', Task::NAMES_PARTIES))
+                    ->whereNotIn('kind', $kept)
                     ->withSubjectNamed()
                     ->with('assignee:id,name'),
                 'present' => function ($rows) use ($reader): array {
@@ -71,25 +71,25 @@ final readonly class WorkKinds
             ],
             'legal_closing' => [
                 'part' => CapabilityRegister::CLOSING,
-                'of' => PartsInSearch::COMPANY,
+                'of' => PartsInSearch::BOOKS,
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/closing',
                 'recency' => 'period_end',
                 'order' => 'desc',
                 // Its label is a code, FY2026-03, which is on the files made from it.
                 'query' => static fn (string $like): Builder => ClosingPeriod::query()
-                    ->with('company:id,name')
+                    ->with(['company:id,name', 'legalEntity:id,name,name_ar,short_name'])
                     ->where(static fn (Builder $q): Builder => $q
                         ->where('label', 'ilike', $like)
                         ->orWhereIn('id', self::ofAPeriod(ClosingPeriod::query(), 'period_start', 'period_end', $like))),
                 'present' => static fn ($rows): array => $rows->map(static fn (ClosingPeriod $period): array => SearchHit::of(
                     $period,
                     PeriodName::of($period, app()->getLocale() === 'ar' ? 'ar' : 'en'),
-                    [$period->company?->name],
+                    [$period->company === null ? $period->legalEntity?->displayName(app()->getLocale()) : $period->company->name],
                     $period->period_end?->toDateString(),
                     $period->status,
-                    null,
-                    (int) $period->company_id,
+                    $period->book()->entityId,
+                    $period->book()->companyId,
                 ))->all(),
             ],
             'legal_audit_period' => [

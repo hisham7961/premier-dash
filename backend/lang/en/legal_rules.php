@@ -121,6 +121,12 @@ return [
         'put_out' => 'Published',
     ],
 
+    // Why a step stands open on something that is in force, or was.
+    'not_asked_then' => [
+        'compared' => 'Not all of them have been compared.',
+        'tested' => 'No case is written for it.',
+    ],
+
     'next' => [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
@@ -151,6 +157,17 @@ return [
         'human' => 'Written by a person',
         'ai_proposed' => 'Proposed by a model',
         'imported' => 'Came in from a file',
+    ],
+
+    // After a version's name and its days: how far the texts it rests on were checked.
+    'texts' => [
+        'human_verified' => 'its texts compared with the original',
+        'machine_checked' => 'its texts compared by a machine and by no person',
+        'no_official_place' => 'resting on a text compared with an original nobody named',
+        'unverified' => 'resting on a text nobody compared with the original',
+        'unknown' => 'resting on a text of unknown origin',
+        'disputed' => 'resting on a text somebody disputes',
+        'no_longer_stands' => 'resting on a text that no longer stands',
     ],
 
     // The kinds of answer a question may have.
@@ -331,6 +348,7 @@ return [
         'price_treatment' => 'Prices are stated',
         'tax_currency' => 'Currency of the tax',
         'conversion_basis' => 'Exchange rate used',
+        'conversion_day' => 'Day of that rate',
         'full' => 'Releases from all of it',
         'treatment' => 'Treated as',
         'anchor' => 'Counted from',
@@ -383,6 +401,8 @@ return [
         'form_code' => 'Small letters, digits and underscores, such as "llc". It stays the same from one version to the next.',
         'called' => 'As a reader should see it.',
         'dated_by' => 'The key of a rule in this same pack.',
+        'limit_conversion' => 'For books kept in another currency than the limit. Leave it out where the text says nothing of it: the two are then not compared.',
+        'conversion_day' => 'The day the text names, such as the day the law was passed.',
         'names' => 'As the text writes it. Leave it out where the text speaks of all of them.',
         'authority' => 'As the text names it. Leave it out where the text names none.',
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
@@ -453,6 +473,7 @@ return [
     'cost_kind' => [
         'operating' => 'Running the business',
         'administrative' => 'Administration',
+        'legal_and_compliance' => 'Lawyers, courts and official fees',
         'selling_and_marketing' => 'Selling and marketing',
         'payroll' => 'Salaries',
         'hosting_and_software' => 'Hosting and software',
@@ -530,7 +551,10 @@ return [
     'conversion' => [
         'transaction_date' => 'The rate on the day of the transaction',
         'period_end' => 'The rate on the last day of the period',
-        'authority_published' => 'The rate the authority publishes',
+        'authority_published' => 'The rate the authority publishes for the day of the transaction',
+        'authority_period_end' => 'The rate the authority publishes for the last day of the period',
+        'named_day' => 'The rate on a day the law names',
+        'authority_named_day' => 'The rate the authority publishes for a day the law names',
     ],
     'relief' => [
         'zero_rated' => 'Taxed at zero',
@@ -567,6 +591,8 @@ return [
         'serious_product_report' => 'It follows from a report of :day about serious harm from a product.',
         'product_recall' => 'It follows from a case of :day to take a product back.',
         'product_correction' => 'It follows from a case of :day to put a product right where it is.',
+        'limit_passed' => 'It follows from this limit being passed on :day, which is where the documents add up to it.',
+        'limit_passed_by' => 'It follows from this limit being passed on :day or before. What is on record does not show the day itself.',
     ],
     'doubt' => [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
@@ -588,6 +614,7 @@ return [
         'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
         'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
         'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'where_it_sells_is_not_fully_known' => 'Where the entity sells is not fully known from its books, so a rule of another place about selling there may not have been put to it.',
         'the_place_is_switched_off' => 'A place the entity answers to is switched off, so its rules were not put to it and bring no new duty.',
         'facts_of_then_are_missing' => 'What “:rule” asks about is not on record for some earlier periods, so nobody can say whether it applied then.',
         'its_periods_are_days' => '“:rule” asks for something every day. Earlier days are not listed one by one.',
@@ -965,6 +992,9 @@ return [
         'not_a_part_of_what_is_traded' => 'Choose from the list what part of it the rule asks about.',
         'the_category_is_not_named' => 'Name the category of products, as Odoo names it.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
+        'a_named_day_needs_its_date' => 'Give the day whose exchange rate the law names.',
+        'a_date_is_for_a_named_day' => 'A day goes with an exchange rate the law fixes for one day. Choose one of those, or leave the day out.',
+        'a_number_has_no_exchange_rate' => 'A number of sales is in no currency, so no exchange rate goes with it.',
         'the_unit_is_not_what_is_measured' => 'A limit on how many sales there are is a number, and a limit on what they come to is an amount in a currency.',
         'the_law_is_of_no_state' => 'This law is of no state, so what is sold to its own state cannot be measured. Choose another figure.',
         'the_law_is_of_no_country' => 'This law is of no single country, so what is sold to its own country cannot be measured. Choose another figure.',

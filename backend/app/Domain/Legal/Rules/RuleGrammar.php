@@ -8,6 +8,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Derived\PartOfTrade;
 use App\Domain\Legal\Derived\StateInTheBooks;
@@ -66,7 +67,8 @@ final class RuleGrammar
             'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
             'wheres' => RuleWords::offered('entity_where_asked', EntityAttribute::WHERES),
             'forms' => array_map(static fn (array $form): array => [
-                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'], 'country' => $form['country'],
+                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'],
+                'country' => $form['country'], 'is_invented' => $form['is_invented'],
             ], FormsOfCompany::onFile()),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),
@@ -106,9 +108,9 @@ final class RuleGrammar
                 continue;
             }
 
-            $hint = trans()->has('legal_rules.field_hint.'.($type === 'form_code' ? 'form_code' : $field), 'en')
-                ? RuleWords::say('field_hint.'.($type === 'form_code' ? 'form_code' : $field))
-                : null;
+            // A few are hinted at by what they hold, because the same word is asked for in another kind of rule.
+            $about = in_array($type, ['form_code', 'limit_conversion'], true) ? $type : $field;
+            $hint = trans()->has('legal_rules.field_hint.'.$about, 'en') ? RuleWords::say('field_hint.'.$about) : null;
 
             $fields[] = [
                 'field' => $field,
@@ -149,7 +151,7 @@ final class RuleGrammar
         ];
     }
 
-    /** @return array<string, list<array{code: string, en: string, ar: string}>> by the type of a field */
+    /** @return array<string, list<array<string, mixed>>> each with its `code` and its words, by the type of a field */
     private static function lists(): array
     {
         static $lists = [];
@@ -168,6 +170,10 @@ final class RuleGrammar
             'cross_border_question' => RuleWords::offered('cross_border_question', CrossBorderVocabulary::QUESTIONS),
             'price_treatment' => RuleWords::offered('price_treatment', RateTerms::PRICE_TREATMENTS),
             'conversion_basis' => RuleWords::offered('conversion', RateTerms::CONVERSIONS),
+            // Which of them need the day beside them, so that a form asks for it with those and no other.
+            'limit_conversion' => array_map(static fn (array $one): array => [
+                ...$one, 'names_a_day' => in_array($one['code'], LimitCurrency::OF_A_NAMED_DAY, true),
+            ], RuleWords::offered('conversion', LimitCurrency::CONVERSIONS)),
             'relief_treatment' => RuleWords::offered('relief', TaxRelief::TREATMENTS),
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),

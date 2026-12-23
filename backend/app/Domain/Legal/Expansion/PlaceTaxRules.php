@@ -120,11 +120,12 @@ final class PlaceTaxRules
      * The versions some published lines came from, with the texts each one cites.
      *
      * @param  list<int>  $ruleVersionIds
+     * @param  list<string>  $with  what else a caller names of them
      * @return array<int, LegalRuleVersion>
      */
-    public static function versions(array $ruleVersionIds): array
+    public static function versions(array $ruleVersionIds, array $with = []): array
     {
-        return LegalRuleVersion::query()->with('sourceVersions')->whereIn('id', array_unique($ruleVersionIds))->get()->keyBy('id')->all();
+        return LegalRuleVersion::query()->with(['sourceVersions', ...$with])->whereIn('id', array_unique($ruleVersionIds))->get()->keyBy('id')->all();
     }
 
     /**

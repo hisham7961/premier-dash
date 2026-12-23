@@ -6,8 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
-import { estimate, money, unavailable } from '../../testing/legal.mjs';
-import { inOrder, times, visit, written } from '../../testing/visit.mjs';
+import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
+import { inOrder, offers, times, visit, written } from '../../testing/visit.mjs';
 
 /** The button of the form that is open. The page behind it may have one that says the same. */
 async function press(page, label) {
@@ -104,8 +104,21 @@ const bank = step('bank_and_cash_reconciled', 'Bank and cash accounts are reconc
 const bills = step('supplier_documents_entered', 'Supplier bills are entered', { complete: true, completed_by: 'Example accountant', completed_at: '2026-12-12T06:00:00Z', evidence_reference: 'Folder 11' });
 
 const asked = (over = {}) => ({
-    id: 5, subject: 'Statement of the bank', subject_ar: 'كشف حساب البنك', affects: 'The closing balance', affects_ar: 'رصيد الإقفال', requested_from: 'Example Bank',
-    due_on: '2026-01-10', status: 'open', blocking: true, answered_by: null, answered_at: null, answer: null, ...over,
+    id: 5, subject: 'Statement of the bank', subject_ar: 'كشف حساب البنك', affects: 'The closing balance', affects_ar: 'رصيد الإقفال', requested_from: 'Example Bank', asked_of: null,
+    due_on: '2026-01-10', status: 'open', blocking: true, answered_by: null, answered_at: null, answer: null, work: null, may_answer: true, may_withdraw: true, why_not: null, ...over,
+});
+
+/** The same as a piece of work on somebody's list. */
+const work = (over = {}) => ({
+    id: 81, what: { code: 'closing_information', en: 'Information a closing waits for', ar: 'معلومة ينتظرها إقفال' }, title: { en: 'Statement of the bank', ar: 'كشف حساب البنك' }, is_title_withheld: false, detail: null,
+    state: { code: 'open', en: 'Not started', ar: 'لم يبدأ' }, stopped_because: null, holder: 'Example colleague', asked_by: 'Example accountant', asked_at: '2026-12-11T06:00:00Z', target_on: null,
+    done_by: null, done_at: null, done_note: null, hand_on: null, ...over,
+});
+
+/** What an adviser from outside asked for, which this period waits for. */
+const advice = (over = {}) => ({
+    id: 21, title: 'Lease of the warehouse', is_title_withheld: false, asked_by: 'Lantern Adviser', asked_at: '2026-12-11T06:00:00Z', needed_on: '2099-01-20', state: 'open',
+    state_said: { en: 'Waiting for an answer', ar: 'بانتظار الرد' }, answered_by: null, answered_at: null, work: work({ id: 82, holder: 'Example manager' }), link: '/legal/advisors/1/engagements/4', may_untie: false, ...over,
 });
 
 const clean = (key, label) => ({ key, label, label_ar: `${label} (ع)`, method: `How ${key} is checked.`, method_ar: `كيف يُفحص ${key}.`, status: 'clean', examined: 57, affected: 0, amount: null, currency: null, decimals: null, evidence: [], evidence_capped: false, finding_digest: null, explanation: null, explained_before: null });
@@ -139,6 +152,7 @@ const whole = (one, { readiness = {}, may = {}, waiting = null } = {}) => ({
         may: { work: true, steps: ['bank_and_cash_reconciled', 'supplier_documents_entered'], request_review: false, request_approval: false, ask_exception: false, reopen: false, take_back: [], ...may },
         readiness: {
             state: 'blocked', holding_the_close: [], accepted_as_missing: [], exceptions: [], noticed_since_approval: [], checklist: { items: [bank, bills], retired: [] }, missing_data: [], reconciliation: ledger(),
+            adviser_requests: [], adviser_requests_to_tie: [],
             approval: { standing: null, invalidated: false, chain: [], reviewer: null }, disclaimer: DISCLAIMER, ...readiness,
         },
     },
@@ -153,7 +167,7 @@ const held = {
         hold('checklist_item_outstanding', 'bank_and_cash_reconciled', 'Nobody has recorded this step.'),
         hold('missing_data_unanswered', '5', 'An answer is missing.'),
     ],
-    missing_data: [asked(), asked({ id: 6, subject: 'Rent agreement', subject_ar: 'عقد الإيجار', status: 'answered', answer: 'Paid in arrears.', answered_by: 'Example accountant', answered_at: '2026-12-15T06:00:00Z' })],
+    missing_data: [asked(), asked({ id: 6, subject: 'Rent agreement', subject_ar: 'عقد الإيجار', status: 'answered', answer: 'Paid in arrears.', answered_by: 'Example accountant', answered_at: '2026-12-15T06:00:00Z', may_answer: false, may_withdraw: false })],
 };
 
 test('a period says how it stands and what holds it: the books, a step, somebody who has not answered', async () => {
@@ -188,19 +202,99 @@ test('a step is recorded and taken back by whoever may do that step, and by nobo
     });
 });
 
+/** What is asked for, in both languages, in the form that is open. */
+async function sayWhat(page) {
+    await page.fill('What is missing (In English)', 'A statement');
+    await page.fill('What is missing (In Arabic)', 'كشف');
+    await page.fill('What it is needed for (In English)', 'The balance');
+    await page.fill('What it is needed for (In Arabic)', 'الرصيد');
+}
+
 test('information is asked for in both languages, and holds the close unless it may be done without', async () => {
-    await visit('/legal/closing/11', { [at]: whole(november), [`POST ${at}/missing-data`]: { data: {} } }, {}, async (page) => {
+    await visit('/legal/closing/11', { [at]: whole(november), [`${at}/missing-data/people`]: { data: [] }, [`POST ${at}/missing-data`]: { data: {} } }, {}, async (page) => {
         await page.click('Ask for something');
-        await page.fill('What is missing (In English)', 'A statement');
-        await page.fill('What is missing (In Arabic)', 'كشف');
-        await page.fill('What it is needed for (In English)', 'The balance');
-        await page.fill('What it is needed for (In Arabic)', 'الرصيد');
+        assert.ok(!page.text().includes('Ask a colleague'), 'there is nobody it could be asked of here');
+        await sayWhat(page);
         await press(page, 'Add to the list');
 
         assert.deepEqual(written(page), [[`POST ${at}/missing-data`, {
             subject: 'A statement', subject_ar: 'كشف', affects: 'The balance', affects_ar: 'الرصيد', blocking: true,
         }]]);
     });
+});
+
+test('a colleague is asked by name, and a bank is not asked for the same thing as well', async () => {
+    const people = { data: [{ id: 2, name: 'Example colleague', sign_in: 'first@example.test' }, { id: 3, name: 'Example colleague', sign_in: 'second@example.test' }] };
+
+    await visit('/legal/closing/11', { [at]: whole(november), [`${at}/missing-data/people`]: people, [`POST ${at}/missing-data`]: { data: {} } }, {}, async (page) => {
+        await page.click('Ask for something');
+        inOrder(page.text(), 'Ask a colleague', 'Example colleague (second@example.test)', 'Or who else has it');
+        await page.fill('Ask a colleague', 3);
+        assert.ok(!page.text().includes('Or who else has it'), 'one question is asked of one of them');
+        await sayWhat(page);
+        await page.fill('Needed by', '2099-01-10');
+        await press(page, 'Add to the list');
+
+        assert.deepEqual(written(page), [[`POST ${at}/missing-data`, {
+            subject: 'A statement', subject_ar: 'كشف', affects: 'The balance', affects_ar: 'الرصيد', asked_of: 3, due_on: '2099-01-10', blocking: true,
+        }]]);
+    });
+});
+
+test('whoever was asked answers for themselves, knowing what it gives up, and is offered nothing else', async () => {
+    const theirs = asked({ requested_from: null, asked_of: 'Test reader', work: work({ holder: 'Test reader' }), may_withdraw: false });
+    const seen = (row) => {
+        const one = whole(november, { readiness: { missing_data: [row] }, may: { work: false, steps: [] } });
+        one.data.steps = PARTS.map((each) => ({ ...each, why_not: null }));
+
+        return { [at]: one, 'POST /legal/closing/missing-data/5': { data: {} } };
+    };
+
+    await visit('/legal/closing/11', seen(theirs), { permissions: ['legal.view'] }, async (page) => {
+        inOrder(page.text(), 'Statement of the bank', 'Asked of Test reader', 'Holds the close');
+        assert.deepEqual(offers(page, 'Answer', 'Record the answer', 'No longer needed', 'Give to somebody else', 'Ask for something'), ['Answer']);
+        await page.click('Answer');
+        assert.match(page.text(), /Whoever answers has worked on the period, so you can then neither review nor approve it\./);
+        await page.fill('The answer', 'It is in folder 12.');
+        await press(page, 'Answer');
+        assert.deepEqual(written(page), [['POST /legal/closing/missing-data/5', { status: 'answered', answer: 'It is in folder 12.' }]]);
+    });
+
+    const why = { code: 'you_are_to_review_it', en: 'You are named as the reviewer of this period, so the work on it is somebody else\'s.', ar: 'أنت المراجع المعيّن لهذه الفترة، فالعمل عليها لشخص غيرك.' };
+    await visit('/legal/closing/11', seen({ ...theirs, may_answer: false, why_not: why }), { permissions: ['legal.view'] }, (page) => {
+        assert.ok(page.text().includes(why.en), 'they have it, and are told why they cannot answer');
+        assert.deepEqual(offers(page, 'Answer'), []);
+    });
+});
+
+test('what an adviser asked for holds the period, and is answered where it was asked', async () => {
+    const readiness = {
+        holding_the_close: [hold('adviser_request_unanswered', 'request:21', 'What Lantern Adviser asked for has not been answered.')],
+        adviser_requests: [
+            advice(),
+            advice({ id: 22, title: null, is_title_withheld: true, asked_by: 'Birch Adviser', work: null, link: null, may_untie: true }),
+            advice({ id: 23, title: 'Letter of the bank', state: 'answered', state_said: { en: 'Answered', ar: 'تم الرد' }, answered_by: 'Example manager', answered_at: '2026-12-14T06:00:00Z', work: null }),
+        ],
+        adviser_requests_to_tie: [{ id: 24, title: 'Agreement of a loan', is_title_withheld: false, asked_by: 'Lantern Adviser', asked_at: '2026-12-12T06:00:00Z', needed_on: null }],
+    };
+    const answers = { [at]: whole(november, { readiness }), [`DELETE ${at}/adviser-requests/22`]: { data: {} }, [`PUT ${at}/adviser-requests/24`]: { data: {} } };
+
+    await visit('/legal/closing/11', answers, {}, async (page) => {
+        inOrder(page.text(), 'What advisers asked for', 'The period is not approved before these are answered.',
+            'Lease of the warehouse', 'Asked by Lantern Adviser on Dec 11, 2026', 'Needed by Jan 20, 2099', 'Example manager', 'Holds the close',
+            'A request of Birch Adviser', 'What it says is shown to whoever may see who is named in the legal centre.', 'Letter of the bank', 'Answered by Example manager on Dec 14, 2026');
+        assert.equal(times(page.text(), 'What Lantern Adviser asked for has not been answered.'), 0, 'it is said once, as what was asked for');
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/advisors/1/engagements/4'), 'it leads to where it is answered');
+
+        assert.equal(offers(page, 'Do not wait for it').length, 1);
+        await page.click('Do not wait for it');
+        await press(page, 'Do not wait for it');
+        await page.click('Add what an adviser asked for');
+        await press(page, 'Wait for it');
+        assert.deepEqual(written(page).map(([act]) => act), [`DELETE ${at}/adviser-requests/22`, `PUT ${at}/adviser-requests/24`]);
+    });
+
+    inOrder(await visit('/legal/closing/11', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'Lease of the warehouse', 'Letter of the bank', 'تم الرد');
 });
 
 /* ── Signing ──────────────────────────────────────────────────────────────────────────── */
@@ -493,6 +587,19 @@ test('a document is attached to a step, and one this reader may not open keeps i
 });
 
 /* ── Where the closing is found ───────────────────────────────────────────────────────── */
+
+test('a link to the closing of one company is read with that company in view, whichever others its entity has', async () => {
+    const link = (id, name) => ({ id, company_id: id, company_name: name, link_state: 'verified' });
+    const answers = {
+        '/legal/entities': legalEntities({ company_links: [link(1, 'First Trading'), link(7, 'Second Trading')] }),
+        [at]: ({ query }) => (query.getAll('companies[]').includes('7') ? whole(november) : new Response('{}', { status: 404 })),
+    };
+    const companies = [{ id: 1, name: 'First Trading' }, { id: 7, name: 'Second Trading' }];
+
+    assert.match(await visit('/legal/closing/11?company=7&entity=1', answers, { companies, selected: [1] }, (page) => {
+        assert.deepEqual(page.companies(), [7]);
+    }), /November 2026/);
+});
 
 test('a period of a company not being looked at is said not to be here', async () => {
     const text = await visit('/legal/closing/11', { [at]: () => new Response('{}', { status: 404 }) });

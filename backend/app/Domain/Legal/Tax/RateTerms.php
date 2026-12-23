@@ -82,11 +82,20 @@ final readonly class RateTerms
     /** The exchange rate of the last day of the period, for all of it. */
     public const AT_PERIOD_END = 'period_end';
 
-    /** The rates the authority itself publishes. */
+    /** The rate the authority itself publishes for the day on each document. */
     public const PUBLISHED = 'authority_published';
 
+    /** The rate the authority itself publishes for the last day of the period, for all of it. */
+    public const PUBLISHED_AT_PERIOD_END = 'authority_period_end';
+
     /** @var list<string> */
-    public const CONVERSIONS = [self::ON_THE_DAY, self::AT_PERIOD_END, self::PUBLISHED];
+    public const CONVERSIONS = [self::ON_THE_DAY, self::AT_PERIOD_END, self::PUBLISHED, self::PUBLISHED_AT_PERIOD_END];
+
+    /** Those for which a rate of the books is another law's rate. @var list<string> */
+    public const BY_THE_AUTHORITY = [self::PUBLISHED, self::PUBLISHED_AT_PERIOD_END];
+
+    /** Those that take one day's rate for everything in the period. @var list<string> */
+    public const ON_THE_LAST_DAY = [self::AT_PERIOD_END, self::PUBLISHED_AT_PERIOD_END];
 
     /**
      * @param  string  $base  what the rate is a share of

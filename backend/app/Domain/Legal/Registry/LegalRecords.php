@@ -97,7 +97,7 @@ final class LegalRecords
             new LegalRecordKind('governance_act', LegalGovernanceAct::class, 'Legal/Governance', 'Decision of the owners', 'قرار الملاك', ['legal.governance_act.', 'legal.governance.']),
 
             // What the law says.
-            new LegalRecordKind('jurisdiction', Jurisdiction::class, 'Legal/Rules', 'Jurisdiction', 'ولاية قضائية', ['legal.jurisdiction.', 'legal.place_researched', 'legal.holidays_recorded', 'legal.weekend_recorded']),
+            new LegalRecordKind('jurisdiction', Jurisdiction::class, 'Legal/Rules', 'Jurisdiction', 'ولاية قضائية', ['legal.jurisdiction.', 'legal.place_researched', 'legal.holidays_recorded', 'legal.weekend_recorded', 'legal.exchange_rates.']),
             new LegalRecordKind('authority', LegalAuthority::class, 'Legal/Rules', 'Authority', 'جهة رسمية', ['legal.authority.']),
             new LegalRecordKind('country_pack', CountryPack::class, 'Legal/Rules', 'Country file', 'ملف الدولة', ['legal.country_pack']),
             new LegalRecordKind('rule_version', LegalRuleVersion::class, 'Legal/Rules', 'Rule', 'قاعدة', ['legal.rule']),

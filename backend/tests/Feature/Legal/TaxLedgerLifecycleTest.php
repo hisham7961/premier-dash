@@ -185,10 +185,12 @@ final class TaxLedgerLifecycleTest extends TestCase
 
             DB::table($this->tableOf($register))->where('id', $id)->update([$column => $value]);
 
-            $this->spend($register, $id, $approval)
+            $refused = $this->spend($register, $id, $approval)
                 ->assertStatus(422)
-                ->assertJsonPath('problems', ['digest_mismatch']);
+                ->assertJsonPath('problems', ['digest_mismatch'])
+                ->assertJsonPath('digests.approved', DB::table('approvals')->where('id', $approval)->value('payload_digest'));
 
+            self::assertNotSame($refused->json('digests.approved'), $refused->json('digests.now'), "{$column} moved, and both fingerprints are the same.");
             self::assertSame('proposed', $this->stored($register, $id)->status, "{$column} moved under its approval.");
             self::assertFalse($this->wasSpent($approval), "{$column} moved, and the approval was spent anyway.");
         }

@@ -13,8 +13,10 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\TradeLines;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalEntity;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -59,6 +61,11 @@ use Illuminate\Support\Collection;
 final class DerivedFigures
 {
     private const NO_FISCAL_YEAR = 'no_fiscal_period_is_recorded_for_this_entity';
+
+    /** The windows that are a part of the entity's own financial year. */
+    private const OF_THE_FINANCIAL_YEAR = [
+        'fiscal_year' => FiscalCalendar::YEAR, 'fiscal_half_year' => FiscalCalendar::HALF_YEAR, 'fiscal_quarter' => FiscalCalendar::QUARTER,
+    ];
 
     /** Marks a figure that is missing because no document of its side of trade carries a tax. */
     private const UNTAXED = 'nothing_is_taxed';
@@ -109,6 +116,8 @@ final class DerivedFigures
      *
      * @param  string|null  $country  the one asked about, where a figure is of one country
      * @param  string|null  $state  the same for a state, by its code on the register of places
+     * @param  LimitCurrency|null  $in  the limit it is held against, where that is in another currency
+     *                                  and its rule says at which rate the two are compared
      * @return array{
      *     metric: Metric,
      *     figure: ?string,
@@ -116,16 +125,26 @@ final class DerivedFigures
      *     from: ?string,
      *     to: ?string,
      *     currency: ?string,
+     *     books_currency: ?string,
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     gap: ?string,
      *     known?: KnownAmount,
      * }
      */
-    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null): array
+    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null, ?LimitCurrency $in = null): array
+    {
+        $answer = $this->over($entity, $figure, $window, $asOf, $country, $state, $in);
+
+        return $in?->ofTheWhole($answer) ?? $answer;
+    }
+
+    /** @return array<string, mixed> as {@see self::for()} answers, before one day's rate has brought all of it in */
+    private function over(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country, ?string $state, ?LimitCurrency $in): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
-        $currency = EntityBooks::currencyFor($entity, $companies);
+        $ofTheBooks = EntityBooks::currencyFor($entity, $companies);
+        $currency = $in?->isOfEachDay() ? $in->code : $ofTheBooks;
         $dealing = DealingFigure::catalogue()[$figure] ?? null;
 
         $answer = [
@@ -134,6 +153,7 @@ final class DerivedFigures
             'from' => null,
             'to' => $asOf->toDateString(),
             'currency' => $currency,
+            'books_currency' => $ofTheBooks,
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
@@ -174,7 +194,8 @@ final class DerivedFigures
 
         if ($companies === []) {
             /** @var CarbonImmutable $from */
-            $entries = OwnBooks::over($entity, $from->toDateString(), $asOf->toDateString());
+            $entries = OwnBooks::over($entity, $from->toDateString(), $asOf->toDateString(), $in);
+            $answer['books_currency'] = OwnBooks::currencyOf($entity);
 
             return $entries !== null ? $this->outOfOwnEntries($answer, $figure, $dealing !== null, $entries) : $this->gap(
                 $answer,
@@ -230,12 +251,12 @@ final class DerivedFigures
         }
 
         if ($dealing !== null) {
-            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country, $state);
+            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country, $state, $in?->publishedEachDay());
 
             return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
         }
 
-        $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency);
+        $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency, $in?->publishedEachDay());
 
         return $answer + ['metric' => $metric, 'gap' => match (true) {
             $metric->isAvailable() => null,
@@ -367,6 +388,7 @@ final class DerivedFigures
      * real nought and stays one. The floor is not read here because it comes from a module this
      * one may not import, which is the same reason the projecting happens in the controller.
      *
+     * @param  LimitCurrency|null  $in  the limit the months are drawn towards, as {@see self::for()} takes it
      * @return array{
      *     buckets: array<string, string>,
      *     currency: ?string,
@@ -391,9 +413,26 @@ final class DerivedFigures
         ?CarbonImmutable $importedFrom = null,
         ?string $country = null,
         ?string $state = null,
+        ?LimitCurrency $in = null,
+    ): array {
+        $series = $this->monthByMonth($entity, $figure, $from, $to, $importedFrom, $country, $state, $in);
+
+        return $in?->ofEveryMonth($series) ?? $series;
+    }
+
+    /** @return array<string, mixed> as {@see self::seriesFor()} answers, before one day's rate has brought all of it in */
+    private function monthByMonth(
+        LegalEntity $entity,
+        string $figure,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+        ?CarbonImmutable $importedFrom,
+        ?string $country,
+        ?string $state,
+        ?LimitCurrency $in,
     ): array {
         $companies = EntityBooks::verifiedCompanies($entity);
-        $currency = EntityBooks::currencyFor($entity, $companies);
+        $currency = $in?->isOfEachDay() ? $in->code : EntityBooks::currencyFor($entity, $companies);
         $formation = $this->formationDate($entity);
 
         // The same keys as an answer with a series, because the coverage is stated either way.
@@ -418,7 +457,7 @@ final class DerivedFigures
         }
 
         if ($companies === []) {
-            return $this->seriesOfOwnEntries($entity, $figure, $from, $to, $empty);
+            return $this->seriesOfOwnEntries($entity, $figure, $from, $to, $empty, $in);
         }
 
         if ($this->isForAReader && EntityBooks::whyNotReadable($companies) !== null) {
@@ -434,7 +473,7 @@ final class DerivedFigures
         }
 
         $declared = $isOfSales ? null : DerivedFigure::catalogue()[$figure];
-        $byMonth = $isOfSales ? $this->dealings()->byMonth($figure, $entity, $companies, $from, $to, $currency, $country, $state) : [];
+        $byMonth = $isOfSales ? $this->dealings()->byMonth($figure, $entity, $companies, $from, $to, $currency, $country, $state, $in?->publishedEachDay()) : [];
 
         if ($byMonth instanceof Metric) {
             return $empty + ['unavailable_reason' => (string) $byMonth->reason];
@@ -466,7 +505,7 @@ final class DerivedFigures
         foreach ($rows as $row) {
             $bucket = CarbonImmutable::parse((string) $row->date)->format('Y-m');
 
-            $sums[$bucket] ??= new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
+            $sums[$bucket] ??= new MoneySum($currency, $in?->publishedEachDay() ?? $this->converter ?? CurrencyConverter::make());
             $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date), (int) $row->company_id);
         }
 
@@ -593,7 +632,7 @@ final class DerivedFigures
      * @param  array<string, mixed>  $empty
      * @return array<string, mixed>
      */
-    private function seriesOfOwnEntries(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, array $empty): array
+    private function seriesOfOwnEntries(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, array $empty, ?LimitCurrency $in): array
     {
         if (! OwnBooks::areKept($entity)) {
             return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
@@ -603,7 +642,7 @@ final class DerivedFigures
             return $empty + ['unavailable_reason' => Unavailable::NOT_SAID_BY_OWN_ENTRIES];
         }
 
-        $run = OwnBooks::incomeByMonth($entity, $from->toDateString(), $to->toDateString());
+        $run = OwnBooks::incomeByMonth($entity, $from->toDateString(), $to->toDateString(), $in);
         $span = (int) $from->startOfMonth()->diffInMonths($to->startOfMonth()) + 1;
         $measured = count($run['buckets']);
 
@@ -623,6 +662,204 @@ final class DerivedFigures
                 default => null,
             },
         ];
+    }
+
+    /**
+     * The figure day by day between two days, for whoever has to find the day something was passed.
+     *
+     * Refused for the same reasons as {@see self::for()}, except that books held from some day on answer
+     * for the days after it.
+     *
+     * @param  LimitCurrency|null  $in  a limit in another currency into which each amount is brought at the rate
+     *                                  of its own day. One rate for all of a period is not of these days
+     * @return FigureByDay|string what was read, or why nothing can be told of any of these days
+     */
+    public function dayByDay(LegalEntity $entity, string $figure, CarbonImmutable $from, CarbonImmutable $to, ?string $country = null, ?string $state = null, ?LimitCurrency $in = null): FigureByDay|string
+    {
+        $isOfSales = DealingFigure::isALimit($figure);
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $begins = $this->formationDate($entity)?->toDateString();
+        [$first, $last] = [$from->toDateString(), $to->toDateString()];
+
+        if (! $isOfSales && ! DerivedFigure::exists($figure)) {
+            return 'this_platform_does_not_compute_that_figure';
+        }
+
+        if ($companies === []) {
+            return match (true) {
+                ! OwnBooks::areKept($entity) => 'no_company_is_linked_to_this_entity_with_a_verified_link',
+                $figure !== DerivedFigure::TURNOVER => 'an_entry_of_its_own_books_does_not_say_this',
+                default => self::ownEntriesByDay($entity, $from, $to, $begins, $in),
+            };
+        }
+
+        $currency = $in?->isOfEachDay() ? $in->code : EntityBooks::currencyFor($entity, $companies);
+        $refused = match (true) {
+            $this->isForAReader && EntityBooks::whyNotReadable($companies) !== null => 'not_every_company_of_this_entity_is_open_to_the_reader',
+            EntityBooks::whyKeptApart($companies) !== null => 'the_books_of_this_entity_are_in_several_odoo_accounts',
+            $currency === null => 'this_entity_states_no_currency_and_its_companies_do_not_agree',
+            EntityBooks::whyNotReadBackTo($companies, $last) !== null => FigureByDay::NOT_READ,
+            default => $isOfSales ? self::cannotBeAsked($entity, $figure, $country, $state) : null,
+        };
+
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        $heldFrom = EntityBooks::readBackTo($companies)?->toDateString();
+        $unit = DealingFigure::unitOf($figure, $currency);
+
+        if ($isOfSales) {
+            $byDay = $this->dealings()->byDay($figure, $entity, $companies, $from, $to, (string) $currency, $country, $state, $in?->publishedEachDay());
+
+            if ($byDay instanceof Metric) {
+                return $byDay->reason === Unavailable::NOT_PERMITTED ? Dealings::NOT_OPEN : FigureByDay::NO_RATE;
+            }
+
+            $told = new FigureByDay($from, $to, $unit, $begins, $heldFrom);
+
+            foreach ($byDay as $day => $known) {
+                $known->isKnown()
+                    ? $told->say($day, BigDecimal::of((string) $known->amount->decimal()), BigDecimal::of((string) ($known->isExact ? $known->amount->decimal() : $known->most())), $known->because)
+                    : $told->cannotSay($day);
+            }
+
+            return $told;
+        }
+
+        ['from_tax_rows' => $isTaxed, 'customer' => $ofSales] = DerivedFigure::catalogue()[$figure];
+        $short = $isTaxed ? self::lastDayShortOfTaxLines($companies, $from, $to, $ofSales) : null;
+        $told = new FigureByDay($from, $to, $unit, $begins, $short === null ? $heldFrom : max($heldFrom, $short->addDay()->toDateString()));
+        $rows = $isTaxed ? PostedTax::rows($companies, $first, $last, $ofSales) : self::lineRows($companies, $first, $last, $ofSales);
+        $converter = $in?->publishedEachDay() ?? $this->converter ?? CurrencyConverter::make();
+
+        foreach ($rows->groupBy(static fn (\stdClass $row): string => substr((string) $row->date, 0, 10)) as $day => $ofTheDay) {
+            $sum = new MoneySum((string) $currency, $converter);
+
+            foreach ($ofTheDay as $row) {
+                $sum->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $day), (int) $row->company_id);
+            }
+
+            $sum->isComplete() ? $told->say((string) $day, $sum->total()->amount, $sum->total()->amount) : $told->cannotSay((string) $day);
+        }
+
+        if ($isTaxed) {
+            $days = static fn (Collection $of): array => $of->map(static fn (\stdClass $row): string => substr((string) $row->date, 0, 10))->unique()->values()->all();
+            $told->countsWhatIsTaxed($days($rows), $days(self::lineRows($companies, $first, $last, $ofSales)));
+        }
+
+        return $told;
+    }
+
+    /**
+     * Where the entity's customers were between two days, with how many sales there were into each country
+     * and state.
+     *
+     * Books in two Odoo accounts are read one after the other: a place found in either is one it sells
+     * into, and nothing is added. `rows` is null where nobody can say anything. Where the books have been
+     * read back over part of the days only, what they show is certain, and `why` says that they may hold more.
+     *
+     * @return array{rows: list<array{country: string|null, state: string|null, invoices: int, ...}>|null, why: string|null}
+     */
+    public function soldByPlace(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $refused = match (true) {
+            $companies === [] => OwnBooks::areKept($entity) ? 'an_entry_of_its_own_books_does_not_say_this' : 'no_company_is_linked_to_this_entity_with_a_verified_link',
+            $this->isForAReader && EntityBooks::whyNotReadable($companies) !== null => 'not_every_company_of_this_entity_is_open_to_the_reader',
+            EntityBooks::whyNotReadBackTo($companies, $to->toDateString()) !== null => FigureByDay::NOT_READ,
+            default => null,
+        };
+
+        if ($refused !== null) {
+            return ['rows' => null, 'why' => $refused];
+        }
+
+        $from = $this->tradesFrom($entity, $from);
+        $heldFrom = EntityBooks::readBackTo($companies);
+        $rows = [];
+
+        foreach (EntityBooks::byAccount($companies) as $some) {
+            // The sales are counted and no amount of them is kept, so any currency of these books will do.
+            $currency = EntityBooks::currencyFor($entity, [$some[0]]);
+            $sold = $currency === null ? null : $this->dealings()->places($some, $heldFrom?->max($from) ?? $from, $to, $currency);
+
+            if (! is_array($sold)) {
+                return ['rows' => null, 'why' => $sold?->reason === Unavailable::NOT_PERMITTED ? Dealings::NOT_OPEN : 'the_figure_could_not_be_computed'];
+            }
+
+            $rows = [...$rows, ...$sold];
+        }
+
+        return ['rows' => $rows, 'why' => $heldFrom?->greaterThan($from) === true ? FigureByDay::NOT_READ : null];
+    }
+
+    private static function ownEntriesByDay(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, ?string $begins, ?LimitCurrency $in): FigureByDay|string
+    {
+        $entries = OwnBooks::incomeByDay($entity, $from->toDateString(), $to->toDateString(), $in);
+
+        if ($entries['currency'] === null) {
+            return 'its_own_entries_are_in_several_currencies';
+        }
+
+        $told = new FigureByDay($from, $to, 'currency:'.$entries['currency'], $begins);
+
+        foreach ($entries['income'] as $day => $income) {
+            $income->isAvailable()
+                ? $told->say((string) $day, BigDecimal::of((string) $income->decimal()), BigDecimal::of((string) $income->decimal()))
+                : $told->cannotSay((string) $day);
+        }
+
+        $told->nobodySpokeOf($entries['without']);
+
+        return $told;
+    }
+
+    /**
+     * The last day with a document that charged tax and none of whose tax lines is here, or null.
+     *
+     * What was taxed is known of the days after it. Found by asking about halves, which is a few counts and
+     * only where there is such a document at all.
+     *
+     * @param  list<int>  $companies
+     */
+    private static function lastDayShortOfTaxLines(array $companies, CarbonImmutable $from, CarbonImmutable $to, bool $ofSales): ?CarbonImmutable
+    {
+        $isShort = static fn (CarbonImmutable $first, CarbonImmutable $last): bool => PostedTax::whyIncomplete($companies, $first->toDateString(), $last->toDateString(), $ofSales) !== null;
+
+        if (! $isShort($from, $to)) {
+            return null;
+        }
+
+        while ($from->lessThan($to)) {
+            $middle = $from->addDays(intdiv((int) $from->diffInDays($to), 2));
+            [$from, $to] = $isShort($middle->addDay(), $to) ? [$middle->addDay(), $to] : [$from, $middle];
+        }
+
+        return $to;
+    }
+
+    /**
+     * Where the window begins that ends on each day of a span, the entity's own calendar read once.
+     *
+     * @return array<string, string|null> null for a day on which it cannot be placed
+     */
+    public function windowStartsBetween(LegalEntity $entity, string $window, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $grain = self::OF_THE_FINANCIAL_YEAR[$window] ?? null;
+        $starts = [];
+
+        for ($day = $from; $day->lessThanOrEqualTo($to); $day = $day->addDay()) {
+            $starts[$day->toDateString()] = $grain === null ? $this->windowStartOn($entity, $window, $day)[0]?->toDateString() : null;
+        }
+
+        foreach ($grain === null ? [] : FiscalCalendar::of($entity)->between($from, $to, $grain) as $period) {
+            for ($day = $period->from->max($from); $day->lessThanOrEqualTo($period->to) && $day->lessThanOrEqualTo($to); $day = $day->addDay()) {
+                $starts[$day->toDateString()] = $period->from->toDateString();
+            }
+        }
+
+        return $starts;
     }
 
     /**
@@ -697,10 +934,9 @@ final class DerivedFigures
             'since_inception' => $entity->formation_date === null
                 ? [null, 'no_formation_date_is_recorded_for_this_entity']
                 : [CarbonImmutable::parse($entity->formation_date->toDateString()), null],
-            'fiscal_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::YEAR),
-            'fiscal_half_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::HALF_YEAR),
-            'fiscal_quarter' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::QUARTER),
-            default => [null, 'this_platform_cannot_place_that_window_on_a_date'],
+            default => isset(self::OF_THE_FINANCIAL_YEAR[$window])
+                ? $this->financialPeriodStart($entity, $asOf, self::OF_THE_FINANCIAL_YEAR[$window])
+                : [null, 'this_platform_cannot_place_that_window_on_a_date'],
         };
     }
 
@@ -732,7 +968,7 @@ final class DerivedFigures
      *
      * @param  list<int>  $companies
      */
-    private function sum(string $figure, array $companies, string $from, string $to, string $currency): Metric
+    private function sum(string $figure, array $companies, string $from, string $to, string $currency, ?ExchangeRates $published = null): Metric
     {
         $declared = DerivedFigure::catalogue()[$figure];
         $incomplete = $declared['from_tax_rows'] ? PostedTax::whyIncomplete($companies, $from, $to, $declared['customer']) : null;
@@ -749,7 +985,7 @@ final class DerivedFigures
             return self::untaxed($declared['customer']);
         }
 
-        $sum = new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
+        $sum = new MoneySum($currency, $published ?? $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             $sum->add(

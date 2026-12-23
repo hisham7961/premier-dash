@@ -99,7 +99,9 @@ final readonly class FormsOfCompany
      * Every form that a rule on file describes, in force or still being written, with the country whose
      * law it is. For whoever writes a rule that speaks of one: the two may well be written together.
      *
-     * @return list<array{code: string, name: string, name_ar: string, country: string}>
+     * One that only an invented rule describes says so. No other rule than an invented one may name it.
+     *
+     * @return list<array{code: string, name: string, name_ar: string, country: string, is_invented: bool}>
      */
     public static function onFile(): array
     {
@@ -116,10 +118,12 @@ final readonly class FormsOfCompany
         foreach ($versions as $version) {
             $form = self::called($version->rule, $version) + [
                 'country' => mb_strtoupper((string) $version->packVersion?->pack?->jurisdiction?->country_code),
+                'is_invented' => $version->packVersion?->pack?->isSynthetic() ?? false,
             ];
+            $key = $form['country'].'|'.$form['code'];
 
-            if ($form['code'] !== '' && $form['country'] !== '') {
-                $found[$form['country'].'|'.$form['code']] ??= $form;
+            if ($form['code'] !== '' && $form['country'] !== '' && (! isset($found[$key]) || ($found[$key]['is_invented'] && ! $form['is_invented']))) {
+                $found[$key] = $form;
             }
         }
 

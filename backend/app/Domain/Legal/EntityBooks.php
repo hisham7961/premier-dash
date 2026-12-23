@@ -14,8 +14,11 @@ use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\PeriodName;
 use App\Domain\Support\ReadOnce;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -137,6 +140,40 @@ final class EntityBooks
     }
 
     /**
+     * What a currency typed about this entity has to be: one that an Odoo account here has, or the one its
+     * own books are kept in. A company that is not on Odoo may keep them in one that no account has.
+     *
+     * @return list<mixed>
+     */
+    public static function currencyRules(LegalEntity $entity): array
+    {
+        $own = OwnBooks::currencyOf($entity);
+
+        return array_map(static fn (mixed $rule): mixed => $rule instanceof Closure
+            ? static function (string $attribute, mixed $value, Closure $fail) use ($rule, $own): void {
+                if ($own === null || mb_strtoupper((string) $value) !== $own) {
+                    $rule($attribute, $value, $fail);
+                }
+            } : $rule, Currency::codeRules());
+    }
+
+    /**
+     * How an answer names one set of books. Those an entity keeps itself have no number, and a request for
+     * them names no company.
+     *
+     * @return array{id: ?int, name: string, name_ar: string, currency: ?string}
+     */
+    public static function told(Company|LegalEntity $whose): array
+    {
+        return [
+            'id' => $whose instanceof Company ? (int) $whose->id : null,
+            'name' => $whose->displayName(),
+            'name_ar' => $whose->displayName('ar'),
+            'currency' => self::currencyOf($whose),
+        ];
+    }
+
+    /**
      * The currency a figure about this entity is stated in, or null where there is no one answer.
      *
      * The entity's own functional currency where it declares one — a legal entity files in the
@@ -212,6 +249,19 @@ final class EntityBooks
     }
 
     /**
+     * The same companies, those of each account together, for whoever may read them one after the other.
+     *
+     * @param  list<int>  $companies
+     * @return list<list<int>>
+     */
+    public static function byAccount(array $companies): array
+    {
+        return array_values(DB::table('companies')->whereIn('id', $companies)->orderBy('odoo_connection_id')->orderBy('id')
+            ->get(['id', 'odoo_connection_id'])->groupBy('odoo_connection_id')
+            ->map(static fn (Collection $some): array => $some->pluck('id')->map(intval(...))->all())->all());
+    }
+
+    /**
      * Why these books come to no one amount, or null where a single Odoo account holds them all.
      *
      * Whoever would add amounts out of the books asks this first, a rule as much as a reader. How two
@@ -278,7 +328,15 @@ final class EntityBooks
      */
     public static function whyNotOnOdoo(LegalEntity $entity, string $unsaid = OwnBooks::TAXES): Metric
     {
-        return OwnBooks::areKept($entity) ? OwnBooks::doNotSay($unsaid) : self::whyThereAreNone();
+        return match (true) {
+            self::verifiedCompanies($entity) !== [] => Metric::missing(
+                Unavailable::NOT_SAID_BY_OWN_ENTRIES,
+                (string) __('legal_books.read_from.odoo_and_not_own', [], 'en'),
+                (string) __('legal_books.read_from.odoo_and_not_own', [], 'ar'),
+            ),
+            OwnBooks::areKept($entity) => OwnBooks::doNotSay($unsaid),
+            default => self::whyThereAreNone(),
+        };
     }
 
     /** There are no books: no company on Odoo is confirmed as this entity's, and it brought in no entries. */
@@ -417,6 +475,32 @@ final class EntityBooks
                 ->orWhereExists($onRecord))
             ->whereNotExists(static fn ($read) => $onRecord($read)->whereNotNull('s.last_success_at'))
             ->exists();
+    }
+
+    /**
+     * The one entity whose books these are, by its number, or null where that is not settled.
+     *
+     * For what is filed under the entity whoever is reading. {@see entityOf()} is for a reader, and says
+     * why there is no answer.
+     */
+    public static function ownerOf(int $companyId): ?int
+    {
+        $owners = self::ownersOf($companyId);
+
+        return count($owners) === 1 ? $owners[0] : null;
+    }
+
+    /** @return list<int> every entity these are on record as the books of. More than one is not settled yet. */
+    public static function ownersOf(int $companyId): array
+    {
+        return DB::table('legal_entity_companies')
+            ->where('company_id', $companyId)
+            ->where('link_state', 'verified')
+            ->distinct()
+            ->orderBy('legal_entity_id')
+            ->pluck('legal_entity_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**

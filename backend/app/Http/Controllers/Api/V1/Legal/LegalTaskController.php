@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
@@ -104,7 +103,7 @@ class LegalTaskController extends Controller
 
         return response()->json([
             'data' => collect($rows->items())
-                ->map(fn (Task $t): array => $this->present($t, $this->maySeeParties($request)))
+                ->map(fn (Task $t): array => $this->present($t, $this->withheldFrom($request)))
                 ->all(),
             'meta' => [
                 'total' => $rows->total(),
@@ -208,7 +207,7 @@ class LegalTaskController extends Controller
         }
 
         return response()->json([
-            'data' => $this->present($task, $this->maySeeParties($request)),
+            'data' => $this->present($task, $this->withheldFrom($request)),
             'meta' => [
                 'assignment_problems' => $assignmentProblems,
                 'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
@@ -281,13 +280,13 @@ class LegalTaskController extends Controller
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
-                'data' => $this->present($current->fresh() ?? $current, $this->maySeeParties($request)),
+                'data' => $this->present($current->fresh() ?? $current, $this->withheldFrom($request)),
             ], 422);
         }
 
         $this->trail->changed($current, $before, $request->user());
 
-        return response()->json(['data' => $this->present($current->fresh() ?? $current, $this->maySeeParties($request))]);
+        return response()->json(['data' => $this->present($current->fresh() ?? $current, $this->withheldFrom($request))]);
     }
 
     /** Assign a task, recording who assigned it. */
@@ -330,10 +329,24 @@ class LegalTaskController extends Controller
 
         $this->trail->changed($assigned, $before, $actor, 'legal.task.assigned');
 
-        return response()->json(['data' => $this->present($assigned, $this->maySeeParties($request))]);
+        return response()->json(['data' => $this->present($assigned, $this->withheldFrom($request))]);
     }
 
     // ---------------------------------------------------------------- presentation
+
+    /**
+     * The kinds of work whose words this reader is not told.
+     *
+     * Resolved once per action and handed to the presenter, rather than asked inside it: a
+     * presenter that reaches for the request is one that answers "nobody" when there is no request,
+     * which is how a background export comes to publish what a screen withholds.
+     *
+     * @return list<string>
+     */
+    private function withheldFrom(Request $request): array
+    {
+        return Task::kindsWithheldFrom($request->user());
+    }
 
     /**
      * One task, with the statutory date read through its subject and the absence named.
@@ -343,36 +356,26 @@ class LegalTaskController extends Controller
      * whose obligation falls due next week but whose subject this caller cannot reach, which is why
      * the second is not optional.
      *
+     * @param  list<string>  $wordsWithheld  the kinds its reader is not told the words of
      * @return array<string, mixed>
      */
-    /**
-     * Whether this reader may read the words of a task that names people.
-     *
-     * Resolved once per action and handed to the presenter, rather than asked inside it: a
-     * presenter that reaches for the request is one that answers "nobody" when there is no request,
-     * which is how a background export comes to publish what a screen withholds.
-     */
-    private function maySeeParties(Request $request): bool
-    {
-        return $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
-    }
-
-    private function present(Task $task, bool $maySeeParties): array
+    private function present(Task $task, array $wordsWithheld): array
     {
         /*
-         * ── One kind of task names the people a dispute is about ──
+         * ── Some kinds of task name the people a record is about ──
          *
-         * Until §21 arrived, no task on this board could: an obligation task says "file the Q4
-         * return", and a rule review says which rule. A corrective action on a risk says "write to
-         * the registrar about the Al-X filing", and the register masks exactly these four fields
-         * behind `legal.view_sensitive_parties` — so published here in the clear they were the
-         * same words at a second address for less, which is a gate removed rather than narrowed.
+         * An obligation task says "file the Q4 return", and a rule review says which rule. A
+         * corrective action on a risk says "write to the registrar about the Al-X filing", and the
+         * register masks exactly these four fields behind `legal.view_sensitive_parties` — so
+         * published here in the clear they were the same words at a second address for less, which
+         * is a gate removed rather than narrowed. What there is to do about a report of harm costs
+         * what the report costs, which is another permission.
          *
          * Masked by kind rather than for every task, because masking an obligation's title would
          * blank the board for a reader the words were never about. What somebody asked for after an
          * audit may say who a payment went to, and a task from a letter says who wrote.
          */
-        $masked = in_array((string) $task->kind, Task::NAMES_PARTIES, true) && ! $maySeeParties;
+        $masked = in_array((string) $task->kind, $wordsWithheld, true);
         // Its number, and only where this reader may know of the paper.
         $task->loadMissing('completionDocument:id,legal_entity_id');
 

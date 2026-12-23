@@ -226,6 +226,12 @@ final class DealingFigure
         return in_array($key, self::limits(), true);
     }
 
+    /** Whether it says what is sold into one country or one state. */
+    public static function isSoldThere(string $key): bool
+    {
+        return self::isALimit($key) && (self::namesACountry($key) || self::namesAState($key));
+    }
+
     /** Whether it turns on which country is the entity's own. */
     public static function isAbroad(string $key): bool
     {

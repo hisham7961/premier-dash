@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Access\Book;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -43,11 +44,11 @@ final class FiledTax
      * @param  ?string  $asOf  as things stood on this day: what was handed in later is not there yet, and what was turned down later still stands
      * @return list<array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission}>
      */
-    public static function of(LegalEntity $entity, int $companyId, string $from, string $to, ?string $asOf = null): array
+    public static function of(LegalEntity $entity, Book|int $book, string $from, string $to, ?string $asOf = null): array
     {
         $found = [];
 
-        foreach (self::declared($entity, $companyId, $from, $to, $asOf) as $one) {
+        foreach (self::declared($entity, $book, $from, $to, $asOf) as $one) {
             if ($one['stands']) {
                 $found[] = ['filing' => $one['filing'], 'taxes' => $one['taxes'], 'due' => $one['due'], 'submission' => $one['submission']];
             }
@@ -63,11 +64,12 @@ final class FiledTax
      *
      * @return list<array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission, stands: bool}>
      */
-    public static function declared(LegalEntity $entity, int $companyId, string $from, string $to, ?string $asOf = null): array
+    public static function declared(LegalEntity $entity, Book|int $book, string $from, string $to, ?string $asOf = null): array
     {
-        $filed = app(ReadableBooks::class)->opened([$companyId], static fn (): Collection => LegalFiling::query()
+        $book = Book::of($book);
+        $filed = app(ReadableBooks::class)->opened($book->companyIds(), static fn (): Collection => $book->narrow(LegalFiling::query())
             ->with(['submissions.artifact.figures', 'obligation.determinedByVersion'])
-            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
+            ->where('legal_entity_id', $entity->id)
             ->whereIn('status', LegalFiling::FILED)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->orderBy('period_from')->orderBy('id')
@@ -113,10 +115,10 @@ final class FiledTax
      */
     public static function firstHandedInOn(LegalFiling $filing): ?string
     {
-        $first = app(ReadableBooks::class)->opened([(int) $filing->company_id], static fn (): ?LegalFilingSubmission => LegalFilingSubmission::query()
-            ->whereHas('filing', static fn ($same) => $same
+        $book = $filing->book();
+        $first = app(ReadableBooks::class)->opened($book->companyIds(), static fn (): ?LegalFilingSubmission => LegalFilingSubmission::query()
+            ->whereHas('filing', static fn ($same) => $book->narrow($same)
                 ->where('legal_obligation_id', $filing->legal_obligation_id)
-                ->where('company_id', $filing->company_id)
                 ->whereDate('period_from', $filing->period_from->toDateString())
                 ->whereDate('period_to', $filing->period_to->toDateString())
                 ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED]))

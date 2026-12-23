@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\Tax\TaxWorking;
 use App\Domain\Legal\Tax\WithholdingSchedule;
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Legal\TaxBalances;
@@ -43,17 +44,17 @@ final class LegalWithholdingController extends Controller
         $may = TaxDisclosure::demandedOf($reader);
 
         $asked = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['nullable', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.date('Y-m-d', (int) strtotime($request->string('from').' +'.self::LONGEST.' days'))],
             'state' => ['sometimes', 'string', Rule::in(WithholdingSchedule::STATES)],
             'page' => ['sometimes', 'integer', 'min:1'],
         ], ['to.before_or_equal' => __('legal.tax_position_period_is_too_long')]);
-        $book = $books->one($entity, (int) $asked['company_id']);
+        $book = $books->chosen($entity, $asked['company_id'] ?? null);
 
-        abort_unless($book instanceof Company, 404);
+        abort_if($book === null, 404);
 
-        $schedule = WithholdingSchedule::of(new RulesInForce, $entity, [(int) $book->id], $asked['from'], $asked['to'], strtoupper((string) $book->currency_code));
+        $schedule = WithholdingSchedule::of(new RulesInForce, $entity, Book::of($book)->companyIds(), $asked['from'], $asked['to'], EntityBooks::currencyOf($book));
         $lines = array_values(array_filter(
             $schedule->lines, static fn (array $line): bool => ! isset($asked['state']) || $line['state'] === $asked['state'],
         ));
@@ -63,7 +64,7 @@ final class LegalWithholdingController extends Controller
 
         return response()->json([
             'data' => [
-                'company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code],
+                'company' => EntityBooks::told($book),
                 'period' => ['from' => $asked['from'], 'to' => $asked['to']],
                 'figures' => [
                     'base' => $may->recorded ? $schedule->base() : $may->withheldFromTheRecord(),
@@ -75,11 +76,12 @@ final class LegalWithholdingController extends Controller
                         default => $may->withheldFromTheRecord(),
                     },
                 ],
-                'states' => array_map(static fn (string $state, int $documents): array => [
+                // The entries of an entity's own books name no supplier, so nothing was counted there.
+                'states' => $book instanceof LegalEntity ? [] : array_map(static fn (string $state, int $documents): array => [
                     'key' => $state, 'documents' => $documents, ...self::named('state', $state),
                 ], array_keys($schedule->counts()), $schedule->counts()),
                 // Documents of suppliers at home, where no rule reaches one. They are not listed.
-                'at_home' => $schedule->atHome,
+                'at_home' => $book instanceof LegalEntity ? null : $schedule->atHome,
                 // Which supplier's document came to how much is what was bought.
                 'lines' => $may->recorded ? array_map(
                     static fn (array $line): array => self::line($line, $may, $mayReadNames),

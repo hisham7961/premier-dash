@@ -16,6 +16,7 @@ use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\StandingReading;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
@@ -153,8 +154,8 @@ final class LegalStandingTool implements AiTool, OpensMore
             lawAsOf: $reading['as_of'],
             dataAsOf: $reading['as_of'],
             assumptions: [[
-                'en' => 'Standing is read as of '.$reading['as_of'].' from the registrations, establishments and dated facts in force on that day.',
-                'ar' => 'يُقرأ الموقف بتاريخ '.$reading['as_of'].' من التسجيلات والمنشآت والوقائع المؤرَّخة السارية في ذلك اليوم.',
+                'en' => 'Standing is read as of '.PeriodName::day($reading['as_of'], 'en').' from the registrations, establishments and dated facts in force on that day.',
+                'ar' => 'يُقرأ الموقف بتاريخ '.PeriodName::day($reading['as_of'], 'ar').' من التسجيلات والمنشآت والوقائع المؤرَّخة السارية في ذلك اليوم.',
             ]],
             missing: $reading['coverage_unknown'] === [] ? null : [
                 'en' => 'One or more jurisdictions in scope have no approved rule pack, so no position is stated for them.',
