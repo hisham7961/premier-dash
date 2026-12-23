@@ -100,6 +100,7 @@ use App\Models\LegalCost;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
+use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -273,6 +274,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
         yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
         yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
+        yield 'what was paid of a dividend' => [LegalDividendPayment::class, 'legal_entity_id'];
         yield 'entering a company' => [LegalOnboarding::class, 'legal_entity_id'];
         yield 'a file of its own books' => [LegalAccountingImport::class, 'legal_entity_id'];
         yield 'an entry in its own books' => [LegalAccountingEntry::class, 'legal_entity_id'];
@@ -2027,6 +2029,10 @@ final class LegalEntityIsolationTest extends TestCase
         LegalEntitySuccession::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'successor_id' => $other->id, 'structure' => 'asset_purchase', 'effective_on' => '2026-01-01',
             'legal_governance_act_id' => $act->id, 'act_entity_id' => $entity->id,
+        ]);
+        LegalDividendPayment::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_governance_act_id' => $act->id, 'legal_entity_fact_id' => $this->factFor($entity)->id,
+            'paid_on' => '2026-01-01', 'amount' => '1', 'currency' => 'ZZZ', 'reference' => 'Fixture '.$entity->id,
         ]);
     }
 
