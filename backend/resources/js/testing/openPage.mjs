@@ -343,7 +343,8 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     app.mount(root);
     await settle();
 
-    const named = (piece) => (piece.props['aria-label'] ?? piece.text()).trim();
+    /** Its name as it is read out, without the marks that keep a figure or a name where it stands. */
+    const named = (piece) => (piece.props['aria-label'] ?? piece.text()).replace(/[\u2060\u2066-\u2069]/g, '').trim();
 
     /** What can be reached: the whole page, or only the dialog standing in front of it. */
     const within = () => root.all('div').findLast((piece) => String(piece.props['aria-modal']) === 'true') ?? root;

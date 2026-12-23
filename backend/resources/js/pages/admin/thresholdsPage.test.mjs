@@ -29,13 +29,14 @@ const open = async (options, look) => {
     }
 };
 
-const ofCompanies = (page) => page.all('select').find((one) => one.all('option').some((option) => option.props.value === '2'));
+const ofCompanies = (page) => page.all('select').find((one) => one.all('option').some((option) => option._value === '2'));
 const offered = (page) => ofCompanies(page).all('option').map((option) => [option.text(), Boolean(option.props.disabled)]);
 const changeable = (page) => page.all('button').filter((button) => button.text() === 'Edit').length;
 const sent = (page) => page.asked.find(({ method }) => method === 'POST').body.company_id;
 
 test('only the owner is offered a threshold for every company, and everybody else says which company it is for', async () => {
-    const keeper = { permissions: ['admin.view', 'inventory.manage_thresholds'] };
+    // Only somebody who may read several companies at once has two of them chosen at the top.
+    const keeper = { permissions: ['admin.view', 'inventory.manage_thresholds', 'reports.view_combined'] };
 
     await open(keeper, async (page) => {
         assert.equal(changeable(page), 1);

@@ -109,7 +109,7 @@ export const decision = (over = {}) => ({
     made_by: 'person', actor: { id: 6, name: 'Example clerk' }, effect: 'held', finding: 'violation', posture: 'hold',
     reason_en: `The policy “\u2068Files wait\u2069” holds this while an established breach of \u2068${rule}\u2069 is on record.`,
     reason_ar: `تعلّق سياسة «\u2068الملفات تنتظر\u2069» هذه العملية ما دامت مخالفة ثابتة للقاعدة \u2068${rule}\u2069 في السجلات.`,
-    policy: holdsFiles, rule_version: rule, entity, companies: [company], companies_not_named: 0, releases: [],
+    policy: holdsFiles, rule_version: rule, entity, companies: [company], companies_not_named: 0, releases: [], work: [],
     ...over,
 });
 

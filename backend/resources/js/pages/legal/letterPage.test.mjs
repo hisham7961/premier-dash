@@ -380,7 +380,10 @@ test('a decision is made on the words in both languages, and sends back the fing
         assert.match(shown, /نرفق رخصتنا\./);
         assert.match(shown, /Document 1, version 1/);
         assert.match(shown, /Approving asks for your password again\./);
-        assert.ok(!shown.includes('{'), 'nobody decides on a page of code');
+        // The request as it was signed is there for whoever checks its fingerprint, folded away beneath the words.
+        const [fold] = dialog(page).all('details');
+        assert.ok(fold.text().includes('{') && !fold.props.open);
+        assert.ok(!shown.replace(fold.text(), '').includes('{'), 'nobody decides on a page of code');
 
         decided = true;
         await answer(page, 'Note', 'Agreed.');
@@ -463,9 +466,9 @@ test('the list of approvals names no part of the program, and opens a request in
 
     await read('/legal/approvals', { '/legal/approvals': queue, '/legal/approvals/19': { data: REQUEST, meta: {} }, 'POST /legal/approvals/19/refusal': refuse(403, { message: 'No.', problems: ['not_permitted'] }) }, {}, async (page) => {
         assert.ok(!page.text().includes('App\\Models'), 'a reader is not shown the name of a class');
-        assert.match(page.text(), /Open the letter/);
 
-        await page.click('Open');
+        await page.click('Read and decide: Send a letter to an authority');
+        assert.match(dialog(page).text(), /Open the letter/);
         assert.match(dialog(page).text(), /Our licence is enclosed\./);
         await press(page, 'Refuse');
         assert.deepEqual(last(page, '/legal/approvals/19/refusal').body, { seen_digest: REQUEST.payload_digest });

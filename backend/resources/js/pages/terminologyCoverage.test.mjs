@@ -185,6 +185,10 @@ const DYNAMIC_ONLY = {
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
     'permissions.group.products': ['pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
     'quality.dataset.customers': ['pages/admin/DataQualityPage.vue'],
+    // What a check found its evidence in, by the keys the check itself writes.
+    'quality.evidence.product': ['pages/admin/DataQualityPage.vue'],
+    'quality.evidence.products': ['pages/admin/DataQualityPage.vue'],
+    'quality.evidenceValue.products': ['pages/admin/DataQualityPage.vue'],
 };
 
 // ── Deriving the same thing from the tree ───────────────────────────────────────────────────

@@ -215,7 +215,7 @@ test('an entity with no verified books says so and asks for nothing', async () =
         assert.ok(!page.asked.some((request) => /tax-(settlements|lateness)$/.test(request.path)));
     });
 
-    assert.match(text, /there are no books to set payments against/);
+    assert.match(text, /there are none to set payments against/);
 });
 
 /* ── The registers ─────────────────────────────────────────────────────────────────────── */

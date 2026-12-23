@@ -729,7 +729,7 @@ test('a year of duties is told by what its rules asked for, what is on record an
     assert.match(text, /Periods that were not compared\nNone of this is reported as right\.\n2023\nNo approved rule is on file for this year\./);
     assert.doesNotMatch(text, /What was found|No difference was found/, 'a duty is no amount that differs');
 
-    const another = await read('/legal/audit/periods/9?period=2023', { [`${COMPARISONS}/9`]: asked() });
+    const another = await read('/legal/audit/periods/9?year=2023', { [`${COMPARISONS}/9`]: asked() });
     assert.match(another, /What the law of 2023 asked for\n[^\n]+\nNo approved rule is on file for this year\./, 'a year without a rule says so and not that nothing was asked for');
 });
 
