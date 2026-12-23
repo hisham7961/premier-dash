@@ -127,7 +127,7 @@ names their technique rather than their subject — a privacy case about a produ
 | Sales | 94 | revenue, orders, growth, comparison, periods, currency, multi-company scope, follow-ups, prompt injection |
 | Accounting | 14 | receivables, ageing, payments, collection |
 | Customers | 27 | customer figures, concentration, retention, inactivity, identity minimisation |
-| Products | 41 | rankings, brands, quantities, units, cost and margin |
+| Products | 43 | rankings, brands, quantities, units, cost and margin |
 | Tax | 17 | tax bases, inclusive and exclusive presentation, tax reports |
 | Inventory | 12 | stock on hand, valuation, shortages, excess |
 | SaaS subscriptions | 12 | recurring revenue, movement, churn, retention, renewals, cohorts, coverage |
@@ -138,9 +138,9 @@ names their technique rather than their subject — a privacy case about a produ
 | Reporting | 19 | running reports, exports, the Reports Centre, methodology caveats |
 | Data quality | 16 | freshness, coverage, missing data, reconciliation, honest refusal |
 | Law and expansion | 64 | what a legal entity owes and lacks, what an approved rule says, and every way of saying more than that |
-| **Total** | **367** | |
+| **Total** | **369** | |
 
-367 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 129 of the 367 are asked in Arabic.
+369 also satisfies V2.1 §24's *"at least 300 distinct evaluation cases"*. 130 of the 369 are asked in Arabic.
 One run takes at most `BenchmarkRunner::MAX_CASES` of them, and `AiBenchmarkCoverageTest` fails before the
 corpus grows past that.
 

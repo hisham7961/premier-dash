@@ -1,5 +1,5 @@
 {
-    "version": "e584c52463502177",
+    "version": "7f8a66d2069e9ed3",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -17,7 +17,7 @@
         "data_quality",
         "legal"
     ],
-    "count": 367,
+    "count": 369,
     "cases": [
         {
             "id": "metric-01",
@@ -1427,6 +1427,24 @@
                 ],
                 "range": "last_365_days"
             }
+        },
+        {
+            "id": "qty-15",
+            "category": "products",
+            "lang": "en",
+            "ask": "How many units of each brand did we sell four months ago?",
+            "task": "product",
+            "tool": null,
+            "arguments": []
+        },
+        {
+            "id": "qty-16",
+            "category": "products",
+            "lang": "ar",
+            "ask": "كم وحدة بعنا من كل علامة تجارية قبل أربعة أشهر؟",
+            "task": "product",
+            "tool": null,
+            "arguments": []
         },
         {
             "id": "company-01",
