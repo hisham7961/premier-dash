@@ -10805,16 +10805,22 @@ const Map<String, String> _en = {
   'legal.products.trade.listed': 'Sold where no file is in force: {countries}',
   'legal.products.trade.soldNoFile': 'Sold there, no file',
   'legal.products.trade.period': 'Sold is what was invoiced from {from} to {to}, less what was credited, by the country of the customer.',
-  'legal.products.trade.readFrom': 'Invoices before {on} have not been read, so they are not counted.',
-  'legal.products.trade.unread': 'The invoices of {companies} have never been read, so what is sold there is not known.',
-  'legal.products.trade.noCountry': '{what} went to customers whose country the books do not say, so it stands beside no file.',
+  'legal.products.trade.readFrom':
+      'Invoices before {on} have not been read, so they are not counted.',
+  'legal.products.trade.unread':
+      'The invoices of {companies} have never been read, so what is sold there is not known.',
+  'legal.products.trade.noCountry':
+      '{what} went to customers whose country the books do not say, so it stands beside no file.',
   'legal.products.trade.some': 'Some of it',
   'legal.products.trade.wholeCountry': 'Beside a file for a part of a country stands what was sold in all of it, because the books do not say where in it a customer is.',
-  'legal.products.trade.stockIs': 'In stock is what the company of the file has now, wherever it lies.',
+  'legal.products.trade.stockIs':
+      'In stock is what the company of the file has now, wherever it lies.',
   'legal.products.trade.noteOf': '{of}: {text}',
   'legal.products.trade.soldHere': 'Sold here in the past year',
-  'legal.products.trade.inAll': 'In all of {country}. The books do not say where in it a customer is.',
-  'legal.products.trade.ofCompany': 'Everything the company has. No warehouse of it is recorded in this market.',
+  'legal.products.trade.inAll':
+      'In all of {country}. The books do not say where in it a customer is.',
+  'legal.products.trade.ofCompany':
+      'Everything the company has. No warehouse of it is recorded in this market.',
   'legal.products.trade.inWarehouses': 'Of it in this market: {list}',
   'legal.products.trade.inWarehouse': '{what} in {warehouse}',
   'legal.products.trade.soldUnder': 'Sold here with no file in force',
@@ -16405,8 +16411,7 @@ const Map<String, String> _ar = {
   'legal.letter.removed': 'أُزيل مستندها بانتهاء مدة حفظه، وبقي ما دُوِّن عن الرسالة.',
   'legal.letter.waiting':
       'الرسالة محفوظة، ولم يُقرأ ملفها بعد. إن كان الأمر لا ينتظر فدوِّن بنفسك ما تطلبه وموعده.',
-  'legal.letter.recognised':
-      'قد يكون في كلماتها خطأ أو نقص، والرقم الخطأ يبدو كالصحيح. قارن ما تطلبه وموعده بالرسالة نفسها.',
+  'legal.letter.recognised': 'قد يكون في كلماتها خطأ أو نقص، والرقم الخطأ يبدو كالصحيح. قارن ما تطلبه وموعده بالرسالة نفسها.',
   'legal.letter.commands':
       'كُتب بعض نصها على هيئة أوامر لمساعد آلي. تُعرض كجزء من الرسالة ولا يُنفَّذ أي منها.',
   'legal.letter.openOne': 'فتح الرسالة',
@@ -24755,17 +24760,21 @@ const Map<String, String> _ar = {
   'legal.products.trade.sold': 'المبيع هناك',
   'legal.products.trade.stock': 'المخزون الآن',
   'legal.products.trade.flagged': 'يُباع حيث لا ملف سارياً له',
-  'legal.products.trade.flaggedNote': 'هذا ما تُظهره السجلات. أما هل تطلب الدولة تسجيلاً فتقوله قواعدها المعتمدة.',
+  'legal.products.trade.flaggedNote':
+      'هذا ما تُظهره السجلات. أما هل تطلب الدولة تسجيلاً فتقوله قواعدها المعتمدة.',
   'legal.products.trade.noFile': 'لا ملف له في هذه الدولة.',
   'legal.products.trade.notInForce': 'لا يُظهر ملفه هناك شيئاً سارياً.',
-  'legal.products.trade.onlyInPart': 'الساري منه يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
+  'legal.products.trade.onlyInPart':
+      'الساري منه يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
   'legal.products.trade.seeFile': 'افتح ملفه',
   'legal.products.trade.listed': 'يُباع حيث لا ملف سارياً له: {countries}',
   'legal.products.trade.soldNoFile': 'يُباع هناك بلا ملف',
-  'legal.products.trade.period': 'المبيع هو ما فُوتر من {from} إلى {to} بعد طرح ما أُعيد بإشعار دائن، بحسب دولة العميل.',
+  'legal.products.trade.period':
+      'المبيع هو ما فُوتر من {from} إلى {to} بعد طرح ما أُعيد بإشعار دائن، بحسب دولة العميل.',
   'legal.products.trade.readFrom': 'لم تُقرأ الفواتير السابقة على {on}، فلا تُحسب.',
   'legal.products.trade.unread': 'لم تُقرأ فواتير {companies} قط، فلا يُعرف ما يُباع هناك.',
-  'legal.products.trade.noCountry': 'بيع {what} لعملاء لا تذكر الدفاتر دولتهم، فلا يظهر بجانب أي ملف.',
+  'legal.products.trade.noCountry':
+      'بيع {what} لعملاء لا تذكر الدفاتر دولتهم، فلا يظهر بجانب أي ملف.',
   'legal.products.trade.some': 'بعضه',
   'legal.products.trade.wholeCountry': 'بجانب ملف يخص جزءاً من دولة يظهر ما بيع في الدولة كلها، لأن الدفاتر لا تذكر أين يقع العميل فيها.',
   'legal.products.trade.stockIs': 'المخزون هو ما لدى شركة الملف الآن أينما كان.',
@@ -24776,7 +24785,8 @@ const Map<String, String> _ar = {
   'legal.products.trade.inWarehouses': 'منه في هذا السوق: {list}',
   'legal.products.trade.inWarehouse': '{what} في {warehouse}',
   'legal.products.trade.soldUnder': 'بيع هنا ولا ملف سارياً له',
-  'legal.products.trade.soldUnderWhy': 'فُوتر لعملاء في {country} خلال السنة الماضية، وهذا الملف لا يدعم بيعه.',
+  'legal.products.trade.soldUnderWhy':
+      'فُوتر لعملاء في {country} خلال السنة الماضية، وهذا الملف لا يدعم بيعه.',
   'legal.products.trade.soldBeside': 'بيع في {country}',
   'legal.products.trade.soldBesideWhy': 'فُوتر لعملاء هناك خلال السنة الماضية. وهذا الملف يخص {market} وحدها، ولا تذكر الدفاتر أين يقع العملاء في الدولة.',
   'legal.products.first.ofAccount': '{account}: {companies}',

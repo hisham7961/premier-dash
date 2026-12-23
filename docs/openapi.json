@@ -876,7 +876,7 @@
         "/api/v1/admin/data-quality": {
             "get": {
                 "operationId": "adminDataQuality",
-                "summary": "V3 §30's Data Quality Center: every one of the twenty-four conditions evaluated over the companies you hold, grouped into confirmed discrepancies, warnings, unknowns and healthy checks. Each finding carries its connection, company, dataset, severity, evidence, affected metrics, remediation, whether a retry would help, and when the data it reads was last written. Pass connection_id for the per-connection view or company_ids for an independent company view. No quality percentage is published, and the methodology block says why. Odoo is not contacted.",
+                "summary": "V3 §30's Data Quality Center: every condition evaluated over the companies you hold, grouped into confirmed discrepancies, warnings, unknowns and healthy checks. Each finding carries its connection, company, dataset, severity, evidence, affected metrics, remediation, whether a retry would help, and when the data it reads was last written. Pass connection_id for the per-connection view or company_ids for an independent company view. No quality percentage is published, and the methodology block says why. Odoo is not contacted.",
                 "tags": [
                     "Administration"
                 ],
@@ -24284,6 +24284,72 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/amounts/{amount}": {
+            "get": {
+                "operationId": "legalEntitiesAmountsShow",
+                "summary": "What one amount of the control tower is made of for one company: `amount` is `tax_recorded`, `estimated_tax_liability`, `penalties_imposed`, `potential_penalty_exposure`, `legal_cost_incurred`, `legal_cost_committed` or `legal_cost_forecast`. `figure` is what the parts come to, worked out by the same engine over the same days as the figure of the tower. Each part has its own amount and its state, the day it counts on, what it is about, and the places, duties, papers, lines of the books and rule versions it rests on, each by the name this reader may see and the page it is read on. Several penalties of which the law lets one apply are one part, a range that names all of them. A projection is made of nothing: what is given is what was spent and it was fitted to, and `note` says so. The latest parts are listed, `more` counts the others and `link` is where all of them are read. `jurisdiction_id` narrows it as it narrows the tower. An amount that is withheld, or that a part of the center which is turned off keeps, has no parts and says why.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "amount",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/arrangements": {
             "get": {
                 "operationId": "legalEntitiesArrangementsIndex",
@@ -37868,7 +37934,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}": {
             "get": {
                 "operationId": "legalEntitiesGovernanceActsShow",
-                "summary": "One governance act with its proofs, its supersession chain in both directions, the act that authorised it, the ones it authorised and the approval that recorded it. `details` names everything it says, in both languages. A meeting carries who was there and the share of the company behind them on that day; whether that made a quorum is unknown unless an approved rule says how many it takes. Masked for a reader without legal.view_sensitive_parties, both titles together: publishing the Arabic title while withholding the English one would return the protected name a field lower down.",
+                "summary": "One governance act with its proofs, its supersession chain in both directions, the act that authorised it, the ones it authorised and the approval that recorded it. `details` names everything it says, in both languages. A meeting carries who was there and the share of the company behind them on that day; whether that made a quorum is unknown unless an approved rule says how many it takes. A dividend carries in `dividend` what each owner of the record day is due, what an approved rule holds back from it for the authority (unknown where none states it, and never nought), what is on record as paid and when, and what is not; where the owners on record do not add up to the whole company nobody is given a part and `because` says why. Masked for a reader without legal.view_sensitive_parties, both titles together: publishing the Arabic title while withholding the English one would return the protected name a field lower down.",
                 "tags": [
                     "Analytics"
                 ],
@@ -38052,6 +38118,156 @@
                 ],
                 "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/governance-acts/{act}/dividend-payments": {
+            "post": {
+                "operationId": "legalEntitiesDividendPaymentsStore",
+                "summary": "Write down that an owner was paid of a dividend: `holding_id`, one of the owners in `dividend` of the decision, the day (`paid_on`), the `amount` that reached them, `tax_withheld` where it is known (left out is not nought), the `reference` it can be found by and a paper (`evidence_document_id`). Refused for a day to come, for more than that owner still has to come and for a decision that is not on record. Nothing is paid by it, here or in the ERP.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "act",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/governance-acts/{act}/dividend-payments/{payment}/withdraw": {
+            "post": {
+                "operationId": "legalEntitiesDividendPaymentsWithdraw",
+                "summary": "Take back a payment that was written down wrongly, with a `reason`. The row stays, and what it paid is open again.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "act",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "payment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities",
+                    "legal.view_sensitive_parties"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/outcome": {
@@ -46992,7 +47208,7 @@
         "/api/v1/legal/entities/{entity}/thresholds": {
             "get": {
                 "operationId": "legalEntitiesThresholds",
-                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character. Each row names the tax and the place its rule is for, and the share of the limit reached. near_from in meta is the share from which a limit is called near, which is this platform's own mark and no law's.",
+                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character. Each row names the tax and the place its rule is for, and the share of the limit reached. near_from in meta is the share from which a limit is called near, which is this platform's own mark and no law's. The limits are those of every place the entity answers to, has a branch or a registration in, is on record as dealing with, or sells into by its own books, the nearest first; known_from says which of these it is. left_out names the limits on file for those places that are not held against the entity, each with why, and may_miss says why a limit of a place it only sells into may not be here. passed says on which day the documents show the limit as passed and whether it may have been earlier, with the figure and the limit of that day and the earlier times it was over it. registered is the registration on record for that tax there, and duty is the duty to register with its last day, or why no approved rule gives one. passed and duty cost what the figure costs.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47050,7 +47266,7 @@
         "/api/v1/legal/entities/{entity}/thresholds/forecast": {
             "get": {
                 "operationId": "legalEntitiesThresholdsForecast",
-                "summary": "R10.13's projection of when each monitored threshold would be crossed, for one legal entity. Three things are composed here and nothing else does it: a month-by-month series of the same derived figure the position measures, read from the same rows through the same money engine; the forecast engine's own projection of that series; and a fold of the projected months into each rule's own window. The fold re-sums the window from its own start at every evaluated month rather than carrying a running total — a rolling twelve months drops a month as it gains one, so its total can fall while every projected month is positive, and a calendar, fiscal or quarterly window resets to nought at its boundary. Accumulating instead would date a crossing up to eleven months early. The answer is a month, not a day: a monthly history cannot locate a crossing inside a month, and a precise day printed beside a statutory limit would be a false precision. The engine's method, its measured accuracy, its caveat and the coverage the series rested on are published with every date, because §10 qualifies the forecast with appropriate assumptions and coverage and a bare date meets half of that. No band is published on the crossing month: the engine's band is a per-step quantity, and summing twelve upper bounds would assert that all twelve months simultaneously land at their own 97.5th percentile, which measured roughly 3.5x too wide and dated the crossing three months early. The engine's per-month lower and upper travel untouched inside the projection instead. Refused rather than guessed wherever the ground is not there: a threshold already reached gets no date but still gets its window totals, because a rolling window drops a month as it gains one and a business over the limit today can be under it within months — except on since_inception, which only accumulates, where over is over for good and the projection is refused; a month before the entity was formed is left out of the fitted series rather than counted as a month it sold nothing, and an empty month inside coverage is read as a nought and counted in months_with_no_rows, because nothing in the sync checkpoints distinguishes a month the business did not trade from one whose rows never arrived; where the window total is no longer rising by the end of the horizon the answer says so, since asking for a longer horizon at the same rates would return the same answer, a threshold the position could not compare carries that reason unchanged, a figure with no monthly series gets none, a window measured since inception is not projected at all, and a month the mirror has not finished importing leaves the series with the months before it rather than being summed as a partial month that reads as a dip. horizon defaults to 12 months and is capped at 24. finance.view is required for the whole payload rather than per field: a crossing date without the figure behind it is this business's own turnover expressed as a date.",
+                "summary": "R10.13's projection of when each monitored threshold would be crossed, for one legal entity. Three things are composed here and nothing else does it: a month-by-month series of the same derived figure the position measures, read from the same rows through the same money engine; the forecast engine's own projection of that series; and a fold of the projected months into each rule's own window. The rows are those of the position route, so a limit of a place the entity only sells into is projected beside those at home, and each names its place and what put it on the list. The fold re-sums the window from its own start at every evaluated month rather than carrying a running total — a rolling twelve months drops a month as it gains one, so its total can fall while every projected month is positive, and a calendar, fiscal or quarterly window resets to nought at its boundary. Accumulating instead would date a crossing up to eleven months early. The answer is a month, not a day: a monthly history cannot locate a crossing inside a month, and a precise day printed beside a statutory limit would be a false precision. The engine's method, its measured accuracy, its caveat and the coverage the series rested on are published with every date, because §10 qualifies the forecast with appropriate assumptions and coverage and a bare date meets half of that. No band is published on the crossing month: the engine's band is a per-step quantity, and summing twelve upper bounds would assert that all twelve months simultaneously land at their own 97.5th percentile, which measured roughly 3.5x too wide and dated the crossing three months early. The engine's per-month lower and upper travel untouched inside the projection instead. Refused rather than guessed wherever the ground is not there: a threshold already reached gets no date but still gets its window totals, because a rolling window drops a month as it gains one and a business over the limit today can be under it within months — except on since_inception, which only accumulates, where over is over for good and the projection is refused; a month before the entity was formed is left out of the fitted series rather than counted as a month it sold nothing, and an empty month inside coverage is read as a nought and counted in months_with_no_rows, because nothing in the sync checkpoints distinguishes a month the business did not trade from one whose rows never arrived; where the window total is no longer rising by the end of the horizon the answer says so, since asking for a longer horizon at the same rates would return the same answer, a threshold the position could not compare carries that reason unchanged, a figure with no monthly series gets none, a window measured since inception is not projected at all, and a month the mirror has not finished importing leaves the series with the months before it rather than being summed as a partial month that reads as a dip. horizon defaults to 12 months and is capped at 24. finance.view is required for the whole payload rather than per field: a crossing date without the figure behind it is this business's own turnover expressed as a date.",
                 "tags": [
                     "Analytics"
                 ],
@@ -70484,7 +70700,7 @@
         "/api/v1/reports": {
             "get": {
                 "operationId": "reportsIndex",
-                "summary": "The Reports Centre: every report this reader may run, grouped into categories, each with both labels, what it is for, how it is drawn, which filters it answers to, and whether the data behind it was ever imported. A report whose source records are absent is still listed, marked unavailable with the reason in both languages, so the catalogue says what the system cannot yet answer instead of offering a report that would come back empty. A report the reader has no permission for is not listed at all. The tax reports are left out only where the owner turned them off for every company in view and none of them has tax on record; where one has, they stay and the category carries a `note` saying so.",
+                "summary": "The Reports Centre: every report this reader may run, grouped into categories, each with both labels, what it is for, how it is drawn, which filters it answers to, and whether the data behind it was ever imported. A report whose source records are absent is still listed, marked unavailable with the reason in both languages, so the catalogue says what the system cannot yet answer instead of offering a report that would come back empty. `about_legal_entities` is true for one that is answered from the legal record, which is the only kind that can be about a legal entity that is not on Odoo. A report the reader has no permission for is not listed at all. The tax reports are left out only where the owner turned them off for every company in view and none of them has tax on record; where one has, they stay and the category carries a `note` saying so.",
                 "tags": [
                     "Analytics"
                 ],
@@ -73215,6 +73431,18 @@
                     "errors": {
                         "type": "object",
                         "description": "What was wrong with each field, in the language of `X-Locale` alone. Read these before the message, which repeats the first and counts the others."
+                    },
+                    "digests": {
+                        "type": "object",
+                        "description": "Where an approval was given for something else than what is there: the SHA-256 of what was approved, and of what it was to be used for.",
+                        "properties": {
+                            "approved": {
+                                "type": "string"
+                            },
+                            "now": {
+                                "type": "string"
+                            }
+                        }
                     }
                 }
             }
