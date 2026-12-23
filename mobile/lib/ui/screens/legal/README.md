@@ -60,6 +60,10 @@ either language.
 - **A list that can be read over every company the reader may open says so with `several: true`.** The
   frame then offers "All companies I may open" to whoever may read several at once, and every other
   page goes on showing one company and says which. See "A list of several companies" below.
+- **A company that is not on Odoo keeps books of its own**, and a page over a company's books reads them
+  as well: `isNotOnOdoo(entity)` says so, `ownBooks` stands for them where a company's number would, and
+  a question about them names no `company_id`. What an entry cannot say arrives as a missing figure with
+  its reason, so the page draws nothing of its own in its place.
 - After a write, `SectionedPage.refresh(context)` asks every region again and keeps what is on
   screen until the answers are in.
 - A record opened from a list is a screen of its own, pushed with `MaterialPageRoute`. It is not a
