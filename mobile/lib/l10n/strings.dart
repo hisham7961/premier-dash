@@ -13350,6 +13350,9 @@ const Map<String, String> _en = {
   'legal.filing.reports.draft':
       'A draft for whoever fills in the authority’s form. Nothing has been filed from here.',
   'legal.filing.reports.take': 'Save it as {format}',
+  'legal.filing.reports.schema': 'Save the schema',
+  'legal.filing.reports.schemaFor':
+      'A program reads this file. For whoever writes it, the schema says what each field holds.',
   'legal.filing.reports.remove': 'Delete the report',
   'legal.filing.reports.removeBody':
       'It is deleted for everybody. The files already made from it stay.',
@@ -13366,6 +13369,7 @@ const Map<String, String> _en = {
   'legal.filing.reports.form.from': 'First day',
   'legal.filing.reports.form.to': 'Last day',
   'legal.filing.reports.form.format': 'Kind of file',
+  'legal.filing.reports.form.forAProgram': 'For a program to read. Beside each figure stands whether it was measured or estimated, and why one is missing.',
   'legal.filing.reports.form.shared': 'Let everybody who reads reports here open it',
   'legal.filing.reports.form.save': 'Save the report',
   'legal.filing.reports.form.loses':
@@ -27177,6 +27181,8 @@ const Map<String, String> _ar = {
   'legal.filing.reports.firstRows': 'هذه أول {shown} من الصفوف، وعددها {all}. والملف يضمّها كلها.',
   'legal.filing.reports.draft': 'مسوّدة لمن يعبّئ نموذج الجهة. ولم يُقدَّم شيء من هنا.',
   'legal.filing.reports.take': 'حفظه بصيغة {format}',
+  'legal.filing.reports.schema': 'حفظ المخطط',
+  'legal.filing.reports.schemaFor': 'هذا الملف يقرؤه برنامج. والمخطط يبيّن لمن يكتبه ما في كل حقل.',
   'legal.filing.reports.remove': 'حذف التقرير',
   'legal.filing.reports.removeBody': 'يُحذف عند الجميع. وتبقى الملفات التي أُعدّت منه.',
   'legal.filing.reports.form.name': 'اسمه',
@@ -27191,6 +27197,8 @@ const Map<String, String> _ar = {
   'legal.filing.reports.form.from': 'أول يوم',
   'legal.filing.reports.form.to': 'آخر يوم',
   'legal.filing.reports.form.format': 'نوع الملف',
+  'legal.filing.reports.form.forAProgram':
+      'يقرؤه برنامج. وبجانب كل رقم أنه مقاس أو تقدير، وسبب غيابه إن غاب.',
   'legal.filing.reports.form.shared': 'إتاحته لكل من يقرأ التقارير هنا',
   'legal.filing.reports.form.save': 'حفظ التقرير',
   'legal.filing.reports.form.loses': 'في هذا التقرير ما هو محجوب عن دورك، ولن يبقى فيه إن حفظته.',

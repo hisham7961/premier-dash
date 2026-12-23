@@ -3659,6 +3659,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('report')->name('destroy');
                         Route::get('{report}/run', [CustomReportController::class, 'run'])
                             ->middleware('throttle:analytics')->whereNumber('report')->name('run');
+                        // What its XML or JSON file looks like, for a program that has to read one.
+                        Route::get('{report}/schema/{format}', [CustomReportController::class, 'shape'])
+                            ->whereNumber('report')->whereIn('format', ['xml', 'json'])->name('shape');
                         Route::post('{report}/export', [CustomReportController::class, 'export'])
                             ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,custom_report'])
                             ->whereNumber('report')->name('export');

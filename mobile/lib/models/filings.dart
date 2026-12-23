@@ -24,6 +24,9 @@ Signal statusSignal(Object? status) => switch (status) {
 /// A format by the name people call it. They are names, and the same in both languages.
 String formatName(Object? format) => format == 'ixbrl' ? 'iXBRL' : '$format'.toUpperCase();
 
+/// Read by a program, which is told what the file looks like by its schema.
+bool isForAProgram(Object? format) => format == 'xml' || format == 'json';
+
 /// The last signature of a stage that still covers the document the filing has now.
 Json? signedBy(Json one, String operation) =>
     rowsOf(one['requests'])
