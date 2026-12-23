@@ -56,6 +56,7 @@ final class BooksOfTwoAccountsAreKeptApartTest extends TestCase
         'Domain/Legal/Tax/VatReturn.php' => self::ONE_BOOK,
         'Http/Controllers/Api/V1/Legal/LegalRelatedPartyController.php' => 'It shows one total for each related party, and a party is one contact of one account.',
         'Providers/Legal/TaxMeasures.php' => self::ONE_BOOK,
+        'Providers/Legal/TaxSideBySide.php' => self::ONE_BOOK,
     ];
 
     /** Everything that answers for an entity. What the figures of the business come to is asked of a chosen scope. */

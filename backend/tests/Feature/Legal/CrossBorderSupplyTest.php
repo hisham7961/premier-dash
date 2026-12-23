@@ -10,9 +10,11 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\CrossingDirection;
 use App\Domain\Legal\CrossBorder\Crossings;
 use App\Domain\Legal\CrossBorder\Determinations;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Models\CrossBorderDetermination;
 use App\Models\CrossBorderFact;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\Product;
@@ -452,6 +454,54 @@ final class CrossBorderSupplyTest extends TestCase
         $this->ask($this->reader, 'GET', $this->crossings("documents/{$invoice}"))->assertNotFound();
         $this->ask($this->clerk, 'POST', $this->crossings("documents/{$invoice}/description"), ['supply_kind' => 'goods'])->assertNotFound();
         self::assertSame(0, CrossBorderFact::query()->withoutGlobalScopes()->count());
+    }
+
+    /**
+     * An entity may have two companies, and holding either of them opens it. What was said of a document or a product in
+     * the other's books is not theirs to confirm or to end, and they are answered as for a number nobody has.
+     */
+    #[Test]
+    public function what_is_said_of_a_document_or_a_product_is_settled_only_by_whoever_holds_its_company(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->otherCompany->id, 'odoo_connection_id' => $this->otherCompany->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->userWith([], [], true)->id, 'verified_at' => now(),
+        ]);
+        $both = $this->userWithEverything([(int) $this->company->id, (int) $this->otherCompany->id]);
+        $product = $this->mirrored($this->otherCompany, 502, ['company_id' => $this->otherCompany->id]);
+        $goods = ['supply_kind' => 'goods', 'dispatch_country' => 'KW', 'destination_country' => 'AE'];
+
+        // Of two documents: one described by somebody of that company, one read by the assistant and waiting for them.
+        foreach ([$goods, [...$goods, 'provenance' => LegalFactKey::AI_PROPOSED, 'confidence' => '0.8']] as $said) {
+            $theirs = $this->document($this->party('AE', of: $this->otherCompany), of: $this->otherCompany);
+            $this->ask($both, 'POST', $this->crossings("documents/{$theirs}/description"), $said)->assertCreated();
+        }
+
+        [$described, $proposed] = CrossBorderFact::query()->withoutGlobalScopes()->orderBy('id')->pluck('id')->map(intval(...))->all();
+        $classified = (int) $this->ask($both, 'POST', $this->crossings('classifications'), [
+            'product_id' => $product->id, 'kind' => 'goods', 'basis' => 'Written for this test.', 'effective_from' => '2026-01-01',
+        ])->assertCreated()->json('data.id');
+
+        $acts = [
+            ['records/%d/confirmation', $described, ['checked_against' => 'The waybill']],
+            ['records/%d/end', $proposed, ['last_day' => '2026-12-01']],
+            ['classifications/%d/confirmation', $classified, ['checked_against' => 'The licence']],
+        ];
+        $kept = static fn (): array => [CrossBorderFact::query()->withoutGlobalScopes()->orderBy('id')->get()->toArray(), SupplyClassification::query()->withoutGlobalScopes()->get()->toArray()];
+        $before = $kept();
+
+        foreach ($acts as [$path, $id, $body]) {
+            $asked = fn (int $number): string => (string) $this->ask($this->clerk, 'POST', $this->crossings(sprintf($path, $number)), $body)->assertNotFound()->getContent();
+            self::assertSame($asked(2_000_000_000), $asked($id), $path.' says that it is there');
+        }
+
+        self::assertSame($before, $kept());
+
+        foreach ($acts as [$path, $id, $body]) {
+            $this->ask($both, 'POST', $this->crossings(sprintf($path, $id)), $body)->assertOk();
+        }
+
+        self::assertNotSame($before, $kept());
     }
 
     #[Test]

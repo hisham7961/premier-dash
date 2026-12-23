@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Quality;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Quality\Finding;
@@ -59,6 +60,26 @@ final class QualityCacheTest extends TestCase
             $this->keyFor(QualityScope::of($narrow, [$this->first])),
             $this->keyFor(QualityScope::of($wide, [$this->first])),
         );
+    }
+
+    /**
+     * An amount of tax on the page takes no permission to leave in a file, and one in a file does. A report
+     * kept for the page and served for the file would carry it out.
+     */
+    #[Test]
+    public function a_file_without_tax_does_not_share_a_key_with_the_page_that_has_it(): void
+    {
+        $sees = [Permissions::ADMIN_VIEW_SYNC_HEALTH, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
+        $same = function (array $permissions): bool {
+            $scope = QualityScope::of($this->userWith($permissions, [$this->first]), [$this->first]);
+
+            return $this->keyFor($scope) === app(AuthorityInView::class)->forAFile(fn (): string => $this->keyFor($scope));
+        };
+
+        self::assertFalse($same($sees));
+        self::assertTrue($same([...$sees, Permissions::REPORTS_EXPORT, Permissions::TAX_EXPORT]));
+        // Whoever sees none on the page has the same report in both.
+        self::assertTrue($same([Permissions::ADMIN_VIEW_SYNC_HEALTH]));
     }
 
     #[Test]

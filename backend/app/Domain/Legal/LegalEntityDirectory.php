@@ -346,15 +346,21 @@ final class LegalEntityDirectory
     }
 
     /**
-     * That legal person's link, where the caller reaches it, or null.
+     * That legal person's link, where the caller reaches it and its company, or null.
      *
      * Both numbers, because verifying a link hands every reader of the company the legal person's
      * records. Somebody who holds two of them and has one open must not grant the other by a number.
+     *
+     * And the company, because ending a link takes the legal person away from everybody who reads
+     * it through that company, and one of its companies is enough to open the legal person. A
+     * company the owner closed or took out of view is still theirs to take off.
      */
     private function reachableLink(int $entityId, int $linkId): ?LegalEntityCompany
     {
         /** @var LegalEntityCompany|null $link */
-        $link = LegalEntityCompany::query()->whereKey($linkId)->where('legal_entity_id', $entityId)->first();
+        $link = LegalEntityCompany::query()->whereKey($linkId)->where('legal_entity_id', $entityId)
+            ->whereIn('company_id', $this->companies->nameableCompanyIds())
+            ->first();
 
         return $link;
     }

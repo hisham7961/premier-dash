@@ -358,7 +358,8 @@ class PartRecords {
     ),
     onWritten: onWritten,
     acts: (row) => [
-      if (_mayWrite) ...[
+      // Whoever holds that company confirms it or takes it off. One without its name is not theirs.
+      if (_mayWrite && row.record['company_name'] != null) ...[
         if (row.record['link_state'] == 'proposed')
           RecordAct(
             strings('legal.record.companies.confirm'),

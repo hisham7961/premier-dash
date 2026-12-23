@@ -27,7 +27,10 @@ class ConsolidationAdjustment extends Model implements ReadByHolders
     /** Profit one company made on goods another still holds. */
     public const UNREALISED = 'unrealised_profit';
 
-    public const KINDS = [self::INVESTMENT, self::UNREALISED, 'fair_value', 'reclassification', 'other'];
+    /** What a company owned is worth on the day it was bought. */
+    public const FAIR_VALUE = 'fair_value';
+
+    public const KINDS = [self::INVESTMENT, self::UNREALISED, self::FAIR_VALUE, 'reclassification', 'other'];
 
     protected $guarded = ['id'];
 

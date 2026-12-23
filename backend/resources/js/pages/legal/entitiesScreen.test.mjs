@@ -111,6 +111,23 @@ test('a company of the entity that the reader was never given is counted and nev
     }
 });
 
+test('a company that was never given to the reader is neither confirmed nor taken off by them', async () => {
+    const outside = { company_name: null, connection_name: null };
+    const offered = async (links) => {
+        let labels;
+        await visit('/legal/entities/1/who', recordOf({ company: { company_links: links } }), {}, (page) => {
+            labels = page.all('button').map((button) => button.text()).filter((label) => ['Confirm', 'Separate'].includes(label));
+        });
+
+        return labels;
+    };
+    const verified = { id: 1, company_id: 1, company_name: 'Example Trading 1', link_state: 'verified' };
+    const proposed = { id: 9, company_id: 2, company_name: 'Example Trading 2', link_state: 'proposed', verified_at: null };
+
+    assert.deepEqual(await offered([verified, { ...proposed, ...outside }]), ['Separate']);
+    assert.deepEqual(await offered([{ ...verified, ...outside }, proposed]), ['Confirm', 'Separate']);
+});
+
 test('ownership is unknown, withheld, partial or whole, and only what is recorded is totalled', async () => {
     const owner = (name, percentage) => fact('shareholder', { name, percentage });
     const register = (state, total, unknown, holders) => ({

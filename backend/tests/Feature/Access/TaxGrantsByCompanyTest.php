@@ -203,7 +203,7 @@ final class TaxGrantsByCompanyTest extends TestCase
         self::assertSame(200, $open($both));
 
         foreach (UserCompanyPermission::query()->where('company_id', $this->second->id)->get() as $grant) {
-            self::assertSame([], app(CompanyAuthorityDesk::class)->takeBack($this->owner, $grant, 'It was for a week'));
+            self::assertSame([], app(CompanyAuthorityDesk::class)->takeBack($this->owner, $grant, 'It was for a week')[1]);
         }
 
         self::assertSame(403, $open($both));

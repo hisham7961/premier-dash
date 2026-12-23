@@ -552,6 +552,7 @@ onMounted(async () => {
                 <template #actions>
                     <UiSelect
                         v-model="discoverFor"
+                        :aria-label="t('ai.providers.title')"
                         :options="providerOptions"
                         :placeholder="t('ai.providers.title')"
                         :disabled="!providers.length"

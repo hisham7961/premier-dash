@@ -247,6 +247,10 @@ question that does not fit is refused.
 | Different kinds of sale in one tax period | 2,000 | `RateDecision::MAX_SIGNATURES` | No tax is worked out for the period, and the reason is given |
 | Longest period of three tax pages: tax withheld, tax beside the books, tax in other countries | 1,096 days | `LegalWithholdingController::LONGEST`, `LegalTaxReconciliationController::LONGEST`, `LegalTaxesAbroadController::LONGEST` | Refused with 422 |
 | Documents put to the rules to find the country they belong to, in one answer about one registration | 5,000 | `PlacedDocuments::MOST_ASKED` | No rule is asked, those documents stay without a country, and the answer names the reason |
+| Documents shown of tax that customers in other countries held back, for one period | 500 | `TaxWithheldAbroad::MOST` | The page says how many more there are, and a shorter period shows them |
+| Exchange rates in one list copied from an authority's text | 400 | `RateLists::MOST_RATES` | Refused with 422. A longer table is copied down as several lists |
+| Taxes worked out for one look at whether books, rules and register agree | 24 | `TaxInThreePlaces::MOST` | The last period of each tax comes first. A tax there was no room for is counted, and the page asks for one company |
+| Periods of one tax in that look | 4 | `TaxInThreePlaces::PERIODS_AT_MOST` | The one that ended last is always among them. Older ones are not looked at, and the page says so |
 | Periods in one comparison of past filings | 480 | `HistoricalAudit::MAX_PERIODS` | Refused with a sentence that names the number asked for |
 | Periods worked out in one pass of it | 12 | `HistoricalAudit::BUDGET` | The next pass goes on |
 | How deep a condition of a rule may be nested | 12 | `RuleExpression::MAX_DEPTH` | The rule cannot be saved |

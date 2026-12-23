@@ -14,6 +14,7 @@ use App\Models\Company;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -70,11 +71,7 @@ final class SalesTaxByPlace
         }
 
         $country = strtoupper((string) $home->country_code);
-        $places = $this->chargingPlaces($country, $from, $to);
-
-        if ($there !== null) {
-            $places = array_values(array_filter($places, static fn (array $charging): bool => (int) $charging['place']->id === $there->place->id()));
-        }
+        $places = $this->chargingPlaces($country, $from, $to, $there);
 
         if ($places === []) {
             return $there === null ? $this->noRegime($entity, $from, $to, $currency) : TaxComputation::refused(
@@ -82,10 +79,7 @@ final class SalesTaxByPlace
             );
         }
 
-        // The places are one country's, so its rules between them say what currency it taxes in.
-        $in = TaxCurrency::statedBy(array_merge(...array_map(
-            static fn (array $charging): array => $charging['rates']->governing(), $places,
-        )), $there?->place->currency ?? $currency, $to);
+        $in = self::taxedIn($places, $there?->place->currency ?? $currency, $to);
 
         if ($in instanceof Metric) {
             return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $in->detail, (string) $in->detailAr, (string) $in->reason);
@@ -109,6 +103,23 @@ final class SalesTaxByPlace
                 'نسبة كل مكان على ما بيع لعملائه.',
             ), madeOf: TaxComputation::adding($lines)),
         ]);
+    }
+
+    /**
+     * The tax the books recorded on the sales of these days, in the currency the places above charge theirs
+     * in, or why that cannot be said.
+     *
+     * It stands beside the total of the working and in none of its figures: the one was posted by Odoo and
+     * the other is worked out here.
+     */
+    public function recorded(Company $book, LegalEntity $entity, string $from, string $to, ?DocumentsThere $there = null): Metric
+    {
+        $books = [(int) $book->id];
+        $country = strtoupper((string) $entity->loadMissing('jurisdiction')->jurisdiction?->country_code);
+        $in = self::taxedIn($this->chargingPlaces($country, $from, $to, $there), $there?->place->currency ?? strtoupper((string) $book->currency_code), $to);
+        $refused = PostedTax::whyIncomplete($books, $from, $to, onSales: true, documents: $there?->sales) ?? ($in instanceof Metric ? $in : null);
+
+        return $refused ?? self::added(PostedTax::rows($books, $from, $to, onSales: true, documents: $there?->sales), 'tax', $in);
     }
 
     /**
@@ -146,14 +157,26 @@ final class SalesTaxByPlace
     }
 
     /**
+     * The currency they charge it in. The places are one country's, so its rules between them say which.
+     *
+     * @param  list<array{place: Jurisdiction, rates: RatesInForce}>  $places
+     */
+    private static function taxedIn(array $places, string $otherwise, string $to): TaxCurrency|Metric
+    {
+        return TaxCurrency::statedBy(array_merge(...array_map(static fn (array $charging): array => $charging['rates']->governing(), $places)), $otherwise, $to);
+    }
+
+    /**
      * The places in a country with an approved sales tax rate, and what each one's law said when.
      *
+     * @param  ?DocumentsThere  $there  where the entity is registered in one of them alone
      * @return list<array{place: Jurisdiction, rates: RatesInForce}>
      */
-    private function chargingPlaces(string $country, string $from, string $to): array
+    private function chargingPlaces(string $country, string $from, string $to, ?DocumentsThere $there = null): array
     {
         $covered = Jurisdiction::query()
             ->where('country_code', $country)
+            ->when($there !== null, static fn (Builder $places): Builder => $places->whereKey($there?->place->id()))
             ->whereIn('id', CountryPack::query()->real()->select('jurisdiction_id'))
             ->orderBy('code')->get();
         $places = [];
@@ -361,12 +384,21 @@ final class SalesTaxByPlace
     /** @param  Collection<int, \stdClass>  $sales */
     private static function base(Collection $sales, TaxCurrency $in): Metric
     {
+        return self::added($sales, 'base', $in);
+    }
+
+    /**
+     * @param  Collection<int, \stdClass>  $rows
+     * @param  string  $side  `tax`, or the `base` it is charged on
+     */
+    private static function added(Collection $rows, string $side, TaxCurrency $in): Metric
+    {
         $sum = new MoneySum($in->code, $in->rates());
 
-        foreach ($sales as $row) {
-            $sum->add((string) $row->base, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
+        foreach ($rows as $row) {
+            $sum->add((string) $row->{$side}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
-        return $in->refusal($sales->pluck('code')->all()) ?? Metric::summed($sum);
+        return $in->refusal($rows->pluck('code')->all()) ?? Metric::summed($sum);
     }
 }

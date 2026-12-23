@@ -66,7 +66,7 @@ On 23 December eight readers held the owner's text against the code and found 13
 | `accounts` several Odoo accounts side by side | 13 | **joined**, all closed |
 | `versions` Odoo releases and protocols | 7 | **joined**, all closed |
 | `own` companies outside Odoo | 4 | **joined**, all closed |
-| `taxes` the arithmetic of taxes | 7 | being built |
+| `taxes` the arithmetic of taxes | 7 | **joined**, all closed |
 | `ask` what a rule may ask | 6 | **joined**, all closed |
 | `when` the day a duty falls | 6 | **joined**, all closed |
 | `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |

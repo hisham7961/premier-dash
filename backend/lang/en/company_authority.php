@@ -57,6 +57,7 @@ return [
         'an_owner_holds_everything' => 'This person is an owner and holds every permission for every company already.',
         'your_own_authority' => 'You cannot give a permission to yourself. Ask a colleague who may.',
         'account_is_switched_off' => 'This account is switched off. Switch it on before giving it a permission.',
+        'is_being_let_back_in' => 'This person is being let back into their account now. Give them the permission once that is over.',
         'engaged_and_not_given_authority' => 'This is an outside adviser\'s account. What it may do is set by its engagement, on the advisers page.',
         'held_for_every_company_already' => 'This person holds this permission for every company they reach. To keep it to some of them, switch it off for this person first and then give it here.',
         'company_not_theirs' => 'This person has no access to one of these companies. Give them the company first.',

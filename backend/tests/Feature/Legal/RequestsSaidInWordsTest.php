@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
 use App\Models\LegalDataRoom;
@@ -87,8 +88,7 @@ final class RequestsSaidInWordsTest extends TestCase
     public function a_paper_the_reader_is_not_told_of_is_not_named_in_the_words(): void
     {
         $asker = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
-        $paper = LegalDocument::query()->findOrFail($this->file($this->contractPaper(), 'opinion.pdf', ['title' => 'A privileged opinion', 'title_ar' => 'رأي محمي'])['id']);
-        $paper->forceFill(['privileged_at' => now()])->saveQuietly();
+        $paper = $this->aPrivilegedOpinion($asker);
         $request = $this->ask($asker, ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, [
             'operation' => 'share_a_document', 'legal_entity_id' => $this->cedar->id, 'subject_kind' => 'document', 'subject_id' => $paper->id,
             'document_id' => $paper->id, 'document_version' => 1, 'document_sha256' => str_repeat('a', 64),
@@ -106,9 +106,11 @@ final class RequestsSaidInWordsTest extends TestCase
     public function a_room_is_agreed_to_by_the_papers_it_lets_out(): void
     {
         $asker = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
-        $licence = $this->file($this->licencePaper(), 'licence.pdf', ['title' => 'The trade licence', 'title_ar' => 'الرخصة التجارية']);
-        $opinion = LegalDocument::query()->findOrFail($this->file($this->contractPaper(), 'opinion.pdf', ['title' => 'A privileged opinion', 'title_ar' => 'رأي محمي'])['id']);
-        $opinion->forceFill(['privileged_at' => now()])->saveQuietly();
+        // Its kind is settled by whoever filed it: a paper nobody has said the kind of keeps its title from this reader.
+        $licence = $this->file($this->licencePaper(), 'licence.pdf', [
+            'title' => 'The trade licence', 'title_ar' => 'الرخصة التجارية', 'classification' => DocumentCategory::COMMERCIAL_LICENCE,
+        ]);
+        $opinion = $this->aPrivilegedOpinion($asker);
         $kept = static fn (int $document, string $title, string $allows, ?int $copies): array => [
             'id' => $document, 'document_id' => $document, 'title' => $title, 'version' => 1, 'sha256' => str_repeat('a', 64), 'allows' => $allows, 'download_limit' => $copies,
         ];
@@ -128,6 +130,15 @@ final class RequestsSaidInWordsTest extends TestCase
             array_column($list['items'], 'en'),
         );
         self::assertStringNotContainsString('A privileged opinion', (string) $answer->getContent());
+    }
+
+    /** Marked by somebody and for a reason, because the register keeps no other. */
+    private function aPrivilegedOpinion(User $by): LegalDocument
+    {
+        $opinion = LegalDocument::query()->findOrFail($this->file($this->contractPaper(), 'opinion.pdf', ['title' => 'A privileged opinion', 'title_ar' => 'رأي محمي'])['id']);
+        $opinion->forceFill(['privileged_at' => now(), 'privileged_by' => $by->id, 'privilege_reason' => 'Advice of counsel.'])->saveQuietly();
+
+        return $opinion;
     }
 
     /** @param array<string, mixed> $payload */

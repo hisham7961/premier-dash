@@ -1,0 +1,9 @@
+1. Join `wt/taxes` at `1a44187e`. It holds the shared branch at `d8152c82` and five commits more, so while that branch stands there it is a fast-forward.
+2. Record `rows/taxes.json` (10 rows, all `implemented`) and `rows/taxes.gaps.json` (7 gaps, all `closed`). Both pass `--check`. R10.12 is in `when.json` too: mine names the evidence and tests of both, so record mine after it.
+3. Generate the locale manifest: `c4c531f5` adds words to both web dictionaries. No address or table came after `5fb5228e`. I did not ask `premier:openapi --check`.
+4. An upgrade needs `2027_03_21_090000`, `100000` and `110000`. What going back from them takes, and what to do about a credit for tax paid abroad before it, stands in `docs/UPGRADE.md` §6. An answer about a payment received is worked out anew once a rule on relief is approved.
+5. Run the 50 test files of `reports/taxes.md`. They have never run here, so expect some to need correcting, the sentences of the client tests first.
+6. Look at both clients in Arabic and English, which nobody has done: bands under a tax on profit; the taxes of a second country; the cost of a change and of a pack version; published exchange rates of a place; places on the adjustments page; relief under a payment received; tax held back abroad; the new lines on the data quality page.
+7. For the owner to decide: a sale that falls abroad stands in the home country's estimate as well, as the brief asked, and the page says so. Taking it out means leaving placed documents out in `TaxLinesOfTheBooks`, `DocumentsOfSuppliers` and `LinesOfTrade`.
+8. `docs/v4/TAX_CALCULATION_AND_RECONCILIATION.md` is behind at lines 80 and 189, and in its lists of what is kept and of the tests.
+9. Not timed: a second country over large books (every document near that country is asked about, 5,000 at most in one answer), and the new check over many companies (24 taxes at most in one answer). The numbers stand in `docs/LIMITS.md` §9.

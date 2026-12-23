@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Legal\EntityBooks;
@@ -14,6 +15,7 @@ use App\Models\LegalStandingTask;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,6 +28,8 @@ final class StandingTasks
 {
     public const NAMES_ANOTHER_COMPANY = 'the_company_is_not_one_of_this_entitys';
 
+    public const NO_SUCH_COMPANY = 'the_company_was_not_found';
+
     public const OWNER_MAY_NOT = 'whoever_set_it_may_no_longer_give_out_work';
 
     public const ENTITY_IS_GONE = 'the_entity_is_no_longer_in_use';
@@ -37,6 +41,18 @@ final class StandingTasks
     ) {}
 
     /**
+     * What somebody may read, change and stop: of an entity they reach and, where it names one of its
+     * companies, only with that company. Holding one of an entity's two is not holding the work of the other.
+     *
+     * @return Builder<LegalStandingTask>
+     */
+    public static function openTo(User $reader): Builder
+    {
+        return LegalStandingTask::query()->where(static fn (Builder $either): Builder => $either
+            ->whereNull('company_id')->orWhereIn('company_id', CompanyContext::openTo($reader)));
+    }
+
+    /**
      * Set one up, or change it. Whoever saves it last is who it runs for.
      *
      * @param  array<string, mixed>  $attributes
@@ -45,6 +61,12 @@ final class StandingTasks
     public function save(LegalEntity $entity, array $attributes, User $by, ?LegalStandingTask $standing = null): array
     {
         $companyId = isset($attributes['company_id']) ? (int) $attributes['company_id'] : null;
+
+        // Said alone: that the company is this entity's, or that somebody else may open it, would tell of it.
+        if ($companyId !== null && ! in_array($companyId, CompanyContext::openTo($by), true)) {
+            return [null, [self::NO_SUCH_COMPANY]];
+        }
+
         $assignee = User::query()->find((int) $attributes['assigned_to']);
         $problems = [];
 

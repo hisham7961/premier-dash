@@ -539,6 +539,63 @@ final class LegalEntityApiTest extends TestCase
         $this->assertSame(2, LegalEntityCompany::query()->withoutLegalEntityScope()->count());
     }
 
+    /**
+     * One company of an entity opens the entity. It decides nothing about the others: a link that is
+     * confirmed or ended gives the entity to everybody who reads that company, or takes it from them.
+     */
+    #[Test]
+    public function whoever_holds_one_of_an_entitys_companies_neither_confirms_nor_takes_off_another(): void
+    {
+        $this->seedPermissions();
+        [$connection, $first, $second] = $this->seedCompanies();
+        $third = Company::query()->create([
+            'odoo_connection_id' => $connection->id, 'odoo_id' => 3, 'name' => 'Third Company',
+            'currency_code' => 'KWD', 'country_code' => 'KW', 'is_active' => true, 'sequence' => 3,
+        ]);
+        $entity = $this->linkedEntity($first);
+        $owner = $this->userWith([], [], true);
+        $verified = $this->link($entity, $second, LegalEntityCompany::VERIFIED, $owner);
+        $proposed = $this->link($entity, $third, LegalEntityCompany::PROPOSED, $owner);
+
+        $keys = [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES];
+        $one = $this->userWith($keys, [$first->id]);
+        $all = $this->userWith($keys, [$first->id, $second->id, $third->id]);
+        $granted = $this->userWith($keys);
+        $granted->legalEntities()->attach($entity->id);
+
+        $at = '/api/v1/legal/entities/'.$entity->id;
+        $ask = fn (User $as, string $method, string $which): TestResponse => $this->asToken($this->tokenFor($as->fresh()), $method, $at.'/companies/'.$which);
+        $states = fn (): array => LegalEntityCompany::query()->withoutLegalEntityScope()->orderBy('id')->pluck('link_state')->all();
+        $before = $states();
+
+        foreach (['whoever holds another of its companies' => $one, 'whoever was given the entity and no company' => $granted] as $who => $as) {
+            foreach ([['DELETE', ''], ['POST', '/verify']] as [$method, $act]) {
+                $nobodys = $ask($as, $method, '2000000000'.$act)->assertNotFound()->getContent();
+
+                foreach ([$verified, $proposed] as $link) {
+                    $this->assertSame($nobodys, $ask($as, $method, $link->id.$act)->assertNotFound()->getContent(), $who.' is told that the link is there');
+                }
+            }
+        }
+
+        $this->assertSame($before, $states());
+
+        // The page says that there are others and not which they are, so that no client offers these two acts there.
+        $names = collect($this->asToken($this->tokenFor($one->fresh()), 'GET', $at)->assertOk()->json('data.company_links'))->pluck('company_name', 'company_id')->sortKeys()->all();
+        $this->assertSame([$first->id => 'First Company', $second->id => null, $third->id => null], $names);
+
+        $ask($all, 'POST', $proposed->id.'/verify')->assertOk()->assertJsonPath('data.link_state', LegalEntityCompany::VERIFIED);
+        $ask($all, 'DELETE', (string) $verified->id)->assertOk()->assertJsonPath('data.link_state', LegalEntityCompany::UNLINKED);
+
+        // A grant that was taken back takes this with it.
+        $all->companyAccess()->where('company_id', $third->id)->delete();
+        $ask($all, 'DELETE', (string) $proposed->id)->assertNotFound();
+
+        // The owner takes off a company they closed as well.
+        $third->forceFill(['is_active' => false])->save();
+        $ask($owner, 'DELETE', (string) $proposed->id)->assertOk()->assertJsonPath('data.link_state', LegalEntityCompany::UNLINKED);
+    }
+
     #[Test]
     public function a_person_cannot_record_a_fact_as_the_ai(): void
     {
