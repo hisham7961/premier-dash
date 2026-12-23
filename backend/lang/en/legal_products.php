@@ -183,6 +183,7 @@ return [
     // What follows from a case, where there is no duty to show
     'follows' => [
         'it_is_still_being_worked_out' => 'What follows from this is still being worked out. Look again in a few minutes.',
+        'a_case_found_not_needed_begins_nothing' => 'This case was found not to be needed, so no duty begins with it.',
         'the_rules_that_speak_of_it_do_not_reach_it' => 'The approved rules that speak of such a case do not reach this one. The list of duties says why.',
         'no_approved_rule_names_an_authority_or_a_day' => 'No approved rule names an authority or a number of days for this. That does not mean nobody has to be told. Have it checked for the countries concerned.',
     ],

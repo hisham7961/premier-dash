@@ -112,6 +112,50 @@ void main() {
     expect(page.says('Example return 6'), isTrue);
   });
 
+  testWidgets('what nothing is recorded about is in no share and is not called late', (
+    tester,
+  ) async {
+    final untold = dutyRow(9, 'unknown', {
+      'period_key': '2025-Q1',
+      'due_on': '2025-04-30',
+      'because': both(
+        'Nothing is recorded about it.',
+        'لا شيء مسجَّل عنه.',
+        'nothing_is_recorded_about_it',
+      ),
+    });
+    const counts = {'total': 3, 'applicable': 3, 'unknown': 1, 'nothing_recorded': 1};
+    final earlier = {
+      'state': 'looked',
+      'from': '2024-12-01',
+      'looked_at': '2026-12-21T01:10:00+00:00',
+      'months': 24,
+      'nothing_recorded': 1,
+      'could_not_tell': 3,
+      'gaps': [both('What the example rule asks about is not on record.', 'غير مسجّل.', 'gap')],
+    };
+    final page = await _open(
+      tester,
+      (Asked request) => statusReport(
+        request.query['due'] == 'nothing_recorded'
+            ? [untold]
+            : [dutyRow(5, 'pending'), dutyRow(6, 'compliant')],
+        counts: counts,
+        earlier: earlier,
+      ),
+    );
+
+    expect(page.says('2 duties that apply'), isTrue);
+    expect(page.says('Nothing is recorded about 1 duty of an earlier period.'), isTrue);
+    expect(page.says('For 3 more, nobody can say whether they were asked for.'), isTrue);
+    expect(page.says('Example return 9'), isFalse);
+
+    await page.tap('Open the list');
+    expect(page.last(_one).query['due'], 'nothing_recorded');
+    expect(page.says('Example return 9'), isTrue);
+    expect(page.says('Passed'), isFalse);
+  });
+
   testWidgets('a duty says how it stands and why, by when, and what it rests on', (tester) async {
     final page = await _open(
       tester,

@@ -20,7 +20,7 @@ final class TaxOnRecord
 {
     public ?string $dueOn = null;
 
-    /** The filing duty the day comes from, and whether it is settled that it applies. @var array{id: int, applies: string}|null */
+    /** The filing duty the day comes from, whether it is settled that it applies, and whether nothing was ever recorded about it. @var array{id: int, applies: string, untold: bool}|null */
     public ?array $duty = null;
 
     /** @var array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission}|null */
@@ -86,7 +86,7 @@ final class TaxOnRecord
     {
         $this->duties[] = (int) $duty->id;
         $this->dueOn = $duty->due_on?->toDateString();
-        $this->duty = ['id' => (int) $duty->id, 'applies' => (string) $duty->applicability];
+        $this->duty = ['id' => (int) $duty->id, 'applies' => (string) $duty->applicability, 'untold' => $duty->isUntold()];
     }
 
     /**

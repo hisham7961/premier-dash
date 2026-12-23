@@ -24,6 +24,7 @@ import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_rates.dart' show ContestedRules;
 import 'paper_pieces.dart';
+import 'scenario_effect.dart';
 import 'scenario_forms.dart';
 import 'scenario_parts.dart';
 import 'scenario_tables.dart';
@@ -243,6 +244,7 @@ class ScenarioScreen extends StatelessWidget {
     final duties = dutiesOf(reading);
     final (:tables, :notes) = ifDifferent(reading);
     final asked = questionsAsked(reading.rows('open_questions'));
+    final does = whatItDoes(reading);
     final figures = scenarioTables(reading);
     final beside = [
       for (final one in rowsOf(lead['beside']))
@@ -258,10 +260,27 @@ class ScenarioScreen extends StatelessWidget {
             ? _answer(context, scenario, answer, strings('legal.scenario.answer.instead'))
             : null,
       ),
-      if (!areSaidIn(figures, [for (final one in beside) one.metric])) FigureStrip(figures: beside),
-      for (final one in differences(reading)) WhatDiffers(reading, one),
+      // Unless the table right beneath holds them, or one made for them.
+      if (!areSaidIn(
+        [?does.tables.firstOrNull, ...figures],
+        [for (final one in beside) one.metric],
+      ))
+        FigureStrip(figures: beside),
       if (nothing != null && nothing != said)
         ProseText(nothing, style: Theme.of(context).textTheme.bodySmall),
+      for (final table in does.tables) ScenarioPanel(reading, table, said: said),
+      if (does.unknown.isNotEmpty)
+        NotKnownYet(
+          does.unknown,
+          change: _mayEdit(scenario)
+              ? RecordAct(
+                  strings('legal.scenario.form.change'),
+                  () => _write(context, reading.catalogue, scenario),
+                )
+              : null,
+        ),
+      if (does.notes.isNotEmpty) SaidOfAll(does.notes),
+      for (final one in differences(reading)) WhatDiffers(reading, one),
       for (final table in figures) ScenarioPanel(reading, table, said: said),
       if (listOf(answer['contested_rules']).isNotEmpty) ContestedRules(answer['contested_rules']),
       if (asked.isNotEmpty)
@@ -615,9 +634,13 @@ class _Past extends StatelessWidget {
       lines: [
         for (final problem in problems) ?inLanguage(strings, problem['en'], problem['ar']),
         if (problems.isEmpty)
-          strings(
-            reproduced == true ? 'legal.scenario.runs.same' : 'legal.scenario.runs.different',
-          ),
+          strings(switch (reproduced) {
+            true => 'legal.scenario.runs.same',
+            false => 'legal.scenario.runs.different',
+            // Kept before an answer said what happens to the profit, so there is nothing to hold
+            // it against word for word.
+            _ => 'legal.scenario.runs.earlierForm',
+          }),
       ],
       action: LinkText(
         strings('legal.scenario.runs.now'),

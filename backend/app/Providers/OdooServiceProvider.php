@@ -93,7 +93,7 @@ class OdooServiceProvider extends ServiceProvider
 
             if ($connection === null) {
                 throw new OdooNotConfiguredException(
-                    'No active Odoo connection. Create one in Administration → Odoo connection.'
+                    'No active Odoo connection. Create one on the Odoo connection page of Administration.'
                 );
             }
 

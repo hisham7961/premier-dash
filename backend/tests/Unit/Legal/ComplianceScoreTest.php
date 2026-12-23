@@ -65,6 +65,21 @@ final class ComplianceScoreTest extends TestCase
     }
 
     #[Test]
+    public function a_duty_of_an_earlier_period_with_nothing_recorded_is_in_neither_number(): void
+    {
+        $untold = self::duties(4, 'yes', LegalObligation::UNKNOWN, StatusJudgement::NOTHING_RECORDED);
+        $counts = self::counted([self::met(1), self::open(1), $untold]);
+        $score = ComplianceScore::of($counts, covered: 1, uncovered: 0);
+
+        // One of two. With the four among them it would be 16.67 and call them missed.
+        self::assertSame('50.00', $score->decimal());
+        self::assertSame([6, 4, 2], [$counts['applicable'], $counts['nothing_recorded'], $score->meta['denominator']]);
+
+        $none = ComplianceScore::of(self::counted([$untold]), covered: 1, uncovered: 0);
+        self::assertSame([Metric::UNAVAILABLE, Unavailable::NO_OBLIGATIONS_ON_RECORD], [$none->state, $none->reason]);
+    }
+
+    #[Test]
     public function a_duty_whose_rule_nobody_stands_behind_applies_and_is_not_met(): void
     {
         foreach (StatusJudgement::UNCOVERED as $because) {

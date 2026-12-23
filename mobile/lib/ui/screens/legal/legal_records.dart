@@ -4,13 +4,17 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
+import '../../../models/filing_period.dart';
+import '../../../models/json.dart' show idOf;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import 'adviser_screen.dart';
 import 'agreement_screen.dart';
 import 'approvals_screen.dart';
+import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
@@ -57,6 +61,7 @@ import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
 import 'redacted_copy_screen.dart';
+import 'related_party_screen.dart';
 import 'risk_screen.dart';
 import 'risks_screen.dart';
 import 'rule_version_screen.dart';
@@ -82,6 +87,7 @@ final _fromFile = RegExp(r'^/legal/entities/(\d+)/from-file(?:/(\w+))?$');
 final _entering = RegExp(r'^/legal/onboarding/(\d+)(?:/(\w+))?$');
 final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
 final _redacting = RegExp(r'^/legal/documents/(\d+)/redacted-copy$');
+final _check = RegExp(r'^/legal/audit/checks/(\w+)$');
 
 /// How a figure was worked out states the rule's side of it and the books', so it takes both.
 bool _readsWorkings(AuthController auth) => const [
@@ -124,7 +130,17 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     return InboxScreen(auth: auth, filters: filters, task: task);
   }
   if (address.path == '${LegalModule.inbox.address}/everybody') {
-    return EverybodysWorkScreen(auth: auth, filters: filters);
+    return EverybodysWorkScreen(
+      auth: auth,
+      filters: filters,
+      only: {
+        for (final name in const ['person', 'work', 'due', 'state'])
+          name: ?address.queryParameters[name],
+      },
+    );
+  }
+  if (asked('treaty') case final treaty? when address.path == '/legal/cross-border/treaties') {
+    return TreatyScreen(auth: auth, filters: filters, id: treaty);
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);
@@ -258,6 +274,30 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   if (_ofTax(address, auth, filters) case final page?) return page;
 
+  // A check is asked of one company's books, and those name the entity where the address does not.
+  final books = asked('company');
+  if (_check.firstMatch(address.path)?[1] case final check? when entity != null || books != null) {
+    return Builder(
+      builder: (context) => OfEntity(
+        auth: auth,
+        filters: filters,
+        entityId: entity,
+        booksOf: books,
+        title: Strings.of(context)('legal.modules.${LegalModule.audit.name}'),
+        page: (row) => AuditCheckScreen(
+          books: AuditBooks(
+            auth: auth,
+            filters: filters,
+            entityId: idOf(row['id']),
+            companyId: books,
+          ),
+          check: check,
+          year: address.queryParameters['year'],
+        ),
+      ),
+    );
+  }
+
   final match = _numbered.firstMatch(address.path);
   if (match == null) return complianceAt(address, auth: auth, filters: filters);
   final id = int.parse(match[2]!);
@@ -272,7 +312,12 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   return switch (match[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
     '/legal/jurisdictions' => JurisdictionScreen(auth: auth, filters: filters, id: id),
-    '/legal/rules/packs' => PackScreen(desk: desk, id: id, version: asked('version')),
+    '/legal/rules/packs' => PackScreen(
+      desk: desk,
+      id: id,
+      version: asked('version'),
+      rule: asked('rule'),
+    ),
     '/legal/rules/versions' => RuleVersionScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
@@ -312,6 +357,14 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/cross-border/documents' || '/legal/cross-border/classes' => withItsNumber(
       (entity) =>
           CrossingScreen(auth: auth, entity: entity, about: address.pathSegments[2], id: id),
+    ),
+    '/legal/cross-border/related-parties' => withItsNumber(
+      (entity) => RelatedPartyScreen(
+        auth: auth,
+        entity: entity,
+        period: filters.legal.periodIn(FilingPeriod.around(Formats.toBusiness(DateTime.now()))),
+        id: id,
+      ),
     ),
     '/legal/cross-border/agreements' => withItsNumber(
       (entity) => AgreementScreen(auth: auth, filters: filters, entity: entity, id: id),

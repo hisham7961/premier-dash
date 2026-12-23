@@ -14,9 +14,11 @@ use App\Domain\Legal\Tax\FinesOnTaxes;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RiskFineView;
+use App\Http\Support\Words;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskFine;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -74,7 +76,7 @@ final class LegalRiskFineController extends Controller
 
         [$fine, $problems] = $this->decisions->decide($risk, $said, $tax, $penalty, $this->user($request));
 
-        return $fine === null ? self::refused($problems) : $this->told($request, $risk);
+        return $fine === null ? self::refused($problems) : $this->told($request, $risk, waits: $fine->state === LegalRiskFine::WAITING);
     }
 
     /** Record what was paid of it, or say of a penalty among the legal costs that it paid this one. */
@@ -152,11 +154,15 @@ final class LegalRiskFineController extends Controller
         return $this->user($request)->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS);
     }
 
-    private function told(Request $request, LegalRisk $risk, int $status = 201): JsonResponse
+    /** The fine as it is now. What waits for somebody else has changed nothing yet, and the answer says so. */
+    private function told(Request $request, LegalRisk $risk, int $status = 201, bool $waits = false): JsonResponse
     {
         $reader = $this->user($request);
 
-        return response()->json(['data' => $this->view->of($risk->refresh(), RiskDisclosure::visibleTo($reader), $reader)], $status);
+        return response()->json([
+            'data' => $this->view->of($risk->refresh(), RiskDisclosure::visibleTo($reader), $reader),
+            ...($waits ? ['meta' => ['waits' => Words::text('legal_matters.fine_waits')]] : []),
+        ], $status);
     }
 
     private function belongsTo(LegalRisk $risk, LegalEntity $entity): void

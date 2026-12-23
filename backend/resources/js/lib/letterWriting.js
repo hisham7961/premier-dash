@@ -63,7 +63,7 @@ export function gapText(paragraph, { t, locale }) {
         || t('legal.letter.reply.gapPlain');
 }
 
-/** What a statement rests on, by name: a paper and its version, a rule, or the letter being answered. */
+/** What a statement rests on, by name: a paper and its version, a rule, the letter being answered, or the case it is about. */
 export function sourceName(one, { t, locale }) {
     if (one.withheld) return t('legal.letter.reply.source.withheld');
     if (one.kind === 'letter') return t('legal.letter.reply.source.letter');
