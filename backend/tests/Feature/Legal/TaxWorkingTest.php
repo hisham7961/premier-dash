@@ -63,8 +63,8 @@ final class TaxWorkingTest extends TestCase
             $steps['records']['ids'],
         );
         // The rule by its title: its key is for the people who write rules.
-        self::assertSame('800.000 KWD at 5% by "'.$rule->rule->title.'", version '.$rule->id.'.', $line->how);
-        self::assertSame('800.000 KWD بنسبة 5% وفق «'.$rule->rule->title_ar.'»، الإصدار '.$rule->id.'.', $line->howAr);
+        self::assertSame('800.000 KWD at 5% by '.$this->ruleNamed('vat.standard').' (version '.$rule->id.').', $line->how);
+        self::assertSame('800.000 KWD بنسبة 5% وفق '.$this->ruleNamed('vat.standard', 'ar').' (الإصدار '.$rule->id.').', $line->howAr);
     }
 
     #[Test]

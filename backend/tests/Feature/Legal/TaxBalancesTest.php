@@ -207,7 +207,7 @@ final class TaxBalancesTest extends TestCase
         app(LegalEntityContext::class)->resolve($this->owner);
         $figure = app(BooksFilingFigures::class)->of([$name], $this->company, '2026-11-01', '2026-11-30', $abroad)['figures'][$name];
 
-        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $figure->reason);
+        self::assertSame(Unavailable::NO_REGISTRATION_ON_RECORD, $figure->reason);
         self::assertStringContainsString('Otherland', (string) $figure->detail);
         self::assertStringContainsString('بلاد أخرى', (string) $figure->detailAr);
     }

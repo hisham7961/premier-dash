@@ -56,6 +56,8 @@ trait WritesDatedLegalRecords
             'due_on' => $dueOn,
             'due_timezone' => $dueOn === null ? null : 'Asia/Kuwait',
             'due_rule_version_id' => $dueOn === null ? null : $rule?->id,
+            // A day no rule gives is the day a paper on file states.
+            'due_document_id' => $dueOn === null || $rule !== null || isset($overrides['due_fact_id']) ? null : ($overrides['due_document_id'] ?? $this->paper($entity, null)->id),
             'determined_at' => now(),
         ]);
     }
