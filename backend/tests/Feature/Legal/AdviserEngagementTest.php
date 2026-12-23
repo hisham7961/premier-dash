@@ -255,7 +255,7 @@ final class AdviserEngagementTest extends TestCase
         $was = $adviser->fresh()->password;
         $this->callAs($administrator, 'PUT', '/api/v1/admin/users/'.$adviser->id.'/password', ['password' => 'longer-than-eleven'])
             ->assertForbidden()
-            ->assertJsonPath('error', 'permission_not_held');
+            ->assertJsonPath('error', 'outside_account');
         self::assertSame($was, $adviser->fresh()->password);
 
         self::assertContains(PrivilegedAccount::MORE_THAN_YOU, app(PrivilegedAccount::class)->because($adviser->fresh(), $administrator->fresh()));
