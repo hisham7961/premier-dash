@@ -83,6 +83,10 @@ x-app-env: &app-env
   # Empty on this image, which installs Chromium where ReportWriter looks first. Here so that
   # an installation whose browser is elsewhere can say where without editing the compose file.
   CHROMIUM_BINARY: ${CHROMIUM_BINARY}
+  # The malware scanner behind the `scan` profile. Empty, no uploaded file is looked at, and an
+  # installation whose .env.prod is older than this line stays as it was.
+  CLAMAV_ADDRESS: ${CLAMAV_ADDRESS:-}
+  CLAMAV_SECONDS: ${CLAMAV_SECONDS:-30}
   # Alerts on a telephone and by e-mail. Each has a default here and not only in the template, so
   # that an installation whose .env.prod is older than these lines keeps sending nothing instead of
   # being handed an empty driver. The key file is a file: see the mount below.
@@ -148,9 +152,9 @@ x-app-base: &app-base
   # scan while it is read. In memory and not on a disk, and gone with the container. It takes only as
   # much as lies there, and never more than this for each container.
   tmpfs: ['/tmp:size=1g,mode=1777']
-  # `default` for the business stack, `ai` to reach the model gateway when it is running. The
-  # gateway publishes no port; this network is the only way to it.
-  networks: [default, ai]
+  # `default` for the business stack, `ai` to reach the model gateway and `scan` the malware scanner
+  # when they are running. Neither publishes a port; these networks are the only way to them.
+  networks: [default, ai, scan]
   # Docker's json-file default is unbounded, and until this review only the two gateway
   # services below were capped — both of which sit behind `profiles: [ai]`, so an ordinary
   # `up -d` started six uncapped containers and no capped one. At the shipped
@@ -422,12 +426,51 @@ services:
       options: {max-size: '10m', max-file: '3'}
     networks: [ai]
 
+  # ─── The malware scanner ──────────────────────────────────────────────────────────────
+  #
+  # Behind the `scan` profile, so the ordinary `up -d` does not start it and no uploaded file is
+  # looked at, which every page that shows a file says. `--profile scan` starts it, and
+  # CLAMAV_ADDRESS=clamav:3310 has the application ask it. From then on a file nobody has scanned
+  # opens for nobody, so the address goes in once this service is healthy and not before.
+  # docs/RUNBOOK.md has the order, the memory it needs and the way back.
+  clamav:
+    profiles: [scan]
+    # The digest decides and the tag is there to be read: an index of amd64, arm64 and ppc64le. The
+    # `_base` image holds no definitions, so none is ever older than what it has fetched itself.
+    image: clamav/clamav:1.4.7_base-debian@sha256:9ec5f7d67eb9b87ae9b1dcb207dd3bdfeadc2cd024122e6d289cd0bef4ae1241
+    restart: unless-stopped
+    environment:
+      # A file it could not look all the way through is a finding, and never clean.
+      CLAMD_CONF_AlertExceedsMax: 'yes'
+      # The day's definitions replace the ones in memory. Loaded beside them, as it would by itself,
+      # they need twice the memory for that minute. A file that comes meanwhile waits.
+      CLAMD_CONF_ConcurrentDatabaseReload: 'no'
+    volumes:
+      # Fetched from ClamAV's own servers at the first start and once a day after that.
+      - clamav-definitions:/var/lib/clamav
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      # The first start fetches the definitions before it listens.
+      start_period: 15m
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+    # It asks nobody who they are and encrypts nothing on the way. So it is alone with the
+    # containers that hand it files, and has no published port.
+    networks: [scan]
+
 networks:
   default:
   # Not `internal: true`: the gateway has to reach the providers it fronts. It is private
   # because it publishes no port, not because the network is sealed. litellm-db is on this
   # network only and so reaches nothing at all.
   ai:
+  # Not internal either: the scanner fetches its definitions over it.
+  scan:
 
 volumes:
   postgres-data:
@@ -435,3 +478,4 @@ volumes:
   app-storage:
   app-logs:
   litellm-data:
+  clamav-definitions:
