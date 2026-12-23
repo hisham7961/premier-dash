@@ -21,6 +21,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
 
@@ -172,12 +173,16 @@ void main() {
     String locale = 'en',
     List<String> permissions = const ['legal.view'],
     Map<String, dynamic>? entities,
+    List<Map<String, dynamic>>? engagements,
+    List<Map<String, dynamic>> companies = const [],
     double textScale = 1,
     Brightness brightness = Brightness.light,
   }) => openLegalScreen(
     tester,
     LegalModule.taxPosition,
     permissions: permissions,
+    engagements: engagements,
+    companies: companies,
     answers: {'/legal/entities/1/tax-position': position},
     // A test states the period it means and does not depend on the day it runs.
     page: (auth, filters) =>
@@ -516,6 +521,32 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(clippedIn(tester, find.byType(TaxPositionScreen)), isEmpty);
       }
+    });
+  });
+
+  group('An adviser from outside', () {
+    testWidgets('reads the books that were opened to them, and no report of the platform', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(),
+        engagements: [
+          engagement({
+            'areas': ['tax'],
+            'opens': ['accounting'],
+            'permissions': ['legal.view', 'finance.view_tax'],
+          }),
+        ],
+        companies: const [
+          {'id': 1, 'name': 'First Trading', 'currency_code': 'KWD'},
+        ],
+      );
+
+      expect(page.lines, contains('Net tax on record'));
+      // The list of reports is of the whole business. Asking for it would be refused and written
+      // down, which `openLegalScreen` fails a test for.
+      expect(page.lines, isNot(contains(const Strings(Locale('en'))('legal.tax.reports.title'))));
     });
   });
 

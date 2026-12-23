@@ -16,6 +16,9 @@ typedef Json = Map<String, dynamic>;
 String en(String key, [Json? args]) => const Strings(Locale('en'))(key, args);
 String ar(String key, [Json? args]) => const Strings(Locale('ar'))(key, args);
 
+/// The English words for this many of something.
+String enCount(String key, int count) => const Strings(Locale('en')).plural(key, count);
+
 Json named(String name, String nameAr) => {'name': name, 'name_ar': nameAr};
 Json worded(String text, String textAr) => {'text': text, 'text_ar': textAr};
 Json option(String key, String name, String nameAr) => {'key': key, ...named(name, nameAr)};
