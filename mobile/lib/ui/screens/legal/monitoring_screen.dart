@@ -1,7 +1,7 @@
 /// What is looked at for one entity without anybody asking: how often, and what the last look found.
 ///
 /// It is read here and never set. How often each subject is looked at is one decision for
-/// everybody, taken with the rest of the administration on the web.
+/// everybody, taken with the other settings of the center.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +22,7 @@ import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
 
 class MonitoringScreen extends StatelessWidget {
@@ -126,6 +127,13 @@ class _Watched extends StatelessWidget {
                 ],
               ),
           ],
+          foot: meta['may_change'] == true
+              ? LinkText(
+                  strings('legal.monitoring.howOften'),
+                  onTap: () =>
+                      openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
+                )
+              : null,
         ),
         Panel(
           title: strings('legal.monitoring.alsoOnRecord'),
@@ -141,7 +149,6 @@ class _Watched extends StatelessWidget {
           strings('legal.monitoring.howRead'),
           strings('legal.monitoring.howNew'),
           strings('legal.monitoring.howTold'),
-          if (meta['may_change'] == true) strings('legal.monitoring.oftenOnWeb'),
         ], title: strings('legal.monitoring.howItWorks')),
       ],
     );

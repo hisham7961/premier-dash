@@ -12,6 +12,7 @@ use App\Domain\Legal\Calendar\LeadTime;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Modules\Due\DueNotices;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
@@ -44,6 +45,7 @@ final class DatedNotices
     public const TOLD = [
         'duty:falls_due' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_OBLIGATION_OVERDUE],
         'risk:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        'risk:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'case:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         // A hearing that is over is not something anybody failed to do.
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],
@@ -70,7 +72,11 @@ final class DatedNotices
     /** @var array<int, ?Jurisdiction> */
     private array $places = [];
 
-    public function __construct(private readonly LegalCalendar $calendar, private readonly EntityClock $clock) {}
+    public function __construct(
+        private readonly LegalCalendar $calendar,
+        private readonly EntityClock $clock,
+        private readonly DueNotices $registers,
+    ) {}
 
     /** @return list<Candidate> */
     public function of(LegalEntity $entity, string $type): array
@@ -85,9 +91,10 @@ final class DatedNotices
         // A day wider at each end: it can already be tomorrow, or still be yesterday, where a date falls.
         $since = static fn (CarbonImmutable $from): CalendarSpan => CalendarSpan::forEntity($entity, $from, $today->addDays(LeadTime::STEPS[0] + 1))->withPrivileged();
         $followed = array_map(static fn (string $day): string => explode(':', $day, 2)[0], self::FOLLOWED);
+        $elsewhere = in_array('document', $kinds, true) ? $this->registers->papersSpokenFor($entity) : [];
 
         return array_values(array_filter(array_map(
-            fn (CalendarEntry $entry): ?Candidate => $this->about($entity, $entry, $type),
+            fn (CalendarEntry $entry): ?Candidate => self::isToldBy($elsewhere, $entry) ? null : $this->about($entity, $entry, $type),
             [
                 // However long ago its day was: what is open is there, and what was closed is not.
                 ...$this->calendar->between($since($today->setDate(1900, 1, 1)), array_values(array_intersect($kinds, $followed))),
@@ -112,11 +119,22 @@ final class DatedNotices
             if ($entry->key() === $key) {
                 $left = $this->daysLeft($entity, $entry);
 
-                return ! $entry->handedIn && $left <= LeadTime::PRESSING && self::stepOf($entry, $left) === $data['step'];
+                return ! $entry->handedIn && $left <= LeadTime::PRESSING && self::stepOf($entry, $left) === $data['step']
+                    && ! self::isToldBy($entry->kind === 'document' ? $this->registers->papersSpokenFor($entity) : [], $entry);
             }
         }
 
         return false;
+    }
+
+    /**
+     * The end of a paper that an entry of a register rests on is told by the register.
+     *
+     * @param  array<string, true>  $papers  as {@see DueNotices::papersSpokenFor()} gives them
+     */
+    private static function isToldBy(array $papers, CalendarEntry $entry): bool
+    {
+        return $entry->kind === 'document' && isset($papers[$entry->id.' '.$entry->on]);
     }
 
     private function about(LegalEntity $entity, CalendarEntry $entry, string $type): ?Candidate
@@ -124,7 +142,9 @@ final class DatedNotices
         $told = self::TOLD[$entry->kind.':'.$entry->moment] ?? null;
 
         // Done, as somebody recorded it. Whether anything shows it is the evidence register's question.
-        if ($told === null || $entry->on === null || $entry->handedIn) {
+        // And what nothing is recorded about since an earlier period is one matter for the company,
+        // told of with the look that found it and not once for each day.
+        if ($told === null || $entry->on === null || $entry->handedIn || $entry->untold) {
             return null;
         }
 

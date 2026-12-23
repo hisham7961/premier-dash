@@ -68,7 +68,7 @@ final class ClosingExceptions
     {
         $problems = $this->guard->problemsWriting($period);
 
-        if (! self::mayAsk($by, (int) $period->company_id)) {
+        if (! self::mayAsk($by, $period)) {
             $problems[] = 'not_permitted';
         }
 
@@ -116,7 +116,7 @@ final class ClosingExceptions
             $before?->forceFill(['ended_at' => now(), 'ended_because' => ClosingException::RAN_OUT])->save();
 
             $row = ClosingException::query()->create([
-                'company_id' => $period->company_id,
+                ...$period->book()->columns(),
                 'closing_period_id' => $period->id,
                 'hold_reason' => $hold['reason'],
                 'hold_subject' => $hold['subject'],
@@ -133,7 +133,8 @@ final class ClosingExceptions
                 operation: ClosingApproval::EXCEPTION,
                 by: $by,
                 payload: $this->payloadFor($period, $row),
-                companyId: (int) $period->company_id,
+                companyId: $period->book()->companyId,
+                legalEntityId: $period->book()->entityId,
                 subjectType: ClosingException::class,
                 subjectId: (int) $row->id,
                 subjectVersion: (string) $row->hold_digest,
@@ -152,17 +153,17 @@ final class ClosingExceptions
                 'subject' => (string) $row->hold_subject,
                 'until' => $row->until->toDateString(),
                 'approval_id' => (int) $approval->id,
-            ], actor: $by, companyId: (int) $period->company_id);
+            ], actor: $by, companyId: $period->book()->companyId);
 
             return [$row, []];
         });
     }
 
     /** Whoever may prepare the books of this company or approve their close may ask. */
-    public static function mayAsk(User $person, int $companyId): bool
+    public static function mayAsk(User $person, ClosingPeriod $period): bool
     {
-        return CompanyAuthority::holds($person, Permissions::LEGAL_PREPARE_CLOSING, $companyId)
-            || CompanyAuthority::holds($person, Permissions::LEGAL_APPROVE_CLOSING, $companyId);
+        return CompanyAuthority::holdsAt($person, Permissions::LEGAL_PREPARE_CLOSING, $period->book())
+            || CompanyAuthority::holdsAt($person, Permissions::LEGAL_APPROVE_CLOSING, $period->book());
     }
 
     /**
@@ -305,7 +306,7 @@ final class ClosingExceptions
         return [
             'closing_exception_id' => (int) $row->id,
             'closing_period_id' => (int) $period->id,
-            'company_id' => (int) $period->company_id,
+            ...$period->book()->named(),
             'scope' => (string) $period->scope,
             'label' => (string) $period->label,
             'period_start' => $period->period_start?->toDateString(),

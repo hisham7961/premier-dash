@@ -641,16 +641,17 @@ final readonly class ClosingPackageTables
         ));
     }
 
-    /** Every Odoo record the figures rest on, by model and id. Read by a program, not by a person. */
+    /** Every record the figures rest on, by model and id. Read by a program, not by a person. */
     private function references(): BundledTable
     {
         $references = (array) $this->snapshot->record_references;
+        $own = $this->snapshot->book()->isOwn();
 
         return new BundledTable(
             'record-references',
-            $this->say('Odoo records behind the figures', 'سجلات أودو خلف الأرقام'),
+            $own ? $this->say('Entries behind the figures', 'القيود خلف الأرقام') : $this->say('Odoo records behind the figures', 'سجلات أودو خلف الأرقام'),
             $this->columns([
-                'model' => ['Odoo model', 'نموذج أودو', 'text'],
+                'model' => $own ? ['Kept as', 'محفوظ بصفة', 'text'] : ['Odoo model', 'نموذج أودو', 'text'],
                 'id' => ['Record', 'السجل', ValueType::COUNT],
             ]),
             (static function () use ($references): Generator {

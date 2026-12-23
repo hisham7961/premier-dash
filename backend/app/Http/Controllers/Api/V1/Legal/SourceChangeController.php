@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Monitoring\ChangeImpact;
@@ -188,14 +189,27 @@ final class SourceChangeController extends Controller
                         static fn (array $why): array => Worded::of('impact', (string) $why['code']) + ['found' => array_diff_key($why, ['code' => true])],
                         $row->reasons,
                     ),
-                    'activities' => $row->activities,
+                    'activities' => array_map(self::activity(...), $row->activities),
                     'rule_version_ids' => $row->rule_version_ids,
                     'assessed_at' => $row->assessed_at->toIso8601String(),
                 ])->all(),
-                'activities' => $rows->flatMap(static fn (LegalChangeImpact $row): array => $row->activities)->unique()->sort()->values()->all(),
+                'activities' => $rows->flatMap(static fn (LegalChangeImpact $row): array => $row->activities)->unique()->sort()->values()->map(self::activity(...))->all(),
                 'figure' => $priced,
             ],
         ]);
+    }
+
+    /**
+     * What a company does, by name. A rule may also name one by an authority's own number, and that is
+     * then all there is to call it by.
+     *
+     * @return array{code: string, name: string, name_ar: string}
+     */
+    private static function activity(string $code): array
+    {
+        $known = ActivityRegistry::get($code);
+
+        return ['code' => $code, 'name' => $known?->label ?? $code, 'name_ar' => $known?->labelAr ?? $code];
     }
 
     /** Write the new text down as a version of its source. It is a draft until it is accepted. */

@@ -25,6 +25,9 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
     /** The entity on show, or null while the list is on its way and where there is none. */
     const entity = computed(() => entityToShow(rows.value, filters.entity));
 
+    /** How many the reader may open, whichever companies are chosen at the top of the page. */
+    const mayOpen = computed(() => directory.data.value?.meta?.scope?.may_open ?? rows.value.length);
+
     /** Every company behind it. What somebody may do at one entity takes the permission for all of them. */
     const companies = computed(() => companiesBehind(entity.value));
 
@@ -53,5 +56,5 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
         directory.clear();
     }
 
-    return { rows, entity, companies, state: directory.state, load, ensure, reset };
+    return { rows, entity, mayOpen, companies, state: directory.state, load, ensure, reset };
 });

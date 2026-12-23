@@ -102,9 +102,13 @@ final class RegisteredPlaces
         );
     }
 
+    /**
+     * The country by whose law the entity's own working is made: that of its seat, and the one typed for it
+     * where no seat is on record. Nothing keeps the two alike, and its own country is never one abroad.
+     */
     public static function homeOf(LegalEntity $entity): string
     {
-        return strtoupper(trim((string) ($entity->country_code ?: $entity->jurisdiction?->country_code)));
+        return strtoupper(trim((string) ($entity->jurisdiction?->country_code ?: $entity->country_code)));
     }
 
     /** The currency of the place, or of the country it is a part of. */

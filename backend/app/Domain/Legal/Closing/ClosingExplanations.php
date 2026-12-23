@@ -59,7 +59,7 @@ final class ClosingExplanations
         $row = ClosingExplanation::query()->updateOrCreate(
             ['closing_period_id' => $period->id, 'check_key' => $check, 'finding_digest' => $finding['finding_digest']],
             [
-                'company_id' => $period->company_id,
+                ...$period->book()->columns(),
                 'explanation' => trim($explanation),
                 'explained_by' => $by->id,
                 'explained_at' => now(),
@@ -71,7 +71,7 @@ final class ClosingExplanations
             'check' => $check,
             'finding_digest' => (string) $finding['finding_digest'],
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$row, []];
     }
@@ -101,7 +101,7 @@ final class ClosingExplanations
             'check' => $check,
             'finding_digest' => (string) $row->finding_digest,
             ...$this->guard->worked($period, $by),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         $row->delete();
 

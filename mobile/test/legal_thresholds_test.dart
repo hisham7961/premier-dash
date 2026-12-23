@@ -36,6 +36,7 @@ Map<String, dynamic> _limit([Map<String, dynamic> over = const {}]) => {
   'decimals': 3,
   'measured_over': 'rolling_12_months',
   'measures': 'taxable_turnover',
+  'measures_name': {'en': 'Taxable turnover', 'ar': 'المبيعات الخاضعة للضريبة'},
   'window_from': '2025-12-23',
   'window_to': '2026-12-22',
   'figure': money('412880.000'),
@@ -57,6 +58,7 @@ final _relief = _limit({
   'title_ar': 'إعفاء المنشآت الصغيرة',
   'amount': '1000000',
   'measures': 'turnover',
+  'measures_name': {'en': 'Turnover', 'ar': 'إجمالي المبيعات'},
   'figure': money('612300.000'),
   'crossed': false,
   'position': 'below',
@@ -95,10 +97,6 @@ Map<String, dynamic> _position([
     'crossing_note': 'A figure over a limit means the figure is over the limit.',
     'near_from': 80,
     'near_note': 'A limit is called near once 80% of it is used, which is our own mark.',
-    'figures': {
-      'turnover': {'label': 'Turnover', 'label_ar': 'إجمالي المبيعات'},
-      'taxable_turnover': {'label': 'Taxable turnover', 'label_ar': 'المبيعات الخاضعة للضريبة'},
-    },
   },
 };
 

@@ -174,7 +174,7 @@ class SourceFetcher
             return 'host_moved';
         }
 
-        if (! in_array($host, $this->allowedHosts(), true)) {
+        if (! self::mayReach($host)) {
             return 'host_not_allowed';
         }
 
@@ -212,16 +212,20 @@ class SourceFetcher
         ) !== false;
     }
 
-    /** @return list<string> */
-    private function allowedHosts(): array
+    /**
+     * Whether whoever runs this installation lets it reach that host at all.
+     *
+     * Asked beforehand as well, so that a page can say what is missing before anybody waits for a
+     * reading that was never going to happen.
+     */
+    public static function mayReach(?string $host): bool
     {
-        /** @var list<string> $hosts */
-        $hosts = (array) config('premier.legal.fetch.allowed_hosts', []);
+        $allowed = array_map(
+            static fn (mixed $one): string => mb_strtolower(trim((string) $one)),
+            (array) config('premier.legal.fetch.allowed_hosts', []),
+        );
 
-        return array_values(array_map(
-            static fn (mixed $host): string => mb_strtolower(trim((string) $host)),
-            $hosts,
-        ));
+        return $host !== null && in_array(mb_strtolower($host), $allowed, true);
     }
 
     /**

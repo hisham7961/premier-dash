@@ -118,7 +118,7 @@ final class LegalTaxRegistrationController extends Controller
                 return ['data' => $rows, 'meta' => [
                     'as_of' => $on->toDateString(),
                     'count' => count($rows),
-                    'standing' => count(array_filter($rows, static fn (array $row): bool => $row['stands'])),
+                    'standing' => count(array_filter($rows, static fn (array $row): bool => $row['stands'] === TaxRegistrations::IN_FORCE)),
                     'unverified' => count(array_filter($rows, static fn (array $row): bool => ! $row['verified'])),
                 ]];
             },

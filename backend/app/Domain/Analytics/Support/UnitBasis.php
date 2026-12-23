@@ -157,6 +157,7 @@ final class UnitBasis
                 Unavailable::UNITS_DO_NOT_CONVERT,
                 implode(', ', $units),
                 [...$metric->meta, 'units' => $units, 'unit_categories' => $categories],
+                implode('، ', $units),
             );
         }
 

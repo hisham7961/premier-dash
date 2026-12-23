@@ -18,6 +18,8 @@ final class ClosingProblems
         'unknown:closing_period' => ['There is no such period.', 'لا توجد فترة بهذا المعرّف.'],
         'unknown:scope' => ['Choose a month, a quarter or a year.', 'اختر شهراً أو ربعاً أو سنة.'],
         'missing:fiscal_period_fact' => ['Nobody has recorded when this company\'s financial year begins, so its quarters and years cannot be told apart. Record it on the legal entity first.', 'لم يُسجَّل بدء السنة المالية لهذه الشركة، فلا تُعرف أرباعها وسنواتها. سجّله في الكيان القانوني أولاً.'],
+        'books_are_on_odoo' => ['This company\'s books are read from Odoo. Open the period of its Odoo company instead.', 'تُقرأ دفاتر هذه الشركة من أودو. افتح فترة شركتها على أودو بدلاً من هذا.'],
+        'not_formed_yet' => ['This company has not been formed yet, so it has no period to close.', 'لم تُؤسَّس هذه الشركة بعد، فلا فترة لها تُقفل.'],
         'unresolvable:period' => ['No period could be worked out from that date.', 'تعذّر تحديد فترة من هذا التاريخ.'],
         'unknown:state' => ['That is not a state a period can be in.', 'هذه ليست حالة تكون عليها الفترة.'],
         'cannot_move' => ['The period cannot move there from where it is now.', 'لا يمكن نقل الفترة إلى هذه الحالة من حالتها الحالية.'],

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxReconciliation;
@@ -52,6 +53,7 @@ final class BooksSnapshot implements ClosingSnapshot
         private readonly TaxWorkingPaper $workingPaper,
         private readonly TaxReconciliation $tax,
         private readonly CalculationArtifacts $artifacts,
+        private readonly OwnBooksClose $own,
     ) {}
 
     public static function subject(ClosingPeriod $period): string
@@ -61,11 +63,17 @@ final class BooksSnapshot implements ClosingSnapshot
 
     public function take(ClosingPeriod $period, array $readiness, ?User $by = null): CalculationArtifact
     {
-        $company = Company::query()->findOrFail($period->company_id);
+        $book = $period->book();
+        $company = $book->isOwn() ? null : Company::query()->findOrFail($period->company_id);
         $from = (string) $period->period_start?->toDateString();
         $to = (string) $period->period_end?->toDateString();
 
-        [$statements, $liquidity, $tax, $workingPaper] = $this->companies->runOver([(int) $company->id], fn (): array => [
+        [$statements, $liquidity, $tax, $workingPaper] = $company === null ? [
+            $this->own->statements($period),
+            OwnBooksClose::bankAndCash(),
+            OwnBooksClose::tax($period->legalEntity, $from, $to),
+            OwnBooksClose::workingPaper($period->legalEntity),
+        ] : $this->companies->runOver([(int) $company->id], fn (): array => [
             $this->statements($company, $from, $to),
             $this->liquidity->of($company, $from, $to),
             $this->tax->of($company, $from, $to, $this->recorded->of($company, $from, $to), new TaxDisclosure(true, true)),
@@ -90,7 +98,8 @@ final class BooksSnapshot implements ClosingSnapshot
                 'from' => $from,
                 'to' => $to,
             ],
-            'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],
+            'company' => ['id' => $company === null ? null : (int) $company->id, 'name' => (string) $period->books()],
+            ...($company === null ? ['legal_entity_id' => (int) $period->legal_entity_id] : []),
             'books_read_at' => $readAt,
             'source_fingerprint' => (string) $readiness['source_fingerprint'],
             'checklist' => $readiness['checklist'],
@@ -110,7 +119,7 @@ final class BooksSnapshot implements ClosingSnapshot
 
         return $this->artifacts->keep(
             kind: self::KIND,
-            companyId: (int) $company->id,
+            book: $book,
             subject: self::subject($period),
             metricIds: self::METRICS,
             scope: (string) $readiness['source_fingerprint'],
@@ -123,15 +132,15 @@ final class BooksSnapshot implements ClosingSnapshot
             asOf: $readAt === null ? null : CarbonImmutable::parse($readAt),
             payload: self::plain($payload),
             inputs: [
-                'company_id' => (int) $company->id,
-                'odoo_connection_id' => (int) $company->odoo_connection_id,
-                'currency' => (string) $company->currency_code,
+                ...$book->named(),
+                ...($company === null ? [] : ['odoo_connection_id' => (int) $company->odoo_connection_id]),
+                'currency' => (string) ($company === null ? OwnBooks::currencyOf($period->legalEntity) : $company->currency_code),
                 'from' => $from,
                 'to' => $to,
                 'fiscal_year_start_month' => $period->fiscal_year_start_month,
                 'fiscal_year_start_day' => $period->fiscal_year_start_day,
             ],
-            recordReferences: [
+            recordReferences: $company === null ? ['own_entries' => OwnBooks::linesBetween($period->legalEntity, $from, $to)] : [
                 'account.move' => $this->entries($company, $from, $to),
                 TaxWorkingPaper::RECORDS => self::taxLines($workingPaper['lines']),
             ],
@@ -141,7 +150,7 @@ final class BooksSnapshot implements ClosingSnapshot
 
     public function kept(ClosingPeriod $period, string $figuresDigest): ?CalculationArtifact
     {
-        return $this->artifacts->holding((int) $period->company_id, self::subject($period), $figuresDigest);
+        return $this->artifacts->holding($period->book(), self::subject($period), $figuresDigest);
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -157,7 +166,7 @@ final class BooksSnapshot implements ClosingSnapshot
     }
 
     /** @return array<string, mixed> */
-    private static function statement(Statement $statement): array
+    public static function statement(Statement $statement): array
     {
         return [
             'drawn' => $statement->isDrawn(),

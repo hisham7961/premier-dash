@@ -68,7 +68,7 @@ final readonly class RuleSheet
                 'kind' => ['code' => $rule->kind, ...RuleWords::say('kind.'.$rule->kind)],
             ],
             'version' => [
-                ...$version->only(['id', 'version_label', 'status', 'provenance', 'expression', 'review_note']),
+                ...$version->only(['id', 'version_label', 'status', 'status_note', 'provenance', 'expression', 'review_note']),
                 'worded' => [
                     'status' => RuleWords::say('status.'.self::standing($version)),
                     'provenance' => RuleWords::say('provenance.'.$version->provenance),
@@ -89,6 +89,7 @@ final readonly class RuleSheet
                 'digest_matches' => $version->digestMatches(),
                 'may_still_change' => ! $version->isReadable() && $version->packVersion?->isReadable() !== true,
             ],
+            'marks' => RuleWords::offered('mark', PackSheet::MARKS),
             'asks' => RuleWords::condition($version->expression, $inputs),
             'reads' => RuleWords::inputs($inputs),
             'gives' => self::withLinks(RuleWords::outcome((string) $rule?->kind, $outcome), $version),

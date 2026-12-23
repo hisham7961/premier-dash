@@ -65,6 +65,8 @@ final class ChecklistRegistry
                 blocking: true,
                 scopes: $monthly,
                 check: 'bank_statement_agreement',
+                evidenceOfOwnBooks: 'The balance of each account in these entries, checked against the statement the bank issued.',
+                evidenceOfOwnBooksAr: 'رصيد كل حساب في هذه القيود، مقارَناً بالكشف الذي أصدره البنك.',
             ),
             new ChecklistItem(
                 key: 'supplier_documents_entered',
@@ -75,6 +77,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW_PAYABLES,
                 blocking: true,
                 scopes: $monthly,
+                evidenceOfOwnBooks: 'Every one dated in the period, booked in these entries.',
+                evidenceOfOwnBooksAr: 'كل ما يحمل تاريخاً داخل الفترة، مُثبَتاً في هذه القيود.',
             ),
             new ChecklistItem(
                 key: 'customer_documents_issued',
@@ -85,6 +89,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW_RECEIVABLES,
                 blocking: true,
                 scopes: $monthly,
+                evidenceOfOwnBooks: 'Every one dated in the period, booked in these entries.',
+                evidenceOfOwnBooksAr: 'كل ما يحمل تاريخاً داخل الفترة، مُثبَتاً في هذه القيود.',
             ),
             new ChecklistItem(
                 key: 'tax_lines_reviewed',
@@ -95,6 +101,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW_TAX,
                 blocking: true,
                 scopes: $monthly,
+                evidenceOfOwnBooks: 'The tax on each document, read on the document itself. An entry here does not carry it.',
+                evidenceOfOwnBooksAr: 'الضريبة على كل مستند، مقروءة من المستند نفسه. فالقيد هنا لا يحملها.',
             ),
             new ChecklistItem(
                 key: 'exchange_rates_recorded',
@@ -115,6 +123,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW,
                 blocking: true,
                 scopes: $monthly,
+                evidenceOfOwnBooks: 'Every file of entries accepted or set aside, and nothing left to be booked.',
+                evidenceOfOwnBooksAr: 'كل ملف قيود قُبل أو استُبعد، ولم يبقَ ما لم يُقيَّد.',
             ),
 
             new ChecklistItem(
@@ -136,6 +146,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW,
                 blocking: false,
                 scopes: $quarterly,
+                evidenceOfOwnBooks: 'Each balance agreed with that company\'s own books.',
+                evidenceOfOwnBooksAr: 'كل رصيد تمت مطابقته مع دفاتر تلك الشركة.',
             ),
 
             new ChecklistItem(
@@ -157,6 +169,8 @@ final class ChecklistRegistry
                 responsibility: Permissions::FINANCE_VIEW,
                 blocking: true,
                 scopes: $annual,
+                evidenceOfOwnBooks: 'The register, what was bought and disposed of in the year, and the depreciation booked. The register is not kept here.',
+                evidenceOfOwnBooksAr: 'السجل، وما اشتُري واستُبعد خلال السنة، والإهلاك المُقيَّد. لا يُحفظ هذا السجل هنا.',
             ),
             new ChecklistItem(
                 key: 'accruals_and_prepayments_reviewed',

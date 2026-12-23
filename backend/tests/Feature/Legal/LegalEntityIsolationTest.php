@@ -153,6 +153,7 @@ use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleResearchRun;
@@ -178,6 +179,7 @@ use App\Models\LegalTaxRefundStep;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
@@ -285,6 +287,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'correction of a risk' => [LegalRiskChange::class, 'legal_entity_id'];
+        yield 'decision about a fine' => [LegalRiskFine::class, 'legal_entity_id'];
         yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'what a case concerns' => [LegalCaseRisk::class, 'legal_entity_id'];
@@ -319,6 +322,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
         yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
         yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product adverse event corrected' => [ProductAdverseEventChange::class, 'legal_entity_id'];
         yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
         yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
         yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
@@ -1212,7 +1216,7 @@ final class LegalEntityIsolationTest extends TestCase
     ];
 
     /** Numbers that name nothing. */
-    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
+    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days', 'due_within_days', 'days', 'per_group'];
 
     /**
      * An address is not the only place to put somebody else's number. Asked of a page as something
@@ -1282,14 +1286,34 @@ final class LegalEntityIsolationTest extends TestCase
     /** @return list<string> the names a page looks for a number under */
     private function numbersAskedFor(RoutingRoute $route): array
     {
-        $action = new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2));
-        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        $source = self::writtenIn(new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)));
         preg_match_all("/'([a-z_]+)'\s*=>\s*\[[^\]]*'(?:integer|exists)/", $source, $checked);
         preg_match_all("/->(?:query|integer|input)\('([a-z_]+)'/", $source, $read);
         $numbers = array_filter([...$checked[1], ...$read[1]], static fn (string $name): bool => in_array($name, [...array_keys(self::NARROWED_BY), ...self::HOW_MUCH], true)
             || str_ends_with($name, '_id') || in_array($name, $checked[1], true));
 
         return array_values(array_unique(array_diff($numbers, self::HOW_MUCH)));
+    }
+
+    /**
+     * What an action does in its own words, with the private methods of its class that it calls: two
+     * addresses that share one list ask for its numbers there.
+     *
+     * @param  list<string>  $read  what has been read already
+     */
+    private static function writtenIn(\ReflectionMethod $action, array &$read = []): string
+    {
+        $read[] = $action->getName();
+        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        preg_match_all('/(?:\$this->|self::)(\w+)\(/', $source, $called);
+
+        foreach (array_unique($called[1]) as $name) {
+            if (! in_array($name, $read, true) && $action->getDeclaringClass()->hasMethod($name) && $action->getDeclaringClass()->getMethod($name)->isPrivate()) {
+                $source .= self::writtenIn($action->getDeclaringClass()->getMethod($name), $read);
+            }
+        }
+
+        return $source;
     }
 
     /** @return iterable<string, array{0: bool}> */
@@ -1753,6 +1777,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
         $this->correctionsFor($this->caseFor($entity), $this->riskFor($entity));
+        $this->fineFor($this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
@@ -2739,6 +2764,10 @@ final class LegalEntityIsolationTest extends TestCase
             'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
             'severity' => 'not_known', 'state' => 'recorded',
         ]);
+        $write(ProductAdverseEventChange::class, $entity + [
+            'product_adverse_event_id' => (int) $event->id, 'changes' => ['severity' => ['from' => 'serious', 'to' => 'not_known']],
+            'reason' => 'A fixture reason', 'recorded_at' => now(),
+        ]);
         $recall = $write(ProductRecall::class, $ofTheProduct + [
             'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',
             'reason' => 'A fixture reason', 'state' => 'open', 'product_adverse_event_id' => $event->id, 'opened_at' => now(),
@@ -2789,6 +2818,16 @@ final class LegalEntityIsolationTest extends TestCase
         LegalCaseChange::query()->withoutLegalEntityScope()->create($why + [
             'legal_case_id' => $case->id, 'legal_entity_id' => $case->legal_entity_id, 'kind' => LegalCaseChange::CORRECTED,
             'changes' => ['action_deadline' => ['from' => null, 'to' => '2026-12-01']],
+        ]);
+    }
+
+    /** What an authority decided about the fine of that risk. */
+    private function fineFor(LegalRisk $risk): LegalRiskFine
+    {
+        return LegalRiskFine::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $risk->id, 'legal_entity_id' => $risk->legal_entity_id, 'amount' => '10', 'currency' => 'AED',
+            'decided_on' => '2026-05-02', 'due_on' => '2026-06-20', 'reason' => 'Written by the isolation fixture', 'paper' => 'Notice '.$risk->id,
+            'was' => (object) [], 'state' => LegalRiskFine::STANDS, 'recorded_at' => now(),
         ]);
     }
 

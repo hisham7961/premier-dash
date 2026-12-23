@@ -182,6 +182,7 @@ class FinanceMetrics
             return Metric::unavailable(
                 Unavailable::NO_COST_BASIS,
                 'No cost-of-revenue entries were posted in this period.',
+                detailAr: 'لم تُرحَّل في هذه الفترة أي قيود لتكلفة الإيراد.',
             );
         }
 
@@ -250,7 +251,7 @@ class FinanceMetrics
         $grossMoney = $gross->money();
 
         if ($revenueMoney === null || $grossMoney === null || $revenueMoney->isZero()) {
-            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue in this period.');
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue in this period.', detailAr: 'لا إيراد في هذه الفترة.');
         }
 
         /*
@@ -267,6 +268,7 @@ class FinanceMetrics
             return Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'Net revenue is negative in this period, so a margin percentage would not mean what it appears to mean.',
+                detailAr: 'صافي الإيراد في هذه الفترة سالب، فلو حُسبت نسبة الهامش لدلّت على غير ما يبدو منها.',
             );
         }
 
@@ -640,6 +642,7 @@ class FinanceMetrics
             ? Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
                 'One or more ageing buckets could not be converted, so the total would be understated.',
+                detailAr: 'تعذّر تحويل عملة شريحة واحدة على الأقل من شرائح الأعمار، فلو جُمعت الشرائح لجاء المجموع أقل من الحقيقة.',
             )
             : Metric::ok($total, ['basis' => 'sum_of_displayed_buckets']);
 

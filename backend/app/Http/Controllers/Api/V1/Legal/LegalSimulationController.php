@@ -347,8 +347,7 @@ final class LegalSimulationController extends Controller
                 'run' => $this->runs->present($kept),
                 // The question may have been changed since, to be about somewhere else.
                 'places' => array_values(NamedPlaces::of(array_map(intval(...), $question['legal_definition']['jurisdiction_ids'] ?? []))),
-                'reproduced_exactly' => $record->strayed() === []
-                    && hash_equals($kept->answer_digest, ScenarioRuns::digestOf($worked['answer'])),
+                'reproduced_exactly' => $this->runs->cameToTheSame($kept, $record, $worked['answer']),
                 'is_a_decided_outcome' => false,
                 'is_a_compliance_status' => false,
             ],

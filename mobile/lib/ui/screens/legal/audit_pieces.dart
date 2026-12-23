@@ -27,7 +27,7 @@ import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
 import 'finish_work.dart';
-import 'paper_pieces.dart' show ActRow, Desk;
+import 'paper_pieces.dart' show ActRow, Desk, LinkText;
 import 'work_pieces.dart';
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
@@ -631,7 +631,7 @@ class AuditOutcomes extends StatelessWidget {
     required this.withheld,
     required this.onOpen,
     this.standing = false,
-    this.mayClassify = false,
+    this.onClassify,
     this.about,
   });
 
@@ -642,8 +642,8 @@ class AuditOutcomes extends StatelessWidget {
   /// The counts are of the findings open now, and not of the records one run named.
   final bool standing;
 
-  /// The reader may say what each account is for, which is what some checks wait for.
-  final bool mayClassify;
+  /// Says what each account is for, which some checks wait for. Null for whoever may not.
+  final VoidCallback? onClassify;
 
   /// The page's own explanation, last among what is folded away.
   final Widget? about;
@@ -760,14 +760,11 @@ class AuditOutcomes extends StatelessWidget {
                   reason: group.reason,
                 ),
               // How to settle what some of them wait for, once under them all.
-              if (mayClassify &&
+              if (onClassify != null &&
                   outcomes.notMade.any((check) => check['code'] == 'accounts_not_named'))
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: ProseText(
-                    strings('legal.audit.classifyOnTheWeb'),
-                    style: small?.copyWith(color: PremierColors.of(context).text),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LinkText(strings('legal.audit.classify'), onTap: onClassify),
                 ),
             ],
           ),

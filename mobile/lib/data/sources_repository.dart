@@ -54,6 +54,9 @@ class SourcesRepository {
   Future<void> allowReading(int id, {required bool allowed}) =>
       _api.put('$_sources/$id/fetch-permission', body: {'fetch_allowed': allowed});
 
+  /// Asks for it to be read now and not at its hour.
+  Future<void> readNow(int id) => _api.post('$_sources/$id/readings');
+
   /// Brings a text, as a file or as its words. The answer names the change it opened, if it differs
   /// from the text on record.
   Future<Json> bring(int id, {ChosenFile? file, String? words}) async {

@@ -19,6 +19,8 @@ use Carbon\CarbonImmutable;
  * - evidence nobody has decided on holds the duty under review and proves nothing;
  * - a date that passed with nothing recorded is a risk and not a breach. Only accepted evidence
  *   that the duty was not met makes it one;
+ * - a duty of a period that was over before anybody looked is not even that. It may have been met
+ *   before this platform was asked, so what is known of it is that nothing is;
  * - where nobody could tell whether the duty applies, the answer is that nobody could tell.
  */
 final readonly class StatusJudgement
@@ -62,13 +64,15 @@ final readonly class StatusJudgement
 
     public const NO_DATE = 'nothing_shows_it_was_met_and_no_date_is_known';
 
+    public const NOTHING_RECORDED = 'nothing_is_recorded_about_it';
+
     /** @var list<string> */
     public const REASONS = [
         self::NOT_REACHED, self::EXEMPTED, self::UNDECIDED,
         self::RULE_NOT_APPROVED, self::RULE_WITHDRAWN, self::RULE_OUT_OF_DATE, self::NO_RULE,
         self::FAILURE_SHOWN, self::FULFILMENT_SHOWN, self::AWAITING_REVIEW,
         self::EVIDENCE_EXPIRED, self::EVIDENCE_RULE_CHANGED, self::EVIDENCE_FILE_CHANGED,
-        self::DATE_PASSED, self::DATE_NEAR, self::FORECAST, self::NOTHING_YET, self::NO_DATE,
+        self::DATE_PASSED, self::DATE_NEAR, self::FORECAST, self::NOTHING_YET, self::NO_DATE, self::NOTHING_RECORDED,
     ];
 
     /**
@@ -144,6 +148,10 @@ final readonly class StatusJudgement
     /** @return array{0: string, 1: string} */
     private static function byDate(StatusBasis $basis): array
     {
+        if ($basis->isUntold) {
+            return [LegalObligation::UNKNOWN, self::NOTHING_RECORDED];
+        }
+
         if ($basis->dueOn === null) {
             return [LegalObligation::PENDING, self::NO_DATE];
         }

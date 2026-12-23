@@ -59,6 +59,8 @@ class LegalTaxWorkingController extends Controller
             ...TaxComputation::shown($worked->kept()),
             ...self::named($kind),
             'company' => ['id' => (int) $book->id, 'name' => $book->displayName()],
+            // Where else the entity is registered for this tax in these days: each has a working of its own.
+            'places' => array_map(static fn (RegisteredPlace $one): array => $one->told(), RuleWorkings::placesAbroad($kind, $entity, $from, $to)),
             'rules' => PackVersions::behind($worked->ruleVersionIds()),
             'in_your_currency' => $this->readers->of($figures, $request->user()->effectiveReportingCurrency(), $to, $book),
         ]]);

@@ -127,7 +127,7 @@ class LegalCostController extends Controller
         $page = LegalCost::query()
             ->where('legal_entity_id', $entity->id)
             ->when($data['state'] ?? null, static fn ($query, string $state) => $query->where('state', $state))
-            ->with(['obligation.rule', 'legalCase', 'registration', 'recorder:id,name'])
+            ->with(['obligation.rule', 'legalCase', 'registration', 'fine.risk:id,title,title_ar', 'recorder:id,name'])
             ->orderByRaw('coalesce(incurred_on, due_on) desc')->orderByDesc('id')
             ->paginate((int) ($data['per_page'] ?? 50));
 
@@ -191,7 +191,7 @@ class LegalCostController extends Controller
     /** @return array<string, mixed> */
     private function entry(LegalCost $cost, User $reader): array
     {
-        // A case can be about a person, so its title costs what it costs on its own page.
+        // A case or a risk can be about a person, so its title costs what it costs on its own page.
         $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
 
         return [
@@ -215,6 +215,13 @@ class LegalCostController extends Controller
                 'id' => (int) $cost->legalCase->id,
                 'title' => $named ? $cost->legalCase->title : LegalFactKey::MASK,
                 'title_ar' => $named ? ($cost->legalCase->title_ar ?? $cost->legalCase->title) : LegalFactKey::MASK,
+                'withheld' => ! $named,
+            ],
+            // The risk whose fine this paid. It is tied and untied on the page of that risk.
+            'fine_of' => $cost->fine?->risk === null ? null : [
+                'id' => (int) $cost->fine->legal_risk_id,
+                'title' => $named ? $cost->fine->risk->title : LegalFactKey::MASK,
+                'title_ar' => $named ? ($cost->fine->risk->title_ar ?? $cost->fine->risk->title) : LegalFactKey::MASK,
                 'withheld' => ! $named,
             ],
             'registration' => $cost->registration === null ? null : [

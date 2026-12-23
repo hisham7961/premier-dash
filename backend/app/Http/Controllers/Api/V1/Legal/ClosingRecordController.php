@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Closing\ChecklistRegistry;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\CompanyGrantView;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,9 +78,17 @@ class ClosingRecordController extends Controller
             'data' => [
                 'companies' => $companies->companies()
                     ->map(static function (Company $company) use ($authority): array {
-                        $holders = $authority->holders((int) $company->id);
+                        $holders = $authority->holders(Book::ofCompany($company));
 
                         return ['id' => (int) $company->id, 'name' => $company->displayName(), 'holders' => $holders, 'approvers' => count($holders['approve'])];
+                    })->values()->all(),
+                // The companies that are not on Odoo. Nothing is given for one of them alone, because a grant
+                // names an Odoo company, so each part is held with a role, by an owner or by an engagement.
+                'own_books' => $authority->ownBooks()
+                    ->map(static function (LegalEntity $entity) use ($authority): array {
+                        $holders = $authority->holders(Book::ofEntity($entity));
+
+                        return ['id' => (int) $entity->id, 'name' => $entity->displayName(), 'name_ar' => $entity->displayName('ar'), 'holders' => $holders, 'approvers' => count($holders['approve'])];
                     })->values()->all(),
                 'delegations' => $authority->delegations()->map(static fn (UserCompanyPermission $grant): array => self::delegation($grant, $reader))->values()->all(),
                 'may_give' => self::offers($authority->mayGive($reader)),

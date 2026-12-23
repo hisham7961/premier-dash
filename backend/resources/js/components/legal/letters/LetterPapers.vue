@@ -26,7 +26,7 @@ const { fileOf } = useCopies();
 
 const purpose = (paper) => paper.held_as.map((as) => t(`legal.letter.evidence.as.${as}`)).join(locale.value === 'ar' ? '، ' : ', ');
 /** A file nobody could read is said to be so here, because its words will be missing everywhere else. */
-const unread = (paper) => ['empty', 'no_text_layer', 'unreadable_text', 'unsupported', 'too_large', 'failed', 'quarantined', 'removed'].includes(fileKey(paper));
+const unread = (paper) => ['empty', 'no_text_layer', 'unreadable_text', 'unsupported', 'too_large', 'failed', 'waiting', 'quarantined', 'removed'].includes(fileKey(paper));
 /** Its day has passed, and only a letter somebody still has to finish with keeps it. */
 const kept = (paper) => paper.removal_waits_for === 'letter';
 

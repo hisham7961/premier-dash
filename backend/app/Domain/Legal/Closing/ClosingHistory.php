@@ -76,7 +76,8 @@ final class ClosingHistory
 
         return AuditLog::query()
             ->with('user:id,name,deleted_at')
-            ->where('company_id', $period->company_id)
+            // An entity that comes on to Odoo later has a company from then on, and its trail is filed there.
+            ->where($period->book()->isOwn() ? 'legal_entity_id' : 'company_id', $period->company_id ?? $period->legal_entity_id)
             ->where(static fn (Builder $one) => $one
                 ->where(static fn (Builder $act) => $act
                     ->where('action', 'like', 'legal.closing\_%')

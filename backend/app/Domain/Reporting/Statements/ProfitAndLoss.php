@@ -28,11 +28,76 @@ final class ProfitAndLoss
 {
     public const COLUMNS = ['amount', 'prior'];
 
+    private const GROSS = ['Gross profit', 'مجمل الربح'];
+
+    private const NET = ['Net profit', 'صافي الربح'];
+
+    /**
+     * The kinds of account that share a section with another, so that its total does not state them.
+     *
+     * @var array<string, array{0: string, 1: string, 2: string}> type => [section, label, label in Arabic]
+     */
+    private const KINDS = [
+        'income' => ['income', 'Income from the business itself', 'إيرادات النشاط نفسه'],
+        'income_other' => ['income', 'Other income', 'إيرادات أخرى'],
+        'expense' => ['operating_expenses', 'Operating expenses without depreciation', 'المصروفات التشغيلية دون الإهلاك'],
+        'expense_depreciation' => ['operating_expenses', 'Depreciation', 'الإهلاك'],
+    ];
+
     public function __construct(
         private readonly LedgerBalances $ledger,
         private readonly FinanceMetrics $metrics,
         private readonly CompanyContext $companies,
     ) {}
+
+    /**
+     * The lines it can have whatever the company, in the order they are printed and by the key each
+     * is found under. A `type:` is asked of {@see kind()}: the statement lists its accounts one by one.
+     *
+     * @return array<string, array{0: string, 1: string}> key => [label, label in Arabic]
+     */
+    public static function lines(): array
+    {
+        $lines = [];
+
+        foreach (self::sections() as $section => [, , $total, $label, $labelAr]) {
+            foreach (self::KINDS as $type => [$of, $kind, $kindAr]) {
+                if ($of === $section) {
+                    $lines['type:'.$type] = [$kind, $kindAr];
+                }
+            }
+
+            $lines[$total] = [$label, $labelAr];
+            $lines += $section === 'cost_of_sales' ? ['gross_profit' => self::GROSS] : [];
+        }
+
+        return $lines + ['net_profit' => self::NET];
+    }
+
+    /**
+     * What its accounts of one kind come to, as a line of its own, or null where it lists none.
+     *
+     * Added up from the lines as they stand on it. Where the lines of a section do not come to the
+     * total under them, what is missing may be of this very kind, so no amount is given.
+     */
+    public static function kind(Statement $statement, string $type): ?StatementLine
+    {
+        [$section, $label, $labelAr] = self::KINDS[$type];
+        $of = array_filter($statement->lines, static fn (StatementLine $line): bool => $line->level === StatementLine::ACCOUNT && str_ends_with($line->key, ':'.$type));
+
+        if ($of === []) {
+            return null;
+        }
+
+        $whole = $statement->line('difference:'.$section) === null;
+
+        return new StatementLine(
+            'type:'.$type, StatementLine::TOTAL, $label, $labelAr,
+            ['amount' => $whole ? array_reduce($of, static fn (BigDecimal $sum, StatementLine $line): BigDecimal => $sum->plus($line->amount('amount') ?? 0), BigDecimal::zero()) : null],
+            note: $whole ? null : 'The accounts on the statement do not come to the total under them, so what accounts of this kind come to is not known.',
+            noteAr: $whole ? null : 'لا تبلغ الحسابات الواردة في القائمة الإجمالي الذي تحتها، فلا يُعرف ما تبلغه الحسابات من هذا النوع.',
+        );
+    }
 
     public function for(Company $company, string $from, string $to): Statement
     {
@@ -81,11 +146,11 @@ final class ProfitAndLoss
             }
 
             if ($section === 'cost_of_sales') {
-                $lines[] = self::total('gross_profit', 'Gross profit', 'مجمل الربح', $current['gross_profit'], $prior['gross_profit'] ?? null);
+                $lines[] = self::total('gross_profit', ...self::GROSS, metric: $current['gross_profit'], prior: $prior['gross_profit'] ?? null);
             }
         }
 
-        $lines[] = self::total('net_profit', 'Net profit', 'صافي الربح', $current['net_profit'], $prior['net_profit'] ?? null);
+        $lines[] = self::total('net_profit', ...self::NET, metric: $current['net_profit'], prior: $prior['net_profit'] ?? null);
 
         $lines[] = new StatementLine(
             'compared_with', StatementLine::MEMO,

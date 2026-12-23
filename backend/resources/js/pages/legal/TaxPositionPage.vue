@@ -20,6 +20,7 @@ import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import TaxAbroad from '../../components/legal/tax/TaxAbroad.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import TaxReports from '../../components/legal/tax/TaxReports.vue';
 import { legal as api } from '../../api/endpoints.js';
@@ -205,6 +206,8 @@ function remarksOn(shape) {
           <template #cell-lines="{ value }">{{ count(value) }}</template>
         </DataTable>
       </PageSection>
+
+      <TaxAbroad v-if="payload.registered_abroad?.length > 0" />
 
       <!-- They are run in the report centre, which an adviser is not let into. -->
       <TaxReports v-if="!isFromOutside" />

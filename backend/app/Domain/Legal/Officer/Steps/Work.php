@@ -59,6 +59,7 @@ final class Work implements OfficerStep
             ->where('legal_entity_id', '=', $turn->entity->id)
             ->where('applicability', '=', 'yes')
             ->whereIn('lifecycle_state', [LegalObligation::DRAFT, LegalObligation::ASSIGNED, LegalObligation::IN_PROGRESS, LegalObligation::REJECTED])
+            ->exceptUntold()
             ->whereDate('due_on', '<=', $turn->today->addDays(self::DUTY_DAYS_AHEAD))
             ->orderBy('due_on')
             ->orderBy('id')

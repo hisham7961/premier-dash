@@ -540,7 +540,7 @@ final class ClosingReadiness
             $row = $completions[$key] ?? null;
 
             $items[] = [
-                ...$definition->toArray(),
+                ...$definition->toArray($period->book()->isOwn()),
                 'complete' => $row !== null,
                 'completed_by' => $row?->completer?->name,
                 'completed_at' => $row?->completed_at?->toIso8601String(),
@@ -990,7 +990,7 @@ final class ClosingReadiness
 
         return ApprovalDigest::of([
             'closing_period_id' => (int) $period->id,
-            'company_id' => (int) $period->company_id,
+            ...$period->book()->named(),
             'scope' => (string) $period->scope,
             'period_start' => $period->period_start?->toDateString(),
             'period_end' => $period->period_end?->toDateString(),

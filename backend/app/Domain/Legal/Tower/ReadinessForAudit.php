@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tower;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -99,14 +100,19 @@ final readonly class ReadinessForAudit
             }
         };
 
-        $books = Company::query()->whereKey(EntityBooks::verifiedCompanies($entity))->orderBy('id')->get();
+        $companies = Company::query()->whereKey(EntityBooks::verifiedCompanies($entity))->orderBy('id')->get();
 
-        if ($books->isEmpty()) {
+        if ($companies->isEmpty() && $entity->isPlanned()) {
             self::nothingToRead($entity, 'readiness.no_books', (string) RecordPage::about($entity), null, $mark);
+        } elseif ($companies->isEmpty()) {
+            // Not on Odoo: its own books are the ones that are closed.
+            $this->book($entity, Book::ofEntity($entity), null, $scope, $mark);
         }
 
-        foreach ($books as $book) {
-            $this->book($entity, $book, $scope, $mark);
+        foreach ($companies as $company) {
+            $named = in_array((int) $company->id, $this->companies->nameableCompanyIds(), true) ? (string) $company->name : null;
+
+            $this->book($entity, Book::ofCompany($company), $named, $scope, $mark);
         }
 
         $this->proof($entity, $scope, $mark);
@@ -118,11 +124,9 @@ final readonly class ReadinessForAudit
     }
 
     /** @param  \Closure(string, ?bool, ?array<string, mixed>): void  $mark */
-    private function book(LegalEntity $entity, Company $book, TowerScope $scope, \Closure $mark): void
+    private function book(LegalEntity $entity, Book $book, ?string $named, TowerScope $scope, \Closure $mark): void
     {
-        $named = in_array((int) $book->id, $this->companies->nameableCompanyIds(), true) ? (string) $book->name : null;
-        $period = ClosingPeriod::query()
-            ->where('company_id', $book->id)
+        $period = $book->narrow(ClosingPeriod::query())
             ->whereDate('period_end', '<', $scope->dayOf($entity))
             ->orderByDesc('period_end')
             ->orderByDesc('period_start')
@@ -203,7 +207,8 @@ final readonly class ReadinessForAudit
 
             $mark(
                 self::PROOF,
-                $duty->applicability === 'yes' ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
+                // Of a period that was over before anybody looked, nobody can say either way.
+                $duty->applicability === 'yes' && ! $duty->isUntold() ? $duty->compliance_status === LegalObligation::COMPLIANT : null,
                 self::item(
                     self::PROOF, $entity,
                     [$title['en'], $title['ar']],
@@ -238,7 +243,7 @@ final readonly class ReadinessForAudit
         return $scope->narrow(LegalObligation::query())
             ->whereIn('legal_entity_id', $scope->ids())
             ->whereNotIn('applicability', ['no', 'exempt'])
-            ->pastDueAt($scope->now)
+            ->pastDueAt($scope->now, withUntold: true)
             ->whereDate('due_on', '>=', $scope->now->subMonths(self::PROOF_MONTHS)->toDateString());
     }
 

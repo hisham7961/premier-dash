@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Approvals\ApprovalWords;
+
 /**
  * Why something was refused, in words, from the codes the domain answers with.
  *
@@ -22,6 +24,14 @@ final class Refusal
     {
         return array_map(static function (string $problem): array {
             $family = explode(':', $problem, 2)[0];
+
+            // Where there are no words here for what the gate refused, the gate has them.
+            if (self::sentence($problem, 'en') === null && self::sentence($family, 'en') === null && isset(ApprovalWords::SENTENCES[$problem])) {
+                [$english, $arabic] = ApprovalWords::SENTENCES[$problem];
+
+                return ['code' => $problem, 'en' => $english, 'ar' => $arabic];
+            }
+
             // `missing:url` has words of its own. A code without any is said as its family is.
             $code = match (true) {
                 self::sentence($problem, 'en') !== null => $problem,

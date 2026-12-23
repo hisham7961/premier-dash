@@ -8,8 +8,8 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 
 /**
- * An amount and what is not certain about it: exactly this much, this much or more, or this much up
- * to another.
+ * An amount, or how many of something, and what is not certain about it: exactly this much, this much
+ * or more, or this much up to another.
  *
  * "This much or more" is not an estimate. Everything behind it was read, and what may be missing can
  * only add to it. Why there may be more is said once, as a gap, the way a missing figure says it.
@@ -19,7 +19,7 @@ final readonly class KnownAmount
     private function __construct(
         public Metric $amount,
         public bool $isExact,
-        public ?Money $upTo = null,
+        public Money|int|null $upTo = null,
         public ?string $because = null,
     ) {}
 
@@ -28,8 +28,8 @@ final readonly class KnownAmount
         return new self($amount, true);
     }
 
-    /** @param  Money|null  $upTo  null where nobody can say how much more there may be */
-    public static function orMore(Metric $amount, string $because, ?Money $upTo = null): self
+    /** @param  Money|int|null  $upTo  null where nobody can say how much more there may be */
+    public static function orMore(Metric $amount, string $because, Money|int|null $upTo = null): self
     {
         return new self($amount, false, $upTo, $because);
     }
@@ -50,12 +50,14 @@ final readonly class KnownAmount
      *
      * @return array{value: string|null, unit: string, up_to?: string|null}
      */
-    public function toEvidence(string $currency): array
+    public function toEvidence(string $unit): array
     {
-        return [
-            'value' => $this->amount->decimal(),
-            'unit' => 'currency:'.$currency,
-            ...($this->isExact ? [] : ['up_to' => $this->upTo?->toResponseString()]),
-        ];
+        return ['value' => $this->amount->decimal(), 'unit' => $unit, ...($this->isExact ? [] : ['up_to' => $this->most()])];
+    }
+
+    /** The other end of it as a decimal, or null where nobody can say. */
+    public function most(): ?string
+    {
+        return $this->upTo instanceof Money ? $this->upTo->toResponseString() : ($this->upTo === null ? null : (string) $this->upTo);
     }
 }

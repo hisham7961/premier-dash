@@ -41,7 +41,7 @@ final class ExpiringStockDetector implements Detector
         $today = $window->businessToday()->toDateString();
         $withinDays = $this->widestWarningWindow();
 
-        foreach ($this->activeCompanyIds() as $companyId) {
+        foreach ($this->activeCompanyIds($window) as $companyId) {
             $rows = $this->inventory->expiringLotsForCompanies([$companyId], $withinDays, 200);
 
             foreach ($rows as $row) {

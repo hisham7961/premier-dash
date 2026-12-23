@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Status;
 use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Obligations\EarlierPeriods;
 use App\Domain\Legal\Tower\DutiesInScope;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -38,8 +39,11 @@ final readonly class StatusReport
     /** They fall due within the days the control tower calls soon. */
     public const DUE_SOON = 'soon';
 
+    /** Of periods that were over before anybody looked. Nothing on record says whether they were met. */
+    public const NOTHING_RECORDED = 'nothing_recorded';
+
     /** @var list<string> */
-    public const DUE = [self::OVERDUE, self::DUE_SOON];
+    public const DUE = [self::OVERDUE, self::DUE_SOON, self::NOTHING_RECORDED];
 
     public function __construct(
         private EntityClock $clock,
@@ -100,7 +104,11 @@ final readonly class StatusReport
 
         foreach ($entities as $entity) {
             $today[(int) $entity->id] = $this->clock->today($entity)->toDateString();
-            $counted[(int) $entity->id] = ['confirmed' => $confirmed[(int) $entity->id] ?? 0, 'planned' => $entity->isPlanned()] + $this->rollUp($entity, $about);
+            $counted[(int) $entity->id] = [
+                'confirmed' => $confirmed[(int) $entity->id] ?? 0,
+                'planned' => $entity->isPlanned(),
+                'today' => $today[(int) $entity->id],
+            ] + $this->rollUp($entity, $about);
         }
 
         return [
@@ -117,6 +125,10 @@ final readonly class StatusReport
      * status, a subject and whether the day has passed only narrow its list. What is confirmed wrong
      * is said whatever was asked.
      *
+     * Duties of earlier periods that nothing is recorded about are counted, and listed where somebody
+     * asks for them or for everything unknown. Two years of months would stand in front of what is
+     * open now.
+     *
      * @param  array{status?: ?string, topic?: ?string, due?: ?string, jurisdiction_id?: ?int, activity_code?: ?string}  $only
      * @return array<string, mixed>
      */
@@ -127,6 +139,7 @@ final readonly class StatusReport
         $about = self::about($only);
         $ids = [(int) $entity->id];
         $rows = self::listed($this->live($ids, $about), $only);
+
         $total = $rows->clone()->count();
 
         return [
@@ -144,6 +157,8 @@ final readonly class StatusReport
             'topics' => $this->live($ids, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
             'rows' => $this->lines($rows->limit(self::LIMIT), [(int) $entity->id => $today]),
+            // How far back somebody looked for duties of periods already over, and what came of it.
+            'earlier' => $entity->isPlanned() ? null : EarlierPeriods::told($entity),
             'missing' => $this->missing->register($entity),
             'uncovered' => $this->uncovered->of($entity, $today, $about['places']),
         ];
@@ -186,7 +201,10 @@ final readonly class StatusReport
             // As the control tower counts them, so that its count and this list are the same duties.
             ->when(($only['due'] ?? null) === self::OVERDUE, static fn ($q) => DutiesInScope::unmet($q)->pastDueAt(CarbonImmutable::now()))
             ->when(($only['due'] ?? null) === self::DUE_SOON, static fn ($q) => DutiesInScope::unmet($q)
-                ->dueWithin(CarbonImmutable::now(), ControlTower::DUE_SOON_DAYS));
+                ->dueWithin(CarbonImmutable::now(), ControlTower::DUE_SOON_DAYS))
+            // Of a period that was over before anybody looked. Listed for whoever asks for them, or for all that is unknown.
+            ->when(($only['due'] ?? null) === self::NOTHING_RECORDED, static fn ($q) => $q->untold())
+            ->when(($only['due'] ?? null) !== self::NOTHING_RECORDED && ($only['status'] ?? null) !== LegalObligation::UNKNOWN, static fn ($q) => $q->exceptUntold());
     }
 
     /**
@@ -236,6 +254,10 @@ final readonly class StatusReport
                     'en' => 'What cannot be decided is counted as unknown and kept out of the share of duties met.',
                     'ar' => 'ما لا يمكن البتّ فيه يُحسب غير معروف ويبقى خارج نسبة الالتزامات المستوفاة.',
                 ],
+                [
+                    'en' => 'What earlier periods asked for is looked up once, by the law of then. Where nothing is recorded about it, that is what is said: not that it was done, and not that it was missed.',
+                    'ar' => 'ما طلبته الفترات السابقة يُبحث عنه مرة واحدة بحسب قانون ذلك الوقت. وحيث لا يوجد شيء مسجَّل عنه يُقال ذلك كما هو: لا أنه أُدّي ولا أنه فات.',
+                ],
             ],
         ];
     }
@@ -254,7 +276,7 @@ final readonly class StatusReport
         $covered = count(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
 
         return [
-            'counts' => array_intersect_key($counts, array_flip([...LegalObligation::STATUSES, 'total', 'applicable', 'uncovered'])),
+            'counts' => array_intersect_key($counts, array_flip([...LegalObligation::STATUSES, 'total', 'applicable', 'uncovered', self::NOTHING_RECORDED])),
             'score' => ComplianceScore::of($counts, $covered, count($places) - $covered),
         ];
     }

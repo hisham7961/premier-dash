@@ -5,7 +5,9 @@
  *
  * It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there is
  * one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was paid is
- * at least what is shown. Every line opens the documents it was added up from.
+ * at least what is shown. Sales are cut once more by whom they went to and by state, with whoever Odoo
+ * says too little about in a column or a line of their own. Every line opens the documents it was
+ * added up from.
  */
 import { computed } from 'vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
@@ -26,9 +28,10 @@ import { useEntityResource, useFilingPeriod } from '../../composables/useLegalSc
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { MOVEMENTS, linkBehind, missingAmounts, partsClosed, partsOpen, stripOf } from '../../lib/dealings.js';
+import { CUSTOMERS, MOVEMENTS, countedIn, linkBehind, missingAmounts, partsClosed, partsOpen, stripOf } from '../../lib/dealings.js';
 import { formatDateRange } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
+import { unavailableText } from '../../lib/metric.js';
 
 const { t, tn, locale } = useI18n();
 const say = computed(() => ({ t, tn, locale: locale.value }));
@@ -73,8 +76,28 @@ const ownColumns = computed(() => [
 ]);
 const own = computed(() => (data.value?.own_entities ?? []).map((row) => ({ ...row, id: row.entity.id })));
 
-const behind = (part, row) => linkBehind(part, row, query.company);
-const counted = (part, cell) => isolateFigures(tn(`legal.crossBorder.dealing.${['received', 'paid'].includes(part) ? 'payments' : 'documents'}`, cell.documents));
+/* The same sales once more: whom they went to in each country, and the state on the address. */
+const sold = computed(() => (parts.value.sales?.is_open && !parts.value.sales.why ? parts.value.sales : null));
+const soldTo = computed(() => countries.value.filter(({ sales }) => sales).map((row) => ({ ...row, ...row.sales.customers })));
+const customerColumns = computed(() => [
+    { key: 'country', label: t('legal.shared.country'), primary: true },
+    ...CUSTOMERS.map((key) => ({ key, label: t(`legal.crossBorder.dealing.customers.${key}`), numeric: true, sentence: true })),
+]);
+const everywhere = computed(() => (soldTo.value.length > 1 ? { isEverywhere: true, ...sold.value.customers } : null));
+const soldToNotes = computed(() => {
+    const unknown = sold.value?.customers.not_known;
+
+    return unknown ? [tn('legal.crossBorder.dealing.unknownCustomers', unknown.documents)] : [];
+});
+
+const states = computed(() => (data.value?.states.rows ?? []).map((row) => ({ ...row, id: `${row.country.code} ${row.state ?? ''}` })));
+const stateColumns = computed(() => [
+    { key: 'state', label: t('legal.crossBorder.dealing.state'), primary: true },
+    { key: 'sales', label: t('legal.crossBorder.dealing.sales'), numeric: true, sentence: true },
+]);
+
+const behind = (part, row, customer) => linkBehind(part, row, query.company, customer);
+const counted = (part, cell) => isolateFigures(countedIn(part, cell, say.value));
 
 const notes = computed(() => {
     const unsorted = ['received', 'paid'].reduce((sum, part) => sum + (parts.value[part]?.unsorted ?? 0), 0);
@@ -126,6 +149,38 @@ const notes = computed(() => {
         <ListNotes :notes="notes" />
       </PageSection>
       <ListNotes v-else-if="lead !== null" :notes="notes" />
+
+      <template v-if="soldTo.length > 0">
+        <PageSection :title="t('legal.crossBorder.dealing.toWhom')" :subtitle="t('legal.crossBorder.dealing.toWhomNote')" framed>
+          <DataTable :columns="customerColumns" :rows="soldTo" :totals="everywhere" :totals-label="t('legal.crossBorder.dealing.everywhere')">
+            <template #cell-country="{ row }">
+              <bdi class="record">{{ row.country ? inLocale(row.country, 'en', locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
+            </template>
+            <template v-for="who in CUSTOMERS" :key="who" #[`cell-${who}`]="{ row }">
+              <template v-if="row[who]">
+                <FigureValue :metric="row[who].amount" />
+                <router-link :to="behind('sales', row, who)" class="behind">{{ counted('sales', row[who]) }}</router-link>
+              </template>
+              <span v-else class="under">{{ t('legal.crossBorder.dealing.none') }}</span>
+            </template>
+          </DataTable>
+          <ListNotes :notes="soldToNotes" />
+        </PageSection>
+
+        <PageSection :title="t('legal.crossBorder.dealing.byState')" :subtitle="t('legal.crossBorder.dealing.byStateNote')" :framed="states.length > 0">
+          <DataTable v-if="states.length > 0" :columns="stateColumns" :rows="states">
+            <template #cell-state="{ row }">
+              <bdi class="record">{{ row.state ?? t('legal.crossBorder.dealing.noState') }}</bdi>
+              <span class="under">{{ inLocale(row.country, 'en', locale) }}</span>
+            </template>
+            <template #cell-sales="{ row }">
+              <FigureValue :metric="row.amount" />
+              <router-link :to="behind('sales', row)" class="behind">{{ counted('sales', row) }}</router-link>
+            </template>
+          </DataTable>
+          <NothingYet v-else :text="data.states.why ? unavailableText(data.states.why, t, locale) : t('legal.crossBorder.dealing.noStates')" />
+        </PageSection>
+      </template>
 
       <PageSection v-if="open.includes('own_entities') && !parts.own_entities.why" :title="t('legal.crossBorder.dealing.withOwn')" :subtitle="inLocale(parts.own_entities, 'source', locale)" :framed="own.length > 0">
         <DataTable v-if="own.length > 0" :columns="ownColumns" :rows="own">
