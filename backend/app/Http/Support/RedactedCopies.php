@@ -127,8 +127,15 @@ final class RedactedCopies
         $front = self::front($source, $titles, array_sum($found));
         $file = $this->files->storeMadeForLegalEntity((int) $source->legal_entity_id, $by, $companies, 'redacted-copy.pdf', ReportWriter::printed(self::page($front, $titles[0], $left)));
 
+        // It is checked against what can be read in it, and one the malware scan holds has been read by nothing.
+        if (! $file->hasBeenRead()) {
+            $file->letGo();
+
+            return [null, ['cannot_be_checked']];
+        }
+
         if (self::says(self::body($file), $patterns)) {
-            $file->delete();
+            $file->letGo();
 
             return [null, ['still_there']];
         }
@@ -144,7 +151,7 @@ final class RedactedCopies
         ]));
 
         if ($copy === null) {
-            $file->delete();
+            $file->letGo();
         }
 
         return [$copy, $problems];

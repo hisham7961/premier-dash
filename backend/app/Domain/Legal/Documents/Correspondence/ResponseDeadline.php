@@ -6,7 +6,10 @@ namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Calendar\WorkingDay;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Models\Jurisdiction;
 use App\Models\LegalCorrespondence;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,9 +64,10 @@ final class ResponseDeadline
      *
      * The day the period runs from is not counted, so thirty days from the 1st end on the 31st.
      *
-     * Working days are not counted: that takes the authority's own weekend and holidays, which this
-     * platform does not hold. A letter that says only "days" is counted in calendar days, which can
-     * only give a day that is early and never one that is late, and is marked as unsure.
+     * Working days are those of the place the letter comes from, by the weekend and the official holidays
+     * on record there. Where either is missing no day is given, and {@see counting()} says which. A
+     * letter that says only "days" is counted in calendar days, which can only give a day that is early
+     * and never one that is late, and is marked as unsure.
      *
      * @return array<string, mixed> the columns of the letter that say how the deadline was reached
      */
@@ -74,6 +78,8 @@ final class ResponseDeadline
         ?string $receivedOn,
         ?string $issuedOn,
         string $zone,
+        ?int $jurisdictionId = null,
+        WorkingDays $calendar = new WorkingDays,
     ): array {
         $period = [
             'response_period_days' => $days,
@@ -87,15 +93,67 @@ final class ResponseDeadline
             default => null,
         };
 
-        if ($from === null || $dayType === 'working') {
-            return $period + ['response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_COUNTED];
+        $ends = match (true) {
+            $from === null => null,
+            $dayType === 'working' => self::endOf($jurisdictionId, substr($from, 0, 10), $days, $calendar)['on'],
+            default => CarbonImmutable::parse(substr($from, 0, 10))->addDays($days)->toDateString(),
+        };
+
+        return $period + ($ends === null ? ['response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_COUNTED] : [
+            'response_due_state' => CorrespondenceVocabulary::DEADLINE_COMPUTED,
+            'response_due_at' => CarbonImmutable::parse($ends, $zone)->startOfDay(),
+            'response_due_zone' => $zone,
+        ]);
+    }
+
+    /**
+     * How a period in working days is counted by what is on record today: the days off it passes over, and
+     * the day it ends on, or what is missing before anybody can say.
+     *
+     * Null for a letter that gives no such period, or whose first day is not known.
+     *
+     * @return array{ends_on: ?string, weekend_days: int, holidays: list<array{on: string, name: string, name_ar: string}>, missing: array{what: string, year: ?int}|null}|null
+     */
+    public static function counting(LegalCorrespondence $letter, WorkingDays $calendar = new WorkingDays): ?array
+    {
+        $from = self::runsFrom($letter);
+
+        if ($from === null || $letter->response_period_days === null || $letter->response_period_day_type !== 'working') {
+            return null;
         }
 
-        return $period + [
-            'response_due_state' => CorrespondenceVocabulary::DEADLINE_COMPUTED,
-            'response_due_at' => CarbonImmutable::parse(substr($from, 0, 10), $zone)->startOfDay()->addDays($days),
-            'response_due_zone' => $zone,
+        $place = $letter->jurisdiction_id === null ? null : (int) $letter->jurisdiction_id;
+        $found = self::endOf($place, $from, (int) $letter->response_period_days, $calendar);
+        $holidays = array_filter($found['passed_over'], static fn (WorkingDay $day): bool => $day->holiday !== null);
+
+        return [
+            'ends_on' => $found['on'],
+            'weekend_days' => count($found['passed_over']) - count($holidays),
+            'holidays' => array_values(array_map(static fn (WorkingDay $day): array => [
+                'on' => $day->on, 'name' => (string) $day->holiday?->name, 'name_ar' => (string) $day->holiday?->name_ar,
+            ], $holidays)),
+            'missing' => $found['missing'],
         ];
+    }
+
+    /** @return array{on: ?string, passed_over: list<WorkingDay>, missing: array{what: string, year: ?int}|null} */
+    private static function endOf(?int $jurisdictionId, string $from, int $days, WorkingDays $calendar): array
+    {
+        $place = $jurisdictionId === null ? null : Jurisdiction::query()->find($jurisdictionId);
+
+        return $place instanceof Jurisdiction
+            ? $calendar->after($place, $from, $days)
+            : ['on' => null, 'passed_over' => [], 'missing' => ['what' => 'place', 'year' => null]];
+    }
+
+    /** The day a letter's own period runs from, where it says one and that day is on record. */
+    private static function runsFrom(LegalCorrespondence $letter): ?string
+    {
+        return match ((string) $letter->response_period_runs_from) {
+            'receipt' => $letter->received_on?->toDateString(),
+            'issue' => $letter->issued_on?->toDateString(),
+            default => null,
+        };
     }
 
     /** Whole days from today to the day it is due, both in the letter's own zone. Negative once past. */
@@ -116,7 +174,7 @@ final class ResponseDeadline
     /**
      * @return array{position: string, on: ?string, zone: ?string, days_remaining: Metric, counted: array<string, mixed>|null}
      */
-    public static function of(LegalCorrespondence $letter, bool $answered, ?CarbonImmutable $now = null): array
+    public static function of(LegalCorrespondence $letter, bool $answered, ?CarbonImmutable $now = null, WorkingDays $calendar = new WorkingDays): array
     {
         $left = self::daysLeft($letter, $now);
         $position = self::position($letter, $answered, $left);
@@ -130,11 +188,8 @@ final class ResponseDeadline
                 'days' => (int) $letter->response_period_days,
                 'day_type' => (string) $letter->response_period_day_type,
                 'runs_from' => (string) $letter->response_period_runs_from,
-                'from' => match ((string) $letter->response_period_runs_from) {
-                    'receipt' => $letter->received_on?->toDateString(),
-                    'issue' => $letter->issued_on?->toDateString(),
-                    default => null,
-                },
+                'from' => self::runsFrom($letter),
+                'working' => self::counting($letter, $calendar),
             ],
         ];
     }

@@ -20,6 +20,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\ListAcross;
+use App\Jobs\ReadAttachment;
 use App\Jobs\ReadLegalDocument;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentLink;
@@ -72,7 +73,9 @@ final class LegalDocumentController extends Controller
             'data' => [
                 'categories' => DocumentCategory::CATEGORIES,
                 'category_labels' => DocumentCategory::labels(),
+                // Those a missing end date is worth remarking on, and all an end date is asked for.
                 'expirable_categories' => DocumentCategory::EXPIRABLE,
+                'may_end_categories' => DocumentCategory::MAY_END,
                 'sensitive_categories' => DocumentCategory::NAMES_A_PARTY,
                 'states' => LegalDocument::STATES,
                 'provenances' => LegalDocument::PROVENANCES,
@@ -210,15 +213,19 @@ final class LegalDocumentController extends Controller
             ],
             $request->user(),
             $attachment,
-            $attachment === null || $attachment->isQuarantined() ? null : ReadLegalDocument::readingOf($attachment),
+            $attachment?->hasBeenRead() === true ? ReadLegalDocument::readingOf($attachment) : null,
         );
 
         if ($document === null) {
             // The bytes arrived and the legal record did not, so the orphan goes. Leaving it would
             // put a file on the disk that nothing points at and no retention rule reaches.
-            $attachment?->delete();
+            $attachment?->letGo();
 
             return self::refused($problems);
+        }
+
+        if ($attachment !== null) {
+            ReadAttachment::soon($attachment, $request->user());
         }
 
         return response()->json(['data' => $this->view->detail($document, $request->user())], 201);
@@ -378,7 +385,7 @@ final class LegalDocumentController extends Controller
                 'parties_visible' => $disclosure->parties,
                 ...($several === null
                     ? ['summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id, $place)]
-                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach($companies, $place)), $off)),
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
             ],
         ]);
     }

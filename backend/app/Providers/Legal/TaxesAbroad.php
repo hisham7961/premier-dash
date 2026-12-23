@@ -47,6 +47,24 @@ final readonly class TaxesAbroad
 
     public function __construct(private RuleWorkings $workings, private ReadableBooks $books, private RulesInForce $rules) {}
 
+    /**
+     * Which registrations there are at all, before anything is worked out for one.
+     *
+     * @return list<array<string, mixed>> the `kind` of working each has, and the place as it is told
+     */
+    public static function registered(LegalEntity $entity, string $from, string $to): array
+    {
+        $rows = [];
+
+        foreach (array_keys(self::FIGURES) as $kind) {
+            foreach (RuleWorkings::placesAbroad($kind, $entity, $from, $to) as $place) {
+                $rows[] = ['kind' => $kind, ...$place->told()];
+            }
+        }
+
+        return $rows;
+    }
+
     /** @return list<array<string, mixed>> */
     public function of(LegalEntity $entity, string $from, string $to, User $reader): array
     {
@@ -93,9 +111,14 @@ final readonly class TaxesAbroad
     /** @return array<string, mixed> */
     private static function counted(string $kind, DocumentsThere $there): array
     {
-        $why = $there->whyOpen($kind !== WithholdingReturn::KIND);
+        // What is withheld is withheld on purchases, and a sales tax is charged on sales. The return
+        // needs both, so it gives the reason of whichever are open.
+        $why = match ($kind) {
+            WithholdingReturn::KIND => $there->whyOpen(false),
+            SalesTaxByPlace::KIND => $there->whyOpen(),
+            default => $there->whyOpen() ?? $there->whyOpen(false),
+        };
 
-        // What is withheld is withheld on purchases, and a sales tax is charged on sales.
         return [
             'sales' => $kind === WithholdingReturn::KIND ? null : count($there->sales),
             'open_sales' => $kind === WithholdingReturn::KIND ? null : count($there->openSales),

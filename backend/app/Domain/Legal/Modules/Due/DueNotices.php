@@ -14,6 +14,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Support\Figures;
 use App\Domain\Support\PeriodName;
+use App\Models\ComplianceRecord;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -93,6 +94,36 @@ final readonly class DueNotices
         }
 
         return false;
+    }
+
+    /**
+     * The papers whose last day is told here, because an entry rests on the paper and ends with it.
+     *
+     * A contract and the document it is in end together, and nobody is to hear that twice. The entry says
+     * more, so the paper is the silent one, though only where whoever may read the paper may read the entry.
+     *
+     * @return array<string, true> by the paper's number and the day: "17 2027-12-31"
+     */
+    public function papersSpokenFor(LegalEntity $entity): array
+    {
+        $on = $this->pagesOn($entity);
+        $entries = $on === [] ? [] : ComplianceRecord::query()
+            ->where('legal_entity_id', $entity->id)
+            ->live()
+            ->whereNotNull('legal_document_id')
+            ->whereNotNull('ends_on')
+            ->get();
+        $papers = [];
+
+        foreach ($entries as $entry) {
+            $module = ComplianceModuleRegistry::get((string) $entry->module_key);
+
+            if ($module?->permission === Permissions::LEGAL_VIEW && array_intersect($module->workspaces, $on) !== [] && ! $entry->awaitsConfirmation()) {
+                $papers[$entry->legal_document_id.' '.$entry->ends_on->toDateString()] = true;
+            }
+        }
+
+        return $papers;
     }
 
     /**

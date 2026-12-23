@@ -150,4 +150,24 @@ final class WorkHolder
             && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
             && $reader->hasPermission(self::givenWith($kind));
     }
+
+    /**
+     * What giving this piece of work to somebody else takes: whose it is, so that a page can ask who could
+     * have it, and who has it now. Null once it is settled and for a reader who may not, and the page then
+     * offers nothing.
+     *
+     * @return array{id: int, kind: string, holder: ?int, entity: ?int, company: ?int}|null
+     */
+    public static function handOn(Task $task, User $reader): ?array
+    {
+        $number = static fn (mixed $id): ?int => $id === null ? null : (int) $id;
+
+        return $task->isSettled() || ! self::mayHandOn($reader, (string) $task->kind) ? null : [
+            'id' => (int) $task->id,
+            'kind' => (string) $task->kind,
+            'holder' => $number($task->assigned_to),
+            'entity' => $number($task->legal_entity_id),
+            'company' => $number($task->company_id),
+        ];
+    }
 }

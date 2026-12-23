@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Legal;
 
 use App\Domain\Approvals\ApprovalWords;
+use App\Domain\Legal\Closing\ClosingPeople;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Filings\FilingWords;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,16 +25,10 @@ final class RefusalWordsTest extends TestCase
     /** A list of refusals is written in one of these ways. */
     private const STATEMENT = '/problems|objections|\[null, \[|return \[\'|unmet|return \$[a-z]+ === |\? null : /';
 
+    /** What is read out of an array by its name, as in `$hold['reason']`, is no refusal. */
     private const CODE = <<<'RE'
-        /(?:\?|:|=>|return|,|\[|=)\s*\[?(?:null,\s*\[)?'((?:unknown|missing|invalid|unresolvable):[a-z_]+|[a-z]+(?:_[a-z]+)+):?'(?=\s*(?:\.\s*\$|:\s*null|\]|,|;|\s*:))/
+        /(?:\?|:|=>|return|,|(?<![\w\])])\[|=)\s*\[?(?:null,\s*\[)?'((?:unknown|missing|invalid|unresolvable):[a-z_]+|[a-z]+(?:_[a-z]+)+):?'(?=\s*(?:\.\s*\$|:\s*null|\]|,|;|\s*:))/
         RE;
-
-    /** Names of columns and keys that stand in the same statements. */
-    private const NOT_REFUSALS = [
-        'document_id', 'authority_id', 'company_id', 'submission_reference', 'effective_to', 'effective_from',
-        'concept_name', 'entity_identifier', 'entity_scheme', 'source_fingerprint', 'holding_the_close',
-        'finding_digest', 'country_code', 'companies_counted', 'companies_excluded_unverified',
-    ];
 
     /** @return iterable<string, array{0: list<string>, 1: class-string<FilingWords|ClosingProblems>, 2: int}> */
     public static function sources(): iterable
@@ -53,7 +48,8 @@ final class RefusalWordsTest extends TestCase
     #[DataProvider('sources')]
     public function every_refusal_has_its_sentence(array $files, string $words, int $atLeast): void
     {
-        $codes = array_values(array_diff(self::codesIn($files), self::NOT_REFUSALS));
+        // What happens to a period next is named in statements of the same kind, and turns nobody away.
+        $codes = array_values(array_diff(self::codesIn($files), ClosingPeople::NEXT));
 
         self::assertGreaterThanOrEqual($atLeast, count($codes), 'The refusals are written another way now, and this reads none of them.');
         self::assertSame([], array_values(array_filter($codes, static fn (string $code): bool => ! $words::has($code))));

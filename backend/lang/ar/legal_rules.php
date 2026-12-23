@@ -37,6 +37,15 @@ return [
         'awaits_its_pack' => 'معتمدة وحزمتها لم تُنشر',
     ],
 
+    // ما يمكن أن يقوله المرء عن نسخة بيده.
+    'mark' => [
+        'researched' => 'قيد البحث',
+        'draft' => 'قيد الكتابة',
+        'verified' => 'مطابقة لنصها',
+        'unavailable' => 'جرى البحث عنها ولم تتوفر',
+        'unsupported' => 'لا يمكن حفظها هنا',
+    ],
+
     // إلى أين وصل الموضوع أو القاعدة أو الحزمة.
     'standing' => [
         'in_force' => 'ساري',
@@ -807,6 +816,8 @@ return [
         'record_key_is_recorded_in_another_unit' => 'هذا الجزء من البند مدوَّن بوحدة أخرى.',
         'a_rule_asks_about_one_kind_of_record' => 'تسأل القاعدة الواحدة عن نوع واحد من البنود. اكتب قاعدة ثانية للآخر.',
         'an_ownership_figure_is_a_percentage' => 'حصة الملكية نسبة مئوية.',
+        'a_number_of_sales_is_counted' => 'عدد المبيعات رقمٌ وليس مبلغًا من المال.',
+        'not_a_state_on_the_register' => 'اختر الولاية من الأماكن المدوَّنة. وما ينقص منها يُضاف هناك أولًا.',
         'a_set_is_not_read_from_a_sensitive_kind' => 'هذا السجل محمي، فلا يمكن لقاعدة أن تقرأ كل قيمه دفعة واحدة.',
         'a_set_is_not_recorded_for_this_kind' => 'يحفظ هذا السجل حالة واحدة في كل وقت، فلا قائمة تُقرأ.',
         'float_is_not_exact' => 'اكتب الأرقام بدقة كما وردت في النص.',

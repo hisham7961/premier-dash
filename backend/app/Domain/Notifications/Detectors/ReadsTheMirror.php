@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications\Detectors;
 
+use App\Domain\Notifications\DetectionWindow;
 use App\Models\Company;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -70,15 +71,21 @@ trait ReadsTheMirror
     }
 
     /**
+     * The companies to read, without those whose books are still arriving.
+     *
+     * Those are left out here and not only afterwards: the history of an account that is being read for
+     * the first time would fill the few hundred rows a pass reads, and push out what is new in another.
+     *
      * @return list<int>
      */
-    protected function activeCompanyIds(): array
+    protected function activeCompanyIds(DetectionWindow $window): array
     {
         return Company::query()
             ->where('is_active', true)
             // A company the owner has taken out of Premier should not raise alerts about
             // itself either (V3 §9).
             ->where('is_selected', true)
+            ->whereNotIn('id', $window->stillArriving)
             ->orderBy('sequence')
             ->pluck('id')
             ->map(intval(...))

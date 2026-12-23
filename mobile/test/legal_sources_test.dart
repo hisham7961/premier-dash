@@ -773,6 +773,7 @@ void main() {
         '/legal/sources/coverage': {
           'data': [placeOnRecord()],
         },
+        '/legal/authorities': _nothing,
         'PATCH $_source': {
           'data': sourceRow(),
           'meta': {'note': 'Its address moved, so reading it has to be allowed again.'},

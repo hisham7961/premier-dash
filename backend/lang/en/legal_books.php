@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-/** The books of a company that keeps them somewhere else, brought in as files. */
+/** The books of a company that is not on Odoo: files of entries, and entries somebody typed. */
 return [
     'not_saved' => 'Nothing was taken in. Some of this needs another look.',
-    'not_found' => 'That file was not found.',
+    'not_found' => 'That was not found in this company\'s books.',
     'what_this_is' => 'Entries from this company\'s own books, as its files gave them. They are kept apart from everything read from Odoo and are never added to it.',
 
     // Which books an entity's figures come from, and what is left out of them.
@@ -32,6 +32,14 @@ return [
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
+    ],
+
+    // What is known of one month of them.
+    'months' => [
+        'booked' => 'Booked',
+        'quiet' => 'Nothing was booked',
+        'running' => 'Still running',
+        'unknown' => 'Nothing recorded',
     ],
 
     'columns' => [
@@ -82,5 +90,20 @@ return [
         'nothing_new_in_it' => 'Every line in this file is already here.',
         'say_where_the_books_are_first' => 'Say first where this company\'s books are kept.',
         'not_the_next_state' => 'This file has already been answered.',
+        'not_here_yet' => 'This day has not come yet.',
+        'more_decimals_than_the_currency_has' => 'This currency has fewer decimals than that.',
+        'say_what_it_rests_on' => 'Choose the paper it comes from, or say where it comes from.',
+        'same_account_twice' => 'Both sides are the same account. Name the account the amount came from.',
+        'this_account_is_of_another_kind' => 'This account was booked under another kind before. Choose that kind, or name another account.',
+        'already_here' => 'The same amount between the same accounts is already booked on this day. Say here if this is another one.',
+        'only_a_typed_entry_is_reversed' => 'Only an entry somebody typed is reversed. A file is taken back as a whole.',
+        'a_reversal_stays' => 'This entry reverses another one, and stays. Book the right entry instead.',
+        'already_reversed' => 'This entry has already been reversed.',
+        'before_the_entry' => 'A reversal is not dated before the entry it reverses.',
+        'a_typed_entry_is_reversed' => 'An entry somebody typed is never taken away. Reverse it with a second one.',
+        'not_a_month' => 'Write the month as 2026-01.',
+        'ends_before_it_starts' => 'The last month comes before the first.',
+        'that_month_is_not_over' => 'This month is not over, so something can still be booked in it.',
+        'something_was_booked_then' => 'Something is booked in one of these months.',
     ],
 ];

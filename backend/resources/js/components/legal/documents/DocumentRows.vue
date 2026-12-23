@@ -8,23 +8,28 @@ import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
 import { endsIn, fileKey, inLanguage, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
+import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ rows: { type: Array, required: true } });
+const props = defineProps({
+    rows: { type: Array, required: true },
+    /** The papers are of several companies, so each row names its own. */
+    several: { type: Boolean, default: false },
+});
 
 const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
 const route = useRoute();
 
-const columns = computed(() => [
+const columns = computed(() => withCompany([
     { key: 'title', label: t('legal.document.column.name'), primary: true, prose: true },
     { key: 'ends', label: t('legal.document.column.ends') },
     { key: 'file', label: t('legal.document.column.file') },
     { key: 'to_check', label: t('legal.document.column.toCheck'), numeric: true, width: '104px' },
-]);
+], props.several, t('legal.frame.company')));
 
 /** A paper this reader may not open stays where it is when its row is pressed. */
 const open = (row) => (row.withheld
@@ -60,6 +65,8 @@ const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expi
         <p v-if="row.matched_in?.length" class="about">{{ foundIn(row) }}</p>
       </template>
     </template>
+
+    <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
 
     <template #cell-ends="{ row }">
       <div v-if="!row.withheld && mayEnd(row)" class="stack">

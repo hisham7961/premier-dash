@@ -18,6 +18,7 @@ import StatusChip from '../../components/StatusChip.vue';
 import TextComparison from '../../components/legal/source/TextComparison.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhatToDo from '../../components/legal/source/WhatToDo.vue';
+import WorkOn from '../../components/legal/work/WorkOn.vue';
 import WhomItConcerns from '../../components/legal/source/WhomItConcerns.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalChanges as api } from '../../api/endpoints.js';
@@ -84,6 +85,10 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
           <p dir="auto">{{ said(change.suggestion, locale) }}</p>
           <p class="guess__by">{{ isolateFigures(t('legal.change.suggestionBy', { model: asWritten(change.suggestion.model), date: day(change.suggestion.written_at) })) }}</p>
         </aside>
+      </PageSection>
+
+      <PageSection v-if="change.work.length > 0" :title="t('legal.workOn.title')">
+        <WorkOn :work="change.work" @changed="record.load()" />
       </PageSection>
 
       <ChangeReading :change="change" :kinds="meta.kinds" @changed="record.load()" />

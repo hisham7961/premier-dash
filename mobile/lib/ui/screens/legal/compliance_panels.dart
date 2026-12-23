@@ -13,6 +13,7 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -29,6 +30,7 @@ import 'compliance_workflows.dart';
 import 'legal_modules.dart';
 import 'paper_pieces.dart' show Desk, Panel;
 import 'source_pieces.dart';
+import 'source_screen.dart';
 
 /// The part of the page the server calls [name], or null for one this app does not know yet.
 Widget? compliancePanel(
@@ -764,6 +766,10 @@ class _KnowledgeState extends State<_Knowledge> {
               for (final one in law)
                 RowTile(
                   title: isolated(said(strings, one, 'source')),
+                  onTap: () => widget.desk.open(
+                    context,
+                    SourceScreen(desk: widget.desk.center, id: idOf(one['source_id'])),
+                  ),
                   chips: [
                     if (one['in_force'] != true)
                       StateChip(strings('legal.compliance.knowledge.notInForce'), Signal.warning),
@@ -774,6 +780,11 @@ class _KnowledgeState extends State<_Knowledge> {
                       textDirection: directionOf('${one['passage']}'),
                       style: text.bodyMedium?.copyWith(color: colors.text),
                     ),
+                    if (one['is_a_translation'] == true)
+                      ProseText(
+                        strings('legal.compliance.knowledge.translation'),
+                        style: text.bodySmall?.copyWith(color: colors.warning),
+                      ),
                     ProseText(
                       together(strings, [
                         said(strings, one, 'authority'),
@@ -784,11 +795,24 @@ class _KnowledgeState extends State<_Knowledge> {
                       ]),
                       style: text.bodySmall,
                     ),
-                    if (one['is_a_translation'] == true && one['checked_by_a_person'] != true)
-                      ProseText(
-                        strings('legal.compliance.knowledge.translation'),
-                        style: text.bodySmall?.copyWith(color: colors.warning),
+                    ProseText(
+                      together(strings, [
+                        daysCovered(strings, one['effective_from'], one['effective_to']),
+                        if (one['published_on'] case final String day)
+                          strings('legal.compliance.knowledge.published', {
+                            'date': formatsOf(context).date(day),
+                          }),
+                      ]),
+                      style: text.bodySmall,
+                    ),
+                    ProseText(
+                      howChecked(strings, one),
+                      style: text.bodySmall?.copyWith(
+                        color: one['is_verified'] == true ? null : colors.warning,
                       ),
+                    ),
+                    for (final part in besideTheWords(strings, one))
+                      ProseText('${part.title}: ${isolated(part.words)}', style: text.bodySmall),
                     if (one['url'] case final String url)
                       SelectableText(
                         url,

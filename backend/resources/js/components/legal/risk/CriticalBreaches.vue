@@ -6,6 +6,7 @@
  */
 import PenaltyAmount from './PenaltyAmount.vue';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
+import { companyOf, underItsCompany } from '../../../lib/everyCompany.js';
 import { formatDate } from '../../../lib/format.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,6 +15,8 @@ defineProps({
     risks: { type: Array, default: () => [] },
     /** `[{ legal_entity_id, legal_entity, legal_entity_ar, count }]`: the reader's other entities. */
     elsewhere: { type: Array, default: () => [] },
+    /** They are of several companies, so each says whose it is and opens under it. */
+    several: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -31,9 +34,10 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
     <ul class="breaches__list">
       <li v-for="risk in risks" :key="risk.id" class="breach">
         <div class="breach__what">
-          <router-link :to="{ name: 'legal.risk', params: { risk: risk.id } }" class="breach__title">
+          <router-link :to="{ name: 'legal.risk', params: { risk: risk.id }, query: underItsCompany(risk, several) }" class="breach__title">
             {{ nameIn(titleOf(risk, locale) ?? t('legal.risk.titleWithheld')) }}
           </router-link>
+          <p v-if="several" class="breach__when"><bdi>{{ companyOf(risk, locale) }}</bdi></p>
           <p class="breach__when">
             <template v-if="risk.statutory_deadline">
               {{ t('legal.risk.deadline') }}: <bdi>{{ formatDate(risk.statutory_deadline, locale) }}</bdi>

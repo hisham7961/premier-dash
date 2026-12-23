@@ -435,6 +435,8 @@ class _Line extends StatelessWidget {
         if (!settled && line['state'] != 'unanswered')
           if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
             ProseText(why, style: small),
+        if (inLanguage(strings, line['days'], line['days_ar']) case final days?)
+          ProseText(strings('legal.filing.lines.of', {'days': days}), style: small),
         if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
           ProseText(basis, style: small),
         if (differs != null)
@@ -508,6 +510,22 @@ class _Documents extends StatelessWidget {
             ProseText(
               inLanguage(strings, finding['message'], finding['message_ar']) ?? '',
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          // The lines a document in a taxonomy does not report, each with why.
+          if (rowsOf(validation['left_out']) case final leftOut when leftOut.isNotEmpty)
+            FoldedPart(
+              title: strings.plural('legal.filing.documents.leftOut', leftOut.length),
+              inset: 0,
+              children: [
+                for (final line in leftOut)
+                  ProseText(
+                    [
+                      inLanguage(strings, line['label'], line['label_ar']),
+                      inLanguage(strings, line['why'], line['why_ar']),
+                    ].nonNulls.join(': '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
           if (document['withheld'] == true)
             ProseText(

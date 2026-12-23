@@ -30,6 +30,10 @@ const named = (rows) => (rows ?? []).map((row) => ({ value: row.id, label: nameO
 
 const set = (changes) => emit('update:modelValue', { ...props.modelValue, ...changes });
 
+const ends = computed(() => (words.read('documents')?.may_end_categories ?? []).includes(props.modelValue.classification));
+/** Nobody is asked when an audit report ends. A day that is written there stays in sight, to be taken out. */
+const asksForItsEnd = computed(() => ends.value || !props.modelValue.classification || Boolean(props.modelValue.expires_on));
+
 function setPlace(place) {
     const authority = (words.read('authorities') ?? []).find((row) => row.id === Number(props.modelValue.authority_id));
 
@@ -66,7 +70,12 @@ function setAuthority(chosen) {
     <UiField :label="t('legal.document.field.issued')" :for-id="`${id}-issued`">
       <UiInput :id="`${id}-issued`" type="date" :model-value="modelValue.issued_on" @update:model-value="set({ issued_on: $event })" />
     </UiField>
-    <UiField :label="t('legal.document.field.ends')" :for-id="`${id}-ends`">
+    <UiField
+      v-if="asksForItsEnd"
+      :label="t('legal.document.field.ends')"
+      :for-id="`${id}-ends`"
+      :hint="modelValue.classification && !ends ? t('legal.document.field.neverEnds') : null"
+    >
       <UiInput :id="`${id}-ends`" type="date" :model-value="modelValue.expires_on" @update:model-value="set({ expires_on: $event })" />
     </UiField>
     <UiField :label="t('legal.document.field.country')" :for-id="`${id}-place`">

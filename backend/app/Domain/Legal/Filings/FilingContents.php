@@ -75,7 +75,7 @@ final class FilingContents
         ))));
 
         $worked = $asked === []
-            ? ['figures' => [], 'currency' => strtoupper((string) $filing->company->currency_code), 'rule_version_ids' => []]
+            ? ['figures' => [], 'currency' => strtoupper((string) $filing->company->currency_code), 'rule_version_ids' => [], 'days' => []]
             : $this->figures->of($asked, $filing->company, $filing->period_from->toDateString(), $filing->period_to->toDateString(), $filing->jurisdiction);
 
         return new FilingContent(
@@ -83,7 +83,7 @@ final class FilingContents
             lines: array_map(fn (FormField $field): FilingLine => match (true) {
                 $field->source === FormField::FIGURE && ! isset($worked['figures'][$field->from]) => $this->line($field, FilingLine::UNMAPPED,
                     why: ['This figure is no longer worked out here.', 'لم يعد هذا الرقم يُحتسب هنا.']),
-                $field->source === FormField::FIGURE => $this->figure($field, $worked['figures'][$field->from]),
+                $field->source === FormField::FIGURE => $this->figure($field, $worked['figures'][$field->from], $worked['days'][$field->from] ?? null),
                 $field->source === FormField::FACT => $this->fact($field, $filing),
                 $field->source === FormField::ANSWER => $this->answer($field, $filing),
                 default => $this->line($field, FilingLine::UNMAPPED,
@@ -131,17 +131,18 @@ final class FilingContents
         );
     }
 
-    private function figure(FormField $field, Metric $figure): FilingLine
+    /** @param  array{from: string, to: string}|null  $days  what it is of, where that is not the filing's own period */
+    private function figure(FormField $field, Metric $figure, ?array $days): FilingLine
     {
         $money = $figure->money()?->rounded();
 
         if ($money === null) {
             $because = FilingDraft::whyNoAmount($figure);
 
-            return $this->line($field, FilingLine::UNAVAILABLE, why: [$because['en'], $because['ar']]);
+            return $this->line($field, FilingLine::UNAVAILABLE, why: [$because['en'], $because['ar']], days: $days);
         }
 
-        return $this->line($field, FilingLine::FILLED, $money->toDecimalString(), $money->currency, basis: [$figure->basis, $figure->basisAr]);
+        return $this->line($field, FilingLine::FILLED, $money->toDecimalString(), $money->currency, basis: [$figure->basis, $figure->basisAr], days: $days);
     }
 
     private function fact(FormField $field, LegalFiling $filing): FilingLine
@@ -165,14 +166,16 @@ final class FilingContents
     /**
      * @param  array{0: string, 1: string}|null  $why
      * @param  array{0: ?string, 1: ?string}  $basis
+     * @param  array{from: string, to: string}|null  $days
      */
-    private function line(FormField $field, string $state, ?string $value = null, ?string $currency = null, ?array $why = null, array $basis = [null, null]): FilingLine
+    private function line(FormField $field, string $state, ?string $value = null, ?string $currency = null, ?array $why = null, array $basis = [null, null], ?array $days = null): FilingLine
     {
         return new FilingLine(
             key: $field->key, label: $field->label, labelAr: $field->labelAr, type: $field->type,
             state: $state, source: $field->source, from: $field->from, required: $field->required,
             value: $value, currency: $currency, why: $why[0] ?? null, whyAr: $why[1] ?? null,
             section: $field->section, sectionAr: $field->sectionAr, basis: $basis[0], basisAr: $basis[1],
+            firstDay: $days['from'] ?? null, lastDay: $days['to'] ?? null,
         );
     }
 }

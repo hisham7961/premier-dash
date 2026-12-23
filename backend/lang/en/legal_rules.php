@@ -48,6 +48,15 @@ return [
         'awaits_its_pack' => 'Approved, its pack is not published',
     ],
 
+    // What a person may say of a version by hand.
+    'mark' => [
+        'researched' => 'Being looked into',
+        'draft' => 'Being written',
+        'verified' => 'Checked against its text',
+        'unavailable' => 'Looked for and not available',
+        'unsupported' => 'Cannot be held here',
+    ],
+
     // How far a subject, a rule or a pack has come.
     'standing' => [
         'in_force' => 'In force',
@@ -833,6 +842,8 @@ return [
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
+        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'a_set_is_not_read_from_a_sensitive_kind' => 'This record is protected, so a rule cannot read all of its values at once.',
         'a_set_is_not_recorded_for_this_kind' => 'This record keeps one state at a time, so there is no list to read.',
         'float_is_not_exact' => 'Write figures exactly, as they are in the text.',
