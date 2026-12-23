@@ -80,6 +80,14 @@ class LegalApprovalController extends Controller
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
         ApprovalOperation::TAX_LIABILITY_RESOLVE => [null, 'document_id'],
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => [null, 'evidence_document_id'],
+    ];
+
+    /** Where the words are for why a change of how tax is set up cannot be agreed to: with the page it was asked on. */
+    private const ASKED_ELSEWHERE = [
+        ApprovalOperation::TAX_SETTINGS_CHANGE => 'company_tax',
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => 'legal_entities',
+        ApprovalOperation::TAX_REGISTER_SWITCH => 'legal_modules',
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
@@ -339,6 +347,7 @@ class LegalApprovalController extends Controller
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
             $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
+            isset(self::ASKED_ELSEWHERE[$operation]) => Refusal::sentences($problems, self::ASKED_ELSEWHERE[$operation]),
             default => FilingWords::explain($problems),
         };
     }

@@ -27,6 +27,9 @@ final class Said
     /** @var list<array<string, mixed>> */
     private array $lines = [];
 
+    /** Whether the line being written is of before the change or of after it. */
+    private ?string $side = null;
+
     public function __construct(
         private readonly User $reader,
         private readonly RecordNames $records,
@@ -193,6 +196,30 @@ final class Said
                 : $this->typed($label, $written);
     }
 
+    /**
+     * One thing before a change and after it, on a line each. Nothing on record is said to be that.
+     *
+     * @param  callable(mixed): mixed  $say  writes the value under its own label
+     */
+    public function moved(string $label, mixed $from, mixed $to, callable $say): self
+    {
+        foreach (['before' => $from, 'after' => $to] as $side => $value) {
+            $this->onThe($side, fn (): mixed => $value === null || $value === [] ? $this->words($label, self::both('nothing_on_record')) : $say($value));
+        }
+
+        return $this;
+    }
+
+    /** Write a line as one of before the change, or of after it. */
+    public function onThe(string $side, callable $write): self
+    {
+        $this->side = $side;
+        $write();
+        $this->side = null;
+
+        return $this;
+    }
+
     /** Whoever has this number among the people here. */
     public function person(string $label, mixed $id): self
     {
@@ -248,11 +275,9 @@ final class Said
     /** @param array<string, mixed> $value */
     private function add(string $label, string $kind, array $value): self
     {
+        $named = ['en' => (string) __('legal_requests.label.'.$label, [], 'en'), 'ar' => (string) __('legal_requests.label.'.$label, [], 'ar')];
         $this->lines[] = [
-            'label' => [
-                'en' => (string) __('legal_requests.label.'.$label, [], 'en'),
-                'ar' => (string) __('legal_requests.label.'.$label, [], 'ar'),
-            ],
+            'label' => $this->side === null ? $named : self::both($this->side.'_the_change', ['what' => $named]),
             'kind' => $kind,
             ...$value,
         ];

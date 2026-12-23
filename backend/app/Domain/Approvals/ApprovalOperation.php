@@ -305,6 +305,21 @@ final class ApprovalOperation
     public const TAX_LIABILITY_RESOLVE = 'legal.tax_liability.resolve';
 
     /**
+     * How a company's tax is set up: whether it is registered, under which number and since when, the
+     * lines its return has, the line each tax goes on, and whether its tax reports are offered.
+     *
+     * Three operations for three records. What is asked for holds from the moment somebody else says
+     * yes and not before, and whoever says yes sees what it was beside what it would become.
+     */
+    public const TAX_SETTINGS_CHANGE = 'legal.tax_settings.change';
+
+    /** A legal entity's registration with a tax authority: a new one, or another number, state or day. */
+    public const TAX_REGISTRATION_CHANGE = 'legal.tax_registration.change';
+
+    /** Turn a register of tax off, or on again. */
+    public const TAX_REGISTER_SWITCH = 'legal.tax_register.switch';
+
+    /**
      * A filing's two stages, which are two for the reason a close has two: having read a document
      * and answering for it are different claims.
      *
@@ -380,6 +395,11 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+            // How tax is worked out for everybody rests on these, and none of them can be told from a
+            // figure afterwards. So a second person always, the owner included.
+            self::TAX_SETTINGS_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTRATION_CHANGE => self::changeOfTaxSettings(),
+            self::TAX_REGISTER_SWITCH => self::changeOfTaxSettings(),
             // Every figure of tax takes two people: preparing one and reviewing it are two permissions,
             // and nobody reviews what they prepared, whatever they hold.
             self::TAX_PROVISION_APPROVE => [
@@ -802,6 +822,19 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
+        ];
+    }
+
+    /** @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool} */
+    private static function changeOfTaxSettings(): array
+    {
+        return [
+            'permission' => Permissions::TAX_APPROVE_SETTINGS,
+            'second_person' => true,
+            'single_use' => true,
+            // It is made with the decision, so nothing is left to run out but a change that was not.
+            'ttl_minutes' => 60 * 24 * 7,
+            'qualified_reviewer' => false,
         ];
     }
 

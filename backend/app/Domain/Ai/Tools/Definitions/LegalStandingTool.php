@@ -11,6 +11,7 @@ use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\StandingReading;
@@ -74,7 +75,9 @@ final class LegalStandingTool implements AiTool
             .'"unknown" means this platform cannot see whether the entity is in order, which is '
             .'not the same as saying it is. A sensitive party — shareholder, beneficial owner, '
             .'director, bank, accounting source, advisor — is reported as on record with no value '
-            .'and no count; say it is held and not shown, and never guess at it.';
+            .'and no count; say it is held and not shown, and never guess at it. A registration '
+            .'with a tax authority the reader may not see is listed as one, with the permission it '
+            .'takes: say that, and never which tax it is for.';
     }
 
     public function schema(): array
@@ -110,7 +113,7 @@ final class LegalStandingTool implements AiTool
     public function run(array $arguments, ToolContext $context): ToolResult
     {
         $day = LegalGround::day($arguments, 'as_of');
-        $reading = $this->standing->read($day === null ? null : CarbonImmutable::parse($day));
+        $reading = $this->standing->read($day === null ? null : CarbonImmutable::parse($day), RegistrationDisclosure::visibleTo($context->user));
         $arabic = $context->isArabic();
         $entities = LegalEntity::query()->whereKey(array_column($reading['entities'], 'legal_entity_id'))->orderBy('id')->get()->keyBy('id');
         $versions = $this->versionsBehind($reading);

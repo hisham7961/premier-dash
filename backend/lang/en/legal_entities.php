@@ -51,6 +51,8 @@ return [
         'already_replaced' => 'Something later has already replaced this.',
         'already_withdrawn' => 'This was already taken back.',
         'already_verified' => 'This has already been checked.',
+        'a_change_is_already_waiting' => 'A change of this is already waiting for approval. It has to be decided or taken back first.',
+        'changed_since_it_was_asked' => 'What it would replace has changed since this was asked for. Refuse it and ask again.',
         'a_proposal_is_recorded_by_a_person' => 'A model proposed this. Read the document and record what it says.',
         'dated_on_or_before_what_it_replaces' => 'What this follows began on or after that day. Give a later day, or say the earlier entry was wrong.',
 
@@ -315,6 +317,10 @@ return [
         'retail_outlet' => 'Shop',
         'representative_office' => 'Representative office',
     ],
+
+    // Where which tax it is for is kept from the reader.
+    'a_tax_registration' => 'Tax registration',
+    'a_tax_registration_says_so' => 'A registration with a tax authority on the company’s record settles this.',
 
     'registration_kinds' => [
         'vat' => 'Value added tax',

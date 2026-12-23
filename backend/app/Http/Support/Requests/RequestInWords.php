@@ -69,6 +69,10 @@ final readonly class RequestInWords
         ApprovalOperation::AI_PROPOSAL_ACCEPT => AboutTheOutside::class,
         ApprovalOperation::CONSOLIDATION_ENABLE => AboutTheOutside::class,
 
+        ApprovalOperation::TAX_SETTINGS_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTRATION_CHANGE => AboutTaxSetUp::class,
+        ApprovalOperation::TAX_REGISTER_SWITCH => AboutTaxSetUp::class,
+
         ApprovalOperation::POLICY_CHANGE => AboutWhoMayDoWhat::class,
         ApprovalOperation::ENFORCEMENT_ACTIVATE => AboutWhoMayDoWhat::class,
         ApprovalOperation::GUARDRAIL_RELEASE => AboutWhoMayDoWhat::class,

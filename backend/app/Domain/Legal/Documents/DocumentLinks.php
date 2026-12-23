@@ -238,7 +238,7 @@ final class DocumentLinks
                 $row->title, $row->title_ar ?? $row->title, $row->decided_on?->toDateString(),
             ],
             $row instanceof ComplianceControl => ['control', false, $row->title, $row->title_ar, $row->control_key],
-            $row instanceof LegalEntityRegistration => ['registration', false, $row->kind, $row->kind, $row->number],
+            $row instanceof LegalEntityRegistration => ['registration', ! $disclosure->names($row), $row->kind, $row->kind, $row->number],
             $row instanceof LegalEntityEstablishment => ['establishment', false, $row->name, $row->name_ar ?? $row->name, $row->licence_number],
             default => ['unknown', true, null, null, null],
         };

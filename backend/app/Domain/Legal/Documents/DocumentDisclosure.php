@@ -8,11 +8,13 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
+use App\Models\LegalEntityRegistration;
 use App\Models\User;
 
 /**
@@ -80,7 +82,15 @@ final readonly class DocumentDisclosure
         public bool $parties,
         /** The original itself. */
         public bool $files = false,
+        /** What a paper filed with a tax registration may say of that registration. */
+        private ?RegistrationDisclosure $taxes = null,
     ) {}
+
+    /** Whether a registration a paper is filed with may be named here by its kind and its number. */
+    public function names(LegalEntityRegistration $registration): bool
+    {
+        return ($this->taxes ?? RegistrationDisclosure::visibleTo(null))->opens((int) $registration->legal_entity_id, (string) $registration->kind);
+    }
 
     public static function visibleTo(User $user): self
     {
@@ -95,6 +105,7 @@ final readonly class DocumentDisclosure
             // Somebody from outside files nothing here: theirs is an engagement that says they may
             // take a copy.
             files: $parties && $user->hasPermission($user->isFromOutside() ? Permissions::REPORTS_EXPORT : Permissions::LEGAL_MANAGE_DOCUMENTS),
+            taxes: RegistrationDisclosure::visibleTo($user),
         );
     }
 
