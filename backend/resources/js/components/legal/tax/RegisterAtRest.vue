@@ -19,7 +19,7 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** The part of the center it is: `taxLedger`, `taxRegistrations` or `filings`. */
     register: { type: String, required: true },
-    /** What can still be written on the page it stands on: `nothing`, `liability` or `return`. */
+    /** What can still be written on the page it stands on: `nothing`, `liability` or `filed`. */
     still: { type: String, default: 'nothing' },
 });
 

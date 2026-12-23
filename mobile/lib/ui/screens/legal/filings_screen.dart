@@ -26,6 +26,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
 import 'paper_pieces.dart';
+import 'register_at_rest.dart' show StillTakes;
 import 'searched_list.dart' show FoundList, PagedRows;
 import 'signing_pieces.dart' show daysAway;
 
@@ -54,6 +55,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       filters: widget.filters,
       entity: true,
       follows: const {ViewPart.place},
+      stillTakes: StillTakes.filed,
       floatingAction: auth.may('legal.manage_obligations')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.open(),

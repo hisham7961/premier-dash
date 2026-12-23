@@ -6466,7 +6466,7 @@ export default {
             still: {
                 nothing: 'Nothing new is entered here while it is off.',
                 liability: 'What changes or ends a liability can still be recorded: a payment, an assessment, a penalty, a reversal or a cancellation.',
-                return: 'What became of a return that was approved before can still be recorded.',
+                filed: 'What became of a return that was approved before can still be recorded.',
             },
         },
         switches: {

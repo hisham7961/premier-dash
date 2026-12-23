@@ -118,7 +118,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
     <FilingsTabs />
-    <RegisterAtRest register="filings" still="return" />
+    <RegisterAtRest register="filings" still="filed" />
 
     <template v-if="meta">
       <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">
