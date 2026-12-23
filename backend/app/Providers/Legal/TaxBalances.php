@@ -210,6 +210,16 @@ final readonly class TaxBalances implements OutstandingTax
     }
 
     /**
+     * Whether something is known to be left of a tax. What is not known is not nothing, and is not this.
+     *
+     * @param  array<string, mixed>  $row  one of the balances above
+     */
+    public static function isOwed(array $row): bool
+    {
+        return $row['outstanding']->isAvailable() && $row['outstanding']->money()?->isPositive() === true;
+    }
+
+    /**
      * The rows with their figures, in the order of their periods.
      *
      * @param  list<TaxOnRecord>  $records

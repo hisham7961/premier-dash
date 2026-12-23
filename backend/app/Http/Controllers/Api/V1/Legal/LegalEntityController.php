@@ -105,6 +105,10 @@ class LegalEntityController extends Controller
             $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin($request->integer('jurisdiction_id')));
         }
 
+        if ($request->string('legal_form')->trim()->isNotEmpty()) {
+            $query->ofForm($request->string('legal_form')->value());
+        }
+
         if ($request->string('search')->trim()->isNotEmpty()) {
             $term = '%'.$request->string('search')->trim()->value().'%';
             $query->where(fn ($inner) => $inner->where('name', 'ilike', $term)
@@ -141,6 +145,8 @@ class LegalEntityController extends Controller
                     'entity_ids' => $this->entities->ids(),
                     'is_combined' => $this->entities->isCombined(),
                     'connection_ids' => $this->entities->connectionIds(),
+                    // Whatever is looked at now: how many a list of all their companies would be of.
+                    'may_open' => count($this->entities->grantedIds()),
                 ],
             ],
         ]);
