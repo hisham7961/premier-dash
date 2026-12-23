@@ -174,7 +174,7 @@ final readonly class StatusJudgement
      * @param  list<array{id: int, version: int, shows: string, standing: string, on: string}>  $records
      * @return array{id: int, version: int, shows: string, standing: string, on: string}|null
      */
-    private static function latest(array $records): ?array
+    public static function latest(array $records): ?array
     {
         usort($records, static fn (array $a, array $b): int => [$a['on'], $a['shows'] === LegalObligationEvidence::FAILURE, $a['id']]
             <=> [$b['on'], $b['shows'] === LegalObligationEvidence::FAILURE, $b['id']]);

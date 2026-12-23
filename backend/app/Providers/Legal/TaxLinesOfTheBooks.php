@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\Invoice;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -28,6 +29,13 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
 
     private const CODE = 'coalesce(f.company_currency_code, f.currency_code)';
 
+    /**
+     * How far a posted tax may be from a rate and still be that rate rounded, as a share of what it was
+     * charged on: five hundredths of a percentage point. Each line of a document is rounded by itself, so a
+     * long one drifts, and no two rates of one law lie that close.
+     */
+    private const ROUNDED = '0.0005';
+
     public function __construct(private RecordSets $books) {}
 
     public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
@@ -47,27 +55,86 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
      */
     public function onPurchases(array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection
     {
+        return $this->apart($companies, $from, $to, $documents)
+            ->selectRaw('f.part, f.code, f.invoice_date as date, f.company_id, '.self::added(self::BOUGHT, $naming))
+            ->groupBy('f.part', 'f.code', 'f.invoice_date', 'f.company_id')
+            ->orderBy('f.invoice_date')
+            ->get();
+    }
+
+    /**
+     * A tax that is split between two accounts is posted as two lines that name the same base, so a base
+     * that is the same on every line of one tax is counted once. Either reading of it may fit a rate.
+     */
+    public function chargedAtRates(array $companies, string $from, string $to, array $rates): Collection
+    {
+        [$tax, $base] = array_map(RecordSets::sum(...), self::BOUGHT);
+        $charged = $this->apart($companies, $from, $to, null)
+            ->whereIn('f.part', [PostedTax::RECOVERABLE, PostedTax::NOT_RECOVERABLE, PostedTax::REVERSE_CHARGE, PostedTax::UNDECLARED])
+            ->selectRaw("f.invoice_id, f.code, f.invoice_date, f.company_id, {$tax} as tax, {$base} as added")
+            ->selectRaw("case when min(abs(f.base_amount_company)) = max(abs(f.base_amount_company)) then {$base} / count(*) else {$base} end as base")
+            ->groupByRaw('f.invoice_id, coalesce(f.tax_odoo_id, -f.id), f.code, f.invoice_date, f.company_id')
+            ->havingRaw("{$tax} <> 0");
+
+        [$unit, $units] = self::smallestUnit($companies);
+        $fits = static fn (string $on): string => "abs(abs(one.tax) - abs({$on}) * asked.rate / 100) <= greatest({$unit}, abs({$on}) * ".self::ROUNDED.')';
+        $judged = DB::query()->fromSub($charged, 'one')
+            ->selectRaw('one.*, exists (select 1 from unnest(?::numeric[]) as asked(rate) where '.$fits('one.base').' or '.$fits('one.added').') as is_at_one', [
+                '{'.implode(',', $rates).'}', ...$units, ...$units,
+            ]);
+
+        return DB::query()->fromSub($judged, 'one')
+            ->selectRaw('one.code, one.invoice_date as date, one.company_id, one.is_at_one, sum(one.tax) as tax, sum(one.base) as base')
+            ->selectRaw('count(distinct one.invoice_id) as documents, json_agg(distinct one.invoice_id) as ids')
+            ->groupBy('one.code', 'one.invoice_date', 'one.company_id', 'one.is_at_one')
+            ->orderBy('one.invoice_date')
+            ->get();
+    }
+
+    /**
+     * The tax lines of suppliers' documents, each with what it is, under the alias the registered figures
+     * are written against.
+     *
+     * @param  list<int>  $companies
+     * @param  list<int>|null  $documents
+     */
+    private function apart(array $companies, string $from, string $to, ?array $documents): Builder
+    {
         $oneTax = '(partition by f.invoice_id, coalesce(f.tax_odoo_id, -f.id))';
 
         $lines = $this->lines(false, $companies, $from, $to, $documents)
             ->leftJoin('tax_category_assignments as declared', 'declared.tax_id', '=', 'f.tax_id')
-            ->selectRaw('f.id, f.company_id, f.invoice_date, f.move_type, f.sign, f.tax_amount_company, f.base_amount_company')
+            ->selectRaw('f.id, f.invoice_id, f.tax_odoo_id, f.company_id, f.invoice_date, f.move_type, f.sign, f.tax_amount_company, f.base_amount_company')
             ->selectRaw(self::CODE.' as code, declared.category, f.tax_amount_company < 0 as is_the_opposite_sign')
             ->selectRaw("bool_or(f.tax_amount_company < 0) over {$oneTax} and bool_or(f.tax_amount_company > 0) over {$oneTax} as has_both_signs");
 
-        // Under the alias the registered figures are written against.
-        return DB::query()->fromSub($lines, 'f')
-            ->selectRaw(
-                'case when f.category = ? then ? when f.category = ? or f.has_both_signs then case when f.is_the_opposite_sign then ? else ? end when f.category in (?, ?) then f.category when f.is_the_opposite_sign then ? else ? end as part',
-                [
-                    PostedTax::WITHHELD, PostedTax::WITHHELD, PostedTax::REVERSE_CHARGE, PostedTax::REVERSE_CHARGE_DUE, PostedTax::REVERSE_CHARGE,
-                    PostedTax::RECOVERABLE, PostedTax::NOT_RECOVERABLE, PostedTax::UNDECLARED_TAKEN_OFF, PostedTax::UNDECLARED,
-                ],
-            )
-            ->selectRaw('f.code, f.invoice_date as date, f.company_id, '.self::added(self::BOUGHT, $naming))
-            ->groupBy('part', 'f.code', 'f.invoice_date', 'f.company_id')
-            ->orderBy('f.invoice_date')
-            ->get();
+        return DB::query()->fromSub(DB::query()->fromSub($lines, 'f')->select('f.*')->selectRaw(
+            'case when f.category = ? then ? when f.category = ? or f.has_both_signs then case when f.is_the_opposite_sign then ? else ? end when f.category in (?, ?) then f.category when f.is_the_opposite_sign then ? else ? end as part',
+            [
+                PostedTax::WITHHELD, PostedTax::WITHHELD, PostedTax::REVERSE_CHARGE, PostedTax::REVERSE_CHARGE_DUE, PostedTax::REVERSE_CHARGE,
+                PostedTax::RECOVERABLE, PostedTax::NOT_RECOVERABLE, PostedTax::UNDECLARED_TAKEN_OFF, PostedTax::UNDECLARED,
+            ],
+        ), 'f');
+    }
+
+    /**
+     * The smallest amount each currency of these books is kept in, as SQL over `one.code`.
+     *
+     * @param  list<int>  $companies
+     * @return array{0: string, 1: list<string>}
+     */
+    private static function smallestUnit(array $companies): array
+    {
+        $sql = 'case one.code';
+        $bound = [];
+
+        foreach (DB::table('companies')->whereIn('id', $companies)->whereNotNull('currency_code')->distinct()->pluck('currency_code') as $code) {
+            $decimals = CurrencyPrecision::for((string) $code);
+            $sql .= ' when ? then ?::numeric';
+            $bound = [...$bound, strtoupper((string) $code), $decimals === 0 ? '1' : '0.'.str_repeat('0', $decimals - 1).'1'];
+        }
+
+        return $bound === [] ? ['0.01', []] : [$sql.' else 0.01 end', $bound];
     }
 
     public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null): int

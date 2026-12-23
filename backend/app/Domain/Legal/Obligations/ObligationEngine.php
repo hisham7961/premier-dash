@@ -722,9 +722,11 @@ final class ObligationEngine
      * @param  list<string>|null  $through  what led there where the entity only deals there, as for {@see RuleReach::reaches()}
      * @param  list<Happening>  $happened  what happened between them
      * @param  array<string, mixed>  $summary
+     * @param  bool  $renewedToo  whether a licence that was renewed since is asked about, for whoever compares
+     *                            with the records instead of saying what is left to do
      * @return list<AskedDuty>
      */
-    public function askedForWhatHappenedBetween(CarbonImmutable $from, CarbonImmutable $to, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, array $happened, array &$summary): array
+    public function askedForWhatHappenedBetween(CarbonImmutable $from, CarbonImmutable $to, LegalEntity $entity, Jurisdiction $jurisdiction, array $governing, ?array $through, array $happened, array &$summary, bool $renewedToo = false): array
     {
         $asked = [];
         $after = $to->addDay();
@@ -739,7 +741,7 @@ final class ObligationEngine
                 }
 
                 $those = $rule->kind === RuleOutcome::RENEWAL_CYCLE
-                    ? array_values(array_filter($this->happenings->endings($entity, (array) $version->outcome, $after, $from), $within))
+                    ? array_values(array_filter($this->happenings->endings($entity, (array) $version->outcome, $after, $from, $renewedToo), $within))
                     : $happened;
                 $asked = [...$asked, ...$this->askOfEach($those, null, $entity, $jurisdiction, $pack, $rule, $version, $key, $after, $through !== null, $summary)];
             }

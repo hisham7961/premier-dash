@@ -502,18 +502,14 @@ final class ThresholdPosition
         $says = (array) ($passed->law->outcome ?? []);
         $unit = (string) ($says['unit'] ?? '');
         $stated = static fn (BigDecimal $much): Metric => Metric::ok($unit === 'count' ? $much->toInt() : Money::of($much, substr($unit, 9)));
-        [$because, $becauseAr] = match (true) {
-            $passed->on === null || $passed->because === null => [null, null],
-            in_array($passed->because, LimitPassages::CODES, true) => self::said('limit_passed_'.$passed->because),
-            default => self::said('rule_gap_'.$passed->because),
-        };
+        $because = $passed->on === null || $passed->because === null ? null : LimitPassages::said($passed->because);
 
         return [
             'on' => $passed->on?->toDateString(),
             'is_exact' => $passed->isExact(),
             // Why it may have been earlier, or what else is known of the day.
-            'because' => $because,
-            'because_ar' => $becauseAr,
+            'because' => $because['en'] ?? null,
+            'because_ar' => $because['ar'] ?? null,
             'figure' => $passed->figure === null ? null : $stated($passed->figure),
             'at_least' => $passed->isAtLeast,
             // What the limit was on that day, where it was another one than it is now.
