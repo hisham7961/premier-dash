@@ -70,7 +70,7 @@ final readonly class LinesOfTrade implements TradeLines
         }
 
         if ($only?->part !== null) {
-            $sales->whereIn(DB::raw('lower(trim('.self::partOf($only).'))'), $only->names);
+            $sales->whereIn(DB::raw(SoldTo::sql(self::partOf($only))), $only->names);
         }
 
         foreach ($attributes as $at => $attribute) {
@@ -102,7 +102,7 @@ final readonly class LinesOfTrade implements TradeLines
                 static fn (Builder $there): Builder => $there->whereRaw('upper(customer.country_code) = ?', [$places->country]),
             )
             ->where(static fn (Builder $address) => $address
-                ->whereRaw($named." = ''")->orWhereNotIn(DB::raw("lower({$named})"), $places->names))
+                ->whereRaw($named." = ''")->orWhereNotIn(DB::raw(SoldTo::sql($named)), $places->names))
             ->selectRaw($named.' as named')->groupByRaw($named)->orderBy('named'));
     }
 

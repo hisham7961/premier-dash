@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -291,6 +292,14 @@ final class LegalRuleRegistry
 
             foreach ($unread as $name) {
                 $problems[] = 'declared_but_never_read:'.$name;
+            }
+
+            // Only the database knows which states there are. One it does not have, or a place no
+            // address states, would leave the figure unknown for good.
+            foreach ($declared as $name => $input) {
+                if (isset($input['state']) && StateInTheBooks::of((string) $input['state']) === null) {
+                    $problems[] = 'not_a_state_on_the_register:'.$name;
+                }
             }
         }
 
