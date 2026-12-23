@@ -19,7 +19,7 @@ import '../../widgets/states.dart';
 import '../legal/act_sheet.dart';
 import '../legal/audit_pieces.dart' show Following;
 import '../legal/market_pieces.dart' show StandingLead;
-import '../legal/paper_pieces.dart' show Fact, LinkText, RecordAct, RecordHead, handOver;
+import '../legal/paper_pieces.dart' show Fact, LinkText, RecordAct, RecordHead, shareDownload;
 import '../legal/searched_list.dart' show bringIntoView;
 import 'group_pieces.dart';
 import 'report_asking.dart';
@@ -274,7 +274,7 @@ class _Acts extends StatelessWidget {
                 final format = '${answers['format']}';
                 final path = await desk.repository.file(id, format);
                 if (context.mounted) {
-                  await handOver(context, desk.auth, path, 'consolidation-$id.$format');
+                  await shareDownload(context, desk.auth, path, 'consolidation-$id.$format');
                 }
 
                 return true;
