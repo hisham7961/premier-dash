@@ -92,6 +92,8 @@ final readonly class RateTerms
      * @param  string  $base  what the rate is a share of
      * @param  string|null  $currency  the currency the tax is worked out in, where the rule names one
      * @param  list<string>  $stated  the parts the rule itself says, by the name of the field
+     * @param  ProfitBand|null  $band  of a tax on profit, the part of it the rate is charged on. Null
+     *                                 where the rule names one that cannot be read, and for any other tax
      */
     private function __construct(
         public string $base,
@@ -99,6 +101,7 @@ final readonly class RateTerms
         public ?string $currency,
         public string $conversion,
         public array $stated,
+        public ?ProfitBand $band = null,
     ) {}
 
     /** @param  array<string, mixed>  $outcome  of an approved rate, as stored */
@@ -112,7 +115,14 @@ final readonly class RateTerms
             isset($outcome['tax_currency']) ? (string) $outcome['tax_currency'] : null,
             (string) ($outcome['conversion_basis'] ?? self::ON_THE_DAY),
             array_values(array_filter($fields, static fn (string $field): bool => isset($outcome[$field]))),
+            $tax === TaxType::CORPORATE_INCOME ? ProfitBand::read($outcome['basis'] ?? null) : null,
         );
+    }
+
+    /** Whether the rate is charged on the whole of a profit, and not on a band of it or on words nobody can read. */
+    public function isOnTheWholeProfit(): bool
+    {
+        return $this->band?->isTheWhole() ?? false;
     }
 
     /** What a rate of this tax is a share of where its rule does not say. */
@@ -171,6 +181,17 @@ final readonly class RateTerms
         $tax = $outcome['tax'] ?? null;
         $base = $outcome['taxable_base'] ?? null;
         $problems = [];
+
+        // A band with its ends the wrong way round, or without its currency, would never be charged.
+        if (ProfitBand::isNamedIn($outcome['basis'] ?? null)) {
+            if (ProfitBand::read($outcome['basis']) === null) {
+                $problems[] = 'a_band_of_the_profit_cannot_be_read:basis';
+            }
+
+            if ((is_string($tax) && in_array($tax, TaxType::ALL, true) && $tax !== TaxType::CORPORATE_INCOME) || (is_string($base) && $base !== self::TAXABLE_PROFIT)) {
+                $problems[] = 'a_band_of_the_profit_is_for_the_tax_on_it:basis';
+            }
+        }
 
         // A share of the input tax, or of a cost put back onto the profit, says what it is a share
         // of already.

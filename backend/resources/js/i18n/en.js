@@ -1703,6 +1703,7 @@ export default {
             rate: 'Rate',
             inForce: 'In force in this period',
             packVersion: 'Rule pack',
+            chargedOnPart: 'On {part}',
             applies: 'This entity',
             appliesTo: { yes: 'Applies', no: 'Does not apply', by_payment: 'Depends on the payment', unknown: 'Not known: a fact is missing' },
             rateChanged: 'The rate changed on {dates}. Each sale is taken at the rate of its own date.',

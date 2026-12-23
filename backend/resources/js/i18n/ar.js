@@ -1882,6 +1882,7 @@ export default {
             rate: 'النسبة',
             inForce: 'سريانها في هذه الفترة',
             packVersion: 'حزمة القواعد',
+            chargedOnPart: 'على {part}',
             applies: 'هذا الكيان',
             appliesTo: { yes: 'تنطبق عليه', no: 'لا تنطبق عليه', by_payment: 'بحسب الدفعة', unknown: 'غير معروف: تنقص معلومة' },
             rateChanged: 'تغيّرت النسبة في {dates}، وتُحسب كل عملية بيع بنسبة تاريخها.',

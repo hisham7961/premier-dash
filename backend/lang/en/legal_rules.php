@@ -771,6 +771,8 @@ return [
         'only_a_tax_on_sales_can_be_in_the_price' => 'Only a tax on sales can be part of a price.',
         'this_rate_already_says_what_it_is_a_share_of' => 'This rate already says what it is a share of.',
         'this_tax_is_not_charged_on_that' => 'This tax is not charged on that.',
+        'a_band_of_the_profit_cannot_be_read' => 'The part of the profit cannot be read. Give where it begins, where it ends if it ends, and the currency.',
+        'a_band_of_the_profit_is_for_the_tax_on_it' => 'Only a tax on profit is charged on a part of the profit.',
         // The rule itself
         'missing' => 'Something the rule needs was left out. Fill in every field marked as needed.',
         'malformed' => 'One of the answers is not in the form it is asked in.',
