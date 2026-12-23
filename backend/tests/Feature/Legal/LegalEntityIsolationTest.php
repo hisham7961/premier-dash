@@ -1421,8 +1421,12 @@ final class LegalEntityIsolationTest extends TestCase
         'policy' => LegalGuardrailPolicy::class,
         'document' => LegalDocument::class,
         'jurisdiction_id' => null,
+        // The country or state a working is for, out of those everybody shares.
+        'place' => null,
         'authority_id' => null,
         'source_id' => null,
+        // A form an authority published.
+        'form_id' => null,
         'parent_id' => null,
         'record_id' => ComplianceRecord::class,
         'parent_record_id' => ComplianceRecord::class,
