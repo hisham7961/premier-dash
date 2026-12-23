@@ -45,13 +45,13 @@ import 'records.dart' show Company;
 
 /// How urgent one account's API key is.
 ///
-/// Odoo caps an API key's life at three months, so every connected account stops synchronising
-/// every quarter unless somebody replaces its key. With one account that was a single date on a
-/// screen nobody had built yet. With several it is several dates, and each one belongs to a
+/// From 18.0 on Odoo ends the key of an ordinary user after three months, so most accounts stop
+/// synchronising every quarter unless somebody replaces their key. With one account that was a single
+/// date on a screen nobody had built yet. With several it is several dates, and each one belongs to a
 /// named account: the urgency is computed from that account's own block and never from a
 /// platform-wide "the key".
 enum KeyUrgency {
-  /// Installed, and with more than a fortnight to run.
+  /// Installed, and with more than a fortnight to run, or without an end at all.
   fine,
 
   /// Installed and inside a fortnight, or not installed at all — a half-finished account.
@@ -73,24 +73,34 @@ class OdooKeyState {
   const OdooKeyState({
     required this.installed,
     required this.expired,
+    this.endless = false,
     this.expiresAt,
     this.daysRemaining,
+    this.says,
   });
 
   final bool installed;
   final bool expired;
 
-  /// ISO-8601, as the server sent it. Null when no expiry was recorded.
+  /// The version of that Odoo gives its keys no end, or somebody has said that this one has none.
+  final bool endless;
+
+  /// ISO-8601, as the server sent it. Null when no expiry was recorded, and where there is none.
   final String? expiresAt;
 
-  /// Null means "not recorded", which is not the same as nought days.
+  /// Null means "not recorded" or [endless], neither of which is the same as nought days.
   final int? daysRemaining;
+
+  /// What the version of this Odoo does with the end of its keys, in both languages.
+  final Map<String, dynamic>? says;
 
   factory OdooKeyState.from(Map<String, dynamic> map) => OdooKeyState(
     installed: map['installed'] == true,
     expired: map['expired'] == true,
+    endless: map['ends'] == 'never',
     expiresAt: map['expires_at'] as String?,
     daysRemaining: (map['days_remaining'] as num?)?.toInt(),
+    says: mapOf(map['asks'])['says'] is Map ? mapOf(mapOf(map['asks'])['says']) : null,
   );
 }
 
@@ -395,6 +405,7 @@ class OdooHostApproval {
 KeyUrgency keyUrgency(OdooKeyState key) {
   if (!key.installed) return KeyUrgency.soon;
   if (key.expired) return KeyUrgency.expired;
+  if (key.endless) return KeyUrgency.fine;
   if (key.daysRemaining == null) return KeyUrgency.unknown;
 
   return key.daysRemaining! <= 14 ? KeyUrgency.soon : KeyUrgency.fine;

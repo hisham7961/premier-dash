@@ -390,8 +390,7 @@ final class OdooSetupGuide
         $approved = HostApprovals::isApproved($connection);
 
         $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
-        $keyExpired = $connection->api_key_expires_at !== null
-            && $connection->api_key_expires_at->isPast();
+        $keyExpired = KeyLife::isOver($connection);
 
         // The two older protocols sign in with these besides the key, and so does an Odoo that has no other.
         $signsInWith = OdooProtocol::signsInWith($connection);

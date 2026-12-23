@@ -156,8 +156,8 @@ The numbers of an account are chosen on its form. What stands here is where the 
 | Below how many that share is not looked at | 100 | `odoo.max_removal_floor`, `SYNC_MAX_REMOVAL_FLOOR` | Fewer than that are marked whatever their share is |
 | Records compared one by one with Odoo | 50,000 | `CompletenessVerifier::ID_LIMIT` | Above it the two numbers are compared, and the screen says that it was only the numbers |
 | What an account can do is looked up again | 24 hours | `odoo.capability_ttl_hours`, `ODOO_CAPABILITY_TTL_HOURS` | Before the next synchronisation |
-| An API key for which no other day was given | 90 days | `odoo.key_max_lifetime_days` | It is reported as run out, and a notice is sent. Odoo decides whether it still works |
-| Reminders before that | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
+| How far ahead an API key may end without a question | 90 days | `odoo.key_max_lifetime_days` | Whoever enters it confirms that Odoo shows that day. Keys of Odoo 17 and older have no end, and none is asked for |
+| Reminders before a key ends | 30, 14, 7, 1 days | `odoo.key_expiry_reminder_days`, `API_KEY_EXPIRY_REMINDERS` | One notice on each of these days |
 | The port of an Odoo address | 443 | `odoo.allowed_ports`, `ODOO_ALLOWED_PORTS` | Any other is refused before anything is sent |
 
 ## 7. How long things are kept

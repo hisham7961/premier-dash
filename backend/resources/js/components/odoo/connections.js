@@ -74,14 +74,15 @@ export function parseConnectionId(raw) {
 /**
  * How urgent one account's API key is, as a chip tone.
  *
- * Odoo caps an API key's life at three months, so every connected account stops
- * synchronising every quarter unless somebody replaces its key. With one account that was a
+ * From 18.0 on Odoo ends the key of an ordinary user after three months, so most accounts stop
+ * synchronising every quarter unless somebody replaces their key. With one account that was a
  * single date on the screen. With several it is several dates, and the screen has to say
  * which account the nearest one belongs to — so the tone is computed per account from that
  * account's own `api_key` block and never from a platform-wide "the key".
  *
  * `null` is not zero: an account whose key has no recorded expiry cannot be scheduled for a
- * reminder at all, and saying "fine" about it would be a claim the data does not support.
+ * reminder at all, and saying "fine" about it would be a claim the data does not support. A key
+ * that has no end is another matter, and the server says which of the two it is.
  *
  * @param {?object} key the account's `api_key` block
  * @returns {'positive'|'warning'|'danger'|'neutral'}
@@ -89,6 +90,7 @@ export function parseConnectionId(raw) {
 export function keyTone(key) {
     if (!key?.installed) return 'warning';
     if (key.expired) return 'danger';
+    if (key.ends === 'never') return 'positive';
     if (key.days_remaining === null || key.days_remaining === undefined) return 'neutral';
     if (key.days_remaining <= 14) return 'warning';
 

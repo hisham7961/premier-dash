@@ -80,11 +80,13 @@ return [
     |--------------------------------------------------------------------------
     | API key lifecycle
     |--------------------------------------------------------------------------
-    | Odoo 19 API keys have a maximum lifetime of three months under the
-    | documented standard policy. We remind the owner before expiry; rotation is
-    | a manual, authenticated action in the admin panel. We never attempt to
-    | rotate keys automatically, because that would require elevated Odoo
-    | administrator rights the integration user must not have.
+    | From 18.0 on Odoo ends the key of an ordinary user after at most 90 days,
+    | unless an administrator of Odoo has allowed more; a day further ahead than
+    | that is confirmed by whoever enters it. Keys of 17.0 and older have no end.
+    | We remind the owner before a key ends; rotation is a manual, authenticated
+    | action in the admin panel. We never attempt to rotate keys automatically,
+    | because that would require elevated Odoo administrator rights the
+    | integration user must not have.
     */
     'key_expiry_reminder_days' => array_values(array_filter(array_map(
         'intval',

@@ -12,6 +12,7 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\KeyLife;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
@@ -445,10 +446,24 @@ final class OdooConnectionController extends Controller
     public function installKey(Request $request, OdooConnection $connection): JsonResponse
     {
         $data = $request->validate([
-            'api_key' => ['required', 'string', 'min:16', 'max:255'],
-            'expires_at' => ['required', 'date', 'after:today'],
+            // Left out where one is installed and only its end is to be put right: Odoo shows a key once.
+            'api_key' => [Rule::requiredIf(blank($connection->api_key_encrypted)), 'nullable', 'string', 'min:16', 'max:255'],
+            'expires_at' => ['nullable', 'date', 'after:today'],
+            // Somebody says so, and it is not taken from a day that was left out by mistake.
+            'without_end' => ['sometimes', 'boolean'],
+            'expires_at_confirmed' => ['sometimes', 'boolean'],
+            // Whose key it is. The two older protocols sign in with it, and it is no secret.
+            'auth_login' => ['sometimes', 'nullable', 'string', 'max:255'],
             'current_password' => ['required', 'string'],
         ]);
+
+        $expiresAt = isset($data['expires_at']) ? CarbonImmutable::parse($data['expires_at']) : null;
+        $withoutEnd = (bool) ($data['without_end'] ?? false);
+        $objection = KeyLife::objection($connection, $expiresAt, $withoutEnd, (bool) ($data['expires_at_confirmed'] ?? false));
+
+        if ($objection !== null) {
+            return response()->json(['errors' => ['expires_at' => [$objection]]], 422);
+        }
 
         if (! Hash::check($data['current_password'], $request->user()->password)) {
             $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
@@ -458,28 +473,36 @@ final class OdooConnectionController extends Controller
             ], 422);
         }
 
-        $expiresAt = CarbonImmutable::parse($data['expires_at']);
+        $another = filled($data['api_key'] ?? null);
+        $end = static fn (): array => ['ends' => KeyLife::state($connection), 'expires_at' => KeyLife::endsAt($connection)?->toDateString()];
+        $before = $end();
 
-        // Odoo 19 caps an API key's life at three months. Accepting a longer date would mean
-        // telling the owner their key is fine on a day Odoo has already stopped accepting it.
-        if ($expiresAt->greaterThan(CarbonImmutable::now()->addMonths(3)->addDay())) {
-            return response()->json([
-                'errors' => ['expires_at' => [__('requests.key_lives_three_months')]],
-            ], 422);
+        if ($another) {
+            $connection->setApiKey($data['api_key'], $expiresAt, $withoutEnd);
+            $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
+        } else {
+            $connection->keyEnds($expiresAt, $withoutEnd);
         }
 
-        $connection->setApiKey($data['api_key'], $expiresAt);
-        $connection->api_key_reminder_sent_at = null;
-        // It may belong to another user of Odoo, who may see and do other things.
-        AccountCheck::forget($connection);
-        $connection->save();
-
-        $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
         unset($data['api_key'], $data['current_password']);
 
-        $this->audit->log('odoo.key_installed', $connection, context: [
+        if (filled($data['auth_login'] ?? null)) {
+            $connection->auth_login = $data['auth_login'];
+        }
+
+        $anotherLogin = $connection->isDirty('auth_login');
+
+        // It may belong to another user of Odoo, who may see and do other things.
+        if ($another || $anotherLogin) {
+            AccountCheck::forget($connection);
+        }
+
+        $connection->save();
+
+        $this->audit->log($another ? 'odoo.key_installed' : 'odoo.key_end_changed', $connection, context: [
             'last_four' => $connection->api_key_last_four,
-            'expires_at' => $expiresAt->toDateString(),
+            ...($another ? $end() : ['from' => $before, 'to' => $end()]),
+            'login_changed' => $anotherLogin,
             'source' => 'admin_panel',
         ]);
 
@@ -508,8 +531,7 @@ final class OdooConnectionController extends Controller
         $connection->api_key_encrypted = null;
         $connection->api_key_last_four = null;
         $connection->api_key_created_at = null;
-        $connection->api_key_expires_at = null;
-        $connection->api_key_reminder_sent_at = null;
+        $connection->keyEnds(null);
         AccountCheck::forget($connection);
 
         if ($connection->provider !== 'mock') {
@@ -548,7 +570,7 @@ final class OdooConnectionController extends Controller
                 ], 422);
             }
 
-            if ($connection->keyIsExpired()) {
+            if (KeyLife::isOver($connection)) {
                 return response()->json([
                     'error' => 'api_key_expired',
                     'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
@@ -1065,7 +1087,7 @@ final class OdooConnectionController extends Controller
                     'circuit_state' => $health['circuit_state'],
                     'health' => $health,
                     'read_only_verified' => $connection->isVerified(),
-                    'api_key_days_remaining' => $connection->keyDaysRemaining(),
+                    'api_key_days_remaining' => KeyLife::daysLeft($connection),
                 ],
                 // The preflight, which is the first thing to read and usually the only thing.
                 'blocking' => $blocking === null ? null : [
@@ -1663,9 +1685,12 @@ final class OdooConnectionController extends Controller
                 'installed' => $connection->hasApiKey(),
                 'last_four' => $connection->api_key_last_four,
                 'created_at' => $connection->api_key_created_at?->toIso8601String(),
-                'expires_at' => $connection->api_key_expires_at?->toIso8601String(),
-                'days_remaining' => $connection->keyDaysRemaining(),
-                'expired' => $connection->keyIsExpired(),
+                // On a day, never, or nobody has recorded it. Three answers, and an empty day is none of them.
+                'ends' => KeyLife::state($connection),
+                'expires_at' => KeyLife::endsAt($connection)?->toIso8601String(),
+                'days_remaining' => KeyLife::daysLeft($connection),
+                'expired' => KeyLife::isOver($connection),
+                'asks' => KeyLife::asks($connection),
             ],
             'source_identity' => $connection->source_identity,
             /*
