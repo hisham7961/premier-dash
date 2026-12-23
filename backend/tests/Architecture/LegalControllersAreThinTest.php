@@ -36,7 +36,7 @@ final class LegalControllersAreThinTest extends TestCase
      */
     private const PUBLIC_KNOWLEDGE = [
         'CountryPack', 'CountryPackVersion', 'Jurisdiction', 'LegalAuthority', 'LegalEvidenceRequest', 'LegalFormDefinition', 'LegalFormLayout', 'LegalFormLayoutFile', 'LegalHolidayYear', 'LegalRule',
-        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceText', 'LegalSourceVersion',
+        'LegalRuleMergeReview', 'LegalRuleResearchRun', 'LegalRuleVersion', 'LegalSource', 'LegalSourceChange', 'LegalSourceCheck', 'LegalSourceFind', 'LegalSourceSearch', 'LegalSourceText', 'LegalSourceVersion',
         'LegalTaxonomy', 'LegalTaxonomyFile', 'LegalTaxonomyMapping', 'TaxTreaty',
     ];
 

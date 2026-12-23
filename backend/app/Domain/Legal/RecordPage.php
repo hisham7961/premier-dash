@@ -64,6 +64,7 @@ use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
@@ -142,6 +143,7 @@ final class RecordPage
         LegalRiskFine::class => ['legal_risk_id', LegalRisk::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
+        LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],

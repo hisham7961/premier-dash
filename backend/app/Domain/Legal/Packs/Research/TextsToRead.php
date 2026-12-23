@@ -74,11 +74,11 @@ final readonly class TextsToRead
      *
      * @param  list<Jurisdiction>  $places  those that are in use
      * @param  list<int>  $bare  those among them without any approved law, which are told why nothing is read there
-     * @return array{readings: list<array{place: Jurisdiction, subject: string, texts: list<int>}>, read_before: int, stopped: int, no_text: int, no_subject: int}
+     * @return array{readings: list<array{place: Jurisdiction, subject: string, texts: list<int>}>, without_a_text: list<array{place: Jurisdiction, subject: string}>, read_before: int, stopped: int, no_text: int, no_subject: int}
      */
     public function waiting(LegalEntity $entity, array $places, array $bare, CarbonImmutable $today): array
     {
-        $found = ['readings' => [], 'read_before' => 0, 'stopped' => 0, 'no_text' => 0, 'no_subject' => 0];
+        $found = ['readings' => [], 'without_a_text' => [], 'read_before' => 0, 'stopped' => 0, 'no_text' => 0, 'no_subject' => 0];
         $ids = array_map(static fn (Jurisdiction $place): int => (int) $place->id, $places);
         $never = $this->uncovered->neverSpokenFor($ids);
         $named = $this->subjectsNamed($entity, $ids, $today);
@@ -88,14 +88,18 @@ final readonly class TextsToRead
             $isBare = in_array($id, $bare, true);
             $texts = PlaceResearch::textsOf($place)->modelKeys();
 
+            if ($named[$id] === []) {
+                $found['no_subject'] += (int) $isBare;
+            }
+
             if ($texts === []) {
                 $found['no_text'] += (int) $isBare;
 
-                continue;
-            }
+                foreach ($isBare ? array_intersect($named[$id], $never[$id]) : [] as $subject) {
+                    $found['without_a_text'][] = ['place' => $place, 'subject' => $subject];
+                }
 
-            if ($named[$id] === []) {
-                $found['no_subject'] += (int) $isBare;
+                continue;
             }
 
             foreach (array_intersect($named[$id], $never[$id]) as $subject) {
@@ -122,12 +126,19 @@ final readonly class TextsToRead
      */
     public function payer(User $acting): array
     {
+        return PaidResearch::isOn() && $this->model->whyNot() !== null ? [null, self::NO_MODEL] : $this->whoPays($acting);
+    }
+
+    /**
+     * The same of anything a model is asked for here: paid research is on, and both are people who could
+     * ask for it themselves.
+     *
+     * @return array{0: ?User, 1: ?string}
+     */
+    public function whoPays(User $acting): array
+    {
         if (! PaidResearch::isOn()) {
             return [null, self::OFF];
-        }
-
-        if ($this->model->whyNot() !== null) {
-            return [null, self::NO_MODEL];
         }
 
         if (! PlaceResearch::mayAsk($acting)) {

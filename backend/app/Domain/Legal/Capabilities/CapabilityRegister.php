@@ -178,7 +178,7 @@ final class CapabilityRegister
             new Capability('jurisdictions', false,
                 addresses: ['authorities', 'jurisdictions'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::APPROVED_RULES],
-                betterWith: [Prerequisite::QUALIFIED_REVIEW, Prerequisite::LANGUAGE_MODEL],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW, Prerequisite::LANGUAGE_MODEL, Prerequisite::WEB_SEARCH],
             ),
             new Capability('rules', false,
                 addresses: ['packs', 'rule-grammar', 'rule-versions', 'rules'],
@@ -190,7 +190,7 @@ final class CapabilityRegister
                 work: ['legal-source-monitoring', 'legal-uncompared-texts'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
-                betterWith: [Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
+                betterWith: [Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL, Prerequisite::WEB_SEARCH],
             ),
 
             new Capability('taxPosition', true,

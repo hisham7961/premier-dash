@@ -11796,6 +11796,10 @@ export default {
             supportsTools: 'Tools',
             supportsTranscription: 'Transcription',
             supportsTranscriptionHint: 'A spoken question needs a model that can transcribe it. Until one says yes here, the voice button has nowhere to send the recording.',
+            supportsWebSearch: 'Web search',
+            supportsWebSearchHint: 'Say yes only where the provider itself searches the web for this model. The page of a country then offers to look for where its law is published.',
+            costSearch: 'One web search (USD)',
+            costSearchHint: 'Looking for a source is refused until this is recorded, because no budget could hold it.',
             unknown: 'Unknown',
             costIn: 'Input, per million tokens (USD)',
             costOut: 'Output, per million tokens (USD)',
@@ -13738,6 +13742,14 @@ export default {
                     rule_research: {
                         asked: 'A model asked to draft the rules of a place',
                         ended: 'Drafting of rules by a model ended',
+                    },
+                    source_search: {
+                        asked: 'Search for where a law is published asked for',
+                        ended: 'Search for where a law is published ended',
+                    },
+                    source_find: {
+                        set_aside: 'Page a search found set aside',
+                        put_back: 'Page a search found put back',
                     },
                     rule_merge_review: {
                         raised: 'Rules put forward to be merged',

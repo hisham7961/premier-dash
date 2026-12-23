@@ -11,7 +11,7 @@ return [
 
     // What the officer does alone, and what a person has to let happen.
     'operation' => [
-        'research_the_law' => 'See which law is on file, and have texts read',
+        'research_the_law' => 'See which law is on file, and have the rest looked for',
         'watch_the_law' => 'Watch the law for changes',
         'read_the_books' => 'Read what the audits found',
         'find_duties_and_risks' => 'Find duties and risks',
@@ -29,7 +29,7 @@ return [
         'share_a_document' => 'Share a document outside',
     ],
     'operation_about' => [
-        'research_the_law' => 'Which of the places the entity answers to have approved law here, and which have none. Where paid research is on, it has a model read the official texts on file there and draft their rules. Two people go through every draft before it applies to anybody.',
+        'research_the_law' => 'Which of the places the entity answers to have approved law here, and which have none. Where paid research is on, it has a model read the official texts on file there and draft their rules, and has the web searched for who publishes the law where no text is on file. Two people go through every draft before it applies to anybody, and a page that turns up is read only after a person has made a source of it.',
         'watch_the_law' => 'What changed in an official text since the last run, and which pages were not read in time.',
         'read_the_books' => 'What the audits found and nobody has explained, one company after another.',
         'find_duties_and_risks' => 'Puts the approved rules to the entity and suggests which gaps belong on the risk register.',
@@ -126,6 +126,10 @@ return [
         'subject_read_before' => 'Subjects whose texts a model has read already',
         'reading_under_way' => 'Readings of texts still going on',
         'reading_left_for_the_next_run' => 'Readings of texts left for the next run',
+        'subject_looked_for_before' => 'Subjects whose law was looked for on the web before',
+        'search_under_way' => 'Searches of the web still going on',
+        'search_left_for_the_next_run' => 'Searches of the web left for the next run',
+        'found_pages_waiting' => 'Pages a search found that wait for a decision',
     ],
 
     // Why something was not done, or is not allowed.
@@ -205,13 +209,16 @@ return [
         'nowhere_on_record' => 'The entity states no place it answers to.',
         'no_approved_law_there' => 'Places without any approved law, so nothing is known about what is owed there.',
         'place_switched_off' => 'Places that are switched off, so their law is put to nobody.',
-        'no_text_on_file_there' => 'Places without approved law where no accepted official text is on file either, so there is nothing to draft from.',
-        'nothing_names_a_subject' => 'Places with official texts on file where nothing recorded about the entity says which subject to read them for. Somebody can choose one on the page of the place.',
+        'no_text_on_file_there' => 'Places without approved law where no accepted official text is on file either, so there is nothing to draft from. While paid research is on, the page of the place can have the web searched for who publishes its law.',
+        'nothing_names_a_subject' => 'Places where nothing recorded about the entity says which subject of their law to look into. Somebody can choose one on the page of the place.',
         'reading_stopped_lately' => 'Readings that stopped before their end in the last week. The page of the place says why, and they are begun again after a week.',
         'paid_research_is_off' => 'Readings of official texts that were not begun, because paid research is off.',
         'nobody_pays_for_the_reading' => 'Readings of official texts that were not begun, because whoever turned paid research on may not ask for them any more or has no spending limit.',
         'a_reading_is_not_theirs_to_ask_for' => 'Readings of official texts that were not begun, because whoever gave it leave may not ask for one themselves.',
         'no_model_to_read_with' => 'Readings of official texts that were not begun, because no model can be asked at the moment.',
+        'nothing_to_search_with' => 'Subjects whose law was not looked for on the web, because no model that searches can be asked, or what a search costs is not recorded.',
+        'nobody_asks_for_a_search' => 'Subjects whose law was not looked for on the web, because whoever gave it leave, or whoever turned paid research on, may not ask for that themselves or has no spending limit.',
+        'search_stopped_lately' => 'Searches of the web that stopped before their end in the last week. The page of the place says why, and they are begun again after a week.',
         'the_link_is_no_longer_verified' => 'A company whose link to the entity was taken back.',
         'the_company_is_not_active' => 'A company that is not active in Odoo.',
         'the_company_is_not_followed_here' => 'A company that is not followed on this platform.',
@@ -325,6 +332,7 @@ return [
         'RunExecutiveReview' => 'A review by the executives together',
         'FollowUncomparedText' => 'Asking for a text behind a rule in force to be compared with the original',
         'ResearchPlaceRules' => 'A model drafting rules from official texts',
+        'LookForLegalSources' => 'Looking on the web for where a law is published',
         'something' => 'A piece of legal work',
     ],
 
