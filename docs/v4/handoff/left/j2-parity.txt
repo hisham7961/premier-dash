@@ -1,0 +1,33 @@
+For docs/v4/LEGAL_NAVIGATION_AND_PARITY.md. The addresses, pages and permissions are printed from the router of wt/j2; the phone's screens are those of wt/j3 at 9952aa7b.
+
+1. In "The owner's sections", in place of row 28:
+
+| 28 | Advisers and the data room | Advisers, Data rooms | `/legal/advisors`, `/legal/advisors/:advisor`, `/legal/advisors/engagements`, `/legal/advisors/:entity/engagements/:engagement`, `/legal/data-room`, `/legal/data-room/:room`, `/legal/documents/:document/redacted-copy`, `/legal/portal`, `/legal/portal/reviews`, `/legal/portal/reviews/:review`, `/legal/portal/requests`, `/legal/portal/notes`, `/legal/portal/papers`, `/legal/portal/reports`, `/legal/portal/log`. Whoever has a link and no account opens `/invitation` or `/room` | yes | yes | redacting a document, opening an invitation, reading a room |
+
+2. In "Every page", a part of its own:
+
+### Advisors & data room
+
+| Address | On the web | On the phone | Asks for |
+|---|---|---|---|
+| `/legal/documents/:document/redacted-copy` | `RedactedCopyPage.vue` | web only: redacting a document | `legal.view`, `legal.manage_documents` |
+| `/legal/advisors` | `AdvisorsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/:advisor` | `AdvisorPage.vue` | `adviser_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/engagements` | `EngagementsPage.vue` | `advisers_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/advisors/:entity/engagements/:engagement` | `EngagementPage.vue` | `engagement_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/data-room` | `DataRoomsPage.vue` | `data_rooms_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/data-room/:room` | `DataRoomPage.vue` | `data_room_screen.dart` | `legal.view`, `legal.manage_advisors` |
+| `/legal/portal` | `PortalPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reviews` | `PortalReviewsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reviews/:review` | `PortalReviewPage.vue` | `advice_screens.dart` |  |
+| `/legal/portal/requests` | `PortalRequestsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/notes` | `PortalNotesPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/papers` | `PortalPapersPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/reports` | `PortalReportsPage.vue` | `portal_screen.dart` |  |
+| `/legal/portal/log` | `PortalLogPage.vue` | `portal_screen.dart` |  |
+
+3. In "Only on the web". The sentence above that table counts its rows and has to be said again.
+
+| redacting a document | | Marking what is taken out of a document, and making the copy | The words are marked on the page itself, and what is left is read through once more before anybody else gets it | The copy with who made it, from which version and why, and putting it into a room |
+| opening an invitation | `invitation` | Choosing the password of an account nobody has signed in to yet | It is opened once, from a link somebody passed on. A browser asks nobody to install an app before they have an account | Inviting an adviser, the link to pass on, and taking it back |
+| reading a room | `room` | Reading the documents of a room with a link and no account | Whoever reads it has no account here and never will have, and the app begins with signing in | Making a room, releasing it, its links, its log and its end |

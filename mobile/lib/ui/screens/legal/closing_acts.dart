@@ -144,14 +144,12 @@ class ClosingActs {
           action: said('nameOne'),
           held: {if (named != null) 'reviewer': '${named['id']}'},
           asks: (_) => [
-            FormAsk.choice('reviewer', said('reviewer'), [
-              for (final person in people)
-                (
-                  '${person['id']}',
-                  '${person['name']}',
-                  person['name'] == person['sign_in'] ? null : '${person['sign_in']}',
-                ),
-            ], hint: said('nobodyNote')),
+            FormAsk.choice(
+              'reviewer',
+              said('reviewer'),
+              peopleChoices(people),
+              hint: said('nobodyNote'),
+            ),
           ],
           send: (answers) => _api.nameReviewer(_id, int.tryParse('${answers['reviewer']}')),
         ),

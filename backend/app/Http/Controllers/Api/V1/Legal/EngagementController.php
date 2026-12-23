@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\LegalEntityAccessDesk;
 use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\AdviceNotes;
 use App\Domain\Legal\Advisers\AdviceRequests;
@@ -58,8 +59,10 @@ final class EngagementController extends Controller
         private readonly AskableRecords $askable,
     ) {}
 
-    public function index(LegalEntity $entity): JsonResponse
+    public function index(Request $request, LegalEntity $entity, ApprovalGate $gate): JsonResponse
     {
+        /** @var User $reader */
+        $reader = $request->user();
         $rows = OutsideAdvisers::engagementsFor((int) $entity->id)
             ->with(self::SHOWN_WITH)
             ->orderByDesc('id')
@@ -68,8 +71,9 @@ final class EngagementController extends Controller
         return response()->json([
             'data' => array_values(EngagementView::each($rows)),
             'meta' => [
-                'waiting' => $this->waiting($entity),
+                'waiting' => $this->waiting($entity, $gate, $reader),
                 'choices' => EngagementView::choices(),
+                'beyond_you' => EngagementDesk::beyond($reader),
                 'needs_a_second_person' => ApprovalOperation::needsASecondPerson(ApprovalOperation::ADVISER_ENGAGE),
                 'today' => EngagementTerms::today(),
                 'latest_end' => LegalEntityAccessDesk::longestForAnAdvisor()->setTimezone(EngagementTerms::zone())->toDateString(),
@@ -291,7 +295,7 @@ final class EngagementController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function waiting(LegalEntity $entity): array
+    private function waiting(LegalEntity $entity, ApprovalGate $gate, User $reader): array
     {
         return Approval::query()
             ->pending()
@@ -300,7 +304,7 @@ final class EngagementController extends Controller
             ->with('requester:id,name')
             ->orderBy('id')
             ->get()
-            ->map(static function (Approval $asked): array {
+            ->map(static function (Approval $asked) use ($gate, $reader): array {
                 $terms = EngagementTerms::read((array) $asked->payload);
 
                 return [
@@ -315,6 +319,7 @@ final class EngagementController extends Controller
                     'copies' => $terms->copies,
                     'asked_by' => $asked->requester?->name,
                     'asked_at' => $asked->requested_at?->toIso8601String(),
+                    'may_decide' => $gate->mayAnswer($reader, $asked),
                 ];
             })
             ->all();

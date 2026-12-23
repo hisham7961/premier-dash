@@ -34,7 +34,6 @@ use App\Http\Support\Refusal;
 use App\Http\Support\WaitingChanges;
 use App\Http\Support\Words;
 use App\Jobs\ReevaluateAfterChange;
-use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -42,10 +41,8 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * V4 §5's legal entities: the identity half of the Legal & Compliance Center.
@@ -232,7 +229,7 @@ class LegalEntityController extends Controller
         $given = $taxes->opensAt($entity) ? $request->all() : RegistrationChanges::withoutABlankNumber($request->all());
         self::demandForTheNumber($row, $given, $actor);
         $said = Statement::read($given, (new EntityClock)->today($row)->toDateString(), 'effective_on');
-        [$updated, $problems, $moved, $asked] = $this->changed($row, $given, $said, $actor);
+        [$updated, $problems, $moved, $asked] = $this->registrations->change($row, $given, $said, $actor);
 
         if ($updated === null) {
             return $this->refused($problems, $given, $entity);
@@ -255,34 +252,6 @@ class LegalEntityController extends Controller
         return $asked === null ? response()->json($shown) : response()->json([
             ...$shown, 'meta' => ['waits' => Words::text('company_tax.waits'), 'waiting' => $this->waiting->of([$asked], $actor)],
         ], 202);
-    }
-
-    /**
-     * Another tax number is asked for, and the rest of what was sent is written. Both or neither, so that
-     * nobody is told no and finds half of it done.
-     *
-     * @param  array<string, mixed>  $given
-     * @return array{0: ?LegalEntity, 1: list<string>, 2: array<string, array{from: mixed, to: mixed}>, 3: ?Approval}
-     */
-    private function changed(LegalEntity $row, array $given, Statement $said, User $by): array
-    {
-        if ($row->isPlanned() || ! RegistrationChanges::movesTheNumber($row, $given)) {
-            return [...$this->identity->change((int) $row->id, $given, $said, $by), null];
-        }
-
-        return DB::transaction(function () use ($row, $given, $said, $by): array {
-            [$asked, $problems] = $this->registrations->askForTheNumber($row, $given, $said, $by);
-            [$updated, $problems, $moved] = $asked === null
-                ? [null, $problems, []]
-                : $this->identity->change((int) $row->id, array_diff_key($given, ['tax_identification_number' => true]), $said, $by);
-
-            if ($updated === null) {
-                // Thrown, so that a request that was kept a moment ago goes with it.
-                throw new HttpResponseException($this->refused($problems, $given, (int) $row->id));
-            }
-
-            return [$updated, [], $moved, $asked];
-        });
     }
 
     /**

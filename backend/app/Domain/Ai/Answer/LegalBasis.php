@@ -85,12 +85,27 @@ final class LegalBasis
             // A tool that settles nothing about the law says nothing about grounding, and what it read
             // is then a reason to doubt a claim, never a reason to believe one.
             'grounding' => [
-                'state' => in_array($state, GroundingGate::STATES, true) ? $state : GroundingGate::UNCERTAIN,
+                'state' => self::settledBy($state, $disclosure),
                 'reason' => is_string($payload['grounding']['reason'] ?? null) ? $payload['grounding']['reason'] : null,
             ],
             'disclosure' => $disclosure === null ? null : ['evidence' => array_slice($evidence, 0, self::MOST_CITED)] + array_diff_key($disclosure, ['statement' => true]),
             'evidence_total' => count($evidence),
         ];
+    }
+
+    /**
+     * How far a reading settles anything. One that leaves out what it rests on, or how fresh that is,
+     * settles nothing, whatever it says of itself.
+     *
+     * @param  array<string, mixed>|null  $disclosure
+     */
+    private static function settledBy(mixed $state, ?array $disclosure): string
+    {
+        return match (true) {
+            ! in_array($state, GroundingGate::STATES, true) => GroundingGate::UNCERTAIN,
+            $state === GroundingGate::GROUNDED && ($disclosure['complete'] ?? false) !== true => GroundingGate::UNCERTAIN,
+            default => $state,
+        };
     }
 
     public function touched(): bool

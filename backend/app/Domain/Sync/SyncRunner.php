@@ -69,6 +69,9 @@ final class SyncRunner
 
     private bool $largeRemovalAuthorised = false;
 
+    /** The most a pass may retire although it is authorised; null where nobody named a number. */
+    private ?int $largeRemovalUpTo = null;
+
     private int $recordsRestored = 0;
 
     private int $pagesProcessed = 0;
@@ -633,12 +636,17 @@ final class SyncRunner
      */
     private function refusesToRetire(Mapper $mapper, string $table, int $wouldRemove, int $held): bool
     {
-        if ($this->largeRemovalAuthorised || $wouldRemove === 0) {
-            return false;
-        }
-
         $floor = (int) config('odoo.max_removal_floor', 100);
         $share = (float) config('odoo.max_removal_share', 0.25);
+
+        // Somebody who allows eight hundred allows those eight hundred and what may go unasked, not
+        // whatever is missing by then because a right to read was taken away in the meantime.
+        $allowed = $this->largeRemovalAuthorised
+            && ($this->largeRemovalUpTo === null || $wouldRemove <= $this->largeRemovalUpTo + $floor);
+
+        if ($allowed || $wouldRemove === 0) {
+            return false;
+        }
 
         if ($wouldRemove <= $floor || $held === 0 || ($wouldRemove / $held) <= $share) {
             return false;
@@ -663,10 +671,13 @@ final class SyncRunner
      *
      * The authorisation the owner's own instruction asks for, spelled as a method rather than a
      * configuration value so that it is a decision about *this run* and cannot be left switched on.
+     *
+     * @param  int|null  $upTo  the number of records the person was shown when they said yes
      */
-    public function allowLargeRemoval(): self
+    public function allowLargeRemoval(?int $upTo = null): self
     {
         $this->largeRemovalAuthorised = true;
+        $this->largeRemovalUpTo = $upTo;
 
         return $this;
     }

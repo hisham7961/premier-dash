@@ -57,6 +57,6 @@ final class EnforceGuardrail
 
         return $response === null
             ? GuardrailAnswer::stopped($outcome, $attempt->actor)
-            : GuardrailAnswer::advise($response, $outcome);
+            : GuardrailAnswer::advise($response, $outcome, $attempt->actor);
     }
 }

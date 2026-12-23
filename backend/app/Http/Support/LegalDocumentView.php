@@ -13,6 +13,7 @@ use App\Domain\Legal\Documents\DocumentExpiry;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\Clause;
+use App\Domain\Legal\Modules\Evidence\ReliedOn;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
@@ -125,6 +126,7 @@ final class LegalDocumentView
         $arabic = app()->getLocale() === 'ar';
         $readings = LegalDocumentExtraction::query()->where('legal_document_id', $document->id)->orderByDesc('version')->get();
         $latest = $readings->first();
+        $versions = $this->chain($document);
 
         return $this->row($document, $reader) + [
             'file' => match (true) {
@@ -140,7 +142,7 @@ final class LegalDocumentView
                 'legal_case_id' => $document->privileged_for_case_id === null ? null : (int) $document->privileged_for_case_id,
             ],
             ...$this->decisions($document, $disclosure),
-            'version_chain' => $this->chain($document),
+            'version_chain' => $versions,
             ...$this->redactions($document, $disclosure),
             'readings' => $readings->map($disclosure->reading(...))->all(),
             'values' => $this->values($document, $disclosure),
@@ -155,6 +157,7 @@ final class LegalDocumentView
                 'due_on' => $renewal->due_on?->toDateString(),
             ],
             'links' => $this->links->of($document, $disclosure),
+            'relied_on_for' => ReliedOn::across(array_column($versions, 'id'), $reader),
             'same_file_as' => $this->mentions($this->register->sameFileAs($document), $reader),
             'access_history' => $this->history($document),
         ];

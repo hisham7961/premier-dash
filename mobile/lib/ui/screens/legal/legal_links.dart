@@ -2,13 +2,16 @@
 ///
 /// The server addresses a legal record by the page it is on and the legal entity it belongs to:
 /// `/legal/cases?entity=7&record=12`. The pages here are the web's under the same addresses, so the
-/// link is read once, for a search hit and for an alert alike.
+/// link is read once, for a search hit and for an alert alike. The pages of a group of companies are
+/// opened here too: what is decided about them is asked for in the same list.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
+import '../consolidation/group_links.dart';
+import 'act_sheet.dart' show openPage;
 import 'legal_modules.dart';
 import 'legal_records.dart';
 import 'of_entity.dart';
@@ -26,6 +29,8 @@ Future<void> Function()? legalLink(
 }) {
   final address = Uri.tryParse(link ?? '');
   if (address == null || address.hasScheme) return null;
+  // What a group of companies puts up for approval waits among everything else that does.
+  if (groupPageAt(address, auth, filters) case final page?) return () => openPage(context, page);
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
   // A company's own page and an engagement with it are at its number, and every other page says

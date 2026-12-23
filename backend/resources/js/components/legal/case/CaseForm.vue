@@ -2,9 +2,10 @@
 /* A case is opened as a draft, or the draft is corrected: what it is, before whom, and by when. */
 import { computed, watch } from 'vue';
 import ActForm from '../ActForm.vue';
-import { cases as api, risks } from '../../../api/endpoints.js';
+import { cases as api, legalWork, risks } from '../../../api/endpoints.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useResource } from '../../../composables/useResource.js';
+import { calledApart } from '../../../lib/bilingual.js';
 import { CASE_TYPES, CONTESTING, FORUMS, SIDES } from '../../../lib/legalCase.js';
 import { placeOptions } from '../../../lib/legalPlaces.js';
 import { choices, nameIn, titleOf } from '../../../lib/legalRisk.js';
@@ -24,7 +25,7 @@ const { t, locale } = useI18n();
 const { entityId } = useLegalEntity();
 
 const places = useResource((signal) => risks.places(signal));
-const people = useResource((signal) => risks.people(entityId.value, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'risk_corrective_action', entity: entityId.value }, signal));
 const others = useResource((signal) => api.list(entityId.value, {}, signal));
 const register = useResource((signal) => risks.list(entityId.value, {}, signal));
 
@@ -62,7 +63,7 @@ const fields = computed(() => [
     { key: 'reference', type: 'text', label: t('legal.case.reference') },
     { key: 'action_deadline', type: 'date', label: t('legal.case.form.deadline'), hint: t('legal.case.form.deadlineHint') },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.risk.place'), options: placeOptions(places.data.value?.data, locale.value) },
-    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.form.responsible'), options: (people.data.value?.data ?? []).map(({ id, name }) => ({ value: id, label: name })), placeholder: t('legal.risk.unassigned') },
+    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.form.responsible'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: calledApart(person) })), placeholder: t('legal.risk.unassigned') },
 ]);
 
 function send({ contests, ...body }) {

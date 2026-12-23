@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
@@ -34,6 +35,7 @@ use Tests\TestCase;
  */
 final class ReevaluateAfterChangeTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use BuildsAnApprovedRule;
     use RecordsALegalEntity;
     use RefreshDatabase;
@@ -236,8 +238,12 @@ final class ReevaluateAfterChangeTest extends TestCase
 
         $post('registrations', [
             'kind' => 'vat', 'jurisdiction_id' => $place, 'registration_number' => '100000000000001', 'status' => 'active', 'registered_on' => '2024-03-01',
-        ])->assertCreated();
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
         $this->answered('a registration recorded');
+        $patch('', ['tax_identification_number' => 'EX-900', 'effective_on' => '2024-03-01'])->assertAccepted();
+        $this->agreeToTheRegistration();
+        $this->answered('the number it is taxed under');
 
         $patch('', ['entity_form' => 'llc', 'effective_on' => '2024-01-01'])->assertOk();
         $this->answered('who the company is');

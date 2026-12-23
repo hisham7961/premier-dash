@@ -26,11 +26,10 @@ class WorkRepository {
   Future<void> finishOnTheBoard(int task, Json told) =>
       _api.patch('/legal/tasks/$task', body: {'state': 'done', ...told});
 
-  Future<Json> recurring([String? entity]) => _api.get(_recurring, query: {'entity': ?entity});
+  Future<void> handOver(int task, int person) =>
+      _api.post('/legal/tasks/$task/assignment', body: {'assigned_to': person});
 
-  /// Those who may open an entity's records, and so can be given its work.
-  Future<List<Json>> people(int entity) async =>
-      rowsOf((await _api.get('$_recurring/people', query: {'entity': '$entity'}))['data']);
+  Future<Json> recurring([String? entity]) => _api.get(_recurring, query: {'entity': ?entity});
 
   /// Sets one up, or changes the one named, which takes the whole of it.
   Future<void> keep(Json body, {int? id}) =>

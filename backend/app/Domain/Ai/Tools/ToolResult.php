@@ -72,10 +72,37 @@ final class ToolResult
      */
     public const MEASURED = ['rows', 'totals', 'comparison', 'findings'];
 
+    /**
+     * Keys in there that number something and measure nothing: a record, its version, a page or a line,
+     * and how many decimals a currency is written with.
+     *
+     * A finding carries them so that it can be opened and drawn. Left in, each vouches for whatever
+     * figure happens to match it: with company number 5 read, an answer that says the rate is 5% would
+     * pass, and next to any amount in dinars so would one that says 3%.
+     */
+    private const NUMBERS_SOMETHING = '/(?:^|_)(?:id|ids|version|page|line|section|decimals)$/';
+
     /** @return array<string, mixed> Only the parts of the payload that are measurements. */
     public function measured(): array
     {
-        return array_intersect_key($this->data, array_flip(self::MEASURED));
+        return self::withoutNumbering(array_intersect_key($this->data, array_flip(self::MEASURED)));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $part
+     * @return array<array-key, mixed>
+     */
+    private static function withoutNumbering(array $part): array
+    {
+        $kept = [];
+
+        foreach ($part as $key => $value) {
+            if (! is_string($key) || preg_match(self::NUMBERS_SOMETHING, $key) !== 1) {
+                $kept[$key] = is_array($value) ? self::withoutNumbering($value) : $value;
+            }
+        }
+
+        return $kept;
     }
 
     /** @return array<string, mixed> What is actually sent to the model, after minimisation. */

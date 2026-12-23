@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -106,7 +107,7 @@ final readonly class TaxLiabilityEvents
 
             $problems = [
                 ...($this->isThereAlready($row) ? ['already_recorded:event'] : []),
-                ...$this->aboutWhatIsLeft($entity, $row, waitingToo: true),
+                ...$this->aboutWhatIsLeft($entity, $row, $by, waitingToo: true),
             ];
 
             if ($problems !== []) {
@@ -166,7 +167,7 @@ final readonly class TaxLiabilityEvents
      *
      * @return list<string>
      */
-    public function objections(LegalTaxLiabilityEvent $event, Approval $request): array
+    public function objections(LegalTaxLiabilityEvent $event, Approval $request, User $by): array
     {
         /** @var LegalEntity $entity */
         $entity = LegalEntity::query()->findOrFail($event->legal_entity_id);
@@ -175,7 +176,7 @@ final readonly class TaxLiabilityEvents
             self::asksToTakeBack($request) => $event->state === LegalTaxLiabilityEvent::STANDS && (int) $event->take_back_approval_id === (int) $request->id
                 ? [] : ['already_over'],
             $event->state !== LegalTaxLiabilityEvent::WAITING => ['already_over'],
-            default => $this->aboutWhatIsLeft($entity, $event, waitingToo: false),
+            default => $this->aboutWhatIsLeft($entity, $event, $by, waitingToo: false),
         };
     }
 
@@ -287,19 +288,25 @@ final readonly class TaxLiabilityEvents
 
     /**
      * Nothing is taken off that is not there: neither from a tax with nothing on record to take off,
-     * nor more of one than is left.
+     * nor more of one than is left. Whoever may not see how much that is takes nothing off it, and
+     * agrees to nothing being taken off.
      *
      * @return list<string>
      */
-    private function aboutWhatIsLeft(LegalEntity $entity, LegalTaxLiabilityEvent $row, bool $waitingToo): array
+    private function aboutWhatIsLeft(LegalEntity $entity, LegalTaxLiabilityEvent $row, User $by, bool $waitingToo): array
     {
         if (! in_array($row->kind, LegalTaxLiabilityEvent::EXITS, true)) {
             return [];
         }
 
         $left = $this->owed->left(
-            $entity, (int) $row->company_id, (int) $row->jurisdiction_id, (string) $row->tax_domain, $row->period_from->toDateString(), $row->period_to->toDateString(),
+            $entity, (int) $row->company_id, (int) $row->jurisdiction_id, (string) $row->tax_domain, $row->period_from->toDateString(), $row->period_to->toDateString(), $by,
         );
+
+        if ($left->reason === Unavailable::NOT_PERMITTED) {
+            return ['may_not_see_what_is_owed'];
+        }
+
         $taken = self::in($left, $row);
 
         if ($taken === null) {

@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api_client.dart';
 import '../../../data/advisers_repository.dart' show PortalRepository;
+import '../../../data/legal_choices.dart';
 import '../../../data/papers_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -50,6 +51,10 @@ class Desk {
   PapersRepository get papers => PapersRepository(auth.api, entityId);
 
   String entityName(Strings strings) => legalEntityName(strings, entity);
+
+  /// Who work of one [kind] about this entity can be given to.
+  Future<List<Json>> holders(String kind, {Object? company}) =>
+      LegalChoices(auth.api).holders(kind, entity: entityId, company: company);
 
   bool _can(String permission) => auth.user?.can(permission) ?? false;
 
@@ -426,10 +431,22 @@ class _ActRowState extends State<ActRow> with Acts {
 /// Fetches a file and hands it to the phone's own sheet, to open or to keep. The copy on this phone
 /// goes with the session. Without a [name] it keeps the one it has on the server.
 Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? name]) async {
+  await handOver(context, desk.auth, path, name);
+
+  return null;
+}
+
+/// The same for a page that is not about papers.
+Future<void> handOver(
+  BuildContext context,
+  AuthController auth,
+  String path, [
+  String? name,
+]) async {
   final box = context.findRenderObject() as RenderBox?;
 
   try {
-    final file = await desk.auth.downloads.fetch(path, filename: name);
+    final file = await auth.downloads.fetch(path, filename: name);
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
@@ -440,8 +457,6 @@ Future<Json?> shareFile(BuildContext context, Desk desk, String path, [String? n
   } on FileSystemException catch (cause) {
     throw ApiException(status: 500, code: 'client', message: cause.message);
   }
-
-  return null;
 }
 
 // ─── What a page is drawn with ───

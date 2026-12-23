@@ -115,7 +115,7 @@ final class LegalContractReviewTool implements AiTool
                 'ar' => 'البنود التي تبحث عنها المنصة في أي عقد، قياساً على النص المقروء من هذا العقد.',
             ],
             lawAsOf: (new EntityClock)->today($entity)->toDateString(),
-            dataAsOf: $contract->latestExtraction?->created_at?->toIso8601String(),
+            dataAsOf: $contract->latestExtraction?->read_at?->toIso8601String(),
             assumptions: [[
                 'en' => 'Only the text that could be read was looked at. Schedules and pictures may hold more.',
                 'ar' => 'اقتصرت المراجعة على النص المقروء. وقد تحتوي الملاحق والصور على غيره.',

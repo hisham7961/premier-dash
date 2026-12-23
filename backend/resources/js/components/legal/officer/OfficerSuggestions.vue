@@ -50,7 +50,7 @@ const decided = (row) => (row.decided_by === null ? null : t('legal.officer.sugg
 /** `{ row, how }`: which one is being decided on, and whether it is taken up. */
 const deciding = ref(null);
 const isRisk = computed(() => deciding.value?.row.kind.code === 'risk');
-const people = useResource((signal) => legalWork.people(props.entity, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'general', entity: props.entity }, signal));
 watch(deciding, (now) => { if (now?.how === 'accept' && !isRisk.value && people.state.value === 'idle') people.load(); });
 watch(() => props.entity, () => people.clear());
 

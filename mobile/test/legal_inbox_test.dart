@@ -522,7 +522,7 @@ void main() {
       permissions: _mayOblige,
       entities: const [_first, _second],
       more: {
-        '$_recurring/people': {
+        '/legal/tasks/people': {
           'data': [
             {'id': 4, 'name': 'Example clerk'},
           ],
@@ -539,7 +539,7 @@ void main() {
 
     await page.tap('Add recurring work');
     await page.tap('Second Trading Company W.L.L.');
-    expect(_asked(page, '$_recurring/people'), {'entity': '2'});
+    expect(_asked(page, '/legal/tasks/people'), {'kind': 'general', 'entity': '2'});
 
     await page.enter('What is to be done', 'Read the gazette');
     await page.tap('Who does it');
@@ -579,7 +579,7 @@ void main() {
         }),
       ]),
       more: {
-        '$_recurring/people': {
+        '/legal/tasks/people': {
           'data': [
             {'id': 4, 'name': 'Example clerk'},
           ],

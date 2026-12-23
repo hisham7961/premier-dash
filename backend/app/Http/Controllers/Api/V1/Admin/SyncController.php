@@ -10,6 +10,7 @@ use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\CompletenessVerifier;
+use App\Domain\Sync\InvoiceLineRefresh;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncFailure;
 use App\Http\Controllers\Controller;
@@ -321,6 +322,8 @@ final class SyncController extends Controller
             // for this run only. Nothing is deleted and nothing is written to Odoo; a pass can be
             // put back with `odoo:mirror-repair`.
             'allow_large_removal' => ['sometimes', 'boolean'],
+            // The number that person was shown. A pass that would retire clearly more is refused again.
+            'at_most' => ['sometimes', 'integer', 'min:1', 'prohibited_unless:allow_large_removal,true'],
         ]);
 
         $mode = $data['mode'] ?? 'incremental';
@@ -398,6 +401,7 @@ final class SyncController extends Controller
             failedOnly: $failedOnly,
             syncRunId: $run->id,
             largeRemovalAuthorised: $allowLargeRemoval,
+            largeRemovalUpTo: isset($data['at_most']) ? (int) $data['at_most'] : null,
         );
 
         if (! $this->dispatched($cycle)) {
@@ -415,6 +419,7 @@ final class SyncController extends Controller
                 // about historical repairs asks for. It is in the audit trail and not only in the
                 // sync job, because the job says what happened and this says who asked for it.
                 'large_removal_authorised' => $allowLargeRemoval,
+                'at_most' => $data['at_most'] ?? null,
             ]);
         }
 
@@ -505,6 +510,17 @@ final class SyncController extends Controller
             'data' => ['queued' => true, 'run_id' => $run->id],
             'meta' => ['note' => 'Queued a read-only comparison of Odoo with the mirror. Odoo is only counted and read, never written.'],
         ], 202);
+    }
+
+    /** Whether the invoice lines are known well enough to count units, and what settles it if not. */
+    public function invoiceLines(Request $request): JsonResponse
+    {
+        $now = InvoiceLineRefresh::of($this->connection($request));
+
+        // The page is about the account. Its companies are for the person at the server.
+        unset($now['companies']);
+
+        return response()->json(['data' => $now]);
     }
 
     /**

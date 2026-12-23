@@ -192,6 +192,13 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
   final latest = '${meta['latest_end'] ?? ''}';
   String t(String key, [Json? args]) => strings('legal.adviser.engage.$key', args);
 
+  // What this reader may not see themselves is not theirs to open, and the server refuses it. It is
+  // left out of the lists, and said beneath them.
+  final beyond = {for (final one in listOf(meta['beyond_you'])) '$one'};
+  List<Choice> theirs(Object? all) => offered(strings, all, only: (key) => !beyond.contains(key));
+  String under(String hint, Object? all) =>
+      [hint, if (rowsOf(all).any((one) => beyond.contains(one['key']))) t('beyond')].join(' ');
+
   // The last answer is for one that this reader has never had to do with: known by name alone.
   const another = 'another';
   final known = <Choice>[
@@ -215,17 +222,20 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
     severalAsk(
       'areas',
       t('parts'),
-      offered(strings, choices['areas']),
-      hint: t('partsHint'),
+      theirs(choices['areas']),
+      hint: under(t('partsHint'), choices['areas']),
       required: true,
     ),
     severalAsk(
       'opens',
       t('kinds'),
-      offered(strings, choices['categories']),
-      hint: (answers['opens'] as List<Choice>? ?? const []).any((one) => one.$1 == 'accounting')
-          ? saidIn(strings, mapOf(meta['notes'])['accounts'])
-          : t('kindsHint'),
+      theirs(choices['categories']),
+      hint: under(
+        (answers['opens'] as List<Choice>? ?? const []).any((one) => one.$1 == 'accounting')
+            ? saidIn(strings, mapOf(meta['notes'])['accounts']) ?? ''
+            : t('kindsHint'),
+        choices['categories'],
+      ),
     ),
     FormAsk.day(
       'from',
@@ -242,7 +252,20 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
       from: dayIn(answers['from'] ?? meta['today'] ?? today()),
       to: dayIn(meta['latest_end']),
     ),
-    FormAsk.yes('copies', t('mayCopy'), hint: t('copiesHint')),
+    if (!beyond.contains('copies'))
+      FormAsk.yes('copies', t('mayCopy'), hint: t('copiesHint'))
+    else
+      FormAsk.own(
+        'copies',
+        t('mayCopy'),
+        (_, _, _) => SwitchListTile(
+          title: Text(t('mayCopy')),
+          subtitle: Text('${t('copiesHint')} ${t('noCopies')}'),
+          contentPadding: EdgeInsets.zero,
+          value: false,
+          onChanged: null,
+        ),
+      ),
   ];
 
   return FormSheet(
@@ -262,7 +285,10 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
             .map((one) => listOf(one['usual_areas']))
             .firstOrNull;
         if (usual != null) {
-          answers['areas'] = offered(strings, choices['areas'], only: usual.contains);
+          answers['areas'] = [
+            for (final one in theirs(choices['areas']))
+              if (usual.contains(one.$1)) one,
+          ];
         }
       }
       final (from, until) = (answers['from'] as String?, answers['until'] as String?);
@@ -345,13 +371,7 @@ Widget askReviewSheet(BuildContext page, Desk desk, Json engagement) {
                 (
                   '${row['id']}',
                   inLanguage(strings, row['title'], row['title_ar']) ?? '${row['id']}',
-                  together(strings, [
-                    if (row['period'] != null) '${row['period']}',
-                    if (row['from'] != null) formats.date('${row['from']}'),
-                    if (row['until'] != null) formats.date('${row['until']}'),
-                    if (row['version'] != null)
-                      strings('legal.adviser.version', {'version': '${row['version']}'}),
-                  ]),
+                  lineAbout(strings, formats, row),
                 ),
             ],
           ),

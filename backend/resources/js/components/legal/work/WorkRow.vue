@@ -14,7 +14,7 @@ import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { howFar, inOneLine, periodName, said } from '../../../lib/legalDuty.js';
-import { stepsFor } from '../../../lib/legalWork.js';
+import { noDeadlineOf, stepsFor } from '../../../lib/legalWork.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 
@@ -67,6 +67,7 @@ const law = computed(() => {
     return day && day !== on ? t('legal.inbox.lawSays', { date: formatDate(day, locale.value) }) : null;
 });
 
+const noDeadline = computed(() => noDeadlineOf(props.item));
 const steps = computed(() => stepsFor(props.item));
 const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
 </script>
@@ -83,6 +84,7 @@ const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
       <p v-if="item.blocked_reason" class="work__detail">{{ t('legal.inbox.stopped', { reason: asWritten(item.blocked_reason) }) }}</p>
       <OfficerMark v-if="item.from_the_officer" :trace="item.from_the_officer" />
       <p v-else-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+      <p v-if="noDeadline" class="work__line">{{ t(`legal.shared.noDeadline.${noDeadline}`) }}</p>
       <p v-if="record" class="work__line">
         <router-link :to="record" :aria-label="t('legal.inbox.stepOn', { step: t('legal.approval.openRecord'), what: title })">{{ t('legal.approval.openRecord') }}</router-link>
       </p>

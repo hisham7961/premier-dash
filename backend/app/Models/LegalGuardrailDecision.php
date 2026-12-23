@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Scopes\GuardrailScope;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -97,6 +98,31 @@ class LegalGuardrailDecision extends Model
     public function releases(): HasMany
     {
         return $this->hasMany(LegalGuardrailRelease::class)->orderBy('id');
+    }
+
+    /**
+     * How often each operation was decided on for one entity since a day, and with what result.
+     *
+     * @return array<string, array<string, int>> by operation, then by effect
+     */
+    public static function countedSince(int $legalEntityId, CarbonInterface $since): array
+    {
+        $counts = [];
+
+        $rows = self::query()
+            ->where('legal_entity_id', $legalEntityId)
+            ->where('decided_at', '>=', $since)
+            ->selectRaw('operation, effect, count(*) as n')
+            ->groupBy('operation', 'effect')
+            ->toBase()
+            ->get();
+
+        foreach ($rows as $row) {
+            $counts[(string) $row->operation] ??= array_fill_keys(self::EFFECTS, 0);
+            $counts[(string) $row->operation][(string) $row->effect] = (int) $row->n;
+        }
+
+        return $counts;
     }
 
     public function stoppedTheOperation(): bool

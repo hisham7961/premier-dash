@@ -140,21 +140,32 @@ final class DocumentReading
             array_values(array_filter($arabic ? $names : array_reverse($names))),
         );
 
-        $parties = LegalEntityFact::query()
-            ->where('legal_document_id', $document->id)
-            ->where('fact_key', LegalFactKey::DOCUMENT_PARTY)
-            ->orderBy('id')
-            ->get();
+        return [...$named, ...$this->partiesOf([(int) $document->id])];
+    }
 
-        foreach ($parties as $party) {
-            $name = trim((string) (((array) $party->value)['name'] ?? ''));
-
-            if ($name !== '') {
-                $named[] = ['kind' => 'counterparty', 'id' => (int) $party->id, 'name' => $name];
-            }
+    /**
+     * Each name read off these papers.
+     *
+     * @param  list<int>  $documents
+     * @return list<array{kind: string, id: int, name: string}>
+     */
+    public function partiesOf(array $documents): array
+    {
+        if ($documents === []) {
+            return [];
         }
 
-        return $named;
+        return LegalEntityFact::query()
+            ->whereIn('legal_document_id', $documents)
+            ->where('fact_key', LegalFactKey::DOCUMENT_PARTY)
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (LegalEntityFact $party): array => [
+                'kind' => 'counterparty', 'id' => (int) $party->id, 'name' => trim((string) (((array) $party->value)['name'] ?? '')),
+            ])
+            ->filter(static fn (array $one): bool => $one['name'] !== '')
+            ->values()
+            ->all();
     }
 
     /** @return array<string, mixed> */

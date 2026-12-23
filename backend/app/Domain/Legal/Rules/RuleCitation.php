@@ -66,7 +66,8 @@ final class RuleCitation
             'name_ar' => (string) ($source->source?->name_ar ?: $source->source?->name),
             'version' => (string) $source->version_label,
             'document' => $source->document_identifier,
-            'article' => $source->article_section,
+            // Where in the text to look, as whoever wrote the rule noted it. The text's own section is wider.
+            'article' => $source->pivot?->article_note ?? $source->article_section,
             'published_on' => $source->published_on?->toDateString(),
             'read_on' => $source->retrieved_at?->toDateString(),
             'to' => RecordPage::PAGES[LegalSource::class].$source->legal_source_id,

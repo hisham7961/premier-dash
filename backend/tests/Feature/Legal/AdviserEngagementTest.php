@@ -221,6 +221,12 @@ final class AdviserEngagementTest extends TestCase
         $this->callAs($manager, 'POST', $this->engagementsUrl(), $this->terms($adviser, ['areas' => ['obligations', 'tax']]))->assertUnprocessable()
             ->assertJsonPath('problems', ['more_than_you_hold:areas']);
 
+        // And the form is told, so that it offers none of them.
+        self::assertEqualsCanonicalizing(
+            ['tax', 'corporate', 'copies', ...array_keys(Engagement::CATEGORIES)],
+            $this->callAs($manager, 'GET', $this->engagementsUrl())->assertOk()->json('meta.beyond_you'),
+        );
+
         // Whoever does not reach the business cannot let anybody into it.
         $elsewhere = $this->person(self::RUNS_THE_ADVISERS, $this->harbour, $this->harbourBooks);
         $this->callAs($elsewhere, 'POST', $this->engagementsUrl(), $this->terms($adviser))->assertNotFound();

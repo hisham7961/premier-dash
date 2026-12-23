@@ -1175,8 +1175,8 @@ void main() {
   ) async {
     final page = await _open(tester, _theRecall, {
       '/legal/product-recalls/1': _recall(),
-      '/legal/choices/people': (Asked request) {
-        expect(request.query['company_id'], '1');
+      '/legal/tasks/people': (Asked request) {
+        expect((request.query['kind'], request.query['company']), ('recall_action', '1'));
 
         return {
           'data': [

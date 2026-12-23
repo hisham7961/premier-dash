@@ -77,7 +77,7 @@ return [
 
     'category_means' => [
         'accounting' => 'Turnover, expenses, tax and bank balances of every company of this entity. Left closed, those figures are withheld wherever they would stand.',
-        'payroll' => 'What people are paid.',
+        'payroll' => 'What people are paid. No page an adviser can open shows it today.',
         'owners' => 'Names, shares and identity numbers, and the original files, which can name anybody.',
         'privileged' => 'Papers and notes marked privileged. Left closed, nothing says that there are any.',
     ],

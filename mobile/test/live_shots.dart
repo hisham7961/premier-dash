@@ -12,7 +12,8 @@
 /// `SHOT_AS`       whose token of that file, `owner` unless said otherwise
 /// `SHOT_SCREENS`  names of `LegalModule`, comma separated; all of them unless said otherwise. One
 ///                 that starts with a slash is an address: `/legal/closing/3?view=tax`, or
-///                 `/reports?report=balance_sheet&range=last_quarter&companies=all`, or `/exports`
+///                 `/reports?report=balance_sheet&range=last_quarter&companies=all`, or `/exports`,
+///                 or an adviser's own: `/legal/portal/reviews?entity=1` with `SHOT_AS=adviser`
 /// `SHOT_ENTITY`   a name under `entities` in the tokens file; the one the app chooses otherwise
 /// `SHOT_CORNERS`  `ar-light,en-dark` and so on; all four unless said otherwise
 /// `SHOT_SCALE`    the reader's text size, 1 unless said otherwise
@@ -40,6 +41,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
+import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,10 +65,17 @@ Widget? _pageAt(Uri address, AuthController auth, FiltersController filters) {
     filters.setCompanies({for (final company in filters.available) company.id});
   }
   if (asked['range'] case final range?) filters.setPreset(range);
+  // An adviser from outside works for one entity at a time, and says which.
+  if (int.tryParse(asked['entity'] ?? '') case final entity?) workUnder(auth, filters, entity);
 
   return switch (address.path) {
     '/reports' => ReportsScreen(auth: auth, filters: filters, opening: asked['report']),
     '/exports' => ExportsScreen(auth: auth, filters: filters),
+    final path when path.startsWith('/legal/portal') => PortalScreen.pageAt(
+      path,
+      auth: auth,
+      filters: filters,
+    ),
     _ => legalRecord(address, auth, filters),
   };
 }

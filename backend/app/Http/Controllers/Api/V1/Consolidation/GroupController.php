@@ -66,8 +66,9 @@ final class GroupController extends ConsolidationController
     public function update(Request $request, ConsolidationGroup $group): JsonResponse
     {
         $asked = $request->validate(self::NAMES);
+        $problems = $this->desk->rename($group, self::reader($request), trim($asked['name']), $asked['name_ar'] ?? null);
 
-        return $this->answer($request, $this->desk->rename($group, self::reader($request), trim($asked['name']), $asked['name_ar'] ?? null));
+        return $problems === [] ? $this->answer($request, $group) : self::refused($problems);
     }
 
     public function addCompany(Request $request, ConsolidationGroup $group): JsonResponse
@@ -88,7 +89,9 @@ final class GroupController extends ConsolidationController
     /** Put away with everything in it. Nothing is deleted. */
     public function archive(Request $request, ConsolidationGroup $group): JsonResponse
     {
-        return $this->answer($request, $this->desk->archive($group, self::reader($request)));
+        $problems = $this->desk->archive($group, self::reader($request));
+
+        return $problems === [] ? $this->answer($request, $group) : self::refused($problems);
     }
 
     private function answer(Request $request, ConsolidationGroup $group, int $status = 200): JsonResponse

@@ -2,9 +2,10 @@
 /* Something has gone wrong or may: what, how bad, and who is on it. */
 import { computed, watch } from 'vue';
 import ActForm from '../ActForm.vue';
-import { risks as api } from '../../../api/endpoints.js';
+import { legalWork, risks as api } from '../../../api/endpoints.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useResource } from '../../../composables/useResource.js';
+import { calledApart } from '../../../lib/bilingual.js';
 import { placeOptions } from '../../../lib/legalPlaces.js';
 import { choices, EVIDENCE_KINDS, LIKELIHOODS, SEVERITIES, SOURCES, today } from '../../../lib/legalRisk.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -18,7 +19,7 @@ const auth = useAuthStore();
 const { entityId } = useLegalEntity();
 
 const places = useResource((signal) => api.places(signal));
-const people = useResource((signal) => api.people(entityId.value, signal));
+const people = useResource((signal) => legalWork.holders({ kind: 'risk_corrective_action', entity: entityId.value }, signal));
 
 watch(() => props.open, (open) => {
     if (!open) return;
@@ -34,7 +35,7 @@ const fields = computed(() => [
     { key: 'provenance', type: 'choice', label: t('legal.risk.form.source'), options: choices(SOURCES, t, 'legal.risk.source'), start: 'observed', required: true },
     { key: 'confidence', type: 'share', label: t('legal.risk.confidenceLabel'), hint: t('legal.risk.form.confidenceHint') },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.risk.place'), options: placeOptions(places.data.value?.data, locale.value) },
-    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.form.responsible'), options: (people.data.value?.data ?? []).map(({ id, name }) => ({ value: id, label: name })), placeholder: t('legal.risk.unassigned') },
+    { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.form.responsible'), options: (people.data.value?.data ?? []).map((person) => ({ value: person.id, label: calledApart(person) })), placeholder: t('legal.risk.unassigned') },
     { key: 'detected_on', type: 'date', label: t('legal.risk.form.detectedOn'), start: today(), required: true },
     { key: 'statutory_deadline', type: 'date', label: t('legal.risk.deadline'), hint: t('legal.risk.form.deadlineHint') },
     { key: 'penalty_basis', type: 'choice', label: t('legal.risk.form.amountKnown'), options: choices(['actual', 'confirmed', 'assumed'], t, 'legal.risk.penaltyBasis'), placeholder: t('legal.risk.form.noAmountYet'), hint: t('legal.risk.form.amountHint') },

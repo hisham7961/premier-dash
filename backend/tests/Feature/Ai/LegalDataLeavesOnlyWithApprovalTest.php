@@ -15,6 +15,9 @@ use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Models\AiModel;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityEstablishment;
+use App\Models\LegalEntityRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -107,6 +110,42 @@ final class LegalDataLeavesOnlyWithApprovalTest extends TestCase
         foreach (['الصقر', json_encode('الصقر')] as $written) {
             self::assertStringNotContainsString(trim($written, '"'), $this->wordsSentToTheModel());
         }
+    }
+
+    /** A public register opens on the number an authority gave and on the name of a branch, as it does on the company's own. */
+    #[Test]
+    public function the_numbers_and_the_branches_of_a_company_leave_as_references_too(): void
+    {
+        $this->anApprovedModel(Classification::CONFIDENTIAL, local: false);
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->sole();
+        LegalEntityEstablishment::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $entity->id, 'kind' => 'branch', 'name' => 'Invented Northern Branch']);
+
+        // The second is too short to be told apart from a count or a year, so nothing can stand in for it.
+        foreach (['commercial_licence' => 'XZ-LIC-0007', 'chamber_of_commerce' => '4417'] as $kind => $number) {
+            LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity->id, 'kind' => $kind, 'number' => $number, 'status' => 'active',
+            ]);
+        }
+
+        $answer = $this->askWith([['legal_standing' => []]]);
+        $sent = $this->wordsSentToTheModel();
+
+        self::assertNull($answer->failure);
+        self::assertTrue($answer->minimised);
+
+        foreach (['[[R1]]', '[[E1]]', 'too short to be given here'] as $told) {
+            self::assertStringContainsString($told, $sent);
+        }
+
+        foreach (['XZ-LIC-0007', '4417', 'Invented Northern Branch'] as $kept) {
+            self::assertStringNotContainsString($kept, $sent, $kept.' was sent to a provider outside');
+        }
+
+        // Kept with the answer by its record, so that the next turn does not send what this one repeated.
+        self::assertSame(
+            ['registration' => 'XZ-LIC-0007', 'establishment' => 'Invented Northern Branch'],
+            collect($answer->sources)->whereIn('kind', ['registration', 'establishment'])->pluck('label', 'kind')->all(),
+        );
     }
 
     #[Test]

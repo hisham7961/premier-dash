@@ -187,6 +187,8 @@ async function make() {
     overflow: auto;
     padding: 20px;
     white-space: pre-wrap;
+    /* A paper in both languages: each line runs the way it is written. */
+    unicode-bidi: plaintext;
     overflow-wrap: anywhere;
     font-size: 14.5px;
     line-height: 1.9;

@@ -418,7 +418,7 @@ Map<String, Object> recordOf({
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
     },
-    '$at/lifecycle/people': const {'data': <Json>[]},
+    '/legal/tasks/people': const {'data': <Json>[]},
     '$at/documents': const {'data': <Json>[]},
     '/legal/jurisdictions': {
       'data': [

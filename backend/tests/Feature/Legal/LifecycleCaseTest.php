@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
 
@@ -32,6 +33,7 @@ use Tests\TestCase;
  */
 final class LifecycleCaseTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RecordsALegalEntity;
     use RefreshDatabase;
 
@@ -290,7 +292,9 @@ final class LifecycleCaseTest extends TestCase
         $this->settle($case['stages'][0]['id'], ['outcome' => 'done'], $this->entity)->assertUnprocessable()->assertJsonPath('problems', ['the_registration_is_still_open:outcome']);
         $this->actingAs($this->clerk)->patchJson($this->entityUrl($this->entity, 'registrations/'.$tax->id), [
             'status' => 'deregistered', 'effective_to' => '2026-04-30', 'effective_on' => '2026-04-30',
-        ])->assertOk();
+        ])->assertAccepted();
+        $this->settle($case['stages'][0]['id'], ['outcome' => 'done'], $this->entity)->assertUnprocessable()->assertJsonPath('problems', ['the_registration_is_still_open:outcome']);
+        $this->agreeToTheRegistration();
         $this->settle($case['stages'][0]['id'], ['outcome' => 'done'], $this->entity)->assertUnprocessable()->assertJsonPath('problems', ['needs_a_paper:evidence_document_id']);
         $this->settle($case['stages'][0]['id'], ['outcome' => 'done', 'evidence_document_id' => $this->paperOf($this->entity)->id], $this->entity)->assertOk();
 
@@ -331,7 +335,8 @@ final class LifecycleCaseTest extends TestCase
 
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'registrations'), [
             'kind' => 'withholding', 'status' => 'active', 'number' => 'EX-WHT-1', 'jurisdiction_id' => $place->id, 'effective_from' => '2025-01-01',
-        ])->assertCreated();
+        ])->assertAccepted();
+        $this->agreeToTheRegistration();
 
         $stages = $this->lifecycle($this->entity)->json('data.cases.0.stages');
         $this->assertSame(

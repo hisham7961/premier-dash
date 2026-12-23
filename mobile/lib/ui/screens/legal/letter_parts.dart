@@ -8,6 +8,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/work.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
@@ -377,15 +378,24 @@ class LetterTasks extends LetterPart {
     final tasks = rowsOf(letter['tasks']);
     final mayGive = open.desk.mayOblige && !open.masked;
 
+    // They are all about this letter, so why it gives no day is said once.
+    final noDeadline = [
+      for (final task in tasks)
+        if (task['is_settled'] != true) ?noDeadlineOf(strings, task),
+    ].firstOrNull;
+
     return Panel(
       title: w(context, 'tasks.title'),
-      note: tasks.isEmpty ? w(context, 'tasks.none') : null,
+      note: tasks.isEmpty ? w(context, 'tasks.none') : noDeadline,
       rows: [for (final task in tasks) _task(context, strings, task, mayFinish: mayGive)],
       foot: mayGive && !isOver(letter)
           ? ActRow([
               // Who may be given it is asked when somebody is about to give it.
               RecordAct(w(context, 'tasks.add'), () async {
-                final people = await open.desk.papers.people(open.id);
+                final people = await open.desk.holders(
+                  'correspondence_action',
+                  company: letter['company_id'],
+                );
                 if (!context.mounted) return null;
 
                 return showSheet<Object>(

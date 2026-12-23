@@ -106,6 +106,7 @@ final class PrivilegedPaperGoesOutTest extends TestCase
         return $this->counsel ??= $this->staff([
             Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_VIEW_PRIVILEGED, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
             Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
         ]);
     }

@@ -104,7 +104,8 @@ class LegalTaxWorkingController extends Controller
             'again' => $again,
             'agrees' => ! in_array(false, array_column($again, 'agrees'), true),
             'rules' => PackVersions::behind(array_merge(...array_values(array_column($found['artifact']->rule_pack_versions, 'rule_version_ids')))),
-            'may_export' => $lacks === null,
+            // An engagement opens a working to be read, and no address that makes a file of it.
+            'may_export' => $lacks === null && ! $request->user()->isFromOutside(),
             'export_needs' => MissingPermission::field($lacks, $request->user()),
         ]]);
     }

@@ -18,7 +18,7 @@ globalThis.sessionStorage = {
 };
 
 const client = await import('./client.js');
-const { api, ApiError, setAdviceHandler, setReauthHandler, setRequestLocale, setUnauthenticatedHandler, setToken, getToken } = client;
+const { api, ApiError, setAdviceHandler, setForbiddenHandler, setReauthHandler, setRequestLocale, setUnauthenticatedHandler, setToken, getToken } = client;
 
 function respond(status, payload) {
     return {
@@ -154,6 +154,24 @@ test('what a policy said about an operation that went ahead reaches the shell, f
 
     assert.deepEqual(said, ['A breach is on record.', 'توجد مخالفة مسجَّلة.']);
     setAdviceHandler(() => {});
+});
+
+test('a refusal is heard of before the page is told, and being asked for the password is not one', async () => {
+    const order = [];
+    setForbiddenHandler(async ({ error }) => { order.push(`heard ${error}`); });
+    scriptFetch([
+        respond(403, { error: 'engagement_revoked' }),
+        respond(403, { error: 'engagement_ended' }),
+        respond(403, { error: 'reauth_required' }),
+        respond(404, { error: 'not_found' }),
+    ]);
+
+    for (const ask of [() => api.get('/legal/filings'), () => api.raw('/legal/portal/entities/1/documents/2/download'), () => api.post('/legal/tasks'), () => api.get('/legal/filings/9')]) {
+        await ask().catch(({ error }) => order.push(`told ${error}`));
+    }
+
+    assert.deepEqual(order, ['heard engagement_revoked', 'told engagement_revoked', 'heard engagement_ended', 'told engagement_ended', 'told reauth_required', 'told not_found']);
+    setForbiddenHandler(async () => {});
 });
 
 test('a request that failed says why in the language on screen, and never in a machine\u2019s words', async () => {

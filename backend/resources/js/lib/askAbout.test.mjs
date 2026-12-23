@@ -98,6 +98,10 @@ test('no question text is composed on the client', () => {
     }
 });
 
+test('a contract is asked about by its number alone', () => {
+    assert.deepEqual(askContext({ kind: 'agreement', id: 7, label: 'Supply agreement' }, filters), { kind: 'agreement', id: '7' });
+});
+
 test('a currency sitting on its default is left out rather than guessed', () => {
     const context = askContext({ kind: 'product', id: '1' }, { ...filters, currency: null });
 

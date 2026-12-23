@@ -23,7 +23,7 @@ List<Choice> worded(Iterable<Object?> keys, String Function(String key) words) =
   for (final key in keys) ('$key', words('$key'), null),
 ];
 
-/// People and places as a form offers them: by number, with their names.
+/// Places as a form offers them: by number, with their names.
 List<Choice> byNumber(Strings strings, Iterable<Json> rows) => [
   for (final row in rows) ('${row['id']}', isolated(nameOf(strings, row) ?? '${row['id']}'), null),
 ];

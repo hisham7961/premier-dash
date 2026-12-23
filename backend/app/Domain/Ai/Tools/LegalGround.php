@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -44,6 +45,29 @@ final class LegalGround
     ];
 
     /**
+     * One legal person, or several for a reader who may combine them.
+     *
+     * A page may show everybody's entities side by side, each in a row of its own. An answer is one
+     * text over everything that was read for it, so over several of them it is a group answer, and a
+     * scope that holds several without anybody having asked for a group is refused here by name. It is
+     * not narrowed to the first: that would answer about one and be read as an answer about all.
+     *
+     * Asked by every tool that reads whatever is in scope. One that reads the law, or one paper, puts
+     * nobody together.
+     *
+     * @throws ToolRefused
+     */
+    public static function oneOrTogether(): void
+    {
+        $scope = app(LegalEntityContext::class);
+        $reader = $scope->user();
+
+        if (count($scope->ids()) > 1 && $reader?->hasPermission(Permissions::REPORTS_VIEW_COMBINED) !== true) {
+            throw ToolRefused::severalEntities($reader);
+        }
+    }
+
+    /**
      * The legal entities this question is about, at most {@see self::MOST_ENTITIES} of them.
      *
      * @return Collection<int, LegalEntity>
@@ -52,6 +76,7 @@ final class LegalGround
      */
     public static function entities(): Collection
     {
+        self::oneOrTogether();
         $ids = app(LegalEntityContext::class)->ids();
 
         if ($ids === []) {
@@ -129,16 +154,20 @@ final class LegalGround
      * relied on. Anything between is a position with a part in it nobody can vouch for, and a reader
      * is told that instead of being shown the best of them.
      *
+     * A question about a period can rest on two versions of one rule, and the last day of it belongs to
+     * the later one alone. `$days` gives each a day of the period it was read for.
+     *
      * @param  iterable<LegalRuleVersion>  $versions
+     * @param  array<int, string>  $days  by the version's id, where it is not the day the answer is about
      * @return array{state: string, reason: string, said: array{en: string, ar: string}}
      */
-    public static function decide(iterable $versions, string $on, bool $evidenceComplete, ?RulesInForce $rules = null): array
+    public static function decide(iterable $versions, string $on, bool $evidenceComplete, ?RulesInForce $rules = null, array $days = []): array
     {
         $rules ??= app(RulesInForce::class);
         $verdicts = [];
 
         foreach ($versions as $version) {
-            $verdicts[] = GroundingGate::decide($version, self::sourcesOf($version), $evidenceComplete, $rules->governs($version, $on));
+            $verdicts[] = GroundingGate::decide($version, self::sourcesOf($version), $evidenceComplete, $rules->governs($version, $days[(int) $version->id] ?? $on));
         }
 
         if ($verdicts === []) {
@@ -161,14 +190,18 @@ final class LegalGround
      * The rule version behind an answer, with the others it also rests on under `also`.
      *
      * @param  iterable<LegalRuleVersion>  $versions
+     * @param  array<int, string>  $days  as for {@see self::decide()}
      * @return array<string, mixed>|null
      */
-    public static function sourceVersion(iterable $versions, string $on, ?RulesInForce $rules = null): ?array
+    public static function sourceVersion(iterable $versions, string $on, ?RulesInForce $rules = null, array $days = []): ?array
     {
         $rules ??= app(RulesInForce::class);
         $told = [];
 
         foreach ($versions as $version) {
+            $day = $days[(int) $version->id] ?? $on;
+            $governs = $rules->governs($version, $day);
+
             $told[(int) $version->id] ??= [
                 'rule' => (string) ($version->rule?->key ?? ''),
                 'title' => (string) ($version->rule?->title ?? ''),
@@ -178,9 +211,9 @@ final class LegalGround
                 'href' => RecordPage::of(RecordPage::PAGES[LegalRuleVersion::class].$version->id, null),
                 // The registry's own word for a version whose replacement is approved and starts later
                 // is `superseded`, and it is still the law until then.
-                'status' => $rules->governs($version, $on) ? 'in_force' : (string) $version->status,
+                'status' => $governs ? 'in_force' : (string) $version->status,
                 'in_force_from' => $version->effective_from?->toDateString(),
-                'in_force_to' => $version->effective_to?->toDateString(),
+                'in_force_to' => $governs ? $rules->governsUntil($version, $day) : $version->effective_to?->toDateString(),
                 'sources' => array_map(static fn (int $id): string => 'legal_source_version:'.$id, self::sourcesOf($version)),
             ];
         }
@@ -287,6 +320,7 @@ final class LegalGround
      * @param  array{en: string, ar: string}  $basis
      * @param  list<array{en: string, ar: string}>  $assumptions
      * @param  array{en: string, ar: string}|null  $missing
+     * @param  array<int, string>  $days  as for {@see self::decide()}
      */
     public static function disclosure(
         array $evidence,
@@ -298,10 +332,11 @@ final class LegalGround
         array $assumptions = [],
         ?array $missing = null,
         ?RulesInForce $rules = null,
+        array $days = [],
     ): LegalDisclosure {
         return new LegalDisclosure(
             evidence: $evidence,
-            sourceVersion: self::sourceVersion($versions, $lawAsOf, $rules),
+            sourceVersion: self::sourceVersion($versions, $lawAsOf, $rules, $days),
             assumptions: $assumptions,
             applicabilityBasis: $basis,
             freshness: ['law_as_of' => $lawAsOf, 'data_as_of' => $dataAsOf],
