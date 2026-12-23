@@ -446,7 +446,7 @@ final class RuleWords
             return self::say('cross_border_answer.'.$value);
         }
 
-        if ($field === 'most_held_from_abroad') {
+        if (in_array($field, ['most_held_from_abroad', 'left_out_percent'], true)) {
             return self::figure($value, 'percent');
         }
 
@@ -480,6 +480,7 @@ final class RuleWords
             'renewable' => self::say('renewable.'.$value),
             'division' => self::say('division.'.$value),
             'division_moment' => self::say('division_moment.'.$value),
+            'relief_method', 'credit_limit', 'income_counted', 'limited_for' => self::say($type.'.'.$value),
             'taxable_base' => ['en' => ucfirst(RateTerms::nameOf((string) $value)[0]), 'ar' => RateTerms::nameOf((string) $value)[1]],
             'tax_type' => RuleCitation::taxes()[$value] ?? self::same($value),
             'derived_key' => FigureName::ofTheLaw((string) $value) ?? self::same($value),

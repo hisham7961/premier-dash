@@ -127,6 +127,21 @@ final class CorporateTaxComputation
     }
 
     /**
+     * What becomes of the tax paid in other countries against one place's tax, read back off a working.
+     *
+     * The tax page lists the credits themselves beside the figures of the report, and both have to say the
+     * same of each.
+     */
+    public function abroad(TaxComputation $worked, ProfitTaxPlaces $places, Jurisdiction $place, LegalEntity $entity, Company|LegalEntity $book): CreditsAbroad
+    {
+        $charge = (string) self::keyIn($places, $place, self::CHARGE);
+
+        return ReliefAbroad::of(
+            $entity, $place, Book::of($book), $worked->from, $worked->to, $this->divisions->for($entity, $place, $worked->from, $worked->to), $places,
+        )->against($worked->figure($charge), $worked->base($charge), $worked->figure((string) self::keyIn($places, $place, self::TAXABLE_PROFIT)));
+    }
+
+    /**
      * One place's tax on the profit, by its own rules from the first line to the last.
      *
      * What somebody recorded for a place that taxes no profit still has to be shown, so the first
@@ -140,10 +155,13 @@ final class CorporateTaxComputation
     private function inPlace(Company|LegalEntity $book, LegalEntity $entity, Jurisdiction $place, string $from, string $to, string $currency, Metric $profit, ProfitTaxPlaces $places, ?array $elsewhere, ?SupposedRelief $supposing): array
     {
         $jurisdiction = (int) $place->id;
+        $recorded = PlaceFigures::standing($entity, Book::of($book), $from, $to);
+        $division = $this->divisions->for($entity, $place, $from, $to);
+        $relief = ReliefAbroad::of($entity, $place, Book::of($book), $from, $to, $division, $places, $recorded);
         [$opening, $counted, $before] = $this->beforeLosses(
-            $this->divisions->for($entity, $place, $from, $to), $places->shareOf($profit, $place), $profit, $place, $currency,
-            PlaceFigures::standing($entity, Book::of($book), $from, $to)->where('jurisdiction_id', $jurisdiction)->keyBy('measure')->all(),
-            $this->adjusting($entity, $book, $jurisdiction, $from, $to, $elsewhere),
+            $division, $places->shareOf($profit, $place), $profit, $place, $currency,
+            $recorded->where('jurisdiction_id', $jurisdiction)->keyBy('measure')->all(),
+            [...$relief->lines(), ...$this->adjusting($entity, $book, $jurisdiction, $from, $to, $elsewhere)],
         );
 
         $setOff = $this->setOff($entity, $jurisdiction, $from, $to, $before);
@@ -155,7 +173,7 @@ final class CorporateTaxComputation
         [$bands, $charge] = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
         [$credits, $claimed] = $this->credits->against(
             $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
-            $jurisdiction, $elsewhere,
+            $jurisdiction, $elsewhere, $relief->against($charge->amount ?? $taxable, $charge->base ?? $taxable, $taxable),
         );
 
         return [

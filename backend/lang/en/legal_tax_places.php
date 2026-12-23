@@ -43,6 +43,28 @@ return [
         'weighed' => ':measure (:weight of :parts)',
     ],
 
+    // What the approved rule of the place taxing the profit does about what another country taxed as well.
+    'relief' => [
+        'left_out' => 'What was earned in another country is left out of the profit taxed here.',
+        'left_out_in_part' => 'Of what was earned in another country, :percent% is left out of the profit taxed here.',
+        'losses_too' => 'A loss made there is left out as well.',
+        'losses_stay' => 'A loss made there still counts here.',
+        'credit' => 'Tax paid in another country comes off the tax here, all of it.',
+        'by' => ':says This is the approved rule :rule.',
+        'needed' => 'The approved rule :rule of :place needs the profit earned here.',
+        'credit_limited' => 'Tax paid in another country comes off the tax here, up to the tax here on the income from there.',
+        'measured' => [
+            'before_costs' => [
+                'each_country' => 'That income is counted before its costs, for each country by itself.',
+                'all_countries' => 'That income is counted before its costs, for all other countries together.',
+            ],
+            'after_costs' => [
+                'each_country' => 'That income is what was earned there after its costs, for each country by itself.',
+                'all_countries' => 'That income is what was earned after its costs, in all other countries together.',
+            ],
+        ],
+    ],
+
     // Why nothing says how much of the profit a place taxes.
     'no_rule' => [
         'abroad' => 'No approved rule says how much of the profit is taxed here.',

@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\DoubleTaxRelief;
 use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -126,13 +127,20 @@ final class RuleOutcome
      */
     public const PROFIT_DIVISION = 'profit_division';
 
+    /**
+     * What a place does about a profit that another country has taxed as well: it leaves the profit out,
+     * or it takes the tax paid there off its own. A treaty names the way, and a law says how it is
+     * worked out. Without an approved rule of this kind nothing here works it out.
+     */
+    public const DOUBLE_TAX_RELIEF = 'double_tax_relief';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
         self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
-        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE, self::PROFIT_DIVISION,
+        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE, self::PROFIT_DIVISION, self::DOUBLE_TAX_RELIEF,
     ];
 
     /**
@@ -272,7 +280,8 @@ final class RuleOutcome
      * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
      * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
      * `renewable` (one of `DutyEvent::RENEWABLE`), `division` and `division_moment` (one of
-     * `ProfitDivision`'s).
+     * `ProfitDivision`'s), `relief_method`, `credit_limit`, `income_counted` and `limited_for` (one of
+     * `DoubleTaxRelief`'s).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -545,6 +554,21 @@ final class RuleOutcome
             // divides a profit between its states. Left out, it is about the tax of the place itself.
             'for_its_parts' => ['boolean', false],
         ],
+
+        self::DOUBLE_TAX_RELIEF => [
+            'tax' => ['tax_type', true],
+            'relief_method' => ['relief_method', true],
+            // Of a profit earned in the other country, how much of it stays out of the profit taxed here.
+            'left_out_percent' => ['decimal', false],
+            // Whether a loss made there stays out as well. Laws differ, so a rule that does not say it
+            // settles nothing for a year with one.
+            'losses_too' => ['boolean', false],
+            'credit_limit' => ['credit_limit', false],
+            'income_counted' => ['income_counted', false],
+            'limited_for' => ['limited_for', false],
+            // Whether it also applies where a treaty names the other way. Left out, the two are not settled.
+            'over_a_treaty' => ['boolean', false],
+        ],
     ];
 
     /** What a register calls a form of company: `llc`, `free_zone_company`. */
@@ -650,6 +674,10 @@ final class RuleOutcome
             'renewable' => in_array($value, DutyEvent::RENEWABLE, true) ? [] : $wrong,
             'division' => in_array($value, ProfitDivision::WAYS, true) ? [] : $wrong,
             'division_moment' => in_array($value, ProfitDivision::MOMENTS, true) ? [] : $wrong,
+            'relief_method' => in_array($value, DoubleTaxRelief::METHODS, true) ? [] : $wrong,
+            'credit_limit' => in_array($value, DoubleTaxRelief::LIMITS, true) ? [] : $wrong,
+            'income_counted' => in_array($value, DoubleTaxRelief::INCOMES, true) ? [] : $wrong,
+            'limited_for' => in_array($value, DoubleTaxRelief::REACHES, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -783,6 +811,10 @@ final class RuleOutcome
 
         if ($kind === self::PROFIT_DIVISION) {
             $problems = array_merge($problems, ProfitDivision::problemsWith($outcome));
+        }
+
+        if ($kind === self::DOUBLE_TAX_RELIEF) {
+            $problems = array_merge($problems, DoubleTaxRelief::problemsWith($outcome));
         }
 
         if ($kind === self::RENEWAL_CYCLE) {

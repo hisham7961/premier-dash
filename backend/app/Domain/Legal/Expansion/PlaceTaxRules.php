@@ -45,7 +45,7 @@ final class PlaceTaxRules
     /** Two versions claim the day and nothing recorded says which replaced the other. */
     public const NOT_SETTLED = 'not_settled';
 
-    private const RELIEF_KINDS = [RuleOutcome::EXEMPTION, RuleOutcome::LOSS_RELIEF];
+    private const RELIEF_KINDS = [RuleOutcome::EXEMPTION, RuleOutcome::LOSS_RELIEF, RuleOutcome::DOUBLE_TAX_RELIEF];
 
     public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 

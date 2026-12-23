@@ -360,7 +360,9 @@ final readonly class TaxesByRule
             $charges = $line->key === $key || str_starts_with($line->key, $prefix.'band:');
             $divides = in_array($line->key, [$prefix.CorporateTaxComputation::ACCOUNTING_PROFIT, $prefix.CorporateTaxComputation::TAXED_HERE], true);
 
-            if ($line->ruleVersionId === null || (! $charges && ! $divides && ! str_starts_with($line->key, $prefix.'adjustment:'))) {
+            $adjusts = str_starts_with($line->key, $prefix.'adjustment:') || str_starts_with($line->key, $prefix.ReliefAbroad::LINE);
+
+            if ($line->ruleVersionId === null || (! $charges && ! $divides && ! $adjusts)) {
                 continue;
             }
 
