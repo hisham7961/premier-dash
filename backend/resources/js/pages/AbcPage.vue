@@ -204,7 +204,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                 </div>
 
                 <!-- The accessible equivalent, and the thing a printed export keeps. -->
-                <table class="ranked">
+                <div class="ranked__room" role="region" tabindex="0" :aria-label="t('abc.curveTitle')"><table class="ranked">
                     <caption class="sr-only">{{ t('abc.curveTitle') }}</caption>
                     <thead>
                         <tr>
@@ -240,7 +240,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                             <td colspan="2" />
                         </tr>
                     </tfoot>
-                </table>
+                </table></div>
             </UiCard>
 
             <UiCard :title="t('abc.boundaryTitle')" padded>
@@ -366,6 +366,11 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
     margin: 0.375rem 0 0;
     font-size: 0.75rem;
     color: var(--text-subtle);
+}
+
+/* Six columns are wider than a phone. */
+.ranked__room {
+    overflow-x: auto;
 }
 
 .ranked {

@@ -14258,6 +14258,7 @@ export default {
             jobRunning: 'Running',
             jobCompleted: 'Completed',
             jobFailed: 'Failed',
+            jobSkipped: 'Skipped',
             severityCritical: 'Critical',
             severityWarning: 'Warning',
             account: 'Odoo account',

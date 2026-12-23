@@ -134,6 +134,7 @@ onMounted(load);
                 <UiSelect
                     :model-value="query.date_basis ?? 'scheduled'"
                     :options="basisOptions"
+                    :aria-label="t('orders.date')"
                     @update:model-value="setFilter('date_basis', $event)"
                 />
                 <UiSwitch

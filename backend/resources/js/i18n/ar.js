@@ -14944,6 +14944,7 @@ export default {
             jobRunning: 'قيد التشغيل',
             jobCompleted: 'اكتمل',
             jobFailed: 'فشل',
+            jobSkipped: 'لم يُجرَ',
             severityCritical: 'حرج',
             severityWarning: 'تحذير',
             account: 'حساب أودو',
