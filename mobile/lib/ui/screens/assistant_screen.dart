@@ -361,6 +361,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
       return;
     }
+    if (!mounted) return;
 
     setState(() => _transcribing = true);
 
