@@ -182,6 +182,22 @@ final class EvidencePackageTest extends TestCase
         );
     }
 
+    /** That something is relied on and was opened belongs in the file. What it is does not, and a fingerprint would give it away. */
+    #[Test]
+    public function a_paper_of_a_company_they_do_not_hold_is_in_it_by_its_version_alone(): void
+    {
+        LegalDocument::query()->findOrFail($this->theFile())->attachment()->update(['company_ids' => json_encode([999999])]);
+        $files = $this->package();
+        [$relied, $opened] = [self::rowsOf($files, '04-evidence.csv')[0], self::rowsOf($files, '07-openings.csv')[0]];
+
+        self::assertSame(['•••', '1', ''], [$relied['Document'], $relied['Version'], $relied['Fingerprint of the file']]);
+        self::assertSame(['•••', '1', ''], [$opened['Document'], $opened['Version'], $opened['Fingerprint of the file handed over']]);
+
+        foreach (['Fixture policy', hash('sha256', self::FINGERPRINT)] as $told) {
+            self::assertStringNotContainsString($told, implode('', $files));
+        }
+    }
+
     #[Test]
     public function in_arabic_every_heading_is_arabic_and_an_empty_file_says_why(): void
     {

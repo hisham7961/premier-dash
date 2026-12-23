@@ -35,6 +35,7 @@ final class LegalBasis
         'legal_missing_documents' => ['en' => 'What is missing', 'ar' => 'ما ينقص'],
         'legal_law' => ['en' => 'The rules in force', 'ar' => 'القواعد السارية'],
         'legal_contract_review' => ['en' => 'Clauses found in the contract', 'ar' => 'البنود التي وُجدت في العقد'],
+        'legal_contract_draft' => ['en' => 'Drafts that can be begun', 'ar' => 'مسودات يمكن البدء بها'],
         'legal_expansion' => ['en' => 'What a market asks for', 'ar' => 'ما يطلبه السوق'],
         'legal_risks' => ['en' => 'Risks on the register', 'ar' => 'المخاطر المسجّلة'],
         'legal_remediation_proposals' => ['en' => 'Proposed next steps', 'ar' => 'خطوات مقترحة'],

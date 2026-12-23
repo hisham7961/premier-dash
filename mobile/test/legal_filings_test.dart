@@ -1171,6 +1171,84 @@ void main() {
       ]);
     });
 
+    testWidgets('each place that taxes the profit says its rule, its figures and what is missing', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        taxAdjustments({'places': placesOfAProfit, 'measures': taxMeasures}),
+        more: {
+          'POST $placeFiguresPath': (Asked _) => (
+            201,
+            {
+              'data': {'id': 6},
+            },
+          ),
+          'DELETE /legal/tax-place-figures/5': (204, <String, Object>{}),
+        },
+      );
+
+      _inOrder(page, [
+        'Where the profit is taxed',
+        'Example North',
+        'Under: Division (example)',
+        'divided by sales (1 of 2)',
+        'Sales',
+        '9,000.000',
+        'Out of 20,000.000 KWD in all places together',
+        'People employed',
+        'If there was nothing, record nought.',
+        'Example South',
+        'No approved rule says how the profit is divided.',
+      ]);
+
+      final asked = page.last(adjustmentsPath).query;
+      final of = {
+        'company_id': 1,
+        'period_from': asked['from'],
+        'period_to': asked['to'],
+        'jurisdiction_id': 21,
+      };
+      await page.tap('Correct it');
+      await page.enter('In Example North (KWD)', '10000');
+      await page.enter('Why', 'The first figure left out a month.');
+      await page.tap('Save');
+
+      expect(_sent(page), [
+        [
+          'POST $placeFiguresPath',
+          {
+            ...of,
+            'measure': 'sales',
+            'here': '10000',
+            'everywhere': '20000.000',
+            'basis': 'Orders delivered there',
+            'instead_of': 5,
+            'reason': 'The first figure left out a month.',
+          },
+        ],
+      ]);
+    });
+
+    testWidgets('the places of a profit are whole in Arabic and in large type', (tester) async {
+      final page = await open(
+        tester,
+        taxAdjustments({'places': placesOfAProfit, 'measures': taxMeasures}),
+        locale: 'ar',
+        textScale: 1.5,
+      );
+
+      _inOrder(page, [
+        'الشمال المثال',
+        'التقسيم (مثال)',
+        'المبيعات',
+        'الجنوب المثال',
+        'لا قاعدة معتمدة',
+      ]);
+      expect(page.driftingFigures(), isEmpty);
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
+    });
+
     testWidgets('are whole in Arabic and in large type', (tester) async {
       final page = await open(tester, taxAdjustments(), locale: 'ar', textScale: 1.5);
 

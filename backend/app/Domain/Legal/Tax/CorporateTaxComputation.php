@@ -49,6 +49,8 @@ final class CorporateTaxComputation
 
     public const BEFORE_LOSSES = 'profit_before_losses';
 
+    public const LOSSES = 'losses';
+
     public const TAXABLE_PROFIT = 'taxable_profit';
 
     public const CHARGE = 'tax_on_profit';
@@ -58,7 +60,7 @@ final class CorporateTaxComputation
     public const DUE = 'corporate_tax_due';
 
     /** The figures of it that something else may name. */
-    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
+    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXED_HERE, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
 
     public function __construct(
         private readonly TaxAdjustments $adjustments,
@@ -360,7 +362,7 @@ final class CorporateTaxComputation
     private function setOff(LegalEntity $entity, int $jurisdiction, string $from, string $to, Metric $before): TaxComputationLine
     {
         $line = static fn (Metric $amount, ?Metric $base = null, ?array $rule = null, ?string $how = null, ?string $howAr = null): TaxComputationLine => new TaxComputationLine(
-            'losses', TaxComputationLine::LINE, 'Losses of earlier periods', 'خسائر فترات سابقة',
+            self::LOSSES, TaxComputationLine::LINE, 'Losses of earlier periods', 'خسائر فترات سابقة',
             $amount, $base, null, $rule['rule_key'] ?? null, $rule['rule_version_id'] ?? null, $how, $howAr,
         );
         $result = $before->money()?->rounded();

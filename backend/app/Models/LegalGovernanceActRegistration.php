@@ -8,6 +8,7 @@ use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * What an authority did about a governance act — the world half, kept apart from the decision.
@@ -175,6 +176,12 @@ class LegalGovernanceActRegistration extends Model
     public function supersedes(): BelongsTo
     {
         return $this->belongsTo(self::class, 'supersedes_registration_id');
+    }
+
+    /** The later one that took this one's place, for as long as that one has not been taken back. */
+    public function replacement(): HasOne
+    {
+        return $this->hasOne(self::class, 'supersedes_registration_id')->whereNull('withdrawn_at');
     }
 
     public function approval(): BelongsTo

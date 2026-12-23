@@ -29,16 +29,21 @@ const trade = (over = {}) => ({ sales: sales(), stock: { withheld: null }, count
 
 const SAFETY = ['safety_assessment', 'safety_data_sheet', 'stability_report', 'challenge_test', 'clinical_evidence', 'hazard_and_warning_data', 'product_information_file'];
 
+const classed = (over = {}) => ({
+    id: 11, scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null, effective_from: null, effective_to: null,
+    standing: 'now', replaced_by_id: null, taken_back_because: null, recorded_at: null, ...over,
+});
+
 const file = (over = {}) => ({
     data: {
         id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', role: 'importer', market: KUWAIT,
-        status: status(), supports_selling: 'yes', restrictions: [], classification: { scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null },
+        status: status(), supports_selling: 'yes', restrictions: [], schemes_asked_for: [], classifications: [classed()],
         research: { state: 'researched', note: 'Read in the example register.', note_ar: 'قُرئ في السجل.', researched_at: '2026-12-01' },
         requirements: { researched: true, rows: [requirement()], outstanding: 0, ambiguous: [] },
         documents: [], parties: [], site_certification: { state: 'not_recorded', finding_text: 'No site.', finding_text_ar: 'لا موقع.', certificates: [] },
         formulation: null, label: { edition: null, languages: [], describes_the_current_formulation: null, reviewed_against: 0, findings: [], faces: [] },
         claims: [], safety: SAFETY.map((kind) => ({ kind, state: 'absent', document_id: null, reviewed_on: null, review_due_on: null, required_by: null, title: null, summary: null, reviewed_by: null, document: null })),
-        expiry: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' },
+        expiry: [], tasks: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' },
         trade: { ...traded(), sales: sales(), stock_withheld: null }, ...over,
     },
 });

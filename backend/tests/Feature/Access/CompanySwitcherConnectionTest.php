@@ -130,14 +130,35 @@ final class CompanySwitcherConnectionTest extends TestCase
 
     // ── What is not served ──────────────────────────────────────────────────────────────
 
-    /*
-     * These assert on the company rows rather than on the whole response body, deliberately.
-     * `/auth/me` also carries a `data_source.connections` list which names every connected
-     * account to every reader, whatever they hold — written long before this change, outside
-     * `CompanySummaryResource`, and reported rather than altered here. Asserting on the whole
-     * body would make these tests fail for that reason instead of this one, and asserting on
-     * the rows is what says the thing this change is responsible for.
+    /**
+     * `/auth/me` also says where the figures come from, account by account, and used to name every
+     * account there is to whoever was signed in. The badge beside it speaks of the same accounts: one
+     * that shows demonstration data makes nobody else's figures invented.
      */
+    #[Test]
+    public function where_the_figures_come_from_names_no_account_they_hold_nothing_in(): void
+    {
+        config(['premier.demo_mode' => false]);
+        $this->alpha->forceFill(['provider' => 'json2'])->save();
+        $everybody = [
+            'one account' => [[Permissions::SALES_VIEW], [$this->alphaFirst->id], ['Test'], false],
+            'the other' => [[Permissions::SALES_VIEW], [$this->betaFirst->id], ['Second account'], true],
+            'both' => [[Permissions::SALES_VIEW], [$this->alphaFirst->id, $this->betaFirst->id], ['Test', 'Second account'], true],
+            'neither' => [[Permissions::SALES_VIEW], [], [], false],
+            // Whoever looks after the accounts has them all on one page anyway.
+            'neither, and looks after them' => [[Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_ODOO], [], ['Test', 'Second account'], true],
+        ];
+
+        foreach ($everybody as $who => [$permissions, $companies, $named, $demo]) {
+            $told = $this->actingAs($this->userWith($permissions, $companies))->getJson('/api/v1/auth/me')->assertOk();
+
+            self::assertSame([$named, $demo], [array_column($told->json('data_source.connections'), 'name'), $told->json('demo_mode')], $who);
+
+            foreach (array_diff(['Test', 'Second account'], $named) as $other) {
+                self::assertStringNotContainsString('"'.$other.'"', (string) $told->getContent(), "{$who} is told of {$other}");
+            }
+        }
+    }
 
     #[Test]
     public function a_reader_with_one_account_is_never_told_the_other_exists(): void

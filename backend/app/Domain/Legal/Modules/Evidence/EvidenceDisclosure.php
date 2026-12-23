@@ -13,7 +13,9 @@ use App\Models\User;
  * A document cited as proof, as one reader may see it.
  *
  * The words come from the document register's own rule, so a contract named in the evidence of a
- * requirement is no more readable than the same contract in the filing cabinet.
+ * requirement is no more readable than the same contract in the filing cabinet. That something rests on
+ * a paper is said to everybody who may read of it, also where the paper belongs to a company they do
+ * not reach: a conclusion that looked as if it rested on nothing would be a false one.
  */
 final readonly class EvidenceDisclosure
 {
@@ -39,7 +41,7 @@ final readonly class EvidenceDisclosure
             'title_ar' => $words ? (string) $document->title_ar : DocumentDisclosure::MASK,
             'withheld' => ! $words,
             'version' => (int) $document->version,
-            'expires_on' => $document->expires_on?->toDateString(),
+            'expires_on' => $this->documents->reaches($document) ? $document->expires_on?->toDateString() : null,
             'is_current' => $document->state === LegalDocument::ACTIVE,
             'bytes_available' => ! $document->bytesAreGone(),
         ];
@@ -56,7 +58,8 @@ final readonly class EvidenceDisclosure
             'id' => (int) $row->id,
             'document' => $this->document($row->document),
             'version' => (int) $row->document_version,
-            'sha256' => $row->document_sha256,
+            // Somebody with a file in hand could tell by it that this is the paper, so it is given with the paper only.
+            'sha256' => $row->document !== null && $this->documents->reaches($row->document) ? $row->document_sha256 : null,
             'replaced_since' => $row->document !== null && $row->document->state !== LegalDocument::ACTIVE,
             'note' => $row->note,
             'linked_at' => $row->linked_at?->toIso8601String(),

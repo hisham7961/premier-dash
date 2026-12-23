@@ -59,7 +59,10 @@ One engaged for duties but not risks still sees that a confirmed critical risk e
 What is kept (answers, files, reviews, exports, links) closes with the access that opened it; a review kept before this stays closed until a new one is asked for. Besides the answerer three named classes write to a model (a change explained, a rule drafted, a model verified). An estimate written as a fact is named in the answer. A real model was never run: it needs an authorisation, a budget and a provider.
 
 ## Files
-With a scanner connected a file opens for nobody until it was scanned, and a person decides about one with a finding; without one every screen says that nothing was scanned. Files the platform makes are sealed on disk (`php artisan premier:seal-files` seals those from before).
+With a scanner connected a file opens for nobody until it was scanned, and a person decides about one with a finding; without one every screen says that nothing was scanned. Files the platform makes are sealed on disk (`php artisan premier:seal-files` seals those from before). The scanner is off as shipped and takes 3 to 4 GB of memory more (RUNBOOK §10). Reading scans and photographs is on wherever its programs are, and the image brings them (`TEXT_RECOGNITION=false` turns it off); `php artisan premier:read-scans` reads what was filed before. On invented pages it read 97 to 99 words in 100 and most figures; a wrong figure happens, so everything it reads is a proposal. Arabic figures written ٠ to ٩ are never given, and the file says so. A picture of a law is never taken for its text.
+
+## A budget for legal costs
+What was spent stays unknown until accounts of the books are given to "Legal and compliance costs" at `/admin/accounts` (web only). Setting the budget takes `targets.manage`.
 
 ## Planned cash, purchases, simulations
 Deciding asks for the password again; a plan waits in the list of approvals once entered; a second person only where Legal, Settings asks. "Sells most" is the rank by confirmed orders of 365 days, without amounts, 50 of each list. What the home country charges on a branch abroad, and sales between companies of the group, are not worked out by the simulator, and the page says so.
@@ -68,7 +71,7 @@ Deciding asks for the password again; a plan waits in the list of approvals once
 The benchmark page (it starts paid runs), reading invoice lines again and allowing a removal, setting up filing (forms, layouts, taxonomies, connections with their keys).
 
 ## From outside, before some of it can be used
-A professional register to check licences, a mail service for invitations and notices, a qualified person on what is privileged in each country, a qualified reviewer for references of real law, a run of a real model, an authority's own test service, a scanner and text recognition switched on (both are part of the installation, off as shipped).
+A professional register to check licences, a mail service for invitations and notices, a qualified person on what is privileged in each country, a qualified reviewer for references of real law, a run of a real model, an authority's own test service, the scanner for files switched on (it is part of the installation, off as shipped).
 
 ## Behaves differently after the upgrade
 Keeping an earlier tax working again makes a second record. Product and brand lists of the sales overview convert or withhold mixed units like their total. Guardrails advise by default instead of only watching. A rule needs a compared text before it goes in force. The settings of the second factor on the web work and new recovery codes ask for it (`reports/fixrec.md`).

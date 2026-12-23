@@ -224,6 +224,7 @@ class _Source {
               child: SelectableText(url, style: _text.bodySmall),
             ),
         ],
+        if (picturesIn(strings, text) case final missing?) _quiet(missing),
         if (text['original_text'] == null)
           if (text['evidence_reference'] case final String where)
             Text(isolated(where), style: _text.bodySmall),
@@ -324,6 +325,7 @@ class _Source {
               parts: beside,
               load: () async => {
                 'words': words,
+                'picture_pages': text['picture_pages'],
                 if (text['confidence'] case final sure?)
                   'note': _w('readBySoSure', {'sure': isolated('${sureness(sure)}%')}),
               },

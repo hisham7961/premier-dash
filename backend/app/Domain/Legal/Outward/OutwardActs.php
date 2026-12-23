@@ -254,7 +254,8 @@ final class OutwardActs
         $paper = LegalDocument::query()->whereKey($id)->where('legal_entity_id', '=', $entityId)->with('attachment')->first();
 
         return $paper !== null && $paper->attachment?->sha256 !== null && ! $paper->bytesAreGone()
-            && $paper->state !== LegalDocument::RETIRED
+            // What is signed is the contract itself. Its draft says "draft" on every page.
+            && $paper->state !== LegalDocument::RETIRED && ! $paper->isADraft()
             && $paper->attachment->stillReadableBy($this->companies->grantedIds()) ? $paper : null;
     }
 

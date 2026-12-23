@@ -116,6 +116,7 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
 | `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity, the day and the legal form the center is narrowed to (see below). |
 | `useLegalList(loader, names, follows, more?)` | A list whose filters live in the address. `{ several: true }` lets it be read over every company at once (see below), and `{ under: 'permit' }` keeps its filters apart from those of the other lists on its page. |
+| `useUnsaved(isUnsaved)` | For a page somebody writes on: following a link and closing the window ask first while `isUnsaved()` says there is something to lose. What comes back asks the same for a button that leaves the form. |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into

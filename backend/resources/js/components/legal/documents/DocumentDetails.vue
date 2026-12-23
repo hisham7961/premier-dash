@@ -61,7 +61,7 @@ async function save() {
 <template>
   <PageSection :title="t('legal.document.details')">
     <template #actions>
-      <UiButton v-if="mayFile && !document.masked" size="sm" variant="ghost" @click="open">{{ t('legal.document.edit') }}</UiButton>
+      <UiButton v-if="mayFile && !document.masked && !document.drafted_as" size="sm" variant="ghost" @click="open">{{ t('legal.document.edit') }}</UiButton>
     </template>
     <FactList :facts="facts" />
     <UiButton

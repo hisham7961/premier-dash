@@ -118,6 +118,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCalendarController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalChoiceController;
+use App\Http\Controllers\Api\V1\Legal\LegalContractTextController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
@@ -1412,6 +1413,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('document-vocabulary');
                 Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
                     ->name('correspondence-vocabulary');
+                // Kinds of contract, the headings one usually has and the places that fill themselves.
+                Route::get('contract-words', [LegalContractTextController::class, 'vocabulary'])->name('contract-words');
 
                 // Every document the reader reaches, across entities. The register of one entity is
                 // under that entity, and this is where somebody looks who does not know which.
@@ -1857,6 +1860,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('correspondence')->whereNumber('version')
                         ->name('correspondence.drafts.show');
 
+                    // Templates of contracts and the drafts made from them. What a draft says costs
+                    // `legal.view_sensitive_parties` besides, because it names the other side.
+                    Route::prefix('{entity}/contract-texts')->name('contract-texts.')->whereNumber(['entity', 'text', 'version'])->group(function (): void {
+                        Route::get('/', [LegalContractTextController::class, 'index'])->name('index');
+                        Route::get('{text}', [LegalContractTextController::class, 'show'])->name('show');
+                        Route::get('{text}/versions/{version}', [LegalContractTextController::class, 'version'])->name('versions.show');
+                    });
+
                     /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
                     |
@@ -2094,6 +2105,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('correspondence')->middleware('guardrail:draft.finalise,correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
+                        });
+
+                    // Writing a contract. There is no `send` and no `sign`: approved words are taken outside
+                    // by a person, and the contract that comes back signed is a paper of its own.
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/contract-texts')->name('contract-texts.')->whereNumber(['entity', 'text'])
+                        ->group(function (): void {
+                            Route::post('/', [LegalContractTextController::class, 'store'])->name('store');
+                            Route::post('{text}/versions', [LegalContractTextController::class, 'save'])->name('versions.store');
+                            Route::post('{text}/places', [LegalContractTextController::class, 'fill'])->name('places');
+                            Route::post('{text}/wording', [LegalContractTextController::class, 'word'])->name('wording');
+                            Route::post('{text}/wording-accepted', [LegalContractTextController::class, 'takeOver'])->name('wording-accepted');
+                            Route::post('{text}/paper', [LegalContractTextController::class, 'paper'])->name('paper');
+                            Route::post('{text}/approval-request', [LegalContractTextController::class, 'requestApproval'])->name('approval-request');
+                            Route::post('{text}/ending', [LegalContractTextController::class, 'end'])->name('ending');
                         });
 
                     // Work given out about a letter goes on the shared board, so it costs what every
@@ -4057,7 +4083,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('product-recalls/{recall}', [LegalProductRecallController::class, 'show'])->whereNumber('recall')->name('product-recalls.show');
 
                 Route::middleware('permission:legal.manage_documents')
-                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held'])
+                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held', 'class'])
                     ->group(function (): void {
                         Route::post('products/{product}/files', [LegalProductFileController::class, 'store'])->name('products.files.store');
                         Route::post('products/{product}/formulations', [LegalProductController::class, 'storeFormulation'])->name('products.formulations.store');
@@ -4071,6 +4097,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                         Route::prefix('product-files/{profile}')->name('product-files.')->group(function (): void {
                             Route::patch('/', [LegalProductFileController::class, 'update'])->name('update');
+                            Route::post('classifications', [LegalProductFileController::class, 'storeClass'])->name('classifications.store');
+                            Route::patch('classifications/{class}', [LegalProductFileController::class, 'endClass'])->name('classifications.end');
                             Route::post('documents', [LegalProductFileController::class, 'storeDocument'])->name('documents.store');
                             Route::patch('documents/{record}', [LegalProductFileController::class, 'updateDocument'])->name('documents.update');
                             Route::post('parties', [LegalProductFileController::class, 'storeParty'])->name('parties.store');
@@ -4092,7 +4120,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 Route::middleware('permission:legal.manage_obligations')
-                    ->whereNumber(['event', 'recall', 'text'])
+                    ->whereNumber(['event', 'recall', 'text', 'profile'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
                         Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
@@ -4101,6 +4129,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
                                 Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
                             });
+
+                        Route::post('product-files/{profile}/tasks', [LegalProductFileController::class, 'storeTask'])->name('product-files.tasks.store');
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {
@@ -4180,6 +4210,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // costs its own `finance` permission, which the answer says part by part.
                 Route::get('entities/{entity}/dealings', [LegalDealingController::class, 'index'])->whereNumber('entity')->name('entities.dealings.index');
                 Route::get('entities/{entity}/dealings/records', [LegalDealingController::class, 'records'])->whereNumber('entity')->name('entities.dealings.records');
+                Route::get('entities/{entity}/dealings/traded', [LegalDealingController::class, 'traded'])->whereNumber('entity')->name('entities.dealings.traded');
 
                 Route::prefix('entities/{entity}/related-parties')->name('entities.related-parties.')
                     ->whereNumber(['entity', 'party', 'fact', 'link'])
@@ -4371,6 +4402,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::middleware(['permission:admin.manage_users', 'two_factor'])
                     ->prefix('users')->name('users.')->group(function (): void {
                         Route::get('/', [UserAdminController::class, 'index'])->name('index');
+
+                        // Who may say yes to what waits for a second person, for whoever hands that out.
+                        Route::get('who-decides', [UserAdminController::class, 'whoDecides'])->name('who-decides');
 
                         // §28's effective-permission preview. A read, so no `reauth`: an
                         // administrator checking what somebody can see should not pay a password

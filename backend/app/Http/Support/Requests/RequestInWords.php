@@ -43,6 +43,7 @@ final readonly class RequestInWords
         ApprovalOperation::WORKFLOW_STEP_APPROVE => AboutARecord::class,
         ApprovalOperation::PRODUCT_CLAIM_DECIDE => AboutARecord::class,
         ApprovalOperation::RECALL_TEXT_APPROVE => AboutARecord::class,
+        ApprovalOperation::CONTRACT_TEXT_APPROVE => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_ACT_RECORD => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_ACT_WITHDRAW => AboutARecord::class,
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => AboutARecord::class,

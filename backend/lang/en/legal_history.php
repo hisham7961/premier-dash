@@ -43,6 +43,7 @@ return [
 
     'paper' => [
         'superseded' => 'Replaced by a later version',
+        'draft' => 'Draft, not signed',
         'retired' => 'Taken out of use',
     ],
 

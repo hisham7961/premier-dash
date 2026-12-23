@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\MissingPermission;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
@@ -72,7 +71,6 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
     public function __construct(
         private ReadableBooks $books,
         private TaxesOwed $taxes,
-        private CompanyContext $companies,
     ) {}
 
     /** The permission somebody lacks for one, or null where they may have it. */
@@ -291,7 +289,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             ->orderBy('classification')->orderBy('id')
             ->get();
         // A paper that arrived under a company this reader does not reach is not theirs to hand on.
-        $reached = $filed->filter(fn (LegalDocument $document): bool => $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds()));
+        $reached = $filed->filter($words->reaches(...));
         $given = $reached->whereNull('privileged_at');
         $left = $filed->count() - $given->count();
 

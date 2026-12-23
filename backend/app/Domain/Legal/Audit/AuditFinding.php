@@ -12,7 +12,8 @@ use App\Domain\Money\CurrencyPrecision;
  * > *"Each finding must record its type, scope, evidence, methodology, confidence, affected periods
  * > and remediation."*
  *
- * All seven, in one object, constructed nowhere but {@see HistoricalAudit}. The reason this is a
+ * All seven, in one object, constructed nowhere but in {@see HistoricalAudit} and the checks it hands a
+ * period to ({@see PeriodCheck}). The reason this is a
  * class rather than an array is that an array is seven optional keys: the first finding written in a
  * hurry carries five of them, the payload grows a null, and a reader cannot tell a finding with no
  * remediation from a finding whose remediation nobody wrote. Here the constructor will not accept

@@ -91,6 +91,7 @@ final class FilingSheet
                 (string) ($line->isFilled() ? ($arabic ? $line->basisAr : $line->basis) : ($arabic ? $line->whyAr : $line->why)),
             ], $content->lines),
             'notes' => [
+                // Where it is published, which is an address and no day.
                 $arabic
                     ? 'النموذج: '.$form->named()['ar'].'، كما وُصف هنا من '.$form->published_at
                     : 'Form: '.$form->named()['en'].', as described here from '.$form->published_at,
