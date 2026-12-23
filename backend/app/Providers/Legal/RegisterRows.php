@@ -10,6 +10,7 @@ use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\LicenceRenewals;
+use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Status\StatusReport;
@@ -133,7 +134,7 @@ final readonly class RegisterRows implements LegalReports
             ...self::whose($entity),
             ...self::both('place', self::placeNamed($duty['jurisdiction'])),
             ...self::both('duty', $duty['title']),
-            'period' => $duty['period_key'],
+            ...self::both('period', $duty['period_key'] === ObligationPeriod::ONCE ? self::say('once') : ['en' => $duty['period_key'], 'ar' => $duty['period_key']]),
             'due' => $duty['due_on'],
             ...self::both('status', $duty['label']),
             ...self::both('because', $duty['because']),

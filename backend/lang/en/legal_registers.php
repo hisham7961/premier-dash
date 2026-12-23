@@ -13,6 +13,7 @@ return [
         'legal_cases' => 'No case is open.',
         'legal_rules' => 'No open duty of these companies rests on a rule.',
     ],
+    'once' => 'One time only',
     'no_proof' => 'Nothing accepted yet',
     'version' => 'Version :version',
     'filing' => 'A filing',
