@@ -585,8 +585,8 @@ aside, has it, beside the scanner's version and how new its definitions are. Des
   with a reason and their password. There is no third way: where the finding was a mistake, the paper is sent
   again after the definitions have been brought up to date. A destroyed file can still be in backups from
   before, encrypted, until newer ones take their place.
-- A file that is read once and never kept, such as a list that is imported, is looked at before it is read
-  and refused where the scanner does not answer.
+- A file that is read once and not kept as a file, such as a list that is imported or the schema of a form,
+  is looked at before it is read and refused where the scanner does not answer.
 
 **When it does not answer**, nothing counts as clean. New files wait, and at the second round without an
 answer whoever decides about files is told. `compose ps clamav` and `compose logs --tail=50 clamav` say why,

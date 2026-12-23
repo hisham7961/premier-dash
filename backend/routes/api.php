@@ -3927,7 +3927,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{layout}/approval', [FilingLayoutController::class, 'requestApproval'])
                             ->whereNumber('layout')->name('approval.request');
                         Route::post('{layout}/files', [FilingLayoutController::class, 'upload'])
-                            ->whereNumber('layout')->name('files.store');
+                            ->middleware('scanned')->whereNumber('layout')->name('files.store');
                         Route::delete('{layout}/files/{schema}', [FilingLayoutController::class, 'removeUpload'])
                             ->whereNumber('layout')->whereNumber('schema')->name('files.destroy');
                     });
@@ -3952,7 +3952,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{taxonomy}/approval', [FilingTaxonomyController::class, 'requestApproval'])
                             ->whereNumber('taxonomy')->name('approval.request');
                         Route::post('{taxonomy}/parts', [FilingTaxonomyController::class, 'upload'])
-                            ->whereNumber('taxonomy')->name('parts.store');
+                            ->middleware('scanned')->whereNumber('taxonomy')->name('parts.store');
                         Route::delete('{taxonomy}/parts/{part}', [FilingTaxonomyController::class, 'removeUpload'])
                             ->whereNumber('taxonomy')->whereNumber('part')->name('parts.destroy');
                         Route::put('{taxonomy}/mappings', [FilingTaxonomyController::class, 'map'])

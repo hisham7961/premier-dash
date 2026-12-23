@@ -18,9 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Has the files of a request looked at for malware before anything reads them.
  *
- * On the routes that read a file once and keep none of it: a set of books, a list, a file of records, a
- * spoken question. A file that is kept can be held until the scanner answers. Here there is nothing to
- * hold, so no answer is a refusal like a finding, and either way nothing was read.
+ * On the routes that read a file once and do not keep it as a file: a set of books, a list, a file of
+ * records, the schema of a form, a spoken question. A file that is kept can be held until the scanner
+ * answers. Here there is nothing to hold, so no answer is a refusal like a finding, and either way nothing
+ * was read.
  */
 final readonly class ScanUploads
 {
