@@ -11,6 +11,7 @@ import 'package:premier_dashboard/data/file_source.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
+import 'legal_advice.dart' show en, room;
 import 'legal_papers.dart';
 import 'legal_screen.dart';
 
@@ -795,6 +796,68 @@ void main() {
       ]),
     );
     expect(listed.lines.where((line) => line == 'Privileged'), hasLength(1));
+  });
+
+  testWidgets('a copy with words taken out says so, and what it was made from', (tester) async {
+    Json madeFrom(Json? source, {String? reason}) => paper({
+      'title': 'Lease, redacted copy',
+      'redacted_from': {
+        'document': source,
+        'passages': 2,
+        'places': 3,
+        'kinds': [
+          {'key': 'person', 'count': 1, 'name': 'A person', 'name_ar': 'شخص'},
+          {'key': 'amount', 'count': 1, 'name': 'An amount', 'name_ar': 'مبلغ'},
+        ],
+        'reason': reason,
+      },
+    });
+    var page = await _paper(
+      tester,
+      madeFrom({'id': 6, 'title': 'Lease of the shop'}, reason: 'The rent is not theirs to know'),
+      more: {'$_list/6': 404},
+    );
+
+    expect(page.says('3 places taken out: A person and An amount'), isTrue);
+    expect(page.says('Why: The rent is not theirs to know'), isTrue);
+    await page.tap('Made from Lease of the shop');
+    expect(page.asked.any((one) => one.path == '$_list/6'), isTrue);
+
+    // Whoever may not know of the original is told that there is one, and not which.
+    page = await _paper(tester, madeFrom(null));
+    expect(page.says('Made from a document you cannot open'), isTrue);
+    expect((await _paper(tester, paper())).says(en('legal.redaction.title')), isFalse);
+  });
+
+  testWidgets('a paper names the copies made of it, and the rooms it is in to who keeps them', (
+    tester,
+  ) async {
+    const rooms = '/legal/entities/1/data-rooms';
+    final shared = paper({
+      'redacted_copies': [
+        {'id': 8, 'title': 'Trade licence, redacted copy', 'made_at': '2026-12-20T09:00:00Z'},
+      ],
+    });
+
+    final page = await _paper(
+      tester,
+      shared,
+      permissions: [..._everything, 'legal.manage_advisors'],
+      more: {
+        rooms: {
+          'data': const <Json>[],
+          'meta': {...room()['meta'] as Json, 'total': 0, 'current_page': 1, 'last_page': 1},
+        },
+      },
+    );
+    await page.tap(en('legal.redaction.copies'));
+    expect(page.says('Trade licence, redacted copy'), isTrue);
+    expect(page.says('Made on 20 Dec 2026'), isTrue);
+
+    await page.tap(en('legal.room.withThis'));
+    expect(page.last(rooms).query['document'], '1');
+
+    expect((await _paper(tester, shared)).says(en('legal.room.withThis')), isFalse);
   });
 
   testWidgets('a paper of another entity is not here, and one of a company since lost says which', (

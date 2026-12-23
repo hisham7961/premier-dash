@@ -18,6 +18,7 @@ import 'document_acts.dart';
 import 'document_file.dart';
 import 'document_part.dart';
 import 'document_readings.dart';
+import 'legal_links.dart';
 import 'letter_screen.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
@@ -98,6 +99,7 @@ class _Paper extends PaperPart {
       _links(),
       FoldedParts([
         if (listOf(paper['version_chain']).length > 1) onFile.versions(),
+        if (listOf(paper['redacted_copies']).isNotEmpty) onFile.redactedCopies(),
         onFile.keeping(),
         onFile.about(),
         if (listOf(paper['access_history']).isNotEmpty) onFile.history(),
@@ -166,6 +168,7 @@ class _Paper extends PaperPart {
                   ),
                 ),
         ),
+      if (mapOrNull(paper['redacted_from']) case final source?) _redacted(source),
       if (file != null && file!['readable'] != true)
         NoteBox(
           tone: fileTone('$state'),
@@ -175,6 +178,31 @@ class _Paper extends PaperPart {
       for (final warning in listOf(file?['warnings']))
         NoteBox(tone: Urgency.warning, title: w('file.instructions'), lines: ['$warning']),
     ];
+  }
+
+  /// Words of the paper this one was made from are not in it, and nothing else here would say so.
+  Widget _redacted(Json source) {
+    String r(String key, [Json? args]) => strings('legal.redaction.$key', args);
+    final from = mapOrNull(source['document']);
+    final kinds = formatsOf(context)
+        .list([for (final kind in rowsOf(source['kinds'])) ?nameOf(strings, kind)]);
+
+    return NoteBox(
+      tone: Urgency.info,
+      title: r('title'),
+      lines: [
+        '${strings.plural('legal.redaction.places', (source['places'] as num?)?.toInt() ?? 0)}: $kinds',
+        if (source['reason'] case final why?) r('because', {'why': named(why)}),
+        if (from == null) '${r('madeFrom')} ${r('outOfReach')}',
+      ],
+      action: from == null
+          ? null
+          : LinkText(
+              '${r('madeFrom')} ${named(titleOf(strings, from) ?? w('nameWithheld'))}',
+              onTap: () =>
+                  openPage<void>(context, DocumentScreen(desk: desk, id: idOf(from['id']))),
+            ),
+    );
   }
 
   /// How long it has left, or what stands in the way of saying so.
@@ -294,6 +322,13 @@ class _Paper extends PaperPart {
 
   Widget _links() {
     final links = rowsOf(paper['links']);
+    // Nothing for whoever does not look after the rooms.
+    final rooms = legalLink(
+      context,
+      '/legal/data-room?entity=${desk.entityId}&document=$id',
+      auth: desk.auth,
+      filters: desk.filters,
+    );
 
     return Panel(
       title: w('links.title'),
@@ -326,6 +361,8 @@ class _Paper extends PaperPart {
                 ]),
             ],
           ),
+        if (rooms != null)
+          PanelRow(children: [LinkText(strings('legal.room.withThis'), onTap: rooms)]),
       ],
       foot: desk.mayFile
           ? ActRow([

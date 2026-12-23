@@ -132,6 +132,17 @@ class _Room {
     ];
   }
 
+  /// What was released stays open while more is asked for: more papers, a later day, or both.
+  List<String> _alsoAsked(Json? waiting) {
+    if (waiting == null || !_released) return const [];
+    final later = waiting['until'] != null && waiting['until'] != room['until'];
+
+    return [
+      if (!later || notReleased(room).isNotEmpty) 'lead.waitingAgain',
+      if (later) 'lead.waitingLater',
+    ];
+  }
+
   /// Where it stands in one sentence, and what can be changed about that.
   Widget _standing(BuildContext context) {
     final strings = Strings.of(context);
@@ -171,9 +182,13 @@ class _Room {
               child: roomState(strings, room, waits: waiting != null),
             ),
             ProseText(why),
-            // What was released stays open while more is asked for.
-            if (waiting != null && _released)
-              ProseText(t('lead.waitingAgain', whoAndAt(waiting['asked_by'], waiting['asked_at']))),
+            for (final asked in _alsoAsked(waiting))
+              ProseText(
+                t(asked, {
+                  ...whoAndAt(waiting?['asked_by'], waiting?['asked_at']),
+                  'date': day(waiting?['until']),
+                }),
+              ),
             if (room['ended_reason'] case final reason?) QuoteText('$reason'),
           ],
         ),
