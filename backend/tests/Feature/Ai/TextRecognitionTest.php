@@ -111,22 +111,27 @@ final class TextRecognitionTest extends TestCase
             $this->markTestSkipped('Text recognition is not installed here.');
         }
 
-        $path = TemporaryFolder::during(static function (string $folder): string {
+        $path = (static function (): string {
             $objects = [
                 '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 20000000 >>',
                 '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>',
             ];
             $file = "%PDF-1.4\n";
+            $index = "0000000000 65535 f \n";
 
             foreach ($objects as $before => $object) {
+                $index .= sprintf("%010d 00000 n \n", strlen($file));
                 $file .= ($before + 1)." 0 obj\n".$object."\nendobj\n";
             }
 
+            // It claims as many objects too, or its pages would be counted out.
+            $file .= "xref\n0 4\n".$index."trailer << /Size 20000010 /Root 1 0 R >>\nstartxref\n".strlen($file)."\n%%EOF\n";
+
             $path = (string) tempnam(sys_get_temp_dir(), 'claims');
-            file_put_contents($path, $file."trailer << /Size 4 /Root 1 0 R >>\n%%EOF\n");
+            file_put_contents($path, $file);
 
             return $path;
-        });
+        })();
 
         try {
             $before = memory_get_peak_usage();
