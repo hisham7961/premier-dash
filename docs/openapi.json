@@ -6156,7 +6156,7 @@
         "/api/v1/ai/conversations/{conversation}": {
             "get": {
                 "operationId": "aiConversationsShow",
-                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld. `answered_by` names the specialist that answered a turn, the task it answered it as and the reason it was sent there, in both languages, as recorded when it answered. Null means nothing routed the turn or it was recorded before this was kept, not that the generalist answered.",
+                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld. `answered_by` names the specialist that answered a turn, the task it answered it as and the reason it was sent there, in both languages, as recorded when it answered. Null means nothing routed the turn or it was recorded before this was kept, not that the generalist answered. `created_at` is when the turn was given, and its figures are those of that moment. Where an answer looked up a quantity from invoices and those quantities have been corrected since, or the lines behind them have not been read again from Odoo yet, its first block is a warning note that says so. The note is worked out on every reading and is not part of the stored answer.",
                 "tags": [
                     "Analytics"
                 ],
@@ -25986,6 +25986,319 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/books/entries": {
+            "get": {
+                "operationId": "legalEntitiesBooksEntriesIndex",
+                "summary": "What was booked in one `month`, written 2026-01: each entry somebody typed with both of its accounts, what it rests on and the entry that reversed it, and the lines that came in files.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view"
+                ],
+                "description": "Requires: legal.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesBooksEntriesStore",
+                "summary": "Book one entry: `amount` in `currency` on `entry_date`, to the account named by `debit_name` and `debit_type` from the one named by `credit_name` and `credit_type`. It needs `evidence_document_id` or a `source_note`, counts at once, and is never changed. The same amount between the same accounts on one day is refused until `again` says that it is another one. Nothing is written to Odoo.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, finance.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/books/entries/{import}/reverse": {
+            "post": {
+                "operationId": "legalEntitiesBooksEntriesReverse",
+                "summary": "Undo an entry somebody typed with a second one that names it, dated `entry_date` or the day of the first, with a `reason`. Both stay on record.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "import",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, finance.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/books/months": {
+            "get": {
+                "operationId": "legalEntitiesBooksMonths",
+                "summary": "One `year` of the books of a company that is not on Odoo, month by month: what came in, what went out, and `state`, which is booked, quiet where somebody recorded that nothing was, running for the month that is not over, or unknown. `meta.books` says which books every figure about this company is read from, `meta.quiet` lists what was said of quiet months, and `meta.accounts` the accounts anything was booked to.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view"
+                ],
+                "description": "Requires: legal.view, finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/books/quiet-months": {
+            "post": {
+                "operationId": "legalEntitiesBooksQuietMonthsStore",
+                "summary": "Record that nothing was booked in the months `from` to `until`, written 2026-01, so that they are nought and no longer unknown. Refused for a month that is not over or that has an entry.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "finance.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, finance.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/books/{import}": {
             "get": {
                 "operationId": "legalEntitiesBooksShow",
@@ -26127,7 +26440,7 @@
         "/api/v1/legal/entities/{entity}/books/{import}/close": {
             "post": {
                 "operationId": "legalEntitiesBooksClose",
-                "summary": "Not this file. One that was only read is put aside. One that was accepted stops counting and keeps its lines, and that takes a `reason`.",
+                "summary": "Not this file. One that was only read is put aside. One that was accepted stops counting and keeps its lines, and that takes a `reason`. Somebody's word that nothing was booked is taken back the same way. An entry somebody typed is not: it is reversed.",
                 "tags": [
                     "Analytics"
                 ],

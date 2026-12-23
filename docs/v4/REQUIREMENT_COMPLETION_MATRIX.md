@@ -11448,7 +11448,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A feature test where a company with a failing quality check yields a chain whose conclusion is 'unknown' with the failing check named, and where the compliant branch is provably not taken.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test holds the case of an entity with no books: the step says so and nothing is called a record.
+
+*Tests.* `a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record`
 
 *Notes.* QualityCenter publishes 'score' => null with a why_no_score reason (QualityCenter.php:244-248), so the chain must read findings rather than a score. No legal-evidence check exists in QualityRegistry and §35's 'unknown is not compliant' is enforced nowhere yet. Do not add a fourth check interface — QualityCheck, Intelligence\Audit\LedgerCheck and Intelligence\Insights\Detector already exist and one of them fits (docs/v4/ARCHITECTURE_AND_REUSE.md:2337).
 
@@ -11480,7 +11482,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A feature test where one discovered obligation produces the expected set of pending work items, each readable at a listing route and each naming its obligation and rule version.
 
-*Evidence.* app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again.
+
+*Tests.* `what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once`
 
 *Notes.* There is no task or assignment table anywhere: grep -rliE 'assigned_to|assignee|acknowledged_at' over app/ and database/migrations/ returns nothing, and the only due-date column on a platform-owned table is insight_decisions.follow_up_on, which is per-reader, carries no assignee and no closure (docs/v4/ARCHITECTURE_AND_REUSE.md:3838). Depends on R30.8.
 
@@ -11514,7 +11518,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A test in which a reader without finance.view opens a stored chain and receives the liquidity step as withheld, using the same withholding message as every other reason, while the remaining steps still render.
 
-*Evidence.* app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone.
+
+*Tests.* `a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it`
 
 *Notes.* Nothing applies this per chain STEP, because no chain record exists yet. The withholding message must stay identical whatever the reason: distinguishing 'you lost the company' from 'you lost the permission' is itself a disclosure (docs/v4/ARCHITECTURE_AND_REUSE.md:1619). Depends on R30.11.
 
@@ -11574,7 +11580,9 @@ The owner asks that the AI Chief Legal & Compliance Officer work together with t
 
 *Acceptance.* A test asserting each chain step's payload names its source engine and its measured-or-estimated basis, and that a recorded Odoo tax amount and a modelled statutory liability appear as two separately labelled figures in the same response.
 
-*Evidence.* app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.
+*Evidence.* app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other.
+
+*Tests.* `every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out`
 
 *Notes.* Nothing enforces provenance per chain step, because no chain exists. Spec section 2's rule is absolute: modeled statutory liability must never overwrite posted Odoo tax amounts. Watch the confirmed bug in Figures::money(): it calls CurrencyPrecision::for($currency) at line 41 before the null check at line 43, so a figure whose currency is not yet known raises a TypeError rather than printing a bare number (docs/v4/ARCHITECTURE_AND_REUSE.md:1044).
 

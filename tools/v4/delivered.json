@@ -8071,8 +8071,10 @@
  },
  "R30.6": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test holds the case of an entity with no books: the step says so and nothing is called a record.",
+  "tests": [
+   "a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record"
+  ],
   "landed": "M7"
  },
  "R30.7": {
@@ -8094,8 +8096,10 @@
  },
  "R30.9": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again.",
+  "tests": [
+   "what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once"
+  ],
   "landed": "M7"
  },
  "R30.10": {
@@ -8118,8 +8122,10 @@
  },
  "R30.12": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone.",
+  "tests": [
+   "a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it"
+  ],
   "landed": "M7"
  },
  "R30.13": {
@@ -8171,8 +8177,10 @@
  },
  "R30.17": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other.",
+  "tests": [
+   "every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out"
+  ],
   "landed": "M7"
  },
  "R31.2": {
