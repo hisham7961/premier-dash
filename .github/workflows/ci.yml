@@ -152,11 +152,22 @@ jobs:
           PGHOST: 127.0.0.1
           PGUSER: premier
           PGPASSWORD: premier
-        # The drill of docs/DEPLOYMENT.md against databases it makes itself. It skips itself where
+        # The drill of docs/RUNBOOK.md against databases it makes itself. It skips itself where
         # `age` is missing and ends with 0 then, so its last line is asked for as well.
+        #
+        # The tools are those of the server's own container, as they are where the platform is
+        # deployed: this machine carries a newer pg_dump, and what that writes PostgreSQL 16
+        # cannot read back.
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq age
+          mkdir -p "$RUNNER_TEMP/postgres"
+          for tool in psql pg_dump; do
+            printf '#!/bin/sh\nexec docker exec -i -e PGPASSWORD %s %s "$@"\n' '${{ job.services.postgres.id }}' "$tool" > "$RUNNER_TEMP/postgres/$tool"
+            chmod +x "$RUNNER_TEMP/postgres/$tool"
+          done
+          export PATH="$RUNNER_TEMP/postgres:$PATH"
+          pg_dump --version
           scripts/tests/backup-restore.test.sh | tee /tmp/drill.txt
           grep -q 'checks, all passed' /tmp/drill.txt
 
@@ -1021,15 +1032,29 @@ jobs:
           echo '--- a scan is read, in both languages ---'
           # Without the programs or one of the languages the application says of every scan that
           # nothing in it was read. That is true and looks like an ordinary answer, so it is
-          # asked here: a page is drawn and read by the engine the application uses.
-          in_app 'cd /tmp && printf "%s" "<!doctype html><meta charset=utf-8><body style=\"font:40px sans-serif;margin:80px\"><p>Commercial licence</p><p dir=rtl>رخصة تجارية</p>" > page.html \
-                  && HOME=/tmp chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
-                       --user-data-dir=/tmp/premier-chromium --window-size=1240,900 \
-                       --screenshot=/tmp/page.png file:///tmp/page.html > /dev/null 2>&1 \
-                  && php -r "require \"/var/www/html/vendor/autoload.php\";
+          # asked here: a paper is drawn and read by the engine the application uses. It has as many
+          # lines as a paper has. Of a page with two words on it the engine loses a line for a dot
+          # that stands elsewhere, and what is asked is whether both languages are there.
+          in_app 'cd /tmp && {
+                    printf "%s" "<!doctype html><meta charset=utf-8><body style=\"font:28px sans-serif;margin:80px\">"
+                    printf "<p>%s</p>" "Commercial licence" "Company name: Example General Trading" "Licence number: 123456" \
+                      "Activity: wholesale of medical supplies" "This licence is renewed every year"
+                    printf "<p dir=rtl>%s</p>" "رخصة تجارية" "اسم الشركة: شركة المثال للتجارة العامة" "رقم الرخصة: 123456" \
+                      "النشاط: بيع المستلزمات الطبية بالجملة" "تجدد هذه الرخصة كل سنة"
+                  } > page.html
+                  HOME=/tmp chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+                       --user-data-dir=/tmp/premier-chromium --window-size=1240,1754 \
+                       --screenshot=/tmp/page.png file:///tmp/page.html > /dev/null 2>&1
+                  php -r "require \"/var/www/html/vendor/autoload.php\";
                        \$engine = new App\Domain\Ai\Attachments\Recognition\TesseractRecognition(1, 60, 60);
-                       echo \$engine->engine(), \" \", \$engine->version(), PHP_EOL, implode(PHP_EOL, \$engine->available() ? \$engine->pages(\"/tmp/page.png\", \"png\") : []), PHP_EOL;" > read.txt \
-                  && cat read.txt && grep -q "Commercial licence" read.txt && grep -q "رخصة تجارية" read.txt'
+                       echo \$engine->engine(), \" \", \$engine->version(), PHP_EOL, implode(PHP_EOL, \$engine->available() ? \$engine->pages(\"/tmp/page.png\", \"png\") : []), PHP_EOL;" > read.txt
+                  cat read.txt
+                  for line in "Commercial licence" "Company name" "medical supplies" "renewed every year" "رخصة تجارية" "اسم الشركة" "المستلزمات الطبية" "كل سنة"; do
+                    grep -qF "$line" read.txt && continue
+                    echo "Not read: $line. Of each word the engine saw, how sure it was:"
+                    OMP_THREAD_LIMIT=1 tesseract page.png - -l ara+eng --psm 1 -c tessedit_create_tsv=1 2>&1 | cut -f 11,12
+                    exit 1
+                  done'
           echo '    read: Arabic and English'
 
           echo '--- both images name the commit they were built from ---'
