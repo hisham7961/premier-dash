@@ -29,6 +29,7 @@ import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
+import 'named_pages.dart';
 import 'outlook_screen.dart';
 import 'exports_screen.dart';
 import 'list_screens.dart';
@@ -58,6 +59,11 @@ class ShellScreen extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final SettingsController settings;
+
+  /// The tabs and the menu around [context], for the search to find by their names. Nothing outside
+  /// the shell.
+  static List<NamedPage> pagesAt(BuildContext context) =>
+      context.findAncestorStateOfType<_ShellScreenState>()?._named() ?? const [];
 
   @override
   State<ShellScreen> createState() => _ShellScreenState();
@@ -438,7 +444,7 @@ class _ShellScreenState extends State<ShellScreen> {
             Icons.search_rounded,
             'nav.search',
             null,
-            () => SearchScreen(auth: widget.auth, filters: widget.filters),
+            () => SearchScreen(auth: widget.auth, filters: widget.filters, pages: _named()),
           ),
           (
             Icons.summarize_outlined,
@@ -681,16 +687,48 @@ class _ShellScreenState extends State<ShellScreen> {
     );
   }
 
+  /// The tabs and the menu by their names, in the words of this business where it has its own. The
+  /// search does not find itself.
+  List<NamedPage> _named() {
+    final strings = Strings.of(context);
+    NamedPage called(String key, String group, void Function(BuildContext context) open) {
+      final own = _destination(strings, key);
+
+      return NamedPage.called(
+        strings,
+        [key],
+        within: [group],
+        title: own == strings(key) ? null : own,
+        open: open,
+      );
+    }
+
+    return [
+      for (final (name, _, _, _) in _tabs())
+        called(name, 'nav.groupAnalytics', (_) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          setState(() => _tab = name);
+        }),
+      for (final (group, entries) in _menu())
+        for (final (_, key, _, page) in entries)
+          if (key != 'nav.search')
+            called(
+              key,
+              group,
+              (context) =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
+            ),
+    ];
+  }
+
   /// The permission that reaches the administration section at all, whatever is inside it.
   static const String _adminSection = 'admin.view';
 
   /// How much larger than normal the reader has asked their text to be.
   static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
+  /// The tabs: the name of each, its page and its two icons.
+  List<(String, Widget, Widget, Widget)> _tabs() {
     // A tab the role cannot open is absent, as a row of the menu is.
     final tabs = <(String, Widget, Widget, Widget)>[
       if (_home() case final Widget home)
@@ -724,6 +762,14 @@ class _ShellScreenState extends State<ShellScreen> {
           const Icon(Icons.inventory_rounded),
         ),
     ];
+
+    return tabs;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final tabs = _tabs();
     final index = max(0, tabs.indexWhere((tab) => tab.$1 == _tab));
 
     return Scaffold(

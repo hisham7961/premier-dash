@@ -1278,6 +1278,94 @@ final class LegalEntityIsolationTest extends TestCase
         self::assertEqualsCanonicalizing(array_keys(array_filter(self::NARROWED_BY)), array_keys($tried));
     }
 
+    /**
+     * One list over every company a reader may open. Whoever holds two of three is told of two: in the
+     * lines, in what is counted beside each company, and in no figure for all of them together.
+     */
+    #[Test]
+    public function a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $answer = $reader->getJson("{$list}?companies=all&entities=all&from=2026-01-01&to=2026-12-31")->assertOk();
+            $each = $answer->json('meta.companies');
+
+            self::assertEqualsCanonicalizing(array_keys($mine), array_column($each, 'legal_entity_id'), $list);
+            self::assertEqualsCanonicalizing($mine, array_unique(array_column($answer->json('data'), 'legal_entity', 'legal_entity_id')), "{$list}: each line names the company it is of");
+            self::assertStringNotContainsString($theirs->name, (string) $answer->getContent(), $list);
+            // How many lines the list has is no figure about anybody.
+            self::assertSame([], array_diff(array_intersect(array_keys($answer->json('meta')), array_keys($each[0]['counts'])), ['total']), "{$list} counts something for all of them together");
+
+            // Somebody else's, named beside one's own, is a number nobody has. The list is not read without it.
+            $beside = static fn (int $other): string => str_replace((string) $other, 'the other', (string) $reader
+                ->getJson("{$list}?companies=all&entities=".array_key_first($mine).",{$other}&from=2026-01-01&to=2026-12-31")->assertUnprocessable()->getContent());
+            self::assertSame($beside(987654321), $beside((int) $theirs->id), $list);
+        }
+    }
+
+    /** Several companies at once are a permission of their own. Without it a list is of the one that was chosen. */
+    #[Test]
+    public function without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone(): void
+    {
+        [$mine, , $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::REPORTS_VIEW_COMBINED])), $books));
+        $chosen = array_key_first($mine);
+
+        foreach (self::listsOverSeveral() as $list) {
+            foreach (['all', implode(',', array_keys($mine))] as $several) {
+                $reader->getJson("{$list}?entities={$several}&from=2026-01-01&to=2026-12-31")->assertForbidden();
+            }
+
+            $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
+            self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * Three companies with one of everything each, and the books of the two that are held.
+     *
+     * @return array{0: array<int, string>, 1: LegalEntity, 2: list<int>} the names of those two by their number, the third, and the books
+     */
+    private function threeCompaniesOfWhichTwoAreHeld(): array
+    {
+        $this->seedPermissions();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->travelTo('2026-06-15 09:00:00');
+        [, $first, $second] = $this->seedCompanies();
+        $third = $first->replicate()->forceFill(['odoo_id' => 3, 'name' => 'Third Company']);
+        $third->save();
+        $made = [];
+
+        foreach (['Aqeeq Trading' => $first, 'Yaqut Trading' => $second, 'Zumurrud Holding' => $third] as $name => $company) {
+            $this->oneOfEachFor($made[] = $this->entityLinkedTo($company, $name), $company);
+        }
+
+        return [
+            [(int) $made[0]->id => $made[0]->name, (int) $made[1]->id => $made[1]->name], $made[2], [(int) $first->id, (int) $second->id],
+        ];
+    }
+
+    /** @return list<string> the addresses of the lists that can be asked about several companies, read from the router */
+    private static function listsOverSeveral(): array
+    {
+        $older = ['documents.search', 'correspondence.search', 'filings.index', 'status.duties'];
+        $lists = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $name = Str::after((string) $route->getName(), 'api.v1.legal.');
+
+            if (in_array('GET', $route->methods(), true) && (str_starts_with($name, 'across.') || in_array($name, $older, true))) {
+                $lists[] = '/'.$route->uri();
+            }
+        }
+
+        self::assertGreaterThan(count($older) + 8, count($lists));
+
+        return $lists;
+    }
+
     /** @return array<class-string, int> what is on file in that company's books and in nobody else's */
     private function onlyInTheBooksOf(Company $company): array
     {

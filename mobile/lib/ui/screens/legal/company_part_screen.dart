@@ -13,6 +13,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
+import 'company_behind.dart';
 import 'company_months.dart' show booksOf;
 import 'company_footprint.dart';
 import 'company_forms.dart';
@@ -105,7 +106,16 @@ class CompanyPartScreen extends StatelessWidget {
       return [
         _Stands(section),
         ...switch (part) {
-          'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
+          'ownership' => [
+            HoldingsPanel(mapOf(section['register'])),
+            // The part of the record names the owners. Who stands behind them is asked for by itself.
+            AsyncSection<Json>(
+              title: Strings.of(context)('legal.owners.through.title'),
+              load: desk.record.ownership,
+              builder: (context, register) => BehindOwners(desk, register),
+            ),
+            ...records.panels(),
+          ],
           'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
           'money' => [

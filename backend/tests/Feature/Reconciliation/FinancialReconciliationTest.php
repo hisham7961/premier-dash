@@ -483,6 +483,69 @@ final class FinancialReconciliationTest extends TestCase
             ->assertJsonPath('error', 'reconciliation_in_progress');
     }
 
+    /** A comparison of the first that is under way holds nothing up here, and is not this reader's to see. */
+    #[Test]
+    public function a_second_account_is_compared_with_its_own_odoo_by_those_who_look_after_it(): void
+    {
+        Queue::fake();
+        FinancialReconciler::plan($this->connection, null, '2026-01-01', '2026-01-31');
+
+        $second = $this->connection->replicate()->fill(['name' => 'Second account', 'base_url' => 'https://second-account.odoo.example']);
+        $second->save();
+        $company = $this->first->replicate()->fill(['odoo_connection_id' => $second->id, 'name' => 'Company of the second account']);
+        $company->save();
+
+        $this->actingAs($this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_RUN_SYNC, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$company->id],
+        ));
+
+        $this->postJson('/api/v1/admin/reconciliation/run', ['confirm' => true, 'connection_id' => $second->id])->assertStatus(202);
+        Queue::assertPushed(ReconcileOdooFinancials::class, static fn (ReconcileOdooFinancials $job): bool => $job->connectionId === $second->id);
+
+        $this->getJson("/api/v1/admin/reconciliation?connection_id={$second->id}")
+            ->assertOk()
+            ->assertJsonPath('data.account.id', $second->id)
+            ->assertJsonPath('data.run.state', ReconciliationRun::RUNNING);
+
+        $this->getJson("/api/v1/admin/reconciliation?connection_id={$this->connection->id}")->assertNotFound();
+        $this->postJson('/api/v1/admin/reconciliation/run', ['confirm' => true, 'connection_id' => $this->connection->id])->assertNotFound();
+    }
+
+    #[Test]
+    public function an_account_switched_off_is_not_compared_and_the_answer_says_why(): void
+    {
+        $this->connection->forceFill(['is_active' => false])->save();
+
+        $refused = $this->actingAs($this->userWith(
+            [Permissions::ADMIN_VIEW, Permissions::ADMIN_RUN_SYNC, Permissions::ADMIN_VIEW_SYNC_HEALTH],
+            [$this->first->id],
+        ))->postJson('/api/v1/admin/reconciliation/run', ['confirm' => true]);
+
+        $refused->assertStatus(422)->assertJsonPath('error', 'setup_incomplete');
+        self::assertStringContainsString($this->connection->name, (string) $refused->json('message'));
+        self::assertStringContainsString($this->connection->name, (string) $refused->json('message_ar'));
+        self::assertSame(0, ReconciliationRun::query()->count());
+    }
+
+    /** Left open, it would be the reason every later one is refused. */
+    #[Test]
+    public function a_comparison_nobody_carries_on_is_ended_and_the_next_one_may_begin(): void
+    {
+        $run = FinancialReconciler::plan($this->connection, [FinancialMeasure::SALES_TOTAL], '2026-01-01', '2026-02-28');
+        self::assertSame('reconciliation_in_progress', FinancialReconciler::refusal($this->connection)['error'] ?? null);
+
+        (new ReconcileOdooFinancials($this->connection->id, $run->id))->failed(null);
+
+        self::assertSame(ReconciliationRun::FAILED, $run->fresh()->state);
+        self::assertSame(
+            2 * 2,
+            ReconciliationCheck::query()->where('batch_id', $run->batch_id)->where('status', FinancialReconciler::NOT_ATTEMPTED)->count(),
+            'two months of two companies nobody looked at, which is not agreement',
+        );
+        self::assertNull(FinancialReconciler::refusal($this->connection));
+    }
+
     #[Test]
     public function reading_a_connection_with_no_run_says_nothing_has_been_compared(): void
     {
