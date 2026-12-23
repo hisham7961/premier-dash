@@ -92,7 +92,7 @@ class EntitiesScreen extends StatelessWidget {
                 if (list != null && listOf(subject.directory['data']).length > 1)
                   TextButton.icon(
                     onPressed: list,
-                    icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
+                    icon: const Icon(Icons.table_rows_rounded, size: 18),
                     label: Text(Strings.of(context)('legal.entities.all')),
                   ),
               ],
