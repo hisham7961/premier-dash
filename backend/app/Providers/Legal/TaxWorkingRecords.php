@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
+use App\Domain\Legal\Tax\VatReturn;
+use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Reporting\Statements\LedgerCoverage;
 use App\Domain\Support\CalculationArtifacts;
 use App\Domain\Support\CanonicalJson;
@@ -27,8 +32,22 @@ final readonly class TaxWorkingRecords
 {
     public const KIND = 'tax_working';
 
-    /** Says which code did the sums. It moves when a step of the working comes to mean something else. */
+    /**
+     * Says which code did the sums. It moves when a step of the working comes to mean something else, and
+     * what is kept names the version of the registered figures beside it.
+     */
     private const ENGINE = 'tax-working-1';
+
+    /**
+     * The figures of the books each working starts from, by the names they are defined under. Net profit
+     * is the one the ledger gives.
+     */
+    private const READS = [
+        VatReturn::KIND => [...LinesOfTrade::FIGURES, ...TaxLinesOfTheBooks::FIGURES],
+        SalesTaxByPlace::KIND => LinesOfTrade::FIGURES,
+        CorporateTaxComputation::KIND => ['net_profit'],
+        WithholdingReturn::KIND => [DocumentsOfSuppliers::HELD_BACK],
+    ];
 
     public function __construct(private RuleWorkings $workings, private CalculationArtifacts $artifacts, private ReadableBooks $books) {}
 
@@ -42,9 +61,9 @@ final readonly class TaxWorkingRecords
             kind: self::KIND,
             companyId: (int) $book->id,
             subject: self::subjectOf($entity).$kind.':'.$from.':'.$to,
-            metricIds: [],
+            metricIds: self::READS[$kind],
             scope: CanonicalJson::digest($asked),
-            engineVersion: self::ENGINE,
+            engineVersion: self::ENGINE.'.'.MetricRegistry::version(),
             rulePackVersions: array_map(static fn (array $pack): array => [
                 'pack' => $pack['pack'], 'version' => $pack['version'], 'rule_version_ids' => $pack['rule_version_ids'],
             ], $rules),

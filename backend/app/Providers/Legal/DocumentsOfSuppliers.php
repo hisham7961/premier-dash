@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class DocumentsOfSuppliers implements SupplierDocuments
 {
+    /** What a tax line on a supplier's document comes to, with the sign it was posted with. */
+    public const HELD_BACK = 'tax_paid';
+
     /** The country of the business, or of the contact where the business records none. */
     private const COUNTRY = "upper(coalesce(nullif(trim(business.country_code), ''), nullif(trim(contact.country_code), ''), ''))";
 
@@ -31,7 +34,7 @@ final readonly class DocumentsOfSuppliers implements SupplierDocuments
             ->selectRaw(self::COUNTRY.' as country')
             ->selectRaw('(select count(*) from invoice_taxes as f where f.invoice_id = document.id and f.removed_at is null) as tax_lines')
             ->selectRaw(
-                '(select -('.RecordSets::sum('tax_paid').') from invoice_taxes as f join tax_category_assignments as declared on declared.tax_id = f.tax_id '
+                '(select -('.RecordSets::sum(self::HELD_BACK).') from invoice_taxes as f join tax_category_assignments as declared on declared.tax_id = f.tax_id '
                 .'where f.invoice_id = document.id and f.removed_at is null and declared.category = ?) as held_back',
                 [PostedTax::WITHHELD],
             )

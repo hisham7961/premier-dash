@@ -30,6 +30,9 @@ final readonly class LinesOfTrade implements TradeLines
 
     private const WITH_TAX = 'invoiced_revenue_incl_tax';
 
+    /** Under the names they are registered by, for a working that is to say what it started from. */
+    public const FIGURES = [self::BASE, self::WITH_TAX];
+
     /** What answers each thing a rule may ask of a sale. */
     private const READ_FROM = [
         SaleAttribute::PRODUCT_CATEGORY => 'category.complete_name',

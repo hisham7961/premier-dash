@@ -112,6 +112,7 @@ final class TaxWorkpapers
                         'kept_at' => $kept->created_at->toIso8601String(),
                         'books_read_at' => $kept->as_of?->toIso8601String(),
                         'definitions' => $kept->engine_version,
+                        'registered_figures' => $kept->metric_ids,
                         'rule_packs' => $kept->rule_pack_versions,
                     ],
                     'agrees' => ! in_array(false, array_column($again, 'agrees'), true),

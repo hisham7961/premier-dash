@@ -23,6 +23,9 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
 
     private const BOUGHT = ['tax_paid', 'taxable_base_paid'];
 
+    /** Under the names they are registered by, for a working that is to say what it started from. */
+    public const FIGURES = [...self::SOLD, ...self::BOUGHT];
+
     private const CODE = 'coalesce(f.company_currency_code, f.currency_code)';
 
     public function __construct(private RecordSets $books) {}
