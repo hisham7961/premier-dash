@@ -84,6 +84,23 @@ export const versionLine = (version, { t, locale }) => inOneLine([
     version.effective_from ? daysCovered(version.effective_from, version.effective_to, { t, locale }) : t('legal.law.noDay'),
 ], locale);
 
+/**
+ * The form that says how far a version has come where no step of its way does. One whose law could not
+ * be had, or cannot be held here, says what was looked for.
+ *
+ * @param {{status: string}} version
+ * @param {Array<{code: string}>} marks the states the server offers for it
+ */
+export const markForm = (version, marks, { t, locale }) => ({
+    title: t('legal.law.mark'),
+    action: t('app.save'),
+    body: t('legal.law.markBody'),
+    fields: [
+        { key: 'status', type: 'choice', label: t('legal.place.standing'), required: true, options: marks.filter(({ code }) => code !== version.status).map((mark) => ({ value: mark.code, label: said(mark, locale) })) },
+        { key: 'note', type: 'long', label: t('legal.law.markNote'), required: true, when: ({ status }) => ['unavailable', 'unsupported'].includes(status) },
+    ],
+});
+
 /** How sure a model said it was of its own proposal, out of a hundred. */
 export const sureness = (confidence, locale) => formatPercent(Number(confidence) * 100, { locale, decimals: 0 });
 

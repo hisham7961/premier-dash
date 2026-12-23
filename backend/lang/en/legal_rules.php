@@ -48,6 +48,15 @@ return [
         'awaits_its_pack' => 'Approved, its pack is not published',
     ],
 
+    // What a person may say of a version by hand.
+    'mark' => [
+        'researched' => 'Being looked into',
+        'draft' => 'Being written',
+        'verified' => 'Checked against its text',
+        'unavailable' => 'Looked for and not available',
+        'unsupported' => 'Cannot be held here',
+    ],
+
     // How far a subject, a rule or a pack has come.
     'standing' => [
         'in_force' => 'In force',
