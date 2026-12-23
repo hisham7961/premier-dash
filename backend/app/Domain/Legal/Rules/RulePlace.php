@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
@@ -26,6 +27,9 @@ final class RulePlace
     /** @var WeakMap<Jurisdiction|LegalRuleVersion, self|null>|null One for each asker, so a walk over the rules of a place reads it once. */
     private static ?WeakMap $read = null;
 
+    /** Its two letters, or null for a group of countries. */
+    public readonly ?string $country;
+
     /** @var array<string, int> this place and those above it, by code, with how many steps up each is */
     private readonly array $above;
 
@@ -43,6 +47,7 @@ final class RulePlace
         }
 
         $this->above = $above;
+        $this->country = self::written((string) $place->country_code) ?: null;
     }
 
     /** The place of whoever asks, or null for a version whose rule belongs to no place. */
@@ -61,6 +66,18 @@ final class RulePlace
     public function code(): string
     {
         return (string) array_key_first($this->above);
+    }
+
+    /** The state it is or lies in, by its code, as the address of a customer could name it. */
+    public function state(): ?string
+    {
+        foreach (array_keys($this->above) as $code) {
+            if (StateInTheBooks::of((string) $code) !== null) {
+                return (string) $code;
+            }
+        }
+
+        return null;
     }
 
     /** How many places up this one is: 0 for the place itself, null where it does not lie above it. */

@@ -29,6 +29,7 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Reporting\FigureStates;
 use App\Domain\Support\Redactor;
 
 /**
@@ -202,8 +203,12 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
 
             if ($compare !== ComparisonMode::NONE) {
                 $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
+                $remark = EngineReading::remark(
+                    static fn (bool $arabic): FigureStates => FigureStates::ofPairs($paired['rows'], $paired['totals'], $query->metrics, $arabic),
+                    $snapshot,
+                );
 
-                return $this->result($query, $paired['rows'], $snapshot, [
+                return $this->result($query, $paired['rows'], $remark, [
                     'totals' => EngineReading::plain($paired['totals']),
                     'total_groups' => $paired['total_groups'],
                     'period' => EngineReading::plain($paired['current']->meta['range'] ?? null),
@@ -214,8 +219,9 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
             }
 
             $result = $this->engine->run($query, $metricContext);
+            $remark = EngineReading::remark(static fn (bool $arabic): FigureStates => FigureStates::of($result, false, $arabic), $snapshot);
 
-            return $this->result($query, $result->rows, $snapshot, [
+            return $this->result($query, $result->rows, $remark, [
                 'totals' => EngineReading::plain($result->totals),
                 'total_groups' => $result->totalGroups,
                 // `range`, which is the key the engine writes. Read as `period` this was `null`
@@ -242,10 +248,10 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
      *
      * @param  iterable<ResultRow|array<string, mixed>>  $rows  Engine rows, or the comparison
      *                                                          engine's already-paired ones.
-     * @param  array{en: string, ar: string}|null  $note
+     * @param  array{note: array{en: string, ar: string}|null, direction: string|null, doubted: list<string>}  $remark
      * @param  array<string, mixed>  $meta
      */
-    private function result(AnalyticsQuery $query, iterable $rows, ?array $note, array $meta): ToolResult
+    private function result(AnalyticsQuery $query, iterable $rows, array $remark, array $meta): ToolResult
     {
         // Every identifying dimension in the grouping, not the first of them. A query grouped
         // by product and customer carries two names per row and both have to be withheld.
@@ -272,7 +278,9 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
             classification: $identifying === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $read['entities'],
             sources: $read['sources'],
-            note: $note,
+            note: $remark['note'],
+            direction: $remark['direction'],
+            doubted: $remark['doubted'],
         );
     }
 

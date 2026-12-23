@@ -60,6 +60,7 @@ class LegalRisk extends Model
             'closed_at' => 'datetime',
             'recorded_at' => 'datetime',
             'responsible_named_at' => 'datetime',
+            'penalty_imposed_on' => 'date',
         ];
     }
 
@@ -108,6 +109,12 @@ class LegalRisk extends Model
         return $this->belongsTo(Approval::class, 'closure_approval_id');
     }
 
+    /** What authorities decided about its fine, the later ones after the earlier. */
+    public function fines(): HasMany
+    {
+        return $this->hasMany(LegalRiskFine::class, 'legal_risk_id');
+    }
+
     public function evidence(): HasMany
     {
         return $this->hasMany(LegalRiskEvidence::class, 'legal_risk_id');
@@ -145,6 +152,17 @@ class LegalRisk extends Model
     {
         return $this->penalty_amount !== null
             && in_array((string) $this->penalty_basis, RiskVocabulary::IMPOSED_BASES, true);
+    }
+
+    /**
+     * The day its penalty is counted on, and converted at the rate of: the day an authority decided it,
+     * and until then the day the risk was found.
+     */
+    public function countedOn(): ?CarbonImmutable
+    {
+        $on = $this->penalty_imposed_on ?? $this->detected_on;
+
+        return $on === null ? null : CarbonImmutable::parse($on);
     }
 
     /**

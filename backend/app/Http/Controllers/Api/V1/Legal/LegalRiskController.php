@@ -10,12 +10,14 @@ use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Risk\AffectedFigure;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskMoney;
+use App\Domain\Legal\Risk\RiskPapers;
 use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
@@ -24,13 +26,19 @@ use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\CorrectionInWords;
+use App\Http\Support\ListAcross;
+use App\Http\Support\NamedAsProof;
+use App\Http\Support\RecordNames;
 use App\Http\Support\RecordTrail;
+use App\Http\Support\RiskFineView;
 use App\Models\Currency;
 use App\Models\Jurisdiction;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
@@ -100,6 +108,9 @@ final class LegalRiskController extends Controller
         'legalEntity',
     ];
 
+    /** A paper this reader may not open: it is there, by its number. */
+    private const NOT_OPEN = ['title' => null, 'title_ar' => null, 'to' => null];
+
     public function __construct(
         private readonly RiskRegister $register,
         private readonly PenaltyExposure $exposure,
@@ -108,6 +119,10 @@ final class LegalRiskController extends Controller
         private readonly RiskClosure $closure,
         private readonly CaseFile $cases,
         private readonly CorrectionInWords $corrections,
+        private readonly RiskPapers $papers,
+        private readonly RiskFineView $fines,
+        private readonly RecordNames $names,
+        private readonly NamedAsProof $proof,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -145,6 +160,8 @@ final class LegalRiskController extends Controller
                 // The moves that are asked for and approved by somebody else, not made.
                 'states_that_need_an_approval' => RiskVocabulary::CLOSED_STATES,
                 'evidence_kinds' => LegalRiskEvidence::KINDS,
+                // What a piece of evidence can be said to bear on.
+                'affected_figures' => AffectedFigure::labels(),
 
                 // R21.11's corrective actions are tasks on the shared board, so a client needs the
                 // board's own states to draw them.
@@ -167,6 +184,32 @@ final class LegalRiskController extends Controller
      * 404 for an entity out of scope, never 403: a 403 would confirm the entity exists.
      */
     public function index(Request $request, LegalEntity $entity): JsonResponse
+    {
+        return response()->json($this->list($request, $entity));
+    }
+
+    /**
+     * The registers of every company that was asked about, the most serious first.
+     *
+     * Whatever is critical and confirmed in any of them is told ahead of the list, as it is for one. What
+     * the risks could cost stays with each company's own page: no sum is made of several.
+     */
+    public function across(Request $request, ListAcross $lists): JsonResponse
+    {
+        $rank = array_flip(RiskVocabulary::SEVERITIES);
+
+        return $lists->answer(
+            $request,
+            fn (LegalEntity $entity): array => $this->list($request, $entity),
+            static fn (array $risk): array => [$rank[$risk['severity']] ?? 99, -(int) str_replace('-', '', (string) $risk['detected_on']), -$risk['id']],
+            counts: ['count', 'open', 'critical', 'proposals'],
+            same: ['may_read_financial_exposure', 'may_read_parties', 'note', 'note_ar'],
+            joined: ['always_shown'],
+        );
+    }
+
+    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
+    private function list(Request $request, LegalEntity $entity): array
     {
         $data = $request->validate([
             'severity' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
@@ -227,11 +270,13 @@ final class LegalRiskController extends Controller
             ->with(self::RELATIONS)->withCount('evidence')->orderByDesc('detected_on')->orderByDesc('id')->get();
         $listed = $risks->modelKeys();
 
-        return response()->json([
-            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
+        return [
+            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->values()->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+                'open' => $risks->reject(static fn (LegalRisk $risk): bool => in_array($risk->remediation_state, RiskVocabulary::CLOSED_STATES, true))->count(),
+                'critical' => $pinned->count(),
 
                 /*
                  * What no filter removes. A critical breach somebody has confirmed and nobody has
@@ -254,7 +299,7 @@ final class LegalRiskController extends Controller
                 'note_ar' => 'المخاطرة المحتملة ليست نتيجةً ثابتة، ولا هي غرامةٌ فرضتها جهة. وكل سطر '
                     .'يذكر أيَّ الثلاثة هو.',
             ],
-        ]);
+        ];
     }
 
     /**
@@ -321,14 +366,17 @@ final class LegalRiskController extends Controller
                 'remediation_plan' => $disclosure->parties ? $risk->remediation_plan : null,
                 'closure_note' => $disclosure->parties ? $risk->closure_note : null,
                 'required_closure_documents' => $risk->required_closure_documents,
-                'evidence' => $risk->evidence()
-                    ->orderBy('id')
-                    ->get()
-                    ->map(fn (LegalRiskEvidence $item) => $this->presentEvidence($item, $disclosure))
-                    ->all(),
+                'evidence' => $this->evidenceOf($risk, $disclosure, $this->user($request)),
+
+                // Papers somebody tied to it from the paper's own page. They are not evidence of it
+                // until somebody says so.
+                'tied_papers' => $this->tiedTo($risk, $this->user($request)),
+
+                // What an authority decided about its fine, and what was paid of it.
+                'fine' => $this->fines->of($risk, $disclosure, $this->user($request)),
 
                 // R21.11's second clause: the open actions and who is doing each of them.
-                'corrective_actions' => $this->actionsOn($risk, $disclosure),
+                'corrective_actions' => $this->actionsOn($risk, $disclosure, $this->user($request)),
 
                 // What is being said about it to an authority or a court, and by whom it was started.
                 'cases' => array_map(static fn (array $case): array => [
@@ -445,16 +493,22 @@ final class LegalRiskController extends Controller
      * its words — see {@see RiskRegister::RECORDED} and the acts beside it.
      *
      * A correction is kept in a table of its own, with what it changed and why. That is put beside
-     * its entry here and goes through both gates, for whoever is reading.
+     * its entry here and goes through both gates, for whoever is reading. So is what an authority
+     * decided about the fine.
      */
     public function history(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
         $this->belongsTo($risk, $entity);
 
-        $entries = $this->corrections->told(
-            RecordTrail::of($risk, RiskRegister::ACTIONS),
-            LegalRiskChange::query()->where('legal_risk_id', $risk->id)->get(),
-            'legal_risk_change_id',
+        $entries = $this->corrections->toldOfFines(
+            $this->corrections->told(
+                RecordTrail::of($risk, RiskRegister::ACTIONS),
+                LegalRiskChange::query()->where('legal_risk_id', $risk->id)->get(),
+                'legal_risk_change_id',
+                $this->disclosure($request),
+                $this->user($request),
+            ),
+            LegalRiskFine::query()->where('legal_risk_id', $risk->id)->get(),
             $this->disclosure($request),
             $this->user($request),
         );
@@ -540,7 +594,7 @@ final class LegalRiskController extends Controller
         $task->setRelation('subject', $risk);
 
         return response()->json(
-            ['data' => $this->presentAction($task, $this->disclosure($request))],
+            ['data' => $this->presentAction($task, $this->disclosure($request), $this->user($request))],
             201,
         );
     }
@@ -594,7 +648,7 @@ final class LegalRiskController extends Controller
         $fresh->setRelation('subject', $risk);
 
         return response()->json([
-            'data' => $this->presentAction($fresh, $this->disclosure($request)),
+            'data' => $this->presentAction($fresh, $this->disclosure($request), $this->user($request)),
         ]);
     }
 
@@ -806,21 +860,30 @@ final class LegalRiskController extends Controller
 
         $data = $request->validate([
             'kind' => ['required', 'string', 'in:'.implode(',', LegalRiskEvidence::KINDS)],
-            'reference' => ['required', 'string', 'max:255'],
+            // A paper of the archive goes by its number there, and brings its own hash with it.
+            'legal_document_id' => ['sometimes', 'nullable', 'integer'],
+            'reference' => ['required_without:legal_document_id', 'nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
-            'content_digest' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'content_digest' => ['sometimes', 'nullable', 'prohibits:legal_document_id', 'string', 'max:64'],
             'provenance' => ['required', 'string', 'max:32'],
             'affects' => ['sometimes', 'array'],
+            'affects.*' => ['string', 'distinct', 'in:'.implode(',', AffectedFigure::ALL)],
         ]);
 
-        [$evidence, $problems] = $this->register->attachEvidence($risk, $data, $this->user($request));
+        [$evidence, $problems] = match (true) {
+            ! $this->proof->opensPaper($data['legal_document_id'] ?? null) => [null, ['unknown:legal_document_id']],
+            isset($data['legal_document_id']) => $this->papers->attach($risk, (int) $data['legal_document_id'], $data, $this->user($request)),
+            default => $this->register->attachEvidence($risk, $data, $this->user($request)),
+        };
 
         if ($evidence === null) {
             return $this->refused($problems);
         }
 
+        $papers = $this->names->of('document', array_filter([(int) $evidence->legal_document_id]), $this->user($request));
+
         return response()->json(
-            ['data' => $this->presentEvidence($evidence, $this->disclosure($request))],
+            ['data' => $this->presentEvidence($evidence, $this->disclosure($request), $papers)],
             201,
         );
     }
@@ -962,6 +1025,7 @@ final class LegalRiskController extends Controller
                     'basis' => $risk->penalty_basis,
                     'is_band' => $risk->isPenaltyBand(),
                     'is_imposed' => $risk->isImposedPenalty(),
+                    'imposed_on' => $risk->penalty_imposed_on?->toDateString(),
                     'exclusivity_group' => $risk->penalty_exclusivity_group,
                     'unavailable_reason' => $risk->amount_unavailable_reason,
                 ]
@@ -993,17 +1057,38 @@ final class LegalRiskController extends Controller
         ];
     }
 
+    /** @return list<array<string, mixed>> */
+    private function evidenceOf(LegalRisk $risk, RiskDisclosure $disclosure, User $reader): array
+    {
+        $items = $risk->evidence()->with('recorder:id,name')->orderBy('id')->get();
+        $papers = $this->names->of('document', $items->pluck('legal_document_id')->filter()->map(intval(...))->values()->all(), $reader);
+
+        return $items->map(fn (LegalRiskEvidence $item): array => $this->presentEvidence($item, $disclosure, $papers))->all();
+    }
+
+    /** @return list<array{id: int, title: ?string, title_ar: ?string, to: ?string}> each by its name to whoever may open it */
+    private function tiedTo(LegalRisk $risk, User $reader): array
+    {
+        $tied = array_map(static fn (LegalDocument $document): int => (int) $document->id, $this->papers->besides($risk));
+        $papers = $this->names->of('document', $tied, $reader);
+
+        return array_map(static fn (int $id): array => ['id' => $id, ...($papers[$id] ?? self::NOT_OPEN)], $tied);
+    }
+
     /**
      * One piece of evidence.
+     *
+     * One that is a paper of the archive goes by its title and is opened from here, by whoever may.
      *
      * The reference and the description name what was looked at, so they carry the parties gate
      * too — a filing receipt's reference is an authority's file number and a correspondence
      * reference is somebody's letter. The digest and the kind are never masked: they are what make
      * the set checkable, and neither names anybody.
      *
+     * @param  array<int, array{title: ?string, title_ar: ?string, to: ?string}>  $papers  by number, as this reader may have them
      * @return array<string, mixed>
      */
-    private function presentEvidence(LegalRiskEvidence $item, RiskDisclosure $disclosure): array
+    private function presentEvidence(LegalRiskEvidence $item, RiskDisclosure $disclosure, array $papers): array
     {
         return [
             'id' => (int) $item->id,
@@ -1014,7 +1099,11 @@ final class LegalRiskController extends Controller
             'content_digest' => $item->content_digest,
             'provenance' => (string) $item->provenance,
             'is_independent' => $item->isIndependent(),
-            'affects' => $item->affects,
+            'document' => $item->legal_document_id === null ? null : [
+                'id' => (int) $item->legal_document_id, ...($papers[(int) $item->legal_document_id] ?? self::NOT_OPEN),
+            ],
+            'affects' => AffectedFigure::of($item->affects),
+            'recorded_by' => $item->recorder?->name,
             'recorded_at' => $item->recorded_at?->toJSON(),
         ];
     }
@@ -1108,7 +1197,7 @@ final class LegalRiskController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure): array
+    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure, User $reader): array
     {
         return Task::query()
             ->forSubject($risk)
@@ -1117,13 +1206,13 @@ final class LegalRiskController extends Controller
             ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
             ->orderBy('id')
             ->get()
-            ->map(function (Task $task) use ($risk, $disclosure): array {
+            ->map(function (Task $task) use ($risk, $disclosure, $reader): array {
                 // The subject is the risk we already hold. Set rather than eager-loaded, which
                 // saves a polymorphic query per page and — more to the point — makes the date the
                 // action reports provably the date on the risk in front of the reader.
                 $task->setRelation('subject', $risk);
 
-                return $this->presentAction($task, $disclosure);
+                return $this->presentAction($task, $disclosure, $reader);
             })
             ->all();
     }
@@ -1139,7 +1228,7 @@ final class LegalRiskController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function presentAction(Task $task, RiskDisclosure $disclosure): array
+    private function presentAction(Task $task, RiskDisclosure $disclosure, User $reader): array
     {
         return [
             'id' => (int) $task->id,
@@ -1166,6 +1255,7 @@ final class LegalRiskController extends Controller
             'blocked_reason' => $disclosure->parties ? $task->blocked_reason : null,
             'progress_note' => $disclosure->parties ? $task->progress_note : null,
             'completed_at' => $task->completed_at?->toJSON(),
+            'hand_on' => WorkHolder::handOn($task, $reader),
         ];
     }
 

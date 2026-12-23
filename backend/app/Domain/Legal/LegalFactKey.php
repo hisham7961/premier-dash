@@ -90,7 +90,8 @@ final class LegalFactKey
     public const SHARE_CAPITAL = 'share_capital';
 
     /**
-     * What a document says about itself: a number printed on it, a date, a name, a length of time.
+     * What a document says about itself: a number printed on it, a date, a name, a length of time, an
+     * amount of money.
      *
      * Rows of the same table and not of this catalogue. They are statements about a piece of paper
      * and not about the company, so they are never offered on the entity's own form, `problemsWith()`
@@ -105,9 +106,11 @@ final class LegalFactKey
 
     public const DOCUMENT_PERIOD = 'document_period';
 
+    public const DOCUMENT_AMOUNT = 'document_amount';
+
     /** @var list<string> */
     public const READ_FROM_DOCUMENTS = [
-        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD,
+        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD, self::DOCUMENT_AMOUNT,
     ];
 
     /** Provenances, in the order §5 lists them. See the migration for why they stay apart. */
@@ -307,6 +310,7 @@ final class LegalFactKey
             self::DOCUMENT_DATE => ['kind', 'date'],
             self::DOCUMENT_PARTY => ['role', 'name'],
             self::DOCUMENT_PERIOD => ['kind', 'days', 'day_type', 'runs_from'],
+            self::DOCUMENT_AMOUNT => ['kind', 'amount', 'currency'],
             default => null,
         };
     }

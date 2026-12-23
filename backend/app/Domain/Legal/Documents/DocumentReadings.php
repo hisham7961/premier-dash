@@ -6,12 +6,15 @@ namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Documents\Reading\AmountsInText;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentClassifier;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\StatedAmount;
+use App\Models\ComplianceRecord;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -165,7 +168,7 @@ final class DocumentReadings
         $problems = $this->problemsDeciding($proposal, $shown);
 
         $read = (array) $proposal->value;
-        $value = $corrected === null ? $read : [...$read, ...$corrected];
+        $value = $corrected === null ? $read : self::asKept((string) $proposal->fact_key, [...$read, ...$corrected]);
         array_push($problems, ...self::problemsWithValue((string) $proposal->fact_key, $value));
 
         if ($corrected !== null && ($value['kind'] ?? null) !== ($read['kind'] ?? null)) {
@@ -333,6 +336,12 @@ final class DocumentReadings
         (clone $found)->awaitingReview()->delete();
         $found->update(['quote' => null, 'discarded_at' => $now]);
 
+        // An entry of a register that was read from this paper keeps the place and loses the words.
+        ComplianceRecord::query()
+            ->where('legal_document_id', $document->id)
+            ->whereNotNull('cited_line')
+            ->update(['citation' => null]);
+
         self::takeLinesBack([(int) $document->id]);
         $this->proposeExpiry($document);
     }
@@ -394,7 +403,32 @@ final class DocumentReadings
             $problems[] = 'out_of_range:days';
         }
 
+        if (isset($value['amount']) && StatedAmount::of((string) $value['amount'])?->isPositive() !== true) {
+            $problems[] = 'out_of_range:amount';
+        }
+
+        if (isset($value['currency']) && preg_match('/^[A-Z]{3}$/', (string) $value['currency']) !== 1) {
+            $problems[] = 'unknown:currency';
+        }
+
         return $problems;
+    }
+
+    /**
+     * An amount is written one way however it was typed, so that the same amount is the same value.
+     *
+     * @param  array<string, mixed>  $value
+     * @return array<string, mixed>
+     */
+    private static function asKept(string $key, array $value): array
+    {
+        $amount = $key === LegalFactKey::DOCUMENT_AMOUNT ? StatedAmount::of($value['amount'] ?? null) : null;
+
+        return $amount === null ? $value : [
+            ...$value,
+            'amount' => AmountsInText::plain($amount),
+            'currency' => mb_strtoupper((string) ($value['currency'] ?? '')),
+        ];
     }
 
     private function propose(LegalDocument $document, LegalDocumentExtraction $extraction): void
@@ -402,9 +436,21 @@ final class DocumentReadings
         $text = $extraction->asText();
         $category = (string) $document->classification;
 
-        $this->proposeValues($document, $extraction, $this->values->read($text, $category));
+        $this->proposeValues($document, $extraction, $this->values->read($text, $category, self::homeCurrencyOf($document)));
         $this->proposeClauses($document, $extraction, $text, $category);
         $this->proposeExpiry($document);
+    }
+
+    /** What "dinar" or "$" on this paper most likely is: the money of its place, or else the company's own. */
+    private static function homeCurrencyOf(LegalDocument $document): ?string
+    {
+        foreach ($document->jurisdiction?->lineage() ?? [] as $place) {
+            if (trim((string) $place->currency_code) !== '') {
+                return (string) $place->currency_code;
+            }
+        }
+
+        return $document->legalEntity?->functional_currency;
     }
 
     /** @param  list<ProposedValue>  $read */

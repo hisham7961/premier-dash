@@ -335,12 +335,13 @@ final class LegalEntityAccessTest extends TestCase
         // the model whose table it is, the act that ends one, which finds it by its number, the
         // restore, which names the table to say that it is not taken from a backup, and the taking
         // back of a company entered by mistake, which asks whether anybody was ever let in. And for
-        // advisers, the record of who was engaged, whatever became of it, and the desk that writes one
-        // and looks for another in its way. What an adviser gets in by is EngagementInForce, which asks.
+        // advisers, the record of who was engaged, whatever became of it, the search, which puts what
+        // that record answers in order by name, and the desk that writes one and looks for another in
+        // its way. What an adviser gets in by is EngagementInForce, which asks.
         self::assertEqualsCanonicalizing(
             [
                 'StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php', 'EntityRestore.php', 'ExistingCompanies.php',
-                'OutsideAdvisers.php', 'EngagementDesk.php',
+                'OutsideAdvisers.php', 'OutsideKinds.php', 'EngagementDesk.php',
             ],
             array_values(array_unique($readers)),
         );

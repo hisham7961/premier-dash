@@ -200,6 +200,58 @@ test('every tax report opens from here over these books and this period, at the 
     }
 });
 
+/* The other places where the entity is registered. */
+
+const ABROAD = '/legal/entities/1/taxes-abroad';
+const otherland = (over = {}) => ({
+    kind: 'vat_return', tax: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة',
+    place: { id: 9, name: 'Otherland', name_ar: 'بلاد أخرى', country_code: 'YY', registered: { from: '2026-10-01', to: '2026-12-31' } },
+    company: { id: 1, name: 'First Trading' }, currency: 'AED',
+    documents: { sales: 1, open_sales: 2, purchases: 1, open_purchases: 0, said_by: [{ by: 'recorded_place', sales: 1, label: 'By the place somebody recorded', label_ar: 'بالمكان الذي سجّله أحدهم' }], why_open: { en: 'Nobody recorded the place of 2.', ar: 'لم يسجّل أحد مكان 2.' } },
+    figures: [
+        { key: 'output_tax', label: 'Tax worked out on what was sold', label_ar: 'الضريبة المحتسبة على المبيعات', amount: { ...estimate('360.00'), currency: 'AED', decimals: 2 } },
+        { key: 'net_tax', label: 'What the return comes to', label_ar: 'صافي الإقرار', amount: unavailable('worked_out_from_an_unknown', 'Two of its documents are not placed.', 'اثنان من مستنداته بلا مكان.') },
+    ],
+    refused: null, may_open: true, ...over,
+});
+const abroad = (...rows) => ({ data: rows, meta: { note: 'Nothing here is added to the figures above.' } });
+const registeredAbroad = { registered_abroad: [{ kind: 'vat_return', id: 9, name: 'Otherland', name_ar: 'بلاد أخرى', country_code: 'YY', registered: { from: '2026-10-01', to: '2026-12-31' } }] };
+
+test('an entity registered nowhere else is not asked about other countries', async () => {
+    await taxPosition(position(), {}, (page) => {
+        assert.equal(page.asked.some((request) => request.path.endsWith('/taxes-abroad')), false);
+        assert.doesNotMatch(page.text(), /Registered in other countries/);
+    });
+});
+
+test('another country of registration has its own figures, its currency and the number nobody could place', async () => {
+    const text = await read('/legal/tax-position', { '/legal/entities/1/tax-position': position(registeredAbroad), [ABROAD]: abroad(otherland()) }, { permissions: ['legal.view', 'finance.view', 'finance.view_tax', 'legal.view_financial_exposure', 'tax.view_exposure'] }, (page) => {
+        const { query } = page.asked.find((request) => request.path.endsWith('/taxes-abroad'));
+        assert.match(query.get('from'), /^\d{4}-\d{2}-01$/);
+        assert.ok(page.all('a').some((link) => /\/legal\/tax-position\/workings\?kind=vat_return&place=9/.test(link.props.href ?? '')));
+    });
+
+    assert.match(text, /Registered in other countries/);
+    assert.match(text, /Value added tax in Otherland/);
+    assert.match(text, /360\.00 ?AED/);
+    assert.match(text, /Falls under it\s+1 sales document\. 1 purchase document\.\s+By the place somebody recorded: 1/);
+    assert.match(text, /Not settled\s+2 sales documents\.\s+Nobody recorded the place of 2\./);
+    assert.match(text, /Two of its documents are not placed\./);
+    assert.match(text, /Nothing here is added to the figures above\./);
+    assert.match(text, /412\.500 ?KWD/, 'the entity’s own country is read as before');
+});
+
+test('a place whose rules give no answer says why, and a reader without the working has no way to it', async () => {
+    const refused = otherland({ refused: { en: 'No approved rule states a rate there.', ar: 'لا قاعدة معتمدة تحدد نسبة هناك.' }, documents: null, may_open: false });
+    const text = await read('/legal/tax-position', { '/legal/entities/1/tax-position': position(registeredAbroad), [ABROAD]: abroad(refused) }, { locale: 'ar' }, (page) => {
+        assert.equal(page.all('a').some((link) => /workings\?/.test(link.props.href ?? '')), false);
+    });
+
+    assert.match(text, /ضريبة القيمة المضافة في بلاد أخرى/);
+    assert.match(text, /لا قاعدة معتمدة تحدد نسبة هناك\./);
+    assert.doesNotMatch(text, /360\.00/);
+});
+
 /* ── The other taxes ──────────────────────────────────────────────────────────────────── */
 
 const notMirrored = unavailable('base_not_mirrored', 'This platform holds no records of this kind.', 'لا سجلات من هذا النوع.');
@@ -354,7 +406,7 @@ test('an amount is written at the scale of its own currency', async () => {
 
 const limit = (over = {}) => ({
     rule_key: 'vat.registration', rule_version_id: 4711, pack_version: '2026.01', title: 'VAT registration', title_ar: 'التسجيل في الضريبة',
-    amount: '20000', currency: 'KWD', decimals: 3, measured_over: 'rolling_12_months', measures: 'taxable_turnover',
+    amount: '20000', currency: 'KWD', decimals: 3, measured_over: 'rolling_12_months', measures: 'taxable_turnover', measures_name: { en: 'Taxable turnover', ar: 'المبيعات الخاضعة للضريبة' },
     window_from: '2025-12-23', window_to: '2026-12-22', figure: money('5000.000'), crossed: false, position: 'below', share_used: '25.0', headroom: '15000.000', reason: null, reason_ar: null,
     tax: { key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة' }, jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, ...over,
 });
@@ -362,7 +414,7 @@ const notCompared = { crossed: null, position: 'unknown', share_used: null, head
 
 const limits = (thresholds, over = {}) => ({
     data: { companies_counted: 1, companies_excluded_unverified: 0, thresholds, rules_ambiguous: [], problem: null, problem_ar: null, ...over },
-    meta: { crossing_note: 'Over a limit is not a duty to register.', near_from: '80', near_note: 'A limit is called near once 80% of it is used.', figures: { taxable_turnover: { label: 'Taxable turnover', label_ar: 'المبيعات الخاضعة للضريبة' } } },
+    meta: { crossing_note: 'Over a limit is not a duty to register.', near_from: '80', near_note: 'A limit is called near once 80% of it is used.' },
 });
 
 const projected = (over) => ({ data: { forecasts: [{ rule_version_id: 4711, projection: { available: true, methodology: 'A mean of months.', caveat: 'It knows nothing of a won tender.' }, reason: null, ...over }] }, meta: { estimate_note: 'Not a legal date.' } });

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Closing;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\WorkHolder;
@@ -35,9 +37,9 @@ final class ClosingReviewers
         $this->guard = new ClosingGuard($companies, $readiness);
     }
 
-    public static function canReview(User $person, int $companyId): bool
+    public static function canReview(User $person, Book $book): bool
     {
-        if (! $person->is_active || ! $person->canAccessCompany($companyId)) {
+        if (! $person->is_active || ! CompanyAuthority::reaches($person, $book)) {
             return false;
         }
 
@@ -57,17 +59,8 @@ final class ClosingReviewers
      */
     public function candidates(ClosingPeriod $period): array
     {
-        $company = (int) $period->company_id;
-
-        return WorkHolder::listed(User::query()
-            ->where('is_active', true)
-            ->where(static fn ($q) => $q
-                ->where('is_owner', true)
-                ->orWhereHas('companyAccess', static fn ($access) => $access->where('company_id', $company)))
-            ->with(['role', 'permissionOverrides'])
-            ->orderBy('name')
-            ->get()
-            ->filter(static fn (User $person): bool => self::canReview($person, $company) && ClosingDuties::whyNotReview($period, $person) === null));
+        return WorkHolder::listed(CompanyAuthority::peopleReaching($period->book())
+            ->filter(static fn (User $person): bool => self::canReview($person, $period->book()) && ClosingDuties::whyNotReview($period, $person) === null));
     }
 
     /**
@@ -81,7 +74,7 @@ final class ClosingReviewers
         $reviewer = $reviewerId === null ? null : User::query()->with(['role', 'permissionOverrides'])->find($reviewerId);
 
         // A number that is nobody is answered as somebody who may not review, so that neither says which it is.
-        if ($reviewerId !== null && ($reviewer === null || ! self::canReview($reviewer, (int) $period->company_id))) {
+        if ($reviewerId !== null && ($reviewer === null || ! self::canReview($reviewer, $period->book()))) {
             $problems[] = 'reviewer_cannot_read_the_figures';
         } elseif ($reviewer !== null && ($theirs = ClosingDuties::whyNotReview($period, $reviewer)) !== null) {
             $problems[] = $theirs === 'you_prepared_it' ? 'reviewer_prepared_it' : 'reviewer_approved_it';
@@ -103,7 +96,7 @@ final class ClosingReviewers
             'from' => $was,
             'to' => $reviewer === null ? null : (int) $reviewer->id,
             ...$this->guard->carry($period),
-        ], actor: $by, companyId: (int) $period->company_id);
+        ], actor: $by, companyId: $period->book()->companyId);
 
         return [$period->fresh(), []];
     }

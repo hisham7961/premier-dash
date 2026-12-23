@@ -8,7 +8,9 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
+use App\Domain\Ai\Attachments\Scanning\SetAside;
 use App\Domain\Ai\Chat\ReadScope;
+use App\Jobs\ReadAttachment;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\User;
@@ -31,8 +33,9 @@ use Throwable;
  *  4. **Stored on the private disk**, under a generated name. The reader's file name is kept
  *     as a label and is never part of a path: *that* is where a `../` goes somewhere. Every file is
  *     sealed on the way in, so what lies on the disk is not what was uploaded.
- *  5. **Scanned**, where a scanner is connected. What it refuses is kept aside unread; where none
- *     is connected the row says that nobody looked.
+ *  5. **Scanned**, where a scanner is connected. What it refuses is kept aside unread, and what it
+ *     gives no answer about is held unread until it does; where none is connected the row says that
+ *     nobody looked.
  *  6. **Read by the reader for its kind**, which executes nothing.
  *  7. **Defused**, so the application's own markers cannot be forged and the reader is told if
  *     the file tried to address the assistant.
@@ -212,7 +215,8 @@ final class Attachments
     }
 
     /**
-     * Take a file that supports the close of one company's books.
+     * Take a file that supports the close of one company's books: an Odoo company's, or null where they
+     * are the own books of a company that is not on Odoo.
      *
      * Kept as an original, like a document of the entity: the photograph of a receipt is taken, and
      * the bytes are sealed. It belongs to the book and not to a legal entity, because the company may
@@ -220,12 +224,12 @@ final class Attachments
      *
      * @throws AttachmentRefused
      */
-    public function storeForClosingPeriod(int $closingPeriodId, User $user, int $companyId, UploadedFile $file): AiAttachment
+    public function storeForClosingPeriod(int $closingPeriodId, User $user, ?int $companyId, UploadedFile $file): AiAttachment
     {
         return $this->ingest(
             $file,
             $user,
-            [$companyId],
+            $companyId === null ? [] : [$companyId],
             sprintf('closing-documents/%d', $closingPeriodId),
             ['closing_period_id' => $closingPeriodId],
             asRecord: true,
@@ -305,13 +309,15 @@ final class Attachments
         // Scanned and read from the upload's own temporary file: what is on the disk is sealed.
         $verdict = $this->scanner->scan($file->getRealPath());
 
-        $extraction = $verdict->isQuarantined()
-            ? Extraction::unread(AiAttachment::QUARANTINED, 'malware_found')
-            : $this->extract($file->getRealPath(), $kind, $extension);
+        $extraction = match (true) {
+            $verdict->isQuarantined() => Extraction::unread(AiAttachment::QUARANTINED, 'malware_found'),
+            $verdict->isWaiting() => Extraction::unread(AiAttachment::WAITING, AiAttachment::SCAN_AWAITED),
+            default => $this->extract($file->getRealPath(), $kind, $extension),
+        };
 
         [$text, $flags] = $this->inspect($extraction->text);
 
-        return AiAttachment::query()->create([
+        $attachment = AiAttachment::query()->create([
             ...$owner,
             'user_id' => $user->id,
             'company_ids' => $companyIds,
@@ -322,20 +328,21 @@ final class Attachments
             'sha256' => $hash,
             'path' => $path,
             'kind' => $kind,
-            'state' => $extraction->state,
-            'failure' => $extraction->failure,
-            'pages' => $extraction->pages,
-            'rows' => $extraction->rows,
-            'columns' => $extraction->columns,
-            'sheets' => $extraction->sheets,
+            ...$extraction->columns($flags),
             'text' => $text,
-            'truncated' => $extraction->truncated,
-            'summary' => $extraction->summary === [] ? null : $extraction->summary,
-            'flags' => $flags === [] ? null : $flags,
             'encryption' => AiAttachment::SEALED_WITH_APP_KEY,
             ...$verdict->columns(),
             'created_at' => now(),
         ]);
+
+        if ($verdict->isQuarantined()) {
+            app(SetAside::class)->tell($attachment, $user);
+        }
+
+        // A paper of a legal person is read once it is on record, by whoever puts it there.
+        ReadAttachment::soon($attachment, $user);
+
+        return $attachment;
     }
 
     /**

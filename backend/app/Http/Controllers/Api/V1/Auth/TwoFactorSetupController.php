@@ -59,6 +59,7 @@ class TwoFactorSetupController extends Controller
             'otpauth_uri' => $enrolment['uri'],
             'qr_svg' => AuthenticatorQr::of($enrolment['uri']),
             'message' => 'Scan the code, then confirm with a six-digit code from your authenticator.',
+            'message_ar' => 'امسح الرمز، ثم أكّد برمز من ستة أرقام من تطبيق المصادقة.',
         ]);
     }
 
@@ -85,6 +86,7 @@ class TwoFactorSetupController extends Controller
             // Shown exactly once. They are stored hashed and cannot be retrieved again.
             'recovery_codes' => $codes,
             'message' => 'Two-factor authentication is on. Save these recovery codes somewhere safe — they are shown only now.',
+            'message_ar' => 'التحقق بخطوتين مفعّل. احفظ رموز الاسترداد هذه في مكان آمن، فهي لا تظهر إلا الآن.',
         ]);
     }
 
@@ -107,6 +109,7 @@ class TwoFactorSetupController extends Controller
         return response()->json([
             'recovery_codes' => $codes['plain'],
             'message' => 'New recovery codes issued. The previous ones no longer work.',
+            'message_ar' => 'صدرت رموز استرداد جديدة، ولم تعد الرموز السابقة صالحة.',
         ]);
     }
 
@@ -121,7 +124,7 @@ class TwoFactorSetupController extends Controller
         $this->twoFactor->disable($user);
         $this->audit->log('auth.2fa_disabled', $user, actor: $user);
 
-        return response()->json(['message' => 'Two-factor authentication is off.']);
+        return response()->json(['message' => 'Two-factor authentication is off.', 'message_ar' => 'التحقق بخطوتين متوقف.']);
     }
 
     private function assertPassword(Request $request, User $user): void

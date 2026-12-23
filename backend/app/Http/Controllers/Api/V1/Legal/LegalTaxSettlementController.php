@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\LiabilityHistory;
 use App\Domain\Legal\Tax\TaxDomain;
@@ -12,6 +13,7 @@ use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Legal\Tax\TaxSettlements;
 use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\ListAcross;
 use App\Http\Support\TaxRegisterView;
 use App\Http\Support\TaxSettlementView;
 use App\Models\Company;
@@ -109,6 +111,54 @@ final class LegalTaxSettlementController extends Controller
             ], LegalTaxLiabilityEvent::KINDS),
             'kinds' => array_map(TaxRecordKind::named(...), [TaxRecordKind::RECORDED_LIABILITY, TaxRecordKind::ESTIMATED_OBLIGATION, TaxRecordKind::SETTLED_LIABILITY]),
         ]]);
+    }
+
+    /**
+     * What is owed on each tax by every company that was asked about, each set of books on its own.
+     *
+     * A line has the currency of its books and is owed to one authority. Nothing is added to it from
+     * another line, and no sum of the lines is given.
+     */
+    public function across(
+        Request $request, ListAcross $lists, TaxBalances $balances, ReadableBooks $books, TaxRegisterView $registers, EntityClock $clock,
+    ): JsonResponse {
+        $asked = $request->validate([
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'as_of' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $reader = $this->by($request);
+
+        return $books->opened(null, static fn (): JsonResponse => $lists->answer(
+            $request,
+            static function (LegalEntity $entity) use ($asked, $balances, $books, $registers, $clock, $reader): array {
+                $today = $clock->today($entity)->toDateString();
+                // Each company's own day. Where it is not past there yet, what stands now is the answer.
+                $asOf = ($asked['as_of'] ?? null) !== null && $asked['as_of'] < $today ? $asked['as_of'] : null;
+                $lines = [];
+
+                foreach ($theirs = $books->companies($entity) as $book) {
+                    foreach ($balances->of($entity, $book, $asked['from'], $asked['to'], $reader, asOf: $asOf) as $row) {
+                        $lines[] = ['company' => ['id' => (int) $book->id, 'name' => $book->displayName(), 'currency' => $book->currency_code]] + $row;
+                    }
+                }
+
+                $owed = array_filter($lines, static fn (array $row): bool => TaxBalances::isOwed($row));
+
+                return ['data' => $lines, 'meta' => [
+                    'books' => $theirs->count(),
+                    // Those this reader does not hold are not among the lines, and are only counted.
+                    'books_closed' => count(EntityBooks::verifiedCompanies($entity)) - $theirs->count(),
+                    'as_of' => $asOf,
+                    'register_is_on' => $registers->state($entity, asOf: $asOf)['on'],
+                    'owed' => count($owed),
+                    'late' => count(array_filter($owed, static fn (array $row): bool => ($row['owed_on'] ?? $row['due_on']) !== null && ($row['owed_on'] ?? $row['due_on']) < ($asOf ?? $today))),
+                    'not_known' => count(array_filter($lines, static fn (array $row): bool => ! $row['outstanding']->isAvailable())),
+                ]];
+            },
+            static fn (array $row): array => [$row['owed_on'] ?? $row['due_on'] ?? '9999-12-31', $row['legal_entity'], $row['company']['id'], $row['place']['name'], $row['tax'], $row['period']['from']],
+            counts: ['books', 'books_closed', 'as_of', 'register_is_on', 'owed', 'late', 'not_known'],
+        ));
     }
 
     public function storePayment(Request $request, LegalEntity $entity): JsonResponse

@@ -291,19 +291,18 @@ final class RecurringRevenueShift implements Detector
                 'en' => 'A contract Odoo has renewed into a successor does not leave the book as '
                     .'churn where Odoo records the link between the two: the pair is read as one '
                     .'continuing contract and only the difference between them is reported, as '
-                    .'expansion or contraction. `counts.renewed` is how many were read that way. '
+                    .'expansion or contraction. '
                     .'Where the link is not recorded — a database whose Odoo does not carry the '
                     .'field, or a successor outside the companies being measured — the whole '
-                    .'amount still leaves as churn and arrives as new; `counts.renewed_unlinked` '
-                    .'is how many, and where that residue reaches a tenth of the contracts that '
-                    .'closed the four retention rates are withheld rather than published.',
+                    .'amount still leaves as churn and arrives as new. Where such contracts reach a '
+                    .'tenth of those that closed, the four retention rates are withheld rather than '
+                    .'published.',
                 'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق لا يغادر الدفتر انتهاءً حيث يسجّل '
                     .'أودو الرابط بينهما: فيُقرأ الزوج عقداً واحداً مستمراً ولا يُعرض إلا الفرق '
-                    .'بينهما توسّعاً أو انكماشاً. و`counts.renewed` هو عدد ما قُرئ هكذا. وحيث لا '
+                    .'بينهما توسّعاً أو انكماشاً. وحيث لا '
                     .'يكون الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
-                    .'المقيسة — يغادر المبلغ كاملاً انتهاءً ويصل جديداً، و'
-                    .'`counts.renewed_unlinked` هو عددها، وحيث يبلغ هذا الباقي عُشر العقود التي '
-                    .'أُقفلت تُحجَب معدّلات الاحتفاظ الأربعة بدل نشرها.',
+                    .'المقيسة — يغادر المبلغ كاملاً انتهاءً ويصل جديداً. وحيث تبلغ هذه العقود '
+                    .'عُشر ما أُقفل تُحجَب معدّلات الاحتفاظ الأربعة بدل نشرها.',
             ],
             [
                 'en' => 'Contractual recurring revenue, which is not recognised revenue, invoices '

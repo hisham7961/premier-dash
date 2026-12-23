@@ -54,6 +54,7 @@ use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordAmount;
 use App\Models\ComplianceRecordDeadline;
 use App\Models\ComplianceRecordLink;
+use App\Models\ComplianceRecordReading;
 use App\Models\ComplianceReportDefinition;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceRequirementControl;
@@ -121,6 +122,8 @@ use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
+use App\Models\LegalFormLayoutFile;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
@@ -153,6 +156,7 @@ use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleResearchRun;
@@ -160,6 +164,8 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceFind;
+use App\Models\LegalSourceSearch;
 use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
@@ -178,6 +184,7 @@ use App\Models\LegalTaxRefundStep;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
+use App\Models\ProductAdverseEventChange;
 use App\Models\ProductClaim;
 use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
@@ -285,6 +292,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'correction of a risk' => [LegalRiskChange::class, 'legal_entity_id'];
+        yield 'decision about a fine' => [LegalRiskFine::class, 'legal_entity_id'];
         yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'what a case concerns' => [LegalCaseRisk::class, 'legal_entity_id'];
@@ -319,6 +327,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
         yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
         yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product adverse event corrected' => [ProductAdverseEventChange::class, 'legal_entity_id'];
         yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
         yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
         yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
@@ -364,6 +373,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'compliance record amount' => [ComplianceRecordAmount::class, 'legal_entity_id'];
         yield 'compliance record link' => [ComplianceRecordLink::class, 'legal_entity_id'];
         yield 'compliance record deadline' => [ComplianceRecordDeadline::class, 'legal_entity_id'];
+        yield 'compliance record reading' => [ComplianceRecordReading::class, 'legal_entity_id'];
         yield 'compliance notice' => [ComplianceNotice::class, 'legal_entity_id'];
         yield 'compliance requirement' => [ComplianceRequirement::class, 'legal_entity_id'];
         yield 'compliance assessment' => [ComplianceAssessment::class, 'legal_entity_id'];
@@ -955,9 +965,9 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
-        LegalFormDefinition::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
+        LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
 
     /** What an action that takes the bare number looks up with it. */
@@ -973,7 +983,7 @@ final class LegalEntityIsolationTest extends TestCase
         'finding' => BooksAuditFinding::class, 'sweep' => BooksAuditSweep::class, 'run' => WhatIfScenarioRun::class, 'invoice' => Invoice::class,
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
-        'part' => LegalTaxonomyFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
+        'part' => LegalTaxonomyFile::class, 'schema' => LegalFormLayoutFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
     ];
 
     /**
@@ -1212,7 +1222,7 @@ final class LegalEntityIsolationTest extends TestCase
     ];
 
     /** Numbers that name nothing. */
-    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
+    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days', 'due_within_days', 'days', 'per_group'];
 
     /**
      * An address is not the only place to put somebody else's number. Asked of a page as something
@@ -1268,6 +1278,94 @@ final class LegalEntityIsolationTest extends TestCase
         self::assertEqualsCanonicalizing(array_keys(array_filter(self::NARROWED_BY)), array_keys($tried));
     }
 
+    /**
+     * One list over every company a reader may open. Whoever holds two of three is told of two: in the
+     * lines, in what is counted beside each company, and in no figure for all of them together.
+     */
+    #[Test]
+    public function a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $answer = $reader->getJson("{$list}?companies=all&entities=all&from=2026-01-01&to=2026-12-31")->assertOk();
+            $each = $answer->json('meta.companies');
+
+            self::assertEqualsCanonicalizing(array_keys($mine), array_column($each, 'legal_entity_id'), $list);
+            self::assertEqualsCanonicalizing($mine, array_unique(array_column($answer->json('data'), 'legal_entity', 'legal_entity_id')), "{$list}: each line names the company it is of");
+            self::assertStringNotContainsString($theirs->name, (string) $answer->getContent(), $list);
+            // How many lines the list has is no figure about anybody.
+            self::assertSame([], array_diff(array_intersect(array_keys($answer->json('meta')), array_keys($each[0]['counts'])), ['total']), "{$list} counts something for all of them together");
+
+            // Somebody else's, named beside one's own, is a number nobody has. The list is not read without it.
+            $beside = static fn (int $other): string => str_replace((string) $other, 'the other', (string) $reader
+                ->getJson("{$list}?companies=all&entities=".array_key_first($mine).",{$other}&from=2026-01-01&to=2026-12-31")->assertUnprocessable()->getContent());
+            self::assertSame($beside(987654321), $beside((int) $theirs->id), $list);
+        }
+    }
+
+    /** Several companies at once are a permission of their own. Without it a list is of the one that was chosen. */
+    #[Test]
+    public function without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone(): void
+    {
+        [$mine, , $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::REPORTS_VIEW_COMBINED])), $books));
+        $chosen = array_key_first($mine);
+
+        foreach (self::listsOverSeveral() as $list) {
+            foreach (['all', implode(',', array_keys($mine))] as $several) {
+                $reader->getJson("{$list}?entities={$several}&from=2026-01-01&to=2026-12-31")->assertForbidden();
+            }
+
+            $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
+            self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * Three companies with one of everything each, and the books of the two that are held.
+     *
+     * @return array{0: array<int, string>, 1: LegalEntity, 2: list<int>} the names of those two by their number, the third, and the books
+     */
+    private function threeCompaniesOfWhichTwoAreHeld(): array
+    {
+        $this->seedPermissions();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->travelTo('2026-06-15 09:00:00');
+        [, $first, $second] = $this->seedCompanies();
+        $third = $first->replicate()->forceFill(['odoo_id' => 3, 'name' => 'Third Company']);
+        $third->save();
+        $made = [];
+
+        foreach (['Aqeeq Trading' => $first, 'Yaqut Trading' => $second, 'Zumurrud Holding' => $third] as $name => $company) {
+            $this->oneOfEachFor($made[] = $this->entityLinkedTo($company, $name), $company);
+        }
+
+        return [
+            [(int) $made[0]->id => $made[0]->name, (int) $made[1]->id => $made[1]->name], $made[2], [(int) $first->id, (int) $second->id],
+        ];
+    }
+
+    /** @return list<string> the addresses of the lists that can be asked about several companies, read from the router */
+    private static function listsOverSeveral(): array
+    {
+        $older = ['documents.search', 'correspondence.search', 'filings.index', 'status.duties'];
+        $lists = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $name = Str::after((string) $route->getName(), 'api.v1.legal.');
+
+            if (in_array('GET', $route->methods(), true) && (str_starts_with($name, 'across.') || in_array($name, $older, true))) {
+                $lists[] = '/'.$route->uri();
+            }
+        }
+
+        self::assertGreaterThan(count($older) + 8, count($lists));
+
+        return $lists;
+    }
+
     /** @return array<class-string, int> what is on file in that company's books and in nobody else's */
     private function onlyInTheBooksOf(Company $company): array
     {
@@ -1282,14 +1380,34 @@ final class LegalEntityIsolationTest extends TestCase
     /** @return list<string> the names a page looks for a number under */
     private function numbersAskedFor(RoutingRoute $route): array
     {
-        $action = new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2));
-        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        $source = self::writtenIn(new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2)));
         preg_match_all("/'([a-z_]+)'\s*=>\s*\[[^\]]*'(?:integer|exists)/", $source, $checked);
         preg_match_all("/->(?:query|integer|input)\('([a-z_]+)'/", $source, $read);
         $numbers = array_filter([...$checked[1], ...$read[1]], static fn (string $name): bool => in_array($name, [...array_keys(self::NARROWED_BY), ...self::HOW_MUCH], true)
             || str_ends_with($name, '_id') || in_array($name, $checked[1], true));
 
         return array_values(array_unique(array_diff($numbers, self::HOW_MUCH)));
+    }
+
+    /**
+     * What an action does in its own words, with the private methods of its class that it calls: two
+     * addresses that share one list ask for its numbers there.
+     *
+     * @param  list<string>  $read  what has been read already
+     */
+    private static function writtenIn(\ReflectionMethod $action, array &$read = []): string
+    {
+        $read[] = $action->getName();
+        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        preg_match_all('/(?:\$this->|self::)(\w+)\(/', $source, $called);
+
+        foreach (array_unique($called[1]) as $name) {
+            if (! in_array($name, $read, true) && $action->getDeclaringClass()->hasMethod($name) && $action->getDeclaringClass()->getMethod($name)->isPrivate()) {
+                $source .= self::writtenIn($action->getDeclaringClass()->getMethod($name), $read);
+            }
+        }
+
+        return $source;
     }
 
     /** @return iterable<string, array{0: bool}> */
@@ -1753,6 +1871,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
         $this->correctionsFor($this->caseFor($entity), $this->riskFor($entity));
+        $this->fineFor($this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
@@ -2739,6 +2858,10 @@ final class LegalEntityIsolationTest extends TestCase
             'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
             'severity' => 'not_known', 'state' => 'recorded',
         ]);
+        $write(ProductAdverseEventChange::class, $entity + [
+            'product_adverse_event_id' => (int) $event->id, 'changes' => ['severity' => ['from' => 'serious', 'to' => 'not_known']],
+            'reason' => 'A fixture reason', 'recorded_at' => now(),
+        ]);
         $recall = $write(ProductRecall::class, $ofTheProduct + [
             'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',
             'reason' => 'A fixture reason', 'state' => 'open', 'product_adverse_event_id' => $event->id, 'opened_at' => now(),
@@ -2789,6 +2912,16 @@ final class LegalEntityIsolationTest extends TestCase
         LegalCaseChange::query()->withoutLegalEntityScope()->create($why + [
             'legal_case_id' => $case->id, 'legal_entity_id' => $case->legal_entity_id, 'kind' => LegalCaseChange::CORRECTED,
             'changes' => ['action_deadline' => ['from' => null, 'to' => '2026-12-01']],
+        ]);
+    }
+
+    /** What an authority decided about the fine of that risk. */
+    private function fineFor(LegalRisk $risk): LegalRiskFine
+    {
+        return LegalRiskFine::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $risk->id, 'legal_entity_id' => $risk->legal_entity_id, 'amount' => '10', 'currency' => 'AED',
+            'decided_on' => '2026-05-02', 'due_on' => '2026-06-20', 'reason' => 'Written by the isolation fixture', 'paper' => 'Notice '.$risk->id,
+            'was' => (object) [], 'state' => LegalRiskFine::STANDS, 'recorded_at' => now(),
         ]);
     }
 
@@ -2986,6 +3119,10 @@ final class LegalEntityIsolationTest extends TestCase
         ComplianceRecordDeadline::query()->withoutLegalEntityScope()->create($id + [
             'compliance_record_id' => $record->id, 'jurisdiction_id' => $country, 'clock_key' => 'isolation',
             'state' => 'undated', 'absent_because' => 'Written by the isolation fixture', 'computed_at' => now(),
+        ]);
+        ComplianceRecordReading::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'legal_document_id' => $document->id, 'about' => 'label',
+            'reading_sha256' => str_repeat('0', 64), 'outcome' => ComplianceRecordReading::LEFT, 'decided_at' => now(),
         ]);
         ComplianceNotice::query()->withoutLegalEntityScope()->create($id + [
             'compliance_record_id' => $record->id, 'purpose' => 'authority_notice', 'language' => 'en',

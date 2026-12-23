@@ -72,11 +72,13 @@ Future<void> Function()? legalLink(
   final books = int.tryParse(address.queryParameters['company'] ?? '');
   final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
 
-  return () {
+  final isOfEvery = entity != null && filters.legal.every;
+
+  Future<void> open() {
     // Before the page is built, so that it never opens on another entity or other books first.
     if (entity != null) {
       workUnder(auth, filters, entity);
-      filters.legal.chooseEntity(entity);
+      if (!isOfEvery) filters.legal.chooseEntity(entity);
     }
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
@@ -102,7 +104,10 @@ Future<void> Function()? legalLink(
               ),
       ),
     );
-  };
+  }
+
+  // Where every company is being read, only what the link opens is of the one it names.
+  return isOfEvery ? () => filters.legal.reading(entity, open, booksOf: books) : open;
 }
 
 /// The page of a plan or of a purchase that somebody asked to have approved. Null where it is another
@@ -126,7 +131,10 @@ String? _readIn(String path) {
   return switch (path) {
     _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
     _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
-    _ when RegExp(r'^/legal/entities/\d+/(access|from-file)\b').hasMatch(path) => '',
+    _
+        when RegExp(r'^/legal/(entities/\d+/(access|from-file|on)|documents/\d+/redacted-copy)\b')
+            .hasMatch(path) =>
+      '',
     _ => null,
   };
 }

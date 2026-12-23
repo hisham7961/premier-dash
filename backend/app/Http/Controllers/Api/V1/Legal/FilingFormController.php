@@ -8,6 +8,7 @@ use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Filings\FormField;
 use App\Domain\Legal\Filings\PublishedLibrary;
+use App\Domain\Legal\Filings\TypedAnswers;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ReferencePresenter;
@@ -30,6 +31,8 @@ class FilingFormController extends Controller
     use AnswersForFilings;
 
     private const RELATIONS = ['authority', 'jurisdiction', 'approval.decider'];
+
+    private const LAYOUTS = ['layouts.form', 'layouts.authority', 'layouts.jurisdiction', 'layouts.approval.decider'];
 
     public function __construct(
         private readonly PublishedLibrary $library,
@@ -73,30 +76,10 @@ class FilingFormController extends Controller
             'registrations' => array_map(static fn (string $kind): array => [
                 'key' => $kind, ...Words::name('legal_entities.registration_kinds.'.$kind),
             ], LegalEntityRegistration::COMMON_KINDS),
-            'answers' => isset($asked['authority_id']) ? self::answersAskedBy((int) $asked['authority_id']) : [],
+            'answers' => isset($asked['authority_id']) ? $listed(TypedAnswers::askedBy((int) $asked['authority_id'])) : [],
             'sources' => FormField::SOURCES,
             'types' => FormField::TYPES,
         ]]);
-    }
-
-    /**
-     * The fields a person answers on one authority's forms, each as its latest version names it.
-     *
-     * @return list<array{key: string, label: string, label_ar: string}>
-     */
-    private static function answersAskedBy(int $authority): array
-    {
-        return LegalFormDefinition::query()
-            ->where('authority_id', '=', $authority)
-            ->where('status', '<>', LegalFormDefinition::RETIRED)
-            ->orderByDesc('effective_from')->orderByDesc('id')
-            ->get()
-            ->flatMap(static fn (LegalFormDefinition $form): array => array_map(FormField::read(...), $form->fields))
-            ->filter(static fn (FormField $field): bool => $field->source === FormField::ANSWER)
-            ->unique(static fn (FormField $field): string => $field->key)
-            ->map(static fn (FormField $field): array => ['key' => 'answer.'.$field->key, 'label' => $field->label, 'label_ar' => $field->labelAr])
-            ->values()
-            ->all();
     }
 
     public function show(Request $request, LegalFormDefinition $form): JsonResponse
@@ -176,13 +159,15 @@ class FilingFormController extends Controller
     /** @return array<string, mixed> */
     private function presented(Request $request, LegalFormDefinition $form): array
     {
-        $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
+        $form = ($form->fresh() ?? $form)->load([...self::RELATIONS, ...self::LAYOUTS]);
 
         return [
             ...ReferencePresenter::whole($form, self::reader($request)),
             'still_needs' => $this->library->stillNeeds($form, self::reader($request)),
             'field_count' => count($form->fields),
             'fields' => $form->fields,
+            // How its authority wants the file laid out, where somebody described that.
+            'layouts' => $form->layouts->map(ReferencePresenter::layout(...))->all(),
         ];
     }
 }

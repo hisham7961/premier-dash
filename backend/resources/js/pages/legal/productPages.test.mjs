@@ -309,12 +309,15 @@ test('a label is added to the edition there is or begins the next, and the serve
 
 /* ── A report of harm ─────────────────────────────────────────────────────────────────── */
 
+// No approved rule asks for anything here, which the page says in the server's words.
+const FOLLOWS = { duties: [], duties_note: { code: 'no_approved_rule_names_an_authority_or_a_day', en: 'No approved rule names an authority or a day for this.', ar: 'لا قاعدة معتمدة تسمّي جهة أو موعداً لذلك.' }, letters: [], tasks: [] };
+
 const report = (over = {}) => ({
     data: {
-        id: 1, reference: 'AE-2026-0001', legal_entity_id: 1, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', reported_on: '2026-12-13', occurred_on: null,
+        id: 1, reference: 'AE-2026-0001', legal_entity_id: 1, company_id: 1, jurisdiction_id: 1, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', reported_on: '2026-12-13', occurred_on: null,
         source: 'consumer', severity: 'serious', state: 'under_assessment', batch: 'LOT-1',
         personal: { reporter_name: 'Example Reporter', reporter_contact: 'x@example.test', patient_description: null, narrative: 'An invented account.', assessment: null },
-        personal_withheld: false, may_move_to: ['assessed', 'closed'], assessed_at: null, recalls: [], ...over,
+        personal_withheld: false, may_move_to: ['assessed', 'closed'], is_closed: false, assessed_at: null, recalls: [], ...FOLLOWS, corrections: [], ...over,
     },
 });
 const MASKED = Object.fromEntries(['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'].map((key) => [key, '••••']));
@@ -344,7 +347,7 @@ const recall = (over = {}) => ({
             { action: 'opened', from_state: null, to_state: 'open', note: 'An invented reason.', by: 'First Person', at: '2026-12-22T10:00:00+00:00' },
             { action: 'moved', from_state: 'open', to_state: 'investigating', note: 'Held back.', by: 'Second Person', at: '2026-12-22T11:00:00+00:00' },
         ],
-        tasks: [], texts: [{ id: 4, audience: 'customers', language: 'en', body: 'Please stop using it.', state: 'draft', approved_by: null, approved_at: null, approval: null }],
+        ...FOLLOWS, texts: [{ id: 4, audience: 'customers', language: 'en', body: 'Please stop using it.', state: 'draft', approved_by: null, approved_at: null, approval: null }],
         transmission: 'blocked', transmission_note: 'This platform sends nothing.', transmission_note_ar: 'هذه المنصة لا ترسل شيئاً.', ...over,
     },
 });

@@ -267,17 +267,84 @@ final class RecordsFromFileTest extends TestCase
         $this->assertSame([3, 'new', '2025-06-01', '12'], [$row['line'], $row['state'], $row['shown']['effective_from'], $row['shown']['value']['count']]);
     }
 
-    private function look(string $holds, string $content, string $name = 'records.csv', ?LegalEntity $of = null): TestResponse
+    #[Test]
+    public function a_column_nobody_here_knows_is_read_as_what_somebody_says_it_is_and_the_file_is_filed_as_it_came(): void
     {
-        return $this->send($holds.'/from-file/look', $content, $name, [], $of);
+        $file = "Kind of record;True since;Called;Remarks\nLicences;2024-03-01;Trade licence;a word for ourselves\nDirectors;2024-03-01;Invented Director;\n";
+        $looked = $this->look('facts', $file)->assertOk()->assertJsonPath('data.may_be_taken_in', false)->json('data');
+
+        $this->assertSame([[], ['no_such_heading', 'no_such_heading']], [$looked['rows'], array_column($looked['problems'], 'code')]);
+        $this->assertSame([
+            ['letter' => 'C', 'heading' => 'Called', 'read_as' => null],
+            ['letter' => 'D', 'heading' => 'Remarks', 'read_as' => null],
+        ], $looked['columns']);
+
+        // One is said, and the other is still asked about: nothing is left out without a word.
+        $half = $this->look('facts', $file, told: ['C' => 'Name'])->assertOk()->json('data');
+        $this->assertSame([[], ['Name', null], ['Remarks']], [$half['rows'], array_column($half['columns'], 'read_as'), array_column(array_column($half['problems'], 'column'), 'name')]);
+
+        // By a name in either language, and each kind of record then has it as its own field.
+        $told = ['C' => 'الاسم', 'D' => 'left_out'];
+        $read = $this->look('facts', $file, told: $told)->assertOk()->assertJsonPath('data.may_be_taken_in', true)->assertJsonPath('data.problems', [])->json('data');
+        $this->assertSame(['Trade licence', 'Invented Director'], [$read['rows'][0]['shown']['value']['label'], $read['rows'][1]['shown']['value']['name']]);
+        $this->assertSame(array_values($told), array_column($read['columns'], 'read_as'));
+
+        // It is told again as it is taken in. The file alone says no more than it did.
+        $this->take('facts', $file, $read['file_sha256'])->assertUnprocessable()->assertJsonPath('problems', ['no_such_heading:Called', 'no_such_heading:Remarks']);
+        $this->assertSame(0, $this->factsOf($this->entity)->count());
+
+        $paper = $this->take('facts', $file, $read['file_sha256'], told: $told)->assertCreated()->json('data.document.id');
+        $this->assertSame([2, $read['file_sha256']], [$this->factsOf($this->entity)->count(), LegalDocument::query()->withoutGlobalScopes()->findOrFail($paper)->attachment->sha256]);
+
+        // Whoever asks later which column was read as what finds it, and none of what stood in the file.
+        $entry = AuditLog::query()->where('action', 'legal.records.brought_in')->sole();
+        $this->assertSame($told, $entry->context['columns']);
+        $this->assertStringNotContainsString('a word for ourselves', (string) json_encode($entry->toArray(), JSON_UNESCAPED_UNICODE));
     }
 
-    private function take(string $holds, string $content, ?string $digest = null, ?LegalEntity $of = null): TestResponse
+    #[Test]
+    public function a_second_column_of_one_name_and_one_with_no_name_are_asked_about_by_their_letters(): void
     {
-        return $this->send($holds.'/from-file', $content, 'records.csv', array_filter(['file_sha256' => $digest]), $of);
+        $file = "Kind of record,True since,Name,Name,\nDirectors,2024-03-01,Invented Director,Somebody else,AE\n";
+
+        $twice = $this->look('facts', $file)->assertOk()->json('data');
+        $this->assertSame([['twice'], [['letter' => 'D', 'heading' => 'Name', 'read_as' => null]]], [array_column($twice['problems'], 'code'), $twice['columns']]);
+
+        // Only its rows show that something stands under no name.
+        $unnamed = $this->look('facts', $file, told: ['D' => 'left_out'])->assertOk()->json('data');
+        $this->assertSame([['no_heading'], ['left_out', null]], [array_column($unnamed['rows'][0]['problems'], 'code'), array_column($unnamed['columns'], 'read_as')]);
+        $this->assertSame(['letter' => 'E', 'heading' => '', 'read_as' => null], $unnamed['columns'][1]);
+
+        $read = $this->look('facts', $file, told: ['D' => 'left_out', 'E' => 'Nationality'])->assertOk()->json('data');
+        $this->assertSame([[], 'Invented Director', 'AE'], [$read['rows'][0]['problems'], $read['rows'][0]['shown']['value']['name'], $read['rows'][0]['shown']['value']['nationality']]);
     }
 
-    /** @param  array<string, string>  $more */
+    #[Test]
+    public function what_is_said_of_a_column_is_a_heading_known_here_or_it_settles_nothing(): void
+    {
+        $file = "Duty,Kind of evidence,Ref. no.\n1,Filing receipt,R-1\n";
+        $codes = fn (array $told): array => array_column($this->look('evidence', $file, told: $told)->assertOk()->json('data.problems'), 'code');
+
+        // No such heading, one the file has already, and what is no letter of a column or no word at all.
+        $this->assertSame(['no_such_heading', 'no_such_column'], $codes(['C' => 'Something else']));
+        $this->assertSame(['twice', 'no_such_column'], $codes(['C' => 'Duty']));
+        $this->assertSame(['no_such_heading', 'no_such_column'], $codes(['c1' => 'Reference', 'C' => ['Reference']]));
+        $this->assertSame([], $codes(['C' => 'Reference']));
+    }
+
+    /** @param  array<string, mixed>  $told */
+    private function look(string $holds, string $content, string $name = 'records.csv', ?LegalEntity $of = null, array $told = []): TestResponse
+    {
+        return $this->send($holds.'/from-file/look', $content, $name, array_filter(['columns' => $told]), $of);
+    }
+
+    /** @param  array<string, string>  $told */
+    private function take(string $holds, string $content, ?string $digest = null, ?LegalEntity $of = null, array $told = []): TestResponse
+    {
+        return $this->send($holds.'/from-file', $content, 'records.csv', array_filter(['file_sha256' => $digest, 'columns' => $told]), $of);
+    }
+
+    /** @param  array<string, mixed>  $more */
     private function send(string $path, string $content, string $name, array $more, ?LegalEntity $of): TestResponse
     {
         return $this->actingAs($this->clerk)->post(

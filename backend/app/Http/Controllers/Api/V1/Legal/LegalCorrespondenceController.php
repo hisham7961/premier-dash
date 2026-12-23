@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
+use App\Http\Support\ListAcross;
 use App\Models\Currency;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
@@ -77,10 +79,17 @@ final class LegalCorrespondenceController extends Controller
         ]);
     }
 
-    /** Every letter this reader reaches, whichever entity it belongs to. */
-    public function search(Request $request): JsonResponse
+    /**
+     * Every letter this reader reaches, whichever entity it belongs to. Asked of all their companies in
+     * `entities`, each line names its company and the counts are kept company by company.
+     */
+    public function search(Request $request, ListAcross $lists): JsonResponse
     {
-        return $this->listing($request, null);
+        if (! $request->filled('entities')) {
+            return $this->listing($request, null);
+        }
+
+        return $lists->over($request, fn (array $companies, int $off): JsonResponse => $this->listing($request, null, $companies, $off));
     }
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -120,6 +129,15 @@ final class LegalCorrespondenceController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
+        // An answer to a letter about a report of harm is about that report too.
+        $answered = $data['direction'] === CorrespondenceVocabulary::OUTGOING && isset($data['replies_to_id'])
+            ? LegalCorrespondence::query()->where('legal_entity_id', $entity->id)->find((int) $data['replies_to_id'])
+            : null;
+
+        if ($answered instanceof LegalCorrespondence) {
+            $this->view::mayWrite($answered, $request->user());
+        }
+
         // A letter called one thing is called that in both languages until somebody says otherwise.
         $data['subject'] ??= $data['subject_ar'];
         $data['subject_ar'] ??= $data['subject'];
@@ -140,7 +158,7 @@ final class LegalCorrespondenceController extends Controller
     /** Correct what is recorded about a letter, or attach the paper to it. */
     public function update(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate([
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
@@ -155,7 +173,7 @@ final class LegalCorrespondenceController extends Controller
     /** Ask for the approval a letter needs before anybody sends it. */
     public function requestApproval(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
-        $this->view->admit($entity, $correspondence);
+        $this->view->admitWriter($entity, $correspondence, $request->user());
 
         $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
 
@@ -200,13 +218,13 @@ final class LegalCorrespondenceController extends Controller
         ), $request->user());
     }
 
-    /** Settle what a letter asks for, or by when: confirm it, correct it, or say it gives no day. */
+    /** Settle what a letter asks for, by when or how much: confirm it, correct it, or say it gives none. */
     public function review(Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
     {
         $this->view->admit($entity, $correspondence);
 
         $data = $request->validate([
-            'field' => ['required', 'string', 'in:requested_action,response_due_at'],
+            'field' => ['required', 'string', 'in:requested_action,response_due_at,stated_amount'],
             'saw_value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'value' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'zone' => ['sometimes', 'nullable', 'timezone:all'],
@@ -244,7 +262,8 @@ final class LegalCorrespondenceController extends Controller
         return $delivery->hand($document, $request->user(), ['correspondence_id' => (int) $correspondence->id]);
     }
 
-    private function listing(Request $request, ?LegalEntity $entity): JsonResponse
+    /** @param  list<LegalEntity>|null  $several  where several companies were asked about by name */
+    private function listing(Request $request, ?LegalEntity $entity, ?array $several = null, int $off = 0): JsonResponse
     {
         $filters = $request->validate([
             'q' => ['sometimes', 'nullable', 'string', 'min:2', 'max:100'],
@@ -287,18 +306,26 @@ final class LegalCorrespondenceController extends Controller
         $found = $this->search->page($filters, $disclosure, $companies, $entityId, $page, $perPage);
         $place = isset($filters['jurisdiction_id']) ? (int) $filters['jurisdiction_id'] : null;
         $next = $this->search->next($companies, $entityId, $place);
+        // Read once for the page: many letters count by the weekend and holidays of one place.
+        $calendar = new WorkingDays;
+        $first = $next === null ? null : array_intersect_key(
+            $this->view->row($next, $reader, $calendar),
+            array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
+        );
+
+        $rows = $found['rows']
+            ->load(LegalCorrespondenceView::RELATIONS)
+            ->map(function (LegalCorrespondence $letter) use ($reader, $filters, $calendar): array {
+                $row = $this->view->row($letter, $reader, $calendar);
+
+                return isset($filters['q']) && ! isset($row['withheld'])
+                    ? $row + ['matched_in' => self::matchedIn($letter)]
+                    : $row;
+            })
+            ->all();
 
         return response()->json([
-            'data' => $found['rows']
-                ->load(LegalCorrespondenceView::RELATIONS)
-                ->map(function (LegalCorrespondence $letter) use ($reader, $filters): array {
-                    $row = $this->view->row($letter, $reader);
-
-                    return isset($filters['q']) && ! isset($row['withheld'])
-                        ? $row + ['matched_in' => self::matchedIn($letter)]
-                        : $row;
-                })
-                ->all(),
+            'data' => $several === null ? $rows : ListAcross::naming($several, $rows),
             'meta' => [
                 'legal_entity_id' => $entityId,
                 'total' => $found['total'],
@@ -309,11 +336,10 @@ final class LegalCorrespondenceController extends Controller
                 'not_searched_count' => $found['not_searched'],
                 'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
-                'summary' => $this->search->summary($companies, $entityId, $place),
-                'next_to_answer' => $next === null ? null : array_intersect_key(
-                    $this->view->row($next, $reader),
-                    array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
-                ),
+                ...($several === null
+                    ? ['summary' => $this->search->summary($companies, $entityId, $place)]
+                    : ListAcross::about(ListAcross::counting($several, $this->search->summaryOfEach(ListAcross::numbers($several), $companies, $place)), $off)),
+                'next_to_answer' => $first === null || $several === null ? $first : ListAcross::naming($several, [$first])[0],
                 'transmission' => 'blocked',
             ],
         ]);

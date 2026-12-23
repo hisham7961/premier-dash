@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Insights\Detectors;
 
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\AccountInWords;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Intelligence\Insights\Detector;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
@@ -21,8 +27,9 @@ use DateTimeInterface;
  * expensive kind of wrong: confident, specific, and about last week.
  *
  * So this runs for every reader, needs no permission beyond being signed in, and when it fires
- * it is urgent. It reports the **oldest** dataset in scope rather than a list, because the
- * answer to "can I trust today's numbers" is decided by the worst one.
+ * it is urgent. It reports the **oldest** dataset of an account rather than a list, because the
+ * answer to "can I trust today's numbers" is decided by the worst one. Where the companies in scope
+ * are kept in several accounts each of them is asked on its own, by its name.
  */
 final class StaleData implements Detector
 {
@@ -45,57 +52,77 @@ final class StaleData implements Detector
             return [];
         }
 
+        $companies = Company::query()
+            ->whereIn('id', $context->companyIds)
+            ->pluck('odoo_connection_id', 'id');
+
+        // One that somebody switched off stands still on purpose, and the pages say how old its
+        // figures are. There is nothing for anybody to run.
+        $accounts = OdooConnection::query()
+            ->whereIn('id', $companies->unique())
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+
+        $found = [];
+
+        foreach ($accounts as $account) {
+            $insight = $this->about(
+                $account,
+                $companies->filter(static fn (int $of): bool => $of === $account->id)->keys()->all(),
+                $companies->unique()->count() > 1,
+            );
+
+            if ($insight !== null) {
+                $found[] = $insight;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * One account at a time. Each is read on its own, so one that is read every hour says nothing about
+     * how old the figures of another are.
+     *
+     * @param  list<int>  $companies  those of the reader's companies that are kept in this account
+     * @param  bool  $named  whether several accounts stand behind the figures, so that it has to be said which
+     */
+    private function about(OdooConnection $account, array $companies, bool $named): ?Insight
+    {
         $checkpoints = SyncCheckpoint::query()
-            /*
-             * The connection half of the same rule.
-             *
-             * `Freshness::hasEverSynced()` puts this predicate immediately before the identical
-             * null-company branch, and for the identical reason: a checkpoint with no company
-             * belongs to a connection, not to the installation, so without it a second Odoo
-             * account's sync decides how fresh this account's figures are. One account syncing
-             * on the hour would report the other's stalled mirror as current, or the reverse.
-             * The company half was copied here and the connection half was not.
-             */
-            ->whereIn('odoo_connection_id', Company::query()
-                ->whereIn('id', $context->companyIds)
-                ->select('odoo_connection_id'))
-            ->where(function ($query) use ($context): void {
-                $query->whereIn('company_id', $context->companyIds)
-                    /*
-                     * Most streams belong to no single company: the sync runs per connection,
-                     * and a checkpoint carries a company only where the step is company-bound.
-                     * Filtering on the scope alone therefore matched nothing at all, and this
-                     * detector reported "no data has been synchronised yet" over a mirror that
-                     * had just finished reading 24 datasets — the loudest possible sentence,
-                     * about a system that was working. The AI's own freshness tool already
-                     * scoped it this way; this is the same rule, written once more.
-                     */
-                    ->orWhereNull('company_id');
-            })
+            ->where('odoo_connection_id', $account->id)
+            ->where(static fn ($query) => $query
+                ->whereIn('company_id', $companies)
+                /*
+                 * Most streams belong to no single company: the sync runs per connection,
+                 * and a checkpoint carries a company only where the step is company-bound.
+                 * Filtering on the scope alone therefore matched nothing at all, and this
+                 * detector reported "no data has been synchronised yet" over a mirror that
+                 * had just finished reading 24 datasets — the loudest possible sentence,
+                 * about a system that was working.
+                 */
+                ->orWhereNull('company_id'))
             ->get(['step_key', 'company_id', 'last_success_at']);
+
+        $name = "\u{2068}{$account->name}\u{2069}";
 
         if ($checkpoints->isEmpty()) {
             // Nothing has ever synchronised. Not stale — absent, which is a different sentence.
-            return [new Insight(
-                kind: $this->key(),
-                severity: Insight::URGENT,
-                title: [
-                    'en' => 'No data has been synchronised yet',
-                    'ar' => 'لم تُزامَن أي بيانات بعد',
-                ],
+            return $this->insight(
+                title: $named
+                    ? ['en' => "No data of {$name} has been synchronised yet", 'ar' => "لم تُزامَن أي بيانات من {$name} بعد"]
+                    : ['en' => 'No data has been synchronised yet', 'ar' => 'لم تُزامَن أي بيانات بعد'],
                 body: [
                     'en' => 'Nothing has been read from Odoo for the companies in scope, so every figure '
-                        .'on every screen is empty rather than zero.',
-                    'ar' => 'لم يُقرأ شيء من أودو للشركات ضمن النطاق، فكل رقم على كل شاشة فارغ وليس صفراً.',
+                        .($named ? 'of theirs' : 'on every screen').' is empty rather than zero.',
+                    'ar' => 'لم يُقرأ شيء من أودو للشركات ضمن النطاق، فكل رقم '
+                        .($named ? 'يخصها' : 'على كل شاشة').' فارغ وليس صفراً.',
                 ],
                 figures: ['datasets' => 0],
-                where: ['route' => '/admin/sync'],
-                method: [
-                    'en' => 'Read from the synchronisation checkpoints for the companies in scope.',
-                    'ar' => 'مقروء من نقاط تحقّق المزامنة للشركات ضمن النطاق.',
-                ],
-                direction: Insight::FLAT,
-                companyIds: $context->companyIds,
+                account: $account,
+                companies: $companies,
+                named: $named,
                 weight: 1000.0,
                 action: [
                     'en' => 'Open the synchronisation screen and run the first read. If it refuses, '
@@ -109,7 +136,7 @@ final class StaleData implements Detector
                     'ar' => 'لا شيء يمكن قياسه بعد. كل رقم فارغ لأن شيئاً لم يُقرأ، وهذا غير أن شيئاً '
                         .'لم يحدث.',
                 ]],
-            )];
+            );
         }
 
         $never = $checkpoints->whereNull('last_success_at');
@@ -117,18 +144,31 @@ final class StaleData implements Detector
 
         if ($never->isNotEmpty()) {
             $datasets = $never->pluck('step_key')->unique()->values();
+            $which = AccountInWords::datasets($datasets->all(), 4);
+            $arriving = FirstReading::of($account)['state'] !== FirstReading::ENDED;
 
-            return [$this->insight(
-                titleEn: 'Some data has never been read from Odoo',
-                titleAr: 'بعض البيانات لم تُقرأ من أودو قط',
-                bodyEn: $datasets->count().' of '.$checkpoints->count().' datasets have never '
-                    .'synchronised: '.$datasets->take(4)->implode(', ').'.',
-                bodyAr: $datasets->count().' من '.$checkpoints->count().' مجموعة لم تُزامَن قط: '
-                    .$datasets->take(4)->implode('، ').'.',
+            return $this->insight(
+                title: $named
+                    ? ['en' => "Some data of {$name} has never been read from Odoo", 'ar' => "بعض بيانات {$name} لم تُقرأ من أودو قط"]
+                    : ['en' => 'Some data has never been read from Odoo', 'ar' => 'بعض البيانات لم تُقرأ من أودو قط'],
+                body: [
+                    'en' => $datasets->count().' of '.$checkpoints->count().' datasets have never '
+                        .'synchronised: '.$which['en'].'.',
+                    'ar' => $datasets->count().' من '.$checkpoints->count().' مجموعة لم تُزامَن قط: '
+                        .$which['ar'].'.',
+                ],
                 figures: ['never_synchronised' => $datasets->all(), 'datasets' => $checkpoints->count()],
-                context: $context,
+                account: $account,
+                companies: $companies,
+                named: $named,
                 weight: 900.0,
-            )];
+                action: $arriving ? [
+                    'en' => 'Nothing to run: this account is being read for the first time, and the rest comes '
+                        .'with the next readings. The synchronisation screen says what has arrived.',
+                    'ar' => 'لا شيء تشغّله: يُقرأ هذا الحساب لأول مرة، ويأتي الباقي مع القراءات التالية. '
+                        .'وشاشة المزامنة تقول ما وصل.',
+                ] : null,
+            );
         }
 
         $at = $oldest?->last_success_at;
@@ -136,69 +176,88 @@ final class StaleData implements Detector
         // Any date implementation: the cast may hand back an immutable one, and a check
         // against one concrete class silently turns this detector off.
         if (! $at instanceof DateTimeInterface) {
-            return [];
+            return null;
         }
 
         $hours = (int) floor(abs(now()->getTimestamp() - $at->getTimestamp()) / 3600);
 
         if ($hours < self::HOURS) {
-            return [];
+            return null;
         }
 
-        return [$this->insight(
-            titleEn: 'Figures are '.$this->age($hours, false).' old',
-            titleAr: 'الأرقام قديمة بمقدار '.$this->age($hours, true),
-            bodyEn: 'The oldest dataset in scope ('.$oldest->step_key.') last synchronised on '
-                .$at->format('Y-m-d H:i:s').'. Every figure shown is from then.',
-            bodyAr: 'أقدم مجموعة ضمن النطاق ('.$oldest->step_key.') آخر مزامنة لها '
-                .$at->format('Y-m-d H:i:s').'. كل رقم معروض يعود إلى ذلك الوقت.',
+        $which = AccountInWords::dataset((string) $oldest->step_key);
+        $read = CarbonImmutable::instance($at)->timezone(BusinessTime::zone());
+
+        return $this->insight(
+            title: $named
+                ? ['en' => "Figures of {$name} are ".$this->age($hours, false).' old', 'ar' => "أرقام {$name} قديمة بمقدار ".$this->age($hours, true)]
+                : ['en' => 'Figures are '.$this->age($hours, false).' old', 'ar' => 'الأرقام قديمة بمقدار '.$this->age($hours, true)],
+            body: [
+                'en' => $which['en'].' came last on '.PeriodName::day($read->toDateString(), 'en').' at '.$read->format('H:i')
+                    .', earlier than everything else. Every figure '.($named ? 'of theirs' : 'shown').' is from then.',
+                'ar' => 'أقدم مجموعة بيانات هي '.$which['ar'].'، وآخر قراءة لها في '.PeriodName::day($read->toDateString(), 'ar')
+                    .' الساعة '.$read->format('H:i').'. '.($named ? 'كل رقم يخصها' : 'كل رقم معروض').' يعود إلى ذلك الوقت.',
+            ],
             figures: [
                 'dataset' => $oldest->step_key,
                 'last_success_at' => $at->format(DATE_ATOM),
                 'hours' => $hours,
             ],
-            context: $context,
+            account: $account,
+            companies: $companies,
+            named: $named,
             weight: (float) $hours,
-        )];
+        );
     }
 
-    /** @param array<string, mixed> $figures */
+    /**
+     * @param  array{en: string, ar: string}  $title
+     * @param  array{en: string, ar: string}  $body
+     * @param  array<string, mixed>  $figures
+     * @param  list<int>  $companies
+     * @param  array{en: string, ar: string}|null  $action
+     * @param  list<array{en: string, ar: string}>|null  $limitations
+     */
     private function insight(
-        string $titleEn,
-        string $titleAr,
-        string $bodyEn,
-        string $bodyAr,
+        array $title,
+        array $body,
         array $figures,
-        MetricContext $context,
+        OdooConnection $account,
+        array $companies,
+        bool $named,
         float $weight,
+        ?array $action = null,
+        ?array $limitations = null,
     ): Insight {
         return new Insight(
             kind: $this->key(),
             severity: Insight::URGENT,
-            title: ['en' => $titleEn, 'ar' => $titleAr],
-            body: ['en' => $bodyEn, 'ar' => $bodyAr],
+            title: $title,
+            body: $body,
             figures: $figures,
-            where: ['route' => '/admin/sync'],
+            // The account it is about. The page shows the first active one to whoever names none.
+            where: ['route' => '/admin/sync', 'query' => ['connection' => $account->id]],
             method: [
                 'en' => 'The oldest successful synchronisation across the datasets for the companies '
-                    .'in scope. Reported beyond '.self::HOURS.' hours.',
-                'ar' => 'أقدم مزامنة ناجحة عبر مجموعات بيانات الشركات ضمن النطاق. يُعرض بعد '
-                    .self::HOURS.' ساعة.',
+                    .'in scope, one Odoo account at a time. Reported beyond '.self::HOURS.' hours.',
+                'ar' => 'أقدم مزامنة ناجحة عبر مجموعات بيانات الشركات ضمن النطاق، حساب أودو واحد في كل مرة. '
+                    .'يُعرض بعد '.self::HOURS.' ساعة.',
             ],
             direction: Insight::FLAT,
-            companyIds: $context->companyIds,
+            companyIds: $companies,
             weight: $weight,
-            action: [
+            subject: $named ? (string) $account->id : null,
+            action: $action ?? [
                 'en' => 'Open the synchronisation screen and run a read for the datasets named '
                     .'above, then check the connection if it fails again.',
                 'ar' => 'افتح شاشة المزامنة وشغّل قراءة لمجموعات البيانات المذكورة أعلاه، ثم افحص '
                     .'الاتصال إن أخفقت مرة أخرى.',
             ],
-            limitations: [
+            limitations: $limitations ?? [
                 [
-                    'en' => 'Every figure on every screen is at most as fresh as the reading above: '
+                    'en' => 'Every figure '.($named ? 'of these companies' : 'on every screen').' is at most as fresh as the reading above: '
                         .'a period that looks quiet may simply be unread.',
-                    'ar' => 'كل رقم في كل شاشة ليس أحدث من القراءة أعلاه: والفترة التي تبدو هادئة قد '
+                    'ar' => 'كل رقم '.($named ? 'لهذه الشركات' : 'في كل شاشة').' ليس أحدث من القراءة أعلاه: والفترة التي تبدو هادئة قد '
                         .'تكون غير مقروءة فحسب.',
                 ],
                 [

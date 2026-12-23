@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Book;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -31,13 +32,15 @@ final readonly class TaxAdjustments
         private RatesForEntity $rates = new RatesForEntity,
     ) {}
 
-    /** @return Collection<int, LegalTaxAdjustment> */
-    public function standing(LegalEntity $entity, int $companyId, string $from, string $to): Collection
+    /**
+     * @param  Book|int  $book  whose books: a company's by its number, or an entity's own
+     * @return Collection<int, LegalTaxAdjustment>
+     */
+    public function standing(LegalEntity $entity, Book|int $book, string $from, string $to): Collection
     {
-        return LegalTaxAdjustment::query()
+        return Book::of($book)->narrow(LegalTaxAdjustment::query())
             ->with('recorder')
             ->where('legal_entity_id', $entity->id)
-            ->where('company_id', $companyId)
             ->where('tax_type', TaxType::CORPORATE_INCOME)
             ->whereDate('period_from', $from)
             ->whereDate('period_to', $to)
@@ -50,14 +53,14 @@ final readonly class TaxAdjustments
      * Whose tax it is an adjustment to follows from the rule named. Without one, or where two places
      * have a rule under one name, it is the place asked for, or the entity's own.
      *
-     * @param  array{company_id: int, period_from: string, period_to: string, direction: string, name: string, rule_key?: ?string, amount?: ?string, basis: string, jurisdiction_id?: ?int}  $input
+     * @param  array{company_id?: ?int, period_from: string, period_to: string, direction: string, name: string, rule_key?: ?string, amount?: ?string, basis: string, jurisdiction_id?: ?int}  $input
      * @return array{0: ?LegalTaxAdjustment, 1: list<string>}
      */
     public function record(LegalEntity $entity, array $input, User $by): array
     {
-        $company = Company::query()->find((int) $input['company_id']);
+        $whose = EntityBooks::named($entity, $input['company_id'] ?? null);
 
-        if (! $company instanceof Company || ! in_array((int) $company->id, EntityBooks::verifiedCompanies($entity), true)) {
+        if ($whose === null) {
             return [null, ['not_these_books']];
         }
 
@@ -65,7 +68,13 @@ final readonly class TaxAdjustments
             return [null, ['no_jurisdiction']];
         }
 
-        $currency = strtoupper((string) $company->currency_code);
+        $book = Book::of($whose);
+        $currency = EntityBooks::currencyOf($whose);
+
+        if ($currency === null) {
+            return [null, ['currency_not_said']];
+        }
+
         $amount = $input['amount'] ?? null;
         $ruleKey = $input['rule_key'] ?? null;
         $problems = [];
@@ -89,10 +98,10 @@ final readonly class TaxAdjustments
 
         $place = $this->placeOf($entity, $input, array_column($under, 'jurisdiction_id'));
 
-        return [DB::transaction(function () use ($entity, $company, $input, $currency, $amount, $ruleKey, $place, $by): LegalTaxAdjustment {
+        return [DB::transaction(function () use ($entity, $book, $input, $currency, $amount, $ruleKey, $place, $by): LegalTaxAdjustment {
             $row = LegalTaxAdjustment::query()->create([
                 'legal_entity_id' => $entity->id,
-                'company_id' => $company->id,
+                'company_id' => $book->companyId,
                 'jurisdiction_id' => $place,
                 'tax_type' => TaxType::CORPORATE_INCOME,
                 'period_from' => $input['period_from'],
@@ -110,7 +119,7 @@ final readonly class TaxAdjustments
             $this->audit->log('legal.tax_adjustment_recorded', $row, context: [
                 'legal_entity_id' => (int) $entity->id, 'direction' => $row->direction,
                 'rule' => $ruleKey, 'amount_is_known' => $amount !== null,
-            ], actor: $by, companyId: (int) $company->id);
+            ], actor: $by, companyId: $book->companyId);
 
             return $row;
         }), []];
@@ -147,7 +156,7 @@ final readonly class TaxAdjustments
 
             $this->audit->log('legal.tax_adjustment_removed', $row, context: [
                 'legal_entity_id' => (int) $row->legal_entity_id,
-            ], actor: $by, companyId: (int) $row->company_id);
+            ], actor: $by, companyId: $row->book()->companyId);
 
             return true;
         });
@@ -186,13 +195,13 @@ final readonly class TaxAdjustments
      * The other periods of these books that have adjustments of their own, the latest first. Each
      * counts for its own period only, so a year's are not found under one of its quarters.
      *
+     * @param  Book|int  $book  whose books: a company's by its number, or an entity's own
      * @return list<array{from: string, to: string, count: int}>
      */
-    public function elsewhere(LegalEntity $entity, int $companyId, string $from, string $to): array
+    public function elsewhere(LegalEntity $entity, Book|int $book, string $from, string $to): array
     {
-        return LegalTaxAdjustment::query()
+        return Book::of($book)->narrow(LegalTaxAdjustment::query())
             ->where('legal_entity_id', $entity->id)
-            ->where('company_id', $companyId)
             ->where('tax_type', TaxType::CORPORATE_INCOME)
             ->standing()
             ->orderByDesc('period_to')

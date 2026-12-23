@@ -224,6 +224,10 @@ Json catalogueOf([List<Json> kinds = const []]) => {
       {'key': 'active', ...called('Active', 'سارٍ')},
       {'key': 'deregistered', ...called('Deregistered', 'مشطوب')},
     ],
+    'filing_frequencies': [
+      {'key': 'month', ...called('Every month', 'كل شهر')},
+      {'key': 'quarter', ...called('Every three months', 'كل ثلاثة أشهر')},
+    ],
     'decided_by': {
       'establishment': ['expansion'],
       'registration': <String>[],
@@ -669,6 +673,10 @@ Map<String, Object> recordOf({
     '$at/timeline': {
       'data': timeline,
       'meta': {'total': 0, 'shown': 0},
+    },
+    '$at/changes': const {
+      'data': <Json>[],
+      'meta': {'total': 0, 'current_page': 1, 'per_page': 25, 'last_page': 1, 'subjects': <Json>[]},
     },
     '/legal/onboarding': enteringOf(),
     '/legal/tasks/people': const {'data': <Json>[]},

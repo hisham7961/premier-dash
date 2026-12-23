@@ -35,6 +35,11 @@ use Illuminate\Support\Collection;
  * Nothing, where a line cannot be settled: the line says why and the totals under it are not given.
  * It is refused only where there is no approved rate for any day of the period, because then there
  * is no return to draw and a table of blanks would look like one.
+ *
+ * ## For a place abroad
+ *
+ * The same return, worked out by that place's rules from the documents that fall under it. The ones
+ * nobody can place are a line with no figure, so the totals are not given until somebody settles them.
  */
 final class VatReturn
 {
@@ -58,8 +63,12 @@ final class VatReturn
         private readonly CreditLines $credits = new CreditLines,
     ) {}
 
-    /** @param  bool  $naming  whether each working names the lines it read, for one that is to be kept */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, bool $naming = false): TaxComputation
+    /**
+     * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
+     * @param  ?DocumentsThere  $there  for the return of a place abroad: its documents, beside the entity as
+     *                                  {@see RegisteredPlace::seen()} gives it
+     */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, bool $naming = false, ?DocumentsThere $there = null): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
 
@@ -71,7 +80,7 @@ final class VatReturn
             );
         }
 
-        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book, $naming);
+        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book, $naming, $there);
 
         if ($position['basis']['rates_in_force'] === [] && $position['basis']['rules_ambiguous'] === []) {
             return TaxComputation::refused(
@@ -92,8 +101,14 @@ final class VatReturn
         }
 
         $in ??= TaxCurrency::ofTheBooks($currency, $to);
-        [$purchases, $selfAssessed] = $this->onPurchases($book, $entity, (string) $position['tax'], $from, $to, $in, $naming);
-        $sales = [...$this->onSales($position, $currency), ...$selfAssessed];
+        [$purchases, $selfAssessed] = $this->onPurchases($book, $entity, (string) $position['tax'], $from, $to, $in, $naming, $there?->purchases);
+        $sales = [...$this->onSales($position, $currency, $there), ...$selfAssessed];
+
+        if ($there !== null) {
+            $sales = [...$sales, ...$this->notPlaced($there, $book, $from, $to, $in)];
+            $purchases = [...$purchases, ...$this->notPlaced($there, $book, $from, $to, $in, ofSales: false)];
+        }
+
         $output = TaxComputation::total(
             $sales, $currency,
             'Each kind of sale at the rate the rule approved for it'.($selfAssessed === [] ? '.' : ', and the tax the business owes on its own purchases.'),
@@ -106,7 +121,11 @@ final class VatReturn
             'الضريبة التي حمّلها الموردون، بالقدر الذي تسمح قاعدة معتمدة باسترداده.',
         );
 
-        [$adjustments, $adjusted, $net] = $this->settle($entity, (string) $position['tax'], $from, $to, $currency, $output, $input);
+        [$adjustments, $adjusted, $net] = $this->settle(
+            $entity, (string) $position['tax'], $from, $to, $currency, $output, $input,
+            // One claimed in a place abroad stands on the return of that place.
+            $there === null ? RegisteredPlaces::idsAbroad($entity, (string) $position['tax'], $from, $to) : null,
+        );
 
         return new TaxComputation(self::KIND, $from, $to, $currency, [
             TaxComputationLine::heading('sales', 'Tax on sales', 'الضريبة على المبيعات'),
@@ -130,7 +149,7 @@ final class VatReturn
      * @param  array<string, mixed>  $position
      * @return list<TaxComputationLine>
      */
-    private function onSales(array $position, string $currency): array
+    private function onSales(array $position, string $currency, ?DocumentsThere $there): array
     {
         $cut = $position['basis']['rate_changed_on'] !== [];
         $shapes = $position['classification']['shapes'];
@@ -148,9 +167,56 @@ final class VatReturn
             $lines[] = new TaxComputationLine('sales:not_classified', TaxComputationLine::LINE, 'Sales not worked out here', 'مبيعات لم تُحتسب هنا', $covered);
         }
 
-        return $lines !== [] ? $lines : [new TaxComputationLine(
-            'sales:none', TaxComputationLine::LINE, 'No sale was posted in this period', 'لم تُرحَّل مبيعات في هذه الفترة',
+        if ($lines !== []) {
+            return $lines;
+        }
+
+        [$name, $nameAr] = $there?->place->names() ?? ['', ''];
+
+        return [new TaxComputationLine(
+            'sales:none', TaxComputationLine::LINE,
+            $there === null ? 'No sale was posted in this period' : 'No sale of this period is settled to fall under '.$name,
+            $there === null ? 'لم تُرحَّل مبيعات في هذه الفترة' : 'لم يُحسم خضوع أي مبيعات في هذه الفترة لـ'.$nameAr,
             Metric::estimated(Money::zero($currency), 'There is nothing for a rate to apply to.', [], 'لا يوجد ما تُطبَّق عليه نسبة.'),
+        )];
+    }
+
+    /**
+     * Documents that may fall under this place and may not, with what they come to and no tax.
+     *
+     * Of what was bought, only what carries tax is left open: a document without any brings nothing here
+     * wherever it belongs.
+     *
+     * @return list<TaxComputationLine>
+     */
+    private function notPlaced(DocumentsThere $there, Company $book, string $from, string $to, TaxCurrency $in, bool $ofSales = true): array
+    {
+        $why = $there->whyOpen($ofSales);
+
+        if ($why === null) {
+            return [];
+        }
+
+        $books = [(int) $book->id];
+        [$name, $nameAr] = $there->place->names();
+
+        if ($ofSales) {
+            $rows = app(TradeLines::class)->by([], $books, $from, $to, SoldTo::on($there->openSales, $there->place->country()));
+
+            return [new TaxComputationLine(
+                'sales:open', TaxComputationLine::LINE, 'Sales not settled to fall under '.$name, 'مبيعات لم يُحسم خضوعها لـ'.$nameAr,
+                Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openSales)]),
+                $this->added($rows, 'base', $in),
+            )];
+        }
+
+        $rows = PostedTax::onPurchases($books, $from, $to, documents: $there->openPurchases);
+        $short = PostedTax::whyIncomplete($books, $from, $to, onSales: false, documents: $there->openPurchases);
+
+        return $short === null && ! self::holdsTax($rows) ? [] : [new TaxComputationLine(
+            'purchases:open', TaxComputationLine::LINE, 'Purchases not settled to fall under '.$name, 'مشتريات لم يُحسم خضوعها لـ'.$nameAr,
+            Metric::missing(Unavailable::RULES_DO_NOT_SETTLE_IT, $why[0], $why[1], ['documents' => count($there->openPurchases)]),
+            $short ?? $this->added($rows, 'base', $in),
         )];
     }
 
@@ -184,10 +250,11 @@ final class VatReturn
      * is shown and left out, one withheld from a supplier is no part of this return, and a reverse
      * charge is owed on one side and recovered on the other.
      *
+     * @param  list<int>|null  $documents  the documents that are meant and no other, or null for all of them
      * @return array{0: list<TaxComputationLine>, 1: list<TaxComputationLine>} what is recovered, and
      *                                                                         what the business owes on its own purchases
      */
-    private function onPurchases(Company $book, LegalEntity $entity, string $tax, string $from, string $to, TaxCurrency $in, bool $naming): array
+    private function onPurchases(Company $book, LegalEntity $entity, string $tax, string $from, string $to, TaxCurrency $in, bool $naming, ?array $documents): array
     {
         $places = LawOfAPlace::reaching((int) $entity->jurisdiction_id);
         $stretches = $this->rules->stretchesOf($places, $from, $to, [RuleOutcome::RATE], RatesForEntity::about($tax, RateBasis::INPUT_TAX));
@@ -196,8 +263,8 @@ final class VatReturn
 
         foreach ($stretches as ['from' => $first, 'to' => $last]) {
             [$during, $duringAr] = self::during($first, $last, count($stretches) > 1);
-            $parts = PostedTax::onPurchases([(int) $book->id], $first, $last, $naming)->groupBy('part');
-            $short = PostedTax::whyIncomplete([(int) $book->id], $first, $last, onSales: false);
+            $parts = PostedTax::onPurchases([(int) $book->id], $first, $last, $naming, $documents)->groupBy('part');
+            $short = PostedTax::whyIncomplete([(int) $book->id], $first, $last, onSales: false, documents: $documents);
             $of = static fn (string ...$named): Collection => $parts->only($named)->flatten(1)->sortBy('date')->values();
             $come = fn (Collection $rows, string $side = 'tax'): Metric => $short ?? $this->added($rows, $side, $in);
 
@@ -365,9 +432,10 @@ final class VatReturn
     /**
      * The credits that count, and what is left to pay or to have back.
      *
+     * @param  list<int>|null  $elsewhere  places whose credits stand on a return of their own, or null for every other
      * @return array{0: list<TaxComputationLine>, 1: Metric, 2: TaxComputationLine}
      */
-    private function settle(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $output, Metric $input): array
+    private function settle(LegalEntity $entity, string $tax, string $from, string $to, string $currency, Metric $output, Metric $input, ?array $elsewhere): array
     {
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
@@ -383,7 +451,7 @@ final class VatReturn
                 'ضريبة المخرجات ناقص ضريبة المدخلات القابلة للاسترداد.',
             );
 
-        [$lines, $adjusted] = $this->credits->against($entity, $tax, $from, $to, $currency, $before);
+        [$lines, $adjusted] = $this->credits->against($entity, $tax, $from, $to, $currency, $before, elsewhere: $elsewhere);
         $books = count(EntityBooks::verifiedCompanies($entity));
 
         $net = match (true) {

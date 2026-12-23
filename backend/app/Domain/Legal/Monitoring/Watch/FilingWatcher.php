@@ -35,6 +35,6 @@ final class FilingWatcher implements Watcher
 
         return (new Sightings)
             ->saw(new Sighting(self::AHEAD, Sighting::records('legal_obligation', $ahead->pluck('id')), link: '/legal/calendar', lasts: false))
-            ->saw(new Sighting(self::NO_DATE, Sighting::records('legal_obligation', $annual->clone()->whereNull('due_on')->pluck('id')), link: '/legal/status', lasts: false));
+            ->saw(new Sighting(self::NO_DATE, Sighting::records('legal_obligation', $annual->clone()->exceptUntold()->whereNull('due_on')->pluck('id')), link: '/legal/status', lasts: false));
     }
 }

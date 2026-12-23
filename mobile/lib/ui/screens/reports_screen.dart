@@ -1044,6 +1044,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
                 if (answer != null) ...[
                   const SizedBox(height: 14),
+                  for (final said in answer.remarks) ...[
+                    ProseText(
+                      '${said[arabic ? 'ar' : 'en']}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   if (answer.how(arabic) != null)
                     Text(
                       answer.how(arabic)!,

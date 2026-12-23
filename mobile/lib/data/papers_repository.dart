@@ -7,13 +7,17 @@ library;
 import '../core/api_client.dart';
 import '../models/json.dart';
 import '../models/papers.dart';
+import 'every_company.dart';
 import 'file_source.dart';
 
 class PapersRepository {
   const PapersRepository(this._api, this.entityId);
 
   final ApiClient _api;
-  final int entityId;
+
+  /// Null for every company the reader may open. Only the two lists are read over all of them: a paper
+  /// or a letter is at the address of its own.
+  final int? entityId;
 
   String get _documents => '/legal/entities/$entityId/documents';
   String get _letters => '/legal/entities/$entityId/correspondence';
@@ -36,7 +40,7 @@ class PapersRepository {
   // ─── Papers ───
 
   Future<Json> documents(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_documents, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'documents', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> document(int id) => _record(_api.get('$_documents/$id'));
 
@@ -72,12 +76,20 @@ class PapersRepository {
   Future<List<Json>> linkTargets(String kind) async =>
       rowsOf((await _api.get('$_documents/link-targets', query: {'kind': kind}))['data']);
 
+  /// The words of a paper as they were read last, to choose from what a copy is to be without. The
+  /// whole answer: beside them it says what stands in the way of a copy.
+  Future<Json> words(int id) => _api.get('$_documents/$id/words');
+
+  /// The copy, which is a paper of its own.
+  Future<Json> makeCopy(int id, Json body) =>
+      _record(_api.post('$_documents/$id/redacted-copies', body: body));
+
   String documentFile(int id) => '$_documents/$id/download';
 
   // ─── Letters ───
 
   Future<Json> letters(Map<String, String> filters, {int page = 1, int perPage = 25}) =>
-      _api.get(_letters, query: {...filters, 'page': page, 'per_page': perPage});
+      listOver(_api, entityId, 'correspondence', {...filters, 'page': page, 'per_page': perPage});
 
   Future<Json> letter(int id) => _record(_api.get('$_letters/$id'));
 

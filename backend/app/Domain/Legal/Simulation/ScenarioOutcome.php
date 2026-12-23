@@ -39,6 +39,7 @@ final class ScenarioOutcome
     /** Windows a limit may be measured over, in months. One that is not here may reach back further. */
     private const MONTHS_IN = [
         'month' => 1, 'quarter' => 3, 'half_year' => 6, 'year' => 12, 'calendar_year' => 12, 'fiscal_year' => 12,
+        'fiscal_quarter' => 3, 'fiscal_half_year' => 6,
     ];
 
     /**
@@ -318,11 +319,11 @@ final class ScenarioOutcome
             return null;
         }
 
-        [$figure, $why] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
+        [$figure, $why, $there] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
 
         return $figure === null
             ? SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $why[0], $why[1])
-            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))['after'] ?? null;
+            : $run->over($run->entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''), $there)['after'] ?? null;
     }
 
     /**

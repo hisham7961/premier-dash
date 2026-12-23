@@ -25,7 +25,13 @@ final readonly class FormField
 
     public const MONEY = 'money';
 
-    public const TYPES = [self::MONEY, 'number', 'text', 'date'];
+    public const NUMBER = 'number';
+
+    public const TEXT = 'text';
+
+    public const DATE = 'date';
+
+    public const TYPES = [self::MONEY, self::NUMBER, self::TEXT, self::DATE];
 
     private function __construct(
         public string $key,
@@ -48,13 +54,22 @@ final readonly class FormField
             key: $text('key'),
             label: $text('label'),
             labelAr: $text('label_ar'),
-            type: $text('type') === '' ? 'text' : $text('type'),
+            type: $text('type') === '' ? self::TEXT : $text('type'),
             source: $text('source') === '' ? self::NOWHERE : $text('source'),
             from: $text('from') === '' ? null : $text('from'),
             required: (bool) ($row['required'] ?? true),
             section: $text('section'),
             sectionAr: $text('section_ar'),
         );
+    }
+
+    /**
+     * Whether what stands under this type is an amount or a number to reckon with. A number on record is
+     * a name somebody was given, whatever a form calls it, and keeps its first noughts.
+     */
+    public static function isAnAmount(string $type, string $source): bool
+    {
+        return $source !== self::FACT && in_array($type, [self::MONEY, self::NUMBER], true);
     }
 
     /**

@@ -60,6 +60,8 @@ return [
         'result' => 'Taxable result',
         'may_be_taken' => 'Whether it may be taken',
         'replaces' => 'It replaces',
+        'asked_for_now' => 'Asked for now',
+        'asked_for_before' => 'Counted until now',
         'register' => 'Taken off',
         'step' => 'Step',
         'part_of' => 'Part of',
@@ -126,6 +128,8 @@ return [
         'copies' => 'Copies',
         'form' => 'Form',
         'taxonomy' => 'Reporting taxonomy',
+        'layout' => 'Layout of the file',
+        'without_a_place' => 'Fields of the form it has no place for',
         'published_at' => 'Where it is published',
         'made_for' => 'What it is for',
         'filing' => 'Return',
@@ -168,7 +172,9 @@ return [
         'authority_id' => 'Authority',
         'effective_from' => 'In force from',
         'effective_to' => 'In force until',
+        'filing_frequency' => 'How often it files',
         'filing_period_days' => 'Days in a filing period',
+        'filing_periods_from' => 'A day one of its periods begins',
         'group_registration' => 'Registered as part of a tax group',
         'notes' => 'Notes',
         'correction' => 'What kind of change it is',
@@ -210,6 +216,7 @@ return [
         'paper_allows_copies' => '{1}:what: :allows, once at most|[2,*]:what: :allows, :count times at most',
         'paper_version' => ':paper, version :version',
         'not_known' => 'Not known',
+        'not_shown_to_you' => 'Not shown to you',
         'nothing' => 'None',
         'nobody_named' => 'Nobody is named',
         'rate' => ':payment: :rate per cent (article :article)',
@@ -266,6 +273,11 @@ return [
     'word' => [
         'made_for' => [
             'trying' => 'It is invented, for trying the software. It never counts as law, or as an authority’s own.',
+        ],
+        'laid_out_as' => [
+            'xml' => 'An XML file',
+            'fixed' => 'A text file in which everything has its position and its width',
+            'sheet' => 'A sheet with columns',
         ],
         'registration_state' => [
             'registered' => 'Registered',
@@ -366,6 +378,11 @@ return [
             'required' => 'It has to be registered',
             'not_required' => 'It does not have to be registered, for a stated reason',
             'unknown' => 'Nobody has established whether it has to be registered',
+        ],
+        'fine_does' => [
+            'lowers' => 'The authority asks for less than what counts as imposed. The lower amount would count from then on.',
+            'cancels' => 'The authority asks for nothing any more. The fine would stop counting.',
+            'another_currency' => 'The authority asks for it in another currency. That amount would count instead of the one before.',
         ],
         'closed_as' => [
             'resolved' => 'Resolved',

@@ -27,6 +27,7 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
 use App\Models\Warehouse;
+use Closure;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -145,8 +146,17 @@ final readonly class EntityRecords
     {
         $changes = self::loaded($changes, ['recordedBy', 'evidenceDocument']);
         $notes = $this->typedBeside($changes);
+        $words = ChangeInWords::reading(
+            $changes,
+            fn (string $field, int $id): ?string => $this->inTheBooks($field === 'warehouse_id' ? Warehouse::class : FiscalPosition::class, $id)?->getAttribute('name'),
+            function (array $facts): Closure {
+                $names = $this->namesIn($facts);
 
-        return $changes->map(fn (LegalEntityChange $change): array => $this->change($change, $notes[(int) $change->id] ?? null))->all();
+                return fn (LegalEntityFact $fact): array => $this->namesFor($fact, $names);
+            },
+        );
+
+        return $changes->map(fn (LegalEntityChange $change): array => $this->change($change, $notes[(int) $change->id] ?? null, $words))->all();
     }
 
     /** @return array<string, mixed> */
@@ -177,9 +187,9 @@ final readonly class EntityRecords
     /**
      * One registration with one authority.
      *
-     * `filing_period_days` is null where the cycle is event-driven or has not been researched, and
-     * `filing_cycle` says so in a word, so that no client is left to turn an absent number into a
-     * yearly return.
+     * `filing_frequency` and `filing_period_days` are both null where the cycle is event-driven or has
+     * not been researched, and `filing_cycle` says so in a word, so that no client is left to turn an
+     * absent cycle into a yearly return.
      *
      * One with a tax authority is on the list for everybody. Which tax, its number, its state and its
      * days are for whoever may see tax registrations, and in their place it says what that takes.
@@ -227,7 +237,12 @@ final readonly class EntityRecords
             'effective_from' => $registration->effective_from?->toDateString(),
             'effective_to' => $registration->effective_to?->toDateString(),
             'filing_period_days' => $registration->filing_period_days,
-            'filing_cycle' => $registration->filing_period_days === null ? 'unknown' : 'known',
+            'filing_frequency' => $registration->filing_frequency,
+            'filing_frequency_name' => $registration->filing_frequency === null
+                ? null
+                : Words::name('legal_entities.filing_frequencies.'.$registration->filing_frequency),
+            'filing_periods_from' => $registration->filing_periods_from?->toDateString(),
+            'filing_cycle' => $registration->filing_period_days === null && $registration->filing_frequency === null ? 'unknown' : 'known',
             'group_registration' => (bool) $registration->group_registration,
             'mirror' => $this->mirrorOf($registration),
             'notes' => $registration->notes,
@@ -236,19 +251,23 @@ final readonly class EntityRecords
     }
 
     /** @return array<string, mixed> */
-    private function change(LegalEntityChange $change, ?string $typedBeside): array
+    private function change(LegalEntityChange $change, ?string $typedBeside, ChangeInWords $words): array
     {
         $masked = LegalEntityChange::protects((string) $change->subject, $change->subject_key) && ! $this->mayReadParties;
         $note = $change->source_note ?? $typedBeside;
         [$before, $after] = [$this->withinReach($change->before), $this->withinReach($change->after)];
         $entity = (int) $change->legal_entity_id;
         $isATaxRegistration = $change->subject === LegalEntityChange::REGISTRATION && ! $this->taxes->opens($entity, $change->subject_key);
+        $isTheTaxNumber = false;
 
         if ($isATaxRegistration) {
             [$masked, $before, $after] = [true, null, null];
         } elseif ($change->subject === LegalEntityChange::IDENTITY && ! $this->taxes->opensAt($entity)) {
             // The company's own tax number stands among its other particulars, and its name goes with it.
             [$before, $after] = array_map(static fn (?array $said): ?array => $said === null ? null : array_diff_key($said, ['tax_identification_number' => true]), [$before, $after]);
+            // Where nothing else moved, that is all there is to say of it.
+            $isTheTaxNumber = $change->after !== null && ($before ?? []) === [] && ($after ?? []) === [];
+            $masked = $masked || $isTheTaxNumber;
         }
 
         return [
@@ -256,10 +275,15 @@ final readonly class EntityRecords
             'subject' => $change->subject,
             'subject_id' => $change->subject_id === null ? null : (int) $change->subject_id,
             'subject_key' => $isATaxRegistration ? null : $change->subject_key,
-            'withheld_because' => $isATaxRegistration ? $this->taxes->why($entity) : null,
+            'withheld_because' => $isATaxRegistration || $isTheTaxNumber ? $this->taxes->why($entity) : null,
             'action' => $change->action,
             'before' => $before,
             'after' => $after,
+            // The same, for a person: what it is about, what was done, and each particular now and before.
+            'about' => $words->about($change, ! $masked),
+            'action_name' => Words::name('legal_entities.change_actions.'.$change->action),
+            'said' => $masked ? [] : $words->lines($change, $before, $after),
+            'masked' => $masked,
             'effective_on' => $change->effective_on?->toDateString(),
             'provenance' => $change->provenance,
             'source_note' => $masked ? null : $note,

@@ -21,7 +21,9 @@ import { computed, onMounted, ref, watch } from 'vue';
 import UiCard from './UiCard.vue';
 import UiSelect from './UiSelect.vue';
 import ChangeBadge from './ChangeBadge.vue';
+import EstimateMark from './EstimateMark.vue';
 import MoneyText from './MoneyText.vue';
+import RowNotes from './RowNotes.vue';
 import StateBlock from './StateBlock.vue';
 import { intelligence, exportsApi } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -222,6 +224,24 @@ function reading(row) {
     return formatNumber(value.value, { locale: locale.value, decimals });
 }
 
+/*
+ * For the notes beneath: the figure ranked by and the way it moved. A row has no room for the reason one
+ * of them is an estimate or is not there.
+ */
+const doubtful = computed(() => [
+    {
+        label: definition.value ? metricLabel(definition.value, locale.value) : metric.value,
+        total: result.value?.totals?.[metric.value]?.current ?? null,
+        of: figure,
+    },
+    {
+        label: t('metric.change'),
+        total: changeChannel(result.value?.totals?.[metric.value])?.metric ?? null,
+        // Only a change that is drawn. One that is not says why where it would stand.
+        of: (row) => changeChannel(movement(row))?.metric ?? null,
+    },
+]);
+
 /** Where a drilled row leads next, so the trail reads like a question being narrowed. */
 const NEXT = {
     company: 'customer',
@@ -231,7 +251,9 @@ const NEXT = {
     salesperson: 'customer',
     sales_team: 'salesperson',
     country: 'customer',
+    customer_state: 'customer',
     city: 'customer',
+    customer_kind: 'customer',
     warehouse: 'product',
     product: 'customer',
 };
@@ -472,15 +494,18 @@ onMounted(() => {
                     </button>
                     <span v-else class="rank__name"><bdi>{{ label(row) }}</bdi></span>
 
-                    <span class="rank__value num">
+                    <span class="rank__value">
                         <MoneyText
-                            v-if="kind === 'money'"
-                            :value="figure(row)?.value"
-                            :currency="figure(row)?.currency ?? currency"
+                            v-if="kind === 'money' && isAvailable(figure(row))"
+                            :metric="figure(row)"
+                            :currency="figure(row).currency ?? currency"
                             :decimals="decimalsFor(figure(row), definition, 2)"
                             :show-currency="false"
                         />
-                        <template v-else-if="reading(row)">{{ reading(row) }}</template>
+                        <template v-else-if="reading(row)">
+                            <span class="num">{{ reading(row) }}</span>
+                            <EstimateMark :metric="figure(row)" />
+                        </template>
                         <template v-else>{{ t('metric.unavailable') }}</template>
                     </span>
 
@@ -499,6 +524,8 @@ onMounted(() => {
                     </span>
                 </li>
             </ol>
+
+            <RowNotes class="rank__notes" :figures="doubtful" :rows="rows" :name-of="label" missing />
 
             <p v-if="summary" class="t-body-sm rank__summary">{{ summary }}</p>
             <p v-if="currencyNote" class="t-body-sm rank__hint">{{ currencyNote }}</p>
@@ -774,6 +801,7 @@ onMounted(() => {
     cursor: pointer;
 }
 
+.rank__notes { margin-top: 12px; }
 .rank__summary,
 .rank__hint {
     margin: 10px 0 0;

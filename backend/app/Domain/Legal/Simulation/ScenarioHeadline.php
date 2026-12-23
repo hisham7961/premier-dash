@@ -180,10 +180,12 @@ final class ScenarioHeadline
      */
     private static function standing(array $entry): array
     {
+        if ($entry['limit'] === null || $entry['limit_currency'] === null) {
+            return [];
+        }
+
         $room = $entry['headroom'];
-        $figures = $entry['limit'] === null || $entry['limit_currency'] === null
-            ? []
-            : [self::beside('limit', Metric::ok(Money::of(BigDecimal::of($entry['limit']), $entry['limit_currency'])))];
+        $figures = [self::beside('limit', Metric::ok(Money::of(BigDecimal::of($entry['limit']), $entry['limit_currency'])))];
 
         if ($entry['supposed_figure'] === null || ! $room instanceof Metric || ! $room->isAvailable()) {
             return $figures;

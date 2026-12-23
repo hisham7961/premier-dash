@@ -63,6 +63,9 @@ final class DerivedFigures
     /** Marks a figure that is missing because no document of its side of trade carries a tax. */
     private const UNTAXED = 'nothing_is_taxed';
 
+    /** Kept, so that every figure about whom the entity sold to rests on one reading of the sales. */
+    private ?Dealings $dealings = null;
+
     /** @param  bool  $isForAReader  whether somebody is to be shown the figure, and so has to hold every book behind it */
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
@@ -88,6 +91,7 @@ final class DerivedFigures
      * not in place of one: it is why there may be more.
      *
      * @param  string|null  $country  the one asked about, where a figure is of one country
+     * @param  string|null  $state  the same for a state, by its code on the register of places
      * @return array{
      *     metric: Metric,
      *     figure: ?string,
@@ -101,7 +105,7 @@ final class DerivedFigures
      *     known?: KnownAmount,
      * }
      */
-    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null): array
+    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null, ?string $state = null): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
@@ -126,7 +130,7 @@ final class DerivedFigures
         }
 
         if ($dealing !== null) {
-            $unasked = self::cannotBeAsked($entity, $figure, $country);
+            $unasked = self::cannotBeAsked($entity, $figure, $country, $state);
 
             if ($unasked !== null) {
                 return $this->gap($answer, $unasked);
@@ -195,7 +199,7 @@ final class DerivedFigures
         }
 
         if ($dealing !== null) {
-            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country);
+            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country, $state);
 
             return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
         }
@@ -265,15 +269,17 @@ final class DerivedFigures
     /** Whom the entity dealt with, read out of the books by whatever is bound to read them. */
     private function dealings(): Dealings
     {
-        return new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
+        return $this->dealings ??= new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
     }
 
     /** Why a figure about whom an entity dealt with cannot even be asked for, or null where it can. */
-    private static function cannotBeAsked(LegalEntity $entity, string $figure, ?string $country): ?string
+    private static function cannotBeAsked(LegalEntity $entity, string $figure, ?string $country, ?string $state): ?string
     {
         return match (true) {
             ! DealingFigure::isHeldAnywhere($figure) => 'the_statement_lines_do_not_say_where_a_transfer_came_from',
             DealingFigure::namesACountry($figure) && ($country === null || $country === '') => 'the_rule_does_not_say_which_country',
+            DealingFigure::namesAState($figure) && ($state === null || $state === '') => 'the_rule_does_not_say_which_state',
+            DealingFigure::namesAState($figure) && StateInTheBooks::of($state) === null => 'the_state_is_not_on_the_register_of_places',
             DealingFigure::isAbroad($figure) && trim((string) $entity->country_code) === '' => 'this_entity_records_no_country',
             default => null,
         };
@@ -336,6 +342,7 @@ final class DerivedFigures
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     unavailable_reason: ?string,
+     *     because?: ?string,
      * }
      */
     public function seriesFor(
@@ -344,6 +351,8 @@ final class DerivedFigures
         CarbonImmutable $from,
         CarbonImmutable $to,
         ?CarbonImmutable $importedFrom = null,
+        ?string $country = null,
+        ?string $state = null,
     ): array {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
@@ -364,7 +373,9 @@ final class DerivedFigures
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
 
-        if (! DerivedFigure::exists($figure)) {
+        $isOfSales = DealingFigure::isALimit($figure);
+
+        if (! DerivedFigure::exists($figure) && (! $isOfSales || self::cannotBeAsked($entity, $figure, $country, $state) !== null)) {
             return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
         }
 
@@ -384,9 +395,14 @@ final class DerivedFigures
             return $empty + ['unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE];
         }
 
-        $declared = DerivedFigure::catalogue()[$figure];
+        $declared = $isOfSales ? null : DerivedFigure::catalogue()[$figure];
+        $byMonth = $isOfSales ? $this->dealings()->byMonth($figure, $entity, $companies, $from, $to, $currency, $country, $state) : [];
 
-        if ($declared['from_tax_rows']) {
+        if ($byMonth instanceof Metric) {
+            return $empty + ['unavailable_reason' => (string) $byMonth->reason];
+        }
+
+        if ($declared['from_tax_rows'] ?? false) {
             $incomplete = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
 
             // The documents missing their tax lines fall in some month, and that month would enter
@@ -396,11 +412,13 @@ final class DerivedFigures
             }
         }
 
-        $rows = $declared['from_tax_rows']
-            ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])
-            : self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']);
+        $rows = match (true) {
+            $declared === null => collect(),
+            $declared['from_tax_rows'] => PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']),
+            default => self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer']),
+        };
 
-        if ($declared['from_tax_rows'] && $rows->isEmpty() && self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])->isNotEmpty()) {
+        if (($declared['from_tax_rows'] ?? false) && $rows->isEmpty() && self::lineRows($companies, $from->toDateString(), $to->toDateString(), $declared['customer'])->isNotEmpty()) {
             return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
         }
 
@@ -466,6 +484,19 @@ final class DerivedFigures
             }
 
             $sum = $sums[$bucket] ?? null;
+
+            // What was sold somewhere has a month only where every sale in it can be placed. A line drawn
+            // through the certain part of one would fall where somebody forgot to fill in an address.
+            if (isset($byMonth[$bucket])) {
+                if (! $byMonth[$bucket]->isExact || ! $byMonth[$bucket]->isKnown()) {
+                    return ['months_in_span' => $inSpan, 'unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE, 'because' => $byMonth[$bucket]->because] + $empty;
+                }
+
+                $buckets[$bucket] = (string) $byMonth[$bucket]->amount->decimal();
+                $cursor = $cursor->addMonthNoOverflow();
+
+                continue;
+            }
 
             if ($sum === null) {
                 /*
@@ -607,9 +638,9 @@ final class DerivedFigures
     /**
      * The first day of the window, or why it has none.
      *
-     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
-     * two that need something recorded about the entity, and both are refused by name rather than
-     * falling back to a window somebody else's business has.
+     * Every window ends on the date being asked about. `since_inception` and those of the financial
+     * year need something recorded about the entity, and are refused by name rather than falling
+     * back to a window somebody else's business has.
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
@@ -628,13 +659,16 @@ final class DerivedFigures
             'since_inception' => $entity->formation_date === null
                 ? [null, 'no_formation_date_is_recorded_for_this_entity']
                 : [CarbonImmutable::parse($entity->formation_date->toDateString()), null],
-            'fiscal_year' => $this->fiscalYearStart($entity, $asOf),
+            'fiscal_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::YEAR),
+            'fiscal_half_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::HALF_YEAR),
+            'fiscal_quarter' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::QUARTER),
             default => [null, 'this_platform_cannot_place_that_window_on_a_date'],
         };
     }
 
     /**
-     * The start of the fiscal year this date falls in, from the entity's own calendar.
+     * The start of the financial year this date falls in, or of the part of it, from the entity's own
+     * calendar.
      *
      * Refused where nobody recorded one: a business whose year ends in March, measured against a
      * calendar year, is measured against a window its own accounts do not have, and a threshold
@@ -642,11 +676,11 @@ final class DerivedFigures
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
-    private function fiscalYearStart(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function financialPeriodStart(LegalEntity $entity, CarbonImmutable $asOf, string $grain): array
     {
-        $year = FiscalCalendar::of($entity)->yearOf($asOf);
+        $period = FiscalCalendar::of($entity)->periodOf($asOf, $grain);
 
-        return $year === null ? [null, self::NO_FISCAL_YEAR] : [$year->from, null];
+        return $period === null ? [null, self::NO_FISCAL_YEAR] : [$period->from, null];
     }
 
     /**

@@ -12,6 +12,7 @@ import '../../../data/legal_choices.dart';
 import '../../../data/repositories.dart';
 import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
@@ -19,7 +20,6 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
@@ -28,15 +28,17 @@ import '../../widgets/states.dart';
 import '../notice_pieces.dart';
 import '../notifications_screen.dart';
 import 'act_sheet.dart';
-import 'duty_pieces.dart';
+import 'duty_pieces.dart' show LoadedSheet;
+import 'everybodys_work_screen.dart';
 import 'finish_work.dart';
 import 'hand_over.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'officer_pieces.dart' show OfficerMark;
+import 'market_pieces.dart' show WaysOn;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
+import 'work_pieces.dart';
 
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key, required this.auth, required this.filters, this.task});
@@ -76,6 +78,16 @@ class InboxScreen extends StatelessWidget {
           strings('legal.inbox.howLate'),
           strings('legal.inbox.howStatus'),
         ], title: strings('legal.inbox.howItWorks')),
+        // Who has everything else is for whoever works here.
+        if (!auth.fromOutside)
+          WaysOn([
+            (
+              title: strings('legal.everybody.title'),
+              figure: null,
+              signal: Signal.none,
+              page: () => EverybodysWorkScreen(auth: auth, filters: filters),
+            ),
+          ]),
       ],
     );
   }
@@ -347,17 +359,7 @@ class _Item extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
-    final formats = formatsOf(context);
-    final withheld = item['is_title_withheld'] == true;
     final title = saidOf(strings, item['title']) ?? '';
-    final duty = saidOf(strings, item['about']);
-    final since = item['since'] == null ? null : isolated(formats.date('${item['since']}'));
-    final on = item['on'];
-    final law = item['statutory_due_on'];
-    final state = mapOf(item['state']);
     final acts = [
       for (final (index, step) in stepsFor(item).indexed)
         _act(strings, step, title, quiet: index > 0),
@@ -372,78 +374,11 @@ class _Item extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PanelRow(
-          onTap: open,
-          children: [
-            Text(
-              withheld ? strings('legal.calendar.withheld') : isolated(title),
-              style: withheld ? theme.textTheme.bodyMedium : theme.textTheme.titleMedium,
-            ),
-            ProseText(
-              together(strings, [
-                saidOf(strings, item['what'] ?? item['kind']),
-                if (duty != null) strings('legal.inbox.forDuty', {'duty': named(duty)}),
-                if (item['period_key'] != null) periodName(strings, item['period_key']),
-                if (whose && item['entity'] != null) named(nameOf(strings, item['entity'])),
-              ]),
-              style: small,
-            ),
-            if (on is String || state['code'] != 'waiting')
-              Wrap(
-                spacing: 10,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (on is String) ...[
-                    SaidText((
-                      text: howFar(strings, idOf(item['days_left'] ?? 0)),
-                      tone: mapOf(item['due'])['code'] == 'overdue' ? Urgency.danger : null,
-                    )),
-                    Text(isolated(formats.date(on)), style: small),
-                  ],
-                  if (state['code'] != 'waiting')
-                    StatusChip(
-                      saidOf(strings, state) ?? '',
-                      tone: switch (state['code']) {
-                        'in_progress' => colors.info,
-                        'blocked' => colors.warning,
-                        _ => null,
-                      },
-                    ),
-                ],
-              ),
-            // The law's day, where the work was given for an earlier one.
-            if (law is String && law != on)
-              ProseText(
-                strings('legal.inbox.lawSays', {'date': isolated(formats.date(law))}),
-                style: small,
-              ),
-            if (item['detail'] case final String words)
-              Text(isolated(words), style: theme.textTheme.bodyMedium),
-            if (item['blocked_reason'] case final String reason)
-              ProseText(
-                strings('legal.inbox.stopped', {'reason': quoted(reason)}),
-                style: theme.textTheme.bodyMedium,
-              ),
-            if (item['from_the_officer'] != null)
-              OfficerMark(item['from_the_officer'], link: link)
-            else if (item['from'] != null)
-              ProseText(
-                strings('legal.inbox.from', {
-                  'name': named(mapOf(item['from'])['name']),
-                  'date': since ?? '',
-                }),
-                style: small,
-              )
-            else if (since != null)
-              ProseText(strings('legal.inbox.since', {'date': since}), style: small),
-            if (noDeadlineOf(strings, item) case final why?) Text(why, style: small),
-          ],
-        ),
+        WorkWords(item, whose: whose, link: link, open: open),
         if (acts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ActRow(acts, done: (answer) => _done(context, answer)),
+            child: ActRow(acts, done: (answer) => workDone(context, answer)),
           ),
       ],
     );
@@ -507,13 +442,6 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// Says what was done where the act has words for it, and reads the page again.
-Future<void> _done(BuildContext context, Object answer) {
-  if (answer is String) sayDone(context, answer);
-
-  return SectionedPage.refresh(context);
-}
-
 /// The latest this person was told about the center and has not read. All of it, read or not, is a
 /// list of its own.
 class _Alerts extends StatelessWidget {
@@ -540,7 +468,7 @@ class _Alerts extends StatelessWidget {
           ).then((_) => true),
           quiet: true,
         ),
-      ], done: (answer) => _done(context, answer)),
+      ], done: (answer) => workDone(context, answer)),
     );
   }
 
@@ -605,7 +533,7 @@ class _Recurring extends StatelessWidget {
                     strings('legal.inbox.recurring.add'),
                     () => _add(context, strings, cadences),
                   ),
-                ], done: (answer) => _done(context, answer)),
+                ], done: (answer) => workDone(context, answer)),
         );
       },
     );
@@ -660,6 +588,8 @@ class _Recurring extends StatelessWidget {
             }),
             style: small,
           ),
+        // The turn that is open, with whoever has it now.
+        if (mapOrNull(row['work']) case final open?) WorkHeld(open, auth: auth, bare: true),
         if (mayWrite)
           ActRow([
             RecordAct.asking(
@@ -680,7 +610,7 @@ class _Recurring extends StatelessWidget {
               ),
               quiet: true,
             ),
-          ], done: (answer) => _done(context, answer)),
+          ], done: (answer) => workDone(context, answer)),
       ],
     );
   }

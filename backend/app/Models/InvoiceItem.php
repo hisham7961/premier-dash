@@ -36,6 +36,8 @@ class InvoiceItem extends Model
             // Null is "the instance did not serve tax_ids"; [] is "Odoo applied no tax to
             // this line". They are different answers and neither is an exemption.
             'tax_odoo_ids' => 'array',
+            // Null is no answer, and not a no.
+            'is_downpayment' => 'boolean',
             'invoice_date' => 'date',
             'odoo_write_date' => 'datetime',
             'synced_at' => 'datetime',
@@ -156,6 +158,26 @@ class InvoiceItem extends Model
     public static function physicalQuantityPredicate(string $table = 'f'): string
     {
         return sprintf('coalesce(%s.is_downpayment, false) = false', $table);
+    }
+
+    /** What a line of a document counts as in a quantity, for a page that shows the line itself. */
+    public const GOODS = 'goods';
+
+    public const DOWN_PAYMENT = 'down_payment';
+
+    public const KIND_NOT_SAID = 'kind_not_said';
+
+    public const DOWN_PAYMENT_NOT_SAID = 'down_payment_not_said';
+
+    /** The two predicates above, asked of one row that is already here. */
+    public function countsAs(): string
+    {
+        return match (true) {
+            $this->is_downpayment === true => self::DOWN_PAYMENT,
+            $this->display_type === null => self::KIND_NOT_SAID,
+            $this->is_downpayment === null => self::DOWN_PAYMENT_NOT_SAID,
+            default => self::GOODS,
+        };
     }
 
     /**

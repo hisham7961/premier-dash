@@ -26,6 +26,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_nav.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_page.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_pages.dart';
 import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -297,6 +298,28 @@ void main() {
         expect(byLink, contains(page), reason: '$page is not behind a link any more');
         expect(legalWebOnly.keys, isNot(contains(page)), reason: page);
         expect(File(path).existsSync(), isTrue, reason: '$page has no page here');
+      }
+    });
+
+    test('finds the web’s pages behind another by their names, but for the ones that stay at a desk', () {
+      final web = RegExp(r"^    '(/legal/[^']+)': \[", multiLine: true)
+          .allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync())
+          .map((page) => page.group(1)!)
+          .toSet();
+      final here = legalPagesWithin.keys.toSet();
+
+      expect(web, isNotEmpty, reason: 'the web’s list was not read');
+      expect(here.difference(web), isEmpty);
+      // What a form, a taxonomy and a connection are is set up at a desk; their work is done here.
+      expect(web.difference(here), {
+        '/legal/filings/forms',
+        '/legal/filings/taxonomies',
+        '/legal/filings/connections',
+      });
+      for (final key in legalPagesWithin.values.expand((keys) => keys)) {
+        for (final language in ['ar', 'en']) {
+          expect(Strings(Locale(language))(key), isNot(key), reason: '$language: $key');
+        }
       }
     });
 

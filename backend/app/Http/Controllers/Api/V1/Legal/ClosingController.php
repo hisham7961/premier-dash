@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
@@ -32,7 +33,6 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\ClosingVersion;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -125,7 +125,7 @@ class ClosingController extends Controller
         $reader = $this->user($request);
         // What is not finished comes first, so that no number of signed periods can push it off the list.
         $periods = ClosingPeriod::query()
-            ->with(['company', 'opener'])
+            ->with(['company', 'legalEntity', 'opener'])
             ->orderByRaw('(status = ?) asc', [ClosingLifecycle::APPROVED])
             ->orderByDesc('period_start')
             ->orderBy('scope')
@@ -152,6 +152,8 @@ class ClosingController extends Controller
                 'total' => ClosingPeriod::query()->count(),
                 // The companies this reader may open a period of. A permission may be for one of several.
                 'may_open_for' => array_values(array_intersect($this->companies->grantedIds(), CompanyAuthority::companyIdsHolding($reader, Permissions::LEGAL_PREPARE_CLOSING))),
+                // And of the companies that are not on Odoo, whose own books are closed here.
+                'may_open_own_books_of' => $this->ownBooksOf($reader),
                 'disclaimer' => ClosingReadiness::disclaimer(),
             ],
         ]);
@@ -167,21 +169,22 @@ class ClosingController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'company_id' => ['required', 'integer'],
+            'company_id' => ['required_without:legal_entity_id', 'prohibits:legal_entity_id', 'integer'],
+            'legal_entity_id' => ['required_without:company_id', 'integer'],
             'scope' => ['required', 'string', 'in:'.implode(',', ClosingScope::ALL)],
             'as_of' => ['required', 'date'],
         ]);
 
-        $company = $this->companies->grantedCompanies()->firstWhere('id', (int) $data['company_id']);
+        $book = isset($data['company_id']) ? Book::ofCompany((int) $data['company_id']) : Book::ofEntity((int) $data['legal_entity_id']);
 
-        if (! $company instanceof Company) {
-            // The same answer as a company this reader does not hold. Distinguishing "no such
-            // company" from "not yours" is itself a disclosure.
+        if (! $book->isHeld()) {
+            // The same answer as for books that are not there. Distinguishing "no such company"
+            // from "not yours" is itself a disclosure.
             return $this->refused(['unknown:company']);
         }
 
         [$period, $problems] = $this->workspace->open(
-            $company,
+            $book,
             (string) $data['scope'],
             CarbonImmutable::parse((string) $data['as_of']),
             $this->user($request),
@@ -375,8 +378,9 @@ class ClosingController extends Controller
 
             // A close is of one company's books and a filing is of one legal entity. Naming a close
             // of books this entity does not keep would put another company's state on its statement.
-            if (! $period instanceof ClosingPeriod
-                || ! in_array((int) $period->company_id, EntityBooks::verifiedCompanies($entity), true)) {
+            if (! $period instanceof ClosingPeriod || ! ($period->book()->isOwn()
+                ? (int) $period->legal_entity_id === (int) $entity->id
+                : in_array((int) $period->company_id, EntityBooks::verifiedCompanies($entity), true))) {
                 return $this->refused(['unknown:closing_period']);
             }
 
@@ -422,8 +426,11 @@ class ClosingController extends Controller
 
         return [
             'id' => (int) $period->id,
-            'company_id' => (int) $period->company_id,
-            'company' => $period->company?->displayName(),
+            'company_id' => $period->company_id === null ? null : (int) $period->company_id,
+            // Said where the books are a company's own and not on Odoo. It is one of the two and never both.
+            'legal_entity_id' => $period->legal_entity_id === null ? null : (int) $period->legal_entity_id,
+            'company' => $period->books(),
+            'company_ar' => $period->books('ar'),
             'scope' => (string) $period->scope,
             'scope_label' => $scopeLabel,
             'scope_label_ar' => $scopeLabelAr,
@@ -444,6 +451,20 @@ class ClosingController extends Controller
             'reopen_reason' => $period->reopen_reason,
             'source_fingerprint' => $period->source_fingerprint,
         ];
+    }
+
+    /**
+     * The companies that are not on Odoo whose own books this reader may close, by name.
+     *
+     * @return list<array{id: int, name: string, name_ar: string}>
+     */
+    private function ownBooksOf(User $reader): array
+    {
+        return LegalEntity::query()->registered()->withoutAnOdooCompany()
+            ->orderBy('name')->orderBy('id')->get()
+            ->filter(static fn (LegalEntity $entity): bool => CompanyAuthority::holdsAt($reader, Permissions::LEGAL_PREPARE_CLOSING, Book::ofEntity($entity)))
+            ->map(static fn (LegalEntity $entity): array => ['id' => (int) $entity->id, 'name' => $entity->displayName(), 'name_ar' => $entity->displayName('ar')])
+            ->values()->all();
     }
 
     /**

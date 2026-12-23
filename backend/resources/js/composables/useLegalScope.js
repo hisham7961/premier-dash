@@ -5,26 +5,39 @@
  */
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { EVERY, followedOver } from '../lib/everyCompany.js';
 import { filingPeriodFor, filingPeriods } from '../lib/filingPeriods.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { useResource } from './useResource.js';
+
+/** The address of a list as it opens. The third page of one company's letters is no page of another's. */
+export const fromTheFirstPage = (query) => Object.fromEntries(Object.entries(query).filter(([name]) => !/(^|\.)page$/.test(name)));
 
 /**
  * The entity being read, kept from page to page.
  *
  * `?entity=7` in the address chooses it, so a link from a task or an alert opens on the entity it
  * was about. The address names a view and never a grant: `useNamedEntity` has brought the entity
- * into view before the page opens, or the page is not opened on another one.
+ * into view before the page opens, or the page is not opened on another one. `?entity=all` asks for
+ * every one the reader may open (`useEveryEntity`).
  */
 export function useLegalEntity() {
     const directory = useLegalEntityStore();
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
+    const here = route.path;
 
-    const named = Number(route.query.entity);
-    if (Number.isInteger(named) && named > 0) filters.setEntity(named);
+    const take = (named) => {
+        if (named === EVERY) filters.setEveryEntity();
+        if (/^[1-9]\d*$/.test(named ?? '')) filters.setEntity(Number(named));
+    };
+
+    // Following a link out of the page changes the address before the page is gone. The record it
+    // leads to chooses its own company.
+    watch(() => route.query.entity, (named) => { if (route.path === here) take(named); }, { immediate: true, flush: 'sync' });
 
     directory.ensure();
     watch(() => filters.companies, () => directory.ensure());
@@ -32,41 +45,70 @@ export function useLegalEntity() {
     return {
         entity: computed(() => directory.entity),
         entityId: computed(() => directory.entity?.id ?? null),
-        choose(id) {
-            filters.setEntity(id);
-            router.replace({ query: { ...route.query, entity: id } });
+        /** One of them by its number, or `all`. Another company's list starts again from its first page. */
+        choose(chosen) {
+            take(String(chosen));
+            router.replace({ query: { ...fromTheFirstPage(route.query), entity: chosen } });
         },
     };
 }
 
+/**
+ * Reading a list over every company the reader may open, in place of the one chosen.
+ *
+ * It is chosen where a company is and stays from page to page. A page that reads one company at a
+ * time leaves the choice as it is, shows the company chosen before it, and says so. Several at once
+ * are a permission of their own, and somebody from outside works for one entity at a time: neither
+ * is asked for here, and the server refuses it whatever the address says.
+ */
+export function useEveryEntity() {
+    const auth = useAuthStore();
+    const directory = useLegalEntityStore();
+    const filters = useFilterStore();
+    const may = computed(() => !auth.isFromOutside && auth.can('reports.view_combined'));
+
+    return {
+        /** It was asked for, whether or not the reader may. */
+        asked: computed(() => filters.everyEntity),
+        may,
+        /** There is more than one to read, so there is something to choose. */
+        offered: computed(() => may.value && (filters.everyEntity || directory.mayOpen > 1)),
+        every: computed(() => filters.everyEntity && may.value),
+    };
+}
+
 /** What a page calls each part of the center's view, and what the server calls it. */
-const PARTS = { place: 'jurisdiction_id', activity: 'activity_code', day: 'as_of' };
+const PARTS = { place: 'jurisdiction_id', activity: 'activity_code', day: 'as_of', form: 'legal_form' };
 
 /**
- * The country, the activity and the day the center is narrowed to, as the parameters of a request.
+ * The country, the activity, the day and the legal form the center is narrowed to, as the parameters
+ * of a request.
  *
  * A page names the ones its answer follows, here and in `LegalPage`'s `follows`, and sends no other:
- * a server asked for a country it does not narrow by would answer for every one of them.
+ * a server asked for a country it does not narrow by would answer for every one of them. A legal form
+ * chooses among companies, so a list of one company takes none.
  *
- * @param {Array<'place'|'activity'|'day'>} follows
+ * @param {Array<'place'|'activity'|'day'|'form'>} follows
+ * @param {() => boolean} several whether the answer is about more than one company
  */
-export function useLegalView(follows) {
+export function useLegalView(follows, several = () => true) {
     const filters = useFilterStore();
     const view = computed(() => {
         const chosen = filters.legalQuery;
 
-        return Object.fromEntries(follows.map((part) => PARTS[part]).filter((name) => name in chosen).map((name) => [name, chosen[name]]));
+        return Object.fromEntries(followedOver(follows, several()).map((part) => PARTS[part]).filter((name) => name in chosen).map((name) => [name, chosen[name]]));
     });
 
     return {
         view,
         /** Something is left out by it, so an empty page is not one that has nothing on record. */
         viewed: computed(() => Object.keys(view.value).length > 0),
-        /** Back to every place, every activity and today, as far as this page follows them. */
+        /** Back to every place, every activity, every form and today, as far as this page follows them. */
         forget: () => filters.setLegalView({
             ...(follows.includes('place') ? { jurisdiction: null } : {}),
             ...(follows.includes('activity') ? { activity: null } : {}),
             ...(follows.includes('day') ? { asOf: null } : {}),
+            ...(follows.includes('form') ? { legalForm: null } : {}),
         }),
     };
 }
@@ -126,15 +168,19 @@ export function followed(ready, loader, question) {
 /**
  * Something about the chosen legal entity: `loader(entityId, signal)`.
  *
- * `also` returns whatever else the answer depends on — the period, a filter.
+ * `also` returns whatever else the answer depends on — the period, a filter. On a page whose list can
+ * be read over every company at once, `several` asks this over all of them with it, and the loader is
+ * given `all` for a number; `alone` is what is read of one company only, and rests meanwhile.
  */
-export function useEntityResource(loader, also = () => null) {
+export function useEntityResource(loader, also = () => null, { several = false, alone = false } = {}) {
     const { entityId } = useLegalEntity();
+    const { every } = useEveryEntity();
+    const whose = computed(() => (every.value && (several || alone) ? (alone ? null : EVERY) : entityId.value));
 
     return followed(
-        () => entityId.value !== null,
-        (signal) => loader(entityId.value, signal),
-        [entityId, also],
+        () => whose.value !== null,
+        (signal) => loader(whose.value, signal),
+        [whose, also],
     );
 }
 

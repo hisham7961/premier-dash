@@ -29,6 +29,7 @@ import '../../theme/app_theme.dart';
 import '../screens/customers_screen.dart';
 import '../screens/record_detail_screens.dart';
 import 'analysis.dart';
+import 'figures.dart' show RowNotes;
 import 'primitives.dart';
 import 'states.dart';
 
@@ -60,7 +61,9 @@ const _next = {
   'salesperson': 'customer',
   'sales_team': 'salesperson',
   'country': 'customer',
+  'customer_state': 'customer',
   'city': 'customer',
+  'customer_kind': 'customer',
   'warehouse': 'product',
   'product': 'customer',
 };
@@ -609,6 +612,23 @@ class _RankingPanelState extends State<RankingPanel> {
                     ? () => _open(result.rows[i])
                     : null,
               ),
+            // A row says why its figure is not there; why one is an estimate takes a sentence.
+            RowNotes(
+              figures: [
+                (
+                  label: _metricName(_metric, arabic),
+                  total: result.totals[_metric],
+                  of: (AnalysisRow row) => row.metrics[_metric],
+                ),
+                (
+                  label: strings('metric.change'),
+                  total: result.changes[_metric]?.movement,
+                  of: (AnalysisRow row) => row.series[_metric]?.movement,
+                ),
+              ],
+              rows: result.rows,
+              nameOf: (row) => row.labelFor(arabic) ?? '—',
+            ),
             const SizedBox(height: 10),
             Text(
               strings('ranking.summary', {

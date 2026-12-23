@@ -31,7 +31,6 @@ final readonly class ClosingOffers
      */
     public function for(ClosingPeriod $period, array $readiness, User $reader): array
     {
-        $company = (int) $period->company_id;
         $waiting = Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
             ->pending()
@@ -48,8 +47,8 @@ final readonly class ClosingOffers
         $reviewed = $readiness['state'] === ClosingReadiness::REVIEW_RECORDED;
         $inReview = in_array((string) $period->status, ClosingLifecycle::approvable(), true);
         $notTheirs = ClosingDuties::whyNotPrepare($period, $reader) !== null;
-        $works = ! $signed && ! $notTheirs && CompanyAuthority::holds($reader, Permissions::LEGAL_PREPARE_CLOSING, $company);
-        $asks = ClosingExceptions::mayAsk($reader, $company);
+        $works = ! $signed && ! $notTheirs && CompanyAuthority::holdsAt($reader, Permissions::LEGAL_PREPARE_CLOSING, $period->book());
+        $asks = ClosingExceptions::mayAsk($reader, $period);
 
         return [
             'waiting' => $waiting === null ? null : [

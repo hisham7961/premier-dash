@@ -26,7 +26,10 @@ const { t, tn, locale } = useI18n();
 const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 const count = (n) => formatNumber(n, { locale: locale.value });
 
-const rows = computed(() => statementRows(props.working, props.company, (n) => tn('legal.taxWork.working.records', n, { n: count(n) })));
+const rows = computed(() => statementRows(props.working, props.company, ({ count: n, kind_not_said: unknown }) => [
+    tn('legal.taxWork.working.records', n, { n: count(n) }),
+    unknown > 0 && tn('legal.tax.linesOfNoKind', unknown, { n: count(unknown) }),
+].filter(Boolean).join(' ')));
 const conversions = computed(() => conversionsOf(props.working, {
     t, locale: locale.value,
     amount: (value, currency, places) => figure(formatDecimal(value, { decimals: Math.max(decimalsOf(value, 0), places), locale: locale.value }), currency),

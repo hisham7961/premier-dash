@@ -148,6 +148,21 @@ test('a remainder bucket where the whole tail is silent shows a gap', () => {
     assert.deepEqual(other.data, [3, null], 'December has no remainder, which is not a remainder of nought');
 });
 
+test('a remainder is as sure as the least sure of its parts', () => {
+    const months = ['2026-10-01', '2026-11-01', '2026-12-01'];
+    const rows = [];
+    for (let n = 0; n < MAX_SERIES; n += 1) {
+        for (const month of months) rows.push(row(month, n, `C${n}`, ok(100 - n)));
+    }
+    const last = [ok(2), { ...ok(2), state: 'estimated' }, gone()];
+    months.forEach((month, at) => rows.push(row(month, 98, 'Tail', ok(3)), row(month, 99, 'End', last[at])));
+
+    const other = shapeSeries(rows, options()).series.find((s) => s.id === OTHER);
+
+    assert.deepEqual(other.raw.map((metric) => metric.state), ['ok', 'estimated', 'unavailable']);
+    assert.deepEqual(other.data, [5, 5, null], 'without the withheld part the sum is short by an amount nobody knows');
+});
+
 test('additivity is read off the server contract, not guessed from the unit', () => {
     assert.equal(isAdditive({ aggregation: 'additive', totals_by_sum: true }), true);
     assert.equal(isAdditive({ aggregation: 'ratio', totals_by_sum: false }), false, 'a margin is money-shaped and not summable');

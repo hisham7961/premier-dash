@@ -145,6 +145,8 @@ final readonly class ObligationJudge
                 ->all(),
             indication: $obligation->indication === null ? null : (string) $obligation->indication,
             nearDays: self::nearDays(),
+            isUntold: $obligation->looked_back_on !== null && $obligation->owner_id === null
+                && $obligation->lifecycle_state === LegalObligation::DRAFT && $obligation->evidence->isEmpty(),
         );
     }
 
@@ -156,7 +158,8 @@ final readonly class ObligationJudge
      */
     public static function companyOf(LegalObligation $obligation): ?int
     {
-        $companies = $obligation->legalEntity?->linkedCompanyIds() ?? [];
+        // A duty closed by a rule arrives without its entity, and asking for it unloaded is refused outside production.
+        $companies = $obligation->loadMissing('legalEntity')->legalEntity?->linkedCompanyIds() ?? [];
 
         return count($companies) === 1 ? $companies[0] : null;
     }

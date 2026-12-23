@@ -641,7 +641,7 @@ jobs:
 
           render="$RUNNER_TEMP/rendered.json"
           docker compose -f infrastructure/docker-compose.prod.yml --env-file "$envfile" \
-            --profile ai config --format json > "$render"
+            --profile ai --profile scan config --format json > "$render"
 
           fail=0
 

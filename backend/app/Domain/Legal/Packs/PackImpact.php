@@ -9,13 +9,13 @@ use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
-use App\Domain\Legal\Obligations\ObligationPeriod;
+use App\Domain\Legal\Rules\RuleChange;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\RuleWords;
-use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\CountryPackVersion;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -54,6 +54,12 @@ final readonly class PackImpact
     /** The new wording turns on something this reader may not see. */
     public const WITHHELD = 'withheld';
 
+    /** The kinds of rule that say what is paid, or what has to be paid once something else has happened. */
+    private const BEARS_ON_MONEY = [
+        RuleOutcome::RATE, RuleOutcome::EXEMPTION, RuleOutcome::REGISTRATION_THRESHOLD, RuleOutcome::PENALTY,
+        RuleOutcome::DEDUCTIBLE_COST, RuleOutcome::LOSS_RELIEF,
+    ];
+
     public function __construct(
         private ImpactFigure $figure,
         private DeadlineResolver $deadlines,
@@ -66,7 +72,6 @@ final readonly class PackImpact
      */
     public function of(CountryPackVersion $version, iterable $entities, User $reader): array
     {
-        $may = TaxDisclosure::visibleTo($reader);
         $draft = new DraftEvidence($reader);
         $place = (int) $version->pack?->jurisdiction_id;
         $now = PackComparison::rulesOf($version);
@@ -74,7 +79,7 @@ final readonly class PackImpact
         $was = $live === null
             ? new Collection
             : PackComparison::rulesOf($live)->filter(static fn (LegalRuleVersion $row): bool => $row->isReadable());
-        $rates = self::ratesThatMove($was, $now);
+        $costs = self::whatMoves(self::under($live, $was), self::under($version, $now));
         $lookedAt = 0;
         $moved = [];
 
@@ -87,12 +92,12 @@ final readonly class PackImpact
 
             $lookedAt++;
             $duties = $this->dutiesThatMove($entity, $version, $was, $now, $today, $draft);
-            $figure = $rates === [] ? null : $this->figure->ofRates(
-                $rates,
+            $figure = $costs === [] ? null : $this->figure->ofChanges(
+                $costs,
                 $entity,
-                $today->startOfMonth()->subMonths(12)->toDateString(),
-                $today->startOfMonth()->subDay()->toDateString(),
-                $may,
+                null,
+                null,
+                $reader,
                 ['No rate changes.', 'لا تتغير أي نسبة.'],
             );
 
@@ -122,6 +127,7 @@ final readonly class PackImpact
         CarbonImmutable $today,
         DraftEvidence $draft,
     ): array {
+        $cycles = new FilingCycles($entity);
         $moved = [];
 
         foreach ($was->keys()->merge($now->keys())->unique() as $rule) {
@@ -140,8 +146,8 @@ final readonly class PackImpact
             if ($new?->isYes() === true && $old?->isYes() === true) {
                 [$datedWas, $datedNow] = [self::datedBy($before, $was), self::datedBy($after, $now)];
                 $kept = $datedNow === null ? [] : self::underTheDraft($datedNow, $datedWas, $entity, $today, $draft)[1];
-                $dueWas = $this->due($before, $datedWas, $entity, $version, $today);
-                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $today) : null;
+                $dueWas = $this->due($before, $datedWas, $entity, $version, $cycles, $today);
+                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $cycles, $today) : null;
             }
 
             $move = $kept === [] ? self::move($old, $new, $before, $after, $dueWas !== $dueNow) : self::WITHHELD;
@@ -249,13 +255,18 @@ final readonly class PackImpact
     }
 
     /** The last day of the return for the period today falls in. */
-    private function due(LegalRuleVersion $filing, ?LegalRuleVersion $dating, LegalEntity $entity, CountryPackVersion $version, CarbonImmutable $today): ?string
-    {
-        $often = $filing->outcome['frequency'] ?? null;
-        $period = $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT && is_string($often)
-            ? ObligationPeriod::containing($often, $today, $entity)
-            : null;
+    private function due(
+        LegalRuleVersion $filing,
+        ?LegalRuleVersion $dating,
+        LegalEntity $entity,
+        CountryPackVersion $version,
+        FilingCycles $cycles,
+        CarbonImmutable $today,
+    ): ?string {
         $place = $version->pack?->jurisdiction;
+        $period = $place !== null && $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT
+            ? $cycles->periodOf($filing->rule, (array) $filing->outcome, (int) $place->id, $today)[0]
+            : null;
 
         if ($dating === null || $period === null || $place === null) {
             return null;
@@ -265,27 +276,47 @@ final readonly class PackImpact
     }
 
     /**
-     * The percentages that are not what they were, each beside the version it would replace.
+     * The same rules with the version of the pack they stand in and the pack itself beside each.
+     *
+     * @param  Collection<int, LegalRuleVersion>  $rules
+     * @return Collection<int, LegalRuleVersion>
+     */
+    private static function under(?CountryPackVersion $version, Collection $rules): Collection
+    {
+        return $rules->each(static function (LegalRuleVersion $row) use ($version): void {
+            $row->setRelation('packVersion', $version);
+            $row->rule?->setRelation('pack', $version?->pack);
+        });
+    }
+
+    /**
+     * The rules that bear on what is paid and are not worded as they were, among them those that are new
+     * and those the version no longer carries. A change of what has to be filed or kept is among the duties.
      *
      * @param  Collection<int, LegalRuleVersion>  $was
      * @param  Collection<int, LegalRuleVersion>  $now
-     * @return list<array{0: LegalRuleVersion, 1: string, 2: array{proposed_version_id: int}}>
+     * @return list<RuleChange>
      */
-    private static function ratesThatMove(Collection $was, Collection $now): array
+    private static function whatMoves(Collection $was, Collection $now): array
     {
-        $rates = [];
+        $changes = [];
 
-        foreach ($now as $rule => $version) {
-            $before = $was->get($rule);
-            $new = $version->outcome['rate'] ?? null;
-            $old = $before?->outcome['rate'] ?? null;
+        foreach ($was->keys()->merge($now->keys())->unique() as $id) {
+            [$before, $after] = [$was->get($id), $now->get($id)];
+            $rule = ($after ?? $before)?->rule;
 
-            if ($version->rule?->kind === RuleOutcome::RATE && $old !== null && is_numeric($new) && $new !== $old
-                && ($version->outcome['unit'] ?? null) === 'percent' && ($before->outcome['unit'] ?? null) === 'percent') {
-                $rates[] = [$before, (string) $new, ['proposed_version_id' => (int) $version->id]];
+            if ($rule === null || ! in_array($rule->kind, self::BEARS_ON_MONEY, true) || ($before !== null && $after !== null && $before->saysTheSameAs($after))) {
+                continue;
+            }
+
+            $change = new RuleChange($rule, $before, $after, $after === null ? [] : ['proposed_version_id' => (int) $after->id], ends: $after === null);
+
+            // A relief from a duty moves the duty, which is told above.
+            if ($change->whyNoAmount() !== 'relief_from_a_duty') {
+                $changes[] = $change;
             }
         }
 
-        return $rates;
+        return $changes;
     }
 }

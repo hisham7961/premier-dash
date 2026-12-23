@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Fetch\ReadOnRequest;
+use App\Domain\Legal\Fetch\Search\SourceFinds;
 use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Monitoring\UncomparedTexts;
@@ -18,6 +20,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceFind;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -117,6 +120,7 @@ class LegalSourceController extends Controller
             ->withCount(['versions', 'changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
             ->with([
                 'reader:id,name',
+                'readingAsker:id,name',
                 'jurisdiction:id,code,level,name,name_ar,country_code',
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
@@ -134,6 +138,8 @@ class LegalSourceController extends Controller
 
         return response()->json([
             'data' => $this->present($row) + [
+                // Whether somebody may ask for it to be read now, and what came of it if somebody did.
+                'reading' => ReadOnRequest::standing($row),
                 'versions' => $row->versions
                     ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v, $verified->has($v->id)) + [
                         // Asked for and not yet decided, or decided and not yet used.
@@ -177,7 +183,7 @@ class LegalSourceController extends Controller
         return response()->json(['data' => $this->present($named)]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, SourceFinds $finds): JsonResponse
     {
         $data = $request->validate([
             'country_code' => ['required', 'string', 'size:2'],
@@ -193,12 +199,20 @@ class LegalSourceController extends Controller
             'text_is_permitted' => ['nullable', 'boolean'],
             'terms_note' => ['nullable', 'string', 'max:4000'],
             'staleness_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            // What a search brought up, where the source is made of it. It is as unreviewed as any other.
+            'found' => ['nullable', 'integer'],
         ]);
 
-        [$source, $problems] = $this->registry->register($data, $request->user());
+        [$source, $problems] = $finds->takeUp(
+            $request->integer('found') ?: null,
+            LegalSourceFind::SOURCE,
+            $request->integer('jurisdiction_id') ?: null,
+            $request->user(),
+            fn (): array => $this->registry->register($data, $request->user()),
+        );
 
         if ($source === null) {
-            return $this->saysNo('legal.source_rejected', $problems, in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+            return $this->saysNo('legal.source_rejected', $problems, array_intersect(['unknown:jurisdiction', 'unknown:authority', SourceFinds::UNKNOWN], $problems) !== []
                 ? 404
                 : 422);
         }
@@ -209,6 +223,7 @@ class LegalSourceController extends Controller
             'trust_tier' => $source->trust_tier,
             // The host, not the URL: a path can carry a query string, and §8 asks for redacted logs.
             'fetch_host' => $source->fetch_host,
+            ...($source->legal_source_find_id === null ? [] : ['found_by_search' => (int) $source->legal_source_find_id]),
         ], $request->user());
 
         return response()->json(['data' => $this->present($source->fresh())], 201);

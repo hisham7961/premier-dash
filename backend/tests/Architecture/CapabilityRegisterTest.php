@@ -25,9 +25,6 @@ use Tests\TestCase;
  */
 final class CapabilityRegisterTest extends TestCase
 {
-    /** Its settings are made at a desk, so the phone has no page that could need anything. */
-    private const NOT_ON_THE_PHONE = ['settings'];
-
     #[Test]
     public function every_address_of_the_centre_belongs_to_a_part_and_asks_whether_it_is_on(): void
     {
@@ -111,7 +108,7 @@ final class CapabilityRegisterTest extends TestCase
         preg_match_all('/LegalModule\.(\w+)/', $phone[1] ?? '', $onThePhone);
 
         self::assertEqualsCanonicalizing($free, $onTheWeb[1]);
-        self::assertEqualsCanonicalizing(array_diff($free, self::NOT_ON_THE_PHONE), $onThePhone[1]);
+        self::assertEqualsCanonicalizing($free, $onThePhone[1]);
     }
 
     #[Test]

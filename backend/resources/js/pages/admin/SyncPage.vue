@@ -16,7 +16,7 @@
  * and nothing on it is summed across accounts.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
@@ -26,7 +26,10 @@ import DataTable from '../../components/DataTable.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import AccountHealth from '../../components/odoo/AccountHealth.vue';
+import FirstReading from '../../components/odoo/FirstReading.vue';
 import InvoiceLines from '../../components/odoo/InvoiceLines.vue';
+import { HEALTH_TONES, parseConnectionId } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -35,6 +38,7 @@ import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/format.js';
 
 const route = useRoute();
+const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
@@ -42,11 +46,10 @@ const { t, tn, locale } = useI18n();
 /*
  * Which account this page is reporting on. `null` means "whichever the server considers the
  * first active one", which is what every request did before and what still happens while the
- * account list is loading or unavailable — so the page never waits on the list to render. The
- * setup of an account sends its reader here with that account in the address.
+ * first answer is on its way. The setup of an account and an alert about it send their reader here
+ * with that account in the address.
  */
-const asked = Number(route.query.connection);
-const connectionId = ref(Number.isInteger(asked) && asked > 0 ? asked : null);
+const connectionId = ref(parseConnectionId(route.query.connection));
 
 /* Spread into every request, and empty when no account has been chosen, so a `connection_id`
    of `null` is never sent as a literal. */
@@ -56,25 +59,23 @@ const status = useResource(() => admin.syncStatus(scope()));
 const errors = useResource(() => admin.syncErrors({ per_page: 50, ...scope() }));
 const completeness = useResource(() => admin.syncCompleteness(scope()));
 
-/*
- * The accounts to choose between.
- *
- * Listing them needs `admin.manage_odoo`, which is a different permission from the
- * `admin.view_sync_health` this page sits behind. A reader who holds the second and not the
- * first is a reader who may watch the synchronisation but not administer the accounts, and
- * for them the request is refused: the picker is simply not drawn, and the page reports on
- * the account the server picks, exactly as it did before. That is a narrower page, not a
- * broken one, so the refusal is not surfaced as an error.
- */
-const accounts = useResource(() => admin.odooConnections());
-const accountList = computed(() => accounts.data.value?.data ?? []);
-const accountOptions = computed(() => accountList.value.map((account) => ({
-    value: String(account.id),
-    label: account.name,
-})));
-
 const payload = computed(() => status.data.value?.data ?? null);
 const meta = computed(() => status.data.value?.meta ?? null);
+
+/*
+ * The accounts to choose between: the ones this reader administers, as the server names them with
+ * the status itself. Whoever may watch the synchronisation may choose here, also without the right
+ * to change an account.
+ */
+const accountOptions = computed(() => (payload.value?.accounts ?? []).map((account) => ({
+    value: String(account.id),
+    label: account.is_active ? account.name : t('admin.sync.accountOff', { name: account.name }),
+})));
+
+/* The step of the setup that keeps a synchronisation of this account from starting, or null. */
+const blocking = computed(() => payload.value?.blocking ?? null);
+const setupLink = computed(() => ({ path: '/admin/odoo', query: { connection: String(payload.value?.connection?.id ?? '') } }));
+const firstReading = computed(() => payload.value?.first_reading ?? null);
 const steps = computed(() => payload.value?.steps ?? []);
 const notOffered = computed(() => payload.value?.not_offered ?? []);
 const jobs = computed(() => payload.value?.recent_jobs ?? []);
@@ -122,6 +123,8 @@ async function start(call, said = 'admin.sync.control.queued', words = {}) {
         await status.load();
     } catch (cause) {
         ui.toast(cause?.status === 409 ? t('admin.sync.control.busy') : cause.message, 'danger');
+        // What stands in the way is said on the page as well, with the step that comes next.
+        if (cause?.status === 422) await status.load();
     } finally {
         running.value = false;
     }
@@ -283,12 +286,18 @@ function reloadAll() {
 }
 
 function chooseAccount(value) {
-    const id = Number(value);
-    if (!Number.isInteger(id) || id === connectionId.value) return;
+    const id = parseConnectionId(value);
+    if (id === null || id === connectionId.value) return;
 
     connectionId.value = id;
+    if (parseConnectionId(route.query.connection) !== id) {
+        router.replace({ query: { ...route.query, connection: String(id) } });
+    }
     reloadAll();
 }
+
+/* An alert can name another account while its reader is already on this page. */
+watch(() => route.query.connection, chooseAccount);
 
 onMounted(async () => {
     const first = await status.load();
@@ -302,13 +311,8 @@ onMounted(async () => {
      * assumed the first would name one account over another account's figures, which is the
      * one failure this picker exists to prevent. The server names the account in its own
      * payload; that answer is taken as given.
-     *
-     * Listing the accounts can be refused (it needs `admin.manage_odoo`); then there is no
-     * picker and the page reports on the server's choice exactly as it did before.
      */
-    connectionId.value = first?.data?.connection?.id ?? null;
-
-    await accounts.load();
+    connectionId.value = first?.data?.connection?.id ?? connectionId.value;
 });
 </script>
 
@@ -355,8 +359,16 @@ onMounted(async () => {
                 :title="t('freshness.demo')"
                 :body="t('freshness.demoBody')"
             />
+            <!-- Nothing is read until this is done, by hand or on schedule. The rest below follows from it. -->
+            <AlertBanner v-if="blocking" tone="warning" icon="!" :title="t('admin.sync.diagnosis.blockedTitle')">
+                <p class="t-body-sm">{{ said(blocking.reason_text) }}</p>
+                <p class="t-body-sm"><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(blocking.step_title) }}</p>
+                <template v-if="auth.can('admin.manage_odoo')" #actions>
+                    <UiButton size="sm" @click="router.push(setupLink)">{{ t('admin.sync.diagnosis.open') }}</UiButton>
+                </template>
+            </AlertBanner>
             <AlertBanner
-                v-if="meta?.overall !== 'healthy'"
+                v-else-if="meta?.overall !== 'healthy'"
                 tone="warning"
                 icon="!"
                 :title="t('admin.sync.stale')"
@@ -364,7 +376,7 @@ onMounted(async () => {
             />
 
             <AlertBanner
-                v-if="history && !history.complete && !payload.connection?.is_demo"
+                v-if="history && !history.complete && !payload.connection?.is_demo && firstReading?.state === 'ended'"
                 tone="warning"
                 icon="!"
                 :title="t('admin.sync.history.incompleteTitle')"
@@ -377,6 +389,8 @@ onMounted(async () => {
                 :title="t('admin.sync.history.completeTitle')"
                 :body="t('admin.sync.history.completeBody', { date: formatDateTime(history.completed_at, locale) })"
             />
+
+            <FirstReading v-if="firstReading" :reading="firstReading" />
 
             <UiCard v-if="canRun" :title="t('admin.sync.control.title')">
                 <p class="hint">{{ t('admin.sync.control.body') }}</p>
@@ -400,7 +414,7 @@ onMounted(async () => {
                     Blocked before it began: no data set was attempted, so the counts below describe
                     nothing. Said first and in words, with the step that unblocks it.
                 -->
-                <AlertBanner v-if="run.blocked_by_step" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
+                <AlertBanner v-if="run.blocked_by_step && !blocking" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
                     <p>{{ t('admin.sync.diagnosis.blockedBody') }}</p>
                     <p><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(run.blocked_by_step_title) }}</p>
                     <p>{{ said(run.blocked_reason_text) }}</p>
@@ -446,7 +460,7 @@ onMounted(async () => {
                 :subtitle="accountOptions.length > 1 ? t('admin.sync.accountScope') : null"
             >
                 <div class="chips">
-                    <StatusChip :tone="STATE_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ? t(`admin.odoo.health.${payload.connection.health_state}`, {}, payload.connection.health_state) : '—'" />
+                    <StatusChip :tone="HEALTH_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ? t(`admin.odoo.health.${payload.connection.health_state}`, {}, payload.connection.health_state) : '—'" />
                     <StatusChip tone="neutral" :label="payload.connection?.provider === 'mock' ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" />
                     <StatusChip
                         v-if="payload.connection?.read_only_verified"
@@ -458,7 +472,9 @@ onMounted(async () => {
                         :tone="payload.connection.api_key_days_remaining <= 14 ? 'warning' : 'neutral'"
                         :label="`${payload.connection.api_key_days_remaining} ${t('inventory.daysRemaining')}`"
                     />
+                    <StatusChip v-if="payload.connection?.is_active === false" tone="neutral" :label="t('admin.odoo.accountDisabled')" />
                 </div>
+                <AccountHealth class="health" :health="payload.connection?.health" />
             </UiCard>
 
             <!--
@@ -632,6 +648,7 @@ onMounted(async () => {
 /* Wide enough for an account name without stretching the header's action row. */
 .account { width: auto; min-width: 180px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.health { margin-block-start: 12px; }
 .hint { color: var(--text-muted, inherit); font-size: 0.85em; margin: 0; }
 .controls { display: grid; gap: 10px; margin-top: 10px; }
 .control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

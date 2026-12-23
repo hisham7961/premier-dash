@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Approvals\DecisionRule;
+use App\Domain\Approvals\HearsWhenDropped;
 use App\Models\Approval;
 use App\Models\User;
 
@@ -14,7 +15,7 @@ use App\Models\User;
  * What is owed is worked out again before a yes, because a payment recorded since may have left less
  * than the event would take off.
  */
-final class TaxLiabilityDecision implements DecisionRule
+final class TaxLiabilityDecision implements DecisionRule, HearsWhenDropped
 {
     public function __construct(private readonly TaxLiabilityEvents $events) {}
 
@@ -40,6 +41,15 @@ final class TaxLiabilityDecision implements DecisionRule
 
         if ($event !== null) {
             $this->events->decided($event, $decided, $by);
+        }
+    }
+
+    public function dropped(Approval $request, ?User $by): void
+    {
+        $event = TaxLiabilityEvents::behind($request);
+
+        if ($event !== null && $by !== null) {
+            $this->events->dropped($event, $request, $by);
         }
     }
 }

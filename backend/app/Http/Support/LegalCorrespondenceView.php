@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\Correspondence\Exchange;
 use App\Domain\Legal\Documents\Correspondence\NoticeReading;
@@ -20,7 +21,9 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\LegalCorrespondence;
@@ -31,6 +34,7 @@ use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
+use App\Models\ProductRecall;
 use App\Models\Task;
 use App\Models\User;
 use Brick\Math\BigDecimal;
@@ -49,7 +53,7 @@ use Illuminate\Http\JsonResponse;
  */
 final class LegalCorrespondenceView
 {
-    public const RELATIONS = ['document.attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
+    public const RELATIONS = ['document.attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'adverseEvent', 'recall'];
 
     public function __construct(
         private readonly LegalDocumentView $documents,
@@ -74,6 +78,29 @@ final class LegalCorrespondenceView
         }
     }
 
+    /**
+     * The same for writing it. One about a report of harm is written by whoever may read about the
+     * person, because nobody else can tell what has to stay out of it.
+     */
+    public function admitWriter(LegalEntity $entity, LegalCorrespondence $letter, User $writer): void
+    {
+        $this->admit($entity, $letter);
+        self::mayWrite($letter, $writer);
+    }
+
+    /** Asked before a letter is written, and before one that answers it is opened. */
+    public static function mayWrite(LegalCorrespondence $letter, User $writer): void
+    {
+        if (! self::mayBeWrittenBy($letter, $writer)) {
+            throw MissingPermission::of(Permissions::LEGAL_VIEW_ADVERSE_EVENTS, $writer);
+        }
+    }
+
+    private static function mayBeWrittenBy(LegalCorrespondence $letter, User $writer): bool
+    {
+        return $letter->product_adverse_event_id === null || $writer->hasPermission(Permissions::LEGAL_VIEW_ADVERSE_EVENTS);
+    }
+
     /** @return array<string, mixed> */
     public function withheld(LegalCorrespondence $letter): array
     {
@@ -87,7 +114,7 @@ final class LegalCorrespondenceView
     }
 
     /** @return array<string, mixed> */
-    public function row(LegalCorrespondence $letter, User $reader): array
+    public function row(LegalCorrespondence $letter, User $reader, WorkingDays $calendar = new WorkingDays): array
     {
         if (! $this->letters->reaches($letter)) {
             return $this->withheld($letter);
@@ -133,7 +160,7 @@ final class LegalCorrespondenceView
             'response_due_confidence' => $letter->response_due_confidence === null ? null : (string) $letter->response_due_confidence,
             'response_due_reviewed_at' => $letter->response_due_reviewed_at?->toIso8601String(),
             'deadline_actionable' => $letter->deadlineIsActionable(),
-            'deadline' => ResponseDeadline::of($letter, $answered),
+            'deadline' => ResponseDeadline::of($letter, $answered, calendar: $calendar),
             'answered' => $answered,
 
             ...$this->amount($letter, $reader),
@@ -147,6 +174,24 @@ final class LegalCorrespondenceView
             // Null for a paper this reader is not told about, as it is where there is none.
             'legal_document_id' => $letter->document === null ? null : (int) $letter->document->id,
             'replies_to_id' => $letter->replies_to_id === null ? null : (int) $letter->replies_to_id,
+            'about' => self::about($letter),
+        ];
+    }
+
+    /**
+     * The report of harm or the recall it is about, which opens for whoever holds its company.
+     *
+     * @return array{kind: string, id: int, reference: string, link: string|null}|null
+     */
+    private static function about(LegalCorrespondence $letter): ?array
+    {
+        $case = $letter->recall ?? $letter->adverseEvent;
+
+        return $case === null ? null : [
+            'kind' => $case instanceof ProductRecall ? 'recall' : 'report',
+            'id' => (int) $case->id,
+            'reference' => (string) $case->reference,
+            'link' => RecordPage::of(RecordPage::about($case), (int) $letter->legal_entity_id),
         ];
     }
 
@@ -173,9 +218,13 @@ final class LegalCorrespondenceView
             'requirements' => $letter->requirements->map(fn (LegalCorrespondenceRequirement $item): array => $this->requirement($item, $disclosure, $reader))->all(),
             'checklist' => Checklist::standing($letter->requirements),
             'draft' => $this->draft($letter, $reader),
+            // Whoever works on letters may write this one, and not only record what became of it.
+            'may_be_written' => self::mayBeWrittenBy($letter, $reader),
             'approval' => $this->approval($letter, $reader, $disclosure),
+            // Papers nobody could read, so nobody has looked in them for what may not leave.
+            'enclosures_not_read' => count($this->letters->papersNobodyRead($letter)),
             'enclosures' => $gone->map(fn (LegalDocument $document): array => $this->documents->row($document, $reader))->all(),
-            'tasks' => $this->tasks($letter, $disclosure),
+            'tasks' => $this->tasks($letter, $disclosure, $reader),
             'evidence' => $this->evidence($letter, $reader),
             'letters' => $letters->map(fn (LegalCorrespondence $one): array => $this->mention($one, $disclosure))->all(),
             // Approving a letter is what moves it, so it is told once: by the decision and its note.
@@ -321,6 +370,17 @@ final class LegalCorrespondenceView
         }
 
         $reading = LegalDocumentExtraction::query()->where('legal_document_id', $document->id)->orderByDesc('version')->first();
+        $read = LegalEntityFact::query()
+            ->where('legal_document_id', $document->id)
+            ->whereNull('superseded_by_id')
+            ->whereNull('rejected_at')
+            ->whereIn('fact_key', [LegalFactKey::DOCUMENT_PERIOD, LegalFactKey::DOCUMENT_DATE, LegalFactKey::DOCUMENT_AMOUNT])
+            ->with(['extraction:id,version', 'verifiedBy:id,name', 'rejectedBy:id,name'])
+            ->orderBy('cited_page')
+            ->orderBy('cited_line')
+            ->orderBy('id')
+            ->get();
+        $shown = static fn (Collection $facts): array => $facts->map(static fn (LegalEntityFact $fact): array => $disclosure->value($fact, $document))->values()->all();
 
         return [
             'document' => $this->documents->row($document, $reader),
@@ -337,21 +397,11 @@ final class LegalCorrespondenceView
                 ->all(),
             // Every day and period to answer by that the paper gives. Two that differ are shown side
             // by side, because choosing between them is the reader's.
-            'deadlines' => LegalEntityFact::query()
-                ->where('legal_document_id', $document->id)
-                ->whereNull('superseded_by_id')
-                ->whereNull('rejected_at')
-                ->where(static fn ($either) => $either
-                    ->where('fact_key', LegalFactKey::DOCUMENT_PERIOD)
-                    ->orWhere(static fn ($dated) => $dated
-                        ->where('fact_key', LegalFactKey::DOCUMENT_DATE)
-                        ->where('value->kind', 'response_due')))
-                ->with(['extraction:id,version', 'verifiedBy:id,name', 'rejectedBy:id,name'])
-                ->orderBy('cited_page')
-                ->orderBy('cited_line')
-                ->get()
-                ->map(static fn (LegalEntityFact $fact): array => $disclosure->value($fact, $document))
-                ->all(),
+            'deadlines' => $shown($read->filter(static fn (LegalEntityFact $fact): bool => $fact->fact_key === LegalFactKey::DOCUMENT_PERIOD
+                || ($fact->fact_key === LegalFactKey::DOCUMENT_DATE && ($fact->value['kind'] ?? '') === 'response_due'))),
+            // Every amount it gives, each with what the words beside it say it is for. None of them is what
+            // the letter states until somebody takes one over.
+            'amounts' => $shown($read->where('fact_key', LegalFactKey::DOCUMENT_AMOUNT)),
         ];
     }
 
@@ -472,12 +522,12 @@ final class LegalCorrespondenceView
     }
 
     /** @return list<array<string, mixed>> */
-    private function tasks(LegalCorrespondence $letter, DocumentDisclosure $disclosure): array
+    private function tasks(LegalCorrespondence $letter, DocumentDisclosure $disclosure, User $reader): array
     {
         return $letter->tasks()
             ->with(['assignee:id,name', 'completionDocument:id,legal_entity_id'])
             ->get()
-            ->map(static function (Task $task) use ($letter, $disclosure): array {
+            ->map(static function (Task $task) use ($letter, $disclosure, $reader): array {
                 // The letter in hand is the subject, so the deadline is read from it.
                 $task->setRelation('subject', $letter);
 
@@ -498,6 +548,7 @@ final class LegalCorrespondenceView
                     'completed_at' => $task->completed_at?->toIso8601String(),
                     'completion_note' => $disclosure->parties ? $task->completion_note : null,
                     'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
+                    'hand_on' => WorkHolder::handOn($task, $reader),
                 ];
             })
             ->all();

@@ -418,9 +418,9 @@ screen, in both languages and on both clients, the grouping reads *محصَّل�
   derived from the demo dataset and from hand-written test ledgers.
 - **No jurisdiction's return has been implemented**, and none will be without the independent
   validation §11 requires.
-- **The company tax settings screen is web-only** by design — §41's administration exception:
-  it is a declaration about a company, edited at a desk. The reports it feeds are on both
-  clients. The screen is `backend/resources/js/pages/legal/TaxPage.vue` at `/legal/tax`, where
+- **The company tax settings have not been photographed on the phone.** They were web-only until
+  V4, which put them on the phone too: `mobile/lib/ui/screens/legal/tax_settings_screen.dart`.
+  The web's screen is `backend/resources/js/pages/legal/TaxPage.vue` at `/legal/tax`, where
   `/admin/tax` still leads, under the permissions named in §3. Until TAX-02 it did not exist:
   the routes had been written and no client called any of them, so the only writer of
   `tax_category_assignments` was the controller and nothing could reach it — which left *Tax by

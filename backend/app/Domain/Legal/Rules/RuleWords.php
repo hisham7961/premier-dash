@@ -34,7 +34,7 @@ final class RuleWords
     private const VALUES_SHOWN = 12;
 
     /** Fields that are the other half of the one before them, and are shown with it. */
-    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar'];
+    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar', 'authority_ar'];
 
     /** The figures a rule's `unit` belongs to. */
     private const COUNTED_IN_THE_UNIT = ['amount', 'rate', 'cap', 'limit', 'share', 'least_capital'];
@@ -479,7 +479,7 @@ final class RuleWords
             'renewable' => self::say('renewable.'.$value),
             'taxable_base' => ['en' => ucfirst(RateTerms::nameOf((string) $value)[0]), 'ar' => RateTerms::nameOf((string) $value)[1]],
             'tax_type' => RuleCitation::taxes()[$value] ?? self::same($value),
-            'derived_key' => self::input((string) $value, ['derived_key' => $value]),
+            'derived_key' => FigureName::ofTheLaw((string) $value) ?? self::same($value),
             'month' => self::month((int) $value),
             'years' => self::counted('years', (int) $value),
             'integer' => match (true) {

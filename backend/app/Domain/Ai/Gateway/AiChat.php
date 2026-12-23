@@ -42,7 +42,7 @@ final class AiChat implements ChatClient
      * @param  list<array<string, mixed>>  $messages  Already built and already minimised: this
      *                                                class does not inspect or rewrite them,
      *                                                and privacy is enforced before here.
-     * @param  array<string, mixed>  $options  Temperature, max tokens, tools, tool_choice.
+     * @param  array<string, mixed>  $options  Temperature, max tokens, tools, tool_choice, web_search_options.
      *
      * @throws AiGatewayException
      */
@@ -127,7 +127,52 @@ final class AiChat implements ChatClient
             model: is_string($body['model'] ?? null) ? $body['model'] : $response->header('x-litellm-model-name'),
             callId: $response->header('x-litellm-call-id') ?: (is_string($body['id'] ?? null) ? $body['id'] : null),
             unexpectedReason: in_array($reason, AiAnswer::REASONS, true) ? null : $reason,
+            citations: self::citations($message, $body),
         );
+    }
+
+    /**
+     * The pages the provider returned where it searched the web for this answer.
+     *
+     * An address in the text is something the model wrote, and models write addresses that lead nowhere.
+     * These come from the fields a provider fills itself. The gateway puts most providers' into
+     * `annotations`; one of them keeps its own beside the message, and one hangs a bare list on the reply.
+     *
+     * @param  array<string, mixed>  $message
+     * @param  array<string, mixed>  $body
+     * @return list<array{url: string, title: ?string}>
+     */
+    private static function citations(array $message, array $body): array
+    {
+        $given = [
+            ...array_map(static fn (mixed $one): mixed => is_array($one) ? ($one['url_citation'] ?? null) : null, self::listIn($message, 'annotations')),
+            ...array_merge(...array_map(static fn (mixed $of): array => is_array($of) ? array_values($of) : [], self::listIn($message, 'provider_specific_fields.citations'))),
+            ...self::listIn($body, 'search_results'),
+            ...array_map(static fn (mixed $address): array => ['url' => $address], self::listIn($body, 'citations')),
+        ];
+        $found = [];
+
+        foreach ($given as $one) {
+            $url = is_array($one) && is_string($one['url'] ?? null) ? trim($one['url']) : '';
+
+            if ($url !== '') {
+                $title = is_string($one['title'] ?? null) && trim($one['title']) !== '' ? trim($one['title']) : null;
+                $found[$url] = ['url' => $url, 'title' => $found[$url]['title'] ?? $title];
+            }
+        }
+
+        return array_values($found);
+    }
+
+    /**
+     * @param  array<string, mixed>  $in
+     * @return list<mixed>
+     */
+    private static function listIn(array $in, string $where): array
+    {
+        $list = data_get($in, $where);
+
+        return is_array($list) ? array_values($list) : [];
     }
 
     /**

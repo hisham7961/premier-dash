@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\Derived\ThresholdPosition;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalAccountingImport;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\RecordsALegalEntity;
+use Tests\TestCase;
+
+/**
+ * The entries of a company that is not on Odoo, read by everything that reads an entity's figures.
+ *
+ * A month nobody said anything about is unknown and never nought, what an entry cannot say stays
+ * unavailable with its reason, and books in Odoo are never put together with entries typed here.
+ */
+final class FiguresOutOfOwnEntriesTest extends TestCase
+{
+    use BuildsAnApprovedRule;
+    use RecordsALegalEntity;
+    use RefreshDatabase;
+
+    private const TODAY = '2026-06-20';
+
+    private Company $company;
+
+    private Jurisdiction $place;
+
+    private LegalEntity $entity;
+
+    private User $clerk;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        CarbonImmutable::setTestNow(self::TODAY.' 10:00:00');
+        $this->seedPermissions();
+        [, $this->company] = $this->seedCompanies();
+        $this->place = Jurisdiction::query()->create(['code' => 'AE', 'level' => 'country', 'country_code' => 'AE', 'name' => 'United Arab Emirates', 'name_ar' => 'الإمارات العربية المتحدة', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN]);
+        $this->entity = $this->entityOf(null, ['formation_date' => '2026-01-10', 'jurisdiction_id' => $this->place->id]);
+        $this->clerk = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::FINANCE_VIEW], $this->entity, $this->company);
+        $this->actingIn($this->clerk);
+    }
+
+    #[Test]
+    public function what_they_come_to_is_a_part_until_every_month_is_spoken_for(): void
+    {
+        $this->sold('2026-01-15', '100.00');
+        $this->sold('2026-03-02', '200.50');
+
+        $turnover = $this->turnover();
+        $this->assertSame([Metric::ESTIMATED, '300.50'], [$turnover->state, $turnover->decimal()]);
+        // It says which books, and how much of the time is missing from them.
+        $this->assertStringContainsString('own books', (string) $turnover->basis);
+        $this->assertFalse(OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->isWhole());
+        $this->assertSame(['2026-02', '2026-04', '2026-05', '2026-06'], OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->without);
+        // Profit could go either way with those months, so there is none to give.
+        $this->assertFalse(OwnBooks::over($this->entity, '2026-01-01', self::TODAY)?->profit()->isAvailable());
+
+        $this->quiet('2026-02');
+        $january = OwnBooks::over($this->entity, '2026-01-01', '2026-03-31');
+        $this->assertTrue($january?->isWhole());
+        $this->assertSame('300.50', $january->profit()->decimal());
+    }
+
+    #[Test]
+    public function a_limit_is_passed_by_what_is_certain_and_never_declared_free_by_what_is_not_known(): void
+    {
+        $this->limit('1000');
+        $this->sold('2026-03-02', '400');
+
+        $row = $this->standing();
+        $this->assertNull($row['crossed'], 'months are missing, so nobody can say that it is below the limit');
+        $this->assertTrue($row['at_least']);
+
+        $this->sold('2026-04-02', '700');
+        $this->assertTrue($this->standing()['crossed'], 'what is certain is already past it');
+    }
+
+    #[Test]
+    public function what_an_entry_cannot_say_is_refused_with_a_reason_of_its_own(): void
+    {
+        $this->sold('2026-06-02', '400');
+        $purchases = (new DerivedFigures)->for($this->entity, DerivedFigure::PURCHASES, 'rolling_12_months', CarbonImmutable::parse(self::TODAY))['metric'];
+
+        $this->assertSame([Metric::UNAVAILABLE, Unavailable::NOT_SAID_BY_OWN_ENTRIES], [$purchases->state, $purchases->reason]);
+        $this->assertNotSame('', (string) $purchases->detailAr);
+        $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'twin'))->assertOk()->assertJsonPath('data.position.books.read_from', OwnBooks::OWN_ENTRIES);
+    }
+
+    /** One entity, two sets of books over the same days. Together they would count its sales twice. */
+    #[Test]
+    public function an_entity_on_odoo_is_read_from_odoo_alone_and_says_so(): void
+    {
+        $both = $this->entityOf($this->company, ['jurisdiction_id' => $this->place->id]);
+        $this->let($this->clerk, $both);
+        $this->actingIn($this->clerk);
+        $this->sold('2026-06-02', '999.00', $both);
+
+        $this->assertNotSame('999.00', $this->turnover($both)->decimal());
+        $this->assertFalse(OwnBooks::areRead($both));
+        $this->assertSame(OwnBooks::ON_ODOO, OwnBooks::standing($both)['read_from']);
+        $this->assertStringContainsString('Odoo', (string) OwnBooks::standing($both)['said']);
+        // And the entries of one entity are never read for another.
+        $this->assertNull(OwnBooks::over($this->entity, '2026-01-01', self::TODAY));
+    }
+
+    private function sold(string $on, string $amount, ?LegalEntity $entity = null): void
+    {
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($entity ?? $this->entity, 'books/entries'), [
+            'entry_date' => $on, 'amount' => $amount, 'source_note' => 'Receipt',
+            'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Sales', 'credit_type' => 'income',
+        ])->assertCreated();
+        $this->actingIn($this->clerk);
+    }
+
+    private function quiet(string $month): void
+    {
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'books/quiet-months'), ['from' => $month, 'source_note' => 'The owner said so'])->assertCreated();
+        $this->assertSame(1, LegalAccountingImport::query()->withoutGlobalScopes()->where('kind', LegalAccountingImport::NOTHING_BOOKED)->count());
+        $this->actingIn($this->clerk);
+    }
+
+    private function turnover(?LegalEntity $entity = null): Metric
+    {
+        return (new DerivedFigures)->for($entity ?? $this->entity, DerivedFigure::TURNOVER, 'rolling_12_months', CarbonImmutable::parse(self::TODAY))['metric'];
+    }
+
+    private function limit(string $amount): void
+    {
+        $this->approvedRule($this->place, RuleOutcome::REGISTRATION_THRESHOLD, [
+            'amount' => $amount, 'unit' => 'currency:AED', 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TURNOVER,
+        ], key: 'vat.registration', packCode: 'AE.vat');
+        $this->actingIn($this->clerk);
+    }
+
+    /** @return array<string, mixed> */
+    private function standing(): array
+    {
+        $rows = (new ThresholdPosition)->for($this->entity, CarbonImmutable::parse(self::TODAY))['thresholds'];
+        $this->assertNotSame([], $rows, 'no limit was in force for the fixture');
+
+        return $rows[0];
+    }
+}

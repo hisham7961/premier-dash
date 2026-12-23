@@ -1,8 +1,8 @@
 <script setup>
 /*
- * What this page is narrowed to, in words, and the way to change it: the country, the activity and
- * the day the center remembers from page to page. It names only what the page's own answer follows,
- * so it never claims a list was narrowed that was not.
+ * What this page is narrowed to, in words, and the way to change it: the country, the activity, the
+ * legal form and the day the center remembers from page to page. It names only what the page's own
+ * answer follows, so it never claims a list was narrowed that was not.
  */
 import { computed, ref, useId } from 'vue';
 import DateFilterSheet from '../DateFilterSheet.vue';
@@ -15,7 +15,7 @@ import { formatDate } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
-    follows: { type: Array, required: true }, // place | activity | day
+    follows: { type: Array, required: true }, // place | activity | day | form
 });
 
 const { t, locale } = useI18n();
@@ -41,10 +41,11 @@ const words = computed(() => {
             : t('legal.view.chosenPlace')),
         activity: filters.activity !== null && (activity.value ? inLocale(activity.value, 'label', locale.value) : t('legal.view.chosenActivity')),
         day: filters.asOf && t('legal.view.on', { date: formatDate(filters.asOf, locale.value) }),
+        form: filters.legalForm,
     };
     const said = props.follows.map((part) => chosen[part]).filter(Boolean);
 
-    return said.length > 0 ? said : [t({ place: 'legal.view.everyPlace', activity: 'legal.view.everyActivity', day: 'legal.view.today' }[props.follows[0]])];
+    return said.length > 0 ? said : [t({ place: 'legal.view.everyPlace', activity: 'legal.view.everyActivity', day: 'legal.view.today', form: 'legal.view.everyForm' }[props.follows[0]])];
 });
 
 /** A part of a country leaves out what is recorded for the whole of it, and that is worth saying. */

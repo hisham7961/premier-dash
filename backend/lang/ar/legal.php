@@ -201,7 +201,11 @@ return [
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
     'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'هذا الجزء من الدفاتر ليس ضمن صلاحيتك.',
     'rule_gap_the_rule_does_not_say_which_country' => 'لا تحدد القاعدة أي دولة تقصد.',
+    'rule_gap_the_rule_does_not_say_which_state' => 'لا تحدد القاعدة أي ولاية تقصد.',
+    'rule_gap_the_state_is_not_on_the_register_of_places' => 'الولاية التي تسمّيها القاعدة ليست بين الأماكن المدوَّنة.',
     'rule_gap_some_customers_have_no_country_on_record' => 'بعض العملاء بلا دولة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+    'rule_gap_some_customers_have_no_state_on_record' => 'بعض العملاء في تلك الدولة بلا ولاية أو محافظة في أودو، فقد يكون جزء من هذه المبيعات هناك.',
+    'rule_gap_odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'لا يبيّن أودو عن بعض العملاء ما يكفي للتمييز بين المنشأة والفرد، فقد يدخل جزء من هذه المبيعات هنا.',
     'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'لا تُحتسب إلا المدفوعات المسجَّلة في أودو، ولم يُفحص الحساب البنكي نفسه.',
     'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها.',
     'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'سطور كشف البنك المقروءة من أودو لا تذكر من أي بنك أو دولة جاء التحويل.',
@@ -277,6 +281,9 @@ return [
         .'احتُسبت عليه صفوف الضريبة في أودو نفسها، وهو لا يوجد إلا حيث طُبِّقت ضريبة. ووعاء '
         .'المبيعات يُقرأ من سطور البيع ويغطّي البيع سواء فُرضت عليه ضريبة أم لا، ولذلك فالفرق '
         .'بينهما نتيجةٌ لا خطأ.',
+    'taxes_abroad_note' => 'يُحتسب كل مكان بقواعده المعتمدة وبعملته، من المستندات التي تخضع له. وما لا تحدد مكانه قاعدة معتمدة '
+        .'ولا السجل يُعدّ غير محسوم، ولا يدخل في أرقام أي من المكانين. وأرقام دولة هذا الكيان أعلاه مقروءة من الدفاتر نفسها كما '
+        .'كانت، ولا يُضاف إليها شيء مما هنا.',
     'tax_position_period_is_too_long' => 'يغطّي الموقف الضريبي فترة إقرار. وما زاد على ثلاث سنوات '
         .'يكون غالباً سنةً كُتبت خطأً، فيُرفض بدل الإجابة عنه ببطء.',
     'threshold_crossing_is_not_an_obligation' => 'تجاوز الرقم للحدّ يعني أن الرقم تجاوز الحدّ. '
@@ -304,6 +311,8 @@ return [
     'threshold_already_crossed_so_no_forecast' => 'بُلغ هذا الحدّ فعلاً، فلا تاريخ يُسقَط. وما '
         .'تسجّله الدفاتر وموعد بلوغه مذكوران في شاشة الحدود.',
     'threshold_known_in_part' => 'ما تبلغه القيود أقل من الحدّ، وبعض هذه الأشهر بلا قيود، فلا يُعرف هل جرى تجاوزه.',
+    'threshold_known_apart_from_some_sales' => 'المؤكد أقل من الحدّ، وقد يزيد مع المبيعات التي لا يُعرف مكانها، فلا يُعرف هل تجاوزه.',
+    'threshold_is_in_another_unit' => 'أحدهما عدد مبيعات والآخر مبلغ، فلا يُقارَن بينهما.',
     'threshold_not_comparable_so_no_forecast' => 'تعذّرت مقارنة هذا الحدّ بالدفاتر، فتعذّر كذلك '
         .'الإسقاط منها. وسبب رفض المقارنة مذكور في شاشة الحدود وينطبق هنا كما هو.',
     'threshold_forecast_has_no_series' => 'تعذّر بناء تاريخ شهري لهذا الرقم، فلا شيء يُسقَط منه. '
@@ -337,6 +346,7 @@ return [
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
         'legal.risk.close' => 'إغلاق خطر',
+        'legal.risk_fine.lower' => 'خفض غرامة مفروضة أو إسقاطها',
         'legal.obligation_evidence.accept' => 'قبول دليل على الوفاء بالتزام أو عدم الوفاء به',
         'legal.obligation_status.override' => 'إحلال تقدير شخص محل حالة الالتزام المحسوبة',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
@@ -381,6 +391,7 @@ return [
         'legal.filing.approve' => 'اعتماد إقرار',
         'legal.filing_form.adopt' => 'اعتماد وصف نموذج تصدره جهة',
         'legal.taxonomy.adopt' => 'اعتماد تصنيف للتقارير',
+        'legal.filing_layout.adopt' => 'اعتماد تنسيق تطلبه جهة للملف',
         'legal.planning_scenario.approve' => 'اعتماد سيناريو تخطيطي أساساً للتخطيط',
         'legal.product_claim.decide' => 'البتّ في موقف السوق من ادعاء تسويقي',
         'legal.product_recall_text.approve' => 'اعتماد نص أُعدّ عن استرداد منتج ليستخدمه شخص',
@@ -614,6 +625,9 @@ return [
         'listed' => 'مبلغ كل شركة مذكور على حدة.',
         'apart' => 'اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً.',
     ],
+
+    // يظهر في معاينة تنسيق الجهة حيث يذكر الملف ما هو.
+    'layout_preview' => 'كل القيم مخترعة لبيان شكل الملف، وليس هذا إقرار أحد.',
 
     'advisor_pack_period' => 'يغطي الملف الواحد ثلاث سنوات على الأكثر.',
     'executive_review_period' => 'تنظر المراجعة الواحدة في سنتين على الأكثر.',

@@ -93,6 +93,7 @@ final class ObligationReading
         $overdue = [];
         $upcoming = [];
         $undecided = [];
+        $untold = 0;
         $inForce = $this->versionsInForce($rows, $date);
 
         foreach ($rows as $row) {
@@ -109,6 +110,14 @@ final class ObligationReading
              * `undecided` below.
              */
             if ((string) $row->applicability === 'no') {
+                continue;
+            }
+
+            // Of periods that were over before anybody looked. That nothing is recorded is one thing to
+            // say of all of them together, and none of them is late or waits for a rule to be answered.
+            if ($row->isUntold()) {
+                $untold++;
+
                 continue;
             }
 
@@ -160,12 +169,17 @@ final class ObligationReading
                 'overdue' => count($overdue),
                 'upcoming' => count($upcoming),
                 'undecided' => count($undecided),
+                ...($untold === 0 ? [] : ['nothing_recorded' => $untold]),
             ],
             // Nothing undecided is the only state in which this list is the whole truth about
             // what the entity owes. `GroundingGate` turns that into `uncertain` rather than
             // `grounded`, which is what a reader is owed when a duty could not be evaluated.
-            'evidence_complete' => $undecided === [],
-            'reason' => $undecided === [] ? null : 'some_obligations_could_not_be_evaluated',
+            'evidence_complete' => $undecided === [] && $untold === 0,
+            'reason' => match (true) {
+                $undecided !== [] => 'some_obligations_could_not_be_evaluated',
+                $untold > 0 => 'nothing_is_recorded_about_earlier_periods',
+                default => null,
+            },
         ];
     }
 

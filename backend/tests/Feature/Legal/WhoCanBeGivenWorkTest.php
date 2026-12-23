@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Refusal;
+use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Http\Support\Refusal as Sentences;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\Task;
@@ -130,6 +133,48 @@ final class WhoCanBeGivenWorkTest extends TestCase
         self::assertContains((int) $decider->id, $offered);
         self::assertNotContains((int) $asker->id, $offered);
         self::assertSame([WorkHolder::MAY_NOT_DECIDE], WorkHolder::problems($asker, null, kind: Task::SOURCE_REVIEW));
+
+        // Comparing a kept text with its original is the other work that takes more of its holder.
+        self::assertSame([WorkHolder::MAY_NOT_COMPARE], WorkHolder::problems($decider, null, kind: Task::RULE_REVIEW));
+        self::assertSame([], WorkHolder::problems($asker, null, kind: Task::RULE_REVIEW));
+        $reader = $this->userWith([Permissions::LEGAL_VIEW]);
+
+        foreach (array_diff(Task::KINDS, [Task::SOURCE_REVIEW, Task::RULE_REVIEW]) as $kind) {
+            self::assertSame([], WorkHolder::problems($reader, null, kind: $kind), $kind);
+        }
+    }
+
+    #[Test]
+    public function whoever_names_the_wrong_person_is_told_why_wherever_work_is_given_out(): void
+    {
+        $codes = array_values(array_filter(
+            (new \ReflectionClass(WorkHolder::class))->getConstants(),
+            static fn (mixed $one): bool => is_string($one) && str_starts_with($one, 'the_person_'),
+        ));
+        self::assertGreaterThan(5, count($codes));
+
+        // Only work on an official text asks more of its reader. The steps of a company's life and what an
+        // adviser is asked belong to the entity and to none of its companies in the ERP.
+        $usual = array_values(array_diff($codes, [WorkHolder::MAY_NOT_DECIDE, WorkHolder::MAY_NOT_COMPARE]));
+        $ofTheEntity = array_values(array_diff($usual, [WorkHolder::NOT_THIS_COMPANY]));
+
+        foreach ([
+            'a duty, or work on an official text' => [$codes, Refusal::explain(...)],
+            'a risk' => [$usual, RiskProblems::explain(...)],
+            'what the officer suggests' => [$usual, static fn (array $problems): array => Sentences::sentences($problems, 'officer')],
+            'a step of a company\'s life' => [$ofTheEntity, static fn (array $problems): array => Sentences::sentences($problems, 'legal_lifecycle')],
+            'what an adviser is asked' => [$ofTheEntity, static fn (array $problems): array => Sentences::sentences($problems, 'legal_advisers')],
+        ] as $where => [$asked, $say]) {
+            $said = $say($asked);
+            $general = array_column($say(['nobody_has_written_a_sentence_for_this']), 'en');
+
+            self::assertSame($asked, array_column($said, 'code'), $where);
+
+            foreach ($said as $one) {
+                self::assertNotContains($one['en'], $general, $where.': '.$one['code']);
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $one['ar'], $where.': '.$one['code']);
+            }
+        }
     }
 
     /**

@@ -83,10 +83,11 @@ final class AdviserDoors
             'legal.filings.documents.download',
             'legal.entities.filing-draft', 'legal.entities.filing-options',
             'legal.filing-forms.index', 'legal.filing-forms.show', 'legal.filing-forms.vocabulary',
+            'legal.filing-layouts.index', 'legal.filing-layouts.show', 'legal.filing-layouts.preview',
             'legal.taxonomies.index', 'legal.taxonomies.show', 'legal.taxonomies.concepts',
         ],
         'tax' => [
-            'legal.entities.tax-position', 'legal.entities.tax-reconciliation', 'legal.entities.tax-working',
+            'legal.entities.tax-position', 'legal.entities.taxes-abroad', 'legal.entities.tax-reconciliation', 'legal.entities.tax-working',
             'legal.entities.tax-workings.index', 'legal.tax-workings.show', 'legal.entities.tax-registrations',
             'legal.entities.other-taxes', 'legal.entities.tax-withholding',
             'legal.entities.thresholds', 'legal.entities.thresholds.forecast',

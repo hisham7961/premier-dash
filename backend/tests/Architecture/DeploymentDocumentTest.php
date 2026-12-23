@@ -146,7 +146,7 @@ final class DeploymentDocumentTest extends TestCase
             'the x-app anchor carries no logging cap, so php, worker, scheduler and migrate have none',
         );
 
-        foreach (['nginx', 'postgres', 'redis', 'litellm', 'litellm-db'] as $name) {
+        foreach (['nginx', 'postgres', 'redis', 'litellm', 'litellm-db', 'clamav'] as $name) {
             self::assertArrayHasKey($name, $services);
             self::assertStringContainsString(
                 'max-size',
