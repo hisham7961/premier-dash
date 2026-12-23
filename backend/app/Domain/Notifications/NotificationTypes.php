@@ -75,8 +75,8 @@ final class NotificationTypes
     /** An adviser from outside asked the business for something, or has an answer waiting. */
     public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
 
-    /** Somebody was put in charge of a risk or a case, told to nobody but them. */
-    public const LEGAL_GIVEN_TO_YOU = 'legal_given_to_you';
+    /** Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. */
+    public const LEGAL_WORK_GIVEN = 'legal_work_given';
 
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
@@ -408,17 +408,20 @@ final class NotificationTypes
                 'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
                 'about' => 'legal_entity',
             ],
-            self::LEGAL_GIVEN_TO_YOU => [
-                'name' => 'Given to you in the legal centre',
-                'name_ar' => 'ما يُسند إليك في المركز القانوني',
+            self::LEGAL_WORK_GIVEN => [
+                'name' => 'Work given to you',
+                'name_ar' => 'عمل أُسند إليك',
                 'permission' => Permissions::LEGAL_VIEW,
                 'configurable' => true,
                 'thresholds' => [],
-                'description' => 'Somebody put you in charge of a risk or a case.',
-                'description_ar' => 'كلّفك أحدهم بمخاطرة أو بقضية.',
-                'push_body' => 'Something was given to you in the legal centre.',
-                'push_body_ar' => 'أُسند إليك أمر في المركز القانوني.',
-                'about' => 'legal_entity',
+                'description' => 'You were given a duty, a task, a risk or a case, or were asked to step in on a duty.',
+                'description_ar' => 'أُسند إليك التزام أو مهمة أو مخاطرة أو قضية، أو طُلب منك التدخل في التزام.',
+
+                // True of the person it was given to and, when they do not answer, of those who give it out.
+                'push_body' => 'Work was given out and waits to be taken on.',
+                'push_body_ar' => 'أُسند عمل وينتظر من يتولاه.',
+                // Not said to be about one legal entity: work on a company's books or on an official text is about none.
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
             ],
             self::LEGAL_WORK_HEALTH => [
                 'name' => 'Legal work in trouble',

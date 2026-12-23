@@ -177,6 +177,7 @@ class LegalObligation extends Model
             'due_moved_from' => 'date',
             'determined_at' => 'datetime',
             'status_since' => 'immutable_datetime',
+            'assigned_at' => 'immutable_datetime',
             'indicated_for' => 'date',
         ];
     }
@@ -268,6 +269,12 @@ class LegalObligation extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** Whoever gave it to its holder. Null where the holder took it on, or was given it before that was kept. */
+    public function assigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_by')->withTrashed();
     }
 
     /** The paper that states the date. Nobody who may not open it is told that there is one. */

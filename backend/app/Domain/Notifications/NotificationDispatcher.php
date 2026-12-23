@@ -127,16 +127,66 @@ final class NotificationDispatcher
             return;
         }
 
-        $told = 0;
-        $takenOn = $this->whoTookOn($candidate);
+        if ($candidate->followsUp && ! self::wasAskedBefore($candidate)) {
+            $this->outcomes['backlog']++;
 
-        foreach ($this->recipientsFor($candidate) as $user) {
-            $told += $this->deliver($candidate, $user, $now, $takenOn) ? 1 : 0;
+            return;
         }
+
+        $told = $candidate->askedBefore === []
+            ? $this->tell($candidate, $this->recipientsFor($candidate), $now, $this->whoTookOn($candidate))
+            : $this->askAgain($candidate, $now);
 
         if ($told > 0) {
             $this->recordThatItWasRaised($candidate, $told);
         }
+    }
+
+    /**
+     * @param  Collection<int, User>  $people
+     * @param  array{acknowledged_at?: mixed, acknowledged_by?: mixed}  $takenOn
+     * @param  bool  $first  whether they are asked before anybody else, because they have it
+     * @return int how many of them were told
+     */
+    private function tell(Candidate $candidate, Collection $people, CarbonImmutable $now, array $takenOn = [], bool $first = false): int
+    {
+        $told = 0;
+
+        foreach ($people as $user) {
+            $told += $this->deliver($candidate, $user, $now, $takenOn, $first) ? 1 : 0;
+        }
+
+        return $told;
+    }
+
+    /**
+     * Ask about something that is still open, first of whoever has it.
+     *
+     * Taking it on was a promise and not the end of it. Where nobody who has it can be told, because they
+     * turned the notice off or may no longer read it, it is everybody's question again. Silence climbs
+     * from either, as it does from any other notice.
+     */
+    private function askAgain(Candidate $candidate, CarbonImmutable $now): int
+    {
+        $said = Notification::query()->where('dedupe_key', $candidate->dedupeKey);
+
+        if ((clone $said)->where('data->asked_first', true)->exists()) {
+            $this->outcomes['duplicate']++;
+
+            return 0;
+        }
+
+        $people = $this->recipientsFor($candidate);
+        $holders = [...$candidate->firstTo, (int) ($this->whoTookOn($candidate)['acknowledged_by'] ?? 0)];
+        // Everybody was asked this on an earlier run of the same day, because nobody who has it could be.
+        $told = $said->exists() ? 0 : $this->tell($candidate, $people->whereIn('id', $holders), $now, first: true);
+
+        return $told > 0 ? $told : $this->tell($candidate, $people, $now);
+    }
+
+    private static function wasAskedBefore(Candidate $candidate): bool
+    {
+        return Notification::query()->whereIn('matter', $candidate->askedBefore)->exists();
     }
 
     /**
@@ -168,18 +218,21 @@ final class NotificationDispatcher
      * Whether somebody already has the matter this is another reminder of.
      *
      * The reminder is still sent, because the date is still coming. It says who has it, and is not
-     * raised a level for want of an answer that was given two weeks ago.
+     * raised a level for want of an answer that was given two weeks ago. What is raised a level was
+     * asked and not answered, whoever took an earlier question on.
      *
      * @return array{acknowledged_at?: mixed, acknowledged_by?: mixed}
      */
     private function whoTookOn(Candidate $candidate): array
     {
-        if ($candidate->matter === null) {
+        $matters = $candidate->askedBefore === [] ? array_filter([$candidate->matter]) : $candidate->askedBefore;
+
+        if ($matters === [] || $candidate->level > 1) {
             return [];
         }
 
         $answered = Notification::query()
-            ->where('matter', $candidate->matter)
+            ->whereIn('matter', $matters)
             ->whereNotNull('acknowledged_at')
             ->orderByDesc('acknowledged_at')
             ->first(['id', 'acknowledged_at', 'acknowledged_by']);
@@ -303,7 +356,7 @@ final class NotificationDispatcher
      * @param  array{acknowledged_at?: mixed, acknowledged_by?: mixed}  $takenOn
      * @return bool whether this person was told, which a duplicate or a silenced type is not
      */
-    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now, array $takenOn): bool
+    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now, array $takenOn, bool $first): bool
     {
         $rule = $this->rules->for((int) $user->id, $candidate->companyId, $candidate->type);
 
@@ -332,7 +385,7 @@ final class NotificationDispatcher
 
         $quiet = ! $urgent && $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
 
-        $data = $candidate->data;
+        $data = $candidate->data + ($first ? ['asked_first' => true] : []);
 
         if ($threshold === 'uncomparable') {
             // The threshold could not be applied, so the alert goes out rather than being

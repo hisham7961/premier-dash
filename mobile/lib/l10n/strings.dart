@@ -545,6 +545,7 @@ const Map<String, String> _en = {
   'legal.duty.firstOnly':
       'The first {shown} of {total} are listed. Choose a status or a subject to see the others.',
   'legal.duty.from': 'From {date}',
+  'legal.duty.givenBy': 'Given by {name} on {date}',
   'legal.duty.heldBy': 'Held by',
   'legal.duty.history.again': 'Work it out again',
   'legal.duty.history.cause.days_off_change': 'The days off there were recorded',
@@ -1332,7 +1333,8 @@ const Map<String, String> _en = {
       'Nothing is pushed to a phone between {from} and {to}, unless an alert says otherwise. '
       'It waits here meanwhile.',
   'notifications.nowShowing': 'Now showing {company}',
-  'notifications.raised': 'It was raised to you because nobody had taken it on.',
+  'notifications.askedFirst': 'You are asked first, because it is in your hands.',
+  'notifications.raised': 'It was raised to you because nobody had answered.',
   'notifications.takeOn': 'Take it on',
   'notifications.takenOn': '{name} took it on, {date}.',
   'notifications.unread': '{n} unread',
@@ -12571,6 +12573,7 @@ const Map<String, String> _ar = {
   'legal.duty.exemptionPart': 'يشمل جزءًا منه ويبقى الالتزام قائمًا',
   'legal.duty.firstOnly': 'يظهر أول {shown} من أصل {total}. اختر حالة أو موضوعًا لترى الباقي.',
   'legal.duty.from': 'من {date}',
+  'legal.duty.givenBy': 'الإسناد من {name} بتاريخ {date}',
   'legal.duty.heldBy': 'المسؤول',
   'legal.duty.history.again': 'احتسابها من جديد',
   'legal.duty.history.cause.days_off_change': 'سُجّلت أيام العطل هناك',
@@ -13429,7 +13432,8 @@ const Map<String, String> _ar = {
       'لا يُرسل شيء إلى الهاتف بين {from} و{to} ما لم يُحدَّد غير ذلك لتنبيه بعينه، '
       'ويبقى هنا في انتظارك.',
   'notifications.nowShowing': 'المعروض الآن: {company}',
-  'notifications.raised': 'رُفع إليك لأن أحدًا لم يتولَّه.',
+  'notifications.askedFirst': 'سُئلت عنه أولًا لأنه في عهدتك.',
+  'notifications.raised': 'رُفع إليك لأن أحدًا لم يُجب.',
   'notifications.takeOn': 'تولَّ الأمر',
   'notifications.takenOn': 'تولّاه {name}، {date}.',
   'notifications.unread': '{n} تنبيهاً غير مقروء',

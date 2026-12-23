@@ -312,7 +312,7 @@ final class CapabilityRegister
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
             // What was given to somebody is told as part of what waits for them, while the page it is read
             // on is turned on.
-            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks'], notices: ['legal_given_to_you']),
+            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks'], notices: ['legal_work_given']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
                 addresses: ['approvals'],

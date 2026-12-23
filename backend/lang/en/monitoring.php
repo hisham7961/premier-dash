@@ -15,6 +15,9 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // Said each time somebody is asked again about a day that has passed.
+    'still_open' => 'It is still open.',
+
     // The day a deadline is counted from.
     'anchor' => [
         'period_end' => 'The end of the period',
@@ -97,6 +100,20 @@ return [
     'notice_about' => [
         'named' => ':entity: :title. Date: :on.',
         'unnamed' => ':entity, date: :on.',
+    ],
+    // Somebody was given something. Read by them, and by those who give work out when they do not answer.
+    'given' => [
+        'duty' => 'A duty to take on',
+        'task' => 'A task to take on',
+        'risk' => 'A risk to take on',
+        'case' => 'A case to take on',
+        'step_in' => 'A request to step in on a duty',
+        'given_by' => 'Given by :by on :on.',
+        'given_on' => 'Given on :on.',
+        'asked_by' => 'Asked for by :by on :on.',
+        'asked_on' => 'Asked for on :on.',
+        'falls_due' => 'Due date: :on.',
+        'aimed_for' => 'Target date: :on.',
     ],
     'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
