@@ -81,12 +81,12 @@ const CLASSES = new Map(readdirSync(join(MOBILE, 'lib/ui'), { recursive: true })
 const running = new Set();
 
 /** Starts the app once, and waits until the walk ends or is heard of no more. */
-function walk({ folder, reader, language, themes, widths, part, addresses, pattern, list }, from) {
+function walk({ folder, reader, language, themes, widths, part, addresses, words, pattern, list }, from) {
     const child = spawn(FLUTTER, ['test', '--no-pub', 'test/live_tour.dart'], {
         cwd: MOBILE, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: {
             ...process.env, SHOT_BASE: base, SHOT_TOKENS: order.file, SHOT_AS: reader, TOUR_DIR: folder, TOUR_LANGUAGE: language, TOUR_THEMES: themes.join(','),
-            TOUR_WIDTHS: widths.join(','), TOUR_PART: part, TOUR_FROM: String(from), TOUR_ADDRESSES: addresses, TOUR_STATES: states.join(','),
+            TOUR_WIDTHS: widths.join(','), TOUR_PART: part, TOUR_FROM: String(from), TOUR_ADDRESSES: addresses, TOUR_WORDS: words, TOUR_STATES: states.join(','),
             ...(flags.press === 'none' ? { TOUR_PRESS: '0' } : {}), ...(pattern ? { TOUR_ONLY: pattern } : {}), ...(list ? { TOUR_LIST: '1' } : {}), ...(flags.pictures ? { TOUR_PICTURES: join(out, 'pictures') } : {}),
         },
     });
@@ -127,6 +127,9 @@ async function share(job) {
 
 const clean = (text) => text.replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
 
+/** The name of a field that asks for the words of one language. */
+const IN_A_LANGUAGE = /\b(?:Arabic|English)\b|العربي|بالعربي|الإنجليزي|بالإنجليزي/i;
+
 /** Takes down what one look found, with whose the words are that it read. */
 function judged(look, { answers, page, known, themes, book, fileOf }) {
     const { name, address, pressed, by, reader, language, state } = look;
@@ -154,7 +157,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
 
         const texts = textsOf([...answers].map(([path, body]) => [path.replace('/api/v1', '').split('?')[0], body]));
         const read = new Set();
-        for (const { text: whole, drawn, file: where, at } of look.texts) {
+        for (const { text: whole, drawn, of, file: where, at } of look.texts) {
             const text = clean(whole);
             if (text === '' || read.has(`${where} ${at} ${text}`)) continue;
             read.add(`${where} ${at} ${text}`);
@@ -164,6 +167,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
                 const [kind, , what] = found[0] === 'dictionary' && isSaid(found[1].exec(text)[0], texts) ? ['code', null, 'a code where a person reads'] : found;
                 note(kind, `${what}: "${text.length > 110 ? `${text.slice(0, 110)}…` : text}"`, { file: where, at });
             }
+            if (IN_A_LANGUAGE.test(of ?? '')) continue;
             for (const [run] of text.matchAll(LETTERS[language].foreign)) {
                 const fault = /\p{L}{2,}/u.test(run) ? faultOf({ text: clean(run), within: text, alone: !LETTERS[language].mine.test(text) }, language, texts, book) : null;
                 if (fault) note(fault.kind, fault.what, { file: fault.file ?? where ?? file, at: fault.at ?? at });
@@ -236,15 +240,19 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 async function tour() {
     const router = await theRouter();
     const { fileOf } = await theServer();
-    world = { fileOf, book: await vocabulary(dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n/strings.dart'), 'utf8'))) };
+    const ownWords = dictionariesOf(readFileSync(join(MOBILE, 'lib/l10n/strings.dart'), 'utf8'));
+    world = { fileOf, book: await vocabulary(ownWords) };
     const again = flags.again ? JSON.parse(readFileSync(join(out, 'faults.json'), 'utf8')).views.filter((view) => view.faults > 0 && fits(view)) : null;
     rmSync(LOOKS, { recursive: true, force: true });
+
+    mkdirSync(LOOKS, { recursive: true });
+    const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
+    for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
 
     const jobs = [];
     const add = async (reader) => {
         const addresses = join(LOOKS, `${reader}.json`);
         const lost = (fault) => faults.push({ ...fault, language: corners[0].language, width: null, state: 'ordinary' });
-        mkdirSync(LOOKS, { recursive: true });
         writeFileSync(addresses, JSON.stringify((await firstAddresses(router, order, reader, lost)).all().map(({ address }) => address)));
         for (const [at, [language, mine]] of [...Map.groupBy(corners, (corner) => corner.language)].entries()) {
             const names = again === null ? null : [...new Set(again.filter((view) => view.reader === reader && view.language === language).map(({ address }) => address))];
@@ -256,7 +264,7 @@ async function tour() {
             for (let part = 0; part < parts; part++) {
                 const folder = join(LOOKS, `${reader}-${language}`);
                 mkdirSync(folder, { recursive: true });
-                jobs.push({ folder, reader, language, addresses, part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
+                jobs.push({ folder, reader, language, addresses, words: wordsOf(language), part: `${part}/${parts}`, themes, widths: [...new Set(mine.map(({ width }) => width))], list: Boolean(flags.list), pattern: names ? `^(?:${names.map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$` : only?.source });
             }
         }
     };
