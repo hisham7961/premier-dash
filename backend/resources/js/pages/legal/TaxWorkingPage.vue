@@ -9,7 +9,7 @@ import FactList from '../../components/legal/FactList.vue';
 import FileNeeds from '../../components/FileNeeds.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import ResourceState from '../../components/ResourceState.vue';
+import RecordState from '../../components/legal/RecordState.vue';
 import UiButton from '../../components/UiButton.vue';
 import WorkingBody from '../../components/legal/tax/WorkingBody.vue';
 import { exportsApi, taxFigures as api } from '../../api/endpoints.js';
@@ -55,7 +55,7 @@ const makeWorkpaper = () => download(
       <UiButton v-if="opened.data.value?.data.may_export" size="sm" :loading="fetching === 'workpaper'" :title="word('workpaperBody')" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
     </template>
 
-    <ResourceState :resource="opened" :rows="8">
+    <RecordState :resource="opened" :title="word('notHere')" :body="word('notHereBody')">
       <LeadFigure :label="word('lead')" :metric="resultOf(kept.working)">
         <template #answer>
           <p class="again" :class="{ 'again--moved': moved > 0 }">{{ moved === 0 ? word('agrees') : tn('legal.taxWork.working.disagrees', moved, { n: formatNumber(moved, { locale }) }) }}</p>
@@ -65,7 +65,7 @@ const makeWorkpaper = () => download(
       <p v-if="kept.may_export" class="note">{{ word('workpaperBody') }}</p>
       <FileNeeds v-else :needs="kept.export_needs" />
       <WorkingBody :working="kept.working" :company="company" :rules="kept.rules" />
-    </ResourceState>
+    </RecordState>
   </LegalPage>
 </template>
 

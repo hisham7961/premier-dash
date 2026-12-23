@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\TaxComputation;
@@ -19,7 +22,8 @@ use WeakMap;
 
 /**
  * The rule-based reports as rows, one company's working after another's, and after its own country's one
- * for each place abroad where it is registered for that tax.
+ * for each place abroad where it is registered for that tax. The companies on Odoo come first, and after
+ * them each legal entity in scope that is not there and brought in entries of its own.
  *
  * Asked three things of one report: whether it can be answered, its rows, and what its file has to
  * name. The working is kept for the length of the request so that all three speak of the same one.
@@ -37,6 +41,7 @@ final readonly class RuleReportRows implements RuleReports
     public function __construct(
         private RuleWorkings $workings,
         private CompanyContext $companies,
+        private LegalEntityContext $entities,
     ) {
         $this->worked = new WeakMap;
     }
@@ -50,27 +55,38 @@ final readonly class RuleReportRows implements RuleReports
     {
         $why = [];
 
-        foreach ($this->companies->companies() as $company) {
-            $worked = $this->worked($report, $company, $from, $to);
+        foreach ($this->books() as $book) {
+            $worked = $this->worked($report, $book, $from, $to);
 
             // One place that can be answered is an answer, and the others say in it why they are not.
             if (array_filter($worked, static fn (TaxComputation $one): bool => $one->refused === null) !== []) {
                 return null;
             }
 
-            $why[$worked[0]->refused['key']][] = [$company->displayName(), $worked[0]->refused];
+            $why[$worked[0]->refused['key']][] = [$book->displayName(), $worked[0]->refused];
         }
 
-        return NoCompanyAnswers::because($why);
+        $none = EntityBooks::whyThereAreNone();
+
+        return NoCompanyAnswers::because($why === [] ? ['no_books' => [['', ['en' => (string) $none->detail, 'ar' => (string) $none->detailAr]]]] : $why);
+    }
+
+    /** @return list<Company|LegalEntity> every set of books in scope, each worked out by itself */
+    private function books(): array
+    {
+        $own = LegalEntity::query()->registered()->withoutAnOdooCompany()->whereKey($this->entities->ids())->orderBy('name')->orderBy('id')->get()
+            ->filter(static fn (LegalEntity $entity): bool => OwnBooks::areKept($entity));
+
+        return [...$this->companies->companies()->all(), ...$own->all()];
     }
 
     public function rows(string $report, string $from, string $to): array
     {
         $rows = [];
 
-        foreach ($this->companies->companies() as $company) {
-            foreach ($this->worked($report, $company, $from, $to) as $worked) {
-                $rows = [...$rows, ...$this->ofCompany($company, $worked)];
+        foreach ($this->books() as $book) {
+            foreach ($this->worked($report, $book, $from, $to) as $worked) {
+                $rows = [...$rows, ...$this->ofOneBook($book, $worked)];
             }
         }
 
@@ -82,12 +98,12 @@ final readonly class RuleReportRows implements RuleReports
         $entities = [];
         $versions = [];
 
-        foreach ($this->companies->companies() as $company) {
-            foreach ($this->worked($report, $company, $from, $to) as $worked) {
+        foreach ($this->books() as $book) {
+            foreach ($this->worked($report, $book, $from, $to) as $worked) {
                 $versions = [...$versions, ...$worked->ruleVersionIds()];
             }
 
-            $entity = EntityBooks::entityOf($company);
+            $entity = $book instanceof LegalEntity ? $book : EntityBooks::entityOf($book);
 
             if ($entity instanceof LegalEntity) {
                 $entities[(int) $entity->id] = (string) ($arabic ? ($entity->name_ar ?? $entity->name) : $entity->name);
@@ -103,13 +119,13 @@ final readonly class RuleReportRows implements RuleReports
     }
 
     /** @return non-empty-list<TaxComputation> its own country's first */
-    private function worked(string $report, Company $company, string $from, string $to): array
+    private function worked(string $report, Company|LegalEntity $book, string $from, string $to): array
     {
-        $which = implode('|', [$report, $company->id, $from, $to]);
+        $which = implode('|', [$report, Book::of($book)->key(), $from, $to]);
         $kept = $this->worked[request()] ?? [];
         $kept[$which] ??= [
-            $this->workings->of($report, $company, $from, $to),
-            ...$this->workings->abroad($report, $company, $from, $to),
+            $this->workings->of($report, $book, $from, $to),
+            ...$this->workings->abroad($report, $book, $from, $to),
         ];
         $this->worked[request()] = $kept;
 
@@ -117,11 +133,11 @@ final readonly class RuleReportRows implements RuleReports
     }
 
     /** @return list<array<string, mixed>> what opens the part about a place abroad */
-    private static function opening(Company $company, TaxComputation $worked): array
+    private static function opening(Company|LegalEntity $book, TaxComputation $worked): array
     {
         return $worked->place === null ? [] : [[
             ...self::BLANK,
-            'company' => $company->displayName(),
+            ...self::whose($book),
             'level' => TaxComputationLine::HEADING,
             'line' => 'Registered in '.$worked->place['name'],
             'line_ar' => 'التسجيل في '.$worked->place['name_ar'],
@@ -132,15 +148,21 @@ final readonly class RuleReportRows implements RuleReports
         ]];
     }
 
+    /** @return array{company: string, company_ar: string} */
+    private static function whose(Company|LegalEntity $book): array
+    {
+        return ['company' => $book->displayName(), 'company_ar' => $book->displayName('ar')];
+    }
+
     /** @return list<array<string, mixed>> */
-    private function ofCompany(Company $company, TaxComputation $worked): array
+    private function ofOneBook(Company|LegalEntity $book, TaxComputation $worked): array
     {
         $said = $worked->refused ?? $worked->notApplicable;
 
         if ($said !== null) {
-            return [...self::opening($company, $worked), [
+            return [...self::opening($book, $worked), [
                 ...self::BLANK,
-                'company' => $company->displayName(),
+                ...self::whose($book),
                 'level' => TaxComputationLine::HEADING,
                 'line' => $worked->refused === null ? 'Not applicable' : 'Not available for this period',
                 'line_ar' => $worked->refused === null ? 'لا ينطبق' : 'غير متاح لهذه الفترة',
@@ -152,14 +174,14 @@ final readonly class RuleReportRows implements RuleReports
         $titles = LegalRuleVersion::query()->with('rule')->whereKey($worked->ruleVersionIds())->get()
             ->mapWithKeys(static fn (LegalRuleVersion $version): array => [(int) $version->id => $version->rule]);
 
-        return [...self::opening($company, $worked), ...array_map(static function (TaxComputationLine $line) use ($company, $worked, $titles): array {
+        return [...self::opening($book, $worked), ...array_map(static function (TaxComputationLine $line) use ($book, $worked, $titles): array {
             $rule = $line->ruleVersionId === null ? null : $titles->get($line->ruleVersionId);
             $because = $line->amount !== null && ! $line->amount->isAvailable() ? Unavailable::because($line->amount) : null;
             // Its amount, rate and rule stand in columns of their own.
             [$how, $howAr] = $line->beyondItsFigures();
 
             return [
-                'company' => $company->displayName(),
+                ...self::whose($book),
                 'level' => $line->level,
                 'line' => $line->label,
                 'line_ar' => $line->labelAr,

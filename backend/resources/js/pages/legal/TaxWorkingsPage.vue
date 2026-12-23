@@ -108,7 +108,7 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
           <FactList :facts="facts" />
           <UiButton class="keep" size="sm" @click="keep">{{ word('keep') }}</UiButton>
         </LeadFigure>
-        <WorkingBody :working="working" :company="working.company.name" :rules="working.rules" />
+        <WorkingBody :working="working" :company="inLocale(working.company, 'name', locale)" :rules="working.rules" />
       </template>
     </ResourceState>
 

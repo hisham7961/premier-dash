@@ -37,6 +37,18 @@ export const choicesFrom = (list, locale) => (list ?? []).map((one) => ({ value:
 /** The words for one value of such a list. */
 export const wordFor = (list, value, locale) => said((list ?? []).find((one) => one.value === value), locale) || String(value ?? '');
 
+/** A sanctions list by who publishes it and the date it bears, which says how far to trust it. */
+export const listCalled = (list, { t, locale }) => (list ? together([
+    said(list, locale, 'publisher'),
+    list.published_on ? formatDate(list.published_on, locale) : t('legal.compliance.screening.undatedList'),
+], locale) : '');
+
+/** As whom a list names a party somebody confirmed, and who confirmed it when. */
+export const listedAs = (mark, { t, locale }) => t('legal.compliance.listed.as', {
+    name: quoted(mark.name_on_list), reference: quoted(mark.reference), list: listCalled(mark, { t, locale }),
+    who: quoted(mark.confirmed_by), when: formatDate(mark.confirmed_at, locale),
+});
+
 /* ── Colours, which only ever repeat a word that is beside them ───────────────────────── */
 
 const TONES = {

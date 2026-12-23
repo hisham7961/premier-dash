@@ -65,9 +65,12 @@ export const STANDING_TONES = {
     approved: 'positive', invalidated: 'danger', submitted: 'neutral', accepted: 'positive', rejected: 'danger',
 };
 
-/** The fields a person fills in, and whether any of them is still empty. */
-export const answered = (one) => (one.lines ?? []).filter(({ source }) => source === 'answer');
-export const unanswered = (one) => answered(one).some(({ state }) => state === 'unanswered');
+/**
+ * The fields a person fills in, and whether any of them is still empty. Beside those the form asks for,
+ * they are the figures that a company's own books do not say and its papers do.
+ */
+export const answered = (one) => (one.lines ?? []).filter(({ source, may_be_typed: typed }) => source === 'answer' || typed);
+export const unanswered = (one) => answered(one).some(({ state, may_be_typed: typed }) => (typed ? state !== 'filled' : state === 'unanswered'));
 
 const met = (one, key) => one.readiness.checks.find((check) => check.key === key)?.met;
 

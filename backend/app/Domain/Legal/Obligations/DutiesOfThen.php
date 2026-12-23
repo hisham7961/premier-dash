@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Obligations;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\CountryPackVersion;
@@ -261,8 +262,11 @@ final class DutiesOfThen
     private function placesOn(LegalEntity $entity, CarbonImmutable $day): array
     {
         $in = EntityJurisdictions::idsOn($entity, $day->toDateString());
+        $through = EntityJurisdictions::dealtWith($entity, $day, $in, $this->records->reach($entity, $day));
 
-        return array_fill_keys($in, null) + EntityJurisdictions::dealtWith($entity, $day, $in, $this->records->reach($entity, $day));
+        $sold = $this->engine->placesItSellsInto($entity, $day, [...$in, ...array_keys($through)], [RuleOutcome::FILING_REQUIREMENT]);
+
+        return array_fill_keys($in, null) + $through + array_fill_keys($sold['places'], [RuleReach::SALES]);
     }
 
     /**

@@ -135,7 +135,8 @@ class CustomReportTest extends TestCase
             'a_figure_was_withdrawn' => ['figures' => ['nothing_by_this_name']],
             'a_figure_does_not_split_that_way' => ['figures' => ['tax_collected'], 'grouping' => ['warehouse']],
             'period_not_readable' => ['figures' => ['tax_collected'], 'range' => 'custom', 'start' => '2026-02-30', 'end' => '2026-03-01'],
-            'unknown_format' => ['figures' => ['tax_collected'], 'format' => 'xml'],
+            // A package holds several tables, and a report is one.
+            'unknown_format' => ['figures' => ['tax_collected'], 'format' => 'zip'],
         ] as $code => $input) {
             $this->postJson('/api/v1/legal/custom-reports', ['name' => 'Levies', ...$input])
                 ->assertUnprocessable()->assertJsonPath('problems.0', $code);

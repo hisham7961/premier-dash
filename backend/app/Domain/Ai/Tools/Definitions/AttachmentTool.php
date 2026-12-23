@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools\Definitions;
 
-use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\Text;
-use App\Domain\Ai\Attachments\Recognition\RecognisedPages;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
@@ -197,18 +196,6 @@ final class AttachmentTool implements AiTool
             $bits[] = 'the file is longer than what was read';
         }
 
-        $recognised = AttachmentView::recognition($attachment);
-
-        if ($recognised !== null) {
-            $bits[] = 'these words were recognised from a picture by '.$recognised['engine'].' and some may be wrong, figures '
-                .'and names above all: say so when you quote one';
-            $faint = RecognisedPages::faint($recognised['pages']);
-
-            if ($faint !== []) {
-                $bits[] = 'hard to read: page '.implode(', page ', $faint);
-            }
-        }
-
         $formulas = (int) ($attachment->summary['formula_cells'] ?? 0);
 
         if ($formulas > 0) {
@@ -222,7 +209,7 @@ final class AttachmentTool implements AiTool
                 .'"(formula, no stored value)" — there is no figure in them, so do not treat them as zero';
         }
 
-        return implode('. ', $bits).'.';
+        return implode(' ', [implode('. ', $bits).'.', ...OnRecord::of($attachment)->toAModel()]);
     }
 
     /** Why there is nothing to read, in English, for the model. */
@@ -233,8 +220,8 @@ final class AttachmentTool implements AiTool
                 ? 'This file is still being read, so its contents are not here yet. Say that it can be asked about once that is done.'
                 : 'This file is waiting for a malware scan and nothing has opened it, so its contents were not read. Say that plainly.',
             AiAttachment::QUARANTINED => 'A malware scan found something in this file. It was not read and it stays shut. Say that plainly.',
-            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
-                ? 'The pages of this file are pictures, and text recognition found no words in them. Say that plainly. Do not '
+            AiAttachment::NO_TEXT_LAYER => OnRecord::of($attachment)->wasLookedAt()
+                ? 'The pages of this file are pictures, and no words could be read in them. Say that plainly. Do not '
                     .'guess at what it might contain.'
                 : 'This file has no machine-readable text. It is a scan, and there is no '
                     .'optical character recognition here, so its contents were not read at all. Say that plainly. Do not '
@@ -264,10 +251,10 @@ final class AttachmentTool implements AiTool
                     'en' => $name.' is waiting for the malware scan, so nothing in it was read.',
                     'ar' => $name.' بانتظار فحص البرمجيات الخبيثة، فلم يُقرأ منه شيء.',
                 ],
-            AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+            AiAttachment::NO_TEXT_LAYER => OnRecord::of($attachment)->wasLookedAt()
                 ? [
-                    'en' => 'The pages of '.$name.' are pictures, and text recognition found no words in them.',
-                    'ar' => 'صفحات '.$name.' صور، ولم يجد التعرّف على النصوص فيها كلمات.',
+                    'en' => 'The pages of '.$name.' are pictures, and no words could be read in them.',
+                    'ar' => 'صفحات '.$name.' صور، ولم يمكن قراءة كلمات فيها.',
                 ]
                 : [
                     'en' => $name.' is a scanned document. There is no text recognition here, so nothing in it was read.',

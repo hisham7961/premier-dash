@@ -15,6 +15,7 @@ use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
+use App\Domain\Ai\Attachments\Recognition\TesseractRecognition;
 use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Attachments\Scanning\ClamAvScanner;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
@@ -157,17 +158,25 @@ class AppServiceProvider extends ServiceProvider
             new DelimitedReader,
             new WorkbookReader,
             new DocumentReader,
-            new PdfReader($app->make(TextRecognition::class)),
-            new ImageReader($app->make(TextRecognition::class)),
-        ], $app->make(FileScanner::class)));
+            new PdfReader,
+            new ImageReader,
+        ], $app->make(FileScanner::class), $app->make(TextRecognition::class)));
 
         // Three services that arrive through an interface. What stands in where one is not connected
         // says "nobody looked", "nothing was read" and "no mailbox is connected", which is what every
-        // screen then shows. As shipped nothing looks at a file.
+        // screen then shows. As shipped nothing scans a file.
         $this->app->bind(FileScanner::class, static fn (): FileScanner => filled($address = config('premier.ai.attachments.clamav.address'))
             ? new ClamAvScanner((string) $address, (int) config('premier.ai.attachments.clamav.seconds', 30))
             : new NoFileScanner);
-        $this->app->bind(TextRecognition::class, NoTextRecognition::class);
+        // One for the whole process, because it asks the programs once what they can read.
+        $this->app->singleton(TextRecognition::class, static fn (): TextRecognition => config('premier.ai.attachments.recognition.enabled')
+            ? new TesseractRecognition(
+                (int) config('premier.ai.attachments.recognition.max_pages', 50),
+                (int) config('premier.ai.attachments.recognition.page_seconds', 60),
+                // Below the time the jobs that read a file are given, with room to record what was read.
+                min(840, (int) config('premier.ai.attachments.recognition.seconds', 600)),
+            )
+            : new NoTextRecognition);
         $this->app->bind(MailboxConnector::class, NoMailboxConnector::class);
 
         // What deciding on a letter to an authority means for the letter, on the one list the shared

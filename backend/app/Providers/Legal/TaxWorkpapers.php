@@ -68,14 +68,15 @@ final class TaxWorkpapers
         $arabic = $locale === 'ar';
         $working = $kept->answer();
         $again = TaxComputation::again($working);
-        $company = Company::query()->findOrFail($kept->company_id);
+        /** @var Company|LegalEntity $books */
+        $books = $kept->book()->isOwn() ? $entity : Company::query()->findOrFail($kept->company_id);
         $report = ReportCatalogue::get((string) $working['kind']);
         $rules = PackVersions::behind(array_merge(...array_values(array_column($kept->rule_pack_versions, 'rule_version_ids'))));
         $place = $working['place'][$arabic ? 'name_ar' : 'name'] ?? null;
         $filters = [
             'from' => $working['from'],
             'to' => $working['to'],
-            'companies' => [(int) $company->id],
+            'companies' => $kept->book()->companyIds(),
             'legal_entity_id' => (int) $entity->id,
             'tax_working_id' => (int) $kept->id,
             // Whoever loses the report loses the file as well.
@@ -98,7 +99,7 @@ final class TaxWorkpapers
             static fn (): array => [
                 'title' => ($arabic ? 'ورقة عمل ضريبية: ' : 'Tax workpaper: ').($arabic ? $report->labelAr : $report->label)
                     .($place === null ? '' : ($arabic ? '، ' : ', ').$place)
-                    .($arabic ? '، ' : ', ').$company->displayName().($arabic ? '، ' : ', ')
+                    .($arabic ? '، ' : ', ').$books->displayName($locale).($arabic ? '، ' : ', ')
                     .ReportMeta::period($working['from'], $working['to'], $locale),
                 'class' => ArtifactClass::WORKPAPER,
                 'notes' => self::statedOnEveryFile($kept, $working, $again, $arabic),
@@ -107,7 +108,7 @@ final class TaxWorkpapers
                     'kind' => ReportPackages::TAX_WORKPAPER,
                     'tax' => ['report' => $report->id, 'label' => $report->label, 'label_ar' => $report->labelAr],
                     'legal_entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
-                    'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],
+                    'company' => ['id' => $kept->book()->companyId, 'name' => $books->displayName()],
                     'period' => ['from' => $working['from'], 'to' => $working['to']],
                     'currency' => $working['currency'],
                     'made_from' => [
@@ -341,18 +342,26 @@ final class TaxWorkpapers
         return (string) $exact->toScale(max($exact->getScale(), CurrencyPrecision::for($currency)));
     }
 
-    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string}>  $legs */
+    /** @param  list<array{does: string, currency: string, per: string, rate: string, published_on: string, units?: string, list_id?: int}>  $legs */
     private static function legs(array $legs, bool $arabic): ?string
     {
         return $legs === [] ? null : implode($arabic ? '، ثم ' : ', then ', array_map(
-            static fn (array $leg): string => match (true) {
-                $leg['does'] === 'divides' && $arabic => 'مقسوماً على '.$leg['rate'],
-                $leg['does'] === 'divides' => 'divided by '.$leg['rate'],
-                $arabic => 'مضروباً في '.$leg['rate'],
-                default => 'multiplied by '.$leg['rate'],
-            }.($arabic
-                ? ' ('.$leg['currency'].' لكل '.$leg['per'].'، نُشر في '.PeriodName::day($leg['published_on'], 'ar').')'
-                : ' ('.$leg['currency'].' for one '.$leg['per'].', published on '.PeriodName::day($leg['published_on'], 'en').')'),
+            static function (array $leg) use ($arabic): string {
+                $units = (string) ($leg['units'] ?? '1');
+                $divides = $leg['does'] === 'divides';
+                $each = $units === '1' ? '' : match (true) {
+                    $divides && $arabic => ' ومضروباً في '.$units,
+                    $divides => ' and multiplied by '.$units,
+                    $arabic => ' ومقسوماً على '.$units,
+                    default => ' and divided by '.$units,
+                };
+                $published = isset($leg['list_id']);
+                $on = PeriodName::day((string) $leg['published_on'], $arabic ? 'ar' : 'en');
+
+                return ($arabic ? ($divides ? 'مقسوماً على ' : 'مضروباً في ') : ($divides ? 'divided by ' : 'multiplied by ')).$leg['rate'].$each.($arabic
+                    ? ' ('.$leg['currency'].' لكل '.($units === '1' ? '' : $units.' ').$leg['per'].($published ? '، نشرته الجهة الرسمية ليوم ' : '، نُشر في ').$on.')'
+                    : ' ('.$leg['currency'].' for '.($units === '1' ? 'one' : $units).' '.$leg['per'].($published ? ', published by the authority for ' : ', published on ').$on.')');
+            },
             $legs,
         ));
     }

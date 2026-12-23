@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
@@ -27,10 +28,10 @@ use Throwable;
  * pipeline's, and keeping a reading and proposing values from it is the legal module's, which may
  * not call the pipeline itself.
  *
- * Asked for by a person, when a better reader has arrived or a text recognition service has been
- * connected; when the malware scan has cleared a file that waited for it; and for a scan of more pages
- * than somebody waits for in front of a screen. It adds a reading beside the ones already there and
- * replaces nothing that somebody decided.
+ * Asked for by a person, when a better reader has arrived or text recognition has been switched on;
+ * when the malware scan has cleared a file that waited for it; and for every file with pages that are
+ * pictures, which take longer than somebody waits in front of a screen. It adds a reading beside the
+ * ones already there and replaces nothing that somebody decided.
  */
 final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
 {
@@ -49,7 +50,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
         public readonly int $documentId,
         public readonly ?int $askedBy = null,
     ) {
-        $this->onQueue('legal');
+        $this->onQueue('reading');
     }
 
     public function uniqueId(): string
@@ -71,8 +72,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
         // The queue runs as nobody. The person who asked was allowed to, and everything below is
         // about the one document of the one legal person they named, privileged or not.
         $context->runUpkeepOf($this->legalEntityId, function () use ($files, $readings, $letters): void {
-            $document = LegalDocument::query()->with('attachment')->find($this->documentId);
-            $attachment = $document?->attachment;
+            $attachment = LegalDocument::query()->with('attachment')->find($this->documentId)?->attachment;
 
             if ($attachment === null) {
                 return;
@@ -80,15 +80,26 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
 
             $again = $files->readAgain($attachment);
 
-            // Set aside by a scan, removed by retention, or no longer the file that arrived. None of
-            // those is a reading of this document, so none is recorded as one.
-            if ($again === null) {
-                return;
-            }
+            DB::transaction(function () use ($attachment, $again, $readings, $letters): void {
+                // Reading takes its time. Somebody may have said what it is by now, or taken it away.
+                $document = LegalDocument::query()->lockForUpdate()->find($this->documentId);
+                $attachment = AiAttachment::query()->lockForUpdate()->find($attachment->id);
 
-            DB::transaction(function () use ($document, $attachment, $again, $readings, $letters): void {
+                if ($document === null || $attachment === null || $attachment->isQuarantined() || $attachment->awaitsAScan()) {
+                    return;
+                }
+
+                // Removed by retention, or no longer the file that arrived. Neither is a reading of this
+                // document, so none is recorded as one.
+                if ($again === null) {
+                    ReadAttachment::gaveUp((int) $attachment->id);
+
+                    return;
+                }
+
                 $attachment->forceFill($again['extraction']->columns($again['flags']))->save();
-                $readings->record($document, self::readingOf($attachment, $again['text']), User::query()->find($this->askedBy));
+                $document->setRelation('attachment', $attachment);
+                $readings->record($document, self::readingOf($attachment, $again['text']), User::query()->find($this->askedBy), afterFiling: true);
                 // What a letter asks for and by when may be legible now that it was not.
                 $letters->readingArrived($document);
             });
@@ -129,6 +140,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
             paged: (bool) ($summary['paged'] ?? false),
             truncated: (bool) $attachment->truncated,
             flags: array_values(array_filter((array) ($attachment->flags ?? []), is_string(...))),
+            recognition: OnRecord::of($attachment)->kept(),
         );
     }
 }

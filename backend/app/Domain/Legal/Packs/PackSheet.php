@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Packs;
 
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 
 /**
@@ -54,6 +55,9 @@ final readonly class PackSheet
             ],
             // What a person may say of it by hand. That it was checked is a step of its way to force.
             'marks' => RuleWords::offered('mark', self::MARKS),
+            // Whose forms of company a rule in it may name, and whether those of invented rules as well.
+            'is_invented' => $version->pack?->isSynthetic() ?? false,
+            'country_code' => Jurisdiction::query()->whereKey($version->pack?->jurisdiction_id)->value('country_code'),
             'path' => $version->isActive() || self::isOnItsWay($version) ? $this->path->ofPack($version) : null,
             'rules' => $rules->map(static fn (LegalRuleVersion $rule): array => self::rule($rule, $paths[(int) $rule->id]))
                 ->sortBy('key')->values()->all(),

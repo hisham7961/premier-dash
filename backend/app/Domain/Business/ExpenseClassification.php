@@ -137,6 +137,26 @@ final class ExpenseClassification
     }
 
     /**
+     * Whether any account of this company's books was given this kind.
+     *
+     * An account the companies of one Odoo account share is kept once, under one of them, so an
+     * account a line of this company was booked on counts as well.
+     */
+    public static function hasAccounts(int $companyId, string $category): bool
+    {
+        $given = ExpenseAccountCategory::query()->withoutGlobalScopes()->where('category', $category);
+
+        return (clone $given)->where('company_id', $companyId)->exists()
+            || (clone $given)->whereExists(static fn (QueryBuilder $line) => $line
+                ->selectRaw('1')
+                ->from('accounting_entry_lines as line')
+                ->where('line.company_id', $companyId)
+                ->where('line.internal_group', 'expense')
+                ->whereNull('line.removed_at')
+                ->whereColumn('line.accounting_account_id', 'expense_account_categories.accounting_account_id'))->exists();
+    }
+
+    /**
      * Narrow a journal-line query to lines whose account is, or is not, in these categories.
      *
      * Expressed as a correlated `EXISTS` over the mapping rather than as `whereIn` over a fetched

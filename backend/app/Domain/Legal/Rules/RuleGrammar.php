@@ -8,11 +8,14 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\FigureName;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Derived\StateInTheBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
@@ -31,6 +34,12 @@ final class RuleGrammar
     /** Shown with the figure it counts, and asked for beside it. */
     private const EVERY = ['frequency', 'recurs'];
 
+    /** The list of what a percentage may be a share of, by the kind of rule that states one. */
+    private const SHARE_OF = [RuleOutcome::RATE => 'rate_share', RuleOutcome::PENALTY => 'penalty_share'];
+
+    /** The fields of a rule that say so. */
+    private const SHARES = ['rate_share', 'penalty_share', 'taxable_base'];
+
     /** @return array<string, mixed> */
     public static function offered(): array
     {
@@ -48,11 +57,20 @@ final class RuleGrammar
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
             // The states, emirates and governorates on record, for a figure that is of one of them.
             'states' => StateInTheBooks::offered(),
+            // What a company can be registered for, where that or a place of its own is asked about,
+            // and the forms the rules on file describe, for a rule that asks about the company itself.
+            'registrations' => RuleWords::offered('registered_for', LegalRegistrationKind::KNOWN),
+            'wheres' => RuleWords::offered('entity_where_asked', EntityAttribute::WHERES),
+            'forms' => array_map(static fn (array $form): array => [
+                'code' => $form['code'], 'en' => $form['name'], 'ar' => $form['name_ar'],
+                'country' => $form['country'], 'is_invented' => $form['is_invented'],
+            ], FormsOfCompany::onFile()),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),
                 RuleInputs::FROM_DERIVED => self::figures(),
                 RuleInputs::FROM_SALE => self::sale(),
                 RuleInputs::FROM_RECORD => self::items(),
+                RuleInputs::FROM_ENTITY => self::theCompany(),
             ],
             'lists' => self::lists(),
             // What a cross-border question may be answered with, and what may be asked of a product.
@@ -66,6 +84,8 @@ final class RuleGrammar
     {
         $fields = [];
         $all = RuleOutcome::fieldsFor($kind);
+        // The last of the fields that say what a percentage is a share of, which are asked for as one.
+        $share = array_key_last(array_filter($all, static fn (array $declared): bool => in_array($declared['type'], self::SHARES, true)));
 
         foreach ($all as $field => $declared) {
             // The same words in Arabic are asked for beside the English ones, not as a second question.
@@ -74,9 +94,18 @@ final class RuleGrammar
             }
 
             $type = (string) $declared['type'];
-            $hint = trans()->has('legal_rules.field_hint.'.($type === 'form_code' ? 'form_code' : $field), 'en')
-                ? RuleWords::say('field_hint.'.($type === 'form_code' ? 'form_code' : $field))
-                : null;
+
+            if (in_array($type, self::SHARES, true)) {
+                if ($field === $share) {
+                    $fields[] = self::share($kind, $all);
+                }
+
+                continue;
+            }
+
+            // A few are hinted at by what they hold, because the same word is asked for in another kind of rule.
+            $about = in_array($type, ['form_code', 'limit_conversion'], true) ? $type : $field;
+            $hint = trans()->has('legal_rules.field_hint.'.$about, 'en') ? RuleWords::say('field_hint.'.$about) : null;
 
             $fields[] = [
                 'field' => $field,
@@ -97,7 +126,27 @@ final class RuleGrammar
         return ['code' => $kind, ...RuleWords::say('kind.'.$kind), 'fields' => $fields];
     }
 
-    /** @return array<string, list<array{code: string, en: string, ar: string}>> by the type of a field */
+    /**
+     * What a percentage is a share of: one question, whichever field of the rule its answer is kept in.
+     *
+     * @param  array<string, array{type: string, required: bool}>  $all  the fields of this kind
+     * @return array<string, mixed>
+     */
+    private static function share(string $kind, array $all): array
+    {
+        return [
+            'field' => ShareOf::FIELD,
+            'type' => ShareOf::FIELD,
+            'required' => false,
+            'label' => RuleWords::say('field.'.ShareOf::FIELD),
+            'hint' => RuleWords::say('field_hint.'.self::SHARE_OF[$kind]),
+            'in_both_languages' => false,
+            'list' => self::SHARE_OF[$kind],
+            'writes' => array_keys(array_filter($all, static fn (array $declared): bool => in_array($declared['type'], self::SHARES, true))),
+        ];
+    }
+
+    /** @return array<string, list<array<string, mixed>>> each with its `code` and its words, by the type of a field */
     private static function lists(): array
     {
         static $lists = [];
@@ -116,15 +165,14 @@ final class RuleGrammar
             'cross_border_question' => RuleWords::offered('cross_border_question', CrossBorderVocabulary::QUESTIONS),
             'price_treatment' => RuleWords::offered('price_treatment', RateTerms::PRICE_TREATMENTS),
             'conversion_basis' => RuleWords::offered('conversion', RateTerms::CONVERSIONS),
+            // Which of them need the day beside them, so that a form asks for it with those and no other.
+            'limit_conversion' => array_map(static fn (array $one): array => [
+                ...$one, 'names_a_day' => in_array($one['code'], LimitCurrency::OF_A_NAMED_DAY, true),
+            ], RuleWords::offered('conversion', LimitCurrency::CONVERSIONS)),
             'relief_treatment' => RuleWords::offered('relief', TaxRelief::TREATMENTS),
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),
-            'taxable_base' => array_map(static fn (string $base): array => [
-                'code' => $base,
-                'en' => ucfirst(RateTerms::nameOf($base)[0]),
-                'ar' => RateTerms::nameOf($base)[1],
-                'taxes' => RateTerms::BASES[$base],
-            ], array_keys(RateTerms::BASES)),
+            ...array_combine(array_values(self::SHARE_OF), array_map(ShareOf::offered(...), array_keys(self::SHARE_OF))),
             'tax_type' => self::keyed(RuleCitation::taxes()),
             // What a limit can be measured on: what the books add up to, and what was sold where.
             'derived_key' => array_map(
@@ -204,6 +252,15 @@ final class RuleGrammar
                 'values' => self::named($attribute['values'], ['record_key' => $key]),
             ];
         }, RecordAttribute::all());
+    }
+
+    /** @return list<array<string, mixed>> what is asked of the company itself, whether somewhere, and whether of a registration */
+    private static function theCompany(): array
+    {
+        return array_map(
+            static fn (string $key): array => ['code' => $key, ...RuleWords::say('entity_asked.'.$key), ...EntityAttribute::catalogue()[$key]],
+            EntityAttribute::all(),
+        );
     }
 
     /**

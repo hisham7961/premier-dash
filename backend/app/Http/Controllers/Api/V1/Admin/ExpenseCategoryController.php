@@ -86,7 +86,7 @@ final class ExpenseCategoryController extends Controller
                 'counts' => $counts,
                 'unclassified' => $counts[ExpenseCategory::OTHER] ?? 0,
                 'note' => 'Classification is local to Premier and is never written back to Odoo. Accounts nobody has classified are reported as "other".',
-                'note_ar' => 'التصنيف محلي في بريميير ولا يُكتب إلى أودو إطلاقاً. والحسابات التي لم يصنّفها أحد تظهر ضمن «مصروفات أخرى».',
+                'note_ar' => 'التصنيف محلي في بريمير ولا يُكتب إلى أودو إطلاقاً. والحسابات التي لم يصنّفها أحد تظهر ضمن «مصروفات أخرى».',
             ],
         ]);
     }

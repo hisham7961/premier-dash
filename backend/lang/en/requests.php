@@ -31,7 +31,7 @@ return [
     'simulation_needs_one' => 'A simulation needs at least one assumption.',
     'assumption_not_modelled' => 'This assumption is not modelled.',
     'assumption_twice' => 'This assumption was supplied more than once. Send each lever at most once.',
-    'assumption_needs_volume' => 'A change to :levers needs a sales volume assumption beside it: this module will not suppose that customers buy the same amount at a different price unless somebody says so. Send sales_volume with a change_percent of 0 if that is what you mean.',
+    'assumption_needs_volume' => 'A change to :levers needs an assumption about the volume of sales beside it. The simulation does not suppose that customers buy the same amount at a different price unless somebody says so. If that is what you mean, add the volume of sales with a change of 0.',
     'one_or_the_other' => ':one or :other',
     'change_is_a_percentage' => 'A change is a percentage with at most four decimal places.',
     'change_too_large' => 'A single assumption may not move a figure by more than :limit per cent.',

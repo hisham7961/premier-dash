@@ -157,7 +157,9 @@ final class WorkWatch
     private function waiting(): ?int
     {
         try {
-            return $this->queues->connection()->size('legal');
+            $queue = $this->queues->connection();
+
+            return $queue->size('legal') + $queue->size('reading');
         } catch (Throwable) {
             // Nobody could be asked. That is not an empty queue.
             return null;

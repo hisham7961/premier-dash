@@ -111,6 +111,21 @@ compatibility tests, which check the registry against a `fields_get` dump of a *
 it: a fixture of a base install cannot be evidence about a module it does not contain, and
 `SubscriptionMirrorTest` covers that condition against both kinds of database instead.
 
+### What kind of line a line is
+
+Not every line of an invoice or an order that names a product is goods that were sold. Two fields of
+Odoo say so, and both are read as optional: an Odoo without one of them synchronises as before.
+
+| Field | On | What it is for |
+|---|---|---|
+| `display_type` | `account.move.line`, where Odoo 16 is the first that fills it with the kind of the line | Odoo books the cost of a sale as two further lines of the same invoice, with the same product and quantity. Only lines whose kind is a product, or is not said, are asked for |
+| `is_downpayment` | `account.move.line` and `sale.order.line`. It comes with the sales application | A down payment is billed with a quantity of one and is no goods |
+
+What Odoo has not said is kept as not said and never taken for a no. A quantity that counts such lines is
+an estimate that names how many there are, and is withheld where most of them are of that kind.
+[KPI_DEFINITIONS.md](KPI_DEFINITIONS.md) has the rule, and [UPGRADE.md](UPGRADE.md) §5 how lines that were
+copied before these fields were asked for are read again.
+
 ### Three datasets an account may do without
 
 `account.bank.statement`, `account.bank.statement.line` and `ir.attachment` each serve one check of

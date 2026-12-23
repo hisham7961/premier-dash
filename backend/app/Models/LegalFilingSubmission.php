@@ -13,7 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * One time a filing was handed to an authority, and what the authority said.
  *
- * No answer is recorded as no answer.
+ * No answer is recorded as no answer. Where it was sent from here, the authority's system can be asked,
+ * and what it answers is kept as it came, whether or not a decision can be read in it.
+ *
+ * @property list<array<string, mixed>> $heard
  */
 class LegalFilingSubmission extends Model
 {
@@ -38,14 +41,52 @@ class LegalFilingSubmission extends Model
     /** Somebody says so, and there is no paper here. */
     public const SAID = 'manual_entry';
 
+    /** What came of asking the authority's system about it the last time. */
+    public const DECIDED = 'decided';
+
+    public const UNDECIDED = 'undecided';
+
+    public const SILENT = 'no_answer';
+
+    public const UNREAD = 'not_understood';
+
     protected $guarded = ['id'];
+
+    protected $attributes = ['heard' => '[]'];
 
     protected function casts(): array
     {
         return [
             'submitted_at' => 'immutable_datetime', 'outcome_recorded_at' => 'immutable_datetime',
             'outcome_on' => 'date', 'acknowledgement' => 'array', 'said_nothing_to_show' => 'boolean',
+            'asked_at' => 'immutable_datetime', 'ask_again_at' => 'immutable_datetime', 'heard' => 'array',
         ];
+    }
+
+    /** This platform handed it over, and did not only write down that somebody did. */
+    public function wasSentFromHere(): bool
+    {
+        return $this->channel === self::CONNECTOR;
+    }
+
+    /** @return array<string, mixed>|null the last thing the authority's system answered about it */
+    public function lastHeard(): ?array
+    {
+        return $this->heard === [] ? null : $this->heard[array_key_last($this->heard)];
+    }
+
+    /** @return array{en: string, ar: string} what came of asking about it, to be read after who asked and when */
+    public static function describeAsking(string $cameTo): array
+    {
+        return match ($cameTo) {
+            self::DECIDED => ['en' => 'It has decided.', 'ar' => 'بتّت الجهة فيه.'],
+            self::UNDECIDED => ['en' => 'It has not decided yet.', 'ar' => 'لم تبتّ الجهة فيه بعد.'],
+            self::SILENT => ['en' => 'Its system did not answer.', 'ar' => 'لم يردّ نظام الجهة.'],
+            self::UNREAD => [
+                'en' => 'It answered, and this platform cannot take the answer for a decision.',
+                'ar' => 'ردّ نظام الجهة، ولا يمكن لهذه المنصة أن تعدّ ردّه قراراً.',
+            ],
+        };
     }
 
     /** @return BelongsTo<LegalFiling, $this> */
@@ -82,5 +123,11 @@ class LegalFilingSubmission extends Model
     public function outcomeRecorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'outcome_recorded_by')->withTrashed();
+    }
+
+    /** @return BelongsTo<User, $this> whoever asked the authority's system last, and nobody where this platform did by itself */
+    public function asker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'asked_by')->withTrashed();
     }
 }

@@ -22,6 +22,7 @@ import { isolateFigures } from '../../figureText.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { lackState, lackedPaper, orderOf, standsFor } from '../../../lib/legalProducts.js';
+import { soldTo } from '../../../lib/productTrade.js';
 
 const props = defineProps({
     /** The entity whose books and files are read. Without one it is every company in view. */
@@ -116,8 +117,8 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
                 </template>
                 <template #cell-open="{ row }">
                   <div class="lacks">
-                    <div v-for="lack in row.lacks" :key="`${lack.file_id}-${lack.what}`" class="lack">
-                      <router-link :to="`/legal/products/files/${lack.file_id}`" class="record" @click.stop>{{ inLocale(lack.market, 'name', locale) }}</router-link>
+                    <div v-for="lack in row.lacks" :key="`${lack.file_id ?? lack.market.code}-${lack.what}`" class="lack">
+                      <router-link :to="lack.file_id ? `/legal/products/files/${lack.file_id}` : `/legal/products/${row.id}`" class="record" @click.stop>{{ soldTo(lack.market, locale) }}</router-link>
                       <span>{{ lackedPaper(lack, t) }}</span>
                       <StatusChip v-bind="lackState(lack, t)" />
                       <span v-if="lack.expires_on" class="quiet">{{ isolateFigures(t('legal.products.first.until', { on: formatDate(lack.expires_on, locale) })) }}</span>

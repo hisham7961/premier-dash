@@ -8,6 +8,7 @@ use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\CodedValue;
+use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleWords;
@@ -215,6 +216,7 @@ final class SuppositionName
             LegalFactKey::CERTIFICATE => ['en' => 'Certificates', 'ar' => 'الشهادات'],
             LegalFactKey::RELATED_PARTY => ['en' => 'Related parties', 'ar' => 'الأطراف ذات العلاقة'],
             LegalFactKey::SHARE_CAPITAL => ['en' => 'Share capital', 'ar' => 'رأس المال'],
+            LegalFactKey::HAS_NONE => ['en' => 'What it does not have', 'ar' => 'ما ليس لديه'],
         ];
     }
 
@@ -254,6 +256,7 @@ final class SuppositionName
         $known = self::facts()[(string) ($spec['fact_key'] ?? '')]
             // Before the names a question goes by: the recipient of a payment is not a shareholder.
             ?? (RecordAttribute::exists($field) ? RuleWords::say('record.'.$field) : null)
+            ?? EntityAttribute::called($spec)
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
             ?? self::sales()[(string) ($spec['sale_key'] ?? '')]
