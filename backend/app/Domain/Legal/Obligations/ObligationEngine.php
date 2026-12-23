@@ -188,7 +188,21 @@ final class ObligationEngine
         // narrowed to the one entity that was handed in and never lifted: a query in here that forgot
         // to name the entity would still read no other's records.
         $this->context->runOnly((int) $entity->id, function () use ($entity, $jurisdictionIds, $markets, $happened, $date, $asOf, &$summary): void {
+            $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
+
             foreach ([...$jurisdictionIds, ...array_keys($markets)] as $jurisdictionId) {
+                if (isset($switchedOff[$jurisdictionId])) {
+                    // Nothing new comes from it. What it brought before stays as it is and is judged
+                    // below with the rest, and the walk says that this place was passed over.
+                    $summary['declined'][] = [
+                        'rule' => '',
+                        'jurisdiction_id' => $jurisdictionId,
+                        'reason' => NotWorkedOut::SWITCHED_OFF,
+                    ];
+
+                    continue;
+                }
+
                 $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
 
                 if (! $jurisdiction instanceof Jurisdiction) {

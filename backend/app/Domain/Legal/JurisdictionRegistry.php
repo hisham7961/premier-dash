@@ -52,6 +52,9 @@ final class JurisdictionRegistry
      */
     public const BLOC = 'economic_bloc';
 
+    /** The longest reason for switching a place off, which is the width of the column. */
+    public const LONGEST_REASON = 500;
+
     /**
      * What is wrong with a proposed jurisdiction, or an empty list.
      *
@@ -140,6 +143,17 @@ final class JurisdictionRegistry
             $problems[] = 'coverage_is_not_set_by_hand';
         }
 
+        // Every company there stops being given new duties from it, so it is said why.
+        if (array_key_exists('is_active', $attributes) && ! $attributes['is_active'] && ($existing === null || $existing->is_active)) {
+            $because = trim((string) ($attributes['switched_off_because'] ?? ''));
+
+            if ($because === '') {
+                $problems[] = 'missing:switched_off_because';
+            } elseif (mb_strlen($because) > self::LONGEST_REASON) {
+                $problems[] = 'too_long:switched_off_because';
+            }
+        }
+
         return array_values(array_unique($problems));
     }
 
@@ -159,7 +173,7 @@ final class JurisdictionRegistry
 
         $row = Jurisdiction::query()->create($this->writable($attributes) + [
             'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
-            'is_active' => (bool) ($attributes['is_active'] ?? true),
+            ...self::inUse((bool) ($attributes['is_active'] ?? true), $attributes, $by),
             'created_by' => $by->id,
         ]);
 
@@ -167,12 +181,15 @@ final class JurisdictionRegistry
     }
 
     /**
-     * Change a jurisdiction's own description.
+     * Change a jurisdiction's own description, or whether it is in use.
+     *
+     * A place that is switched off keeps its law, its texts and every duty on record. What stops is
+     * that its rules are put to companies, by `ObligationEngine` in `Domain\Legal\Obligations`.
      *
      * @param  array<string, mixed>  $attributes
      * @return array{0: ?Jurisdiction, 1: list<string>}
      */
-    public function update(Jurisdiction $jurisdiction, array $attributes): array
+    public function update(Jurisdiction $jurisdiction, array $attributes, ?User $by = null): array
     {
         $problems = $this->problemsWith($attributes, $jurisdiction);
 
@@ -182,8 +199,9 @@ final class JurisdictionRegistry
 
         $changes = $this->writable($attributes, $jurisdiction);
 
-        if (array_key_exists('is_active', $attributes)) {
-            $changes['is_active'] = (bool) $attributes['is_active'];
+        // Said again of one that is off already, it leaves the day, the name and the reason as they are.
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $jurisdiction->is_active) {
+            $changes += self::inUse((bool) $attributes['is_active'], $attributes, $by);
         }
 
         $jurisdiction->forceFill($changes)->save();
@@ -464,6 +482,22 @@ final class JurisdictionRegistry
         }
 
         return [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array{is_active: bool, switched_off_at: mixed, switched_off_by: ?int, switched_off_because: ?string}
+     */
+    private static function inUse(bool $isInUse, array $attributes, ?User $by): array
+    {
+        return $isInUse
+            ? ['is_active' => true, 'switched_off_at' => null, 'switched_off_by' => null, 'switched_off_because' => null]
+            : [
+                'is_active' => false,
+                'switched_off_at' => now(),
+                'switched_off_by' => $by === null ? null : (int) $by->id,
+                'switched_off_because' => trim((string) $attributes['switched_off_because']),
+            ];
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRule;
@@ -35,6 +36,8 @@ final readonly class DueDatesAhead
 
         return match (true) {
             ! $rule instanceof LegalRule || $duty->jurisdiction === null => [],
+            // It does not come back while its place is switched off.
+            in_array((int) $duty->jurisdiction_id, Jurisdiction::idsSwitchedOff(), true) => [],
             $rule->kind === RuleOutcome::RENEWAL_CYCLE => $this->renewals($duty, $rule, $howMany),
             $rule->kind === RuleOutcome::FILING_REQUIREMENT && $duty->period_end !== null => $this->returns($duty, $entity, $rule, $howMany),
             default => [],
