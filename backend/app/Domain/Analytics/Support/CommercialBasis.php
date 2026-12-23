@@ -30,14 +30,16 @@ use App\Models\InvoiceItem;
  * ## Three answers, and the middle one is the useful one
  *
  * - **Every row classified.** The figure stands as it is. This is what a mirror looks like after one
- *   full synchronisation, and what a new installation looks like from the start.
- * - **No row classified.** `unavailable`. Thirty is not an estimate of ten: there is no basis on
- *   which to call it approximately anything, because the mirror cannot tell which of the three rows
- *   is the sale. §59's rule — never represent unavailable information as a figure — and the owner's
- *   own: *present an honest unavailable state rather than inventing a value.*
- * - **Some rows classified.** `estimated`, naming how many could not be. A mirror part-way through a
- *   full pass is in this state, and so is one whose older history predates the field; the figure is
- *   mostly right and saying nothing about the rest would be the same lie in smaller print.
+ *   reconciliation of the invoice lines, and what a new installation looks like from the start.
+ * - **No row classified, or fewer than are not.** `unavailable`. Thirty is not an estimate of ten:
+ *   there is no basis on which to call it approximately anything, because the mirror cannot tell
+ *   which of the three rows is the sale. §59's rule — never represent unavailable information as a
+ *   figure — and the owner's own: *present an honest unavailable state rather than inventing a
+ *   value.* One classified line used to be enough to publish the thirty with a remark beside it.
+ * - **As many classified as not, or more.** `estimated`, naming how many could not be. A mirror
+ *   part-way through a pass is in this state, and so is one whose older history predates the field;
+ *   the figure is mostly right and saying nothing about the rest would be the same lie in smaller
+ *   print.
  *
  * ## Why it runs after {@see UnitBasis} and not before
  *
@@ -102,17 +104,23 @@ final class CommercialBasis
             return $metric->withMeta($meta);
         }
 
-        if ($classified === 0) {
+        if ($unclassified > $classified) {
+            $all = $unclassified + $classified;
+
             return Metric::unavailable(
                 Unavailable::LINES_NOT_CLASSIFIED,
-                'None of the '.$unclassified.' invoice '.($unclassified === 1 ? 'line' : 'lines')
-                .' behind this figure records what kind of line Odoo said it was, so a sale cannot '
-                .'be told from the cost of that sale. Run a full synchronisation of the invoice '
-                .'lines — not an incremental one — and the figure becomes available.',
+                ($classified === 0
+                    ? 'None of the '.$all.' invoice '.($all === 1 ? 'line' : 'lines').' behind this figure records'
+                    : $unclassified.' of the '.$all.' invoice lines behind this figure do not record')
+                .' what kind of line Odoo said it was. Any of them may be the cost of a sale rather than '
+                .'the sale, so their sum could be several times what was sold. A reconciliation of the '
+                .'invoice lines settles it, not an incremental synchronisation.',
                 $meta,
-                'لا يحمل أيٌّ من سطور الفواتير الـ'.$unclassified.' التي خلف هذا الرقم سجلاً لنوع '
-                .'السطر الذي قاله أودو، فلا يمكن تمييز البيع من تكلفته. شغِّل مزامنة كاملة لسطور '
-                .'الفواتير — لا تزايدية — ليصير الرقم متاحاً.',
+                ($classified === 0
+                    ? 'لا يحمل أيٌّ من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم'
+                    : $unclassified.' من سطور الفواتير الـ'.$all.' التي خلف هذا الرقم لا تحمل')
+                .' نوع السطر الذي قاله أودو. وقد يكون أيٌّ منها تكلفة بيع لا البيع نفسه، فقد يبلغ '
+                .'مجموعها أضعاف ما بيع. ومطابقة سطور الفواتير تحسم ذلك، لا المزامنة التزايدية.',
             );
         }
 
@@ -120,12 +128,12 @@ final class CommercialBasis
         // one: two reasons for the same estimate are two things the reader needs, not a choice.
         $basis = trim(($metric->basis ?? '').' '.$unclassified.' of the '
             .($unclassified + $classified).' invoice lines behind this figure record no kind of '
-            .'line, so one of them may be the cost of a sale rather than the sale. A full '
-            .'synchronisation of the invoice lines settles it.');
+            .'line, so one of them may be the cost of a sale rather than the sale. A '
+            .'reconciliation of the invoice lines settles it.');
 
         $basisAr = trim(($metric->basisAr ?? '').' '.$unclassified.' من سطور الفواتير الـ'
             .($unclassified + $classified).' التي خلف هذا الرقم لا تسجّل نوع السطر، فقد يكون '
-            .'أحدها تكلفة بيع لا البيع نفسه. والمزامنة الكاملة لسطور الفواتير تحسم ذلك.');
+            .'أحدها تكلفة بيع لا البيع نفسه. ومطابقة سطور الفواتير تحسم ذلك.');
 
         return Metric::estimated($metric->value, $basis, $meta, $basisAr);
     }
