@@ -230,6 +230,11 @@ then the old containers may already have been replaced. That is why section 2 ru
   is taken back and put up again, because what is approved now says what its accounts are called. A company
   that joined inside a period needs an exchange rate of that day on record, and every day of a period needs an
   approved structure. Until then a report says which of these it lacks, and it is not called complete.
+- **Tax on a profit that is set in bands.** The release before works out no tax on profit. An earlier state of
+  this one charged the whole profit at the rate of the band it reached, which was too much. From this release on
+  each part of it is charged at the rate approved for it, and nobody has to do anything for that. A return whose
+  document was made before says that its figures changed and has the document made again. One that was handed in
+  shows beside each line what it comes to now, and whoever answers for it decides whether it is amended.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -487,6 +492,9 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
 | `2027_03_20_090000` | Nothing: an entry somebody typed into a company's own books, and somebody's word that nothing was booked in a month, are deleted, because the older release knows only entries that came in a file. Those stay | Restore the backup to have them |
 | `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
+| `2027_03_21_090000` | Nothing: the exchange rates an authority published, and who approved them, are deleted. A limit or a tax in another currency than the books has no figure then | Restore the backup to have them, or record them again after coming forward |
+| `2027_03_21_100000` | Nothing: what somebody recorded for each place a profit is divided between is deleted. The rule that divides it stays, and the older release does not work by it | The same |
+| `2027_03_21_110000` | A credit for tax paid in another country, which no longer says in which, on what income and with which paper. It comes off the tax in full then, also where a rule lets less of it count | Take such a credit off the register before going back, and record it again after coming forward |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |

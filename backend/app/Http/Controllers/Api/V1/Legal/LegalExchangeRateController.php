@@ -91,7 +91,7 @@ final class LegalExchangeRateController extends Controller
         return $request->validate([
             'legal_source_version_id' => ['required', 'integer'],
             'source_locator' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'rates' => ['required', 'array', 'min:1', 'max:400'],
+            'rates' => ['required', 'array', 'min:1', 'max:'.RateLists::MOST_RATES],
             'rates.*.of_amount' => self::NUMBER,
             'rates.*.of_currency' => self::CURRENCY,
             'rates.*.in_amount' => self::NUMBER,

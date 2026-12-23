@@ -12,8 +12,12 @@ use App\Domain\Legal\Tower\StandingOfEach;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Quality\LegalReadiness;
 use App\Models\AuditLog;
+use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalExchangeRateList;
+use App\Models\LegalModuleSwitch;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 
 /** The gaps of the legal records for the data quality page, as the control tower reads them. */
@@ -47,10 +51,14 @@ final class WhatRecordsLack implements LegalReadiness
     {
         $ids = $this->entities->ids();
 
-        // Every request that changes a legal record leaves one entry naming the company. What a job
+        // Every request that changes a legal record leaves one entry naming the company. One that decides on a
+        // rule, on rates an authority published or on a part of the centre for everybody names none. What a job
         // finds out by itself waits for the answer to grow old, as everything on that page does.
-        return substr(hash('sha256', implode(',', $ids).'/'.now()->toDateString().'/'
-            .(int) AuditLog::query()->whereIn('legal_entity_id', $ids)->max('id')), 0, 16);
+        return substr(hash('sha256', implode('/', [
+            implode(',', $ids), now()->toDateString(), (int) AuditLog::query()->whereIn('legal_entity_id', $ids)->max('id'),
+            (string) CountryPack::query()->max('updated_at'), (string) LegalRuleVersion::query()->max('updated_at'), (string) LegalExchangeRateList::query()->max('updated_at'),
+            LegalModuleSwitch::query()->orderBy('id')->pluck('is_on', 'id')->toJson(),
+        ])), 0, 16);
     }
 
     /**
