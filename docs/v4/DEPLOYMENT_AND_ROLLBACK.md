@@ -57,14 +57,15 @@ made from `APP_KEY`, and setting it later means that the earlier ones have to be
 key ([RUNBOOK.md](../RUNBOOK.md) §8). Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from this
 server and away from the backups. All the others may stay empty, and each then leaves off what it is for.
 Only the reading of scans is on in the containers until `TEXT_RECOGNITION` says `false`. Leave
-`CLAMAV_ADDRESS` empty unless a scanner answers there: with an address nobody answers at, no paper and no
-file sent to the assistant opens for anybody.
+`CLAMAV_ADDRESS` empty unless a scanner answers there ([RUNBOOK.md](../RUNBOOK.md) §10): with an address
+nobody answers at, no paper and no file sent to the assistant opens for anybody.
 
 On a host, four things outside the repository besides:
 
 - What reads the words on photographs and scanned pages, in Arabic and in English:
   `sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara poppler-utils`. The
-  images bring it. Without it nothing stops, and every such file says that nobody has read it.
+  images bring it. Without it nothing stops, and every such file says that nobody has read it
+  ([RUNBOOK.md](../RUNBOOK.md) §11).
 - `/tmp` lies in memory and not on the disk, because a file that is encrypted on the disk lies there in
   the clear while it is made, printed or read: `tmpfs /tmp tmpfs size=1g,mode=1777 0 0` in `/etc/fstab`,
   then `mount /tmp`. PHP and the workers use it from their next start, which is in section 3. The
@@ -250,8 +251,9 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 `GET /up` answers 200. Then sign in, open one page of sales and one of finance, and compare the two
 figures you know best with what you wrote down before. The upgrade changes no amount.
 
-What is left for a person, permissions among it, is in [UPGRADE.md](../UPGRADE.md) §5. When all of it is
-well, take the second checkout away: `git worktree remove --force ../premier-next`.
+What is left for a person is in [UPGRADE.md](../UPGRADE.md) §5: permissions, and duties that `main` called
+met on evidence nobody had accepted, which are under review now. `premier:upgrade` said how many. When all
+of it is well, take the second checkout away: `git worktree remove --force ../premier-next`.
 
 ---
 
@@ -622,23 +624,23 @@ waits in the two is done by nobody there. After A it is done when this release c
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `60612108`, except where a
-line says otherwise.
+the same time. Invented records throughout. The new release was the branch at `d0e4b5f6` in the lines with
+a star and at `60612108` in the others, unless a line names another commit.
 
 | Rehearsal | What came of it |
 |---|---|
 | `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| `premier:upgrade --dry-run` | 0.4 seconds. Every record the same afterwards |
-| `premier:upgrade` | Answered 0 after 4 to 7 seconds. 174 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, and the description of one permission. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, and the address of the Odoo account among those authorised |
-| `premier:upgrade` again | 0.4 seconds, nothing to do |
+| \* `premier:upgrade --dry-run` | 0.4 to 0.6 seconds. Every record the same afterwards |
+| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 182 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, and the description of one permission. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
+| \* `premier:upgrade` again | 0.4 to 0.8 seconds, nothing to do |
 | The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
-| The old release on the new schema, with records in 327 of its 331 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
+| \* The old release on the new schema, with records in 329 of its 335 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
 | `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
-| `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 5 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
-| Forward again over what had stayed | Answered 0 after 4 to 6 seconds |
+| \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 6 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
+| \* Forward again over what had stayed | Answered 0 after 4 to 11 seconds |
 | Back and forward over four more databases, each filled with other invented records | Answered 0 each time, at `38e95933`. Before that two migrations stopped half way. They were mended |
 | A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
 | The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
