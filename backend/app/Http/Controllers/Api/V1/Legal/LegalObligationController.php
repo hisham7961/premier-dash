@@ -109,7 +109,7 @@ class LegalObligationController extends Controller
         }
 
         if ($request->filled('legal_form')) {
-            $query->whereHas('legalEntity', fn ($entity) => $entity->whereRaw('lower(entity_form) = ?', [mb_strtolower(trim((string) $request->input('legal_form')))]));
+            $query->whereHas('legalEntity', fn ($entity) => $entity->ofForm((string) $request->input('legal_form')));
         }
 
         // The duties a rule about this activity brought. One recorded by hand names no activity.
