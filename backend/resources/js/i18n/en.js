@@ -6476,6 +6476,7 @@ export default {
             effectMoney: 'What the new rate would have added on sales of {period}',
             dayMoves: 'Its last day moves from {was} to {now}',
             missing: 'Not on record: {what}',
+            withheld: 'Withheld from you: {what}',
             pairs: 'Rules that may be one duty',
             pairsNote: 'Two rules that ask for the same filing are counted once only after a second person agrees.',
             pairOf: '{one} and {other}',
