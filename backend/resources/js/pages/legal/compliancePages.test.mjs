@@ -565,6 +565,7 @@ const costAnswers = (forecast) => ({
     [`${OF}/compliance-modules/legal_cost_forecast`]: areaPage({ ...costs, requirements: {}, entries: {}, waiting: {} }), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
     [`${OF}/legal-costs`]: { data: { currency: 'KWD', window: { from: '2026-01-01', to: '2026-12-22' }, incurred: kwd('18196.250'), committed: kwd('320.000'), forecast }, meta: { horizon_months: 3 } },
     [`${OF}/legal-cost-entries`]: { data: [], meta: { total: 0, page: 1, per_page: 50, pages: 1, categories: [], states: [] } },
+    [`${OF}/cost-budget`]: { data: { year: 2026, subject: {}, books: [], expected: null, note: null }, meta: { years: [2025, 2026, 2027] } },
 });
 const estimated = kwd('2100.000', {
     state: 'estimated', basis: 'Worked out from ten recorded months.', basis_ar: 'محسوب من عشرة أشهر مسجَّلة.',

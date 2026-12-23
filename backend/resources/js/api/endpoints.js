@@ -801,6 +801,7 @@ export const compliance = {
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
     costs: (entity, signal) => api.get(`${entityAt(entity)}/legal-costs`, { signal }),
+    costBudget: (entity, params, signal) => api.get(`${entityAt(entity)}/cost-budget`, { params, signal }),
     costEntries: (entity, params, signal) => api.get(`${entityAt(entity)}/legal-cost-entries`, { params, signal }),
     addCost: (entity, payload) => api.post(`${entityAt(entity)}/legal-cost-entries`, payload),
     reviseCost: (entity, cost, payload) => api.patch(`${entityAt(entity)}/legal-cost-entries/${cost}`, payload),
@@ -1499,11 +1500,11 @@ export const budgets = {
     measures: (signal) => api.get('/budgets/measures', { signal }),
     create: (payload) => api.post('/budgets', payload),
     update: (id, payload) => api.patch(`/budgets/${id}`, payload),
-    remove: (id) => api.delete(`/budgets/${id}`),
+    remove: (id, params) => api.delete(`/budgets/${id}`, { params }),
     plans: (signal) => api.get('/budgets/plans', { signal }),
     createPlan: (payload) => api.post('/budgets/plans', payload),
     updatePlan: (id, payload) => api.patch(`/budgets/plans/${id}`, payload),
-    removePlan: (id) => api.delete(`/budgets/plans/${id}`),
+    removePlan: (id, params) => api.delete(`/budgets/plans/${id}`, { params }),
     exportCsv: (payload) => api.post('/budgets/export', payload),
 };
 
