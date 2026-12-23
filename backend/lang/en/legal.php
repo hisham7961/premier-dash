@@ -351,8 +351,42 @@ return [
         .'than an error.',
     'taxes_abroad_note' => 'Each place is worked out by its own approved rules and in its own currency, from the '
         .'documents that fall under it. What no approved rule and no record places is counted as not settled and is in none '
-        .'of these figures. The figures of this entity\'s own country above still take in every document of its books, those '
-        .'that fall under another place among them, and nothing here is added to them.',
+        .'of these figures. A sale that falls under another place leaves the figures of this entity\'s own country only where '
+        .'an approved rule of that country says so. A purchase stays in them. Nothing here is added to them.',
+    /** Sales that fall under a registration in another country, and what the law of the entity's own makes of them. */
+    'sales_abroad' => [
+        'home' => 'this entity\'s country',
+        'treatment' => [
+            'leaves' => 'Left out of this estimate',
+            'stays' => 'In this estimate by rule',
+            'unsettled' => 'Not settled, and still in',
+            'place_open' => 'Place not settled, and still in',
+        ],
+        'because' => [
+            'leaves' => 'An approved rule of :home takes sales taxed under your registration in :place out of what is taxed at home. They are in neither the estimate nor the recorded tax beside it.',
+            'stays' => 'An approved rule of :home keeps sales taxed under your registration in :place among those taxed at home.',
+        ],
+        'why' => [
+            'no_rule' => 'No approved rule of :home says whether sales taxed under your registration in :place stay in this estimate. They are still in it.',
+            'not_covered' => 'The approved rules of :home on sales abroad do not cover these ones under your registration in :place. They are still in this estimate.',
+            'two_versions' => 'Two approved versions of one rule of :home claim the same days, so neither is used. The sales under your registration in :place are still in this estimate.',
+            'contradicted' => 'Approved rules of :home answer differently for these sales under your registration in :place. They are still in this estimate.',
+            'not_recorded' => 'The rule of :home asks something that is not recorded for these sales in :place: :names. They are still in this estimate.',
+            'not_read' => 'These sales in :place could not be read again, so no rule was asked. They are still in this estimate.',
+            'too_many' => 'There are too many sales in :place to put to the rules at once, so they are still in this estimate. Ask about a shorter period.',
+            'several_places' => 'What is on record does not say which of your registrations these sales fall under, :place or another. They are still in this estimate.',
+            'place_not_settled' => 'Whether these sales fall under :place at all is not settled, so the rules of :home were not asked. They are still in this estimate.',
+        ],
+        'both' => 'The same sales are in the estimate of both countries. The law of both may ask for it. An adviser can say whether one gives relief.',
+        'still_in' => 'Some of these sales are taxed under a registration abroad, and no approved rule settles whether they stay.',
+        'kind' => [
+            'goods' => 'Goods', 'service' => 'Services', 'electronically_supplied' => 'Supplied online', 'nobody_said' => 'Not classified',
+        ],
+        'filing' => [
+            'label' => 'Sales taxed under a registration abroad',
+            'why' => 'This return still holds sales taxed under a registration in :place, and no approved rule settles whether they belong here. Write what was decided and who decided it.',
+        ],
+    ],
     'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
         .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
     'threshold_crossing_is_not_an_obligation' => 'A figure over a limit means the figure is over '

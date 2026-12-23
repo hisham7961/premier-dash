@@ -130,6 +130,7 @@ return [
         'cash_short' => 'Cash runs short in the days from :on',
         'cash_short_with_assumptions' => 'Cash holds on what is on paper, and runs short in the days from :on once recurring costs and plans are counted',
         'cash_holds' => 'Cash holds over the whole of these days',
+        'sales_taxed_abroad' => 'No approved rule settles whether sales taxed under a registration abroad stay in the estimate.',
         'tax_not_in_cash' => 'Not every tax is in this cash: for one at least, this review does not know what it comes to, the day it falls due or whether it was paid.',
         'loss' => 'The books show a loss for these months',
         'risk_open' => 'A risk is open on the register, rated :severity',

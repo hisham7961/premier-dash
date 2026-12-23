@@ -26,7 +26,7 @@ interface PostedTaxLines
      * @return Collection<int, \stdClass> each with `code`, `date`, `company_id`, `tax`, the `base` it was
      *                                    charged on, how many `lines` and, where they were asked for, their `ids`
      */
-    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null): Collection;
+    public function charged(bool $onSales, array $companies, string $from, string $to, bool $naming = false, ?array $documents = null, array $without = []): Collection;
 
     /**
      * The tax on what was bought, apart by what each is. {@see PostedTax} says what the parts are.
@@ -58,5 +58,5 @@ interface PostedTaxLines
      * @param  list<int>  $companies
      * @param  list<int>|null  $documents  as above
      */
-    public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null): int;
+    public function missing(bool $onSales, array $companies, string $from, string $to, ?array $documents = null, array $without = []): int;
 }
