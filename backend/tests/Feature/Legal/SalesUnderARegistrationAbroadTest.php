@@ -136,7 +136,7 @@ final class SalesUnderARegistrationAbroadTest extends TestCase
     {
         $this->rule(CrossBorderVocabulary::LEAVES_HOME, [
             'expression' => ['compare' => ['input' => 'arrives_in', 'op' => '=', 'value' => 'YY']],
-            'inputs' => ['arrives_in' => ['type' => 'country', 'source' => 'record', 'record_key' => 'destination_country']],
+            'inputs' => ['arrives_in' => ['type' => 'country_code', 'source' => 'record', 'record_key' => 'destination_country']],
         ]);
         $row = $this->only($this->position());
 
