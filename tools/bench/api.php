@@ -771,6 +771,9 @@ $send = static function (string $method, string $url, ?array $body = null) use (
     $response = $kernel->handle($request);
     $elapsed = (hrtime(true) - $started) / 1e6;
     $after = $worked();
+    // A route keeps its controller, and a controller keeps the companies it was made for: the next
+    // case at the same address would be answered for the companies of this one.
+    $request->route()?->flushController();
     $broke = $response->exception ?? null;
 
     if ($body !== null) {
