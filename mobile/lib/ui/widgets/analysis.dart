@@ -163,16 +163,22 @@ class AnalysisRanking extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
-                  switch ((result.definition(lead), result.conditions.currency)) {
-                    (final money?, final currency?) when money.isMoney => strings(
-                      'app.inCurrency',
-                      {'label': money.name(arabic), 'currency': currency},
+                Flexible(
+                  child: Text(
+                    switch ((result.definition(lead), result.conditions.currency)) {
+                      (final money?, final currency?) when money.isMoney => strings(
+                        'app.inCurrency',
+                        {'label': money.name(arabic), 'currency': currency},
+                      ),
+                      (final figure, _) => figure?.name(arabic) ?? lead,
+                    },
+                    textAlign: TextAlign.end,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10.5,
+                      color: colors.subtle,
+                      fontWeight: FontWeight.w600,
                     ),
-                    (final figure, _) => figure?.name(arabic) ?? lead,
-                  },
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 10.5, color: colors.subtle, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -196,8 +202,6 @@ class AnalysisRanking extends StatelessWidget {
                           return Text(
                             label,
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.5),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             // A partner or product name comes from the business's own
                             // data, in whichever language it was typed; it cannot take its
                             // direction from the interface.
