@@ -148,7 +148,7 @@ const end = () => ({
 
 /* ── The pack: one file with the year's work in it, for whoever carries it out ─────────── */
 
-const mayPack = computed(() => ['reports.view', 'reports.export', 'legal.view_sensitive_parties', 'legal.view_financial_exposure', 'finance.view_tax'].every((permission) => auth.can(permission)));
+const mayPack = computed(() => ['reports.view', 'reports.export', 'legal.view_sensitive_parties', 'legal.view_financial_exposure', 'finance.view_tax', 'tax.view_exposure', 'tax.export'].every((permission) => auth.can(permission)));
 const PURPOSES = { tax: 'tax_review', audit: 'audit', accounting: 'audit' };
 
 const pack = () => ({

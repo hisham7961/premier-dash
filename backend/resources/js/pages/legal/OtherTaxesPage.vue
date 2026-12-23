@@ -14,6 +14,7 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import OtherTaxTabs from '../../components/legal/tax/OtherTaxTabs.vue';
 import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
@@ -33,7 +34,9 @@ import { creditFigures, leadRow, taxRows } from '../../lib/otherTaxes.js';
 
 const { t, tn, locale } = useI18n();
 /** Where kinds of supply are answered for, for a reader who can open it. */
-const classifying = useOpenable()({ name: 'legal.supply-kinds' });
+const opens = useOpenable();
+const classifying = opens({ name: 'legal.supply-kinds' });
+const ledger = opens({ name: 'legal.taxLedger' });
 const { period } = useFilingPeriod();
 
 const position = useEntityResource(
@@ -157,9 +160,9 @@ function whyNone(row) {
 
       <p v-if="payload?.sales_tax_is_elsewhere" class="elsewhere">
         {{ inThisLanguage(payload.sales_tax_is_elsewhere.note, payload.sales_tax_is_elsewhere.note_ar) }}
-        <router-link :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</router-link>
+        <OpenableLink :to="{ name: 'legal.taxPosition' }">{{ t('legal.otherTax.openSalesTax') }}</OpenableLink>
       </p>
-      <p class="elsewhere"><router-link :to="{ name: 'legal.taxLedger' }">{{ t('legal.otherTax.openLedger') }}</router-link></p>
+      <p v-if="ledger" class="elsewhere"><router-link :to="ledger">{{ t('legal.otherTax.openLedger') }}</router-link></p>
 
       <ExplainNotes :notes="[meta.withholding_note, meta.estimate_note, meta.unmeasured_note]" />
     </ResourceState>

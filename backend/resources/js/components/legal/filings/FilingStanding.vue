@@ -62,6 +62,7 @@ const sentBack = computed(() => {
 });
 
 const notes = computed(() => [
+    waiting.value?.you_prepared_it && t('legal.approval.youPreparedIt'),
     sentBack.value && t('legal.filing.why.sentBack', { name: asWritten(sentBack.value.decided_by), date: day(sentBack.value.decided_at), reason: asWritten(sentBack.value.note) }),
     filed.value && readiness.value.figures_moved && t('legal.filing.why.movedSince'),
     filed.value && readiness.value.holding.includes('closes') && t('legal.filing.why.booksOpenAgain'),

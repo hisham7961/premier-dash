@@ -63,6 +63,7 @@ export default {
         },
     },
     app: {
+        noFile: 'لا يمكنك أخذه في ملف. {why}',
         inCurrency: '{label} ({currency})',
         name: 'لوحة بريمير',
         loading: 'جارٍ التحميل',
@@ -2473,6 +2474,7 @@ export default {
                 writtenIn: 'مكتوب وفق {taxonomy}',
                 checked: 'فحصه {by}: {outcome}',
                 withheld: 'فيه أرقام لا يفتحها دورك',
+                needs: 'لا يمكنك إعداد مستند من هنا. {why}',
                 gone: 'لم يعد الملف محفوظاً',
                 standing: { approved: 'معتمد', current: 'المستند الحالي', earlier: 'مستند سابق' },
                 download: 'تنزيل',
@@ -4277,6 +4279,7 @@ export default {
             withdraw: 'سحب الطلب',
             refused: 'لم يُسجَّل هذا القرار:',
             needsSomebodyElse: 'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
+            youPreparedIt: 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.',
             notYours: 'يتطلب البتّ في هذا صلاحية لا تملكها.',
             takeBack: 'سحب الموافقة',
             takeBackBody: 'لا يعود لها أثر من هذه اللحظة، ويبقى في السجل ما وُوفق عليه ولماذا سُحبت الموافقة.',

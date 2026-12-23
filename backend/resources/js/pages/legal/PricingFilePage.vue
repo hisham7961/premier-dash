@@ -36,7 +36,7 @@ import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 const route = useRoute();
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
-const mayWrite = computed(() => auth.can('legal.manage_obligations'));
+const mayWrite = computed(() => auth.can('tax.prepare_calculations'));
 const maySave = computed(() => auth.can('reports.export') && auth.can('finance.view'));
 const word = (key, values) => t(`legal.crossBorder.pricing.${key}`, values);
 
@@ -119,7 +119,7 @@ const below = computed(() => [
         <FactList :facts="facts" />
         <template #answer>
           <div v-if="paper.state === 'draft'" class="step">
-            <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('legal.approve_actions') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
+            <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
           </div>
         </template>
       </StandingLead>

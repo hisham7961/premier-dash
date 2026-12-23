@@ -13,6 +13,7 @@ import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
@@ -84,7 +85,7 @@ const accountColumns = computed(() => [
         <LeadFigure :label="word('lead')" :metric="book.net.difference"><FactList :facts="book.facts" /></LeadFigure>
 
         <PageSection :title="word('title')" :subtitle="locale === 'ar' ? found.what_this_is.ar : found.what_this_is.en" framed>
-          <template #actions><router-link class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</router-link></template>
+          <template #actions><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></template>
           <DataTable class="measures" :columns="book.columns" :rows="book.rows">
             <template #cell-label="{ row }">
               <span>{{ row.name }}</span>

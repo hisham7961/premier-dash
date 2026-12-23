@@ -55,6 +55,7 @@ export default {
         },
     },
     app: {
+        noFile: 'You cannot take this in a file. {why}',
         inCurrency: '{label} ({currency})',
         name: 'Premier Dashboard',
         loading: 'Loading',
@@ -2294,6 +2295,7 @@ export default {
                 writtenIn: 'Written in {taxonomy}',
                 checked: 'Checks by {by}: {outcome}',
                 withheld: 'It holds figures your role does not open',
+                needs: 'You cannot make a document here. {why}',
                 gone: 'The file is no longer kept',
                 standing: { approved: 'Approved', current: 'The current one', earlier: 'An earlier one' },
                 download: 'Download',
@@ -4045,6 +4047,7 @@ export default {
             withdraw: 'Withdraw',
             refused: 'This decision was not recorded:',
             needsSomebodyElse: 'This one needs a second person. You asked for it, so somebody else decides it.',
+            youPreparedIt: 'You prepared this, so somebody else has to decide it.',
             notYours: 'Deciding this needs an authority you do not hold.',
             takeBack: 'Take the approval back',
             takeBackBody: 'It stops counting at once. What was approved, and why it was taken back, stays on the record.',
