@@ -8531,7 +8531,10 @@ export default {
             nextHearing: 'Hearing on {date}',
             noNextDate: 'No next date is recorded',
             noExposure: 'No amount recorded',
-            paperKind: { licence: 'Licence', certificate: 'Certificate', registration: 'Registration' },
+            paperKind: {
+                licence: 'Licence', certificate: 'Certificate', registration: 'Registration',
+                product_paper: 'Registration or certificate of a product', site_certificate: 'Certificate of a production site',
+            },
             ranOutOn: 'Ran out on {date}',
             runsOutOn: 'Runs out on {date}',
             noEndDate: 'Nobody has recorded when it runs out',

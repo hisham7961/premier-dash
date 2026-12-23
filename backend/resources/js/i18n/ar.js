@@ -9028,7 +9028,10 @@ export default {
             nextHearing: 'الجلسة في {date}',
             noNextDate: 'لم يُسجّل موعد تالٍ',
             noExposure: 'لم يُسجّل مبلغ',
-            paperKind: { licence: 'رخصة', certificate: 'شهادة', registration: 'تسجيل' },
+            paperKind: {
+                licence: 'رخصة', certificate: 'شهادة', registration: 'تسجيل',
+                product_paper: 'تسجيل منتج أو شهادته', site_certificate: 'شهادة لموقع إنتاج',
+            },
             ranOutOn: 'انتهت في {date}',
             runsOutOn: 'تنتهي في {date}',
             noEndDate: 'لم يسجّل أحد تاريخ انتهائها',

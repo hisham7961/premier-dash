@@ -65,12 +65,6 @@ final class EvidenceBehind
         return $found;
     }
 
-    /** @param  list<int>  $papers */
-    public static function mayRead(array $papers, TowerScope $scope): bool
-    {
-        return array_diff($papers, self::readable($papers, $scope)) === [];
-    }
-
     /**
      * Those of some papers whose words this reader may see. One kept privileged, or filed with a
      * company they do not reach, is not found.
@@ -78,7 +72,7 @@ final class EvidenceBehind
      * @param  list<int>  $papers
      * @return list<int>
      */
-    private static function readable(array $papers, TowerScope $scope): array
+    public static function readable(array $papers, TowerScope $scope): array
     {
         if ($papers === [] || $scope->reader === null) {
             return [];
