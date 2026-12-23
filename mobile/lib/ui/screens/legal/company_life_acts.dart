@@ -143,7 +143,7 @@ extension StepForms on RecordForms {
       return BoxSheet(
         title: nameOf(strings, stage) ?? '',
         body: [
-          '${strings('legal.lifecycle.shownBy')}: ${textIn(strings, needs)}.',
+          if (needs.isNotEmpty) '${strings('legal.lifecycle.shownBy')}: ${textIn(strings, needs)}.',
           if (before.isNotEmpty)
             '${strings('legal.lifecycle.waitsFor')}: ${formatsOf(context).list(before)}.',
           if (lacks != null) strings('legal.lifecycle.lacks.$lacks'),
