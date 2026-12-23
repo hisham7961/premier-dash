@@ -306,6 +306,22 @@ export const dashboards = {
     render: (id, params, signal) => api.get(`/dashboards/${id}/render`, { params, signal }),
 };
 
+/*
+ * Letting a colleague back in who lost their phone and their recovery codes. `open`, `link` and
+ * `approve` take the password and a code for each time, so a page sends them through `useStrongAct()`.
+ */
+export const recoveries = {
+    list: (params, signal) => api.get('/admin/recoveries', { params, signal }),
+    people: (params, signal) => api.get('/admin/recoveries/people', { params, signal }),
+    one: (id, signal) => api.get(`/admin/recoveries/${id}`, { signal }),
+    open: (body) => api.post('/admin/recoveries', body),
+    link: (id) => api.post(`/admin/recoveries/${id}/link`),
+    approve: (id, body) => api.post(`/admin/recoveries/${id}/approval`, body),
+    refuse: (id, body) => api.post(`/admin/recoveries/${id}/refusal`, body),
+    withdraw: (id) => api.post(`/admin/recoveries/${id}/withdrawal`),
+    terms: (body) => api.put('/admin/recoveries/terms', body),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),

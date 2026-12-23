@@ -56,14 +56,21 @@ final class AccountRecoveryController extends Controller
         ]));
     }
 
-    /** Whom it can be opened for, by name or by what they sign in with. */
+    /** Whom it can be opened for, by name or by what they sign in with, or the one a page came from by number. */
     public function people(Request $request): JsonResponse
     {
-        $asked = $request->validate(['q' => ['required', 'string', 'min:'.self::LEAST_LETTERS, 'max:120']]);
-        $like = '%'.addcslashes(trim($asked['q']), '%_\\').'%';
+        $asked = $request->validate([
+            'q' => ['required_without:id', 'string', 'min:'.self::LEAST_LETTERS, 'max:120'],
+            'id' => ['integer'],
+        ]);
+        $like = '%'.addcslashes(trim($asked['q'] ?? ''), '%_\\').'%';
 
         $people = User::query()
-            ->where(static fn ($q) => $q->where('name', 'ilike', $like)->orWhere('username', 'ilike', $like)->orWhere('email', 'ilike', $like))
+            ->when(
+                isset($asked['id']),
+                static fn ($q) => $q->whereKey((int) $asked['id']),
+                static fn ($q) => $q->where(static fn ($or) => $or->where('name', 'ilike', $like)->orWhere('username', 'ilike', $like)->orWhere('email', 'ilike', $like)),
+            )
             ->orderBy('name')->orderBy('id')
             ->limit(self::PEOPLE_AT_ONCE)
             ->get();
