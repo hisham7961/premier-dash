@@ -20,6 +20,12 @@ import 'form_asks.dart' show pickAsk;
 
 final _isDone = answered('outcome', const {'done'});
 
+/// Whether a registration can show that one was obtained: it is for a tax, and in force. Whether a
+/// withheld one is in force is not for this reader, so that is left to the server.
+bool _isInForce(Json registration) =>
+    registration['is_tax'] == true &&
+    (registration['masked'] == true || registration['status'] == 'active');
+
 /// A record that a step already names, as its box opens with it. It may be offered no more.
 Choice? _named(Object? id, String? name) =>
     id == null ? null : Choice('$id', name ?? '$id', sent: id);
@@ -252,7 +258,7 @@ extension StepForms on RecordForms {
           'registration',
           [
             for (final row in registrations)
-              if (!registrationIsOver(row, todayHere()))
+              if (_isInForce(row))
                 Choice('${row['id']}', registrationName(strings, row), sent: idOf(row['id'])),
           ],
         );
@@ -293,7 +299,7 @@ extension PassageForms on RecordForms {
         Box.words('registration_number', label('registration_number'), required: true),
         Box.day('formation_date', label('formation_date'), required: true),
         // The number a tax authority gave it is written by whoever manages tax registrations.
-        if (desk.may('tax.manage_registrations'))
+        if (desk.keepsTaxes)
           Box.words('tax_identification_number', label('tax_identification_number')),
         Box.words(
           'entity_form',
