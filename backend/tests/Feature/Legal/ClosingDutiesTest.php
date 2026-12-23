@@ -20,7 +20,9 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
@@ -251,6 +253,16 @@ final class ClosingDutiesTest extends TestCase
         // The first version still answers with what it was signed on, not with what is there now.
         $this->callAs($this->preparer, 'GET', self::URL.$id.'/versions/1')->assertOk()
             ->assertJsonPath('data.signed_on', $signedOn)->assertJsonPath('data.approved_by.0.name', $delegate->name);
+        $signed = static fn () => DB::table('legal_closing_versions')->where('closing_period_id', $id)->where('number', 1);
+
+        foreach (['rewritten' => static fn () => $signed()->update(['prepared_by' => '[]']), 'deleted' => static fn () => $signed()->delete()] as $what => $change) {
+            try {
+                DB::transaction($change);
+                self::fail('A version that was signed was '.$what.'.');
+            } catch (QueryException) {
+                self::assertSame([(int) $this->preparer->id], json_decode((string) $signed()->value('prepared_by'), true));
+            }
+        }
 
         $history = $this->callAs($this->owner, 'GET', self::URL.$id.'/history')->assertOk()->json('data');
         $trail = AuditLog::query()->where('company_id', $this->company->id)
