@@ -174,7 +174,7 @@ class _Card extends StatelessWidget {
     isolated(formatsOf(context).date(one['asked_at'] as String?)),
   ]);
 
-  /// Which subject, who asked and how it went.
+  /// Which subject, who asked or paid for it and how it went.
   List<Widget> _about(BuildContext context, Strings strings, Json run) {
     final text = Theme.of(context).textTheme;
     final colors = PremierColors.of(context);
@@ -194,7 +194,7 @@ class _Card extends StatelessWidget {
         ),
       ),
       ProseText(
-        strings('legal.drafting.asked', {
+        strings(run['begun_by_officer'] == true ? 'legal.drafting.byOfficer' : 'legal.drafting.asked', {
           'name': named(run['asked_by'] ?? strings('legal.drafting.somebody')),
           'when': isolated(formatsOf(context).dateTime(run['asked_at'] as String?)),
         }),

@@ -47,6 +47,7 @@ use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Guardrails\FindingReader;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
+use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
@@ -97,6 +98,7 @@ use App\Providers\Legal\LinesOfTrade;
 use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
@@ -246,6 +248,8 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
         $this->app->bind(DraftsFromLaw::class, RuleDrafter::class);
+        // Which subjects of law are worth looking up for a line of work: the profiles of the business say it.
+        $this->app->bind(UsualSubjects::class, SubjectsOfActivities::class);
         // What the mirrored books come to. Every amount is the analytics engine's own figure of them.
         $this->app->bind(DealingsInTheBooks::class, BooksOfDealings::class);
         $this->app->bind(PostedTaxLines::class, TaxLinesOfTheBooks::class);
