@@ -249,7 +249,7 @@ onMounted(() => {
                 </UiCard>
             </div>
 
-            <AlertBanner v-if="agreement" tone="info" :title="t('benchmarks.agreementTitle')" :body="text(agreement)" />
+            <AlertBanner v-if="agreement" tone="info" icon="i" :title="t('benchmarks.agreementTitle')" :body="text(agreement)" />
 
             <SegmentedTabs v-model="tab" :options="tabOptions" :aria-label="t('benchmarks.tabLabel')" class="tabs" />
 

@@ -191,6 +191,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
             $compare = Argument::text($arguments, 'compare') ?? ComparisonMode::NONE;
 
             $snapshot = $this->snapshotNote($query, $range);
+            $together = self::together(count($metricContext->companyIds));
 
             if ($compare !== ComparisonMode::NONE) {
                 $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
@@ -201,6 +202,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
                     'period' => EngineReading::plain($paired['current']->meta['range'] ?? null),
                     'currency' => $paired['current']->meta['currency'] ?? null,
                     'comparison' => EngineReading::plain($paired['meta']),
+                    ...$together,
                 ]);
             }
 
@@ -214,6 +216,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
                 // with no period attached and wrote the period from the question instead.
                 'period' => EngineReading::plain($result->meta['range'] ?? null),
                 'currency' => $result->meta['currency'] ?? null,
+                ...$together,
             ]);
         } catch (InvalidAnalyticsQuery $e) {
             // Back to the model as a tool result it can act on: a mistyped metric is a thing it
@@ -264,6 +267,22 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
             sources: $read['sources'],
             note: $note,
         );
+    }
+
+    /**
+     * What figures of several companies at once are, for whoever writes the sentence around them.
+     *
+     * They add up what each company recorded. A consolidation takes out what the companies owe and
+     * sell each other, and is a report of its own that people prepare and approve: this is not one, and
+     * a model that is not told so calls it one.
+     *
+     * @return array<string, mixed> nothing where there is one company
+     */
+    private static function together(int $companies): array
+    {
+        return $companies < 2 ? [] : [
+            'adds_up' => ['companies' => $companies, 'is_a_consolidation' => false, 'what_they_owe_each_other_is_left_in' => true],
+        ];
     }
 
     /**
