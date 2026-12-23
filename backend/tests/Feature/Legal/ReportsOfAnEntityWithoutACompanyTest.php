@@ -7,10 +7,14 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Reporting\Definition\LegalReports;
+use App\Domain\Support\Figures;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Jobs\RunReportExport;
+use App\Models\IntercompanyArrangement;
 use App\Models\LegalEntity;
 use App\Models\LegalGuardrailDecision;
+use App\Models\RelatedParty;
 use App\Models\ReportExport;
 use App\Models\ReportSchedule;
 use App\Models\User;
@@ -139,12 +143,94 @@ final class ReportsOfAnEntityWithoutACompanyTest extends TestCase
         self::assertStringNotContainsString('CT-300', $file);
     }
 
+    /** No entry of its own books says with whom, and that is told. What was agreed is on its own record. */
+    #[Test]
+    public function the_reports_about_related_parties_say_why_nothing_of_its_books_is_in_them(): void
+    {
+        $reader = $this->readsDealingsOf($this->abroad);
+        // Books of its own, so that it is not for want of any.
+        $this->actingAs($reader)->postJson("/api/v1/legal/entities/{$this->abroad->id}/books/entries", [
+            'entry_date' => '2026-06-02', 'amount' => '400', 'currency' => 'KWD', 'source_note' => 'Receipt',
+            'debit_name' => 'Bank', 'debit_type' => 'asset', 'credit_name' => 'Fees', 'credit_type' => 'income',
+        ])->assertCreated();
+
+        $undeclared = $this->reportOf($reader, LegalReports::TRANSFER_PRICING)['meta'];
+        self::assertSame([false, true], [$undeclared['available'], str_contains($undeclared['unavailable_reason'], 'Nobody was declared')]);
+
+        $this->agreedWith($this->abroad, 'Fee of the one abroad');
+        $this->agreedWith($this->strangers, 'Fee of the strangers');
+
+        $dealings = $this->reportOf($reader, LegalReports::RELATED_PARTY)['meta'];
+        self::assertFalse($dealings['available']);
+        self::assertStringContainsString('not on Odoo', $dealings['unavailable_reason']);
+        self::assertStringContainsString('أودو', $dealings['unavailable_reason_ar']);
+
+        $answer = $this->reportOf($reader, LegalReports::TRANSFER_PRICING);
+        $lines = array_map(Figures::plain(...), [...array_column($answer['data']['rows'], 'line'), ...array_filter(array_column($answer['data']['rows'], 'note'))]);
+
+        self::assertTrue($answer['meta']['available']);
+        self::assertSame([$this->abroad->name], array_values(array_unique(array_column($answer['data']['rows'], 'company'))));
+        self::assertStringContainsString('not on Odoo', $lines[0]);
+        self::assertContains('Agreement: Fee of the one abroad', $lines);
+
+        // And the file of it names the entity it speaks of, which is what its opening is asked by.
+        $made = $this->actingAs($reader->fresh())->postJson('/api/v1/exports', [
+            'report' => LegalReports::TRANSFER_PRICING, 'format' => 'csv', 'mode' => 'sync', 'from' => '2026-01-01', 'to' => '2026-12-31', 'locale' => 'en',
+        ])->assertCreated();
+        self::assertSame([(int) $this->abroad->id], $made->json('data.filters.legal_entity_ids'));
+        $file = (string) $this->get((string) $made->json('data.download_url'))->assertOk()->streamedContent();
+        self::assertStringContainsString('Fee of the one abroad', $file);
+        self::assertStringNotContainsString('Fee of the strangers', $file);
+        self::assertStringNotContainsString($this->strangers->name, $file);
+    }
+
+    /** Its company keeps books. They are not open to this reader, and that is what is said. */
+    #[Test]
+    public function an_entity_whose_company_is_not_open_to_the_reader_is_not_called_one_without_books(): void
+    {
+        $answer = $this->reportOf($this->readsDealingsOf($this->entity), LegalReports::RELATED_PARTY);
+
+        self::assertFalse($answer['meta']['available']);
+        self::assertStringContainsString('not open to you', $answer['meta']['unavailable_reason']);
+        self::assertStringNotContainsString($this->company->displayName(), (string) json_encode($answer));
+    }
+
     private function isAboutTheEntityAbroadAlone(string $file): void
     {
         self::assertStringContainsString('HV-100', $file);
         self::assertStringNotContainsString('SM-200', $file);
         self::assertStringNotContainsString('CT-300', $file);
         self::assertStringNotContainsString($this->company->displayName(), $file);
+    }
+
+    /** @return array{data: array<string, mixed>, meta: array<string, mixed>} */
+    private function reportOf(User $reader, string $report): array
+    {
+        return $this->actingAs($reader->fresh())->getJson("/api/v1/reports/{$report}?range=custom&start=2026-01-01&end=2026-12-31&locale=en")->assertOk()->json();
+    }
+
+    /** Somebody who holds no company, and may read what this entity did with its related parties. */
+    private function readsDealingsOf(LegalEntity $entity): User
+    {
+        $reader = $this->userWith([
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW,
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        ]);
+        $this->let($reader, $entity);
+
+        return $reader;
+    }
+
+    private function agreedWith(LegalEntity $entity, string $title): void
+    {
+        $party = RelatedParty::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'name' => 'Synthetic Related', 'basis' => 'common_ownership', 'effective_from' => '2026-01-01', 'provenance' => 'asserted',
+            'recorded_at' => now(),
+        ]);
+        IntercompanyArrangement::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'related_party_id' => $party->id, 'kind' => 'management_fee', 'our_side' => 'receiver', 'title' => $title,
+            'currency_code' => 'KWD', 'effective_from' => '2026-01-01', 'price_basis' => 'share_of_revenue', 'price_rate_percent' => '5', 'covers' => 'What it is paid for.',
+        ]);
     }
 
     private function notOnOdoo(string $name): LegalEntity

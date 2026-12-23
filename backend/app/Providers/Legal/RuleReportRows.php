@@ -66,9 +66,7 @@ final readonly class RuleReportRows implements RuleReports
             $why[$worked[0]->refused['key']][] = [$book->displayName(), $worked[0]->refused];
         }
 
-        $none = EntityBooks::whyThereAreNone();
-
-        return NoCompanyAnswers::because($why === [] ? ['no_books' => [['', ['en' => (string) $none->detail, 'ar' => (string) $none->detailAr]]]] : $why);
+        return NoCompanyAnswers::because($why, $this->entities->ids());
     }
 
     /** @return list<Company|LegalEntity> every set of books in scope, each worked out by itself */

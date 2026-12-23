@@ -70,17 +70,20 @@ final readonly class TransferPricingRows implements LegalReports
         $rows = [];
         $entities = [];
 
-        foreach ($this->companies->companies() as $company) {
-            $entity = $this->parties->whose($company, $from, $to);
+        foreach ($this->parties->books() as $book) {
+            $entity = $this->parties->whose($book, $from, $to);
 
             if (! $entity instanceof LegalEntity) {
-                $rows[] = self::remark($company->displayName(), $entity);
+                $rows[] = self::remark($book->displayName(), $entity);
 
                 continue;
             }
 
             $entities[(int) $entity->id] ??= [$entity, $this->read($entity, $from, $to)];
-            $rows = [...$rows, ...$this->ofCompany($company, $entity, $entities[(int) $entity->id][1], $from, $to)];
+            $rows = [...$rows, ...($book instanceof Company
+                ? $this->ofCompany($book, $entity, $entities[(int) $entity->id][1], $from, $to)
+                // What was agreed is on record here whoever keeps the books, and follows below.
+                : [self::remark($book->displayName(), DeclaredParties::notSaidBy($book))])];
         }
 
         foreach ($entities as [$entity, $files]) {
