@@ -338,6 +338,8 @@ final class SearchOfEveryRecordTest extends TestCase
         $treaty = $made('tax_treaties', $named + ['code' => 'XF-XG']);
         DB::table('tax_treaty_parties')->insert([['tax_treaty_id' => $treaty, 'jurisdiction_id' => $place->id], ['tax_treaty_id' => $treaty, 'jurisdiction_id' => $this->nowhere()->id]]);
 
+        $formId = $made('legal_form_definitions', $form + ['code' => 'XF-1', 'fields' => '[]']);
+
         return [
             'legal_place' => (int) $place->id,
             'legal_pack' => $pack,
@@ -345,7 +347,8 @@ final class SearchOfEveryRecordTest extends TestCase
             'legal_source' => $source,
             'legal_source_change' => $made('legal_source_changes', ['legal_source_id' => $source, 'detected_at' => now(), 'found_by' => 'typed', 'before_text_id' => $text('1'), 'after_text_id' => $text('2'), 'after_digest' => str_repeat('a', 64), 'comparison' => '{}']),
             'legal_treaty' => $treaty,
-            'legal_form' => $made('legal_form_definitions', $form + ['code' => 'XF-1', 'fields' => '[]']),
+            'legal_form' => $formId,
+            'legal_layout' => $made('legal_form_layouts', $form + ['form_definition_id' => $formId, 'code' => 'XF-L', 'kind' => 'fixed', 'settings' => '{}', 'places' => '[]']),
             'legal_taxonomy' => $made('legal_taxonomies', $form + ['code' => 'XF-T', 'entry_point' => 'https://example.test/entry']),
         ];
     }
