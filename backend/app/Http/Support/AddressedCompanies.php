@@ -42,6 +42,7 @@ final class AddressedCompanies
         'legal/tax-liability-events' => 'legal_tax_liability_events',
         'legal/tax-payments' => 'legal_tax_payments',
         'legal/tax-period-results' => 'legal_tax_period_results',
+        'legal/tax-place-figures' => 'legal_tax_place_figures',
         'legal/tax-provisions' => 'legal_tax_provisions',
         'legal/tax-refund-claims' => 'legal_tax_refund_claims',
         'legal/tax-workings' => 'calculation_artifacts',

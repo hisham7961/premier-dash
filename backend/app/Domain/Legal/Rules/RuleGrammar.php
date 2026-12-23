@@ -15,6 +15,7 @@ use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -31,6 +32,20 @@ final class RuleGrammar
 {
     /** Shown with the figure it counts, and asked for beside it. */
     private const EVERY = ['frequency', 'recurs'];
+
+    /**
+     * What is asked only beside certain answers to another question, and whether it has to be answered then.
+     *
+     * @var array<string, array<string, array{field: string, is: list<string>, needed: bool}>>
+     */
+    private const BESIDE = [
+        RuleOutcome::PROFIT_DIVISION => [
+            'sales_parts' => self::BY_SHARES, 'wages_parts' => self::BY_SHARES, 'property_parts' => self::BY_SHARES, 'people_parts' => self::BY_SHARES,
+            'divided_when' => ['needed' => true] + self::BY_SHARES,
+        ],
+    ];
+
+    private const BY_SHARES = ['field' => 'divided_by', 'is' => [ProfitDivision::SHARES], 'needed' => false];
 
     /** @return array<string, mixed> */
     public static function offered(): array
@@ -92,6 +107,7 @@ final class RuleGrammar
                     $field === 'requirement' => 'demands',
                     default => array_key_exists($type, self::lists()) ? $type : null,
                 },
+                'beside' => self::BESIDE[$kind][$field] ?? null,
             ];
         }
 
@@ -124,6 +140,8 @@ final class RuleGrammar
             'relief_treatment' => RuleWords::offered('relief', TaxRelief::TREATMENTS),
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),
+            'division' => RuleWords::offered('division', ProfitDivision::WAYS),
+            'division_moment' => RuleWords::offered('division_moment', ProfitDivision::MOMENTS),
             'taxable_base' => array_map(static fn (string $base): array => [
                 'code' => $base,
                 'en' => ucfirst(RateTerms::nameOf($base)[0]),

@@ -10,6 +10,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
@@ -117,13 +118,21 @@ final class RuleOutcome
     /** How often a licence is renewed, and how long before or after its last day. */
     public const RENEWAL_CYCLE = 'renewal_cycle';
 
+    /**
+     * How much of a profit a place taxes, where the business is in more than one.
+     *
+     * Two states that each tax a profit divide it by a law, and laws differ. Without an approved
+     * rule of this kind no part of a profit is given to either of them.
+     */
+    public const PROFIT_DIVISION = 'profit_division';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
         self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
-        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE,
+        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE, self::PROFIT_DIVISION,
     ];
 
     /**
@@ -262,7 +271,8 @@ final class RuleOutcome
      * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
      * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
      * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
-     * `renewable` (one of `DutyEvent::RENEWABLE`).
+     * `renewable` (one of `DutyEvent::RENEWABLE`), `division` and `division_moment` (one of
+     * `ProfitDivision`'s).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -517,6 +527,24 @@ final class RuleOutcome
             'on_a_day_off' => ['day_off', false],
             'channel' => ['text', false],
         ],
+
+        self::PROFIT_DIVISION => [
+            'tax' => ['tax_type', true],
+            'divided_by' => ['division', true],
+            // Whole numbers beside each other and not percentages: a law that counts three things
+            // alike gives each a third, and no decimal is a third.
+            'sales_parts' => ['integer', false],
+            'wages_parts' => ['integer', false],
+            'property_parts' => ['integer', false],
+            'people_parts' => ['integer', false],
+            'divided_when' => ['division_moment', false],
+            // Which sales, wages or property the text means, for whoever records the figures.
+            'what_counts' => ['text', false],
+            'what_counts_ar' => ['text', false],
+            // Whether it is about the taxes of the parts of the place, as a law of a country is that
+            // divides a profit between its states. Left out, it is about the tax of the place itself.
+            'for_its_parts' => ['boolean', false],
+        ],
     ];
 
     /** What a register calls a form of company: `llc`, `free_zone_company`. */
@@ -620,6 +648,8 @@ final class RuleOutcome
             'form_code' => is_string($value) && preg_match(self::FORM_CODE, $value) === 1 ? [] : $wrong,
             'duty_event' => in_array($value, DutyEvent::ALL, true) ? [] : $wrong,
             'renewable' => in_array($value, DutyEvent::RENEWABLE, true) ? [] : $wrong,
+            'division' => in_array($value, ProfitDivision::WAYS, true) ? [] : $wrong,
+            'division_moment' => in_array($value, ProfitDivision::MOMENTS, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -749,6 +779,10 @@ final class RuleOutcome
 
         if ($kind === self::EVENT_DUTY && $has('authority') !== $has('authority_ar')) {
             $problems[] = 'needs_both_languages:authority';
+        }
+
+        if ($kind === self::PROFIT_DIVISION) {
+            $problems = array_merge($problems, ProfitDivision::problemsWith($outcome));
         }
 
         if ($kind === self::RENEWAL_CYCLE) {

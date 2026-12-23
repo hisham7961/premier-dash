@@ -33,6 +33,7 @@ return [
         'entity_form' => 'A form of company',
         'event_duty' => 'A duty that starts with an event',
         'renewal_cycle' => 'How a licence is renewed',
+        'profit_division' => 'How a profit is divided between places',
     ],
 
     // Beside a heading: how far one version has come.
@@ -309,6 +310,14 @@ return [
         'every_months' => 'Months between renewals',
         'days_before_end' => 'Last day to renew, days before it ends',
         'days_after_end' => 'Last day to renew, days after it ends',
+        'divided_by' => 'How it is divided',
+        'sales_parts' => 'Weight of sales',
+        'wages_parts' => 'Weight of wages',
+        'property_parts' => 'Weight of property',
+        'people_parts' => 'Weight of the number of people',
+        'divided_when' => 'When it is divided',
+        'what_counts' => 'What the text counts',
+        'for_its_parts' => 'About the parts of this place',
     ],
     // Under a field on the form, where its name alone could be read two ways.
     'field_hint' => [
@@ -323,6 +332,9 @@ return [
         'abroad_too' => 'Leave it out where the text speaks only of what happens in its own country.',
         'most_held_from_abroad' => 'Between people and companies from outside, together. Leave it out where no text says.',
         'least_capital' => 'Leave it out where no text says. An empty field is read as unknown, never as none.',
+        'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
+        'what_counts' => 'Which sales, wages, property or people it means, so that the right figures are recorded.',
+        'for_its_parts' => 'Say yes where a law of the country divides a profit between its states, emirates or municipalities. Left out, it is about the tax of this place itself.',
     ],
 
     'yes' => 'Yes',
@@ -551,6 +563,15 @@ return [
         'licence' => 'A licence',
         'certificate' => 'A certificate',
         'registration' => 'A registration',
+    ],
+    'division' => [
+        'whole_profit' => 'Not divided: the whole profit is taxed here',
+        'own_result' => 'By what was earned here, from the accounts of the place',
+        'shares' => 'By how much of the sales, wages, property or people is here',
+    ],
+    'division_moment' => [
+        'before_adjustments' => 'Before the adjustments for tax, which each place then makes to its part',
+        'after_adjustments' => 'After the adjustments for tax, which are made to the whole profit',
     ],
 
     // Amounts of time and counts, on their own.
@@ -928,6 +949,13 @@ return [
         'a_cycle_is_at_least_a_month' => 'A licence is renewed after one month at the earliest.',
         'before_the_end_or_after_it' => 'The last day to renew is before the end or after it. Give one of them.',
         'the_notice_comes_before_the_last_day' => 'The notice has to come before the last day to renew.',
+
+        // A profit divided between places
+        'only_a_tax_on_a_profit_is_divided' => 'Only a tax on a profit is divided between places in this way.',
+        'a_share_needs_a_weight' => 'Give the weight of at least one of them: sales, wages, property or people.',
+        'a_weight_is_for_a_share' => 'A weight belongs to a division by shares. Choose that way, or leave the weights out.',
+        'a_share_needs_its_moment' => 'Say whether the profit is divided before or after the adjustments for tax. The two come to different taxes.',
+        'a_moment_is_for_a_share' => 'Before or after the adjustments is asked only of a division by shares.',
 
         // Cases
         'too_many_cases' => 'That is more cases than one rule can carry.',

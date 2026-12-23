@@ -98,6 +98,7 @@ final class JurisdictionRetention
         'legal_tax_adjustments',
         'legal_tax_credits',
         'legal_tax_period_results',
+        'legal_tax_place_figures',
         'legal_tax_provisions',
 
         // §21's register. Counted among the records because a risk is a statement about somebody's
