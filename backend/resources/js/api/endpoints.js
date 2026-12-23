@@ -828,11 +828,14 @@ export const productFiles = {
     report: (report, signal) => api.get(`/legal/product-adverse-events/${report}`, { signal }),
     recordReport: (payload) => api.post('/legal/product-adverse-events', payload),
     moveReport: (report, payload) => api.patch(`/legal/product-adverse-events/${report}`, payload),
+    // corrections, tasks, letters
+    addToReport: (report, what, payload) => api.post(`/legal/product-adverse-events/${report}/${what}`, payload),
 
     recalls: (params, signal) => api.get('/legal/product-recalls', { params, signal }),
     recall: (recall, signal) => api.get(`/legal/product-recalls/${recall}`, { signal }),
     openRecall: (payload) => api.post('/legal/product-recalls', payload),
     changeRecall: (recall, payload) => api.patch(`/legal/product-recalls/${recall}`, payload),
+    // tasks, texts, letters
     addToRecall: (recall, what, payload) => api.post(`/legal/product-recalls/${recall}/${what}`, payload),
     recallText: (recall, text, step, payload) => api.post(`/legal/product-recalls/${recall}/texts/${text}/${step}`, payload),
 };

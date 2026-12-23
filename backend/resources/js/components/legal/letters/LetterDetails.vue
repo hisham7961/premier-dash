@@ -97,7 +97,16 @@ function save(body) {
       <UiButton v-if="mayFile && !letter.masked && mayChange(letter)" size="sm" variant="ghost" @click="open">{{ t('app.edit') }}</UiButton>
     </template>
     <FactList :facts="facts" />
+    <p v-if="letter.about" class="case">
+      {{ t(`legal.letter.case.${letter.about.kind}`) }}
+      <router-link :to="letter.about.link" class="num">{{ letter.about.reference }}</router-link>
+    </p>
   </PageSection>
 
   <ActForm :open="editing" :title="t('legal.letter.form.edit')" :action="t('app.save')" :fields="fields" :held="held" :send="save" @close="editing = false" @done="answered" />
 </template>
+
+<style scoped>
+.case { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.case a { font-weight: 600; color: var(--brand-ink); }
+</style>

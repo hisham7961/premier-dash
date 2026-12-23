@@ -520,14 +520,14 @@ final class CorrespondenceThread
     }
 
     /**
-     * Which papers of a letter about a case nobody could read, so that nobody has looked in them for
-     * what may not go out.
+     * Which papers of a letter nobody could read, so that nobody has looked in them for what a report
+     * of harm keeps about a person.
      *
      * @return list<LegalDocument>
      */
     public function papersNobodyRead(LegalCorrespondence $letter): array
     {
-        return ! $letter->isOutgoing() || ! $letter->isAboutACase() ? [] : array_values(array_filter(
+        return ! $letter->isOutgoing() || $letter->reportBehind() === null ? [] : array_values(array_filter(
             $this->enclosures($letter), static fn (LegalDocument $paper): bool => trim((string) self::readingOf($paper)?->text) === '',
         ));
     }

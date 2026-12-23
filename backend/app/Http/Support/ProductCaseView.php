@@ -37,7 +37,7 @@ final readonly class ProductCaseView
             'letters' => LegalCorrespondence::query()->about($case)->with(LegalCorrespondenceView::RELATIONS)->withMax('events', 'acted_at')
                 ->orderByDesc('id')->get()
                 ->map(fn (LegalCorrespondence $letter): array => [
-                    ...Arr::only($this->letters->row($letter, $reader), ['id', 'direction', 'state', 'subject', 'subject_ar', 'authority', 'jurisdiction', 'withheld']),
+                    ...Arr::only($this->letters->row($letter, $reader), ['id', 'direction', 'state', 'subject', 'subject_ar', 'masked', 'authority', 'jurisdiction']),
                     'since' => CarbonImmutable::parse($letter->events_max_acted_at ?? $letter->created_at)->toIso8601String(),
                     'link' => RecordPage::of(RecordPage::about($letter), (int) $letter->legal_entity_id),
                 ])->all(),
