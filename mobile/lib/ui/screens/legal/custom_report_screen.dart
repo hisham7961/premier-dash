@@ -8,6 +8,7 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/file_needs.dart';
@@ -188,10 +189,26 @@ class _Rows extends StatelessWidget {
     final meta = mapOf(answer['meta']);
     final columns = rowsOf(mapOf(answer['data'])['columns']);
     final rows = listOf(mapOf(answer['data'])['rows']);
+    final behind = listOf(mapOf(answer['data'])['figures']);
     final total = (meta['total'] as num?)?.toInt() ?? rows.length;
     String said(String key, [Json? args]) => strings('legal.filing.reports.$key', args);
-    String cell(Object? row, int at) =>
-        _printed(formats, columns[at], listOf(row).elementAtOrNull(at), meta, report['grain']);
+
+    /// A cell is what the file says, and the figure behind it says whether it was measured.
+    Widget cell(int row, int at, TextStyle? style) {
+      final figure = Metric.from(listOf(behind.elementAtOrNull(row)).elementAtOrNull(at));
+      final value = figure.isAvailable ? figure.raw : listOf(rows[row]).elementAtOrNull(at);
+      final text = Text(_printed(formats, columns[at], value, meta, report['grain']), style: style);
+
+      return figure.isEstimate
+          ? Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [text, StatusChip(strings('metric.estimate'))],
+            )
+          : text;
+    }
+
     final figures = const {'money', 'percent', 'count', 'quantity', 'decimal'};
     // Without a split there is one row, and its first column is a figure like the others.
     final headed = columns.isNotEmpty && !figures.contains(columns.first['type']);
@@ -208,20 +225,21 @@ class _Rows extends StatelessWidget {
               'all': isolated(formats.count(total)),
             }),
           said('draft'),
+          for (final sentence in listOf(meta['notes'])) '$sentence',
         ].join(' '),
         rows: [
           if (rows.isEmpty) NothingYet(said('noRows')),
-          for (final row in rows.take(shown))
+          for (var row = 0; row < rows.length && row < shown; row++)
             PanelRow(
               children: [
-                if (headed)
-                  Text(cell(row, 0), style: theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
+                if (headed) cell(row, 0, theme.textTheme.titleMedium?.copyWith(fontSize: 15)),
                 for (var at = headed ? 1 : 0; at < columns.length; at++)
                   FigureRow(
                     start: Text('${columns[at]['label']}', style: theme.textTheme.bodySmall),
-                    end: Text(
-                      cell(row, at),
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                    end: cell(
+                      row,
+                      at,
+                      theme.textTheme.bodyMedium?.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

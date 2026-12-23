@@ -13,6 +13,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -36,10 +37,10 @@ final readonly class DraftEvidence
      * @param  array<string, mixed>  $declared  the version's `inputs`, as stored
      * @return array{0: array<string, mixed>, 1: list<string>} what it is told, and the inputs kept from this reader
      */
-    public function for(LegalEntity $entity, array $declared, CarbonImmutable $asOf): array
+    public function for(LegalEntity $entity, array $declared, CarbonImmutable $asOf, LegalRuleVersion $asking): array
     {
         $open = array_filter($declared, fn (mixed $input): bool => ! is_array($input) || $this->mayRead($input));
-        [$evidence, $gaps] = FactEvidence::gather($entity, $open, $asOf, derived: new DerivedFigures);
+        [$evidence, $gaps] = FactEvidence::gather($entity, $open, $asOf, derived: new DerivedFigures, place: $asking);
 
         return [$evidence, array_map(strval(...), [
             ...array_keys(array_diff_key($declared, $open)),

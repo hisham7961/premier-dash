@@ -13,11 +13,14 @@ import StatusChip from '../../../StatusChip.vue';
 import UiButton from '../../../UiButton.vue';
 import UiField from '../../../UiField.vue';
 import UiInput from '../../../UiInput.vue';
+import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useResource } from '../../../../composables/useResource.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { quoted, said, together } from '../../../../lib/compliance.js';
 import { formatDate } from '../../../../lib/format.js';
+import { inOneLine } from '../../../../lib/legalDuty.js';
+import { besideTheWords, daysCovered, howChecked } from '../../../../lib/legalSources.js';
 
 const props = defineProps({ entity: { type: Number, required: true } });
 
@@ -44,6 +47,10 @@ const where = (one) => together([
     one.section,
     one.version && t('legal.compliance.knowledge.version', { version: one.version }),
 ], locale.value);
+const when = (one) => inOneLine([
+    daysCovered(one.effective_from, one.effective_to, { t, locale: locale.value }),
+    one.published_on && t('legal.compliance.knowledge.published', { date: formatDate(one.published_on, locale.value) }),
+], locale.value);
 </script>
 
 <template>
@@ -62,10 +69,13 @@ const where = (one) => together([
       <PageSection v-if="found.law.length > 0" :title="t('legal.compliance.knowledge.law')">
         <ul class="found">
           <li v-for="one in found.law" :key="`${one.source_version_id}:${one.passage}`">
-            <p class="found__name"><bdi>{{ said(one, locale, 'source') }}</bdi> <StatusChip v-if="!one.in_force" tone="warning" :label="t('legal.compliance.knowledge.notInForce')" /></p>
+            <p class="found__name"><router-link :to="{ name: 'legal.source', params: { source: one.source_id } }"><bdi>{{ said(one, locale, 'source') }}</bdi></router-link> <StatusChip v-if="!one.in_force" tone="warning" :label="t('legal.compliance.knowledge.notInForce')" /></p>
             <blockquote class="found__passage" :lang="one.language" dir="auto">{{ one.passage }}</blockquote>
+            <p v-if="one.is_a_translation" class="quiet warn">{{ t('legal.compliance.knowledge.translation') }}</p>
             <p class="quiet">{{ where(one) }}</p>
-            <p v-if="one.is_a_translation && !one.checked_by_a_person" class="quiet warn">{{ t('legal.compliance.knowledge.translation') }}</p>
+            <p class="quiet">{{ isolateFigures(when(one)) }}</p>
+            <p class="quiet" :class="{ warn: !one.is_verified }">{{ isolateFigures(howChecked(one, { t, locale })) }}</p>
+            <p v-for="part in besideTheWords(one, { t, locale })" :key="part.key" class="quiet beside"><strong>{{ part.title }}</strong> <bdi>{{ part.words }}</bdi></p>
             <a v-if="one.url" :href="one.url" target="_blank" rel="noopener noreferrer" class="link" dir="ltr">{{ one.url }}</a>
           </li>
         </ul>
@@ -107,7 +117,11 @@ const where = (one) => together([
 .found p { margin: 0; }
 .found__name { font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .found__passage { max-width: 46rem; margin: 6px 0; padding-inline-start: 14px; border-inline-start: 2px solid var(--border-strong); font-size: 15px; line-height: 1.9; color: var(--text); }
-.quiet { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.found__name a { color: var(--brand-ink); text-decoration: none; }
+.found__name a:hover { text-decoration: underline; }
+.quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.beside strong { font-weight: 600; color: var(--text); }
+.beside strong::after { content: ':'; }
 .warn { color: var(--warning-text); }
 .link { font-size: 13px; color: var(--brand-ink); overflow-wrap: anywhere; }
 .unread { font-size: 13px; line-height: 1.8; color: var(--text-muted); }

@@ -8,6 +8,7 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import FinishWork from '../work/FinishWork.vue';
+import HandOn from '../work/HandOn.vue';
 import PageSection from '../../PageSection.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -80,7 +81,10 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
           <p v-if="task.target_misses_the_deadline" class="tasks__late">{{ t('legal.letter.tasks.late') }}</p>
           <p v-for="words in task.masked ? [] : [task.detail, task.blocked_reason, task.completion_note].filter(Boolean)" :key="words"><bdi>{{ words }}</bdi></p>
         </div>
-        <UiButton v-if="mayOblige && !task.masked && !task.is_settled" size="sm" variant="secondary" @click="finishing = task">{{ t('legal.letter.tasks.finish') }}</UiButton>
+        <div class="tasks__acts">
+          <HandOn :work="task.hand_on" :title="task.masked ? null : task.title" @done="answered()" />
+          <UiButton v-if="mayOblige && !task.masked && !task.is_settled" size="sm" variant="secondary" @click="finishing = task">{{ t('legal.letter.tasks.finish') }}</UiButton>
+        </div>
       </li>
     </ul>
   </PageSection>
@@ -110,6 +114,7 @@ const finish = async (body) => answered(await api.updateTask(finishing.value.id,
 .tasks__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .tasks__head h3 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .tasks__lines { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.tasks__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .tasks p { margin: 0; overflow-wrap: anywhere; }
 .tasks .tasks__late { color: var(--danger-text); }
 </style>

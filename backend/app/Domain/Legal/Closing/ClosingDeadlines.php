@@ -31,15 +31,19 @@ final class ClosingDeadlines
 
         $entities = LegalEntityCompany::query()
             ->where('link_state', '=', LegalEntityCompany::VERIFIED)
-            ->whereIn('company_id', $periods->pluck('company_id')->unique()->all())
+            ->whereIn('company_id', $periods->pluck('company_id')->filter()->unique()->all())
             ->pluck('legal_entity_id', 'company_id');
 
-        if ($entities->isEmpty()) {
+        // Of the entity itself where they are its own books, and of the one the company belongs to where not.
+        $whose = static fn (ClosingPeriod $period): int => (int) ($period->legal_entity_id ?? $entities->get($period->company_id));
+        $asked = $periods->map($whose)->filter()->unique()->values()->all();
+
+        if ($asked === []) {
             return [];
         }
 
         $duties = LegalObligation::query()
-            ->whereIn('legal_entity_id', $entities->unique()->all())
+            ->whereIn('legal_entity_id', $asked)
             ->whereNotIn('applicability', ['no', 'exempt'])
             ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)
             ->whereNotNull('due_on')
@@ -54,16 +58,16 @@ final class ClosingDeadlines
         $handedIn = LegalFiling::query()
             ->whereIn('legal_obligation_id', $duties->modelKeys())
             ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED])
-            ->get(['legal_obligation_id', 'company_id'])
-            ->mapWithKeys(static fn (LegalFiling $filing): array => [$filing->legal_obligation_id.':'.$filing->company_id => true]);
+            ->get(['legal_obligation_id', 'company_id', 'legal_entity_id'])
+            ->mapWithKeys(static fn (LegalFiling $filing): array => [$filing->legal_obligation_id.':'.$filing->book()->key() => true]);
 
         $next = [];
 
         foreach ($periods as $period) {
-            $duty = $duties->first(static fn (LegalObligation $duty): bool => (int) $duty->legal_entity_id === (int) $entities->get($period->company_id)
+            $duty = $duties->first(static fn (LegalObligation $duty): bool => (int) $duty->legal_entity_id === $whose($period)
                 && $duty->period_start->toDateString() <= $period->period_end->toDateString()
                 && $duty->period_end->toDateString() >= $period->period_start->toDateString()
-                && ! $handedIn->has($duty->id.':'.$period->company_id));
+                && ! $handedIn->has($duty->id.':'.$period->book()->key()));
 
             if ($duty !== null) {
                 $next[(int) $period->id] = [

@@ -23,6 +23,7 @@ import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import WorkRow from '../../components/legal/work/WorkRow.vue';
+import WorkTabs from '../../components/legal/work/WorkTabs.vue';
 import { legalWork as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { asWritten } from '../../lib/bilingual.js';
@@ -116,6 +117,8 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
 
 <template>
   <LegalPage :title="t('legal.inbox.title')" :subtitle="t('legal.inbox.subtitle')" :follows="['place']">
+    <WorkTabs />
+
     <LeadFigure v-if="answer && meta.counts.total > 0" :label="t('legal.inbox.waiting')" :metric="counted(meta.counts.total)" kind="count">
       <ul class="lines figures"><li v-for="line in [...lines, elsewhere].filter(Boolean)" :key="line">{{ line }}</li></ul>
     </LeadFigure>

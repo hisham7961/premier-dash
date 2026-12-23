@@ -204,10 +204,17 @@ final readonly class TaxBalances implements OutstandingTax
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
-        $told = $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0];
+        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0]['outstanding'];
+    }
 
-        // What is left of a figure this reader may not see is one they may not see either, and not one nobody knows.
-        return $told['due']->reason === Unavailable::NOT_PERMITTED ? $told['due'] : $told['outstanding'];
+    /**
+     * Whether something is known to be left of a tax. What is not known is not nothing, and is not this.
+     *
+     * @param  array<string, mixed>  $row  one of the balances above
+     */
+    public static function isOwed(array $row): bool
+    {
+        return $row['outstanding']->isAvailable() && $row['outstanding']->money()?->isPositive() === true;
     }
 
     /**

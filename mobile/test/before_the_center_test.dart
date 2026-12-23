@@ -45,8 +45,14 @@ const _rows = <String, (String?, String)>{
   'app.settings': (null, 'SettingsScreen'),
 };
 
-/// The tabs, which ask for no permission of their own: each says what its reader may not see.
-const _tabs = ['DashboardScreen', 'SalesScreen', 'FinanceScreen', 'InventoryScreen'];
+/// The tabs: the name of each, the permission that offers it, and what it opens. The first is the
+/// dashboard for whoever may read one, and for somebody else the page that is theirs.
+const _tabs = <(String?, String, String)>[
+  (null, 'nav.home', 'home'),
+  ('sales.view', 'nav.sales', 'SalesScreen'),
+  ('finance.view', 'nav.finance', 'FinanceScreen'),
+  ('inventory.view', 'nav.inventory', 'InventoryScreen'),
+];
 
 void main() {
   // Without the remarks, which stand between the parts of some rows.
@@ -66,10 +72,28 @@ void main() {
     }, _rows);
   });
 
-  test('the four tabs are the same, in the same order', () {
-    final pages = shell.substring(shell.indexOf('final pages = ['));
-    final tabs = RegExp(r'(\w+Screen)\(').allMatches(pages.substring(0, pages.indexOf('];')));
+  /// What stands between two pieces of the shell, both of which have to be there.
+  String between(String from, String to) {
+    final start = shell.indexOf(from);
+    expect(start, isNot(-1), reason: 'the shell has no "$from" any more');
+    final end = shell.indexOf(to, start);
+    expect(end, isNot(-1), reason: 'nothing ends "$from"');
 
-    expect([for (final tab in tabs) tab.group(1)], _tabs);
+    return shell.substring(start, end);
+  }
+
+  test('the four tabs are the same, for the same readers, in the same order', () {
+    final offered = RegExp(
+      r"if \((?:_allowed\('([\w.]+)'\)|_home\(\) case final Widget home)\)\s*\(\s*'([\w.]+)',\s*(\w+)",
+    ).allMatches(between('final tabs = <', '\n    ];'));
+
+    expect([for (final tab in offered) (tab.group(1), tab.group(2)!, tab.group(3)!)], _tabs);
+  });
+
+  test('the first tab is the dashboard, unless this reader may not read one', () {
+    final home = between('Widget? _home() {', '\n  }');
+
+    expect(home, contains("if (!_allowed('dashboard.view')) {"));
+    expect(home, endsWith('return DashboardScreen(auth: widget.auth, filters: widget.filters);'));
   });
 }

@@ -20,8 +20,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Whom an entity dealt with over a period: sales and payments by country, dealings with the owner's
- * other entities, and the records behind each line.
+ * Whom an entity dealt with over a period: sales by country, by state and by whether the customer is a
+ * business, payments by country, dealings with the owner's other entities, and the records behind each
+ * line.
  *
  * Where the entity's books lie in more than one Odoo account nothing is added across them, and
  * `company` asks for one company's.
@@ -66,6 +67,9 @@ final class LegalDealingController extends Controller
             'of' => ['required', 'string', 'in:'.implode(',', DealingLine::OF)],
             'side' => ['nullable', 'string', 'in:'.implode(',', DealingLine::SIDES), 'required_if:of,'.DealingFigure::FROM_PAYMENTS],
             'country' => ['sometimes', 'nullable', 'string', 'regex:/^([A-Z]{2}|'.DealingLine::NOWHERE.')$/'],
+            // In Odoo's words for it, as the line it was opened from gives them.
+            'state' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'customer' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', DealingFigure::CUSTOMERS)],
             'other' => ['nullable', 'integer', 'required_if:of,'.DealingFigure::FROM_OWN],
         ]);
 
@@ -79,7 +83,7 @@ final class LegalDealingController extends Controller
         }
 
         $found = $this->dealings->behind(
-            new DealingLine($data['of'], $data['side'] ?? null, $data['country'] ?? null, $other === null ? null : (int) $other->id),
+            new DealingLine($data['of'], $data['side'] ?? null, $data['country'] ?? null, $other === null ? null : (int) $other->id, $data['state'] ?? null, $data['customer'] ?? null),
             $entity, $asked, $from, $to, $request->user(), (int) ($data['per_page'] ?? ListQuery::DEFAULT_PER_PAGE),
         );
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\Restore\RestoredCopy;
+use App\Models\Approval;
+use App\Models\ApprovalEvent;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -127,6 +129,45 @@ final class EntityRestoreTest extends TestCase
         self::assertSame([], $this->rowsOf($this->lost->id)['what_if_scenarios'], 'somebody\'s own scenario goes with their account');
         self::assertStringContainsString('what_if_scenarios: left out, because a row of users it goes with is no longer here (1)', $said);
         self::assertNull(DB::table('legal_documents')->where('legal_entity_id', $this->lost->id)->value('recorded_by'));
+    }
+
+    /** A notice names the request it waits for and could not come back without it. Neither lets anybody do anything. */
+    #[Test]
+    public function an_open_request_comes_back_closed_and_brings_back_what_names_it(): void
+    {
+        $its = ['legal_entity_id' => $this->lost->id, 'created_at' => now(), 'updated_at' => now()];
+        $asked = fn (string $status, ?string $until = null): int => (int) DB::table('approvals')->insertGetId($its + [
+            'operation' => 'legal.scenario.approve', 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => str_repeat('b', 64), 'status' => $status, 'expires_at' => $until,
+        ] + ($status === 'approved' ? ['decided_by' => $this->owner->id, 'decided_at' => '2026-02-01', 'decision_note' => 'Agreed'] : []));
+        [$waiting, $signed, $agreed] = [$asked('pending'), $asked('approved'), $asked('approved', now()->addWeek()->toDateTimeString())];
+        $record = DB::table('compliance_records')->insertGetId($its + ['module_key' => 'privacy', 'kind' => 'incident', 'label' => 'A record']);
+
+        foreach ([$waiting, $signed] as $request) {
+            DB::table('compliance_notices')->insert($its + ['compliance_record_id' => $record, 'purpose' => 'authority_notice', 'language' => 'en', 'recipient' => 'An authority', 'body' => 'A draft', 'approval_id' => $request]);
+        }
+
+        $room = DB::table('legal_data_rooms')->insertGetId($its + ['name' => 'A room', 'recipient' => 'An auditor', 'purpose' => 'A review', 'opens_at' => now()->subDay(), 'closes_at' => now()->addMonth()]);
+        DB::table('legal_data_room_links')->insert($its + ['legal_data_room_id' => $room, 'holder' => 'Somebody', 'token_hash' => str_repeat('c', 64), 'expires_at' => now()->addWeek()]);
+        $this->takeACopy();
+        $this->lose($this->lost->id);
+
+        [$code, $said] = $this->restoreEntity($this->lost->id, ['--write' => true, '--by' => $this->owner->email]);
+
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('approvals: a request nobody had answered comes back withdrawn (1)', $said);
+        self::assertSame([$waiting, $signed], DB::table('compliance_notices')->where('legal_entity_id', $this->lost->id)->orderBy('approval_id')->pluck('approval_id')->all());
+
+        $request = Approval::query()->withoutGlobalScopes()->with('events')->findOrFail($waiting);
+        self::assertSame([Approval::WITHDRAWN, [ApprovalEvent::WITHDRAWN]], [$request->status, $request->events->pluck('action')->all()]);
+
+        foreach ([$signed, $agreed] as $given) {
+            $given = Approval::query()->withoutGlobalScopes()->findOrFail($given);
+            // Who signed and when is part of what they signed. Nothing more is done on it.
+            self::assertSame([true, $this->owner->id, '2026-02-01', 'Agreed'], [$given->isApproved(), (int) $given->decided_by, $given->decided_at?->toDateString(), $given->decision_note]);
+            self::assertFalse($given->isUsable());
+        }
+
+        self::assertNotNull(DB::table('legal_data_room_links')->where('legal_data_room_id', $room)->sole()->revoked_at, 'a link somebody still holds would open the room again');
     }
 
     #[Test]

@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  * it is answered. If none did and the window has passed, one second-level notice goes to the people
  * who can act on the matter. Its key is the first one with a suffix, so the same unique index that
  * stops a notice being repeated stops the escalation being repeated too, and there is no third
- * level to climb to.
+ * level to climb to. What stays open after that is asked about again, under a notice of its own that
+ * climbs like the first.
  */
 final class NoticeEscalation
 {
@@ -111,6 +112,11 @@ final class NoticeEscalation
 
     private function secondLevel(Notification $notice, int $hours): Candidate
     {
+        // Somebody may well have taken an earlier question on. What nobody did is answer this one.
+        [$said, $saidAr] = (bool) ($notice->data['asked_again'] ?? false)
+            ? ['Asked again %d hours ago and not answered. %s', 'سُئل عنه مجددًا قبل %d ساعة ولم يُجب أحد. %s']
+            : ['Raised %d hours ago and not taken on by anyone. %s', 'أُرسل قبل %d ساعة ولم يتولَّه أحد. %s'];
+
         return new Candidate(
             type: (string) $notice->type,
             companyId: $notice->company_id === null ? null : (int) $notice->company_id,
@@ -118,9 +124,9 @@ final class NoticeEscalation
             severity: 'danger',
             title: 'Nobody has answered: '.$notice->title,
             titleAr: 'لم يستجب أحد: '.($notice->title_ar ?? $notice->title),
-            body: trim(sprintf('Raised %d hours ago and not taken on by anyone. %s', $hours, (string) $notice->body)),
-            bodyAr: trim(sprintf('أُرسل قبل %d ساعة ولم يتولَّه أحد. %s', $hours, (string) ($notice->body_ar ?? $notice->body))),
-            data: ['escalated_from' => (int) $notice->id] + (array) $notice->data,
+            body: trim(sprintf($said, $hours, (string) $notice->body)),
+            bodyAr: trim(sprintf($saidAr, $hours, (string) ($notice->body_ar ?? $notice->body))),
+            data: ['escalated_from' => (int) $notice->id] + array_diff_key((array) $notice->data, ['asked_first' => true]),
             deepLink: $notice->deep_link,
             ageExempt: true,
             announceOnFirstRun: true,

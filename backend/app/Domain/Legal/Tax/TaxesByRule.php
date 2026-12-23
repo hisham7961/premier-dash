@@ -45,7 +45,7 @@ final readonly class TaxesByRule
         // lines at all, and a sum over none of them would be nought.
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity);
 
         if ($refused !== null) {
             return $refused;

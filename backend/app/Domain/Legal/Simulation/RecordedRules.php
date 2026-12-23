@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Rules\RuleName;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 

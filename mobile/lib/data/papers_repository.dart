@@ -72,6 +72,14 @@ class PapersRepository {
   Future<List<Json>> linkTargets(String kind) async =>
       rowsOf((await _api.get('$_documents/link-targets', query: {'kind': kind}))['data']);
 
+  /// The words of a paper as they were read last, to choose from what a copy is to be without. The
+  /// whole answer: beside them it says what stands in the way of a copy.
+  Future<Json> words(int id) => _api.get('$_documents/$id/words');
+
+  /// The copy, which is a paper of its own.
+  Future<Json> makeCopy(int id, Json body) =>
+      _record(_api.post('$_documents/$id/redacted-copies', body: body));
+
   String documentFile(int id) => '$_documents/$id/download';
 
   // ─── Letters ───

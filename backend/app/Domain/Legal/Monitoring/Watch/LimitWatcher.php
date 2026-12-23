@@ -42,10 +42,14 @@ final class LimitWatcher implements Watcher
         $near = [];
 
         foreach ($position['thresholds'] as $limit) {
+            if ($limit['crossed'] === null) {
+                $seen->couldNotLook(self::UNDECIDED);
+            }
+
+            // What is certain can be near a limit while nobody knows whether the rest passed it.
             match (true) {
-                $limit['crossed'] === null => $seen->couldNotLook(self::UNDECIDED),
-                $limit['crossed'] => $passed[] = (int) $limit['rule_version_id'],
-                self::isNear($limit) => $near[] = (int) $limit['rule_version_id'],
+                $limit['crossed'] === true => $passed[] = (int) $limit['rule_version_id'],
+                ($limit['crossed'] === false || $limit['at_least']) && self::isNear($limit) => $near[] = (int) $limit['rule_version_id'],
                 default => null,
             };
         }
@@ -76,7 +80,10 @@ final class LimitWatcher implements Watcher
             return false;
         }
 
-        return BigDecimal::of($figure->decimal())->multipliedBy(100)->isGreaterThanOrEqualTo(
+        // Below the limit even with what nobody can place, which is then what it has to be near with.
+        $stands = $limit['crossed'] === false ? $limit['up_to'] ?? $figure->decimal() : $figure->decimal();
+
+        return BigDecimal::of($stands)->multipliedBy(100)->isGreaterThanOrEqualTo(
             BigDecimal::of((string) $limit['amount'])->multipliedBy((int) config('premier.legal.monitoring.near_a_limit_percent', 80)),
         );
     }

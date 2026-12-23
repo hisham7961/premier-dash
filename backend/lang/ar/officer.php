@@ -179,6 +179,8 @@ return [
         'the_person_may_not_read_legal_work' => 'لا يستطيع هذا الشخص فتح السجلات القانونية.',
         'the_person_does_not_reach_this_entity' => 'لم يُمنح هذا الشخص هذا الكيان.',
         'the_person_does_not_reach_this_company' => 'لم يُمنح هذا الشخص الشركة المعنية.',
+        'the_person_is_from_outside' => 'هذا الشخص مستشار خارجي، وما يقترحه المسؤول القانوني يبقى مع أهل الشركة.',
+        'dates_are_ordered' => 'لا يسبق الموعد القانوني يوم اكتشاف المخاطرة.',
 
         'whoever_allowed_it_is_gone' => 'من أذن له لم يعد لديه حساب فعّال.',
         'entity_out_of_their_reach' => 'من أذن له لم يعد يصل إلى هذا الكيان.',

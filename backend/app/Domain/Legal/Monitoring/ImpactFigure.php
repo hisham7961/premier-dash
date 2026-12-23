@@ -523,7 +523,7 @@ final readonly class ImpactFigure
             return false;
         }
 
-        return (new DraftEvidence($reader))->for($entity, (array) $change->now->inputs, $today)[1] !== [];
+        return (new DraftEvidence($reader))->for($entity, (array) $change->now->inputs, $today, $change->now)[1] !== [];
     }
 
     /**

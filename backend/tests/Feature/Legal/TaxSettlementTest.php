@@ -372,7 +372,8 @@ final class TaxSettlementTest extends TestCase
         // balance beside the payment it could be worked out, so neither is given.
         $row = $this->balance();
         self::assertSame(['35.000', null, null], [$row['paid']['value'], $row['due']['value'], $row['outstanding']['value']]);
-        self::assertSame(Unavailable::NOT_PERMITTED, $row['due']['reason']);
+        // What is left of it is not theirs to read either, which is not the same as nobody knowing it.
+        self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$row['due']['reason'], $row['outstanding']['reason']]);
     }
 
     #[Test]

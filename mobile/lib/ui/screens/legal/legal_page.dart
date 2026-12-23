@@ -66,6 +66,7 @@ class LegalPage extends StatefulWidget {
     this.now,
     this.actions = const [],
     this.floatingAction,
+    this.foot,
     this.stillTakes = StillTakes.nothing,
   });
 
@@ -96,6 +97,9 @@ class LegalPage extends StatefulWidget {
 
   final List<Widget> actions;
   final Widget? floatingAction;
+
+  /// What stays in reach under the page while it is read: changes nobody has saved yet, for instance.
+  final Widget? foot;
 
   /// What can still be written here while this register is turned off. Only the tax registers are
   /// read while they are off, and the page says that this one is.
@@ -209,6 +213,7 @@ class _LegalPageState extends State<LegalPage> {
       ],
     ),
     floatingActionButton: _isOpen && !_rests ? widget.floatingAction : null,
+    bottomNavigationBar: _isOpen ? widget.foot : null,
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

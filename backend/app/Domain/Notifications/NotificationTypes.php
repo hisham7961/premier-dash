@@ -75,6 +75,12 @@ final class NotificationTypes
     /** An adviser from outside asked the business for something, or has an answer waiting. */
     public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
 
+    /** Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. */
+    public const LEGAL_WORK_GIVEN = 'legal_work_given';
+
+    /** A product seriously harmed somebody, or product is being taken back from the market. */
+    public const LEGAL_PRODUCT_CASE = 'legal_product_case';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -84,8 +90,36 @@ final class NotificationTypes
 
     public const SECURITY_EVENT = 'security_event';
 
+    /** The malware scan found something in a file, or stopped answering. */
+    public const MALWARE_SCAN = 'malware_scan';
+
     /** Somebody is being let back into their account: opened, used, over. */
     public const ACCOUNT_RECOVERY = 'account_recovery';
+
+    /**
+     * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
+     *
+     * They wait while the books of the companies they are about are being read for the first time. One
+     * whose dataset Odoo never gave goes on waiting for that dataset alone. Those without a dataset are
+     * worked out of the figures, and each figure says by itself what was never read.
+     *
+     * Every other alert rests on what people recorded, on the law or on this platform, or looks at the
+     * books and says what it could not look at. None of those waits.
+     *
+     * @var array<string, list<string>>
+     */
+    public const READ_FROM_ODOO = [
+        self::LARGE_ORDER => ['sales_orders'],
+        self::LARGE_PAYMENT => ['payments'],
+        self::OVERDUE_INVOICE => ['invoices'],
+        self::LOW_STOCK => ['products', 'locations', 'quants'],
+        self::EXPIRING_STOCK => ['products', 'locations', 'lots', 'quants'],
+        self::TARGET_REACHED => [],
+        self::TARGET_AT_RISK => [],
+        self::BUDGET_OVERSPENT => [],
+        self::DAILY_SUMMARY => [],
+        self::EXECUTIVE_BRIEF => [],
+    ];
 
     /**
      * `escalates_to` is the permission a person needs to be told the second time, when nobody
@@ -405,6 +439,39 @@ final class NotificationTypes
                 'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
                 'about' => 'legal_entity',
             ],
+            self::LEGAL_WORK_GIVEN => [
+                'name' => 'Work given to you',
+                'name_ar' => 'عمل أُسند إليك',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'You were given a duty, a task, a risk or a case, or were asked to step in on a duty.',
+                'description_ar' => 'أُسند إليك التزام أو مهمة أو مخاطرة أو قضية، أو طُلب منك التدخل في التزام.',
+
+                // True of the person it was given to and, when they do not answer, of those who give it out.
+                'push_body' => 'Work was given out and waits to be taken on.',
+                'push_body_ar' => 'أُسند عمل وينتظر من يتولاه.',
+                // Not said to be about one legal entity: work on a company's books or on an official text is about none.
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            ],
+            self::LEGAL_PRODUCT_CASE => [
+                'name' => 'Serious harm or a recall',
+                'name_ar' => 'ضرر خطير أو استرداد منتج',
+                // Whoever answers for the duties of the company, because a law can give days from it.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                // Some laws count it in hours.
+                'urgent' => true,
+                'thresholds' => [],
+                'description' => 'A report that a product seriously harmed somebody was recorded, or a recall was opened. It is sent at once, at any hour.',
+                'description_ar' => 'سُجّل بلاغ بأن منتجًا ألحق بأحد ضررًا خطيرًا، أو فُتحت حالة استرداد. يُرسل فورًا وفي أي ساعة.',
+
+                // Which product, how serious and who was hurt are read on the page.
+                'push_body' => 'Something about a product needs you now.',
+                'push_body_ar' => 'أمر يتعلق بأحد المنتجات يحتاج إليك الآن.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
             self::LEGAL_WORK_HEALTH => [
                 'name' => 'Legal work in trouble',
                 'name_ar' => 'تعثّر في الأعمال القانونية',
@@ -448,6 +515,17 @@ final class NotificationTypes
                 'description_ar' => 'دخول من جهاز جديد، أو حساب مقفل، أو تغيير في من يرى ماذا.',
                 'push_body' => 'Something changed in account security.',
                 'push_body_ar' => 'حدث تغيير يخص أمان الحسابات.',
+            ],
+            self::MALWARE_SCAN => [
+                'name' => 'Malware scan',
+                'name_ar' => 'فحص البرمجيات الخبيثة',
+                'permission' => Permissions::ADMIN_DECIDE_FILES,
+                'configurable' => false,
+                'thresholds' => [],
+                'description' => 'Something was found in an uploaded file, or the scanner stopped answering, so that new files cannot be opened.',
+                'description_ar' => 'عُثر على شيء في ملف مرفوع، أو توقّف الفاحص عن الاستجابة فلا يمكن فتح الملفات الجديدة.',
+                'push_body' => 'The malware scan needs somebody to look at it.',
+                'push_body_ar' => 'فحص البرمجيات الخبيثة يحتاج إلى من ينظر فيه.',
             ],
             self::ACCOUNT_RECOVERY => [
                 'name' => 'Account recovery',

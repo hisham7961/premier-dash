@@ -117,6 +117,7 @@ Future<LegalScreen> _list(
     },
     '/legal/changes/forthcoming': _nothing,
     '/legal/sources/requests': _nothing,
+    '/legal/sources/uncompared': _nothing,
     '/legal/rules/conflicts': _nothing,
     '/legal/restatements': _nothing,
     '/legal/sources/coverage': {
@@ -773,6 +774,7 @@ void main() {
         '/legal/sources/coverage': {
           'data': [placeOnRecord()],
         },
+        '/legal/authorities': _nothing,
         'PATCH $_source': {
           'data': sourceRow(),
           'meta': {'note': 'Its address moved, so reading it has to be allowed again.'},

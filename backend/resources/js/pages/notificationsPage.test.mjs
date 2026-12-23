@@ -109,7 +109,7 @@ test('a matter that waits for somebody is taken on for everybody, and then says 
         'POST /notifications/7/acknowledge': () => { taken = true; return { data: { id: 7 } }; },
     }, {
         look: async (page) => {
-            assert.match(page.text(), /It was raised to you because nobody had taken it on\./);
+            assert.match(page.text(), /It was raised to you because nobody had answered\./);
             await page.click('Take it on: A date comes closer');
             assert.match(page.text(), /Example manager took it on, Dec 22, 2026/);
             assert.doesNotMatch(page.text(), /Take it on/);
@@ -196,7 +196,7 @@ test('in Arabic the notices and the alerts are Arabic, with Western digits', asy
     const list = await read(answers, { locale: 'ar', look: (page) => assert.deepEqual(page.driftingFigures(), []) });
     const rules = await read(answers, { locale: 'ar', look: async (page) => { await page.click('قواعد التنبيه'); assert.deepEqual(page.driftingFigures(), []); } });
 
-    assert.match(list, /موعد يقترب\s*غير مقروء\nالمتبقي 7 أيام\.\nرُفع إليك لأن أحدًا لم يتولَّه\.\nتولَّ الأمر/);
+    assert.match(list, /موعد يقترب\s*غير مقروء\nالمتبقي 7 أيام\.\nرُفع إليك لأن أحدًا لم يُجب\.\nتولَّ الأمر/);
     assert.match(rules, /مفعّلة دائمًا\nلا يمكن إيقاف هذه التنبيهات لأنها تخص المنصة نفسها\.\nطلب كبير مؤكد\nطلب بيع يتجاوز المبلغ الذي تحدده\./);
     assert.match(rules, /البريد الإلكتروني\nلا توجد خدمة بريد موصولة\./);
     for (const text of [list, rules]) {

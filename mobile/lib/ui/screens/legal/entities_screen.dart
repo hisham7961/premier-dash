@@ -317,12 +317,18 @@ class _Overview extends StatelessWidget {
     final toConfirm = ((position['companies_to_confirm'] as num?) ?? 0).toInt();
     final waiting = toConfirm == 0 ? null : strings.plural('legal.twin.toConfirm', toConfirm);
     String? span(Json said) => formats.range('${said['from']}', '${said['to']}');
+    // A company that is not on Odoo is read from the entries of its own books.
+    final read = mapOf(position['books']);
+    final fromOwn = read['read_from'] == 'own_entries';
+    final saidOfBooks = (strings.isArabic ? read['said_ar'] : null) ?? read['said'];
 
     return [
-      if (((position['companies_counted'] as num?) ?? 0) > 0)
+      if (fromOwn || ((position['companies_counted'] as num?) ?? 0) > 0)
         FigureStrip(
-          title: strings('legal.twin.books'),
-          subtitle: waiting,
+          title: strings(fromOwn ? 'legal.twin.booksOwn' : 'legal.twin.books'),
+          subtitle: waiting == null && saidOfBooks == null
+              ? null
+              : [?waiting, ?saidOfBooks].join(' '),
           figures: [
             for (final figure in rowsOf(position['figures']))
               Figure(

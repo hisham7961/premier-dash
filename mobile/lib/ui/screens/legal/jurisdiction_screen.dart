@@ -7,6 +7,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
+import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -30,6 +32,7 @@ import 'legal_page.dart';
 import 'market_pieces.dart' show NothingYet, inTurn;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show bothOf;
+import 'source_pieces.dart';
 import 'source_screen.dart';
 
 class JurisdictionScreen extends StatelessWidget {
@@ -93,6 +96,31 @@ class _Gone extends StatelessWidget {
   }
 }
 
+/// Who switched a place off and when, why, and which place it was where this one only lies in it. One
+/// that was off before anybody had to say why has neither. Nothing for a place that is in use.
+List<String> howSwitchedOff(Strings strings, Formats formats, Json? off) {
+  if (off == null) return const [];
+
+  String w(String key, [Map<String, Object> slots = const {}]) =>
+      strings('legal.place.off.$key', slots);
+  final around = mapOrNull(off['with']);
+  final at = off['at'] as String?;
+  final by = off['by'] as String?;
+  final because = off['because'] as String?;
+
+  return [
+    if (around != null) w('with', {'place': named(nameOf(strings, around))}),
+    if (at == null)
+      w('unsaid')
+    else if (by == null)
+      w('on', {'date': isolated(formats.date(at))})
+    else
+      w('by', {'name': named(by), 'date': isolated(formats.date(at))}),
+    if (because != null) isolated(because),
+    w('means'),
+  ];
+}
+
 class _Place extends StatelessWidget {
   const _Place({required this.desk, required this.place, required this.law, required this.day});
 
@@ -123,6 +151,7 @@ class _Place extends StatelessWidget {
         if (!isBegun(subject)) saidOf(strings, subject['name']),
     ];
     final preparing = (summary['in_preparation'] as num?)?.toInt() ?? 0;
+    final off = howSwitchedOff(strings, formatsOf(context), mapOrNull(place['switched_off']));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,6 +166,8 @@ class _Place extends StatelessWidget {
             ]),
           ],
         ),
+        if (off.isNotEmpty)
+          NoteBox(tone: Urgency.warning, title: strings('legal.place.off.is'), lines: off),
         LeadFigure(
           label: strings('legal.place.withRules'),
           metric: counted(summary['in_force']),
@@ -206,6 +237,7 @@ class _Place extends StatelessWidget {
                   ('code', place['code']),
                   ('currency', place['currency_code']),
                   ('timezone', place['timezone']),
+                  ('yearOpens', _yearOpens(context)),
                   ('notes', place['notes']),
                 ])
                   Fact(
@@ -237,6 +269,7 @@ class _Place extends StatelessWidget {
                   view.setView(place: idOf(place['id']), activity: view.activity, asOf: view.asOf);
                   openPage<void>(context, module.screen(desk.auth, desk.filters));
                 }),
+              if (desk.keepsSources) _keeping(context, strings),
             ],
           ),
         ),
@@ -246,6 +279,94 @@ class _Place extends StatelessWidget {
           strings('legal.place.howRead'),
         ], title: strings('legal.place.howItWorks')),
       ],
+    );
+  }
+
+  static const _yearParts = ['fiscal_year_start_month', 'fiscal_year_start_day'];
+
+  /// The day its tax year opens, as "6 Apr", or null where nobody has recorded it.
+  String? _yearOpens(BuildContext context) {
+    final month = place['fiscal_year_start_month'];
+    final day = place['fiscal_year_start_day'];
+    if (month == null || day == null) return null;
+
+    return formatsOf(context)
+        .dateShort('2001-${'$month'.padLeft(2, '0')}-${'$day'.padLeft(2, '0')}');
+  }
+
+  /// What somebody who keeps the places changes here.
+  Widget _keeping(BuildContext context, Strings strings) {
+    final places = PlacesRepository(desk.auth.api);
+    final id = idOf(place['id']);
+    final name = {'name': named(nameOf(strings, place))};
+    String w(String key, [Map<String, Object> slots = const {}]) =>
+        strings('legal.place.$key', slots);
+
+    return ActRow(
+      [
+        RecordAct.asking(w('yearOpens'), () {
+          final held = {for (final part in _yearParts) part: place[part]?.toString()};
+
+          return FormSheet(
+            title: w('yearOpens'),
+            body: w('yearHint'),
+            action: strings('app.save'),
+            held: held,
+            asks: (_) => [
+              FormAsk.choice(_yearParts.first, w('yearMonth'), [
+                for (var month = 1; month <= 12; month++)
+                  ('$month', formatsOf(context).monthName(month), null),
+              ]),
+              FormAsk.words(_yearParts.last, w('yearDay'), number: true),
+            ],
+            send: (answers) => places
+                .correct(id, {
+                  for (final MapEntry(:key, :value) in filledIn(_yearParts, answers, held).entries)
+                    key: value == null ? null : plainNumber(value),
+                })
+                .then((_) => strings('app.saved')),
+          );
+        }, quiet: true),
+        if (place['is_active'] == false)
+          RecordAct.asking(
+            w('on.act'),
+            () => FormSheet(
+              title: w('on.of', name),
+              body: w('on.body'),
+              action: w('on.act'),
+              send: (_) async {
+                final meta = mapOf((await places.correct(id, {'is_active': true}))['meta']);
+                final asked = (meta['entities_asked_again'] as num?)?.toInt() ?? 0;
+
+                return asked > 0 ? strings.plural('legal.place.on.asked', asked) : w('on.nobody');
+              },
+            ),
+          )
+        else
+          RecordAct.asking(
+            w('off.act'),
+            () => FormSheet(
+              title: w('off.of', name),
+              body: w('off.body'),
+              action: w('off.act'),
+              danger: true,
+              asks: (_) => [
+                FormAsk.words('switched_off_because', w('off.why'), required: true, lines: 3),
+              ],
+              send: (answers) => places
+                  .correct(id, {
+                    'is_active': false,
+                    'switched_off_because': '${answers['switched_off_because']}'.trim(),
+                  })
+                  .then((_) => true),
+            ),
+            quiet: true,
+          ),
+      ],
+      done: (answer) async {
+        if (answer is String) sayDone(context, answer);
+        if (context.mounted) await SectionedPage.refresh(context);
+      },
     );
   }
 
@@ -320,10 +441,8 @@ class _Place extends StatelessWidget {
           where.isEmpty
               ? strings('legal.place.namedIn', {'text': named(name)})
               : strings('legal.place.namedAt', {'text': named(name), 'where': named(where)}),
-          onTap: () => openPage<void>(
-            context,
-            SourceScreen(desk: desk, id: idOf(text['source_version_id'])),
-          ),
+          onTap: () =>
+              openPage<void>(context, SourceScreen(desk: desk, id: idOf(text['source_id']))),
         ),
       if (standing['code'] != 'named_in_an_accepted_text')
         if (saidOf(strings, standing) case final words?)

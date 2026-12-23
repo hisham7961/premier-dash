@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Models\Scopes\TaskScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -80,6 +81,12 @@ class Task extends Model
     /** One thing somebody has to do about a recalled product. As plural, and as named, as the above. */
     public const RECALL_ACTION = 'recall_action';
 
+    /** Something to do about a report that a product harmed somebody. As plural, and as named. */
+    public const REPORT_ACTION = 'report_action';
+
+    /** Something a product's papers ask for in one market: a registration to renew, a label to put right. */
+    public const PRODUCT_FILE_ACTION = 'product_file_action';
+
     /** Something to do about an authority's letter: find a paper, write the answer, attend. */
     public const CORRESPONDENCE_ACTION = 'correspondence_action';
 
@@ -99,7 +106,10 @@ class Task extends Model
     public const ADVISER_REQUEST = 'adviser_request';
 
     /** The kinds a subject may hold more than one live task of. */
-    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
+    public const PLURAL_KINDS = [
+        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
+        self::REPORT_ACTION, self::PRODUCT_FILE_ACTION,
+    ];
 
     /**
      * The kinds whose words may name the people a record is about.
@@ -107,13 +117,18 @@ class Task extends Model
      * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
      * the record they belong to masks them.
      */
-    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST];
+    public const NAMES_PARTIES = [
+        self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST,
+        self::REPORT_ACTION,
+    ];
 
     /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
     public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::RULE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
 
     /** The kinds the database refuses to leave unassigned. */
-    public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
+    public const MUST_BE_ASSIGNED = [
+        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::REPORT_ACTION, self::PRODUCT_FILE_ACTION,
+    ];
 
     /** Somebody asked for what an audit found to be put right in the source system. */
     public const AUDIT_REMEDIATION = 'audit_remediation';
@@ -140,6 +155,7 @@ class Task extends Model
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
         self::LIFECYCLE_STAGE, self::OUTWARD_ANSWER, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
+        self::REPORT_ACTION, self::PRODUCT_FILE_ACTION,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -277,7 +293,11 @@ class Task extends Model
         }
 
         if ($subject instanceof ComplianceRecord) {
-            return $subject->deadlines()->dated()->orderBy('due_on')->first()?->due_on?->toDateString();
+            $dated = $subject->relationLoaded('deadlines')
+                ? $subject->deadlines->where('state', RecordVocabulary::CLOCK_DATED)
+                : $subject->deadlines()->dated()->get();
+
+            return $dated->sortBy('due_on')->first()?->due_on?->toDateString();
         }
 
         if ($subject instanceof LegalCorrespondence) {
@@ -381,6 +401,8 @@ class Task extends Model
             LegalSourceChange::class => ['source'],
             LegalSourceVersion::class => ['source'],
             LegalObligation::class => ['rule'],
+            // A list asks each of them for its day.
+            ComplianceRecord::class => ['deadlines'],
             LegalAdviceReview::class => ['engagement'],
             LegalAdviceRequest::class => ['engagement'],
         ])]);

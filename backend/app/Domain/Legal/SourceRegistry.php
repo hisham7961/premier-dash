@@ -137,9 +137,19 @@ final class SourceRegistry
             $problems[] = 'unknown:jurisdiction';
         }
 
-        if (array_key_exists('authority_id', $attributes) && $attributes['authority_id'] !== null
-            && LegalAuthority::query()->whereKey($attributes['authority_id'])->doesntExist()) {
-            $problems[] = 'unknown:authority';
+        // Asked only where one of the two changes, so that nothing else about a source is held up by it.
+        if (array_intersect(['authority_id', 'country_code'], array_keys($attributes)) !== []) {
+            $id = array_key_exists('authority_id', $attributes) ? $attributes['authority_id'] : $existing?->authority_id;
+            $where = $id === null ? null : LegalAuthority::query()->with('jurisdiction')->find($id)?->jurisdiction;
+
+            $problems = [...$problems, ...match (true) {
+                $id === null => [],
+                $where === null => ['unknown:authority'],
+                // A bloc's own authority writes for every country in it, wherever it sits.
+                $where->level === JurisdictionRegistry::BLOC,
+                mb_strtoupper(trim($country)) === $where->country_code => [],
+                default => ['authority_of_another_place'],
+            }];
         }
 
         return $problems;
@@ -437,13 +447,19 @@ final class SourceRegistry
             $problems[] = 'text_not_permitted_for_this_source';
         }
 
+        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
+
+        // The whole of it in other words is a copy as well.
+        if ($translation !== '' && $text === '' && ! $source->text_is_permitted) {
+            $problems[] = 'text_not_permitted_for_this_source';
+        }
+
         $language = (string) ($attributes['original_language'] ?? $source->original_language);
 
         if (preg_match('/^[A-Za-z]{2}$/', trim($language)) !== 1) {
             $problems[] = 'not_a_language_code:original_language';
         }
 
-        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
         $translationLanguage = isset($attributes['translation_language'])
             ? trim((string) $attributes['translation_language'])
             : '';

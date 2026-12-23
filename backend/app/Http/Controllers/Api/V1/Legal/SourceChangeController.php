@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Monitoring\ChangeImpact;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
@@ -17,6 +18,7 @@ use App\Domain\Legal\Monitoring\RunView;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Worded;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
@@ -178,14 +180,27 @@ final class SourceChangeController extends Controller
                         static fn (array $why): array => Worded::of('impact', (string) $why['code']) + ['found' => array_diff_key($why, ['code' => true])],
                         $row->reasons,
                     ),
-                    'activities' => $row->activities,
+                    'activities' => array_map(self::activity(...), $row->activities),
                     'rule_version_ids' => $row->rule_version_ids,
                     'assessed_at' => $row->assessed_at->toIso8601String(),
                 ])->all(),
-                'activities' => $rows->flatMap(static fn (LegalChangeImpact $row): array => $row->activities)->unique()->sort()->values()->all(),
+                'activities' => $rows->flatMap(static fn (LegalChangeImpact $row): array => $row->activities)->unique()->sort()->values()->map(self::activity(...))->all(),
                 'figure' => $priced,
             ],
         ]);
+    }
+
+    /**
+     * What a company does, by name. A rule may also name one by an authority's own number, and that is
+     * then all there is to call it by.
+     *
+     * @return array{code: string, name: string, name_ar: string}
+     */
+    private static function activity(string $code): array
+    {
+        $known = ActivityRegistry::get($code);
+
+        return ['code' => $code, 'name' => $known?->label ?? $code, 'name_ar' => $known?->labelAr ?? $code];
     }
 
     /** Write the new text down as a version of its source. It is a draft until it is accepted. */
@@ -322,6 +337,8 @@ final class SourceChangeController extends Controller
         $mayDecide = $user instanceof User && $user->hasPermission(Permissions::LEGAL_APPROVE_RULES);
 
         return ChangeView::whole($change) + [
+            // Who was given the reading of it, and what giving it to somebody else takes.
+            'work' => $user instanceof User ? WorkAbout::of($change, $user) : [],
             // The passes over this reader's entities that followed, and which records each one moved.
             'looked_at_again' => LegalMonitoringRun::query()
                 ->where('legal_source_change_id', $change->id)

@@ -9,6 +9,7 @@ import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
+import ListNotes from '../components/legal/ListNotes.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -77,6 +78,9 @@ const sourceFacts = computed(() => {
 });
 const items = computed(() => (order.value?.items ?? []).filter((item) => !item.is_note));
 
+/* What is not known about the lines, which the server words. A down payment is marked on its own line. */
+const remarks = computed(() => (order.value?.items_remarks ?? []).map((remark) => remark[locale.value] ?? remark.en));
+
 /*
  * Why there are no lines, which is not always the same reason.
  *
@@ -144,6 +148,10 @@ onMounted(load);
                     :rows="items"
                     :empty-text="t('table.noResults')"
                 >
+                    <template #cell-description="{ row }">
+                        <bdi>{{ row.description ?? '\u2014' }}</bdi>
+                        <span v-if="row.counts_as === 'down_payment'" class="line__counts">{{ t('orders.countsAs.down_payment') }}</span>
+                    </template>
                     <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
                     <template #cell-unit_price="{ row }">
                         <MoneyText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
@@ -159,6 +167,7 @@ onMounted(load);
                     :retryable="false"
                 />
                 <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
+                <div v-if="remarks.length" class="remarks"><ListNotes :notes="remarks" /></div>
             </UiCard>
         </template>
     </PageBody>
@@ -182,4 +191,12 @@ onMounted(load);
     font-size: 15px;
 }
 .facts__strong { font-weight: 700; }
+.line__counts {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.remarks { padding: 0 16px 16px; }
 </style>

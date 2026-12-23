@@ -140,7 +140,7 @@ final class TaxPosition
         // an estimate simply larger than the law asks for, with every rule version cited correctly
         // underneath it.
         [$tax, $rates] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $book === null ? $entity : null);
 
         // A tax is worked out in the currency its law names, and what the books recorded of it is
         // restated in the same one: two figures in two currencies cannot be set against each other. A
@@ -318,7 +318,7 @@ final class TaxPosition
 
         // In the currency the books are kept in: what a law asks tax to be worked out in is a matter
         // for the rates, and this reads none.
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity);
         $in = $currency === null ? null : TaxCurrency::ofTheBooks($currency, $to);
 
         [$collected] = $this->posted($companies, $from, $to, true, $in, $refused);

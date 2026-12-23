@@ -30,6 +30,7 @@ import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'officer_pieces.dart';
 import 'paper_pieces.dart';
+import 'work_pieces.dart';
 
 /// Today where the business is, as a calendar counts it.
 DateTime get _today {
@@ -234,6 +235,7 @@ class _Outside extends StatelessWidget {
     Json row, {
     required List<String?> about,
     Widget? chip,
+    Json? work,
     List<RecordAct?> acts = const [],
   }) {
     final text = Theme.of(context).textTheme;
@@ -245,6 +247,7 @@ class _Outside extends StatelessWidget {
           end: chip ?? const SizedBox.shrink(),
         ),
         for (final line in about.nonNulls) ProseText(line, style: text.bodyMedium),
+        if (work != null) WorkHeld(work, auth: desk.auth),
         ActRow(acts, done: (words) => _done(context, words)),
       ],
     );
@@ -327,6 +330,7 @@ class _Outside extends StatelessWidget {
         }),
         for (final reason in rowsOf(row['reasons'])) saidOf(strings, reason),
       ],
+      work: mapOrNull(row['work']),
       acts: [_opens(context, said('openRequest'), mapOf(row['approval'])['to'])],
     );
   }

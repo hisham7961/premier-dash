@@ -147,6 +147,7 @@ class LegalObligationController extends Controller
         }
 
         $rows = $query
+            ->untoldLast()
             ->orderByRaw('due_on is null, due_on asc')
             ->orderBy('id')
             ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
@@ -187,6 +188,7 @@ class LegalObligationController extends Controller
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'dueByVersion.rule:id,key,title,title_ar',
                 'owner:id,name',
+                'assigner:id,name',
                 'recorder:id,name',
                 'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
@@ -231,8 +233,15 @@ class LegalObligationController extends Controller
                 'due_day' => DayOff::of($row),
                 // When it comes back, under the versions approved so far. Not kept anywhere.
                 'next_dates' => $row->legalEntity === null ? [] : $this->ahead->of($row, $row->legalEntity),
-                'closure_reason' => $row->closure_reason,
+                // Then it stays as it is, and no other comes after it.
+                'is_place_switched_off' => in_array((int) $row->jurisdiction_id, Jurisdiction::idsSwitchedOff(), true),
+                'closure_reason' => $row->closedBecause(),
+                // Whose periods these are, where an authority gave the registration its own.
+                'period_given' => $row->periodGiven(),
                 'recorded_by' => $row->recorder?->name,
+                // Who gave it to whoever has it, and when. Null where they took it on themselves.
+                'given_by' => $row->assigner?->name,
+                'given_at' => $row->assigned_at?->toIso8601String(),
                 'missing' => MissingFacts::of($row),
                 'evidence' => StatusView::evidence($row, $this->clock->dayFor($row)),
                 'overrides' => $row->overrides->map(StatusView::override(...))->all(),
@@ -619,7 +628,7 @@ class LegalObligationController extends Controller
      */
     private function isOverdue(LegalObligation $obligation): bool
     {
-        if ($obligation->due_on === null || $obligation->wasFiled()) {
+        if ($obligation->due_on === null || $obligation->wasFiled() || $obligation->isUntold()) {
             return false;
         }
 

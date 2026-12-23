@@ -16,6 +16,7 @@ use App\Domain\Platform\Upgrade\DatabaseNeeds;
 use App\Domain\Platform\Upgrade\Finding;
 use App\Domain\Platform\Upgrade\InstallationNeeds;
 use App\Domain\Platform\Upgrade\ReleaseMigrations;
+use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Domain\Support\Redactor;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -262,12 +263,28 @@ final class UpgradeInstallation extends Command
             $lines[] = "{$unsealed} stored files are from before every stored file was encrypted. They stay readable. Take a backup, and then premier:seal-files encrypts them.";
         }
 
-        // An upgrade asks no Odoo anything, and an account that was live on an earlier release may lack
-        // an answer this one waits for. It would stand still without a word.
-        foreach (OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get() as $account) {
+        // An account that stands still says why here, or it would do so without a word. One that was read
+        // before the upgrade goes on being read, and what this release asks of it besides is asked with
+        // its next reading. Which those are is known only once the tables are this release's.
+        $accounts = Schema::hasColumn('odoo_connections', 'carried_over_at')
+            ? OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get()
+            : [];
+
+        foreach ($accounts as $account) {
             if (($step = OdooSetupGuide::blockingSynchronisation($account)) !== null) {
                 $lines[] = "The Odoo account {$account->name} is not synchronised until its setup is finished. First: "
                     .__('odoo.setup.step.'.$step['key'], [], 'en').'. '.__('odoo.setup.reason.'.$step['reason'], [], 'en');
+            }
+        }
+
+        // Lines copied by an earlier release, which did not ask Odoo what kind of line each one is.
+        $accounts = Schema::hasColumn('sales_order_items', 'is_downpayment')
+            ? OdooConnection::query()->where('is_active', true)->where('provider', 'json2')->orderBy('id')->get()
+            : [];
+
+        foreach ($accounts as $account) {
+            if (in_array(InvoiceLineRefresh::of($account)['state'], InvoiceLineRefresh::READING_HELPS, true)) {
+                $lines[] = "Quantities taken from the invoices of {$account->name} are withheld or shown as estimates until its invoice lines were read from Odoo again. php artisan odoo:invoice-lines --connection={$account->id} says how far that is and what to type.";
             }
         }
 

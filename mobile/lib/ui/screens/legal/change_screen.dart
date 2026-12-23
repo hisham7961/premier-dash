@@ -23,6 +23,7 @@ import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'source_pieces.dart';
 import 'source_screen.dart';
+import 'work_pieces.dart';
 
 class ChangeScreen extends StatelessWidget {
   const ChangeScreen({super.key, required this.desk, required this.id});
@@ -89,6 +90,7 @@ class _Change {
   List<Widget> get parts => [
     RecordHead(title: nameOf(strings, source) ?? '', lines: [placeOfSource(strings, source)]),
     _whatChanged(),
+    WorkOn(rowsOf(change['work']), auth: desk.auth),
     _compared(),
     _reading(),
     // Whom it concerns is counted among every business here, which is not an adviser's to read.
@@ -97,7 +99,8 @@ class _Change {
         key: ValueKey((answer, 'concerned')),
         rows: 2,
         load: () => desk.law.impact(id),
-        builder: (context, found) => _concerned(rowsOf(found['entities'])),
+        builder: (context, found) =>
+            _concerned(rowsOf(found['entities']), rowsOf(found['activities'])),
       ),
     _steps(),
     if (rowsOf(change['looked_at_again']) case final runs when runs.isNotEmpty) _again(runs),
@@ -351,12 +354,24 @@ class _Change {
                 mapOf(row['state'])['code'] != 'rejected')),
   );
 
-  Widget _concerned(List<Json> rows) {
+  /// What a company does that the rules quoting this text name.
+  String? _activities(List<Json> which) => which.isEmpty
+      ? null
+      : _w('activities', {
+          'activities': formatsOf(context)
+              .list([for (final one in which) named(nameOf(strings, one))]),
+        });
+
+  Widget _concerned(List<Json> rows, List<Json> activities) {
     final rules = rulesTouched(rowsOf(change['recommendations']));
 
     return Panel(
       title: _w('concerned'),
-      note: rows.isEmpty ? _w('concernedNone') : null,
+      note: switch (rows.length) {
+        0 => _w('concernedNone'),
+        1 => null,
+        _ => _activities(activities),
+      },
       rows: [
         for (final row in rows)
           PanelRow(
@@ -364,6 +379,8 @@ class _Change {
               Text(isolated(nameOf(strings, row['entity']) ?? ''), style: _text.titleMedium),
               for (final reason in rowsOf(row['reasons']))
                 ProseText(saidOf(strings, reason) ?? '', style: _text.bodyMedium),
+              if (_activities(rowsOf(row['activities'])) case final said?)
+                ProseText(said, style: _text.bodyMedium),
               if (_hasACost)
                 ActRow([
                   RecordAct(_w('cost'), () async {
@@ -486,9 +503,11 @@ class _Change {
   /// The words are taken from the copy that was compared. Without one they are asked for.
   FormSheet _recordSheet() {
     final kept = mapOf(mapOf(change['after'])['state'])['code'];
-    final asks = textAsks(
+    List<FormAsk> asks(Json answers) => textAsks(
       strings,
+      answers,
       mayCopy: kept != 'not_kept',
+      authoritative: source['is_authoritative'] == true,
       states: meta['verification_states'],
       wordsKept: kept == 'read',
     );
@@ -500,9 +519,9 @@ class _Change {
         'effective_from': change['takes_effect_on'],
         'verification_state': firstCode(meta['verification_states']),
       },
-      asks: (_) => asks,
+      asks: asks,
       send: (answers) => desk.law
-          .recordChanged(id, textBody(asks, answers))
+          .recordChanged(id, textBody(asks(answers), answers))
           .then((_) => strings('legal.source.recorded')),
     );
   }
