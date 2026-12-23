@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inOrder, times, visit as open, written } from '../../testing/visit.mjs';
-import { fromOutside } from '../../testing/legal.mjs';
+import { fromOutside, fromTheOfficer } from '../../testing/legal.mjs';
 
 /** Every page is also read for a word nobody wrote: a key that has no sentence prints itself. */
 const visit = (path, answers, options, look = () => {}) => open(path, answers, options, async (page) => {
@@ -202,6 +202,17 @@ test('a filing says what it still needs, with a way to each thing, and then what
 
     inOrder(await visit('/legal/filings/1', at(1, draft()), { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
         'إقرار مثال', 'أكتوبر إلى ديسمبر 2098', 'غير جاهز للمراجعة', 'تنقصه', 'بقيت خانة واحدة', 'أكتوبر 2098', 'قيد المراجعة', 'ضريبة الفترة', 'لا قاعدة معتمدة تبيّن المقدار.', DISCLAIMER.ar);
+});
+
+test('a filing the legal officer opened says so, and names nobody for opening it', async () => {
+    const mark = fromTheOfficer({ because: { code: 'filings', en: 'Filings to prepare', ar: 'إقرارات يلزم تجهيزها' } });
+    const text = await visit('/legal/filings/1', at(1, draft({ opened_by: null, from_the_officer: mark })), {}, (page) => {
+        assert.equal(page.all('a').filter((link) => link.props.href === mark.run.to).length, 1);
+    });
+
+    inOrder(text, 'Opened', 'Dec 11, 2026', 'Made by the legal officer on Dec 20, 2026, while it went through: Filings to prepare.', 'Open the run');
+    assert.ok(!text.includes('Dec 11, 2026, by'));
+    assert.match(await visit('/legal/filings/1', at(1, draft())), /Dec 11, 2026, by Example accountant/);
 });
 
 test('the answers only a person can give are filled in together', async () => {

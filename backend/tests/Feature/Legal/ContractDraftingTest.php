@@ -24,6 +24,7 @@ use App\Models\LegalOfficerMandate;
 use App\Models\LegalOfficerRun;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -355,12 +356,8 @@ final class ContractDraftingTest extends TestCase
     #[Test]
     public function the_officer_begins_a_draft_only_where_exactly_one_approved_template_fits(): void
     {
-        $keeper = $this->person([...$this->writer->permissionKeys(), Permissions::LEGAL_MANAGE_SETTINGS]);
-        $this->callAs($keeper, 'PUT', '/api/v1/legal/entities/'.$this->cedar->id.'/officer/leave', ['operations' => [AutonomyCatalogue::DRAFT_TEXTS], 'cadence' => 'daily', 'hour' => 6])->assertOk();
+        $turn = $this->officerThatDrafts();
         $drafts = static fn (): array => LegalContractText::query()->withoutLegalEntityScope()->drafts()->orderBy('id')->pluck('compliance_record_id')->all();
-        $turn = function (string $slot) use ($keeper): void {
-            app(OfficerCycle::class)->turn(LegalOfficerMandate::query()->withoutGlobalScopes()->sole(), $slot, LegalOfficerRun::ASKED, (int) $keeper->id);
-        };
 
         $first = $this->entry();
         $waiting = $this->template(approved: false);
@@ -380,7 +377,45 @@ final class ContractDraftingTest extends TestCase
         self::assertSame('in_work', $this->read((int) LegalContractText::query()->withoutLegalEntityScope()->drafts()->value('id'))['state'], 'a draft waits for a person');
     }
 
+    /** It works with the rights of whoever let it, and they wrote nothing. */
+    #[Test]
+    public function a_draft_the_officer_drew_up_says_so_and_names_a_person_only_for_what_they_wrote_later(): void
+    {
+        $template = $this->template();
+        $this->entry();
+        $this->officerThatDrafts()('asked:one');
+        $its = $this->read((int) LegalContractText::query()->withoutLegalEntityScope()->drafts()->sole()->id);
+        $theirs = $this->begin($template, $this->entry())->assertCreated()->json('data');
+        $writer = static fn (array $row): array => [$row['written_by'], $row['by_the_officer']];
+
+        self::assertSame(['made', 'draft', 'contracts'], array_map(static fn (string $of): string => $its['from_the_officer'][$of]['code'], ['part', 'stands_as', 'because']));
+        self::assertSame([null, [null, true], [[null, true]]], [$its['made_by'], $writer($its), array_map($writer, $its['versions'])]);
+        self::assertSame([null, $this->writer->name, [$this->writer->name, false]], [$theirs['from_the_officer'], $theirs['made_by'], $writer($theirs)]);
+
+        $listed = fn (): array => array_map($writer, array_column($this->callAs($this->writer, 'GET', $this->texts('?kind=draft'))->assertOk()->json('data'), null, 'id'));
+        self::assertEquals([$its['id'] => [null, true], $theirs['id'] => [$this->writer->name, false]], $listed());
+
+        // The first words stay the officer's, whoever writes on.
+        $clauses = $its['clauses'];
+        $clauses[1]['text'] = 'Kept dry.';
+        $later = $this->on($its['id'], 'versions', ['based_on_version' => 1, 'clauses' => $clauses])->assertOk()->json('data');
+        self::assertSame([null, [$this->writer->name, false], [[$this->writer->name, false], [null, true]]], [$later['made_by'], $writer($later), array_map($writer, $later['versions'])]);
+        self::assertSame([$this->writer->name, false], $listed()[$its['id']]);
+        self::assertSame([null, true], $writer($this->callAs($this->writer, 'GET', $this->texts('/'.$its['id'].'/versions/1'))->assertOk()->json('data')));
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────────────
+
+    /** @return Closure(string): void one turn of the legal officer, which somebody let draw up drafts by itself */
+    private function officerThatDrafts(): Closure
+    {
+        $keeper = $this->person([...$this->writer->permissionKeys(), Permissions::LEGAL_MANAGE_SETTINGS]);
+        $this->callAs($keeper, 'PUT', '/api/v1/legal/entities/'.$this->cedar->id.'/officer/leave', ['operations' => [AutonomyCatalogue::DRAFT_TEXTS], 'cadence' => 'daily', 'hour' => 6])->assertOk();
+
+        return static function (string $slot) use ($keeper): void {
+            app(OfficerCycle::class)->turn(LegalOfficerMandate::query()->withoutGlobalScopes()->sole(), $slot, LegalOfficerRun::ASKED, (int) $keeper->id);
+        };
+    }
 
     private function texts(string $rest = '', ?LegalEntity $entity = null): string
     {

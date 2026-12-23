@@ -15,6 +15,7 @@ import ContractAside from '../../components/legal/contracts/ContractAside.vue';
 import ContractStanding from '../../components/legal/contracts/ContractStanding.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
@@ -171,6 +172,7 @@ const makePaper = () => at('paper', () => act('paper'));
       <AlertBanner v-for="one in beside" :key="one.key" tone="info" icon="i" :title="inLocale(one, 'text', locale)" />
 
       <ContractStanding :text="text" />
+      <OfficerMark :trace="text.from_the_officer" />
 
       <div class="columns" :class="{ 'columns--one': writing }">
         <PageSection :title="word('words')" class="column">

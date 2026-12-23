@@ -56,12 +56,14 @@ const about = computed(() => {
     ], locale.value);
 });
 
+/** Who gave it, and when. What the legal officer put there says both by its mark, unless somebody handed it on since. */
 const cameFrom = computed(() => {
-    const date = props.item.since ? formatDate(props.item.since, locale.value) : null;
+    const { from, since, from_the_officer: mark } = props.item;
+    const date = since ? formatDate(since, locale.value) : null;
 
-    return props.item.from
-        ? t('legal.inbox.from', { name: asWritten(props.item.from.name), date })
-        : date && t('legal.inbox.since', { date });
+    if (from) return t('legal.inbox.from', { name: asWritten(from.name), date });
+
+    return date && !mark ? t('legal.inbox.since', { date }) : null;
 });
 
 /** The law's day, where the work was given for an earlier one. */
@@ -106,8 +108,8 @@ const finished = computed(() => {
       <p v-if="everybodys" class="work__holder" :class="{ 'work__holder--none': adrift }">{{ holder }}</p>
       <p v-if="item.detail" class="work__detail"><bdi>{{ item.detail }}</bdi></p>
       <p v-if="item.blocked_reason" class="work__detail">{{ t('legal.inbox.stopped', { reason: asWritten(item.blocked_reason) }) }}</p>
-      <OfficerMark v-if="item.from_the_officer" :trace="item.from_the_officer" />
-      <p v-else-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+      <OfficerMark :trace="item.from_the_officer" />
+      <p v-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
       <p v-if="finished" class="work__line">{{ isolateFigures(finished) }}</p>
       <p v-if="item.finished?.note" class="work__detail"><bdi>{{ item.finished.note }}</bdi></p>
       <p v-if="noDeadline && !finished" class="work__line">{{ t(`legal.shared.noDeadline.${noDeadline}`) }}</p>

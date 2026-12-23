@@ -72,15 +72,8 @@ final class LegalInboxController extends Controller
         ]);
         $waiting = $this->inbox->waiting($request->user());
 
-        // Work a run put on somebody's list says so, and which run it was.
-        $made = OfficerTrace::ofMany('task', array_map(intval(...), array_column(array_filter(
-            $inbox['items'], static fn (array $item): bool => $item['kind'] === Inbox::TASK,
-        ), 'id')));
-
         return response()->json([
-            'data' => array_map(static fn (array $item): array => $item + [
-                'from_the_officer' => $item['kind'] === Inbox::TASK ? ($made[(int) $item['id']] ?? null) : null,
-            ], $inbox['items']),
+            'data' => self::marked($inbox['items']),
             'meta' => [
                 'counts' => $inbox['counts'],
                 // Choosing one company narrows every legal page to it. On a list of a person's own work
@@ -135,7 +128,7 @@ final class LegalInboxController extends Controller
         ], $page, $perPage);
 
         return response()->json([
-            'data' => $work['items'],
+            'data' => self::marked($work['items']),
             'meta' => [
                 'counts' => $work['counts'],
                 'total' => $work['total'],
@@ -152,6 +145,20 @@ final class LegalInboxController extends Controller
                 'states' => Worded::all('work_state', Inbox::WORK_STATES),
             ],
         ]);
+    }
+
+    /**
+     * Work the officer put on somebody's list says so, and in which run.
+     *
+     * @param  list<array<string, mixed>>  $items  as the list words them
+     * @return list<array<string, mixed>>
+     */
+    private static function marked(array $items): array
+    {
+        $isWork = static fn (array $item): bool => $item['kind']['code'] === Inbox::TASK;
+        $made = OfficerTrace::ofMany('task', array_column(array_filter($items, $isWork), 'id'));
+
+        return array_map(static fn (array $item): array => $item + ['from_the_officer' => $isWork($item) ? ($made[$item['id']] ?? null) : null], $items);
     }
 
     /**

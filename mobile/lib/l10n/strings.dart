@@ -1679,6 +1679,8 @@ const Map<String, String> _en = {
   'legal.officer.mark.moved':
       'Moved on by the legal officer on {date}, while it went through: {step}.',
   'legal.officer.mark.run': 'Open the run',
+  // In place of a name: "Version 1 by the legal officer".
+  'legal.officer.mark.itself': 'the legal officer',
   // The legal assistant: asking about an entity, the reviews of the executives and the entity's history.
   'legal.workspace.title': 'Legal assistant',
   'legal.workspace.tabs.reviews': 'Reviews',
@@ -15967,6 +15969,8 @@ const Map<String, String> _ar = {
   'legal.officer.mark.moved':
       'نقله المسؤول القانوني إلى مرحلته التالية في {date} أثناء مروره على: {step}.',
   'legal.officer.mark.run': 'افتح الجولة',
+  // In place of a name: "Version 1 by the legal officer".
+  'legal.officer.mark.itself': 'المسؤول القانوني',
   // The legal assistant: asking about an entity, the reviews of the executives and the entity's history.
   'legal.workspace.title': 'المساعد القانوني',
   'legal.workspace.tabs.reviews': 'المراجعات',

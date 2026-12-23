@@ -207,6 +207,7 @@ final class GivenNotices
                 CarbonImmutable::instance($task->assigned_at),
                 $task->target_on?->toDateString(),
                 $page ?? '/legal/inbox?task='.$task->id,
+                $task->wasGivenByTheOfficer(),
             );
         }
 
@@ -265,9 +266,9 @@ final class GivenNotices
      * @param  array<string, mixed>  $data
      * @param  array{en: string, ar: string}|null  $called
      */
-    private function notice(string $what, string $key, int $to, array $data, ?LegalEntity $entity, ?Company $company, ?array $called, ?User $by, CarbonImmutable $at, ?string $day, string $page): Candidate
+    private function notice(string $what, string $key, int $to, array $data, ?LegalEntity $entity, ?Company $company, ?array $called, ?User $by, CarbonImmutable $at, ?string $day, string $page, bool $byTheOfficer = false): Candidate
     {
-        $said = static function (string $locale) use ($what, $entity, $company, $called, $by, $at, $day): string {
+        $said = static function (string $locale) use ($what, $entity, $company, $called, $by, $at, $day, $byTheOfficer): string {
             $say = static fn (string $part, array $with): string => (string) __('monitoring.given.'.$part, $with, $locale);
             $whose = $entity?->displayName($locale) ?? $company?->displayName();
             $title = $called[$locale] ?? null;
@@ -276,7 +277,12 @@ final class GivenNotices
 
             return implode(' ', array_filter([
                 $whose === null && $title === null ? '' : implode(': ', array_map(self::isolated(...), array_filter([$whose, $title]))).'.',
-                $by === null ? $say($verb.'_on', ['on' => $on]) : $say($verb.'_by', ['by' => self::isolated($by->name), 'on' => $on]),
+                match (true) {
+                    // It works on somebody's authority, and that person gave nobody anything.
+                    $byTheOfficer => $say('given_by_the_officer', ['on' => $on]),
+                    $by === null => $say($verb.'_on', ['on' => $on]),
+                    default => $say($verb.'_by', ['by' => self::isolated($by->name), 'on' => $on]),
+                },
                 $day === null ? '' : $say($what === self::TASK ? 'aimed_for' : 'falls_due', ['on' => PeriodName::day($day, $locale)]),
             ]));
         };

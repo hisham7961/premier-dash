@@ -132,6 +132,7 @@ return [
         'case' => 'A case to take on',
         'step_in' => 'A request to step in on a duty',
         'given_by' => 'Given by :by on :on.',
+        'given_by_the_officer' => 'Given by the legal officer on :on.',
         'given_on' => 'Given on :on.',
         'asked_by' => 'Asked for by :by on :on.',
         'asked_on' => 'Asked for on :on.',

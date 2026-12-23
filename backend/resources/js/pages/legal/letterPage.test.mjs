@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
-import { fromOutside } from '../../testing/legal.mjs';
+import { fromOutside, fromTheOfficer } from '../../testing/legal.mjs';
 import {
     answerDraft, aroundLetters, askedApproval, due, letter, ourLetter, paper, paperRow, papers,
 } from '../../testing/legalPapers.mjs';
@@ -285,6 +285,19 @@ test('an answer shows what each statement rests on, and which rest on nothing', 
     assert.match(text, /Our licence is enclosed\.\nTrade licence, version 1\nLicence No: EX-1234567\nPage 1, line 2/);
     assert.match(text, /Revenue was 900\.\nNo valid source\nIt names no source\./);
     assert.match(text, /It is not legal advice\./);
+});
+
+test('an answer the legal officer drew up says so, and only the versions after its first name a person', async () => {
+    const saved = (version, author, day) => ({ version, method: author ? 'written' : 'composed', author, by_the_officer: author === null, authored_at: `2026-12-${day}T09:00:00+00:00`, unsupported: 0, gaps: 0 });
+    const text = await ours(ourLetter({
+        from_the_officer: fromTheOfficer(),
+        draft: answerDraft({ version: 2, versions: [saved(2, 'Example officer', 21), saved(1, null, 20)] }),
+    }));
+
+    assert.match(text, /Made by the legal officer on Dec 20, 2026, while it went through: Letters to answer\./);
+    assert.match(text, /Version 2 by Example officer, Dec 21, 2026/);
+    assert.match(text, /Version 1 by the legal officer, Dec 20, 2026/);
+    assert.ok(!(await ours(ourLetter())).includes('the legal officer'), 'one a person began says nothing of it');
 });
 
 test('an answer with a place still to be written is not put up for approval', async () => {

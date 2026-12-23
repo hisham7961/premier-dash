@@ -9145,6 +9145,8 @@ export default {
                 made: 'أنشأه المسؤول القانوني في {date} أثناء مروره على: {step}.',
                 moved: 'نقله المسؤول القانوني إلى مرحلته التالية في {date} أثناء مروره على: {step}.',
                 run: 'افتح الجولة',
+                // In place of a name: "Version 1 by the legal officer".
+                itself: 'المسؤول القانوني',
             },
         },
         // What reaches outside: asked for, approved, done by a person, and tried from here.

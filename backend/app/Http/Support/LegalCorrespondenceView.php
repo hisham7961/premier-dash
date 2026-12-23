@@ -241,6 +241,7 @@ final class LegalCorrespondenceView
                 'proof_kind' => $entry['proof_kind'],
             ], array_filter($history, static fn (array $entry): bool => $entry['kind'] === 'moved' && $entry['correspondence_id'] === (int) $letter->id))),
             'available_transitions' => CorrespondenceVocabulary::TRANSITIONS[(string) $letter->state] ?? [],
+            'from_the_officer' => OfficerTrace::of('letter', (int) $letter->id),
         ];
     }
 
@@ -261,7 +262,7 @@ final class LegalCorrespondenceView
         return [
             'version' => (int) $draft->version,
             'method' => (string) $draft->method,
-            'author' => $draft->author?->name,
+            ...self::whoWrote($letter, $draft),
             'authored_at' => $draft->authored_at?->toIso8601String(),
             'text_sha256' => (string) $draft->text_sha256,
             'unsupported' => StatementSupport::unsupportedAmong($paragraphs),
@@ -270,6 +271,18 @@ final class LegalCorrespondenceView
             // Every word of a reply is about the business and the authority. All of it or none.
             'paragraphs' => $visible ? $this->paragraphs($paragraphs) : [],
         ];
+    }
+
+    /**
+     * Whoever saved a version. Of a reply the officer drew up the first is its own, and each later one is a person's.
+     *
+     * @return array{author: ?string, by_the_officer: bool}
+     */
+    private static function whoWrote(LegalCorrespondence $letter, LegalCorrespondenceDraft $draft): array
+    {
+        $itsOwn = (int) $draft->version === 1 && $letter->isTheOfficers();
+
+        return ['author' => $itsOwn ? null : $draft->author?->name, 'by_the_officer' => $itsOwn];
     }
 
     /**
@@ -284,10 +297,7 @@ final class LegalCorrespondenceView
         return $letter === null
             ? self::refused($problems)
             // Said beside every letter, so that no client draws a button that appears to send it.
-            : response()->json(['data' => $this->detail($letter, $reader) + [
-                'transmission' => 'blocked',
-                'from_the_officer' => OfficerTrace::of('letter', (int) $letter->id),
-            ]], $status);
+            : response()->json(['data' => $this->detail($letter, $reader) + ['transmission' => 'blocked']], $status);
     }
 
     /** @param  list<string>  $problems */
@@ -442,7 +452,7 @@ final class LegalCorrespondenceView
             'versions' => $versions->map(static fn (LegalCorrespondenceDraft $draft): array => [
                 'version' => (int) $draft->version,
                 'method' => (string) $draft->method,
-                'author' => $draft->author?->name,
+                ...self::whoWrote($letter, $draft),
                 'authored_at' => $draft->authored_at?->toIso8601String(),
                 'unsupported' => (int) $draft->unsupported,
                 'gaps' => (int) $draft->gaps,

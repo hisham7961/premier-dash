@@ -34,7 +34,7 @@ const drafts = computed(() => (list.data.value?.data ?? []).map((row) => ({
     name: titleOf(row, locale.value) ?? t('legal.document.nameWithheld'),
     to: { name: 'legal.contractText', params: { text: row.id }, query: { entity: row.legal_entity_id } },
     about: [
-        t('legal.contractText.versionBy', { n: formatNumber(row.version, { locale: locale.value }), who: named(row.written_by), when: formatDateTime(row.written_at, locale.value) }),
+        t('legal.contractText.versionBy', { n: formatNumber(row.version, { locale: locale.value }), who: row.by_the_officer ? t('legal.officer.mark.itself') : named(row.written_by), when: formatDateTime(row.written_at, locale.value) }),
         row.open_places > 0 && !['signed', 'put_aside'].includes(row.state) && tn('legal.contractText.openCount', row.open_places),
     ],
     state: inLocale(row.state_label, 'name', locale.value),

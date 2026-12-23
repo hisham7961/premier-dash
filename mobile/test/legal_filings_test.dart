@@ -274,6 +274,34 @@ void main() {
       expect(page.says('November 2098'), isFalse, reason: 'a close that stands holds nothing');
     });
 
+    testWidgets('one the legal officer opened says so, and names nobody for opening it', (
+      tester,
+    ) async {
+      final mark = fromTheOfficer(
+        because: const {
+          'code': 'filings',
+          'en': 'Filings to prepare',
+          'ar': 'إقرارات يلزم تجهيزها',
+        },
+      );
+      final page = await _filing(
+        tester,
+        draftFiling(over: {'opened_by': null, 'from_the_officer': mark}),
+      );
+
+      expect(
+        page.says(
+          'Made by the legal officer on 20 Dec 2026, while it went through: Filings to prepare.',
+        ),
+        isTrue,
+      );
+      expect(page.says('11 Dec 2026'), isTrue);
+      expect(page.says('11 Dec 2026, by'), isFalse);
+
+      final theirs = await _filing(tester, draftFiling());
+      expect(theirs.says('11 Dec 2026, by Example accountant'), isTrue);
+    });
+
     testWidgets('the answers only a person can give are filled in together', (tester) async {
       final page = await _filing(
         tester,

@@ -143,7 +143,9 @@ class _LetterReplyState extends State<LetterReply> {
 
   String _name(Json version) => _w('reply.version', {
     'n': formatsOf(context).count(version['version'] as num?),
-    'who': named(version['author']),
+    'who': version['by_the_officer'] == true
+        ? Strings.of(context)('legal.officer.mark.itself')
+        : named(version['author']),
     'when': formatsOf(context).date('${version['authored_at'] ?? ''}'),
   });
 

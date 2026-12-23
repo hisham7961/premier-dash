@@ -256,6 +256,19 @@ class Task extends Model
         ];
     }
 
+    /**
+     * A run of the legal officer put it on its holder's list, and nobody has handed it on since.
+     *
+     * The officer opens work and gives it in one go, on the authority of whoever let it work. That person's name
+     * stands on the row, and they gave nobody anything. Whoever hands it on does so later, and is named for it.
+     */
+    public function wasGivenByTheOfficer(): bool
+    {
+        return $this->origin === self::BY_THE_OFFICER
+            && $this->assigned_at !== null
+            && abs($this->assigned_at->getTimestamp() - $this->created_at->getTimestamp()) <= 1;
+    }
+
     /** Work has stopped on this, one way or the other. */
     public function isSettled(): bool
     {
