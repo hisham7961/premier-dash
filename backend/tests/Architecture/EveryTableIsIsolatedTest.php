@@ -120,6 +120,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'user_legal_entity_access' => ['The grant itself, which the scope is worked out from.', 'tests/Feature/Legal/LegalEntityIsolationTest.php::a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one'],
         // A question about a company nobody has formed names no legal person, and a scope that fails closed on a missing one would hide it from its author.
         'expansion_studies' => ['Bounded by who wrote it, or by the entity it names, in the model\'s own readableBy.', 'tests/Feature/Legal/ExpansionApiTest.php::another_readers_prospect_study_is_a_404_and_not_a_403'],
+        // An adviser is one person for every business that asks them, so neither of these names a business.
+        'advisor_invitations' => ['Who asked somebody from outside in, and a digest of the link they were sent. Read with the adviser, through OutsideAdvisers.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
+        'advisor_standings' => ['The licence an adviser showed. Read with the adviser, by whoever asked them in and whoever reaches an entity they are engaged for.', 'tests/Feature/Legal/AdviserEngagementTest.php::an_adviser_is_known_to_whoever_engaged_them_and_to_nobody_else'],
 
         // The framework's own, and never what a request is answered from: the API reads a token.
         'sessions' => ['Written for the one page a browser is served, which holds no company\'s data.', 'tests/Feature/Access/HardeningTest.php::the_privacy_policy_is_the_only_page_served_without_a_token'],
@@ -346,6 +349,12 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
+        'app/Providers/Legal/LegalCostsInCash.php::legal_entity_companies' => 'Which companies make up each legal person behind a cash statement, found from the companies the statement is about. What is then read of a legal person is held to those the reader reaches.',
+        'app/Http/Support/EngagementView.php::legal_entities' => 'The names of the businesses one adviser was engaged for, by the numbers on that adviser\'s own engagements, so that one that has ended is still named to them.',
+        'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
+        'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
+        'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
+        'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 
     /** A question put to the database without the model is a question put without the scope. */
