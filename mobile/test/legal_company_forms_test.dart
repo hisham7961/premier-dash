@@ -327,6 +327,36 @@ void main() {
       expect(page.says('Add an Odoo company'), isFalse);
     });
 
+    testWidgets('one the reader was never given is not theirs to confirm or to take away', (
+      tester,
+    ) async {
+      const outside = {'company_name': null, 'connection_name': null};
+      Json proposed(Json over) => linkOf({'link_state': 'proposed', 'verified_at': null, ...over});
+
+      final page = await open(
+        tester,
+        identity,
+        company: {
+          'company_links': [proposed(outside)],
+        },
+        then: ['A company outside your access'],
+      );
+      expect(find.text('Confirm'), findsNothing);
+      expect(find.text('Separate'), findsNothing);
+      expect(page.asked.where((one) => one.method != 'GET'), isEmpty);
+
+      await open(
+        tester,
+        identity,
+        company: {
+          'company_links': [proposed(const {})],
+        },
+        then: ['First Trading'],
+      );
+      expect(find.text('Confirm'), findsOneWidget);
+      expect(find.text('Separate'), findsOneWidget);
+    });
+
     testWidgets('taking one away asks why', (tester) async {
       final page = await open(
         tester,

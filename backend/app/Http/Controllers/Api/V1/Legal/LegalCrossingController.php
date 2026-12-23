@@ -233,9 +233,8 @@ final class LegalCrossingController extends Controller
         $data = $request->validate(['checked_against' => ['required', 'string', 'max:500']]);
 
         // A product is in one company's books, and whoever holds another of the entity's says nothing about it.
-        if ((int) $classification->legal_entity_id !== (int) $entity->id || $this->books->product($entity, (int) $classification->product_id) === null) {
-            return Refusal::notFound(self::CATALOGUE);
-        }
+        // They are answered as for a number nobody has: in other words it would be said that it is there.
+        abort_if((int) $classification->legal_entity_id !== (int) $entity->id || $this->books->product($entity, (int) $classification->product_id) === null, 404);
 
         [$row, $problems] = $records->confirm($classification, $data['checked_against'], $request->user());
 
@@ -309,10 +308,9 @@ final class LegalCrossingController extends Controller
         $isOpen = (int) $record->legal_entity_id === (int) $entity->id
             && ($record->invoice_id === null || $this->books->document($entity, (int) $record->invoice_id) !== null);
 
-        // Asked before anything is written. A document is in one company's books, and the entity may have two.
-        if (! $isOpen) {
-            return Refusal::notFound(self::CATALOGUE);
-        }
+        // Asked before anything is written: a document is in one company's books, and the entity may have two.
+        // Answered as a number nobody has is: in other words it would be said that the record is there.
+        abort_unless($isOpen, 404);
 
         [$row, $problems] = $write();
 
