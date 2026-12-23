@@ -205,6 +205,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
                 $paired = $this->comparisons->run($query, $metricContext, $compare, null, null);
                 $remark = EngineReading::remark(
                     static fn (bool $arabic): FigureStates => FigureStates::ofPairs($paired['rows'], $paired['totals'], $query->metrics, $arabic),
+                    $query->metrics,
                     $snapshot,
                 );
 
@@ -219,7 +220,7 @@ final class AnalyticsQueryTool implements AiTool, OpensMore
             }
 
             $result = $this->engine->run($query, $metricContext);
-            $remark = EngineReading::remark(static fn (bool $arabic): FigureStates => FigureStates::of($result, false, $arabic), $snapshot);
+            $remark = EngineReading::remark(static fn (bool $arabic): FigureStates => FigureStates::of($result, false, $arabic), $query->metrics, $snapshot);
 
             return $this->result($query, $result->rows, $remark, [
                 'totals' => EngineReading::plain($result->totals),

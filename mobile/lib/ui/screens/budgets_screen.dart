@@ -26,6 +26,7 @@ import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'legal/legal_links.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key, required this.auth, required this.filters});
@@ -54,6 +55,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
   void _reload() => _view.currentState?.refresh();
 
+  bool get _mayOpenLegalCosts => [
+    'finance.view_expenses',
+    'legal.view_financial_exposure',
+  ].every((one) => widget.auth.user?.can(one) ?? false);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -66,16 +72,30 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       body: AsyncView<BudgetBook>(
         key: _view,
         load: () => widget.auth.targets.budgets(widget.filters.analyticsQuery),
-        builder: (context, book, state) => _Body(book: book),
+        builder: (context, book, state) => _Body(
+          book: book,
+          // The page on which the one for legal and compliance costs is set and changed.
+          legalCosts: _mayOpenLegalCosts
+              ? legalLink(
+                  context,
+                  '/legal/controls/legal_cost_forecast',
+                  auth: widget.auth,
+                  filters: widget.filters,
+                )
+              : null,
+        ),
       ),
     );
   }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.book});
+  const _Body({required this.book, this.legalCosts});
 
   final BudgetBook book;
+
+  /// Opens the page of legal costs. Null for whoever may not open it.
+  final VoidCallback? legalCosts;
 
   @override
   Widget build(BuildContext context) {
@@ -87,10 +107,18 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     if (book.rows.isEmpty) {
-      return StateBlock(
-        state: LoadState.empty,
-        title: strings('budgets.emptyTitle'),
-        body: strings('budgets.emptyBody'),
+      return ListView(
+        children: [
+          StateBlock(
+            state: LoadState.empty,
+            title: strings('budgets.emptyTitle'),
+            body: strings('budgets.emptyBody'),
+          ),
+          if (legalCosts != null)
+            Center(
+              child: TextButton(onPressed: legalCosts, child: Text(strings('budgets.legalCosts'))),
+            ),
+        ],
       );
     }
 
@@ -119,7 +147,7 @@ class _Body extends StatelessWidget {
             index: index,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: _Budget(row: row),
+              child: _Budget(row: row, onOpen: row.subject.isLegalCosts ? legalCosts : null),
             ),
           ),
 
@@ -133,9 +161,12 @@ class _Body extends StatelessWidget {
 }
 
 class _Budget extends StatelessWidget {
-  const _Budget({required this.row});
+  const _Budget({required this.row, this.onOpen});
 
   final BudgetRow row;
+
+  /// Opens the page it is set on.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +185,7 @@ class _Budget extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  row.subject.subjectLabel,
+                  row.subject.subjectText(arabic),
                   style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
               ),
@@ -176,6 +207,8 @@ class _Budget extends StatelessWidget {
             const SizedBox(height: 12),
             _Year(year: year),
           ],
+          if (onOpen case final open?)
+            TextButton(onPressed: open, child: Text(strings('budgets.legalCosts'))),
         ],
       ),
     );
@@ -208,7 +241,10 @@ class _Period extends StatelessWidget {
     final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
-    final achievement = double.tryParse('${period.achievementPercent?.raw ?? ''}') ?? 0;
+    final share = switch (period.share?.raw) {
+      null => null,
+      final said => '$said',
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,35 +283,35 @@ class _Period extends StatelessWidget {
         ),
 
         const SizedBox(height: 10),
-        ProgressBar(
-          percent: achievement,
-          tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
-        ),
-        const SizedBox(height: 6),
+        if (share != null) ...[
+          ProgressBar(
+            percent: double.tryParse(share) ?? 0,
+            tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
+          ),
+          const SizedBox(height: 6),
+        ],
         Row(
           children: [
-            if (period.achievementPercent?.isAvailable == true)
+            if (share != null)
               Expanded(
                 child: FigureFade(
-                  value: period.achievementPercent!.raw,
-                  child: Text(
-                    strings('budgets.ofPlan', {'percent': period.achievementPercent!.raw ?? ''}),
-                    style: small,
-                  ),
+                  value: share,
+                  child: Text(strings('budgets.ofPlan', {'percent': share}), style: small),
                 ),
               )
             else
               const Spacer(),
             // Over and under are not good and bad: the direction of the measure decides, and
             // the word is printed beside the colour so a printed export carries it too.
-            Text(
-              strings(period.favourable ? 'budgets.favourable' : 'budgets.unfavourable'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: period.favourable
-                    ? PremierColors.of(context).positive
-                    : PremierColors.of(context).negative,
+            if (period.favourable case final favourable?)
+              Text(
+                strings(favourable ? 'budgets.favourable' : 'budgets.unfavourable'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: favourable
+                      ? PremierColors.of(context).positive
+                      : PremierColors.of(context).negative,
+                ),
               ),
-            ),
           ],
         ),
 

@@ -17,6 +17,7 @@ use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -39,6 +40,20 @@ final class RuleGrammar
 
     /** The fields of a rule that say so. */
     private const SHARES = ['rate_share', 'penalty_share', 'taxable_base'];
+
+    /**
+     * What is asked only beside certain answers to another question, and whether it has to be answered then.
+     *
+     * @var array<string, array<string, array{field: string, is: list<string>, needed: bool}>>
+     */
+    private const BESIDE = [
+        RuleOutcome::PROFIT_DIVISION => [
+            'sales_parts' => self::BY_SHARES, 'wages_parts' => self::BY_SHARES, 'property_parts' => self::BY_SHARES, 'people_parts' => self::BY_SHARES,
+            'divided_when' => ['needed' => true] + self::BY_SHARES,
+        ],
+    ];
+
+    private const BY_SHARES = ['field' => 'divided_by', 'is' => [ProfitDivision::SHARES], 'needed' => false];
 
     /** @return array<string, mixed> */
     public static function offered(): array
@@ -120,6 +135,7 @@ final class RuleGrammar
                     $field === 'requirement' => 'demands',
                     default => array_key_exists($type, self::lists()) ? $type : null,
                 },
+                'beside' => self::BESIDE[$kind][$field] ?? null,
             ];
         }
 
@@ -173,6 +189,8 @@ final class RuleGrammar
             'duty_event' => RuleWords::offered('event', DutyEvent::ALL),
             'renewable' => RuleWords::offered('renewable', DutyEvent::RENEWABLE),
             ...array_combine(array_values(self::SHARE_OF), array_map(ShareOf::offered(...), array_keys(self::SHARE_OF))),
+            'division' => RuleWords::offered('division', ProfitDivision::WAYS),
+            'division_moment' => RuleWords::offered('division_moment', ProfitDivision::MOMENTS),
             'tax_type' => self::keyed(RuleCitation::taxes()),
             // What a limit can be measured on: what the books add up to, and what was sold where.
             'derived_key' => array_map(

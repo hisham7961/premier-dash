@@ -118,6 +118,13 @@ const notThere = computed(() => {
     return null;
 });
 
+/** Its standing on that day comes first. A company that was not there had none, and the page says so above. */
+const standing = computed(() => (notThere.value ? null : it.value.kind === 'planned' ? t('legal.entities.kind.planned') : t(`legal.governance.entityStatus.${it.value.status}`)));
+const whoItWas = computed(() => [
+    { key: 'status', label: t('legal.governance.standing'), value: standing.value },
+    ...particularRows(it.value, { t, locale: locale.value }),
+]);
+
 const title = computed(() => (company.value ? nameOf(it.value ?? company.value, locale.value) : t('legal.entities.title')));
 </script>
 
@@ -134,11 +141,13 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
 
       <StateBlock v-if="isToCome" state="empty" :title="t('legal.onADay.notYet')" :body="t('legal.onADay.notYetBody')" :retryable="false" />
 
-      <PageSection v-else-if="day === null && turningDays.length > 0" :title="t('legal.onADay.turning')">
-        <ul class="turning">
-          <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
-        </ul>
-      </PageSection>
+      <ResourceState v-else-if="day === null" :resource="life" :rows="2">
+        <PageSection v-if="turningDays.length > 0" :title="t('legal.onADay.turning')">
+          <ul class="turning">
+            <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
+          </ul>
+        </PageSection>
+      </ResourceState>
 
       <ResourceState v-else-if="isShown" :resource="held" :rows="8">
         <ResourceState :resource="twin" :rows="8">
@@ -146,7 +155,7 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
             <p v-if="notThere" class="day__gone">{{ isolateFigures(notThere) }}</p>
 
             <PageSection :title="t('legal.onADay.sections.identity')">
-              <div class="box"><FactList :facts="particularRows(it, { t, locale })" /></div>
+              <div class="box"><FactList :facts="whoItWas" /></div>
               <OpeningRows v-if="partsOf('identity').length > 0" v-slot="{ row }" :rows="partsOf('identity')" class="after"><FactList :facts="row.facts" /></OpeningRows>
             </PageSection>
 

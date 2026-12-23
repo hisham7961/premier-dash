@@ -34,6 +34,7 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
+use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
@@ -181,6 +182,7 @@ use App\Models\LegalTaxonomyFile;
 use App\Models\LegalTaxonomyMapping;
 use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxPeriodResult;
+use App\Models\LegalTaxPlaceFigure;
 use App\Models\LegalTaxProvision;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\LegalTaxRefundStep;
@@ -304,6 +306,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax adjustment' => [LegalTaxAdjustment::class, 'legal_entity_id'];
+        yield 'figure of a place that taxes the profit' => [LegalTaxPlaceFigure::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
@@ -1005,6 +1008,7 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'statement' => FinancialStatements::PROFIT_AND_LOSS,
             'format' => 'xml',
             'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
@@ -1884,6 +1888,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->taxCreditFor($entity);
         $this->taxPeriodResultFor($entity);
         $this->taxAdjustmentFor($entity);
+        $this->taxPlaceFigureFor($entity);
         $this->taxSettlementsFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $company);
@@ -2580,6 +2585,23 @@ final class LegalEntityIsolationTest extends TestCase
             'period_to' => '2026-12-31',
             'direction' => LegalTaxAdjustment::ADDED_BACK,
             'name' => 'Isolation fixture',
+            'currency_code' => 'KWD',
+            'basis' => 'Written by the isolation fixture.',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** What was earned in one of the places it is in. */
+    private function taxPlaceFigureFor(LegalEntity $entity): LegalTaxPlaceFigure
+    {
+        return LegalTaxPlaceFigure::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => Company::query()->withoutGlobalScopes()->value('id'),
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'period_from' => '2026-01-01',
+            'period_to' => '2026-12-31',
+            'measure' => 'profit',
+            'here' => '100.000000',
             'currency_code' => 'KWD',
             'basis' => 'Written by the isolation fixture.',
             'recorded_at' => now(),

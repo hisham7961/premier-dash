@@ -125,6 +125,11 @@ final class AdHocExportTest extends TestCase
         $text = $this->contents($this->take(limit: 2));
 
         self::assertStringContainsString('This is the displayed page: 2 of 4.', $text);
+        self::assertStringContainsString(
+            'This is the displayed page: 4 of 4.',
+            $this->contents($this->take(limit: 20)),
+            'A page with room for more than there is says what it holds and not what it could.',
+        );
     }
 
     #[Test]
@@ -134,6 +139,26 @@ final class AdHocExportTest extends TestCase
 
         self::assertCount(4, $this->rows($file), 'All four customers traded in the period.');
         self::assertStringContainsString('This file covers all 4 groups.', $this->contents($file));
+    }
+
+    #[Test]
+    public function the_whole_ranking_by_movement_is_in_the_order_the_file_says_it_is_in(): void
+    {
+        $file = $this->take(limit: 1, sort: 'change:revenue', scope: 'all');
+
+        self::assertStringContainsString('Ordered by change in Revenue (orders) (descending).', $this->contents($file));
+        self::assertSame(['99.000', '40.000', '10.000', '-10.000'], array_column($this->rows($file), 3));
+    }
+
+    #[Test]
+    public function a_comparison_that_is_cut_at_the_limit_of_a_file_does_not_say_it_is_whole(): void
+    {
+        config(['premier.exports.max_rows' => 3]);
+
+        $file = $this->take(limit: 1, scope: 'all');
+
+        self::assertCount(3, $this->rows($file));
+        self::assertStringContainsString('This file holds the first 3 of 4 groups', $this->contents($file));
     }
 
     #[Test]

@@ -11,6 +11,9 @@
 #   OUT=storage/bench                    where what was measured is left
 #   PUBLISH=1                            write the tables into the document
 #   KEEP=1                               leave the databases
+#   LOADED=premier_bench_all             measure what this database holds, such as one KEEP=1 left, and leave it
+#                                        there. Loading is what takes the hours of the large run
+#   RUNS=3                               how many requests a case
 #
 # It makes `premier_bench_all` and `pd_bench_world` and drops them at the end. Nothing else on the server is
 # touched, no cache is emptied, nothing is sent and no Odoo is asked: every record is invented. The account
@@ -31,8 +34,8 @@ WORK="$(mktemp -d)"
 FAILED=0
 
 case "$SIZE" in
-    small) SCALE=0.05 RUNS=3 LEGAL=(--groups=4 --depth=3 --package=10) ;;
-    large) SCALE=1 RUNS=15 LEGAL=(--groups=4 --depth=20 --package=25) ;;
+    small) SCALE=0.05 RUNS="${RUNS:-3}" LEGAL=(--groups=4 --depth=3 --package=10) ;;
+    large) SCALE=1 RUNS="${RUNS:-15}" LEGAL=(--groups=4 --depth=20 --package=25) ;;
     *) echo "The size is small or large, not $SIZE." >&2; exit 1 ;;
 esac
 
@@ -46,7 +49,7 @@ nothing_leaves "$WORK"
 # shellcheck disable=SC2329 # called by the trap
 tidy() {
     rm -rf "$WORK"
-    [ "${KEEP:-}" = 1 ] && return
+    [ -n "${LOADED:-}" ] || [ "${KEEP:-}" = 1 ] && return
     psql -d postgres -qc "drop database if exists $DB with (force)" -c "drop database if exists $MADE with (force)" >/dev/null 2>&1 || true
 }
 trap tidy EXIT
@@ -74,22 +77,27 @@ fresh() {
 mkdir -p "$OUT"
 rm -f "$OUT"/{legal,business,beside,before}.json
 
-if [ -z "${WORLD:-}" ]; then
-    WORLD="$MADE"
-    fresh "$WORLD"
-    step 'An invented business: tables' artisan "$WORLD" migrate --force
-    step 'An invented business: people and what they may do' artisan "$WORLD" db:seed --force
-    step 'An invented business: a year of trade' artisan "$WORLD" premier:generate-demo
-    step 'An invented business: read as from Odoo' artisan "$WORLD" odoo:sync --mode=initial
-    step 'An invented legal centre over it' filled "$WORLD"
-fi
+if [ -n "${LOADED:-}" ]; then
+    DB="$LOADED"
+    works_on "$ROOT" "$DB"
+else
+    if [ -z "${WORLD:-}" ]; then
+        WORLD="$MADE"
+        fresh "$WORLD"
+        step 'An invented business: tables' artisan "$WORLD" migrate --force
+        step 'An invented business: people and what they may do' artisan "$WORLD" db:seed --force
+        step 'An invented business: a year of trade' artisan "$WORLD" premier:generate-demo
+        step 'An invented business: read as from Odoo' artisan "$WORLD" odoo:sync --mode=initial
+        step 'An invented legal centre over it' filled "$WORLD"
+    fi
 
-fresh "$DB"
-step 'The database to be measured: tables' artisan "$DB" migrate --force
-step "The database to be measured: trade at $SCALE of the published size" php "$ROOT/tools/bench/dataset.php" --database="$DB" --scale="$SCALE"
-step 'The database to be measured: a second Odoo account' php "$ROOT/tools/bench/second-connection.php" --database="$DB"
-step 'The database to be measured: legal records' php "$ROOT/tools/bench/legal-records.php" --database="$DB" --world="$WORLD" "${LEGAL[@]}" --username="$PGUSER" ${PGPASSWORD:+--password="$PGPASSWORD"}
-psql -d "$DB" -qc 'vacuum analyze'
+    fresh "$DB"
+    step 'The database to be measured: tables' artisan "$DB" migrate --force
+    step "The database to be measured: trade at $SCALE of the published size" php "$ROOT/tools/bench/dataset.php" --database="$DB" --scale="$SCALE"
+    step 'The database to be measured: a second Odoo account' php "$ROOT/tools/bench/second-connection.php" --database="$DB"
+    step 'The database to be measured: legal records' php "$ROOT/tools/bench/legal-records.php" --database="$DB" --world="$WORLD" "${LEGAL[@]}" --username="$PGUSER" ${PGPASSWORD:+--password="$PGPASSWORD"}
+    psql -d "$DB" -qc 'vacuum analyze'
+fi
 
 measure 'Every address of the legal centre, once' php "$ROOT/tools/bench/every-address.php" --database="$DB"
 cp "$WORK/step.log" "$OUT/every-address.txt"
@@ -99,8 +107,10 @@ measure 'The business pages' php "$ROOT/tools/bench/api.php" --database="$DB" --
 if [ -n "${BEFORE:-}" ]; then
     mkdir "$WORK/before"
     older_release "$BEFORE" "$WORK/before"
+    # The same questions, asked and timed by the same script.
+    cp "$ROOT"/tools/bench/{api,quiet}.php "$WORK/before/tools/bench/"
     # It may name a case of its own as empty, and that says nothing about this release.
-    step "The business pages of the release at $BEFORE" php "$WORK/before/tools/bench/api.php" --database="$DB" --runs="$RUNS" --json="$OUT/before.json" || true
+    step "The business pages of the release at $BEFORE" php "$WORK/before/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/before.json" || true
 fi
 
 measure 'The business pages beside a full evaluation' php "$ROOT/tools/bench/beside-evaluation.php" --database="$DB" --runs="$RUNS" --json="$OUT/beside.json"

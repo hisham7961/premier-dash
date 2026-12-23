@@ -8,6 +8,9 @@ How to read the third column:
 
 - A name with dots is a setting. The name in capitals beside it is its variable in `.env`. After a change
   the configuration is cached again and the workers start again, as at the end of [`UPGRADE.md`](UPGRADE.md).
+  With Docker the variable goes into `.env.prod`, and `compose up -d` starts the containers again with it.
+  Leave out what you do not change: a name with nothing behind it does not stand for the number here, and
+  for most settings it means 0.
   A setting without a variable is changed in its file under `backend/config/`.
 - A name with `::` is fixed in the program. Changing it is a change of the program.
 - "limiter" is a count per minute or hour, kept in Redis. All of them answer 429 with the seconds to

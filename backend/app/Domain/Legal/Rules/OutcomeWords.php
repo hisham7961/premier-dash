@@ -77,7 +77,7 @@ final class OutcomeWords
                 is_int($outcome['notice_days'] ?? null) => self::both('says.quorum_notice', ['figure' => $figure, 'length' => self::counted('days', $outcome['notice_days'])]),
                 default => self::both('says.quorum', ['figure' => $figure]),
             },
-            RuleOutcome::ENTITY_FORM, RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE => self::partByPart($kind, $outcome),
+            RuleOutcome::ENTITY_FORM, RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE, RuleOutcome::PROFIT_DIVISION => self::partByPart($kind, $outcome),
             default => null,
         };
     }
