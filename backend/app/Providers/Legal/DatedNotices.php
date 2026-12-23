@@ -41,6 +41,7 @@ final class DatedNotices
     public const TOLD = [
         'duty:falls_due' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_OBLIGATION_OVERDUE],
         'risk:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
+        'risk:pay_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         'case:act_by' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, NotificationTypes::LEGAL_DEADLINE_APPROACHING],
         // A hearing that is over is not something anybody failed to do.
         'case:hearing' => [NotificationTypes::LEGAL_DEADLINE_APPROACHING, null],

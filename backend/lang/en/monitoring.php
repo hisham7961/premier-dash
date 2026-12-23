@@ -59,10 +59,16 @@ return [
             'ahead' => 'A duty falls due :when',
             'passed' => 'A duty passed its due date with no filing on record',
         ]],
-        'risk' => ['act_by' => [
-            'ahead' => 'A compliance deadline falls :when',
-            'passed' => 'A compliance deadline has passed',
-        ]],
+        'risk' => [
+            'act_by' => [
+                'ahead' => 'A compliance deadline falls :when',
+                'passed' => 'A compliance deadline has passed',
+            ],
+            'pay_by' => [
+                'ahead' => 'The last day to pay a fine falls :when',
+                'passed' => 'The last day to pay a fine has passed',
+            ],
+        ],
         'case' => [
             'act_by' => [
                 'ahead' => 'The last day to act in a case falls :when',
@@ -605,6 +611,7 @@ return [
     'calendar_moment' => [
         'falls_due' => 'Due',
         'act_by' => 'Act by',
+        'pay_by' => 'Pay by',
         'hearing' => 'Hearing',
         'decision' => 'Decision',
         'answer_by' => 'Answer by',
