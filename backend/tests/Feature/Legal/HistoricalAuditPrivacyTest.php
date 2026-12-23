@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\MirroredBooks;
+use Tests\Support\NothingSoldBefore;
 use Tests\TestCase;
 
 /**
@@ -78,6 +80,8 @@ final class HistoricalAuditPrivacyTest extends TestCase
 
         $this->approvedRule($jurisdiction, RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'vat'], key: 'vat.standard');
         $this->plantedSale();
+        (new MirroredBooks($this->company, 990_000))->readEverything();
+        NothingSoldBefore::of((int) $this->entity->id);
     }
 
     #[Test]
