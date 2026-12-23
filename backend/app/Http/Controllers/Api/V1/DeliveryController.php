@@ -284,7 +284,10 @@ final class DeliveryController extends Controller
                 'sku' => $move->product?->default_code,
                 // `quantity` is what moved; `product_uom_qty` is what was asked for. They
                 // differ on a partial delivery, and showing only one hides the shortfall.
-                'quantity_done' => (string) $move->quantity,
+                //
+                // Said of a finished move only: until then Odoo keeps in the same field what is set
+                // aside for it. Null on a finished one is Odoo not saying how much.
+                'quantity_done' => $move->state === 'done' && $move->quantity !== null ? (string) $move->quantity : null,
                 'quantity_demanded' => (string) $move->product_uom_qty,
                 'state' => $move->state,
                 'is_return' => (bool) $move->is_return,

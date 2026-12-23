@@ -103,6 +103,32 @@ class AccountingEntryLine extends Model
         return $query->where('internal_group', 'expense');
     }
 
+    /**
+     * What running the business cost: every expense but the cost of what was sold.
+     *
+     * An expense of unknown kind is one of them, and `ExpenseBasis` says so beside the figure.
+     */
+    public function scopeOperatingExpense(Builder $query): Builder
+    {
+        return self::whereKindIsNot($query->expense(), self::COGS_TYPES);
+    }
+
+    /**
+     * Keep the lines whose account is not of these kinds, those of no known kind among them.
+     *
+     * A bare `NOT IN` drops a line without a kind: it is neither on the list nor off it.
+     *
+     * @template TQuery of Builder|\Illuminate\Database\Query\Builder
+     *
+     * @param  TQuery  $query
+     * @param  list<string>  $kinds
+     * @return TQuery
+     */
+    public static function whereKindIsNot($query, array $kinds, string $column = 'account_type')
+    {
+        return $query->where(static fn ($either) => $either->whereNull($column)->orWhereNotIn($column, $kinds));
+    }
+
     public function scopeReceivable(Builder $query): Builder
     {
         return $query->where('account_type', self::RECEIVABLE_TYPE);

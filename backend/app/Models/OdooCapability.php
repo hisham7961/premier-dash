@@ -29,7 +29,7 @@ class OdooCapability extends Model
     /** It can be read, and a field it cannot be copied without is not offered. */
     public const FIELDS_MISSING = 'fields_missing';
 
-    /** @var (Closure(string): list<string>)|null which fields a model cannot be copied without */
+    /** @var (Closure(string, array<string, mixed>): list<string>)|null which fields a model cannot be copied without and lacks */
     private static ?Closure $cannotDoWithout = null;
 
     protected $guarded = ['id'];
@@ -38,11 +38,13 @@ class OdooCapability extends Model
      * What is read from Odoo is decided where Odoo is read, and a record does not reach there for it.
      * That part says it here when the application starts.
      *
-     * @param  Closure(string): list<string>  $fieldsOf
+     * It is given the model and the fields Odoo offers, because a field may stand under another name.
+     *
+     * @param  Closure(string, array<string, mixed>): list<string>  $missingFrom
      */
-    public static function cannotDoWithout(Closure $fieldsOf): void
+    public static function cannotDoWithout(Closure $missingFrom): void
     {
-        self::$cannotDoWithout = $fieldsOf;
+        self::$cannotDoWithout = $missingFrom;
     }
 
     protected function casts(): array
@@ -82,9 +84,9 @@ class OdooCapability extends Model
     /** @return list<string> */
     public function requiredButMissing(): array
     {
-        $required = self::$cannotDoWithout ?? throw new LogicException('Nobody has said which fields a model cannot be copied without.');
+        $missingFrom = self::$cannotDoWithout ?? throw new LogicException('Nobody has said which fields a model cannot be copied without.');
 
-        return array_values(array_diff($required((string) $this->model), array_keys($this->fields ?? [])));
+        return $missingFrom((string) $this->model, $this->fields ?? []);
     }
 
     /**

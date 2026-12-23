@@ -7,6 +7,7 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Access\Permissions;
 use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\OdooProtocol;
+use App\Domain\Sync\SyncFailure;
 use App\Models\OdooConnection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -228,6 +229,40 @@ final class ProtocolSelectionTest extends TestCase
         self::assertTrue($body->json('meta.detection.switched'));
         self::assertSame(OdooProtocol::JSONRPC, $this->connection()->protocol);
         self::assertNotNull($this->connection()->protocol_detected_at);
+
+        // And each of them is said, with the refusal by the name it has everywhere else.
+        $answers = array_column($body->json('data.protocol_answers'), null, 'protocol');
+        self::assertSame(['refuses', 'answers'], [$answers['json2']['state'], $answers['jsonrpc']['state']]);
+        self::assertSame(SyncFailure::describe('redirect_to_login')['title'], $answers['json2']['says']);
+        self::assertNotSame('', $answers['jsonrpc']['says']['ar']);
+    }
+
+    #[Test]
+    public function an_automatic_account_whose_owner_knows_the_version_is_not_refused_for_our_own_guess(): void
+    {
+        $this->connection()->forceFill(['protocol_mode' => OdooProtocol::AUTOMATIC])->save();
+
+        // Nobody chose JSON-2: every account begins with it. It is said to be wrong, and not refused.
+        $this->change(['configured_series' => '16.0'])->assertOk()
+            ->assertJsonPath('data.protocol_problems', ['the_endpoint_does_not_exist_in_this_series:json2:16.0']);
+
+        // What the server says of itself counts before what was typed, and the two are shown to differ.
+        $this->connection()->forceFill(['server_series' => '19.0', 'server_major' => 19])->save();
+        $this->change(['configured_series' => '16.0'])->assertOk()
+            ->assertJsonPath('data.protocol_problems', ['the_version_typed_is_not_the_one_the_server_says:16.0:19.0'])
+            ->assertJsonPath('data.configured_series', '16.0');
+    }
+
+    #[Test]
+    public function what_was_answered_to_another_login_is_not_shown_as_an_answer_to_this_one(): void
+    {
+        $this->connection()->forceFill([
+            'auth_login' => 'books@example.test',
+            'protocol_answers' => [['protocol' => 'jsonrpc', 'state' => 'refuses', 'reason' => 'auth', 'missing' => [], 'series' => null]],
+        ])->save();
+
+        $this->change(['protocol' => OdooProtocol::XMLRPC])->assertOk()->assertJsonPath('data.protocol_answers.0.protocol', 'jsonrpc');
+        $this->change(['auth_login' => 'somebody.else@example.test'])->assertOk()->assertJsonPath('data.protocol_answers', []);
     }
 
     #[Test]

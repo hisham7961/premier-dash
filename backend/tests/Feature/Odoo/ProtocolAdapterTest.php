@@ -11,6 +11,7 @@ use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\Wire\XmlRpcWire;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -203,6 +204,21 @@ final class ProtocolAdapterTest extends TestCase
         $this->expectExceptionMessageMatches('/not XML-RPC/');
 
         $this->providerSpeaking(OdooProtocol::XMLRPC)->searchCount('res.company', []);
+    }
+
+    #[Test]
+    public function a_model_is_asked_for_under_the_name_this_odoo_has_for_it(): void
+    {
+        // Batches of goods are `stock.production.lot` up to 15.0. Nothing above the provider knows that.
+        $connection = $this->connectionSpeaking(OdooProtocol::JSONRPC);
+        OdooCapability::query()->create([
+            'odoo_connection_id' => $connection->id, 'model' => 'stock.lot', 'odoo_name' => 'stock.production.lot',
+            'available' => true, 'readable' => true, 'fields' => ['id' => [], 'name' => []], 'missing_fields' => [], 'probed_at' => now(),
+        ]);
+        $this->fakeJsonRpc(uid: 7, result: 3);
+
+        self::assertSame(3, app(ProviderFactory::class)->for($connection)->searchCount('stock.lot', []));
+        self::assertSame(['stock.production.lot', 'search_count'], array_slice($this->calls[1]['body']['params']['args'], 3, 2));
     }
 
     #[Test]

@@ -241,8 +241,7 @@ final class RecurringCostReader
             ->withoutGlobalScope(CompanyScope::class)
             ->whereIn('company_id', $context->companyIds)
             ->posted()
-            ->expense()
-            ->whereNotIn('account_type', AccountingEntryLine::COGS_TYPES)
+            ->operatingExpense()
             ->whereBetween('date', [$since, $horizon->from->toDateString()])
             ->when($taxes !== [], static fn ($lines) => $lines->whereNotIn(DB::raw("odoo_connection_id || ':' || move_odoo_id"), $taxes))
             ->selectRaw('company_id, odoo_connection_id, company_currency_code, account_odoo_id,

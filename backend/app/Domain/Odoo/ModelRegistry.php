@@ -15,6 +15,10 @@ use App\Models\OdooCapability;
  * integration user cannot read it) the dependent feature is disabled gracefully rather than
  * showing a fabricated value.
  *
+ * Names are those of the newest release, with the older ones beside them. Which release uses which,
+ * for a field and for a model, is said in {@see ReleaseNames}, and a required field that stands under
+ * an older name is not missing.
+ *
  * Field names are verified against the connected database at runtime by
  * `odoo:discover`, which calls fields_get and stores the result in odoo_capabilities.
  * Nothing here is assumed to be present.
@@ -32,6 +36,7 @@ final class ModelRegistry
      *     per_company_context?: bool,
      *     module?: string,
      *     may_be_left_out?: bool,
+     *     only_without?: array<string, string>,
      * }>
      */
     public static function all(): array
@@ -222,7 +227,7 @@ final class ModelRegistry
                     'discount', 'price_total', 'price_tax', 'currency_id', 'sequence',
                     'display_type', 'purchase_price', 'margin', 'write_date',
                     // The unit this line was written in, which is not always the product's
-                    // default. Odoo 18 renamed the field from `product_uom` to
+                    // default. Odoo 19 renamed the field from `product_uom` to
                     // `product_uom_id`; both are probed and the mapper reads whichever came
                     // back, so one mirror serves both versions.
                     'product_uom_id', 'product_uom',
@@ -238,7 +243,9 @@ final class ModelRegistry
                 'required' => ['id', 'code', 'name', 'account_type'],
                 // 18.0 replaced `company_id` with the many2many `company_ids` (a chart can be
                 // shared), and 19.0 replaced `deprecated` with `active`. Both pairs are probed.
-                'optional' => ['company_id', 'company_ids', 'internal_group', 'reconcile', 'deprecated', 'active', 'currency_id', 'write_date'],
+                // Up to 15.0 the kind is a record of its own behind `user_type_id`, with
+                // `internal_type` beside it: see AccountKind.
+                'optional' => ['company_id', 'company_ids', 'internal_group', 'user_type_id', 'internal_type', 'reconcile', 'deprecated', 'active', 'currency_id', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'core',
                 'company_field' => 'company_id',
@@ -256,8 +263,9 @@ final class ModelRegistry
                 'company_field' => 'company_id',
             ],
             'account.tax.group' => [
-                'required' => ['id', 'name', 'company_id'],
-                'optional' => ['sequence', 'country_id', 'country_code', 'write_date'],
+                'required' => ['id', 'name'],
+                // Up to 16.0 a group belongs to no company but to all of them.
+                'optional' => ['company_id', 'sequence', 'country_id', 'country_code', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'core',
                 'company_field' => 'company_id',
@@ -271,8 +279,12 @@ final class ModelRegistry
                     // company default. Both are read: an instance that serves neither leaves
                     // the question open rather than being answered as "excluded".
                     'price_include', 'price_include_override',
+                    // The label on an invoice, up to 16.0. The same name has meant a longer text
+                    // since, which nothing here reads.
+                    'description',
                     'write_date',
                 ],
+                'only_without' => ['description' => 'invoice_label'],
                 'order' => 'id asc',
                 'tier' => 'core',
                 'company_field' => 'company_id',
@@ -310,6 +322,8 @@ final class ModelRegistry
                     'currency_id', 'company_currency_id', 'amount_residual',
                     'amount_residual_currency', 'full_reconcile_id', 'matching_number',
                     'reconciled', 'account_type', 'display_type', 'write_date',
+                    // Up to 15.0 the only field that tells the cost of a sale from the sale itself.
+                    'exclude_from_invoice_tab',
                     // Document-line figures. The ledger half of this model does not use
                     // them, but `invoice_items` is mapped from the same model and reads all
                     // five: without them Odoo simply omits the keys and every mirrored
@@ -319,14 +333,10 @@ final class ModelRegistry
                     // `tax_line_id` marks a line that *is* a tax, and carries the base and
                     // amount Odoo actually posted for it.
                     'tax_ids', 'tax_line_id', 'tax_group_id', 'tax_base_amount',
-                    // The invoice line's own unit, for the same reason as sale.order.line.
-                    // Both spellings: Odoo 18 renamed `product_uom` to `product_uom_id`, and
-                    // `InvoiceLineMapper::uom()` reads whichever came back — a fallback that
-                    // could not fire, because only the new name was ever requested. Each is
-                    // optional, so each database is asked only for the one it has.
+                    // The invoice line's own unit, for the same reason as sale.order.line. It is
+                    // `product_uom_id` in every release read; the other two are asked for where a
+                    // database has them all the same.
                     'product_uom_id', 'product_uom',
-                    // The quantity under its document-line name, which is the fallback
-                    // `InvoiceLineMapper` reads where `quantity` is absent. Same reasoning.
                     'product_uom_qty',
                     // Whether Odoo calls this line a down payment. A deposit is an ordinary
                     // `display_type = 'product'` line at quantity 1 against a deposit service
@@ -460,7 +470,10 @@ final class ModelRegistry
                     'reference', 'quantity', 'product_uom_qty', 'location_id',
                     'location_dest_id', 'picking_id', 'origin', 'partner_id',
                     'origin_returned_move_id', 'write_date',
-                    'product_uom', 'product_uom_id',
+                    // What was moved, up to 16.0.
+                    'quantity_done',
+                    // The unit: the first name up to 19.0, the second from 20.0.
+                    'product_uom', 'uom_id', 'product_uom_id',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'inventory',
@@ -475,7 +488,9 @@ final class ModelRegistry
             ],
             'purchase.order.line' => [
                 'required' => ['id', 'order_id', 'company_id', 'product_qty', 'price_subtotal'],
-                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date', 'product_uom_id', 'product_uom'],
+                'optional' => ['product_id', 'name', 'qty_received', 'qty_invoiced', 'price_unit', 'discount', 'price_total', 'price_tax', 'currency_id', 'date_planned', 'write_date',
+                    // Three names for one unit: up to 18.0, in 19.0, and from 20.0.
+                    'product_uom', 'product_uom_id', 'uom_id'],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
                 'company_field' => 'company_id',
@@ -548,16 +563,46 @@ final class ModelRegistry
     }
 
     /**
-     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string, company_dependent?:list<string>, per_company_context?:bool, module?:string, may_be_left_out?:bool}|null
+     * What is asked of a model, whichever of its names is given.
+     *
+     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string, company_dependent?:list<string>, per_company_context?:bool, module?:string, may_be_left_out?:bool, only_without?:array<string, string>}|null
      */
     public static function get(string $model): ?array
     {
-        return self::all()[$model] ?? null;
+        return self::all()[ReleaseNames::registeredAs($model)] ?? null;
     }
 
     public static function isKnown(string $model): bool
     {
-        return isset(self::all()[$model]);
+        return self::get($model) !== null;
+    }
+
+    /**
+     * The fields a model cannot be copied without and this database does not offer under any name.
+     *
+     * @param  array<string, mixed>  $fields  as `fields_get` answered
+     * @return list<string>
+     */
+    public static function missingFrom(string $model, array $fields): array
+    {
+        return array_values(array_filter(
+            self::get($model)['required'] ?? [],
+            static fn (string $field): bool => ! isset($fields[$field]) && ! ReleaseNames::saidOtherwise($model, $field, $fields),
+        ));
+    }
+
+    /**
+     * The other wanted fields this database does not offer under any name.
+     *
+     * @param  array<string, mixed>  $fields  as `fields_get` answered
+     * @return list<string>
+     */
+    public static function notOffered(string $model, array $fields): array
+    {
+        return array_values(array_filter(
+            self::get($model)['optional'] ?? [],
+            static fn (string $field): bool => ! isset($fields[$field]) && ! ReleaseNames::saidOtherwise($model, $field, $fields),
+        ));
     }
 
     /**

@@ -11,6 +11,8 @@ use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\ReleaseNames;
+use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Odoo\Wire\OdooWire;
 use App\Domain\Support\Redactor;
@@ -33,9 +35,15 @@ use App\Models\OdooConnection;
  * configuration) from the request context. We therefore pass `allowed_company_ids` AND an
  * explicit company domain — the context alone is not a security boundary, and the explicit
  * domain alone would still read company-dependent fields in the wrong company's context.
+ *
+ * A model is asked for by the name this account's Odoo has it under ({@see ReleaseNames}), and is known
+ * by its present name everywhere outside this class.
  */
 final class LiveOdooProvider implements OdooProvider
 {
+    /** @var array{server_version: ?string, server_version_info: list<int|string>|null, server_serie: ?string}|null */
+    private ?array $version = null;
+
     public function __construct(
         private readonly OdooClient $client,
         private readonly OdooConnection $connection,
@@ -88,27 +96,43 @@ final class LiveOdooProvider implements OdooProvider
         }
     }
 
+    /**
+     * What the server says it is. A provider asks once, although a test of an account needs it twice.
+     *
+     * Asked where Odoo says it to everybody. The list of installed modules says it as well, and only to a
+     * user of the Settings group, who may change records and is not what an account should be read by. It
+     * is asked last, for a server that something in front of it lets answer nothing else, and only once
+     * the account has been let in: a refused key would be refused again.
+     */
     public function version(): array
     {
-        try {
-            // Not all deployments expose a version endpoint to an API key. Probe, and fall
-            // back to reporting what we could determine rather than failing the whole test.
-            $result = $this->client->call('ir.module.module', 'search_read', [
-                'domain' => [['name', '=', 'base'], ['state', '=', 'installed']],
-                'fields' => ['latest_version'],
-                'limit' => 1,
-            ]);
-
-            $raw = is_array($result) ? ($result[0]['latest_version'] ?? null) : null;
-
-            return [
-                'server_version' => $raw,
-                'server_version_info' => null,
-                'server_serie' => $raw ? substr((string) $raw, 0, 4) : null,
-            ];
-        } catch (OdooException) {
-            return ['server_version' => null, 'server_version_info' => null, 'server_serie' => null];
+        if ($this->version !== null) {
+            return $this->version;
         }
+
+        try {
+            $said = $this->client->serverVersion();
+
+            if ($said === null && $this->client->letIn()) {
+                $base = $this->client->call('ir.module.module', 'search_read', [
+                    'domain' => [['name', '=', 'base'], ['state', '=', 'installed']],
+                    'fields' => ['latest_version'],
+                    'limit' => 1,
+                ]);
+                $raw = is_array($base) ? ($base[0]['latest_version'] ?? null) : null;
+
+                $said = [
+                    'server_version' => $raw,
+                    'server_version_info' => null,
+                    'server_serie' => ServerIdentity::readSeries(['server_version' => $raw])['series'],
+                ];
+            }
+
+        } catch (OdooException) {
+            $said = null;
+        }
+
+        return $this->version = $said ?? ['server_version' => null, 'server_version_info' => null, 'server_serie' => null];
     }
 
     public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
@@ -163,7 +187,7 @@ final class LiveOdooProvider implements OdooProvider
             'context' => $this->context($options),
         ];
 
-        $result = $this->client->call($model, 'search_read', $payload);
+        $result = $this->client->call($this->nameOf($model), 'search_read', $payload);
 
         // An empty list is Odoo saying *no records*; anything that is not a list and carries no
         // `records` is Odoo not having said anything, and an empty page in its place is a page of
@@ -195,7 +219,7 @@ final class LiveOdooProvider implements OdooProvider
     {
         ModelRegistry::assertRegistered($model);
 
-        $result = $this->client->call($model, 'search_count', [
+        $result = $this->client->call($this->nameOf($model), 'search_count', [
             'domain' => $this->applyCompanyDomain($model, $domain, $options),
             'context' => $this->context($options),
         ]);
@@ -223,7 +247,7 @@ final class LiveOdooProvider implements OdooProvider
             return [];
         }
 
-        $result = $this->client->call($model, 'read', [
+        $result = $this->client->call($this->nameOf($model), 'read', [
             'ids' => array_values(array_map('intval', $ids)),
             'fields' => $this->narrowFields($model, $fields),
             'context' => $this->context($options),
@@ -241,15 +265,77 @@ final class LiveOdooProvider implements OdooProvider
     ): array {
         ModelRegistry::assertRegistered($model);
 
-        $result = $this->client->call($model, 'read_group', [
+        $asked = [
             'domain' => $this->applyCompanyDomain($model, $domain, $options),
-            'fields' => $fields,
             'groupby' => $groupBy,
-            'lazy' => $options['lazy'] ?? false,
             'context' => $this->context($options),
-        ]);
+        ];
+        // `amount` is asked for as `amount:sum`, and comes back under that name.
+        $sums = array_combine($fields, array_map(static fn (string $field): string => $field.':sum', $fields));
 
-        return is_array($result) ? array_values($result) : [];
+        $ways = [
+            ['read_group', [...$asked, 'fields' => $fields, 'lazy' => $options['lazy'] ?? false]],
+            ['formatted_read_group', [...$asked, 'aggregates' => ['__count', ...array_values($sums)]]],
+        ];
+        $refusal = null;
+
+        // The one this release is known to have comes first, and the other where that is refused: which
+        // release it is may not have been read yet, or may have changed since.
+        foreach ($this->isAtLeast(20) ? array_reverse($ways) : $ways as [$method, $payload]) {
+            try {
+                $result = $this->client->call($this->nameOf($model), $method, $payload);
+            } catch (OdooException $e) {
+                if (! self::doesNotKnowTheQuestion($e)) {
+                    throw $e;
+                }
+
+                $refusal ??= $e;
+
+                continue;
+            }
+
+            return array_map(static function (array $group) use ($sums): array {
+                foreach ($sums as $field => $sum) {
+                    if (array_key_exists($sum, $group)) {
+                        $group[$field] = $group[$sum];
+                    }
+                }
+
+                return array_diff_key($group, array_flip($sums));
+            }, is_array($result) ? array_values($result) : []);
+        }
+
+        throw $refusal;
+    }
+
+    /** Whether this account's release is that one or a later one, as far as anybody has read or said. */
+    private function isAtLeast(int $major): bool
+    {
+        return (int) ($this->connection->server_series ?? $this->connection->configured_series) >= $major;
+    }
+
+    /** The name this account's Odoo has a model under. Present names are the rule. */
+    private function nameOf(string $model): string
+    {
+        return count(ReleaseNames::namesOf($model)) === 1
+            ? $model
+            : ($this->capability($model)?->odoo_name ?? $model);
+    }
+
+    private function capability(string $model): ?OdooCapability
+    {
+        return OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', $model)
+            ->first();
+    }
+
+    /** Whether Odoo said that it has no such method or takes other arguments, and nothing about the records. */
+    private static function doesNotKnowTheQuestion(OdooException $e): bool
+    {
+        return $e instanceof OdooRequestException
+            || $e->errorCode === 'odoo_error'
+            || ($e instanceof OdooPermissionException && self::couldNotBeAsked($e));
     }
 
     public function modelIsAvailable(string $model): bool
@@ -258,25 +344,24 @@ final class LiveOdooProvider implements OdooProvider
             return false;
         }
 
-        $capability = OdooCapability::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('model', $model)
-            ->first();
+        $capability = $this->capability($model);
 
         if ($capability !== null) {
             return $capability->available && $capability->readable;
         }
 
         // Not probed yet — ask Odoo directly, cheaply.
-        try {
-            $this->client->call($model, 'search_count', ['domain' => [['id', '=', 0]]]);
+        foreach (ReleaseNames::namesOf($model) as $name) {
+            try {
+                $this->client->call($name, 'search_count', ['domain' => [['id', '=', 0]]]);
 
-            return true;
-        } catch (OdooPermissionException) {
-            return false;
-        } catch (OdooException) {
-            return false;
+                return true;
+            } catch (OdooException) {
+                continue;
+            }
         }
+
+        return false;
     }
 
     /**
@@ -316,6 +401,21 @@ final class LiveOdooProvider implements OdooProvider
             throw new \InvalidArgumentException("Unknown access right '{$operation}'.");
         }
 
+        $capability = $this->capability($model);
+
+        foreach ($capability?->available ? [$capability->odoo_name ?? $model] : ReleaseNames::namesOf($model) as $name) {
+            $answer = $this->accessOf($name, $operation);
+
+            if ($answer !== null) {
+                return $answer;
+            }
+        }
+
+        return null;
+    }
+
+    private function accessOf(string $model, string $operation): ?bool
+    {
         try {
             $result = $this->client->call($model, 'has_access', ['operation' => $operation]);
 
@@ -385,10 +485,7 @@ final class LiveOdooProvider implements OdooProvider
      */
     private function narrowFields(string $model, array $fields): array
     {
-        $capability = OdooCapability::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('model', $model)
-            ->first();
+        $capability = $this->capability($model);
 
         if ($capability === null || blank($capability->fields)) {
             return $fields;
@@ -465,10 +562,7 @@ final class LiveOdooProvider implements OdooProvider
      */
     private function resolveCompanyField(string $model, string $field): ?string
     {
-        $capability = OdooCapability::query()
-            ->where('odoo_connection_id', $this->connection->id)
-            ->where('model', $model)
-            ->first();
+        $capability = $this->capability($model);
 
         // Nothing probed yet: trust the registry rather than guess.
         if ($capability === null || blank($capability->fields)) {

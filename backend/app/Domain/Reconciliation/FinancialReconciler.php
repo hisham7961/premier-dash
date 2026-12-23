@@ -12,6 +12,7 @@ use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Models\Invoice;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\ReconciliationCheck;
 use App\Models\ReconciliationRun;
@@ -305,7 +306,7 @@ final class FinancialReconciler
             return null;
         }
 
-        $domain = $measure['source_domain'];
+        $domain = FinancialMeasure::domain($measure, $this->namesKindsOfAccount());
         $companyOdooIds = $companies->pluck('odoo_id')->map(intval(...))->values()->all();
         $domain[] = ['company_id', 'in', $companyOdooIds];
 
@@ -360,6 +361,22 @@ final class FinancialReconciler
         }
 
         return $out;
+    }
+
+    /**
+     * Whether an account of this Odoo says its kind in the present words. Up to 15.0 it does not.
+     *
+     * Taken as yes where nobody has asked. A question in words the server does not know is refused and
+     * reported, and never answered with another figure.
+     */
+    private function namesKindsOfAccount(): bool
+    {
+        $accounts = OdooCapability::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', 'account.account')
+            ->first();
+
+        return $accounts === null || blank($accounts->fields) || $accounts->hasField('account_type');
     }
 
     /**
