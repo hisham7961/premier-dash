@@ -264,6 +264,9 @@ question that does not fit is refused.
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |
 | Size of such a file | 10 MB | `EntityBooksController::LARGEST_KILOBYTES` | Refused with a sentence |
+| Accounts offered when an entry is typed | 300 | `OwnBooks::MOST_ACCOUNTS` | The form says how many there are. One that is not in the list is typed by its name |
+| Entries out of files shown under one month | 200 | `EntityEntriesController::LINES_SHOWN` | The latest are shown, and the page says how many there are |
+| Days in one statement or check of a company's own books | 3 years | `EntityStatementsController::LONGEST_YEARS` | Refused with a sentence |
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
