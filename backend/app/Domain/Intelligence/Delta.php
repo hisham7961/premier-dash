@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyPrecision;
@@ -53,6 +54,12 @@ use JsonSerializable;
  * per metric, and `favourable` carries it in the payload so neither client has to keep its own
  * list of which metrics are inverted. The handset's list had two entries against the registry's
  * seven, which is how a rise in discounts came to be coloured green on a phone.
+ *
+ * ## No surer than the less sure of the two figures
+ *
+ * A change worked out from an estimate is an estimate, in every channel that carries a value, and it
+ * says which of the two figures it owes that to. Where a figure may hold the cost of the sales beside
+ * the sales, the way it moved can come from that alone, so the movement is no news of either kind.
  */
 final class Delta implements JsonSerializable
 {
@@ -82,9 +89,11 @@ final class Delta implements JsonSerializable
         ];
 
         if (! $current->isAvailable() || ! $comparison->isAvailable()) {
-            $reason = ! $current->isAvailable() ? (string) $current->reason : (string) $comparison->reason;
+            // In the words of the figure that is missing, so that the line of the change says as much as
+            // the line of the figure.
+            $missing = Metric::missingAs($current->isAvailable() ? $comparison : $current);
 
-            return new self($current, $comparison, ...$withheld($reason), direction: 'unknown', higherIsBetter: $higherIsBetter);
+            return new self($current, $comparison, $missing, $missing, $missing, direction: 'unknown', higherIsBetter: $higherIsBetter);
         }
 
         /*
@@ -125,7 +134,7 @@ final class Delta implements JsonSerializable
         }
 
         $difference = $now->minus($before);
-        $absolute = self::like($current, $difference);
+        $absolute = self::asSureAs(self::like($current, $difference), $current, $comparison);
 
         $direction = match (true) {
             $difference->isZero() => 'flat',
@@ -150,7 +159,7 @@ final class Delta implements JsonSerializable
                 // both languages, and it appends a detail to its own sentence — so passing one
                 // here printed the same statement twice in a row.
                 Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
-                Metric::ok($difference),
+                self::asSureAs(Metric::ok($difference), $current, $comparison),
                 $direction,
                 $higherIsBetter,
             );
@@ -190,7 +199,7 @@ final class Delta implements JsonSerializable
             $current,
             $comparison,
             $absolute,
-            Metric::ok($percent),
+            self::asSureAs(Metric::ok($percent), $current, $comparison),
             Metric::unavailable(Unavailable::MEASURED_IN_POINTS),
             $direction,
             $higherIsBetter,
@@ -209,14 +218,67 @@ final class Delta implements JsonSerializable
      * could not be computed at all, is neither good news nor bad, and saying `true` about it —
      * which an earlier `default` arm did — states a verdict on something that did not happen.
      * Both clients read null as "not stated" and colour the badge neutral.
+     *
+     * Null too where a quantity may hold costs beside sales: it can have moved because its lines were
+     * read again and not because anything was sold.
      */
     public function isFavourable(): ?bool
     {
+        if (CommercialBasis::mayHoldCosts($this->current) || CommercialBasis::mayHoldCosts($this->comparison)) {
+            return null;
+        }
+
         return match ($this->direction) {
             'up' => $this->higherIsBetter,
             'down' => ! $this->higherIsBetter,
             default => null,
         };
+    }
+
+    /**
+     * One channel of the change, no surer than the two figures it was worked out from.
+     *
+     * The sentence says which period the doubt comes from. The figures are printed apart from their
+     * change on most screens, and "3 of the 40 lines behind this figure" is about neither of them
+     * unless it says so.
+     */
+    private static function asSureAs(Metric $channel, Metric $current, Metric $comparison): Metric
+    {
+        $here = $current->isEstimated();
+        $there = $comparison->isEstimated();
+
+        if (! $here && ! $there) {
+            return $channel;
+        }
+
+        foreach ([$current, $comparison] as $side) {
+            // A code the clients have a sentence for, and no sentence of ours to write around it.
+            if ($side->isEstimated() && ! str_contains((string) $side->basis, ' ')) {
+                return $channel->asSureAs($current, $comparison);
+            }
+        }
+
+        $same = $here && $there && $current->basis === $comparison->basis;
+        [$en, $ar] = match (true) {
+            $same => ['Both figures compared are estimates, so the change is one too. ', 'الرقمان المقارَنان تقديريان، فالتغيّر تقديري مثلهما. '],
+            $here && $there => [
+                'Both figures compared are estimates, so the change is one too. This period: ',
+                'الرقمان المقارَنان تقديريان، فالتغيّر تقديري مثلهما. هذه الفترة: ',
+            ],
+            $here => ['The figure of this period is an estimate, so the change is one too. ', 'رقم هذه الفترة تقديري، فالتغيّر تقديري مثله. '],
+            default => ['The figure it is compared with is an estimate, so the change is one too. ', 'الرقم المقارَن به تقديري، فالتغيّر تقديري مثله. '],
+        };
+
+        $said = $here ? $current : $comparison;
+        $en .= $said->basis;
+        $ar .= $said->basisAr ?? $said->basis;
+
+        if ($here && $there && ! $same) {
+            $en .= ' The other period: '.$comparison->basis;
+            $ar .= ' الفترة الأخرى: '.($comparison->basisAr ?? $comparison->basis);
+        }
+
+        return $channel->doubted($en, $ar, CommercialBasis::countedBehind($current, $comparison));
     }
 
     private static function decimal(Metric $metric): ?BigDecimal

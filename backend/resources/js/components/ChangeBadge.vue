@@ -4,6 +4,7 @@
  * never conveyed by colour alone.
  */
 import { computed } from 'vue';
+import EstimateMark from './EstimateMark.vue';
 import { formatPercent, formatPoints, directionGlyph, decimalSign } from '../lib/money.js';
 import { changeChannel, changeTone } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
@@ -79,6 +80,8 @@ const text = computed(() => {
     <span v-if="available" class="change" :class="[`change--${tone}`, { 'change--dark': onDark }]">
         <span class="change__glyph" aria-hidden="true">{{ glyph }}</span>
         <span class="num">{{ text }}</span>
+        <!-- A change worked out from an estimate is one, and says so like any other figure. -->
+        <EstimateMark class="change__estimate" :metric="channel.metric" />
         <span v-if="showLabel" class="change__label">{{ t('metric.vsPrevious') }}</span>
     </span>
 </template>
@@ -86,6 +89,7 @@ const text = computed(() => {
 <style scoped>
 .change {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 4px;
     font-size: 13px;
@@ -110,5 +114,7 @@ const text = computed(() => {
 .change--dark.change--positive { color: var(--positive-on-brand); }
 .change--dark.change--danger { color: var(--danger-on-brand); }
 .change--dark.change--neutral { color: var(--text-on-brand-muted); }
-.change--dark .change__label { color: var(--text-on-brand-muted); }
+.change--dark .change__label,
+.change--dark .change__estimate { color: var(--text-on-brand-muted); }
+.change--dark .change__estimate { border-color: currentColor; }
 </style>

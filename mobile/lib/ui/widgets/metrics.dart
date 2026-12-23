@@ -16,23 +16,12 @@ import 'figure_text.dart';
 import 'metric_hint.dart';
 import 'motion.dart';
 import 'primitives.dart';
+import 'supposed_figures.dart';
+
+export 'supposed_figures.dart';
 
 /// What a metric counts, which decides how it is written.
 enum MetricKind { money, count, percent }
-
-/// A page whose every figure is supposed, which says so once at its head.
-///
-/// Its figures then go without the mark of an estimate: on every line it is a word a reader learns
-/// to skip, and the one page where it matters most would be the one that taught them to.
-class SupposedFigures extends InheritedWidget {
-  const SupposedFigures({super.key, required super.child});
-
-  static bool areOver(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<SupposedFigures>() != null;
-
-  @override
-  bool updateShouldNotify(SupposedFigures old) => false;
-}
 
 /// One metric as a figure: a list row's, a pair's, or the one a page leads with.
 ///
@@ -166,7 +155,8 @@ class MetricTile extends StatelessWidget {
   /// The figure's key in `GET /api/v1/kpis/definitions`, e.g. `gross_profit`.
   final String? metricKey;
 
-  final Metric? change;
+  /// How the figure moved, with the server's word on whether that is good news.
+  final MetricSeries? change;
   final Metric? previous;
   final bool dense;
   final VoidCallback? onTap;
@@ -229,9 +219,15 @@ class MetricTile extends StatelessWidget {
               _value(context)
             else
               _unavailable(context, strings, colors),
-            if (change != null && change!.isAvailable) ...[
+            if (change?.movement != null) ...[
               const SizedBox(height: 6),
-              ChangeBadge(change!, compact: dense),
+              ChangeBadge(
+                change!.percent,
+                points: change!.points,
+                direction: change!.direction,
+                favourable: change!.favourable,
+                compact: dense,
+              ),
             ],
             if (previous != null && previous!.isAvailable) ...[
               const SizedBox(height: 2),
@@ -252,6 +248,7 @@ class MetricTile extends StatelessWidget {
                     decimals: previous!.decimals,
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                   ),
+                  if (previous!.isEstimate) StatusChip(strings('metric.estimate')),
                 ],
               ),
             ],
