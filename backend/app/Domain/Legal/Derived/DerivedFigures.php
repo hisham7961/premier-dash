@@ -245,7 +245,7 @@ final class DerivedFigures
         }
 
         if ($isOfTrade) {
-            $known = $this->traded()->figure($figure, $entity, $companies, $from, $asOf, (string) $currency, $country, $state, $this->only);
+            $known = $this->traded()->figure($figure, $entity, $companies, $from, $asOf, (string) $currency, $country, $state, $this->only, $in?->publishedEachDay());
 
             return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
         }

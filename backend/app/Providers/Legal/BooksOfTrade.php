@@ -12,6 +12,7 @@ use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\CustomerKind;
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\MetricDefinition;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\StatisticsPanel;
@@ -22,6 +23,7 @@ use App\Domain\Legal\Derived\Traded;
 use App\Domain\Legal\Derived\TradeInTheBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalEntity;
 use App\Models\OdooConnection;
@@ -60,7 +62,7 @@ final readonly class BooksOfTrade implements TradeInTheBooks
 
     public function __construct(private QueryEngine $engine, private RecordSets $books) {}
 
-    public function sold(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, string $by): array|Metric
+    public function sold(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, string $by, ?ExchangeRates $at = null): array|Metric
     {
         return self::added(
             $this->lines(FactSource::INVOICE_LINES, $entity, $companies, $from, $to)->selectRaw(self::COUNTRY.' as country'),
@@ -68,19 +70,20 @@ final readonly class BooksOfTrade implements TradeInTheBooks
             $by === DealingsInTheBooks::BY_STATE
                 ? ['state' => "nullif(trim(business.state_name), '')"]
                 : ['customer' => CustomerKind::sql('business')],
+            $at,
         );
     }
 
-    public function bought(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only): array|Metric
+    public function bought(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, ?ExchangeRates $at = null): array|Metric
     {
-        return self::added($this->suppliers($entity, $companies, $from, $to), self::partOf($only), $currency);
+        return self::added($this->suppliers($entity, $companies, $from, $to), self::partOf($only), $currency, at: $at);
     }
 
     /**
      * What a line is certainly not is asked first, so that a service, goods from the next street and goods
      * of another category are left out whatever else nobody said of them.
      */
-    public function broughtIn(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only): array|Metric
+    public function broughtIn(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, ?ExchangeRates $at = null): array|Metric
     {
         $home = strtoupper(trim((string) $entity->country_code));
         [$isMeant, $bound] = self::partOf($only);
@@ -94,18 +97,18 @@ final readonly class BooksOfTrade implements TradeInTheBooks
                 ." when said.dispatch_country is null or said.destination_country is null then '".Traded::ORIGIN_NOT_SAID."'"
                 ." else {$isMeant} end",
             [...$bound, $home, $home, $home, ...$bound],
-        ], $currency);
+        ], $currency, at: $at);
     }
 
     /** By the line, and by its document where Odoo did not say which taxes the line carries. */
-    public function untaxed(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array|Metric
+    public function untaxed(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): array|Metric
     {
         return self::added(
             $this->suppliers($entity, $companies, $from, $to)->where(static fn (Builder $free) => $free
                 ->whereRaw("f.tax_odoo_ids::text = '[]'")
                 ->orWhere(static fn (Builder $unsaid) => $unsaid->whereNull('f.tax_odoo_ids')->whereNotExists(static fn (Builder $tax) => $tax
                     ->from('invoice_taxes as tax')->whereColumn('tax.invoice_id', 'f.invoice_id')->whereNull('tax.removed_at')))),
-            ["'".Traded::ABROAD_WITHOUT_A_TAX."'", []], $currency,
+            ["'".Traded::ABROAD_WITHOUT_A_TAX."'", []], $currency, at: $at,
         );
     }
 
@@ -122,9 +125,14 @@ final readonly class BooksOfTrade implements TradeInTheBooks
             ->count();
     }
 
-    public function published(string $name, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): Metric
+    public function published(string $name, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): Metric
     {
         $figure = MetricRegistry::get($name);
+
+        if ($at !== null) {
+            return $this->atOtherRates($figure, $companies, $from, $to, $currency, $at);
+        }
+
         $panel = new StatisticsPanel(
             id: 'legal_'.$name, section: 'legal', label: $figure->label, labelAr: $figure->labelAr,
             description: $figure->description, descriptionAr: $figure->descriptionAr, metrics: [$name],
@@ -135,6 +143,28 @@ final readonly class BooksOfTrade implements TradeInTheBooks
             fn (MetricContext $over): Metric => $this->engine->run(AnalyticsQuery::forTheBooks($panel, $over)->overWholeSet(), $over)->totals[$name],
             $currency,
         );
+    }
+
+    /**
+     * A registered figure at rates that are not those of the books, which are the only ones the engine
+     * knows: the same rows, added up as the figure says, each amount at the rate of its own day.
+     *
+     * @param  list<int>  $companies
+     */
+    private function atOtherRates(MetricDefinition $figure, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ExchangeRates $at): Metric
+    {
+        [$code, $day] = [FactSource::currencyColumn($figure->source), FactSource::dateExpression($figure->source)];
+        $sum = new MoneySum($currency, $at);
+        $rows = $this->books->rows($figure->source, $companies, $from->toDateString(), $to->toDateString())
+            ->selectRaw("{$code} as code, {$day} as day, f.company_id, {$figure->expression} as amount")
+            ->groupByRaw("{$code}, {$day}, f.company_id")->orderByRaw("{$day}, {$code}, f.company_id")
+            ->get();
+
+        foreach ($rows as $row) {
+            $sum->add((string) $row->amount, (string) $row->code, CarbonImmutable::parse((string) $row->day), (int) $row->company_id);
+        }
+
+        return Metric::summed($sum);
     }
 
     /**
@@ -198,7 +228,7 @@ final readonly class BooksOfTrade implements TradeInTheBooks
      * @param  array<string, string>  $by  what else sets the rows apart: its name, and the expression it is read from
      * @return list<array<string, mixed>>|Metric
      */
-    private static function added(Builder $lines, array $counts, string $currency, array $by = []): array|Metric
+    private static function added(Builder $lines, array $counts, string $currency, array $by = [], ?ExchangeRates $at = null): array|Metric
     {
         $lines->selectRaw('('.$counts[0].') as counts', $counts[1])->selectRaw('(f.price_subtotal * f.sign < 0) as takes_away');
 
@@ -216,11 +246,12 @@ final readonly class BooksOfTrade implements TradeInTheBooks
             ->get();
 
         $rows = [];
+        $rates = $at ?? CurrencyConverter::make();
 
         foreach ($groups as $group) {
             $of = array_intersect_key((array) $group, array_flip($about));
             $key = json_encode($of, JSON_THROW_ON_ERROR);
-            $rows[$key] ??= [...$of, 'counts' => $group->counts === self::YES ? true : $group->counts, 'invoiced' => self::sum($currency), 'credited' => self::sum($currency)];
+            $rows[$key] ??= [...$of, 'counts' => $group->counts === self::YES ? true : $group->counts, 'invoiced' => new MoneySum($currency, $rates), 'credited' => new MoneySum($currency, $rates)];
             $rows[$key][$group->takes_away ? 'credited' : 'invoiced']
                 ->add((string) $group->amount, (string) $group->currency_code, CarbonImmutable::parse((string) $group->invoice_date), (int) $group->company_id);
         }
@@ -228,10 +259,5 @@ final readonly class BooksOfTrade implements TradeInTheBooks
         return array_map(static fn (array $row): array => [
             ...$row, 'invoiced' => Metric::summed($row['invoiced']), 'credited' => Metric::summed($row['credited']),
         ], array_values($rows));
-    }
-
-    private static function sum(string $currency): MoneySum
-    {
-        return new MoneySum($currency, CurrencyConverter::make());
     }
 }

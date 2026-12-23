@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Derived;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Money\ExchangeRates;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -20,6 +21,9 @@ use Carbon\CarbonImmutable;
  * say, one of the constants of {@see Traded}. What does not belong is left out. The books passed in lie
  * in one Odoo account and are whole for the days asked about; whoever asks has made sure of both.
  *
+ * `$at` are the rates of each document's own day, where they are not those of the books: the law behind a
+ * limit may ask for the ones its authority publishes.
+ *
  * @phpstan-type Row array{country: string|null, state?: string|null, customer?: string, counts: true|string, invoiced: Metric, credited: Metric}
  */
 interface TradeInTheBooks
@@ -31,7 +35,7 @@ interface TradeInTheBooks
      * @param  string  $by  {@see DealingsInTheBooks::BY_CUSTOMER} or {@see DealingsInTheBooks::BY_STATE}
      * @return list<Row>|Metric why there is none
      */
-    public function sold(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, string $by): array|Metric;
+    public function sold(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, string $by, ?ExchangeRates $at = null): array|Metric;
 
     /**
      * What suppliers invoiced, by the country of the supplier: the one of its address, or else the one a
@@ -40,7 +44,7 @@ interface TradeInTheBooks
      * @param  list<int>  $companies
      * @return list<Row>|Metric
      */
-    public function bought(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only): array|Metric;
+    public function bought(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, ?ExchangeRates $at = null): array|Metric;
 
     /**
      * Goods bought that came into the entity's own country, by the country of the supplier.
@@ -52,7 +56,7 @@ interface TradeInTheBooks
      * @param  list<int>  $companies
      * @return list<Row>|Metric
      */
-    public function broughtIn(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only): array|Metric;
+    public function broughtIn(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?PartOfTrade $only, ?ExchangeRates $at = null): array|Metric;
 
     /**
      * What suppliers invoiced with no tax on it in the books, by the country of the supplier.
@@ -60,7 +64,7 @@ interface TradeInTheBooks
      * @param  list<int>  $companies
      * @return list<Row>|Metric
      */
-    public function untaxed(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): array|Metric;
+    public function untaxed(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): array|Metric;
 
     /**
      * How many subscriptions of customers are live and had begun by a day, or null where the account of
@@ -75,5 +79,5 @@ interface TradeInTheBooks
      *
      * @param  list<int>  $companies
      */
-    public function published(string $name, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): Metric;
+    public function published(string $name, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at = null): Metric;
 }

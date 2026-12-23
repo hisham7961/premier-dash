@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\ExchangeRates;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\LegalEntity;
@@ -74,8 +75,9 @@ final readonly class Traded
     /**
      * @param  string  $figure  one of {@see DealingFigure::isOfTrade()}, or one of sales or purchases kept to a part of them
      * @param  list<int>  $companies  the entity's verified companies, in one Odoo account
+     * @param  ExchangeRates|null  $at  the rates each amount is brought in at, where a rule asks for others than those of the books
      */
-    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?PartOfTrade $only = null): KnownAmount
+    public function figure(string $figure, LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?string $country = null, ?string $state = null, ?PartOfTrade $only = null, ?ExchangeRates $at = null): KnownAmount
     {
         if ($this->reader !== null && ! $this->reader->hasPermission(self::permissionFor($figure))) {
             return KnownAmount::unknown(Metric::unavailable(Unavailable::NOT_PERMITTED), Dealings::NOT_OPEN);
@@ -88,16 +90,16 @@ final readonly class Traded
 
         return match ($asked['reads']) {
             DealingFigure::FROM_SUBSCRIPTIONS => $this->subscriptions($companies, $to),
-            DealingFigure::FROM_PUBLISHED => self::told($this->books->published(DealingFigure::PUBLISHED[$figure], $companies, $from, $to, $currency)),
-            DealingFigure::FROM_TAXES => $this->underReverseCharge($entity, $companies, $from, $to, $currency),
+            DealingFigure::FROM_PUBLISHED => self::told($this->books->published(DealingFigure::PUBLISHED[$figure], $companies, $from, $to, $currency, $at)),
+            DealingFigure::FROM_TAXES => $this->underReverseCharge($entity, $companies, $from, $to, $currency, $at),
             DealingFigure::FROM_SALES => Dealings::outOfSales(
-                $this->books->sold($entity, $companies, $from, $to, $currency, $only, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER),
+                $this->books->sold($entity, $companies, $from, $to, $currency, $only, $asked['where'] === 'state' ? DealingsInTheBooks::BY_STATE : DealingsInTheBooks::BY_CUSTOMER, $at),
                 self::thatCount(Dealings::isMeant($asked, $entity, $country, $state)), $currency,
             ),
             default => $figure === DealingFigure::GOODS_BROUGHT_IN
                 // Where they came from is what makes them imports, and not where the supplier has its office.
-                ? Dealings::outOfSales($this->books->broughtIn($entity, $companies, $from, $to, $currency, $only), self::thatCount(), $currency)
-                : Dealings::outOfSales($this->books->bought($entity, $companies, $from, $to, $currency, $only), self::thatCount(self::from($asked, $entity, $country)), $currency),
+                ? Dealings::outOfSales($this->books->broughtIn($entity, $companies, $from, $to, $currency, $only, $at), self::thatCount(), $currency)
+                : Dealings::outOfSales($this->books->bought($entity, $companies, $from, $to, $currency, $only, $at), self::thatCount(self::from($asked, $entity, $country)), $currency),
         };
     }
 
@@ -143,7 +145,7 @@ final readonly class Traded
      *
      * @param  list<int>  $companies
      */
-    private function underReverseCharge(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency): KnownAmount
+    private function underReverseCharge(LegalEntity $entity, array $companies, CarbonImmutable $from, CarbonImmutable $to, string $currency, ?ExchangeRates $at): KnownAmount
     {
         $missing = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), onSales: false);
 
@@ -151,7 +153,7 @@ final readonly class Traded
             return KnownAmount::unknown($missing, self::TAX_LINES_MISSING);
         }
 
-        $untaxed = $this->books->untaxed($entity, $companies, $from, $to, $currency);
+        $untaxed = $this->books->untaxed($entity, $companies, $from, $to, $currency, $at);
 
         if ($untaxed instanceof Metric) {
             return self::told($untaxed);
@@ -162,7 +164,7 @@ final readonly class Traded
 
         foreach (PostedTax::onPurchases($companies, $from->toDateString(), $to->toDateString()) as $row) {
             if (in_array($row->part, [PostedTax::REVERSE_CHARGE, PostedTax::REVERSE_CHARGE_DUE], true)) {
-                ($halves[$row->part] ??= new MoneySum($currency, CurrencyConverter::make()))
+                ($halves[$row->part] ??= new MoneySum($currency, $at ?? CurrencyConverter::make()))
                     ->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date), (int) $row->company_id);
             }
         }
