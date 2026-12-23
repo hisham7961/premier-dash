@@ -182,6 +182,7 @@ final class ReviewRead
                 $with['tax'][$locale] ?? null,
                 $with['place'][$locale] ?? null,
                 isset($with['from'], $with['to']) ? $with['from'].' – '.$with['to'] : null,
+                isset($with['days_from']) ? (string) __('executives.days_from', ['on' => $with['days_from']], $locale) : null,
             ]);
             $about[$locale] = implode($locale === 'ar' ? '، ' : ', ', $parts);
         }

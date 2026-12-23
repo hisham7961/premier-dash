@@ -63,6 +63,7 @@ final class LegalControllersAreThinTest extends TestCase
         'LegalInboxController' => ['User' => 'names of whoever holds the work already in the list'],
         'LegalIntercompanyController' => ['User' => 'names on links already open'],
         'LegalProductRecallController' => ['User' => 'asked whether they may hold the work'],
+        'LegalProductSafetyController' => ['User' => 'asked whether they may hold the work'],
         'LegalRiskController' => ['User' => 'asked whether they may hold the work'],
         'LegalSourceController' => ['User' => 'asked whether they may read a source for the others'],
         'LegalTaskController' => ['User' => 'asked whether they may hold the work'],

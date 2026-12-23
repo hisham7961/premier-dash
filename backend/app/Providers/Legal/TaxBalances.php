@@ -204,10 +204,7 @@ final readonly class TaxBalances implements OutstandingTax
             static fn (TaxOnRecord $row): bool => $row->isAbout($jurisdictionId, $tax, $from, $to),
         );
 
-        $told = $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0];
-
-        // What is left of a figure this reader may not see is one they may not see either, and not one nobody knows.
-        return $told['due']->reason === Unavailable::NOT_PERMITTED ? $told['due'] : $told['outstanding'];
+        return $this->told([array_values($found)[0] ?? new TaxOnRecord($jurisdictionId, $tax, $from, $to)], $entity, $book, $reader)[0]['outstanding'];
     }
 
     /**

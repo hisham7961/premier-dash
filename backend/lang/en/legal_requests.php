@@ -60,6 +60,8 @@ return [
         'result' => 'Taxable result',
         'may_be_taken' => 'Whether it may be taken',
         'replaces' => 'It replaces',
+        'asked_for_now' => 'Asked for now',
+        'asked_for_before' => 'Counted until now',
         'register' => 'Taken off',
         'step' => 'Step',
         'part_of' => 'Part of',
@@ -212,6 +214,7 @@ return [
         'paper_allows_copies' => '{1}:what: :allows, once at most|[2,*]:what: :allows, :count times at most',
         'paper_version' => ':paper, version :version',
         'not_known' => 'Not known',
+        'not_shown_to_you' => 'Not shown to you',
         'nothing' => 'None',
         'nobody_named' => 'Nobody is named',
         'rate' => ':payment: :rate per cent (article :article)',
@@ -368,6 +371,11 @@ return [
             'required' => 'It has to be registered',
             'not_required' => 'It does not have to be registered, for a stated reason',
             'unknown' => 'Nobody has established whether it has to be registered',
+        ],
+        'fine_does' => [
+            'lowers' => 'The authority asks for less than what counts as imposed. The lower amount would count from then on.',
+            'cancels' => 'The authority asks for nothing any more. The fine would stop counting.',
+            'another_currency' => 'The authority asks for it in another currency. That amount would count instead of the one before.',
         ],
         'closed_as' => [
             'resolved' => 'Resolved',

@@ -211,6 +211,23 @@ class RefusalNote extends StatelessWidget {
         );
 }
 
+/// Something that takes longer than a moment, while it does.
+class UnderWay extends StatelessWidget {
+  const UnderWay(this.doing, {super.key});
+
+  final String doing;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      const LinearProgressIndicator(),
+      Text(doing, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
+}
+
 /// A sheet a person acts from, and what it answered with. Null when it was put away.
 Future<T?> showSheet<T>(BuildContext context, Widget sheet) => showModalBottomSheet<T>(
   context: context,
@@ -275,12 +292,7 @@ class ActSheet extends StatelessWidget {
           const SizedBox(height: 16),
           for (final child in children) ...[child, const SizedBox(height: 12)],
           if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-          if (doing case final words? when busy) ...[
-            const LinearProgressIndicator(),
-            const SizedBox(height: 6),
-            Text(words, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-          ],
+          if (doing case final words? when busy) ...[UnderWay(words), const SizedBox(height: 12)],
           FilledButton(
             style: danger
                 ? FilledButton.styleFrom(

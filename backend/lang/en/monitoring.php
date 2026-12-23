@@ -62,10 +62,16 @@ return [
             'ahead' => 'A duty falls due :when',
             'passed' => 'A duty passed its due date with no filing on record',
         ]],
-        'risk' => ['act_by' => [
-            'ahead' => 'A compliance deadline falls :when',
-            'passed' => 'A compliance deadline has passed',
-        ]],
+        'risk' => [
+            'act_by' => [
+                'ahead' => 'A compliance deadline falls :when',
+                'passed' => 'A compliance deadline has passed',
+            ],
+            'pay_by' => [
+                'ahead' => 'The last day to pay a fine falls :when',
+                'passed' => 'The last day to pay a fine has passed',
+            ],
+        ],
         'case' => [
             'act_by' => [
                 'ahead' => 'The last day to act in a case falls :when',
@@ -358,6 +364,12 @@ return [
         'not_compared' => 'It was read, and there is no accepted text to compare it with.',
     ],
 
+    // How it stands with a reading somebody asked for.
+    'reading_asked' => [
+        'under_way' => 'Its reading was asked for. What comes of it shows here as soon as it is done.',
+        'not_taken_up' => 'Its reading was asked for and never happened. The server may not be doing its background work.',
+    ],
+
     // How far a text or a rule was checked.
     'verification' => [
         'human_verified' => 'A person compared it with the official text.',
@@ -632,6 +644,7 @@ return [
     'calendar_moment' => [
         'falls_due' => 'Due',
         'act_by' => 'Act by',
+        'pay_by' => 'Pay by',
         'hearing' => 'Hearing',
         'decision' => 'Decision',
         'answer_by' => 'Answer by',
@@ -914,6 +927,10 @@ return [
         'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
         'needs_credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so it cannot be read automatically.',
         'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
+        'nobody_allowed_its_reading' => 'Nobody has allowed this platform to read this source.',
+        'the_server_may_not_reach_it' => 'Its address is not among those this server may read. Whoever runs the server adds it.',
+        'it_is_being_read' => 'Its reading was asked for already, and it is read when its turn comes.',
+        'it_was_just_read' => 'It was read a moment ago. Ask again in two minutes.',
         'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
         'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',
         'another_version_is_already_in_force_from_that_date' => 'Another accepted version starts on the same day. Say which one it replaces.',

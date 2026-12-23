@@ -149,6 +149,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskFineController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
@@ -193,6 +194,7 @@ use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
+use App\Http\Controllers\Api\V1\Legal\SourceReadingController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
@@ -1908,6 +1910,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{risk}/closure', [LegalRiskClosureController::class, 'close'])
                                 ->whereNumber('risk')->name('closure');
 
+                            // What an authority decided about its fine, what was paid of it and which
+                            // tax it is on. All of it is amounts. What touches the register of a tax
+                            // takes `tax.prepare_calculations` as well, which the controller asks.
+                            Route::middleware('permission:legal.view_financial_exposure')->whereNumber('risk')->group(function (): void {
+                                Route::get('{risk}/fine', [LegalRiskFineController::class, 'show'])->name('fine.show');
+                                Route::post('{risk}/fine', [LegalRiskFineController::class, 'store'])->name('fine.store');
+                                Route::post('{risk}/fine/payments', [LegalRiskFineController::class, 'pay'])->name('fine.payments.store');
+                                Route::delete('{risk}/fine/payments/{cost}', [LegalRiskFineController::class, 'loosen'])->whereNumber('cost')->name('fine.payments.destroy');
+                                Route::post('{risk}/fine/tax-register', [LegalRiskFineController::class, 'putOnItsTax'])->name('fine.tax-register');
+                            });
+
                             // It answers with an amount, so it takes the grant for amounts as well.
                             Route::post('{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'store'])
                                 ->middleware('permission:legal.view_financial_exposure')
@@ -2358,6 +2371,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // Read it now and not at its hour. The leave to read it is given further down, and
+                        // this asks for nothing that leave does not cover.
+                        Route::post('{source}/readings', [SourceReadingController::class, 'store'])
+                            ->whereNumber('source')->name('readings.store');
                         // A text held beside the original, and how it came out. It decides nothing: a rule
                         // may enter into force on the text afterwards, with its own approval.
                         Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
@@ -3974,8 +3991,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber(['event', 'recall', 'text'])
                     ->group(function (): void {
                         Route::post('product-adverse-events', [LegalProductSafetyController::class, 'store'])->name('product-adverse-events.store');
-                        Route::patch('product-adverse-events/{event}', [LegalProductSafetyController::class, 'update'])
-                            ->middleware('permission:legal.view_adverse_events')->name('product-adverse-events.update');
+                        Route::prefix('product-adverse-events/{event}')->name('product-adverse-events.')
+                            ->middleware('permission:legal.view_adverse_events')->group(function (): void {
+                                Route::patch('/', [LegalProductSafetyController::class, 'update'])->name('update');
+                                Route::post('corrections', [LegalProductSafetyController::class, 'correct'])->name('corrections.store');
+                                Route::post('tasks', [LegalProductSafetyController::class, 'storeTask'])->name('tasks.store');
+                            });
 
                         Route::post('product-recalls', [LegalProductRecallController::class, 'store'])->name('product-recalls.store');
                         Route::prefix('product-recalls/{recall}')->name('product-recalls.')->group(function (): void {
