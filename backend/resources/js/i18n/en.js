@@ -6239,7 +6239,7 @@ export default {
             },
             paper: {
                 putIn: 'Put a document in',
-                putInBody: 'Every page that leaves is stamped, so only {kinds} files can be shared.',
+                putInBody: 'Every page that leaves is stamped, so only {kinds} files can be shared. A copy holds each page as it is drawn: words under a box that was drawn over them are still in the file. To leave words out, share a redacted copy.',
                 which: 'Document',
                 allows: 'What the recipient may do with it',
                 limit: 'How many copies may be taken',

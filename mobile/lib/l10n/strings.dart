@@ -3654,8 +3654,7 @@ const Map<String, String> _en = {
   'legal.room.paper.newer': 'There is a newer version, {version}. The room keeps this one.',
   'legal.room.paper.addedBy': 'Put in by {who}',
   'legal.room.paper.putIn': 'Put a document in',
-  'legal.room.paper.putInBody':
-      'Every page that leaves is stamped, so only {kinds} files can be shared.',
+  'legal.room.paper.putInBody': 'Every page that leaves is stamped, so only {kinds} files can be shared. A copy holds each page as it is drawn: words under a box that was drawn over them are still in the file. To leave words out, share a redacted copy.',
   'legal.room.paper.which': 'Document',
   'legal.room.paper.allows': 'What the recipient may do with it',
   'legal.room.paper.limit': 'How many copies may be taken',
@@ -17419,7 +17418,7 @@ const Map<String, String> _ar = {
   'legal.room.paper.newer': 'لهذا المستند إصدار أحدث، وهو {version}. تُبقي الغرفة هذا الإصدار.',
   'legal.room.paper.addedBy': 'وضعه {who}',
   'legal.room.paper.putIn': 'وضع مستند فيها',
-  'legal.room.paper.putInBody': 'تُختم كل صفحة تخرج، ولذلك لا يُشارَك إلا ملف من نوع {kinds}.',
+  'legal.room.paper.putInBody': 'تُختم كل صفحة تخرج، ولذلك لا يُشارَك إلا ملف من نوع {kinds}. وتحمل النسخة كل صفحة كما رُسمت، فالكلمات التي رُسم فوقها مربّع تبقى في الملف. لإسقاط كلمات، شارك نسخة محجوبة.',
   'legal.room.paper.which': 'المستند',
   'legal.room.paper.allows': 'ما يجوز للمستلم أن يفعله به',
   'legal.room.paper.limit': 'عدد النسخ التي يجوز أخذها',
