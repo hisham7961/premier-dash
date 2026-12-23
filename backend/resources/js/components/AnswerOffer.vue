@@ -1,12 +1,14 @@
 <script setup>
 /*
- * A file an answer offers to make. Nothing is made until the reader presses, and then it is their
- * own request, checked like any other and kept in their export history.
+ * What an answer offers to make: a file, or the first draft of a contract. Nothing is made until the
+ * reader presses, and then it is their own request, checked like any other. A file is kept in their
+ * export history, and a draft opens on its page.
  */
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import RefusalNote from './legal/RefusalNote.vue';
 import UiButton from './UiButton.vue';
-import { exportsApi, legalWorkspace as api } from '../api/endpoints.js';
+import { contractTexts, exportsApi, legalWorkspace as api } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { said } from '../lib/legalDuty.js';
@@ -20,17 +22,24 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const router = useRouter();
 const { busy, refusals, run } = useAct();
 const made = ref(false);
 
-/** The one kind of file that is made this way, and whose it is. Any other address is not called. */
-const entity = computed(() => /^\/legal\/entities\/(\d+)\/advisor-packs$/.exec(props.offer.path ?? '')?.[1] ?? null);
+/** The two things that are made this way, and whose they are. Any other address is not called. */
+const address = computed(() => /^\/legal\/entities\/(\d+)\/(advisor-packs|contract-texts)$/.exec(props.offer.path ?? ''));
+const entity = computed(() => address.value?.[1] ?? null);
+const isDraft = computed(() => address.value?.[2] === 'contract-texts');
 const period = computed(() => {
     const { from, to } = props.offer.parameters ?? {};
 
     return from && to ? t('assistant.offer.period', { from: formatDate(from, locale.value), to: formatDate(to, locale.value) }) : null;
 });
 
+const begin = () => run(async () => {
+    const { data } = await contractTexts.begin(entity.value, props.offer.parameters);
+    router.push({ name: 'legal.contractText', params: { text: data.id }, query: { entity: data.legal_entity_id } });
+});
 async function make() {
     made.value = await run(async () => {
         const { data } = await api.advisorPack(entity.value, props.offer.parameters);
@@ -57,7 +66,7 @@ async function make() {
     </ul>
     <p v-if="!offer.can_make" class="offer__line">{{ said(offer.why_not, locale) }}</p>
     <div v-else class="offer__act">
-      <UiButton size="sm" variant="secondary" :loading="busy" @click="make">{{ t('assistant.offer.make') }}</UiButton>
+      <UiButton size="sm" variant="secondary" :loading="busy" @click="isDraft ? begin() : make()">{{ t(isDraft ? 'legal.contractText.begin.draftDo' : 'assistant.offer.make') }}</UiButton>
       <span v-if="made" role="status">{{ t('assistant.offer.made') }}</span>
     </div>
     <RefusalNote :reasons="refusals" />

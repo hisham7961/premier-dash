@@ -632,6 +632,8 @@ export const routes = [
                 component: () => import('./pages/legal/LetterPage.vue'),
                 meta: { permission: 'legal.view', within: 'legal.correspondence', label: 'legal.trail.letter' },
             },
+            { path: '/legal/documents/contracts', name: 'legal.contractTexts', component: () => import('./pages/legal/ContractTextsPage.vue'), meta: { permission: 'legal.view', within: 'legal.documents', label: 'legal.trail.contractTexts' } },
+            { path: '/legal/documents/contracts/:text(\\d+)', name: 'legal.contractText', component: () => import('./pages/legal/ContractTextPage.vue'), meta: { permission: 'legal.view', within: 'legal.contractTexts', label: 'legal.trail.contractText' } },
             { path: '/legal/documents/:document(\\d+)/redacted-copy', name: 'legal.redacted-copy', component: () => import('./pages/legal/RedactedCopyPage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.document', label: 'legal.trail.redactedCopy', passing: true } },
             /*
              * The audit of the books, and the records it is made of: one check, one finding, one past

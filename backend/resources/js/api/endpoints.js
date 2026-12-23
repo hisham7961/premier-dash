@@ -1029,6 +1029,21 @@ export const legalWorkspace = {
     advisorPack: (entity, body) => api.post(`/legal/entities/${entity}/advisor-packs`, body),
 };
 
+const contractTextAt = (entity, text, rest = '') => `/legal/entities/${entity}/contract-texts/${text}${rest}`;
+
+/** Contracts written here: the templates a company keeps, and the drafts made from them. */
+export const contractTexts = {
+    /** Kinds of contract, the headings of each, and the places that fill themselves. Nobody's data. */
+    words: (signal) => api.get('/legal/contract-words', { signal }),
+    list: (entity, params, signal) => api.get(`/legal/entities/${entity}/contract-texts`, { params, signal }),
+    one: (entity, text, signal) => api.get(contractTextAt(entity, text), { signal }),
+    version: (entity, text, version, signal) => api.get(contractTextAt(entity, text, `/versions/${version}`), { signal }),
+    /** A template (`kind: 'template'`), or a draft of one contract. */
+    begin: (entity, payload) => api.post(`/legal/entities/${entity}/contract-texts`, payload),
+    /** `act` is versions, places, wording, wording-accepted, paper, approval-request or ending. */
+    act: (entity, text, act, payload = {}) => api.post(contractTextAt(entity, text, `/${act}`), payload),
+};
+
 /** What has to be done outside for one entity: asked for, approved, recorded as done, and tried from here. */
 export const legalOutside = {
     read: (entity, signal) => api.get(`/legal/entities/${entity}/outward`, { signal }),

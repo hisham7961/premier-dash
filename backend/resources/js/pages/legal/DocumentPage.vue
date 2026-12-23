@@ -20,6 +20,7 @@ import DocumentUses from '../../components/legal/documents/DocumentUses.vue';
 import DocumentValues from '../../components/legal/documents/DocumentValues.vue';
 import DocumentVersions from '../../components/legal/documents/DocumentVersions.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OpenableLink from '../../components/legal/OpenableLink.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
@@ -60,9 +61,9 @@ const title = computed(() => {
 const kind = computed(() => (paper.value
     ? (paper.value.masked && t('legal.document.namesWithheldWhy')) || words.label('documents', 'category_labels', paper.value.classification)
     : null));
-/** A kind of paper that never ends has nothing to count, and is not told that it lacks a date. */
-const ends = computed(() => paper.value.expires_on !== null
-    || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification));
+/** A kind of paper that never ends has nothing to count, and is not told that it lacks a date. Nor is a draft. */
+const ends = computed(() => !paper.value.drafted_as && (paper.value.expires_on !== null
+    || (words.read('documents')?.expirable_categories ?? []).includes(paper.value.classification)));
 
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
@@ -81,8 +82,8 @@ const hidden = computed(() => t('legal.document.privileged.by', {
     who: named(paper.value.privilege.by), date: formatDate(paper.value.privilege.at, locale.value), reason: named(paper.value.privilege.reason),
 }));
 const maySave = computed(() => auth.can('legal.manage_documents'));
-/** A contract can be asked about. One that is privileged is given to no assistant. */
-const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege);
+/** A contract can be asked about. One that is privileged is given to no assistant, and a draft is no contract yet. */
+const isAskedAbout = computed(() => paper.value.classification === 'contract' && !paper.value.privilege && !paper.value.drafted_as);
 
 const fetching = useAct();
 const { fileOf } = useCopies();
@@ -110,6 +111,11 @@ function replaced(document) {
     <RecordState :resource="record" :title="t('legal.document.notFoundTitle')" :body="t('legal.document.notFoundBody')">
       <RefusalNote :reasons="fetching.refusals.value" />
 
+      <AlertBanner v-if="paper.drafted_as" tone="info" icon="i" :title="t('legal.contractText.onItsPaper')">
+        <template #actions>
+          <OpenableLink class="newest" :to="{ name: 'legal.contractText', params: { text: paper.drafted_as.id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.contractText.openDraft') }}</OpenableLink>
+        </template>
+      </AlertBanner>
       <AlertBanner v-if="paper.state === 'superseded'" tone="info" icon="i" :title="t('legal.document.supersededNote')">
         <template #actions>
           <router-link class="newest" :to="{ name: 'legal.document', params: { document: newest.id }, query: { entity: paper.legal_entity_id } }">

@@ -12,6 +12,7 @@ import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
 import DeclaredValue from '../../components/legal/compliance/DeclaredValue.vue';
 import EntryDates from '../../components/legal/compliance/EntryDates.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
+import ItsDraft from '../../components/legal/contracts/ItsDraft.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListedMark from '../../components/legal/compliance/ListedMark.vue';
 import NoticeList from '../../components/legal/compliance/NoticeList.vue';
@@ -208,6 +209,8 @@ const addUnder = (child) => actions.ask({
           <div v-for="[label, words] in about" :key="label"><dt>{{ label }}</dt><dd>{{ words }}</dd></div>
         </dl>
       </PageSection>
+
+      <ItsDraft v-if="record.kind === 'contract'" :key="record.id" :record="record" :entity="entityId" />
 
       <ReadInItsPaper v-if="record.from_its_paper" :record="record" :entity="entityId" :workspace="workspace" :actions="actions" @replace="replace" />
 
