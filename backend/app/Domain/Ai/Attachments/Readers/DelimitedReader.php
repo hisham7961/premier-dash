@@ -37,7 +37,8 @@ final class DelimitedReader implements Reader
 
     public function version(): string
     {
-        return '1';
+        // 2: says so where the rows that were read are longer than what is kept of a file.
+        return '2';
     }
 
     public function read(string $path, string $extension): Extraction
@@ -66,6 +67,7 @@ final class DelimitedReader implements Reader
         }
 
         $header = $rows[0];
+        [$kept, $cut] = $this->render($rows);
         $summary = [
             'format' => $extension,
             'delimiter' => $delimiter === "\t" ? 'tab' : $delimiter,
@@ -78,11 +80,11 @@ final class DelimitedReader implements Reader
         ];
 
         return Extraction::read(
-            text: $this->render($rows),
+            text: $kept,
             summary: $summary,
             rows: count($rows),
             columns: $widest,
-            truncated: $truncated,
+            truncated: $truncated || $cut,
         );
     }
 
@@ -185,20 +187,26 @@ final class DelimitedReader implements Reader
      * parser rather than being handed the raw line to re-split itself.
      *
      * @param  list<list<string>>  $rows
+     * @return array{0: string, 1: bool} the table, and whether any of it was left out
      */
-    private function render(array $rows): string
+    private function render(array $rows): array
     {
         $lines = [];
+        $short = false;
 
         foreach ($rows as $row) {
             $lines[] = implode(' | ', array_map(
-                static fn (string $cell): string => mb_strimwidth(str_replace(['|', "\n"], [' ', ' '], $cell), 0, 200, '…'),
+                static function (string $cell) use (&$short): string {
+                    $short = $short || mb_strwidth($cell) > Text::OF_A_CELL;
+
+                    return mb_strimwidth(str_replace(['|', "\n"], [' ', ' '], $cell), 0, Text::OF_A_CELL, '…');
+                },
                 $row,
             ));
         }
 
-        [$text] = Text::cap(implode("\n", $lines), Limits::storedCharacters());
+        [$text, $cut] = Text::cap(implode("\n", $lines), Limits::storedCharacters());
 
-        return $text;
+        return [$text, $cut || $short];
     }
 }
