@@ -45,6 +45,7 @@ class EntityChangeController extends EntityRecordController
                 'total' => $changes->total(),
                 'page' => $changes->currentPage(),
                 'per_page' => $changes->perPage(),
+                'last_page' => $changes->lastPage(),
                 // What there is a change of, so that a reader is offered no part that would be empty.
                 'subjects' => array_values(array_map(
                     static fn (string $one): array => ['key' => $one, ...Words::name('legal_entities.change_parts.'.$one), 'count' => (int) $counts[$one]],
