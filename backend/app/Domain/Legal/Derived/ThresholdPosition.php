@@ -679,7 +679,7 @@ final class ThresholdPosition
             ],
             1 => [
                 'The rule of this limit reads one figure, "'.$called[0]['en'].'", and that one is not held against a limit here.',
-                'تقرأ قاعدة هذا الحدّ رقمًا واحدًا هو «'.$called[0]['ar'].'»، وهو لا يُقارَن هنا بحدّ.',
+                'تقرأ قاعدة هذا الحدّ رقماً واحداً هو «'.$called[0]['ar'].'»، وهو لا يُقارَن هنا بحدّ.',
             ],
             default => [
                 'This threshold does not say which figure it is measured on, and its rule reads more than one: '.implode('; ', array_column($called, 'en')).'. Which one the limit applies to is a question about the rule, not about the records.',

@@ -122,7 +122,7 @@ final class ThresholdCrossing
                 'reason' => 'A threshold measured since inception cannot be forecast: its total '
                     .'includes trading from before the imported history, so there is no known '
                     .'figure for a projection to be added to.',
-                'reason_ar' => 'لا يمكن توقّع حدٍّ يُقاس منذ التأسيس: إجماليه يشمل نشاطًا سابقًا '
+                'reason_ar' => 'لا يمكن توقّع حدٍّ يُقاس منذ التأسيس: إجماليه يشمل نشاطاً سابقاً '
                     .'للسجل المستورد، فلا يوجد رقم معلوم يُضاف إليه التوقّع.',
             ]);
         }
@@ -211,7 +211,7 @@ final class ThresholdCrossing
                         $missing,
                     ),
                     'reason_ar' => sprintf(
-                        'النافذة المنتهية في %s لا تملك رقمًا لشهر %s، فإجماليها غير معلوم ولا '
+                        'النافذة المنتهية في %s لا تملك رقماً لشهر %s، فإجماليها غير معلوم ولا '
                         .'يمكن تحديد تجاوز عنده أو بعده.',
                         $end->toDateString(),
                         $missing,
@@ -277,7 +277,7 @@ final class ThresholdCrossing
                     : '',
             ),
             'reason_ar' => sprintf(
-                'لم يُبلَغ الحدّ خلال الأشهر المُسقَطة، وعددها %d. وهذا ليس حكمًا على أي شهر بعدها.%s',
+                'لم يُبلَغ الحدّ خلال الأشهر المُسقَطة، وعددها %d. وهذا ليس حكماً على أي شهر بعدها.%s',
                 $examined,
                 $rising === false
                     ? ' وعند المعدّلات المُسقَطة لم يعد إجمالي النافذة يرتفع بنهاية هذا الأفق، '

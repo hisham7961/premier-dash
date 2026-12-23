@@ -116,7 +116,7 @@ final class SecurityEventDetector implements Detector, ReportsTruncation
         'legal.guardrail.emergency_release' => [
             'severity' => 'warning',
             'title' => 'An operation was released by hand while a guardrail could not be checked',
-            'title_ar' => 'أُذن بعملية يدويًا وقت تعذّر فحص الضوابط',
+            'title_ar' => 'أُذن بعملية يدوياً وقت تعذّر فحص الضوابط',
         ],
     ];
 

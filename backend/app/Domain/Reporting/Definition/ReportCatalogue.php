@@ -265,7 +265,7 @@ final class ReportCatalogue
                 label: 'Sales mix over time',
                 labelAr: 'تركيبة المبيعات عبر الزمن',
                 description: 'Revenue period by period, split by what was sold.',
-                descriptionAr: 'الإيراد فترةً بفترة، موزَّعًا على ما بيع منه.',
+                descriptionAr: 'الإيراد فترةً بفترة، موزَّعاً على ما بيع منه.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::SALES_LINES,
                 permission: Permissions::SALES_VIEW,
@@ -279,7 +279,7 @@ final class ReportCatalogue
                 visualisation: 'bar',
                 respondsToTaxSwitch: true,
                 methodology: "The one report grouped by a period and by a grouping at the same time, which is what makes a mix visible: a category that is growing while the total holds flat is a change this shows and a flat ranking cannot. Each bar is a period and each segment of it a category, so the segments add up to the period's revenue — which is only true of a figure that may be added, and revenue, quantity and gross profit are the three here that may. Where there are more categories than a readable chart carries, the smallest are added together into one remainder rather than dropped, and the table keeps every one of them. A period in which a category sold nothing has no segment, which is not the same as a segment of nought.",
-                methodologyAr: 'التقرير الوحيد المجمَّع حسب فترة وحسب تجميع في آنٍ واحد، وهذا ما يُظهر التركيبة: فالتصنيف الذي ينمو بينما يبقى الإجمالي ثابتًا تغيُّرٌ يُظهره هذا التقرير ولا يُظهره ترتيبٌ ثابت. كل عمود فترة، وكل جزء منه تصنيف، فتتجمَّع الأجزاء لتساوي إيراد الفترة — وهذا صحيح فقط لرقم يقبل الجمع، والإيراد والكمية ومجمل الربح هي الثلاثة التي تقبله هنا. وحين تزيد التصنيفات عمّا يحتمله رسم مقروء، تُجمَع أصغرها في بندٍ واحد للباقي بدل إسقاطها، ويحتفظ الجدول بها جميعًا. والفترة التي لم يُبَع فيها تصنيفٌ شيئًا لا جزء لها، وهذا غير الجزء الذي قيمته صفر.',
+                methodologyAr: 'التقرير الوحيد المجمَّع حسب فترة وحسب تجميع في آنٍ واحد، وهذا ما يُظهر التركيبة: فالتصنيف الذي ينمو بينما يبقى الإجمالي ثابتاً تغيُّرٌ يُظهره هذا التقرير ولا يُظهره ترتيبٌ ثابت. كل عمود فترة، وكل جزء منه تصنيف، فتتجمَّع الأجزاء لتساوي إيراد الفترة — وهذا صحيح فقط لرقم يقبل الجمع، والإيراد والكمية ومجمل الربح هي الثلاثة التي تقبله هنا. وحين تزيد التصنيفات عمّا يحتمله رسم مقروء، تُجمَع أصغرها في بندٍ واحد للباقي بدل إسقاطها، ويحتفظ الجدول بها جميعاً. والفترة التي لم يُبَع فيها تصنيفٌ شيئاً لا جزء لها، وهذا غير الجزء الذي قيمته صفر.',
             ),
             new ReportDefinition(
                 id: 'sales_by_salesperson',

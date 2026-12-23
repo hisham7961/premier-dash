@@ -56,9 +56,9 @@ abstract class LegalTaxLedgerController extends Controller
         TaxLedger::ALREADY_SETTLED => ['This entry has already been decided or taken back.', 'سبق البتّ في هذا القيد أو سحبه.'],
         TaxLedger::PERIOD_ALREADY_CARRIED => [
             'An approved figure already covers some of these days for the same tax and place. Revise that one, or take it off first.',
-            'يغطي رقم معتمد بعض هذه الأيام للضريبة والمكان أنفسهما. عدّل ذلك الرقم أو أزله أولًا.',
+            'يغطي رقم معتمد بعض هذه الأيام للضريبة والمكان أنفسهما. عدّل ذلك الرقم أو أزله أولاً.',
         ],
-        TaxLedger::ORIGINAL_NO_LONGER_CARRIED => ['The figure this one revises is no longer in force.', 'الرقم الذي يعدّله هذا القيد لم يعد ساريًا.'],
+        TaxLedger::ORIGINAL_NO_LONGER_CARRIED => ['The figure this one revises is no longer in force.', 'الرقم الذي يعدّله هذا القيد لم يعد سارياً.'],
         TaxLedger::CHANGED_WHILE_APPROVING => ['It changed while it was being approved. Look at it again.', 'تغيّر القيد أثناء اعتماده. راجعه من جديد.'],
         TaxLedger::ONLY_CARRIED_IS_SUPERSEDED => ['Only an approved figure in force can be revised.', 'لا يُعدَّل إلا رقم معتمد وسارٍ.'],
         TaxLedger::ONLY_CARRIED_IS_RELEASED => ['Only an approved figure in force can be taken off.', 'لا يُزال إلا رقم معتمد وسارٍ.'],

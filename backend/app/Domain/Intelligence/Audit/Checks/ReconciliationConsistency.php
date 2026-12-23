@@ -53,7 +53,7 @@ final class ReconciliationConsistency extends CompanyCheck
             'Posted receivable and payable lines in the period are read for two '
                 .'contradictions: marked reconciled while a residual above 0.0005 remains, and '
                 .'carrying a full-reconcile reference while not marked reconciled.',
-            'تُقرأ سطور الذمم المدينة والدائنة المُرحَّلة في المدة بحثًا عن تناقضين: سطر '
+            'تُقرأ سطور الذمم المدينة والدائنة المُرحَّلة في المدة بحثاً عن تناقضين: سطر '
                 .'موسوم بالتسوية ولا يزال عليه متبقٍ يتجاوز 0.0005، وسطر يحمل مرجع تسوية كاملة '
                 .'وهو غير موسوم بالتسوية.',
         );

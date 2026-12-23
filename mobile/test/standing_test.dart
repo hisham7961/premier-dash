@@ -282,7 +282,7 @@ void main() {
       // The averages are not whole numbers, so they stay strings.
       expect(behaviour.averageDays, isA<String>());
       expect(behaviour.caveatText(false), contains('not a credit assessment'));
-      expect(behaviour.caveatText(true), contains('ائتمانيًا'));
+      expect(behaviour.caveatText(true), contains('ائتمانياً'));
     });
 
     test('the ranking carries the figures behind each average and who it left out', () {

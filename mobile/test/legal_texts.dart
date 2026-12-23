@@ -20,9 +20,9 @@ const _tiers = {
 };
 const _reviews = {
   'proposed': ('Nobody has accepted it yet', 'لم يعتمده أحد بعد'),
-  'accepted': ('Accepted as a source', 'معتمد مصدرًا'),
-  'rejected': ('Refused as a source', 'رُفض مصدرًا'),
-  'retired': ('No longer used', 'لم يعد مستخدمًا'),
+  'accepted': ('Accepted as a source', 'معتمد مصدراً'),
+  'rejected': ('Refused as a source', 'رُفض مصدراً'),
+  'retired': ('No longer used', 'لم يعد مستخدماً'),
 };
 const _health = {
   'current': ('Read on time', 'قُرئ في موعده'),
@@ -53,8 +53,8 @@ const _copies = {
 };
 const _changes = {
   'open': ('Waiting for a decision', 'بانتظار قرار'),
-  'accepted': ('Accepted as a change in the law', 'اعتُمد تغييرًا في القانون'),
-  'refused': ('Not a change in the law', 'ليس تغييرًا في القانون'),
+  'accepted': ('Accepted as a change in the law', 'اعتُمد تغييراً في القانون'),
+  'refused': ('Not a change in the law', 'ليس تغييراً في القانون'),
 };
 const _means = {
   'unclassified': ('Nobody has read it yet', 'لم يقرأه أحد بعد'),

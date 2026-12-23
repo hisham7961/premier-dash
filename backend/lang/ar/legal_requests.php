@@ -264,7 +264,7 @@ return [
         'tax_is_an_entry' => 'قيد في الدفاتر هو هذه الضريبة',
         'tax_counted_from_its_entry' => 'تُحتسب الضريبة من القيد المذكور، وتُعدّ مسددة حين يُسدَّد.',
         'liability_event_counted' => 'يُحتسب في المستحق.',
-        'liability_event_taken_back' => 'مسجَّل حاليًا ويتوقف احتسابه في المستحق.',
+        'liability_event_taken_back' => 'مسجَّل حالياً ويتوقف احتسابه في المستحق.',
         'before_the_change' => ':what، قبل التغيير',
         'after_the_change' => ':what، بعد التغيير',
         'nothing_on_record' => 'لا شيء مسجَّل',

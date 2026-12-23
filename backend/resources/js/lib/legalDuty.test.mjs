@@ -43,7 +43,7 @@ test('a day is as far off as the calendar says, whatever the clocks did in betwe
     const en = words('en');
     assert.deepEqual([-1, 0, 1, 9].map((days) => howFar(days, en)), ['1 day ago', 'Today', 'In 1 day', 'In 9 days']);
     const ar = words('ar');
-    assert.deepEqual([-2, 1, 5, 11].map((days) => howFar(days, ar)), ['منذ يومين', 'بعد يوم واحد', 'بعد 5 أيام', 'بعد 11 يومًا']);
+    assert.deepEqual([-2, 1, 5, 11].map((days) => howFar(days, ar)), ['منذ يومين', 'بعد يوم واحد', 'بعد 5 أيام', 'بعد 11 يوماً']);
 });
 
 test('evidence that ran out is not said to be running out', () => {

@@ -13,7 +13,7 @@
                 "label": "Champions",
                 "label_ar": "الأفضل",
                 "description": "Bought recently, buy often, and spend the most.",
-                "description_ar": "اشتروا مؤخرًا، ويشترون كثيرًا، وينفقون الأكثر.",
+                "description_ar": "اشتروا مؤخراً، ويشترون كثيراً، وينفقون الأكثر.",
                 "customers": 43,
                 "revenue": "4351875.127"
             },
@@ -31,7 +31,7 @@
                 "label": "Loyal",
                 "label_ar": "الأوفياء",
                 "description": "Order regularly and ordered recently enough.",
-                "description_ar": "يطلبون بانتظام وكان آخر طلب قريبًا بما يكفي.",
+                "description_ar": "يطلبون بانتظام وكان آخر طلب قريباً بما يكفي.",
                 "customers": 26,
                 "revenue": "1849942.046"
             },
@@ -40,7 +40,7 @@
                 "label": "New",
                 "label_ar": "جدد",
                 "description": "One order in the window, placed recently.",
-                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخرًا.",
+                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخراً.",
                 "customers": 2,
                 "revenue": "31963.882"
             },
@@ -58,7 +58,7 @@
                 "label": "Potential loyalist",
                 "label_ar": "وفاء محتمل",
                 "description": "Ordered recently but not yet often.",
-                "description_ar": "طلبوا مؤخرًا لكن ليس كثيرًا بعد.",
+                "description_ar": "طلبوا مؤخراً لكن ليس كثيراً بعد.",
                 "customers": 3,
                 "revenue": "27112.211"
             },
@@ -76,7 +76,7 @@
                 "label": "At risk",
                 "label_ar": "معرَّضون للفقدان",
                 "description": "Used to order regularly, and nothing lately.",
-                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخرًا.",
+                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخراً.",
                 "customers": 5,
                 "revenue": "214992.145"
             },
@@ -105,7 +105,7 @@
                 "label": "Champions",
                 "label_ar": "الأفضل",
                 "description": "Bought recently, buy often, and spend the most.",
-                "description_ar": "اشتروا مؤخرًا، ويشترون كثيرًا، وينفقون الأكثر.",
+                "description_ar": "اشتروا مؤخراً، ويشترون كثيراً، وينفقون الأكثر.",
                 "condition": "R 4–5 and F 4–5 and M 4–5",
                 "condition_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
                 "recency": [
@@ -147,7 +147,7 @@
                 "label": "Loyal",
                 "label_ar": "الأوفياء",
                 "description": "Order regularly and ordered recently enough.",
-                "description_ar": "يطلبون بانتظام وكان آخر طلب قريبًا بما يكفي.",
+                "description_ar": "يطلبون بانتظام وكان آخر طلب قريباً بما يكفي.",
                 "condition": "R 3–5 and F 3–5",
                 "condition_ar": "حداثة 3–5 وتكرار 3–5",
                 "recency": [
@@ -168,7 +168,7 @@
                 "label": "New",
                 "label_ar": "جدد",
                 "description": "One order in the window, placed recently.",
-                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخرًا.",
+                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخراً.",
                 "condition": "R = 5 and F = 1",
                 "condition_ar": "حداثة = 5 وتكرار = 1",
                 "recency": [
@@ -210,7 +210,7 @@
                 "label": "Potential loyalist",
                 "label_ar": "وفاء محتمل",
                 "description": "Ordered recently but not yet often.",
-                "description_ar": "طلبوا مؤخرًا لكن ليس كثيرًا بعد.",
+                "description_ar": "طلبوا مؤخراً لكن ليس كثيراً بعد.",
                 "condition": "R 4–5 and F 1–2 and M 1–3",
                 "condition_ar": "حداثة 4–5 وتكرار 1–2 وقيمة 1–3",
                 "recency": [
@@ -252,7 +252,7 @@
                 "label": "At risk",
                 "label_ar": "معرَّضون للفقدان",
                 "description": "Used to order regularly, and nothing lately.",
-                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخرًا.",
+                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخراً.",
                 "condition": "R 1–2 and F 3–5",
                 "condition_ar": "حداثة 1–2 وتكرار 3–5",
                 "recency": [

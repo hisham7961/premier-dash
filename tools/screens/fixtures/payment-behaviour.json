@@ -207,7 +207,7 @@
         "minimum_invoices": 3,
         "excluded_too_few": 13,
         "caveat": "Settlement dates recorded in the ledger, not a credit assessment. Open invoices are not counted as late, and invoices closed by a credit note are counted apart.",
-        "caveat_ar": "تواريخ سداد مسجَّلة في القيود، وليست تقييمًا ائتمانيًا. الفواتير المفتوحة لا تُحسب متأخرة، والفواتير التي أُغلقت بإشعار دائن تُحسب على حدة."
+        "caveat_ar": "تواريخ سداد مسجَّلة في القيود، وليست تقييماً ائتمانياً. الفواتير المفتوحة لا تُحسب متأخرة، والفواتير التي أُغلقت بإشعار دائن تُحسب على حدة."
     },
     "meta": {
         "company_scope": [

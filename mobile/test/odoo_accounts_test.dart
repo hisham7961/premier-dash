@@ -129,7 +129,7 @@ Map<String, dynamic> _accountsPayload() => {
         'approved_at': null,
         'note': null,
         'message': 'This host was recorded when approval records were introduced, from the host the connection was already using. Nobody has approved it.',
-        'message_ar': 'سُجّل هذا المضيف عند استحداث سجلات الموافقة، نقلًا عن المضيف الذي كان الاتصال يستخدمه بالفعل. ولم يوافق عليه أحد.',
+        'message_ar': 'سُجّل هذا المضيف عند استحداث سجلات الموافقة، نقلاً عن المضيف الذي كان الاتصال يستخدمه بالفعل. ولم يوافق عليه أحد.',
       },
       'base_url': 'https://second.example.test',
       'database_name': null,

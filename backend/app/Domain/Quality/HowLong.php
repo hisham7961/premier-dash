@@ -9,7 +9,7 @@ final class HowLong
 {
     /** One and many in English, then one, two, a few and many in Arabic, by the seconds in one of them. */
     private const UNITS = [
-        86400 => ['day', 'days', 'يوم', 'يومين', 'أيام', 'يومًا'],
+        86400 => ['day', 'days', 'يوم', 'يومين', 'أيام', 'يوماً'],
         3600 => ['hour', 'hours', 'ساعة', 'ساعتين', 'ساعات', 'ساعة'],
         60 => ['minute', 'minutes', 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'],
     ];

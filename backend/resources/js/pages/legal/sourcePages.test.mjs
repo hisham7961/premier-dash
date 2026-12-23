@@ -146,7 +146,7 @@ test('a source is added for a place, which brings its country with it, and a ref
     await list({
         '/legal/authorities': { data: [] },
         'POST /legal/sources': () => ((tries += 1) === 1
-            ? refused(422, [{ code: 'address_not_public', en: 'This address is not a public one.', ar: 'هذا العنوان ليس عامًا.' }])
+            ? refused(422, [{ code: 'address_not_public', en: 'This address is not a public one.', ar: 'هذا العنوان ليس عاماً.' }])
             : { data: source({ id: 30 }) }),
     }, { permissions: ['legal.view', 'legal.manage_jurisdictions'] }, async (page) => {
         await page.click('Add a source');
@@ -424,7 +424,7 @@ const costly = (over = {}) => ({
     without_an_amount: [{
         rule_key: 'vat.limit', title: 'Limit for registering (example)', title_ar: 'حد التسجيل (مثال)', rule_version_id: 83, recommendation_id: 4,
         kind: { code: 'registration_threshold', ...said_('Limit') }, move: { code: 'changes', ...said_('New wording', 'صياغة جديدة') },
-        why: { code: 'limit', ...said_('A limit costs nothing until it is passed.', 'لا يكلّف الحد شيئًا قبل تجاوزه.') },
+        why: { code: 'limit', ...said_('A limit costs nothing until it is passed.', 'لا يكلّف الحد شيئاً قبل تجاوزه.') },
     }],
     ...over,
 });
@@ -484,7 +484,7 @@ test('in Arabic the cost of a change is Arabic down to the reason', async () => 
 
     assert.match(text, /ضريبة دخل الشركات/);
     assert.match(text, /ما زاد من الربح على/);
-    assert.match(text, /لا يُحتسب مبلغ لما يلي\nحد التسجيل \(مثال\)\nلا يكلّف الحد شيئًا قبل تجاوزه\./);
+    assert.match(text, /لا يُحتسب مبلغ لما يلي\nحد التسجيل \(مثال\)\nلا يكلّف الحد شيئاً قبل تجاوزه\./);
     assert.doesNotMatch(text, /Exempt|Ends|wording|profit/);
 });
 
@@ -520,7 +520,7 @@ test('in Arabic the three pages are Arabic, with Western digits that stay where 
         assert.doesNotMatch(page.text(), /[٠-٩]|legal\.(source|change)\./);
     };
 
-    assert.match(await list({}, inArabic, sound), /المصادر الرسمية[^]*نصوص تغيّرت وتنتظر قرارًا\n1\n/);
+    assert.match(await list({}, inArabic, sound), /المصادر الرسمية[^]*نصوص تغيّرت وتنتظر قراراً\n1\n/);
     assert.match(await one(undefined, {}, inArabic, sound), /قراءته\nقُرئ في موعده/);
     assert.match(await opened(wholeChange(said()), {}, inArabic, sound), /ما الذي تغيّر[^]*حُذف: 5\nأُضيف: 7/);
 });

@@ -77,7 +77,7 @@ export function statusReport({ rows = [dutyRow()], score, meta = {}, ...over } =
         },
         meta: {
             labels: LABELS, near_days: 14, running_out_days: 30, limit: 200, rule_trust: {},
-            boundary: { en: 'At risk is not a breach.', ar: 'معرّض للمخالفة لا يعني مخالفًا.' },
+            boundary: { en: 'At risk is not a breach.', ar: 'معرّض للمخالفة لا يعني مخالفاً.' },
             steps: [], ...meta,
         },
     };
@@ -138,7 +138,7 @@ export function wholeDuty({ meta = {}, status = {}, ...over } = {}) {
             evidence_provenances: ['observed', 'asserted', 'ai_extracted', 'verified'],
             evidence_shows: ['fulfilment', 'failure'],
             override_may_say: ['pending', 'at_risk', 'non_compliant', 'unknown', 'under_review'],
-            boundary: { en: 'At risk is not a breach.', ar: 'معرّض للمخالفة لا يعني مخالفًا.' },
+            boundary: { en: 'At risk is not a breach.', ar: 'معرّض للمخالفة لا يعني مخالفاً.' },
             rule_trust: { verification: worded('unverified', 'Nobody has compared it with the official text.', 'لم يقارنه أحد بالنص الرسمي.'), is_stale: false, has_undecided_change: false, sources: [] },
             ...meta,
         },

@@ -121,7 +121,7 @@ final class CompanyAdminController extends Controller
                 'note' => 'Premier can tell a business that handles physical goods from one that sells work. '
                     .'It cannot tell retail from wholesale from e-commerce: all three raise orders and ship from '
                     .'warehouses, and the difference is in how the business sells rather than in anything Odoo records.',
-                'note_ar' => 'يستطيع بريمير التمييز بين نشاط يتعامل بسلع مادية وآخر يبيع عملًا. ولا يستطيع التمييز '
+                'note_ar' => 'يستطيع بريمير التمييز بين نشاط يتعامل بسلع مادية وآخر يبيع عملاً. ولا يستطيع التمييز '
                     .'بين التجزئة والجملة والتجارة الإلكترونية: فثلاثتها تُنشئ طلبات وتشحن من مستودعات، والفرق في '
                     .'طريقة البيع لا في شيء يسجله أودو.',
             ],
@@ -152,7 +152,7 @@ final class CompanyAdminController extends Controller
             return response()->json([
                 'error' => 'nothing_to_set',
                 'message' => 'Send either a list of activities or a preset.',
-                'message_ar' => 'أرسل إما قائمة أنشطة أو إعدادًا مسبقًا.',
+                'message_ar' => 'أرسل إما قائمة أنشطة أو إعداداً مسبقاً.',
             ], 422);
         }
 

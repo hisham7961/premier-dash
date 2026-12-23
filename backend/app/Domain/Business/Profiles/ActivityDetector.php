@@ -92,7 +92,7 @@ final class ActivityDetector
                 'confident' => true,
                 'evidence' => $evidence,
                 'reason' => 'This company sells and invoices but holds no stock, so it sells work rather than goods. Whether that is services, subscriptions, software or project contracts is not something the mirror records — tell Premier which.',
-                'reason_ar' => 'هذه الشركة تبيع وتُفوتر دون أن تحتفظ بمخزون، أي أنها تبيع عملًا لا سلعًا. أما كون ذلك خدمات أو اشتراكات أو برمجيات أو عقود مشاريع فهذا ما لا تسجله البيانات المنسوخة — أخبر Premier أيها.',
+                'reason_ar' => 'هذه الشركة تبيع وتُفوتر دون أن تحتفظ بمخزون، أي أنها تبيع عملاً لا سلعاً. أما كون ذلك خدمات أو اشتراكات أو برمجيات أو عقود مشاريع فهذا ما لا تسجله البيانات المنسوخة — أخبر Premier أيها.',
             ];
         }
 

@@ -46,7 +46,7 @@ final class PaymentBehaviour
 
     private const CAVEAT = 'Settlement dates recorded in the ledger, not a credit assessment. Open invoices are not counted as late, and invoices closed by a credit note are counted apart.';
 
-    private const CAVEAT_AR = 'تواريخ سداد مسجَّلة في القيود، وليست تقييمًا ائتمانيًا. الفواتير المفتوحة لا تُحسب متأخرة، والفواتير التي أُغلقت بإشعار دائن تُحسب على حدة.';
+    private const CAVEAT_AR = 'تواريخ سداد مسجَّلة في القيود، وليست تقييماً ائتمانياً. الفواتير المفتوحة لا تُحسب متأخرة، والفواتير التي أُغلقت بإشعار دائن تُحسب على حدة.';
 
     public function __construct(private readonly PartnerIdentity $partners) {}
 

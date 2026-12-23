@@ -40,8 +40,8 @@ final _kinds = {
 final _due = {
   'overdue': both('Overdue', 'متأخر', 'overdue'),
   'next_7_days': both('In the next 7 days', 'خلال 7 أيام', 'next_7_days'),
-  'next_30_days': both('In the next 30 days', 'خلال 30 يومًا', 'next_30_days'),
-  'later': both('Later', 'لاحقًا', 'later'),
+  'next_30_days': both('In the next 30 days', 'خلال 30 يوماً', 'next_30_days'),
+  'later': both('Later', 'لاحقاً', 'later'),
   'no_date': both('No date', 'بلا تاريخ', 'no_date'),
 };
 final _states = {

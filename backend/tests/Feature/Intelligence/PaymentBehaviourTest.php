@@ -193,7 +193,7 @@ final class PaymentBehaviourTest extends TestCase
     {
         foreach ([$this->behaviour->forCustomer($this->context, $this->key(9001)), $this->behaviour->ranking($this->context)] as $answer) {
             self::assertStringContainsString('not a credit assessment', $answer['caveat']);
-            self::assertStringContainsString('تقييمًا ائتمانيًا', $answer['caveat_ar']);
+            self::assertStringContainsString('تقييماً ائتمانياً', $answer['caveat_ar']);
         }
     }
 

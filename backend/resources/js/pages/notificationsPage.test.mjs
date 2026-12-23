@@ -120,7 +120,7 @@ test('a matter that waits for somebody is taken on for everybody, and then says 
 test('what could not be taken on says why under that notice', async () => {
     await read({
         '/notifications': feed([notice({ needs_answer: true })]),
-        'POST /notifications/7/acknowledge': refused(422, { message: 'Nobody has to answer this notice.', message_ar: 'لا يلزم أحدًا الرد على هذا التنبيه.' }),
+        'POST /notifications/7/acknowledge': refused(422, { message: 'Nobody has to answer this notice.', message_ar: 'لا يلزم أحداً الرد على هذا التنبيه.' }),
     }, {
         look: async (page) => {
             await page.click('Take it on: A date comes closer');
@@ -196,8 +196,8 @@ test('in Arabic the notices and the alerts are Arabic, with Western digits', asy
     const list = await read(answers, { locale: 'ar', look: (page) => assert.deepEqual(page.driftingFigures(), []) });
     const rules = await read(answers, { locale: 'ar', look: async (page) => { await page.click('قواعد التنبيه'); assert.deepEqual(page.driftingFigures(), []); } });
 
-    assert.match(list, /موعد يقترب\s*غير مقروء\nالمتبقي 7 أيام\.\nرُفع إليك لأن أحدًا لم يُجب\.\nتولَّ الأمر/);
-    assert.match(rules, /مفعّلة دائمًا\nلا يمكن إيقاف هذه التنبيهات لأنها تخص المنصة نفسها\.\nطلب كبير مؤكد\nطلب بيع يتجاوز المبلغ الذي تحدده\./);
+    assert.match(list, /موعد يقترب\s*غير مقروء\nالمتبقي 7 أيام\.\nرُفع إليك لأن أحداً لم يُجب\.\nتولَّ الأمر/);
+    assert.match(rules, /مفعّلة دائماً\nلا يمكن إيقاف هذه التنبيهات لأنها تخص المنصة نفسها\.\nطلب كبير مؤكد\nطلب بيع يتجاوز المبلغ الذي تحدده\./);
     assert.match(rules, /البريد الإلكتروني\nلا توجد خدمة بريد موصولة\./);
     for (const text of [list, rules]) {
         assert.doesNotMatch(text, /[٠-٩]/);

@@ -323,7 +323,7 @@ final class Dealings
                 Unavailable::DATA_NOT_AVAILABLE,
                 'Nobody has named another of the owner\'s legal entities among this one\'s related parties, with its contact in Odoo.',
                 [],
-                'لم يذكر أحد كيانًا قانونيًا آخر من كيانات المالك ضمن الأطراف ذات الصلة بهذا الكيان مع جهة اتصاله في أودو.',
+                'لم يذكر أحد كياناً قانونياً آخر من كيانات المالك ضمن الأطراف ذات الصلة بهذا الكيان مع جهة اتصاله في أودو.',
             ), self::NOBODY_NAMED);
         }
 

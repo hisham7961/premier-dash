@@ -190,7 +190,7 @@ final class RedactedCopyPrivilegeTest extends TestCase
     {
         return (int) Notification::query()->create([
             'user_id' => $reader->id, 'legal_entity_id' => $paper->legal_entity_id, 'type' => NotificationTypes::LEGAL_RENEWAL_DUE, 'severity' => 'warning',
-            'title' => 'It ends soon', 'title_ar' => 'ينتهي قريبًا', 'data' => ['kind' => 'document', 'record_id' => (string) $paper->id], 'dedupe_key' => 'fixture:'.$paper->id,
+            'title' => 'It ends soon', 'title_ar' => 'ينتهي قريباً', 'data' => ['kind' => 'document', 'record_id' => (string) $paper->id], 'dedupe_key' => 'fixture:'.$paper->id,
         ])->id;
     }
 

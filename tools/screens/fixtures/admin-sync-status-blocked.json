@@ -36,7 +36,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -66,7 +66,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -96,7 +96,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -126,7 +126,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -156,7 +156,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -186,7 +186,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -216,7 +216,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -246,7 +246,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -276,7 +276,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -306,7 +306,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -336,7 +336,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -366,7 +366,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -396,7 +396,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -426,7 +426,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -456,7 +456,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -486,7 +486,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -516,7 +516,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -546,7 +546,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -576,7 +576,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -606,7 +606,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -636,7 +636,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -666,7 +666,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -696,7 +696,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }
@@ -726,7 +726,7 @@
                     },
                     "fix": {
                         "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
-                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تماماً."
                     },
                     "setup_step": null
                 }

@@ -30,7 +30,7 @@ final class RuleInputsTest extends TestCase
                 'unit' => 'currency:AED',
                 'period' => 'rolling_12_months',
                 'label' => 'Taxable turnover, last 12 months',
-                'label_ar' => 'الإيرادات الخاضعة للضريبة خلال 12 شهرًا',
+                'label_ar' => 'الإيرادات الخاضعة للضريبة خلال 12 شهراً',
             ],
             'employees' => [
                 'type' => RuleInputs::INTEGER,

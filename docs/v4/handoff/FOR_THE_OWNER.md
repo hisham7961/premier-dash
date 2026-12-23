@@ -4,7 +4,8 @@ Notes for whoever writes `docs/v4/FINAL_OWNER_REPORT_AR.md`. Each line is someth
 the list in the owner's message of 22 December and §34 of the specification: baseline (V2.1, V3), all sections with their state, navigation, reused services, isolation, countries and rules covered, taxes, evidence, outside
 dependencies, advisers and rooms, guardrails, AI evaluation, parity of web and phone, measurements, P1 and P2 with their limits, test results, deployment and rollback, invoice lines, commits, CI, V5 readiness. A line goes when it stops being true.
 
-## What nobody has tried
+## What was tried, and what nobody has tried
+The whole release was built and started in its containers, and the way from `main` to it and back in each of three ways was gone there with the guide's own commands, on a machine of GitHub's with invented records (`docs/v4/DEPLOYMENT_AND_ROLLBACK.md` §8). Never on the owner's server or data.
 No live government service, e-mail or WhatsApp, no reading of a real Odoo of any release, no real model, no real phone and no real law was used. The reading of releases rests on Odoo's published source (14.0 to 20.0, saas-20.1) and on fixtures.
 What the eight readers of 23 December did not look at stands in `gaps.json` (`read.*.notLookedAt`).
 
@@ -24,6 +25,8 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 - **For the owner to decide:** whoever types the entries of a company outside Odoo now needs the same permissions as everybody to read its reports, and no migration gives them. Give them where the bookkeeper should see the statements. Work that was given out before is not taken from whoever holds it.
 - Whoever drafted a contract may approve it where they hold `legal.approve_actions`. That another record stands over the books of a company somebody may not open is told as a number only; the day of its paper stays on the calendar without words.
 - A request to approve a form or a taxonomy that was waiting is to be asked for once more.
+- A return is approved only by somebody who may see its figures: whoever has `tax.approve_returns` alone needs the permissions its page names (`finance.view_tax`, `tax.view_exposure`, `legal.view_financial_exposure`, as the return asks). Sending it back stays open to them.
+- **For the owner to decide:** a dozen pages of before are offered to people whom the server then refuses the main answer (`/sales` without `dashboard.view`, `/payments` without receivables or payables, and so on: the table in `reports/q3-faults.md`). Nothing leaks and the page says why. The menu keeps what it offered before V4 until the owner says otherwise.
 
 ## Closing and liabilities
 - A year end takes four people (preparer, reviewer, two approvers), a month or a quarter three, the owner counted as one; in a smaller business the page says that nobody is left for a part. The reviewer may be one of the two for a reopening or an exception. What was accepted as missing changes what was reviewed, so the review is given again. An exception that runs out after the signature is reported and does not undo it. Years with one signature from before stand on it.
@@ -31,7 +34,6 @@ What the eight readers of 23 December did not look at stands in `gaps.json` (`re
 - **A balance of tax can be higher after the update:** a payment nobody filed a receipt for is kept and shown and no longer lowers what is owed. The tax ledger names each; add the receipt there. What a return declared stays owed when the authority refuses it.
 - One entry of the books can carry several taxes, each with its part. An entry that is not plainly a tax waits for a document or a second person. The cash statement warns where an open entry may be a tax counted beside it; nobody but a person ties the two.
 - A close whose explanations have words or documents asks for its review and approval once more after the update. Whoever set an amount of a tax on profit does not approve its return.
-- **For the owner to decide:** where the books are kept by hand, one entry in a month counts as that month having been kept. The page names the months without any. It could ask for a person's word that a month is complete instead.
 
 ## Questions that wait for the owner
 `docs/v4/DISAGREEMENTS.md` section 3 has them with the way that holds until then; nothing stands still for one. Whether a sale that falls abroad leaves the estimate at home (a qualified person has to answer it); whether a model may look for laws on the web, at what price and where;
@@ -70,6 +72,12 @@ what an adviser engaged for "compliance reports" sees; whether an expense whose 
 - A fact recorded for one country answers rules of that country only. Duties are worked out again after the upgrade, and one that only a fact of another country had answered is open again.
 - No rule about products is shipped either: what a product needs in a market is asked only once a rule for it is approved. The classifications recorded before are carried over.
 
+- A rule or a pack goes in force in the wording and for the days that were approved. Other cases or other texts send a checked version back to be checked.
+- The time to register counts from the oldest day a limit was passed and no registration followed. Falling back under a limit ends the duty only where the rule says so.
+- A limit says of which days the books on Odoo cannot speak: before the first document, an unconfirmed company, records not read or not read lately. What is known is then "this much or more". A person can say that nothing was sold in the months before the books, and that settles it. A relief or a share of a cost that changed inside a period leaves the tax on its profit without a figure, with the day named.
+- **For the owner to decide:** in books kept by hand one accepted entry covers its month, the running month too. Stricter would make every figure of a running month "this much or more".
+- A duty of a rule that somebody adds by hand is worked out at once.
+
 ## Notices, risks, guardrails
 - Whoever is given a duty, a task, a risk or a case is told within the hour. What is still open after its day is asked about again, weekly for a month and then every thirty days.
 - Whoever lowered a risk from critical neither asks for its closing nor closes it, and closing takes a second person, the owner included. The day a risk was noticed and its country cannot be changed, on purpose; an adjournment needs its paper.
@@ -95,8 +103,13 @@ Several at once cost `reports.view_combined`; without it the list of companies s
 ## The assistant
 What is kept (answers, files, reviews, exports, links) closes with the access that opened it; a review kept before this stays closed until a new one is asked for. Besides the answerer three named classes write to a model (a change explained, a rule drafted, a model verified). An estimate written as a fact is named in the answer. A real model was never run: it needs an authorisation, a budget and a provider.
 
+## Pages
+Every page was opened by a machine in both languages, light and dark, at a desk and on a phone, as the owner, as other readers and as an adviser, also with answers held back, refused and cut off (`reports/q3.md`). The longest pages are much shorter: lists show their first rows and say how many there are, settings and forms unfold. Study, inbox, everybody's work, calendar and review stay a little longer on purpose, because what is late or open is not folded away. Seen in Chromium and in Flutter's own test window, on no other browser and no real phone. The conversation with the assistant was opened by no walk, for want of a model.
+On the phone rules are now written, sources compared and packs put up for approval too. Approving stays on the page of approvals, and a version leaves as a file only with `reports.export`.
+
 ## Files
 With a scanner connected a file opens for nobody until it was scanned, and a person decides about one with a finding; without one every screen says that nothing was scanned. Files the platform makes are sealed on disk (`php artisan premier:seal-files` seals those from before). The scanner is off as shipped and takes 3 to 4 GB of memory more (RUNBOOK §10). Reading scans and photographs is on wherever its programs are, and the image brings them (`TEXT_RECOGNITION=false` turns it off); `php artisan premier:read-scans` reads what was filed before. On invented pages it read 97 to 99 words in 100 and most figures; a wrong figure happens, so everything it reads is a proposal. Arabic figures written ٠ to ٩ are never given, and the file says so. A picture of a law is never taken for its text.
+Arabic scans lost whole lines with the engine the image brings, for example the subject of a letter, until 23 December; what it reads now was compared with invented letters line by line. A backup is refused where it could not be read back, and on a machine that has `psql` itself `COMPOSE_FILE` belongs into the nightly line (`DEPLOYMENT.md`).
 A PDF read before this release keeps its old words until somebody has it read again; from now on Arabic in it comes out in its order.
 **To do after the update** (`docs/UPGRADE.md` §5): run `php artisan premier:reencrypt --check`, which says how many files are still under an older key; make documents for an authority that were not handed in yet once more where they carry a number or name on record; look at approved layouts that fill with noughts. A long file reaches the assistant in all its parts now, and what was cut or could not be opened is named; a paper read before says so only once somebody reads it again.
 

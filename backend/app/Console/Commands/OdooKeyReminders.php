@@ -76,7 +76,7 @@ class OdooKeyReminders extends Command
                     "Odoo API key has expired — {$connection->name}",
                     'انتهت صلاحية مفتاح أودو — '.$connection->name,
                     "Synchronisation has stopped. Generate a new API key for the integration user in Odoo and install it on the Odoo connection page. The key ending {$connection->api_key_last_four} expired on {$expires['en']}.",
-                    "توقفت المزامنة. أنشئ مفتاح API جديدًا لمستخدم التكامل في أودو وثبّته في صفحة الاتصال بأودو. انتهى المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}.",
+                    "توقفت المزامنة. أنشئ مفتاح API جديداً لمستخدم التكامل في أودو وثبّته في صفحة الاتصال بأودو. انتهى المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}.",
                     "expired:{$on}",
                 );
 
@@ -105,7 +105,7 @@ class OdooKeyReminders extends Command
                 "ينتهي مفتاح أودو لحساب {$connection->name} خلال {$days} يوم",
                 "The key ending {$connection->api_key_last_four} expires on {$expires['en']}. "
                     .'Generate a replacement for the integration user in Odoo and install it before that date, or synchronisation will stop.',
-                "ينتهي المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}. أنشئ مفتاحًا بديلًا قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
+                "ينتهي المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}. أنشئ مفتاحاً بديلاً قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
                 "t{$threshold}:{$on}",
             );
         }

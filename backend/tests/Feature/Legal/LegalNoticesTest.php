@@ -291,7 +291,7 @@ final class LegalNoticesTest extends TestCase
         }
 
         self::assertSame(
-            ['اليوم', 'غدًا', 'بعد يومين', 'بعد 3 أيام', 'بعد 10 أيام', 'بعد 11 يومًا', 'بعد 90 يومًا'],
+            ['اليوم', 'غداً', 'بعد يومين', 'بعد 3 أيام', 'بعد 10 أيام', 'بعد 11 يوماً', 'بعد 90 يوماً'],
             array_map(static fn (int $days): string => LeadTime::inWords($days, 'ar'), [0, 1, 2, 3, 10, 11, 90]),
         );
         self::assertSame(['today', 'tomorrow', 'in 2 days'], array_map(static fn (int $days): string => LeadTime::inWords($days, 'en'), [0, 1, 2]));

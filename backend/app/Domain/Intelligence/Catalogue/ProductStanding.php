@@ -277,7 +277,7 @@ final class ProductStanding
             // Said out loud because a stock figure is a reading taken now, not a total of the
             // period, and the two are easy to confuse when they sit on one page.
             'note' => 'A reading taken now, not a total over the selected period.',
-            'note_ar' => 'قراءة في هذه اللحظة، وليست مجموعًا على المدة المختارة.',
+            'note_ar' => 'قراءة في هذه اللحظة، وليست مجموعاً على المدة المختارة.',
         ];
     }
 

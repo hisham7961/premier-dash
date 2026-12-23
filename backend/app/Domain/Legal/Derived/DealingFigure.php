@@ -167,11 +167,11 @@ final class DealingFigure
             self::LARGEST_PAID_ABROAD => self::one(self::FROM_PAYMENTS, 'paid', 'abroad', 'largest', 'Largest single payment made to a party outside its country', 'أكبر دفعة مدفوعة لطرف خارج دولته'),
             self::LARGEST_RECEIVED => self::one(self::FROM_PAYMENTS, 'received', 'any', 'largest', 'Largest single payment received', 'أكبر دفعة مقبوضة'),
             self::LARGEST_RECEIVED_FROM_ABROAD => self::one(self::FROM_PAYMENTS, 'received', 'abroad', 'largest', 'Largest single payment received from a party outside its country', 'أكبر دفعة مقبوضة من طرف خارج دولته'),
-            self::LARGEST_CASH_RECEIVED => self::one(self::FROM_PAYMENTS, 'received', 'any', 'largest', 'Largest single payment received in cash', 'أكبر دفعة مقبوضة نقدًا', cash: true),
+            self::LARGEST_CASH_RECEIVED => self::one(self::FROM_PAYMENTS, 'received', 'any', 'largest', 'Largest single payment received in cash', 'أكبر دفعة مقبوضة نقداً', cash: true),
             self::SOLD_TO_OWN => self::one(self::FROM_OWN, 'sold', 'any', 'all', 'Sales to the owner\'s other legal entities', 'المبيعات لكيانات المالك الأخرى'),
             self::BOUGHT_FROM_OWN => self::one(self::FROM_OWN, 'bought', 'any', 'all', 'Purchases from the owner\'s other legal entities', 'المشتريات من كيانات المالك الأخرى'),
             self::DEALT_WITH_OWN => self::one(self::FROM_OWN, null, 'any', 'all', 'Sales to and purchases from the owner\'s other legal entities', 'المبيعات لكيانات المالك الأخرى والمشتريات منها'),
-            self::MOST_WITH_ONE_OWN => self::one(self::FROM_OWN, null, 'any', 'largest', 'Most sold to and bought from one of the owner\'s other legal entities', 'أكبر تعامل بيعًا وشراءً مع كيان واحد من كيانات المالك الأخرى'),
+            self::MOST_WITH_ONE_OWN => self::one(self::FROM_OWN, null, 'any', 'largest', 'Most sold to and bought from one of the owner\'s other legal entities', 'أكبر تعامل بيعاً وشراءً مع كيان واحد من كيانات المالك الأخرى'),
             self::BANKED_FROM_ABROAD => self::one(self::FROM_BANK_STATEMENT, 'received', 'abroad', 'all', 'Transfers from abroad, as the bank statement shows them', 'التحويلات الواردة من الخارج كما يظهرها كشف البنك'),
         ];
     }

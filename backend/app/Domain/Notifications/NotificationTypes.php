@@ -345,7 +345,7 @@ final class NotificationTypes
                 'configurable' => true,
                 'thresholds' => [],
                 'description' => 'An official source could not be read, is no longer published, or was not read in time, so a change in it would go unseen.',
-                'description_ar' => 'تعذرت قراءة مصدر رسمي، أو لم يعد منشورًا، أو لم يُقرأ في موعده، فقد يفوت أي تغيير فيه.',
+                'description_ar' => 'تعذرت قراءة مصدر رسمي، أو لم يعد منشوراً، أو لم يُقرأ في موعده، فقد يفوت أي تغيير فيه.',
                 'push_body' => 'An official source is not being read.',
                 'push_body_ar' => 'مصدر رسمي لا تتم قراءته.',
             ],
@@ -493,7 +493,7 @@ final class NotificationTypes
                 'urgent' => true,
                 'thresholds' => [],
                 'description' => 'A report that a product seriously harmed somebody was recorded, or a recall was opened. It is sent at once, at any hour.',
-                'description_ar' => 'سُجّل بلاغ بأن منتجًا ألحق بأحد ضررًا خطيرًا، أو فُتحت حالة استرداد. يُرسل فورًا وفي أي ساعة.',
+                'description_ar' => 'سُجّل بلاغ بأن منتجاً ألحق بأحد ضرراً خطيراً، أو فُتحت حالة استرداد. يُرسل فوراً وفي أي ساعة.',
 
                 // Which product, how serious and who was hurt are read on the page.
                 'push_body' => 'Something about a product needs you now.',

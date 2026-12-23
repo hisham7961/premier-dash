@@ -206,7 +206,7 @@ final class ActivityRegistry
                 label: 'E-commerce',
                 labelAr: 'التجارة الإلكترونية',
                 description: 'Selling online, where the channel and the delivery are part of the sale.',
-                descriptionAr: 'البيع عبر الإنترنت، حيث تُعد القناة والتسليم جزءًا من البيع.',
+                descriptionAr: 'البيع عبر الإنترنت، حيث تُعد القناة والتسليم جزءاً من البيع.',
                 metricGroups: ['sales', 'quantity', 'profit', 'inventory', 'products', 'customers', 'finance', 'tax', 'purchasing', 'logistics'],
                 sections: [
                     'dashboard', 'statistics', 'explorer', 'outlook', 'insights',

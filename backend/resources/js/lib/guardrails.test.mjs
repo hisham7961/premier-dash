@@ -60,13 +60,13 @@ test('a policy starts by watching, and nothing is stopped because something else
 test('what a form holds is sent as the server takes it', () => {
     const words = {
         ...wordsOf(), whose: 'legal_entity:3', operation: 'export.produce', posture: 'hold', severity: 'high', legal_rule_version_id: '12',
-        escalate_after_hours: '8', title: 'Look first', title_ar: 'النظر أولًا', rationale: 'Because.',
+        escalate_after_hours: '8', title: 'Look first', title_ar: 'النظر أولاً', rationale: 'Because.',
     };
 
     assert.deepEqual(proposalOf(words), {
         scope_kind: 'legal_entity', legal_entity_id: 3, company_id: null, operation: 'export.produce', jurisdiction_id: null, activity_code: null,
         violation_type: null, severity: 'high', legal_rule_version_id: 12,
-        mode: 'approval', advice: 'observe', trigger: 'on_finding', title: 'Look first', title_ar: 'النظر أولًا', rationale: 'Because.',
+        mode: 'approval', advice: 'observe', trigger: 'on_finding', title: 'Look first', title_ar: 'النظر أولاً', rationale: 'Because.',
         on_missing_evidence: 'proceed', on_stale_rule: 'proceed', on_integration_unavailable: 'proceed', on_outage: 'proceed', escalate_after_hours: 8,
     });
     assert.deepEqual(['global', 'company:7'].map((whose) => proposalOf({ ...words, whose })).map((one) => [one.scope_kind, one.company_id, one.legal_entity_id]),

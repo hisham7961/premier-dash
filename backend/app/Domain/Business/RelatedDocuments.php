@@ -645,7 +645,7 @@ final class RelatedDocuments
                     'kind' => $supplier ? 'purchase_order' : 'sales_order',
                     'state' => 'unresolved',
                     'detail' => 'This invoice names a document the mirror does not hold for this company.',
-                    'detail_ar' => 'تذكر هذه الفاتورة مستندًا غير موجود في النسخة لهذه الشركة.',
+                    'detail_ar' => 'تذكر هذه الفاتورة مستنداً غير موجود في النسخة لهذه الشركة.',
                 ]
                 : [
                     'id' => $document->id,

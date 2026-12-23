@@ -245,7 +245,7 @@ final class NoticeAudienceTest extends TestCase
             dedupeKey: 'legal_event:'.$key,
             severity: 'warning',
             title: 'A filing falls due in 30 days',
-            titleAr: 'يحل موعد تقديم خلال 30 يومًا',
+            titleAr: 'يحل موعد تقديم خلال 30 يوماً',
             ageExempt: true,
             legalEntityId: $entityId === 0 ? $this->entity->id : $entityId,
             alsoRequires: $alsoRequires,

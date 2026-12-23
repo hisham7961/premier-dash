@@ -142,7 +142,7 @@ test('what has to be ordered now comes first, and each product says why it stand
 });
 
 test('a reader who may not see the figures is told so, and nothing on the page explains the order by them', async () => {
-    const withheld = { en: 'What sells most is not shown to you here. It needs the permission “View sales”.', ar: 'لا يظهر لك هنا أي المنتجات أكثر مبيعًا.' };
+    const withheld = { en: 'What sells most is not shown to you here. It needs the permission “View sales”.', ar: 'لا يظهر لك هنا أي المنتجات أكثر مبيعاً.' };
     const text = await seeTo(lacking({
         sales: { from: '2025-12-23', to: '2026-12-22', ranked: 0, read_from: null, withheld }, purchases: { withheld },
         on_file: { total: 1, rows: [sold({ sales: null, running_low: null, lacks: [lack()] })] }, without_a_file: null,

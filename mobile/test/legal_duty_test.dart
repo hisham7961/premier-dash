@@ -181,7 +181,7 @@ void main() {
               'fact_key': null,
               'why': both(
                 'Its rule names no date.',
-                'لا تذكر قاعدته موعدًا.',
+                'لا تذكر قاعدته موعداً.',
                 'rule_names_no_date',
               ),
               'remediation': {

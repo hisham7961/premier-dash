@@ -403,7 +403,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -411,7 +411,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -473,7 +473,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -481,7 +481,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -537,7 +537,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -545,7 +545,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -607,7 +607,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -615,7 +615,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -677,7 +677,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -685,7 +685,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -747,7 +747,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -755,7 +755,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -817,7 +817,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -825,7 +825,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -881,7 +881,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -889,7 +889,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -951,7 +951,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -959,7 +959,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1015,7 +1015,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1023,7 +1023,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1079,7 +1079,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1087,7 +1087,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1149,7 +1149,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1157,7 +1157,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1219,7 +1219,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1227,7 +1227,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1289,7 +1289,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1297,7 +1297,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1353,7 +1353,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1361,7 +1361,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1423,7 +1423,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1431,7 +1431,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1487,7 +1487,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1495,7 +1495,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1557,7 +1557,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1565,7 +1565,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1621,7 +1621,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1629,7 +1629,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1685,7 +1685,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1693,7 +1693,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1749,7 +1749,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1757,7 +1757,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1819,7 +1819,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1827,7 +1827,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1889,7 +1889,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1897,7 +1897,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -1953,7 +1953,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -1961,7 +1961,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2017,7 +2017,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2025,7 +2025,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2087,7 +2087,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2095,7 +2095,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2151,7 +2151,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2159,7 +2159,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2221,7 +2221,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2229,7 +2229,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2285,7 +2285,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2293,7 +2293,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2355,7 +2355,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "planned_outflow": {
                     "state": "estimated",
@@ -2363,7 +2363,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "opening_with_assumptions": {
                     "state": "ok",
@@ -2714,7 +2714,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "expected_out": {
                     "state": "estimated",
@@ -2722,7 +2722,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "approved": [],
                 "awaiting_decision": 0,
@@ -2732,7 +2732,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "due_beyond_horizon": {
                     "state": "estimated",
@@ -2740,7 +2740,7 @@
                     "currency": "KWD",
                     "decimals": 3,
                     "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
-                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u0627\u064b \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u0627\u064b. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
                 },
                 "beyond_count": 0,
                 "converted_on": "2026-12-18",

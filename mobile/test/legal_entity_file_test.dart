@@ -575,7 +575,7 @@ void main() {
                       'twice',
                       called('Name', 'Name'),
                       'This column is in the file twice. Keep one of them.',
-                      'هذا العمود مكرر في الملف. أبقِ واحدًا منهما.',
+                      'هذا العمود مكرر في الملف. أبقِ واحداً منهما.',
                     ),
                   },
                 ],

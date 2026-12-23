@@ -443,7 +443,7 @@ final class SubscriptionMovement
             'basis' => 'Each point is the book of billing subscriptions as this platform observed it on that date, '
                 .'converted at that date\'s exchange rate. Dates nobody observed are absent rather than drawn.',
             'basis_ar' => 'كل نقطة هي دفتر الاشتراكات المُفوترة كما لاحظته هذه المنصة في ذلك التاريخ، '
-                .'محوَّلًا بسعر الصرف في التاريخ نفسه. والتواريخ التي لم يلاحظها أحد غائبة لا مرسومة.',
+                .'محوَّلاً بسعر الصرف في التاريخ نفسه. والتواريخ التي لم يلاحظها أحد غائبة لا مرسومة.',
         ];
     }
 

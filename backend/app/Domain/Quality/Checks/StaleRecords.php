@@ -157,7 +157,7 @@ final class StaleRecords extends MirrorCheck
                     [
                         'en' => 'It is meant to be read '.$every['en'].', so the reading has in effect stopped. '
                             .'Every figure over it describes the books as they stood '.$ago['en'].' ago.',
-                        'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'، أي أنها متوقفة فعليًا. '
+                        'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'، أي أنها متوقفة فعلياً. '
                             .'وكل رقم يُبنى عليها يصف الدفاتر كما كانت قبل '.$ago['ar'].'.',
                     ],
                     $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
@@ -188,7 +188,7 @@ final class StaleRecords extends MirrorCheck
                         'en' => 'It is meant to be read '.$every['en'].'. A retry after a failed run, or a busy '
                             .'queue, looks exactly like this, which is why it is a warning.',
                         'ar' => 'المفترض أن تكون القراءة '.$every['ar'].'. وإعادة المحاولة بعد تشغيل فاشل، أو '
-                            .'طابورٌ مشغول، تبدو هكذا تمامًا، ولهذا هو تحذير.',
+                            .'طابورٌ مشغول، تبدو هكذا تماماً، ولهذا هو تحذير.',
                     ],
                     $evidence, $connectionId, $scope->connectionName($connectionId), $company, $scope->companyName($company),
                     $readAt,

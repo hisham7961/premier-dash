@@ -11,7 +11,7 @@ every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATR
 - **One full round has been run, and it was not clean.** It was the workflow `ci.yml` on `c9218c5f` (23 December, run 51328684963): of 12,632 tests of the server 143 failed, of 1,676 of the web 67, of 2,765 of the phone 60; the release bundle, pint and the generated documents were right; the scan for secrets, the check of the deployment and the check of the packages each found something. All of it has been corrected and every test that failed then passes now, run class by class on this tree. Nearly all were tests that asked for what the pages said before; what was a fault of the product is corrected in the product. **The round over the last tree is still to come** and is what counts.
 - The isolation gate has passed over the present tree (23 December: 267 server tests and 5 of the browser's suite, none failed; `docs/V4_ISOLATION_MATRIX.md`). It is run once more with the last round. Every finished requirement names its tests, and `python3 tools/v4/record.py --all`, a step of the pipeline, asks of each whether they are still there.
 - The owner's report is drafted: `handoff/owner-report-draft.md`, with an open place for every figure of the last round. The figures go into `handoff/owner-report.json`, and `python3 tools/v4/lead/report.py` writes `FINAL_OWNER_REPORT_AR.md` once none is missing (`--missing` lists them). Its sentences are read against the tree of that day before it is written.
-- A piece that is being built and was not joined yet lives only on the machine of the session that builds it (`$S/wt/NAME`). The table below says which pieces are in.
+- **Everything is built and joined, and no requirement is open.** What is left is the last round and what follows it, below. A piece somebody begins anew lives only on the machine of that session (`$S/wt/NAME`) until it is joined.
 
 ## What the owner has said, and still holds
 
@@ -49,7 +49,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
 | `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
 | `pages` long pages, order, words and buttons that do nothing, on screens that stand | `briefs/pages.md` | **joined**, `reports/pages.md` |
-| `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
+| `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | **joined**, `reports/q3.md` and `reports/q3-faults.md` |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | **joined**; the run of all suites at one commit is the lead's |
 | `mend` defects named in reports that nobody owns | none of its own | **joined** |
 | `fixrec` accounts, second factor, recovery: what the review named | §37 | **joined** |
@@ -58,7 +58,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `fixfiles` files that come in, lie here and leave: what the second half of the review named | R22, R24 to R26, R31 | **joined** |
 | `fixdoors` who may open what came last: what the review named | R31, R32 | **joined** |
 | `fixtax` what is owed on a tax, and who signs a close or a return: what the review named | R12.11, R38.4, R39, R40 | **joined** |
-| `fixrules` the figures behind a rule: what the review named | R7, R9, R10 | being built |
+| `fixrules` the figures behind a rule: what the review named | R7, R9, R10 | **joined** |
 | `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | **joined** |
 
 ### The gaps found by reading
@@ -92,7 +92,6 @@ On 23 December eight readers held the owner's text against the code and found 13
 
 ## Seen on the pages and not corrected yet
 
-- Arabic: one spelling of the tanwin throughout ("اً"; about 700 words are written "ًا"). By a script (`tools/v4/lead/tanwin.py --write`, then `regen.sh`), when nobody has files open.
 - Study, inbox, everybody's work, calendar and review stay a little above 4,000 px at a desk, because what is late or open is not folded there (`handoff/reports/pages.md`).
 
 ## The owner's decisions
@@ -121,12 +120,12 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 
 ## The end of V4
 
-The one review of the new code went part by part and has ended on 23 December. What it confirmed was corrected by `fixrec`, `fixgroup`, `fixadv`, `fixfiles`, `fixdoors` and `fixtax`, whose reports say what holds then; `fixrules` is the last. There is no further round of it.
+The one review of the new code went part by part and has ended on 23 December. What it confirmed was corrected by `fixrec`, `fixgroup`, `fixadv`, `fixfiles`, `fixdoors`, `fixtax` and `fixrules`, whose reports say what holds since. There is no further round of it.
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 
-Nothing is left to begin: `q3` and `fixrules` hand in, and then comes the round below. What was tried in containers for the first time, the start of the whole release and the way from `main` to it and back, are two jobs of the pipeline: `deployment`, and `upgrade`, which runs only when it is asked for by itself (`-f "inputs[only]=upgrade"`).
+Nothing is left to build: what comes is the round below. The start of the whole release in containers, and the way from `main` to it and back in each of three ways, are two jobs of the pipeline, and both have passed (`deployment` on `3fc21e99`, `upgrade` on `63dd0cfc`). `upgrade` runs only when it is asked for by itself (`-f "inputs[only]=upgrade"`).
 
-1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
+1. Everything is built. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.
 6. Merge into `main` without force. 7. The final report in Arabic. Deployment is the owner's to order; it needs `php artisan migrate`, the extensions `btree_gist` and `pg_trgm`, `AUDIT_SEAL_KEY` kept with `APP_KEY`, a worker for the queue `legal`, and `premier:evaluate-obligations` once.

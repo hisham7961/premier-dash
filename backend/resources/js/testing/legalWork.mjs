@@ -11,8 +11,8 @@ const KINDS = {
 const DUE = {
     overdue: ['Overdue', 'متأخر'],
     next_7_days: ['In the next 7 days', 'خلال 7 أيام'],
-    next_30_days: ['In the next 30 days', 'خلال 30 يومًا'],
-    later: ['Later', 'لاحقًا'],
+    next_30_days: ['In the next 30 days', 'خلال 30 يوماً'],
+    later: ['Later', 'لاحقاً'],
     no_date: ['No date', 'بلا تاريخ'],
 };
 const STATES = { open: ['Not started', 'لم يبدأ'], in_progress: ['In progress', 'قيد العمل'], blocked: ['Stopped', 'متوقف'], waiting: ['Waiting', 'بالانتظار'] };

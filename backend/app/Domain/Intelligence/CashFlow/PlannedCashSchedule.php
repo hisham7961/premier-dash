@@ -59,7 +59,7 @@ final class PlannedCashSchedule
 
     private const BASIS = 'Entered by hand and approved locally. No record in Odoo contains it.';
 
-    private const BASIS_AR = 'أُدخِلت يدويًا واعتُمدت محليًا. ولا يتضمّنها أي سجل في أودو.';
+    private const BASIS_AR = 'أُدخِلت يدوياً واعتُمدت محلياً. ولا يتضمّنها أي سجل في أودو.';
 
     public function __construct(private readonly CurrencyConverter $converter) {}
 

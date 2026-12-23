@@ -5,10 +5,11 @@ back. After it come the Odoo accounts, the one that is there and a second one, a
 upgrade itself does not do: the invoice lines that were imported before quantities were corrected have to
 be read again.
 
-Every command here was run on 23 December 2026 against scratch databases with invented records, from a
-checkout of `d61d8c7` to this release and back, except those that section 8 names. **Not one of them
-has been run on a server, in the containers, or on the owner's own data.** Nothing here writes to
-Odoo, and nothing here is started by the platform by itself.
+Every command here was run on 23 December 2026 with invented records, from a checkout of `d61d8c7` to
+this release and back, except those that section 8 names: over scratch databases on a development
+machine, and sections 1, 2, 4 and 7 in containers as well, on a machine of GitHub's. **None of it has
+been run on your server or on your own data.** Nothing here writes to Odoo, and nothing here is started
+by the platform by itself.
 
 | You want to | Read |
 |---|---|
@@ -659,7 +660,7 @@ waits in the two is done by nobody there. After A it is done when this release c
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `43096c21` in the lines with
+the same time. Invented records throughout. The new release was the branch at `f28e685b` in the lines with
 a star and at `60612108` in the others, unless a line names another commit.
 
 | Rehearsal | What came of it |
@@ -667,15 +668,17 @@ a star and at `60612108` in the others, unless a line names another commit.
 | `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| \* `premier:upgrade --dry-run` | 0.3 to 0.8 seconds. Every record the same afterwards |
-| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 205 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
-| \* `premier:upgrade` again | 0.4 to 0.8 seconds, nothing to do |
+| \* `premier:upgrade --dry-run` | 0.6 seconds. Every record the same afterwards |
+| \* `premier:upgrade` | Answered 0 after 5 seconds. 208 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
+| \* `premier:upgrade` again | Less than a second, nothing to do |
 | The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
 | \* The old release on the new schema, with records in 338 of its 341 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
+| **The whole way in containers**, on a machine of GitHub's that was made for it, with nginx in front and a certificate it had made itself: the old release built and started from its own checkout, 426 records in its 128 tables, then sections 1, 2 and 4, and all three ways of section 7. At `63dd0cfc`, by [`tools/upgrade/containers.sh`](../../tools/upgrade/containers.sh) | Every step answered 0. `premier:upgrade` took 3 seconds for 208 migrations, the backup 2, the drill 2, the way back with the schema 3, the backup over the live database 4. After each step every record was there as it was, apart from what the lines above name. After every start the release that ran answered from outside, and knew the owner by the sign-in from before |
+| The new release alone in its containers, built from nothing: sign-in through nginx, a backup and its way back into the same containers, the upgrade run again. At `3fc21e99`, by [`scripts/tests/deployment.test.sh`](../../scripts/tests/deployment.test.sh) | 15 of 15 checks. The images were searched for known weaknesses as well |
 | `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
-| \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 9 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
-| \* Forward again over what had stayed | Answered 0 after 4 to 13 seconds |
+| \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 4 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
+| \* Forward again over what had stayed | Answered 0 after 5 seconds |
 | \* Back and forward over five more databases, each filled with other invented records | Answered 0 each time. Before that three migrations stopped half way. They were mended |
 | A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
 | The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
@@ -686,16 +689,14 @@ a star and at `60612108` in the others, unless a line names another commit.
 | The lines of orders, read again on an upgraded copy, an invented Odoo | 4,598 lines read, each answered. No quantity and no amount changed |
 | A second account from the first step to the first synchronisation, and each refusal in 5.3 over all three protocols, an invented Odoo | As sections 5.2 and 5.3 say |
 
-**Could not be tried here:**
+**Could not be tried:**
 
-- anything in a container: there is no Docker service on this machine. That the file can be read, and that
-  the version on the command line wins over the one in the file, was tried with `docker compose config`
-- `docker compose build`, `composer install`, `npm ci`, `npm run build` and the `apt-get` of 1.2
-- that a container keeps the program's own number where a ceiling is not set (9). Compose's description says
-  so, and here the file was only rendered
-- `systemctl`, `nginx`, `php-fpm` and a certificate
+- section 3 as a whole, on a host: `systemctl`, `php-fpm` and `nginx` of the system, `composer install`,
+  `npm ci` and `npm run build` in place, and the `apt-get` of 1.2. The containers do the same with the
+  images, and the commands of the platform itself were run here one by one
+- a certificate of an authority, and a name on the internet
 - a real Odoo of any version, on any kind of hosting, and so the time a reading takes
-- the owner's own data, a server, and people working meanwhile
+- your own data, your server, and people working meanwhile. Section 1.5 is for that
 
 ---
 

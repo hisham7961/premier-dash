@@ -39,7 +39,7 @@ final class SegmentRules
                 'label' => 'Champions',
                 'label_ar' => 'الأفضل',
                 'description' => 'Bought recently, buy often, and spend the most.',
-                'description_ar' => 'اشتروا مؤخرًا، ويشترون كثيرًا، وينفقون الأكثر.',
+                'description_ar' => 'اشتروا مؤخراً، ويشترون كثيراً، وينفقون الأكثر.',
                 'recency' => [4, 5], 'frequency' => [4, 5], 'monetary' => [4, 5],
             ],
             [
@@ -55,7 +55,7 @@ final class SegmentRules
                 'label' => 'Loyal',
                 'label_ar' => 'الأوفياء',
                 'description' => 'Order regularly and ordered recently enough.',
-                'description_ar' => 'يطلبون بانتظام وكان آخر طلب قريبًا بما يكفي.',
+                'description_ar' => 'يطلبون بانتظام وكان آخر طلب قريباً بما يكفي.',
                 'recency' => [3, 5], 'frequency' => [3, 5], 'monetary' => [1, 5],
             ],
             [
@@ -63,7 +63,7 @@ final class SegmentRules
                 'label' => 'New',
                 'label_ar' => 'جدد',
                 'description' => 'One order in the window, placed recently.',
-                'description_ar' => 'طلب واحد خلال المدة، وقد تم مؤخرًا.',
+                'description_ar' => 'طلب واحد خلال المدة، وقد تم مؤخراً.',
                 'recency' => [5, 5], 'frequency' => [1, 1], 'monetary' => [1, 5],
             ],
             [
@@ -79,7 +79,7 @@ final class SegmentRules
                 'label' => 'Potential loyalist',
                 'label_ar' => 'وفاء محتمل',
                 'description' => 'Ordered recently but not yet often.',
-                'description_ar' => 'طلبوا مؤخرًا لكن ليس كثيرًا بعد.',
+                'description_ar' => 'طلبوا مؤخراً لكن ليس كثيراً بعد.',
                 'recency' => [4, 5], 'frequency' => [1, 2], 'monetary' => [1, 3],
             ],
             [
@@ -95,7 +95,7 @@ final class SegmentRules
                 'label' => 'At risk',
                 'label_ar' => 'معرَّضون للفقدان',
                 'description' => 'Used to order regularly, and nothing lately.',
-                'description_ar' => 'كانوا يطلبون بانتظام، ولا شيء مؤخرًا.',
+                'description_ar' => 'كانوا يطلبون بانتظام، ولا شيء مؤخراً.',
                 'recency' => [1, 2], 'frequency' => [3, 5], 'monetary' => [1, 5],
             ],
             [

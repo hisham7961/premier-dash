@@ -123,7 +123,7 @@ final class AskedAbout
 
         if (in_array($this->kind, self::LEGAL, true)) {
             return $arabic
-                ? 'القارئ يسأل من داخل صفحة '.$noun.': «'.$named.'».'."\n".'أجب عن هذا الشيء تحديدًا ما لم يطلب غير ذلك.'
+                ? 'القارئ يسأل من داخل صفحة '.$noun.': «'.$named.'».'."\n".'أجب عن هذا الشيء تحديداً ما لم يطلب غير ذلك.'
                 : 'The reader is asking from the page of the '.$noun.': "'.$named.'".'."\n".'Answer about that one unless they ask for something else.';
         }
 
@@ -134,7 +134,7 @@ final class AskedAbout
             return 'القارئ يسأل من داخل شاشة '.$noun.': «'.$named.'».'
                 ."\n".'الفترة المعروضة أمامه '.$periodAr.'، وأساس الضريبة '.$tax.'، '
                 .($this->currency === null ? 'والعملة هي عملة كل شركة.' : 'والعملة '.$this->currency.'.')
-                ."\n".'أجب عن هذا الشيء تحديدًا ما لم يطلب غير ذلك، وبالفترة نفسها.';
+                ."\n".'أجب عن هذا الشيء تحديداً ما لم يطلب غير ذلك، وبالفترة نفسها.';
         }
 
         return 'The reader is asking from the '.$noun.' screen for: "'.$named.'".'

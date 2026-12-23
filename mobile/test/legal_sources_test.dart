@@ -64,7 +64,7 @@ final _toBring = {
     'url': null,
     'text_is_permitted': true,
   },
-  'why': both('The source was not working when it was read.', 'كان المصدر متوقفًا وقت القراءة.'),
+  'why': both('The source was not working when it was read.', 'كان المصدر متوقفاً وقت القراءة.'),
   'asked_at': '2026-12-22T08:00:00+00:00',
 };
 
@@ -487,7 +487,7 @@ void main() {
       permissions: _keeps,
       more: {
         'POST /legal/sources': (Asked _) => (tries += 1) == 1
-            ? _refused('This address is not a public one.', 'هذا العنوان ليس عامًا.')
+            ? _refused('This address is not a public one.', 'هذا العنوان ليس عاماً.')
             : {
                 'data': sourceRow(over: {'id': 30}),
               },
@@ -1282,7 +1282,7 @@ void main() {
           'why': word(
             'limit',
             'A limit costs nothing until it is passed.',
-            'لا يكلّف الحد شيئًا قبل تجاوزه.',
+            'لا يكلّف الحد شيئاً قبل تجاوزه.',
           ),
         },
       ],
@@ -1359,7 +1359,7 @@ void main() {
     }, locale: 'ar');
     await alone.tap('كم يكلّف');
     expect(alone.says('وليس ذلك تكلفة صفراً'), isTrue);
-    expect(alone.says('لا يكلّف الحد شيئًا قبل تجاوزه.'), isTrue);
+    expect(alone.says('لا يكلّف الحد شيئاً قبل تجاوزه.'), isTrue);
     expect(alone.says('0.000'), isFalse);
   });
 
@@ -1501,7 +1501,7 @@ void main() {
     }
 
     final list = await _list(tester, permissions: _everything, locale: 'ar');
-    expect(list.reads(['نصوص تغيّرت وتنتظر قرارًا', '1']), isTrue);
+    expect(list.reads(['نصوص تغيّرت وتنتظر قراراً', '1']), isTrue);
     sound(list);
 
     final one = await _one(tester, permissions: _everything, locale: 'ar');

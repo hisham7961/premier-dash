@@ -186,7 +186,7 @@ final class ComplianceScore
                 'en' => 'Duties with accepted evidence that they were met, divided by all the duties that apply. '
                     .'Every duty counts the same. What could not be decided is left out and counted beside it, and so is '
                     .'a duty of an earlier period that nothing is recorded about.',
-                'ar' => 'عدد الالتزامات التي عليها دليل مقبول بالوفاء بها، مقسومًا على كل الالتزامات المنطبقة. '
+                'ar' => 'عدد الالتزامات التي عليها دليل مقبول بالوفاء بها، مقسوماً على كل الالتزامات المنطبقة. '
                     .'لكل التزام الوزن نفسه، وما تعذّر البتّ فيه يبقى خارج النسبة ويُذكر عدده بجانبها، وكذلك التزام فترة '
                     .'سابقة لا يوجد شيء مسجَّل عنه.',
             ],

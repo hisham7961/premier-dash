@@ -710,7 +710,7 @@ void main() {
       'them', (tester) async {
     const withheld = {
       'en': 'What sells most is not shown to you here. It needs the permission \u201cView sales\u201d.',
-      'ar': 'لا يظهر لك هنا أي المنتجات أكثر مبيعًا.',
+      'ar': 'لا يظهر لك هنا أي المنتجات أكثر مبيعاً.',
     };
     final page = await list(
       tester,

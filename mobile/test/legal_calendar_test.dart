@@ -130,7 +130,7 @@ void main() {
         missed: [_entry(1, '2026-12-13')],
         entries: [_entry(2, '2026-12-28')],
         undated: [
-          _entry(3, null, {'because': both('Its rule names no date.', 'لا تذكر قاعدته موعدًا.')}),
+          _entry(3, null, {'because': both('Its rule names no date.', 'لا تذكر قاعدته موعداً.')}),
         ],
       ),
     );

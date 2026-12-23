@@ -225,7 +225,7 @@ final class NoticeEscalationTest extends TestCase
             dedupeKey: $key,
             severity: 'warning',
             title: 'A filing falls due in 30 days',
-            titleAr: 'يحل موعد تقديم خلال 30 يومًا',
+            titleAr: 'يحل موعد تقديم خلال 30 يوماً',
             ageExempt: true,
             legalEntityId: $this->entity->id,
         ), new DetectionWindow(CarbonImmutable::now()->subDay(), CarbonImmutable::now()));

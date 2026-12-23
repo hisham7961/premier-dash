@@ -114,7 +114,7 @@ final class NoticeEscalation
     {
         // Somebody may well have taken an earlier question on. What nobody did is answer this one.
         [$said, $saidAr] = (bool) ($notice->data['asked_again'] ?? false)
-            ? ['Asked again %d hours ago and not answered. %s', 'سُئل عنه مجددًا قبل %d ساعة ولم يُجب أحد. %s']
+            ? ['Asked again %d hours ago and not answered. %s', 'سُئل عنه مجدداً قبل %d ساعة ولم يُجب أحد. %s']
             : ['Raised %d hours ago and not taken on by anyone. %s', 'أُرسل قبل %d ساعة ولم يتولَّه أحد. %s'];
 
         return new Candidate(

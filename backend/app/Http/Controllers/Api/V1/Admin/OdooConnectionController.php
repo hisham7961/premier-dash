@@ -1522,7 +1522,7 @@ final class OdooConnectionController extends Controller
             return response()->json([
                 'error' => 'host_is_an_address',
                 'message' => 'Authorise a host name rather than an IP address. A name can be checked again on every request, which is what keeps a host that later points somewhere else from being reached.',
-                'message_ar' => 'صرِّح باسم مضيف لا بعنوان IP. فالاسم يمكن التحقق منه مع كل طلب، وهو ما يمنع الوصول إلى مضيف صار يشير لاحقًا إلى مكان آخر.',
+                'message_ar' => 'صرِّح باسم مضيف لا بعنوان IP. فالاسم يمكن التحقق منه مع كل طلب، وهو ما يمنع الوصول إلى مضيف صار يشير لاحقاً إلى مكان آخر.',
             ], 422);
         }
 
@@ -1727,7 +1727,7 @@ final class OdooConnectionController extends Controller
             return response()->json([
                 'error' => 'host_does_not_match',
                 'message' => "This connection's base URL names the host [{$current}]. Approve that, or change the base URL first.",
-                'message_ar' => 'عنوان هذا الاتصال يشير إلى مضيف آخر. وافق على المضيف الحالي، أو غيّر العنوان أولًا.',
+                'message_ar' => 'عنوان هذا الاتصال يشير إلى مضيف آخر. وافق على المضيف الحالي، أو غيّر العنوان أولاً.',
                 'current_host' => $current === '' ? null : $current,
             ], 422);
         }

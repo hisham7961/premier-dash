@@ -191,7 +191,7 @@ final class PenaltyExposure
              * and the one place to stop that is here.
              */
             'caveat' => 'A potential penalty is an estimate from an approved rule. It is not an imposed penalty, an assessment, or an admission of fault.',
-            'caveat_ar' => 'الغرامة المحتملة تقدير مبني على قاعدة معتمدة. وهي ليست غرامة مفروضة ولا ربطًا ولا إقرارًا بالمخالفة.',
+            'caveat_ar' => 'الغرامة المحتملة تقدير مبني على قاعدة معتمدة. وهي ليست غرامة مفروضة ولا ربطاً ولا إقراراً بالمخالفة.',
         ];
     }
 

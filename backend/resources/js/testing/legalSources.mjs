@@ -6,7 +6,7 @@ import { place, worded } from './legalDuty.mjs';
 
 const KINDS = { tax_authority: ['Tax authority', 'جهة ضريبية'], ministry: ['Ministry', 'وزارة'], official_gazette: ['Official gazette', 'جريدة رسمية'] };
 const TIERS = { official: ['Official', 'رسمي'], secondary: ['Reported by somebody else', 'منقول عن غيره'] };
-const REVIEWS = { proposed: ['Nobody has accepted it yet', 'لم يعتمده أحد بعد'], accepted: ['Accepted as a source', 'معتمد مصدرًا'], rejected: ['Refused as a source', 'رُفض مصدرًا'], retired: ['No longer used', 'لم يعد مستخدمًا'] };
+const REVIEWS = { proposed: ['Nobody has accepted it yet', 'لم يعتمده أحد بعد'], accepted: ['Accepted as a source', 'معتمد مصدراً'], rejected: ['Refused as a source', 'رُفض مصدراً'], retired: ['No longer used', 'لم يعد مستخدماً'] };
 const HEALTH = {
     current: ['Read on time', 'قُرئ في موعده'], overdue: ['Not read in time', 'لم يُقرأ في موعده'],
     out_of_reach: ['Could not be read', 'تعذّرت قراءته'], not_watched: ['Not watched', 'لا يُراقَب'],
@@ -14,7 +14,7 @@ const HEALTH = {
 const TEXTS = { draft: ['Draft', 'مسودة'], accepted: ['Accepted', 'معتمد'], rejected: ['Refused', 'مرفوض'], withdrawn: ['Taken back', 'مسحوب'] };
 const CHECKED = { human_verified: ['A person compared it with the official text.', 'قارنه شخص بالنص الرسمي.'], unverified: ['Nobody has compared it with the official text.', 'لم يقارنه أحد بالنص الرسمي.'] };
 const COPIES = { read: ['The words were read and are kept.', 'قُرئت الكلمات وحُفظت.'], not_kept: ['Its terms do not allow a copy, so only its fingerprint is kept.', 'لا تسمح شروطه بنسخة.'], no_words: ['It is a picture of a page, and nothing can be read from it.', 'هو صورة صفحة، ولا يمكن أن يُقرأ منها شيء.'] };
-const CHANGES = { open: ['Waiting for a decision', 'بانتظار قرار'], accepted: ['Accepted as a change in the law', 'اعتُمد تغييرًا في القانون'], refused: ['Not a change in the law', 'ليس تغييرًا في القانون'] };
+const CHANGES = { open: ['Waiting for a decision', 'بانتظار قرار'], accepted: ['Accepted as a change in the law', 'اعتُمد تغييراً في القانون'], refused: ['Not a change in the law', 'ليس تغييراً في القانون'] };
 const MEANS = { unclassified: ['Nobody has read it yet', 'لم يقرأه أحد بعد'], amendment: ['The text was amended', 'عُدّل النص'], future_effective: ['Announced, and not in force yet', 'أُعلن ولم يبدأ العمل به بعد'] };
 const STEPS = {
     review_rule: ['Read this rule again', 'اقرأ هذه القاعدة من جديد'], amend_rule: ['Change this rule', 'عدّل هذه القاعدة'],
