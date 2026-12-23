@@ -1128,7 +1128,8 @@ const Map<String, String> _en = {
       'It is being read. You may leave this page, and the drafts will be here.',
   'legal.drafting.none': 'No draft was written.',
   'legal.drafting.answered': 'A person has answered for it.',
-  'legal.drafting.byOfficer': 'The legal officer began it {when}. {name} turned on paid research and pays for it.',
+  'legal.drafting.byOfficer':
+      'The legal officer began it {when}. {name} turned on paid research and pays for it.',
   'legal.drafting.compare': 'Not in the passage in digits: {figures}. Compare it with the text.',
   'legal.drafting.took': 'A model took it from these words:',
   'legal.drafting.readWhole': '{name} was read whole.',
@@ -2436,10 +2437,14 @@ const Map<String, String> _en = {
   'legal.letter.reply.gapFor.demand': 'Still to be written: our answer to this request',
   'legal.letter.reply.gapFor.missing_item':
       'Still to be written: what to say about an item that was not found, {title}',
-  'legal.letter.reply.gapFor.what_happened': 'Still to be written: what happened, without saying who it happened to',
-  'legal.letter.reply.gapFor.what_was_decided': 'Still to be written: what the business found and decided',
-  'legal.letter.reply.gapFor.why_it_was_opened': 'Still to be written: why the product is taken back or put right',
-  'legal.letter.reply.gapFor.what_is_being_done': 'Still to be written: what is being done, and by when',
+  'legal.letter.reply.gapFor.what_happened':
+      'Still to be written: what happened, without saying who it happened to',
+  'legal.letter.reply.gapFor.what_was_decided':
+      'Still to be written: what the business found and decided',
+  'legal.letter.reply.gapFor.why_it_was_opened':
+      'Still to be written: why the product is taken back or put right',
+  'legal.letter.reply.gapFor.what_is_being_done':
+      'Still to be written: what is being done, and by when',
   'legal.letter.reply.gapFor.about_the_person': 'Left out, because it would have said something about the person who was harmed or who reported it. Write it in other words.',
   'legal.letter.write.open': 'Write',
   'legal.letter.write.kind': 'Paragraph {n}',
@@ -2622,11 +2627,14 @@ const Map<String, String> _en = {
       'The document given for the task is not among this entity’s documents.',
   'legal.problem.unknown:replies_to':
       'The letter being answered is not in this entity’s correspondence.',
-  'legal.problem.unknown:case': 'This letter is not about a report of harm or a recall you can open.',
+  'legal.problem.unknown:case':
+      'This letter is not about a report of harm or a recall you can open.',
   'legal.problem.unknown:duty': 'That duty did not begin with this case. Open the page again.',
-  'legal.problem.about_a_person:text': 'These words say something the report of harm keeps about a person. Say it without them.',
+  'legal.problem.about_a_person:text':
+      'These words say something the report of harm keeps about a person. Say it without them.',
   'legal.problem.about_a_person:enclosure': 'One of the enclosures says something the report of harm keeps about a person. Take it out, or enclose a copy with those words blacked out.',
-  'legal.problem.belongs_to_its_case:company': 'This letter is about a case of one company, so it stays with that company.',
+  'legal.problem.belongs_to_its_case:company':
+      'This letter is about a case of one company, so it stays with that company.',
   'legal.problem.unknown:letter': 'This answer is not tied to a letter, so it cannot rest on one.',
   'legal.problem.unknown:rule_version': 'That rule is not one that can be cited.',
   'legal.problem.unknown:passage': 'That passage is no longer in the letter.',
@@ -6815,20 +6823,17 @@ const Map<String, String> _en = {
   'freshness.neverSyncedBody':
       '{n} data sets have never been synchronised. Figures that rest on them are blank '
       'rather than zero, because nothing has been measured.',
-  'freshness.neverSyncedOfBodyOne':
-      'One data set of this account has never been synchronised. What rests on it is missing from the figures here, which is not the same as zero.',
-  'freshness.neverSyncedOfBody':
-      '{n} data sets of this account have never been synchronised. What rests on them is missing from the figures here, which is not the same as zero.',
-  'freshness.neverSyncedOfBodyAll':
-      'Nothing has been read from this account yet. What it holds is missing from the figures here, which is not the same as zero.',
+  'freshness.neverSyncedOfBodyOne': 'One data set of this account has never been synchronised. What rests on it is missing from the figures here, which is not the same as zero.',
+  'freshness.neverSyncedOfBody': '{n} data sets of this account have never been synchronised. What rests on them is missing from the figures here, which is not the same as zero.',
+  'freshness.neverSyncedOfBodyAll': 'Nothing has been read from this account yet. What it holds is missing from the figures here, which is not the same as zero.',
   'freshness.ofAccount': '{what}: {account}',
   'freshness.oldestOf': 'the oldest of {n} accounts',
   'freshness.demoOfBody':
       'What comes from this account is generated for demonstration and is not your business data.',
-  'freshness.staleOfBody': 'This account was last refreshed {age}. What comes from it is from then, not from now.',
+  'freshness.staleOfBody':
+      'This account was last refreshed {age}. What comes from it is from then, not from now.',
   'freshness.switchedOffTitle': 'Account switched off',
-  'freshness.switchedOffBody':
-      'It was last read {age}, and its figures are from then. Nothing is read from it until somebody switches it on again.',
+  'freshness.switchedOffBody': 'It was last read {age}, and its figures are from then. Nothing is read from it until somebody switches it on again.',
   'freshness.neverSyncedBodyAll':
       'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
 
@@ -10525,7 +10530,8 @@ const Map<String, String> _en = {
   'legal.products.follows.due': 'By {on}',
   'legal.products.follows.noDay': 'The rule gives no day.',
   'legal.products.follows.letters': 'Letters to authorities',
-  'legal.products.follows.lettersNote': 'A letter is approved first and then handed in by a person. Nothing is sent from here.',
+  'legal.products.follows.lettersNote':
+      'A letter is approved first and then handed in by a person. Nothing is sent from here.',
   'legal.products.follows.lettersNone': 'No letter is on record about it.',
   'legal.products.follows.namesNobody': 'no authority named',
   'legal.products.follows.prepare': 'Prepare a letter',
@@ -13876,7 +13882,8 @@ const Map<String, String> _ar = {
   'legal.drafting.underWay': 'تجري القراءة الآن. يمكنك مغادرة الصفحة، وستجد المسودات هنا.',
   'legal.drafting.none': 'لم تُكتب أي مسودة.',
   'legal.drafting.answered': 'تحمّل شخص مسؤوليتها.',
-  'legal.drafting.byOfficer': 'بدأها المسؤول القانوني {when}. فعّل {name} البحث المدفوع، وتُحسب التكلفة عليه.',
+  'legal.drafting.byOfficer':
+      'بدأها المسؤول القانوني {when}. فعّل {name} البحث المدفوع، وتُحسب التكلفة عليه.',
   'legal.drafting.compare': 'غير موجود في المقطع بالأرقام: {figures}. قارنه بالنص.',
   'legal.drafting.took': 'أخذها نموذج من هذا المقطع:',
   'legal.drafting.readWhole': 'قُرئ {name} كاملاً.',
@@ -15285,7 +15292,8 @@ const Map<String, String> _ar = {
   'legal.letter.reply.gapFor.what_was_decided': 'لم يُكتب بعد: ما توصّلت إليه المنشأة وما قررته',
   'legal.letter.reply.gapFor.why_it_was_opened': 'لم يُكتب بعد: سبب استرداد المنتج أو تصحيحه',
   'legal.letter.reply.gapFor.what_is_being_done': 'لم يُكتب بعد: ما يجري عمله وموعد إنجازه',
-  'legal.letter.reply.gapFor.about_the_person': 'حُذفت هذه الفقرة لأنها كانت ستذكر شيئاً عن المتضرر أو المُبلِّغ. اكتبها بعبارة أخرى.',
+  'legal.letter.reply.gapFor.about_the_person':
+      'حُذفت هذه الفقرة لأنها كانت ستذكر شيئاً عن المتضرر أو المُبلِّغ. اكتبها بعبارة أخرى.',
   'legal.letter.write.open': 'الكتابة',
   'legal.letter.write.kind': 'الفقرة {n}',
   'legal.letter.write.statement': 'عبارة',
@@ -15337,7 +15345,8 @@ const Map<String, String> _ar = {
   'legal.letter.approval.enclosures': 'المرفقات',
   'legal.letter.approval.noEnclosures': 'لا توجد مرفقات.',
   'legal.letter.approval.enclosuresNotRead': 'تعذّرت هنا قراءة {n} مرفقاً منها، فلم يُبحث فيها عن شيء يخص الشخص. اقرأها بنفسك قبل طلب الاعتماد.',
-  'legal.letter.approval.enclosuresNotReadOne': 'تعذّرت هنا قراءة مرفق منها، فلم يُبحث فيه عن شيء يخص الشخص. اقرأه بنفسك قبل طلب الاعتماد.',
+  'legal.letter.approval.enclosuresNotReadOne':
+      'تعذّرت هنا قراءة مرفق منها، فلم يُبحث فيه عن شيء يخص الشخص. اقرأه بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosuresNotReadTwo': 'تعذّرت هنا قراءة مرفقين منها، فلم يُبحث فيهما عن شيء يخص الشخص. اقرأهما بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosuresNotReadFew': 'تعذّرت هنا قراءة {n} مرفقات منها، فلم يُبحث فيها عن شيء يخص الشخص. اقرأها بنفسك قبل طلب الاعتماد.',
   'legal.letter.approval.enclosure': 'المستند {id}، النسخة {version}',
@@ -15471,9 +15480,12 @@ const Map<String, String> _ar = {
   'legal.problem.unknown:replies_to': 'الرسالة التي يُرد عليها ليست من مراسلات هذا الكيان.',
   'legal.problem.unknown:case': 'لا تتناول هذه الرسالة بلاغ ضرر أو حالة استرداد يمكنك فتحها.',
   'legal.problem.unknown:duty': 'لم ينشأ هذا الالتزام عن هذه الحالة. افتح الصفحة من جديد.',
-  'legal.problem.about_a_person:text': 'يذكر هذا النص شيئاً يحفظه بلاغ الضرر عن شخص. اكتبه دون ذلك.',
-  'legal.problem.about_a_person:enclosure': 'يذكر أحد المرفقات شيئاً يحفظه بلاغ الضرر عن شخص. أزله، أو أرفق نسخة حُجبت فيها هذه الكلمات.',
-  'legal.problem.belongs_to_its_case:company': 'تتناول هذه الرسالة حالة تخص شركة بعينها، فتبقى معها.',
+  'legal.problem.about_a_person:text':
+      'يذكر هذا النص شيئاً يحفظه بلاغ الضرر عن شخص. اكتبه دون ذلك.',
+  'legal.problem.about_a_person:enclosure':
+      'يذكر أحد المرفقات شيئاً يحفظه بلاغ الضرر عن شخص. أزله، أو أرفق نسخة حُجبت فيها هذه الكلمات.',
+  'legal.problem.belongs_to_its_case:company':
+      'تتناول هذه الرسالة حالة تخص شركة بعينها، فتبقى معها.',
   'legal.problem.unknown:letter': 'هذا الرد غير مرتبط برسالة، فلا يستند إلى واحدة.',
   'legal.problem.unknown:rule_version': 'لا يمكن الاستشهاد بتلك القاعدة.',
   'legal.problem.unknown:passage': 'لم يعد ذلك النص في الرسالة.',
@@ -19866,13 +19878,15 @@ const Map<String, String> _ar = {
   'freshness.neverSyncedOfBodyTwo': 'مجموعتا بيانات من هذا الحساب لم تُزامَنا قط. وما يُبنى عليهما غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.neverSyncedOfBodyFew': '{n} مجموعات بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.neverSyncedOfBody': '{n} مجموعة بيانات من هذا الحساب لم تُزامَن قط. وما يُبنى عليها غائب عن الأرقام هنا، وليس ذلك صفراً.',
-  'freshness.neverSyncedOfBodyAll': 'لم يُقرأ شيء من هذا الحساب بعد. وما فيه غائب عن الأرقام هنا، وليس ذلك صفراً.',
+  'freshness.neverSyncedOfBodyAll':
+      'لم يُقرأ شيء من هذا الحساب بعد. وما فيه غائب عن الأرقام هنا، وليس ذلك صفراً.',
   'freshness.ofAccount': '{what}: {account}',
   'freshness.oldestOfTwo': 'الأقدم بين حسابين',
   'freshness.oldestOfFew': 'الأقدم بين {n} حسابات',
   'freshness.oldestOf': 'الأقدم بين {n} حساباً',
   'freshness.demoOfBody': 'ما يأتي من هذا الحساب مولّد للعرض، وليس بيانات شركتك.',
-  'freshness.staleOfBody': 'آخر تحديث لهذا الحساب كان {age}. وما يأتي منه من تلك اللحظة وليس من الآن.',
+  'freshness.staleOfBody':
+      'آخر تحديث لهذا الحساب كان {age}. وما يأتي منه من تلك اللحظة وليس من الآن.',
   'freshness.switchedOffTitle': 'حساب مُوقف',
   'freshness.switchedOffBody': 'آخر قراءة له كانت {age}، وأرقامه من تلك اللحظة. ولا يُقرأ منه شيء إلى أن يشغّله أحدهم من جديد.',
   'freshness.neverSyncedBodyAll': 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
@@ -23553,7 +23567,8 @@ const Map<String, String> _ar = {
   'legal.products.reports.state.closed': 'مغلق',
   'legal.products.reports.one': 'البلاغ {reference}',
   'legal.products.reports.correct': 'تصحيح البلاغ',
-  'legal.products.reports.correctIntro': 'لا يتغيّر هنا ما كُتب عن الشخص. يُحفظ ما تغيّره مع اسمك والسبب، ويُعاد احتساب الالتزامات.',
+  'legal.products.reports.correctIntro':
+      'لا يتغيّر هنا ما كُتب عن الشخص. يُحفظ ما تغيّره مع اسمك والسبب، ويُعاد احتساب الالتزامات.',
   'legal.products.reports.corrected': 'ما صُحّح',
   'legal.products.reports.whyWithheld': 'السبب متاح لمن يجوز له الاطلاع على بيانات الشخص.',
   'legal.products.reports.work': 'ما يجري عمله بشأنه',

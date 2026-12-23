@@ -194,10 +194,13 @@ class _Card extends StatelessWidget {
         ),
       ),
       ProseText(
-        strings(run['begun_by_officer'] == true ? 'legal.drafting.byOfficer' : 'legal.drafting.asked', {
-          'name': named(run['asked_by'] ?? strings('legal.drafting.somebody')),
-          'when': isolated(formatsOf(context).dateTime(run['asked_at'] as String?)),
-        }),
+        strings(
+          run['begun_by_officer'] == true ? 'legal.drafting.byOfficer' : 'legal.drafting.asked',
+          {
+            'name': named(run['asked_by'] ?? strings('legal.drafting.somebody')),
+            'when': isolated(formatsOf(context).dateTime(run['asked_at'] as String?)),
+          },
+        ),
         style: text.bodySmall,
       ),
       if (mapOrNull(run['why']) case final why?) ProseText(saidOf(strings, why) ?? ''),
