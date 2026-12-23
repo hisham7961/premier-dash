@@ -26,6 +26,7 @@ import 'legal_page.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
 import 'risk_forecast.dart';
+import 'risk_form.dart';
 import 'risk_grid.dart';
 import 'risk_screen.dart';
 import 'risk_words.dart';
@@ -162,13 +163,7 @@ class _RegisterState extends State<_Register> with Acts {
 
     final risk = await showSheet<Json>(
       context,
-      recordRiskSheet(
-        Strings.of(context),
-        widget.desk,
-        places: places,
-        people: people,
-        currency: widget.desk.filters.currency ?? '',
-      ),
+      RiskForm(context, widget.desk, places: places, people: people).toRecord(),
     );
     if (risk != null && mounted) await _open(risk['id']);
   }
