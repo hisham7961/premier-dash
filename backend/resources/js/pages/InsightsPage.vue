@@ -118,10 +118,11 @@ function prose(text) {
  * Figures carry the identifiers a drilldown needs, and one value the card already says in
  * prose, as well as the numbers a reader reads. Neither belongs in this list of rows: the
  * identifiers belong in the link, and `direction` is the enum behind the title and the arrow
- * — 'unusually_low', which is not a word in either dictionary and would print as itself. It
- * stays in the payload for an export or an API reader, which is what it was added for.
+ * — 'unusually_low', which is not a word in either dictionary and would print as itself. So are
+ * the names of how a figure was worked out, 'records_only' among them, which the method says in a
+ * sentence. They stay in the payload for an export or an API reader, which is what they are for.
  */
-const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view', 'direction'];
+const PLUMBING = ['customer_id', 'metric', 'grain', 'sort', 'view', 'direction', 'basis', 'scenario', 'chain', 'spread_basis'];
 
 function shown(figures) {
     return Object.entries(figures ?? {}).filter(
