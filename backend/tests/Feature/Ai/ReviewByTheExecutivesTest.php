@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Ai;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Executives\ExecutiveReview;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\MirroredBooks;
 use Tests\Support\SeedsTheLegalCorpus;
 use Tests\TestCase;
 
@@ -70,6 +72,46 @@ final class ReviewByTheExecutivesTest extends TestCase
         // The tax adviser could not say what is owed, so nobody after him says that the cash holds.
         self::assertSame(['tax_not_in_cash'], $this->found($review, 'liquidity'));
         self::assertContains('tax_not_in_cash', array_column($review->json('data.conclusion.because'), 'code'));
+    }
+
+    /** With the books read. There is no second statement of cash and no second profit: each figure is the one its own page shows. */
+    #[Test]
+    public function the_cash_and_the_profit_in_it_are_the_figures_of_their_own_pages(): void
+    {
+        $books = (new MirroredBooks($this->legalBooks['law'], 700000))->readEverything();
+        $bank = $books->account('asset_cash', 'Bank');
+
+        foreach ([
+            ['OPEN/1', '2026-01-02', $bank, $books->account('equity', 'Capital'), '9000.000'],
+            ['SALE/1', '2026-08-10', $bank, $books->account('income', 'Sales'), '1500.000'],
+            ['GOODS/1', '2026-08-11', $books->account('expense_direct_cost', 'Goods sold'), $bank, '600.000'],
+            ['RENT/1', '2026-08-31', $books->account('expense', 'Rent'), $bank, '250.000'],
+        ] as [$name, $on, $into, $outOf, $amount]) {
+            $books->entry($name, $on, [[$into, $amount, '0'], [$outOf, '0', $amount]], ['journal' => 'bank']);
+        }
+
+        $by = $this->holding();
+        $review = $this->reviewed($by);
+        $page = fn (string $address, array $asked): array => $this->actingAs($by->fresh())
+            ->getJson("/api/v1/analytics/{$address}?".http_build_query(['companies' => [(int) $books->company->id], 'currency' => 'KWD', ...$asked]))
+            ->assertOk()->json('data');
+        $cash = $page('cash-flow', ['horizon' => ExecutiveReview::DAYS_AHEAD]);
+        $profit = $page('what-if', [
+            'range' => 'custom', 'start' => self::PERIOD['from'], 'end' => self::PERIOD['to'],
+            'assumptions' => [['lever' => 'sales_volume', 'change_percent' => '10']],
+        ])['baseline'];
+
+        self::assertSame(['9650.000', '650.000'], [$cash['closing_cash']['value'], $profit['net_profit']['value']]);
+
+        foreach (['liquidity' => Arr::only($cash, ['opening_cash', 'minimum_cash', 'closing_cash']), 'profitability' => $profit] as $step => $shown) {
+            foreach ($shown as $key => $metric) {
+                self::assertSame($metric['value'], $this->figures($review, $step)[$key][0], $key);
+            }
+        }
+
+        // A rate alone charges this tax. It has no day, so the statement cannot hold it, and nobody says that the cash does.
+        self::assertSame(['56.000', 'estimated', 'tax_balances'], $this->figures($review, 'taxes')['tax_owed']);
+        self::assertSame(['tax_not_in_cash'], $this->found($review, 'liquidity'));
     }
 
     #[Test]

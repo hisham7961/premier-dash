@@ -7,24 +7,29 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import DataTable from '../../DataTable.vue';
 import StatusChip from '../../StatusChip.vue';
-import { endsIn, fileKey, inLanguage, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
+import { endsIn, fileKey, inLanguage, isShut, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
+import { companyOf, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ rows: { type: Array, required: true } });
+const props = defineProps({
+    rows: { type: Array, required: true },
+    /** The papers are of several companies, so each row names its own. */
+    several: { type: Boolean, default: false },
+});
 
 const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
 const route = useRoute();
 
-const columns = computed(() => [
+const columns = computed(() => withCompany([
     { key: 'title', label: t('legal.document.column.name'), primary: true, prose: true },
     { key: 'ends', label: t('legal.document.column.ends') },
     { key: 'file', label: t('legal.document.column.file') },
     { key: 'to_check', label: t('legal.document.column.toCheck'), numeric: true, width: '104px' },
-]);
+], props.several, t('legal.frame.company')));
 
 /** A paper this reader may not open stays where it is when its row is pressed. */
 const open = (row) => (row.withheld
@@ -34,7 +39,7 @@ const open = (row) => (row.withheld
 const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
 /** A file that was read and has nothing else to say for itself. */
-const usual = (row) => fileKey(row) === 'extracted' && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
+const usual = (row) => fileKey(row) === 'extracted' && !isShut(row) && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
 const foundIn = (row) => t('legal.document.matched', {
     places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
 });
@@ -61,6 +66,8 @@ const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expi
       </template>
     </template>
 
+    <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
+
     <template #cell-ends="{ row }">
       <div v-if="!row.withheld && mayEnd(row)" class="stack">
         <div v-if="row.expiry?.expires_on" class="figures">{{ isolateFigures(formatDate(row.expiry.expires_on, locale)) }}</div>
@@ -73,6 +80,7 @@ const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expi
       <span v-if="row.withheld" class="usual" />
       <div v-else class="stack" :class="{ usual: usual(row) }">
         <StatusChip v-if="row.extraction_state === 'quarantined'" tone="danger" :label="t('legal.document.file.quarantined')" />
+        <StatusChip v-else-if="row.scan_state === 'waiting'" tone="warning" :label="t('legal.document.file.unscanned')" />
         <div v-else :class="{ quiet: fileKey(row) === 'extracted' }">{{ t(`legal.document.file.${fileKey(row)}`) }}</div>
         <StatusChip v-if="row.is_privileged" tone="info" :label="t('legal.document.privileged.chip')" />
         <StatusChip v-if="row.legal_hold" tone="info" :label="t('legal.document.file.held')" />

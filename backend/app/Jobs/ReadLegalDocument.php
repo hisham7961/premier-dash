@@ -7,7 +7,6 @@ namespace App\Jobs;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Attachments\Attachments;
-use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
@@ -29,8 +28,9 @@ use Throwable;
  * not call the pipeline itself.
  *
  * Asked for by a person, when a better reader has arrived or a text recognition service has been
- * connected. It adds a reading beside the ones already there and replaces nothing that somebody
- * decided.
+ * connected; when the malware scan has cleared a file that waited for it; and for a scan of more pages
+ * than somebody waits for in front of a screen. It adds a reading beside the ones already there and
+ * replaces nothing that somebody decided.
  */
 final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
 {
@@ -41,7 +41,8 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
     /** @var list<int> A file that could not be read is said to be unread, and somebody asks again from its page. */
     public array $backoff = [];
 
-    public int $timeout = 300;
+    /** Above what recognising the longest scan may take, and below what the queue's workers are given. */
+    public int $timeout = 900;
 
     public function __construct(
         public readonly int $legalEntityId,
@@ -58,7 +59,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public function uniqueFor(): int
     {
-        return 300;
+        return $this->timeout;
     }
 
     public function handle(
@@ -86,7 +87,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
             }
 
             DB::transaction(function () use ($document, $attachment, $again, $readings, $letters): void {
-                $attachment->forceFill(self::asStored($again['extraction'], $again['flags']))->save();
+                $attachment->forceFill($again['extraction']->columns($again['flags']))->save();
                 $readings->record($document, self::readingOf($attachment, $again['text']), User::query()->find($this->askedBy));
                 // What a letter asks for and by when may be legible now that it was not.
                 $letters->readingArrived($document);
@@ -104,6 +105,7 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
                 app(AuditLogger::class)->log('legal.document.reading_cut_off', $document, [], [
                     'legal_entity_id' => $this->legalEntityId,
                 ], User::query()->find($this->askedBy));
+                ReadAttachment::gaveUp((int) $document->ai_attachment_id);
             }
         });
     }
@@ -128,26 +130,5 @@ final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
             truncated: (bool) $attachment->truncated,
             flags: array_values(array_filter((array) ($attachment->flags ?? []), is_string(...))),
         );
-    }
-
-    /**
-     * How the latest reading ended, on the file's own row, which is what its state is shown from.
-     *
-     * @param  list<string>  $flags
-     * @return array<string, mixed>
-     */
-    private static function asStored(Extraction $extraction, array $flags): array
-    {
-        return [
-            'state' => $extraction->state,
-            'failure' => $extraction->failure,
-            'pages' => $extraction->pages,
-            'rows' => $extraction->rows,
-            'columns' => $extraction->columns,
-            'sheets' => $extraction->sheets,
-            'truncated' => $extraction->truncated,
-            'summary' => $extraction->summary === [] ? null : $extraction->summary,
-            'flags' => $flags === [] ? null : $flags,
-        ];
     }
 }

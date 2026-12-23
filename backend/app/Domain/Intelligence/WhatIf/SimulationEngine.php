@@ -132,9 +132,10 @@ final class SimulationEngine
      *
      * @param  array<string, Metric>  $from
      * @param  array<string, Metric>  $to
+     * @param  (Closure(Metric, string): Metric)|null  $inItsMoney  see {@see self::joined()}
      * @return array<string, mixed>
      */
-    public function transfer(array $from, array $to, string $sharePercent, bool $addable = true): array
+    public function transfer(array $from, array $to, string $sharePercent, bool $addable = true, ?Closure $inItsMoney = null): array
     {
         $leaving = [Assumption::of(Lever::SALES_VOLUME, (string) BigDecimal::of($sharePercent)->negated())];
         $left = $this->scenario($from, $leaving);
@@ -144,8 +145,8 @@ final class SimulationEngine
             'cost_of_sales' => $this->partOf($from['cost_of_sales'], $sharePercent),
         ];
 
-        $revenue = $this->joined($to['revenue'], $moved['revenue'], $addable);
-        $cost = $this->joined($to['cost_of_sales'], $moved['cost_of_sales'], $addable);
+        $revenue = $this->joined($to['revenue'], $moved['revenue'], $addable, $inItsMoney);
+        $cost = $this->joined($to['cost_of_sales'], $moved['cost_of_sales'], $addable, $inItsMoney);
         $gross = $to['gross_profit']->isAvailable() ? $this->difference($revenue, $cost) : $this->withhold($to['gross_profit']);
         $received = [
             'revenue' => $revenue,
@@ -173,8 +174,12 @@ final class SimulationEngine
         return $this->apply($measured, BigDecimal::of($sharePercent)->dividedBy(100, 8, RoundingMode::HalfUp));
     }
 
-    /** What one company has, with what another hands it. */
-    public function joined(Metric $has, Metric $receives, bool $addable = true): Metric
+    /**
+     * What one company has, with what another hands it.
+     *
+     * @param  (Closure(Metric, string): Metric)|null  $inItsMoney  an amount in the currency named, on a rate somebody stated, or the amount as it was where nobody has
+     */
+    public function joined(Metric $has, Metric $receives, bool $addable = true, ?Closure $inItsMoney = null): Metric
     {
         $a = $has->money();
         $b = $receives->money();
@@ -194,6 +199,10 @@ final class SimulationEngine
                 'الشركتان في حسابين مختلفين على أودو، ولا تُجمع مبالغ حسابين معاً أبداً.',
                 ['moved' => $b->toResponseString(), 'moved_currency' => $b->currency],
             );
+        }
+
+        if ($a->currency !== $b->currency && $inItsMoney !== null) {
+            $b = $inItsMoney($receives, $a->currency)->money() ?? $b;
         }
 
         if ($a->currency !== $b->currency) {

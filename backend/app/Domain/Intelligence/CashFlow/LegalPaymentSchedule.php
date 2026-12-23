@@ -9,7 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Money\Money;
 
 /**
- * The legal costs that are agreed and still to pay, laid out across the horizon.
+ * The legal costs and fines that are still to pay, laid out across the horizon.
  *
  * They ride in the assumed chain with a column of their own. Somebody wrote each of them on the legal
  * register and nothing ties it to a bill or an order in the books, so counting one among the bills
@@ -20,9 +20,9 @@ use App\Domain\Money\Money;
  */
 final class LegalPaymentSchedule
 {
-    private const BASIS = 'Agreed on the legal register. Nothing ties it to a bill in the books.';
+    private const BASIS = 'Still to pay according to the legal register. Nothing ties it to a bill in the books.';
 
-    private const BASIS_AR = 'متفق عليه في السجل القانوني، ولا يربطه شيء بفاتورة في الدفاتر.';
+    private const BASIS_AR = 'لم يُسدَّد بعد بحسب السجل القانوني، ولا يربطه شيء بفاتورة في الدفاتر.';
 
     public function __construct(
         private readonly LegalPaymentSource $source,
@@ -87,14 +87,17 @@ final class LegalPaymentSchedule
         };
 
         $say('legal_costs_agreed', $costs['counted'],
-            'Agreed legal costs are in the balance with assumptions only. Nothing ties them to a bill or an order in the books, so check that none of them is there as well.',
-            'التكاليف القانونية المتفق عليها تدخل في الرصيد مع الافتراضات وحده. ولا يربطها شيء بفاتورة أو أمر شراء في الدفاتر، فتحقق من أن أياً منها ليس هناك أيضاً.');
+            'Legal costs and fines still to pay are in the balance with assumptions only. Nothing ties them to a bill or an order in the books, so check that none of them is there as well.',
+            'التكاليف القانونية والغرامات التي لم تُسدَّد بعد تدخل في الرصيد مع الافتراضات وحده. ولا يربطها شيء بفاتورة أو أمر شراء في الدفاتر، فتحقق من أن أياً منها ليس هناك أيضاً.');
         $say('legal_costs_due_before_the_statement_begins', $standings[LegalPayment::PAYMENT_NOT_RECORDED] ?? 0,
-            'Some legal costs fell due before this statement begins and nobody recorded whether they were paid. They are listed and are in no balance.',
-            'استُحقت تكاليف قانونية قبل بداية هذا البيان ولم يسجّل أحد ما إذا كانت قد سُدِّدت. وهي مذكورة وليست في أي رصيد.');
+            'Some legal costs or fines fell due before this statement begins and nobody recorded whether they were paid. They are listed and are in no balance.',
+            'استُحقت تكاليف قانونية أو غرامات قبل بداية هذا البيان ولم يسجّل أحد ما إذا كانت قد سُدِّدت. وهي مذكورة وليست في أي رصيد.');
         $say('legal_costs_of_other_books', $standings[LegalPayment::NOT_ALL_BOOKS_HERE] ?? 0,
-            'Some legal costs belong to a company whose books are not all in this statement. They are listed and are in no balance.',
-            'بعض التكاليف القانونية لشركة ليست كل دفاترها في هذا البيان. وهي مذكورة وليست في أي رصيد.');
+            'Some legal costs or fines belong to a company whose books are not all in this statement. They are listed and are in no balance.',
+            'بعض التكاليف القانونية أو الغرامات لشركة ليست كل دفاترها في هذا البيان. وهي مذكورة وليست في أي رصيد.');
+        $say('legal_costs_without_a_day', $standings[LegalPayment::NO_DAY_KNOWN] ?? 0,
+            'Some fines are owed and the day they are to be paid by is not on record. They are listed and are in no balance, so the balance is higher than it will be.',
+            'بعض الغرامات مستحقة ولم يُسجَّل آخر يوم لسدادها. وهي مذكورة وليست في أي رصيد، فالرصيد أعلى مما سيكون عليه.');
 
         return $warnings;
     }

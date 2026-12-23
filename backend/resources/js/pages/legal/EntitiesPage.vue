@@ -30,7 +30,7 @@ const mayWrite = useAuthStore().can('legal.manage_entities');
 
 const search = ref('');
 /* The server searches both names and the registration number. What is on screen stays until it answers. */
-const { view, viewed } = useLegalView(['place']);
+const { view, viewed } = useLegalView(['place', 'form']);
 const list = useCompanyResource((signal) => api.entities({ ...view.value, ...(search.value ? { search: search.value } : {}) }, signal), () => JSON.stringify(view.value));
 watch(search, () => list.load());
 
@@ -55,7 +55,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 </script>
 
 <template>
-  <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" :follows="['place']">
+  <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" :follows="['place', 'form']">
     <template v-if="mayWrite" #actions>
       <UiButton variant="primary" @click="router.push({ name: 'legal.onboarding' })">{{ t('legal.entities.add') }}</UiButton>
     </template>

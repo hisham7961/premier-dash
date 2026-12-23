@@ -26,6 +26,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -153,7 +154,7 @@ final class CorrespondenceThread
                     $this->fillFrom($held, LegalDocument::query()->findOrFail($held->legal_document_id));
                 }
 
-                if ($held->isDirty(['received_on', 'issued_on'])) {
+                if ($held->isDirty(['received_on', 'issued_on', 'jurisdiction_id'])) {
                     $this->countAgain($held);
                 }
 
@@ -689,6 +690,56 @@ final class CorrespondenceThread
     }
 
     /**
+     * The weekend or the holidays of a place were recorded or corrected, so the periods in working days
+     * that letters from there give are counted once more, whoever they were written to.
+     *
+     * Only where nobody has settled the day. One a person confirmed stays as they confirmed it, and its
+     * page says what counting it today would give.
+     */
+    public function daysOffChanged(Jurisdiction $place, User $by): void
+    {
+        $places = Jurisdiction::idsWithin((int) $place->id);
+        $entities = $this->entities->runUnscoped(static fn (): array => self::waitingOnDaysOffIn($places)
+            ->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->all());
+
+        foreach ($entities as $id) {
+            $this->entities->runOnly((int) $id, fn () => $this->countAllAgain($places, $by));
+        }
+    }
+
+    /** @param  list<int>  $places */
+    private function countAllAgain(array $places, User $by): void
+    {
+        foreach (self::waitingOnDaysOffIn($places)->get() as $letter) {
+            $before = $letter->responseDueOn();
+            self::count($letter);
+
+            if ($letter->responseDueOn() === $before) {
+                continue;
+            }
+
+            DB::transaction(function () use ($letter, $by): void {
+                $letter->save();
+                $this->audit->log('legal.correspondence.counted_again', $letter, [], ['legal_entity_id' => (int) $letter->legal_entity_id], $by);
+            });
+        }
+    }
+
+    /**
+     * Letters from these places that give a period in working days, still open and settled by nobody.
+     *
+     * @param  list<int>  $places
+     * @return Builder<LegalCorrespondence>
+     */
+    private static function waitingOnDaysOffIn(array $places): Builder
+    {
+        return LegalCorrespondence::query()->live()
+            ->where('response_period_day_type', 'working')
+            ->whereNull('response_due_reviewed_at')
+            ->whereIn('jurisdiction_id', $places);
+    }
+
+    /**
      * What a person says the deadline is, in place of what was read.
      *
      * A period the letter gives stays beside the day somebody counted from it, so that the counting
@@ -737,7 +788,8 @@ final class CorrespondenceThread
     }
 
     /**
-     * Count a period again after the day it runs from was corrected.
+     * Count a period again after the day it runs from was corrected, or the place whose days off it passes
+     * over.
      *
      * Somebody who confirmed the old day confirmed a different one, so it goes back to be looked at.
      */
@@ -748,16 +800,22 @@ final class CorrespondenceThread
             'issue' => 'issued_on',
             default => null,
         };
+        $moved = array_filter([$from, $letter->response_period_day_type === 'working' ? 'jurisdiction_id' : null]);
 
-        if ($from === null || ! $letter->isDirty($from)) {
+        if ($from === null || ! $letter->isDirty($moved)) {
             return;
         }
 
+        $letter->forceFill(['response_due_reviewed_by' => null, 'response_due_reviewed_at' => null]);
+        self::count($letter);
+    }
+
+    /** Put the day a letter's own period ends on into its columns, or that it cannot be counted. */
+    private static function count(LegalCorrespondence $letter): void
+    {
         $letter->forceFill([
             'response_due_at' => null,
             'response_due_zone' => null,
-            'response_due_reviewed_by' => null,
-            'response_due_reviewed_at' => null,
             ...ResponseDeadline::fromPeriod(
                 (int) $letter->response_period_days,
                 (string) $letter->response_period_day_type,
@@ -765,6 +823,7 @@ final class CorrespondenceThread
                 $letter->received_on?->toDateString(),
                 $letter->issued_on?->toDateString(),
                 $letter->response_due_zone ?? NoticeReading::zoneOf($letter->jurisdiction_id),
+                $letter->jurisdiction_id === null ? null : (int) $letter->jurisdiction_id,
             ),
         ]);
     }

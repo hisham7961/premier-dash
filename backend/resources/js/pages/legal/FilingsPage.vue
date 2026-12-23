@@ -1,12 +1,13 @@
 <script setup>
 /*
- * What one entity files with each authority: the next one to hand in, then every filing with where
- * it stands and what was heard back.
+ * What one entity, or every one the reader may open, files with each authority: the next one to hand
+ * in, then every filing with where it stands and what was heard back.
  */
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
+import EachCompany from '../../components/legal/EachCompany.vue';
 import FactList from '../../components/legal/FactList.vue';
 import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -26,6 +27,7 @@ import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useResting } from '../../composables/useResting.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { inLocale } from '../../lib/bilingual.js';
+import { companyOf, underItsCompany, withCompany } from '../../lib/everyCompany.js';
 import { STATUS_TONES } from '../../lib/filings.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { refusalsOf } from '../../lib/refusals.js';
@@ -38,11 +40,11 @@ const auth = useAuthStore();
 const router = useRouter();
 const { entityId } = useLegalEntity();
 
-const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status'], ['place']);
-const { meta, rows, filters, resource, viewed } = register;
+const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status'], ['place', 'form'], { several: true });
+const { meta, rows, filters, resource, viewed, every } = register;
 
 const said = (row, key) => inLocale(row, key, locale.value);
-const page = (row) => ({ name: 'legal.filing', params: { filing: row.id } });
+const page = (row) => ({ name: 'legal.filing', params: { filing: row.id }, query: underItsCompany(row, every.value) });
 /** The duty's date was for the original. An amendment of it is not late by it. */
 const dated = (row) => row.due_on !== null && row.version === 1;
 const open = (row) => !['submitted', 'accepted', 'rejected'].includes(row.status);
@@ -51,6 +53,7 @@ const open = (row) => !['submitted', 'accepted', 'rejected'].includes(row.status
 
 const next = computed(() => meta.value?.next ?? null);
 const facts = computed(() => [
+    ...(every.value ? [{ key: 'company', label: t('legal.frame.company'), value: companyOf(next.value, locale.value) }] : []),
     { key: 'period', label: t('legal.filing.period'), value: said(next.value, 'period') },
     { key: 'authority', label: t('legal.filing.authority'), value: said(next.value, 'authority') },
     { key: 'stage', label: t('legal.filing.stage'), value: said(next.value, 'status_label') },
@@ -58,16 +61,23 @@ const facts = computed(() => [
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
+/** What is left out of the answer, for the one company or for each of them. */
+const answers = (answer) => (every.value ? (answer?.companies ?? []).map(({ counts }) => counts) : [answer ?? {}]);
+const each = computed(() => [
+    { key: 'to_hand_in', label: t('legal.filing.toHandIn') },
+    { key: 'total', label: t('legal.filing.onRecord') },
+]);
+
 const none = computed(() => rows.value.length === 0 && !filters.status);
 /** Filings are kept with the books: some of this entity's may be there and not be this reader's. */
-const closed = computed(() => (meta.value?.books_closed ?? 0) > 0);
+const closed = computed(() => answers(meta.value).some(({ books_closed: count = 0 }) => count > 0));
 const several = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
-const columns = computed(() => [
+const columns = computed(() => withCompany([
     { key: 'what', label: t('legal.filing.what'), primary: true },
     { key: 'authority', label: t('legal.filing.authority') },
     { key: 'due', label: t('legal.filing.due') },
     { key: 'stage', label: t('legal.filing.stage') },
-]);
+], every.value, t('legal.frame.company')));
 const stages = computed(() => [
     { value: '', label: t('legal.filing.anyStage') },
     ...(meta.value?.statuses ?? []).map((row) => ({ value: row.key, label: said(row, 'label') })),
@@ -75,10 +85,10 @@ const stages = computed(() => [
 const under = (row) => [
     said(row, 'period'),
     row.version > 1 && t('legal.filing.versionOf', { n: row.version }),
-    several.value && row.company,
+    several.value && !every.value && row.company,
 ].filter(Boolean);
 const notes = computed(() => {
-    const names = meta.value?.books_not_shown ?? [];
+    const names = answers(meta.value).flatMap(({ books_not_shown: left = [] }) => left);
 
     return [
         names.length > 0 && t('legal.filing.notShown', { names: formatList(names, locale.value) }),
@@ -90,7 +100,7 @@ const notes = computed(() => {
 
 // Turned off, the returns on record are read and no new one is begun.
 const rests = useResting('filings');
-const mayOpen = computed(() => !rests.value && auth.can('tax.prepare_returns'));
+const mayOpen = computed(() => !every.value && !rests.value && auth.can('tax.prepare_returns'));
 const options = shallowRef(null);
 const opening = ref(false);
 const asking = ref(false);
@@ -113,12 +123,12 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </script>
 
 <template>
-  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity :follows="['place']">
+  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity several :follows="['place', 'form']">
     <template v-if="mayOpen && meta && meta.total > 0" #actions>
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
     <FilingsTabs />
-    <RegisterAtRest register="filings" still="filed" />
+    <RegisterAtRest v-if="!every" register="filings" still="filed" />
 
     <template v-if="meta">
       <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">
@@ -130,6 +140,8 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       </LeadFigure>
       <LeadFigure v-else-if="meta.total > 0 || filters.status" :label="t('legal.filing.next')" :statement="t('legal.filing.nothingNext')" />
     </template>
+
+    <EachCompany v-if="every" :meta="meta" :address="register.address" :figures="each" />
 
     <ResourceState :resource="resource" :rows="6">
       <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : 'legal.filing.none')">
@@ -144,6 +156,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
             <router-link :to="page(row)" class="what" @click.stop><bdi>{{ said(row, 'obligation') }}</bdi></router-link>
             <span v-for="line in under(row)" :key="line" class="under"><bdi>{{ line }}</bdi></span>
           </template>
+          <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
           <template #cell-authority="{ row }"><bdi>{{ said(row, 'authority') }}</bdi></template>
           <template #cell-due="{ row }">
             <span v-if="dated(row)" class="cell">

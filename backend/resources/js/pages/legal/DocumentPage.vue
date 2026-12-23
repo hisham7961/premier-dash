@@ -125,7 +125,8 @@ function replaced(document) {
         </template>
       </AlertBanner>
 
-      <AlertBanner v-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
+      <AlertBanner v-if="paper.scan_state === 'waiting'" v-bind="FILE_NOTE.waiting" :title="t('legal.document.file.unscanned')" :body="paper.file.scan.sentence" />
+      <AlertBanner v-else-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
       <DocumentStanding v-if="ends" :document="paper" @changed="changed" />

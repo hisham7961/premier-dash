@@ -17,11 +17,13 @@ use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
+use App\Http\Middleware\ReadTheLegalCentreOnce;
 use App\Http\Middleware\RecordRefusedRecoveries;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\ResolveLegalEntityContext;
+use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use App\Http\Middleware\StampPlatformState;
@@ -55,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'recovery.refusals' => RecordRefusedRecoveries::class,
             'two_factor' => EnsureTwoFactorConfirmed::class,
             'guardrail' => EnforceGuardrail::class,
+            'scanned' => ScanUploads::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told
@@ -73,6 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
          * error responses too, which it does because it wraps whatever came back.
          */
         $middleware->appendToGroup('api', StampPlatformState::class);
+        $middleware->appendToGroup('api', ReadTheLegalCentreOnce::class);
 
         // Behind authentication, for the opposite reason: it has to know who the caller is
         // before it can ask whether that account is still allowed in. Group middleware
