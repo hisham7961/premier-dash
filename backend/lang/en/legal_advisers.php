@@ -231,7 +231,7 @@ return [
         'answer_says_nothing' => 'Write an answer, or attach a document that is in the register.',
         'paper_is_privileged' => 'This document is marked privileged, and the engagement does not open those.',
         'paper_has_no_file' => 'This document has no file to hand over.',
-        'paper_unknown' => 'That document does not exist in this entity\'s register.',
+        'paper_unknown' => 'Choose a paper of this entity whose file you may open yourself.',
 
         // Notes.
         'note_says_nothing' => 'The note is empty.',
