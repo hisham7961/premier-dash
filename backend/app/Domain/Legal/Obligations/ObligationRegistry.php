@@ -59,6 +59,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class ObligationRegistry
 {
+    /** Why a duty is closed that began with something the record no longer says happened. */
+    public const ITS_RECORD_WAS_TAKEN_BACK = 'The record it began with was replaced or taken back.';
+
     public function __construct(
         private readonly ObligationJudge $judge,
         private readonly EvidenceRegister $evidence,
@@ -428,7 +431,7 @@ final class ObligationRegistry
             ->get();
 
         foreach ($rows as $row) {
-            [, $problems] = $this->close($row, 'The record it began with was replaced or taken back.');
+            [, $problems] = $this->close($row, self::ITS_RECORD_WAS_TAKEN_BACK);
             $closed += $problems === [] ? 1 : 0;
         }
 
