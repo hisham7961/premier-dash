@@ -186,7 +186,7 @@ class _Remark extends StatelessWidget {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
     final byKind = <String, List<Json>>{};
-    // What rests on the company's own file alone does not say so of every line.
+    // A remark about the company's own file rests on nothing but facts, and names no kind.
     for (final one in rowsOf(remark['rests_on'])) {
       (byKind['${one['kind'] ?? 'fact'}'] ??= []).add(one);
     }

@@ -61,7 +61,7 @@ const lines = {
 /** The things of one kind together, in the order the kinds were met. */
 function grouped(list) {
     const groups = new Map();
-    // What rests on the company's own file alone does not say so of every line.
+    // A remark about the company's own file rests on nothing but facts, and names no kind.
     for (const { kind = 'fact', ...one } of list) groups.set(kind, [...(groups.get(kind) ?? []), lines[kind](one)]);
 
     return [...groups].map(([kind, these]) => ({ kind, lines: these.map((line, at) => ({ key: at, ...line, notes: (line.notes ?? []).filter(Boolean) })) }));
