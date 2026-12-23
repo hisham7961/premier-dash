@@ -260,7 +260,7 @@ final class CapabilityRegister
                     'products',
                 ],
                 ofAnEntity: ['product-parties'],
-                notices: ['product_paper_expiring'],
+                notices: ['product_paper_expiring', 'legal_product_case'],
                 waitsFor: [Prerequisite::AUTHORITY_PAPERS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
             ),

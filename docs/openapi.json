@@ -1250,6 +1250,119 @@
                 }
             }
         },
+        "/api/v1/admin/files": {
+            "get": {
+                "operationId": "adminFilesIndex",
+                "summary": "The files a malware scan found something in, the undecided ones first: what was found and by what, where the file came in, who brought it and what was decided. Its name is given only to a reader who could have read it there. `meta.scanner` says whether a scanner is connected and answering, how old its definitions are and how many files wait for it.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.decide_files"
+                ],
+                "description": "Requires: admin.view, admin.decide_files. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/files/{attachment}/decision": {
+            "post": {
+                "operationId": "adminFilesDecide",
+                "summary": "Keep such a file shut or destroy it, with a reason. Kept can still become destroyed and destroyed is for good; nothing opens the file or hands it over. Refused for a document under a legal hold. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "attachment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.decide_files"
+                ],
+                "description": "Requires: admin.view, admin.decide_files. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/integrations": {
             "get": {
                 "operationId": "adminIntegrationsIndex",
@@ -36208,7 +36321,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesEvidenceFromFileStore",
-                "summary": "Take in the `file` of evidence that was looked at, whole, with its `file_sha256`. Each piece waits for somebody to accept it, like one that was typed, and proves nothing until then.",
+                "summary": "Take in the `file` of evidence that was looked at, whole, with its `file_sha256` and what was said of its `columns`. Each piece waits for somebody to accept it, like one that was typed, and proves nothing until then.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36693,7 +36806,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesFactsFromFileStore",
-                "summary": "Take in the `file` that was looked at, whole, with the `file_sha256` that looking at it gave. Refused while any row cannot be recorded and where every row is on record already. The file is filed among the company's papers and every row names it as what it rests on. Records that name people or accounts are taken in only by somebody who may see them.",
+                "summary": "Take in the `file` that was looked at, whole, with the `file_sha256` that looking at it gave and with what was said of its `columns`. Refused while any row cannot be recorded and where every row is on record already. The file is filed among the company's papers and every row names it as what it rests on. Records that name people or accounts are taken in only by somebody who may see them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36756,7 +36869,7 @@
         "/api/v1/legal/entities/{entity}/facts/from-file/look": {
             "post": {
                 "operationId": "legalEntitiesFactsFromFileLook",
-                "summary": "Look at a csv or xlsx `file` of facts before anything is written. Every row goes through the register as it would on the day and is undone, so `rows` gives what each would record, whether it is new, already here or refused, and every thing wrong with it beside its column. `file_sha256` is what taking the file in asks for. A row that names another company is refused in one way, whether that company exists or not.",
+                "summary": "Look at a csv or xlsx `file` of facts before anything is written. Every row goes through the register as it would on the day and is undone, so `rows` gives what each would record, whether it is new, already here or refused, and every thing wrong with it beside its column. `columns` names, by the letter above each, the columns no heading settles, with what was said of them: send `columns[C]` with the heading that column should have had, or `left_out`, and look again. `file_sha256` is what taking the file in asks for. A row that names another company is refused in one way, whether that company exists or not.",
                 "tags": [
                     "Analytics"
                 ],
@@ -39735,7 +39848,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesObligationsFromFileStore",
-                "summary": "Take in the `file` of duties that was looked at, whole, with its `file_sha256`. Each new one is on record as brought in from a file, with the basis its row gives. Where a row has a date, the document it names states it, or this file where it names none. One that is on record already is left as it is, whoever or whatever put it there.",
+                "summary": "Take in the `file` of duties that was looked at, whole, with its `file_sha256` and what was said of its `columns`. Each new one is on record as brought in from a file, with the basis its row gives. Where a row has a date, the document it names states it, or this file where it names none. One that is on record already is left as it is, whoever or whatever put it there.",
                 "tags": [
                     "Analytics"
                 ],

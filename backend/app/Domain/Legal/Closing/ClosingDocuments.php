@@ -106,8 +106,10 @@ final class ClosingDocuments
             ...$this->guard->worked($period, $by),
         ], actor: $by, companyId: (int) $period->company_id);
 
-        // The row goes with the file. The model removes the bytes from the disk.
-        $document->attachment !== null ? $document->attachment->delete() : $document->delete();
+        $file = $document->attachment;
+        $document->delete();
+        // Off the disk as well, except where the malware scan set it aside.
+        $file?->letGo();
 
         return [true, []];
     }
@@ -185,9 +187,11 @@ final class ClosingDocuments
             'bytes' => (int) $file?->bytes,
             'pages' => $file?->pages,
             // Whether its text could be read, and why not. A scan is kept either way.
-            'text_state' => (string) $file?->state,
+            'text_state' => (string) $file?->standing(),
             // A malware scan found something in it, so it is listed and not handed over.
             'set_aside' => (bool) $file?->isQuarantined(),
+            // A scanner is connected and has not looked at it yet, so it does not open either.
+            'awaits_a_scan' => (bool) $file?->awaitsAScan(),
             'sha256' => (string) $file?->sha256,
             'attached_by' => $document->attacher?->name,
             'attached_at' => $document->attached_at?->toIso8601String(),

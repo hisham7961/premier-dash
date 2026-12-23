@@ -22,6 +22,7 @@ use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\ResolveLegalEntityContext;
+use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use App\Http\Middleware\StampPlatformState;
@@ -55,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'recovery.refusals' => RecordRefusedRecoveries::class,
             'two_factor' => EnsureTwoFactorConfirmed::class,
             'guardrail' => EnforceGuardrail::class,
+            'scanned' => ScanUploads::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told
