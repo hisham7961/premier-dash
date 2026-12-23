@@ -49,6 +49,9 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | being built |
 | `w0` nothing of the release before was lost, no page on written-in data | R34.10, R33.28, R34.13 | being built |
 | `mend` defects named in reports that nobody owns | none of its own | being built |
+| `fixrec` accounts, second factor, recovery: what the review named | §37 | being built |
+| `fixgroup` the consolidation: what the review named | §36 | being built |
+| `fixadv` advisers and rooms: what the review named | R25 to R28 | being built |
 | `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | last, after the gaps |
 
 ### The gaps found by reading
@@ -59,26 +62,26 @@ On 23 December eight readers held the owner's text against the code and found 13
 
 | Piece | Gaps | State |
 |---|---|---|
-| `p1` quantities from invoices wherever they are shown | 15 | being built |
-| `accounts` several Odoo accounts side by side | 13 | being built |
-| `versions` Odoo releases and protocols | 7 | not begun |
+| `p1` quantities from invoices wherever they are shown | 15 | **joined**, all closed |
+| `accounts` several Odoo accounts side by side | 13 | **joined**, all closed |
+| `versions` Odoo releases and protocols | 7 | being built |
 | `own` companies outside Odoo | 4 | being built |
 | `taxes` the arithmetic of taxes | 7 | being built |
 | `ask` what a rule may ask | 6 | being built |
 | `when` the day a duty falls | 6 | being built |
-| `law` sources, research, what may put a rule in force | 6 | being built |
+| `law` sources, research, what may put a rule in force | 6 | **joined**, five closed; the sixth (S6.11) waits for the owner's model, budget and hosts |
 | `lawphone` writing the law on the phone | 3 | not begun |
 | `run` settings, guardrails and tax settings on both clients | 7 | **joined**, all closed |
 | `product` products, harm and recalls | 6 | being built |
-| `company` the life of a company | 7 | being built |
-| `risk` risks and cases | 5 | being built |
-| `sim` simulator and expansion | 5 | being built |
+| `company` the life of a company | 7 | **joined**, all closed |
+| `risk` risks and cases | 5 | **joined**, all closed |
+| `sim` simulator and expansion | 5 | **joined**, all closed |
 | `papers` contracts, letters, registers | 9 | being built |
-| `work` notices, tasks, closing | 7 | being built |
+| `work` notices, tasks, closing | 7 | **joined**, all closed |
 | `file` what goes to an authority | 4 | being built |
 | `engines` recognition, scanning, sealing | 3 | being built |
 | `center` search and navigation | 8 | being built |
-| `wide` all companies at once | 5 | being built |
+| `wide` all companies at once | 5 | **joined**, all closed |
 
 ## Seen on the pages and not corrected yet
 
@@ -117,7 +120,7 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 
 ## The end of V4
 
-The one review of the new code goes part by part, as soon as nobody changes a part any more: recovery, consolidation and advisers are being read since 23 December, 04:50 UTC; then tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites.
+The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half reads tax permissions with closing and liabilities, then the gap pieces. What it confirms is corrected before the suites, and there is no third.
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.

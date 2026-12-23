@@ -5756,8 +5756,7 @@ const Map<String, String> _en = {
   'legal.compliance.paperRead.title': 'Read in its document',
   'legal.compliance.paperRead.subtitle':
       'Each is beside the words it was read from. It is not in this entry until you take it over.',
-  'legal.compliance.paperRead.recognised':
-      'The document, or some of its pages, was read from a picture, so a word or a figure can be wrong. Compare each with the document itself.',
+  'legal.compliance.paperRead.recognised': 'The document, or some of its pages, was read from a picture, so a word or a figure can be wrong. Compare each with the document itself.',
   'legal.compliance.paperRead.notRead':
       'No words could be read in its document, so nothing is proposed from it.',
   'legal.compliance.paperRead.nothing':
@@ -13702,20 +13701,24 @@ const Map<String, String> _en = {
   'legal.filing.adjustments.places.body': 'More than one place may tax this profit. An approved rule says which part of it each one taxes, and the figures it asks for are recorded here.',
   'legal.filing.adjustments.places.open': 'Not settled',
   'legal.filing.adjustments.places.unsettled': 'How the profit is divided is not settled',
-  'legal.filing.adjustments.places.unsettledWhy': 'For at least one place a rule or a figure is missing, so the tax there is unknown.',
+  'legal.filing.adjustments.places.unsettledWhy':
+      'For at least one place a rule or a figure is missing, so the tax there is unknown.',
   'legal.filing.adjustments.places.counted': 'What the text counts: {what}',
-  'legal.filing.adjustments.places.missing': 'Nobody has recorded it for this period. If there was nothing, record nought.',
+  'legal.filing.adjustments.places.missing':
+      'Nobody has recorded it for this period. If there was nothing, record nought.',
   'legal.filing.adjustments.places.ofAll': 'Out of {all} in all places together',
   'legal.filing.adjustments.places.record': 'Record another figure',
   'legal.filing.adjustments.places.recordFor': 'Record a figure for {place}',
   'legal.filing.adjustments.places.recordOf': 'Record for {place}: {what}',
   'legal.filing.adjustments.places.correct': 'Correct it',
   'legal.filing.adjustments.places.correctOf': 'Correct for {place}: {what}',
-  'legal.filing.adjustments.places.correctBody': 'The earlier figure stays on record with your reason.',
+  'legal.filing.adjustments.places.correctBody':
+      'The earlier figure stays on record with your reason.',
   'legal.filing.adjustments.places.takeOutOf': 'Take out for {place}: {what}',
   'legal.filing.adjustments.places.takeOutBody': 'It no longer counts towards the tax of this place for this period. Your reason is kept in the audit trail.',
   'legal.filing.adjustments.places.what': 'What it is',
-  'legal.filing.adjustments.places.unit': 'An amount in {currency}, or a number for people employed.',
+  'legal.filing.adjustments.places.unit':
+      'An amount in {currency}, or a number for people employed.',
   'legal.filing.adjustments.places.here': 'In {place}',
   'legal.filing.adjustments.places.everywhere': 'In all places together',
   'legal.filing.why.open': '{n} things are still missing.',
@@ -27833,9 +27836,11 @@ const Map<String, String> _ar = {
   'legal.filing.adjustments.places.body': 'قد يُخضع أكثر من مكان هذا الربح للضريبة. وتبيّن قاعدة معتمدة ما يخص كلاً منها، وتُسجَّل هنا الأرقام التي تطلبها.',
   'legal.filing.adjustments.places.open': 'غير محسوم',
   'legal.filing.adjustments.places.unsettled': 'تقسيم الربح غير محسوم',
-  'legal.filing.adjustments.places.unsettledWhy': 'تنقص مكاناً واحداً على الأقل قاعدة أو رقم، فالضريبة هناك غير معروفة.',
+  'legal.filing.adjustments.places.unsettledWhy':
+      'تنقص مكاناً واحداً على الأقل قاعدة أو رقم، فالضريبة هناك غير معروفة.',
   'legal.filing.adjustments.places.counted': 'ما يحتسبه النص: {what}',
-  'legal.filing.adjustments.places.missing': 'لم يسجّله أحد لهذه الفترة. وإن لم يكن هناك شيء فسجّل صفراً.',
+  'legal.filing.adjustments.places.missing':
+      'لم يسجّله أحد لهذه الفترة. وإن لم يكن هناك شيء فسجّل صفراً.',
   'legal.filing.adjustments.places.ofAll': 'من أصل {all} في الأماكن كلها معاً',
   'legal.filing.adjustments.places.record': 'تسجيل رقم آخر',
   'legal.filing.adjustments.places.recordFor': 'تسجيل رقم يخص {place}',
@@ -27844,7 +27849,8 @@ const Map<String, String> _ar = {
   'legal.filing.adjustments.places.correctOf': 'تصحيح ما يخص {place}: {what}',
   'legal.filing.adjustments.places.correctBody': 'يبقى الرقم السابق في السجل مع سببك.',
   'legal.filing.adjustments.places.takeOutOf': 'إزالة ما يخص {place}: {what}',
-  'legal.filing.adjustments.places.takeOutBody': 'لا يُحتسب بعدها في ضريبة هذا المكان لهذه الفترة. ويُحفظ سببك في سجل التدقيق.',
+  'legal.filing.adjustments.places.takeOutBody':
+      'لا يُحتسب بعدها في ضريبة هذا المكان لهذه الفترة. ويُحفظ سببك في سجل التدقيق.',
   'legal.filing.adjustments.places.what': 'ما هو',
   'legal.filing.adjustments.places.unit': 'مبلغ بعملة {currency}، أو عدد إن كان للعاملين.',
   'legal.filing.adjustments.places.here': 'في {place}',

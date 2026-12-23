@@ -275,7 +275,8 @@
     "grep '/changes' over both clients: only /legal/changes, the changes of official sources"
    ],
    "where": "backend/resources/js/components/legal/entity/TimelineSection.vue and mobile/lib/ui/screens/legal/company_life_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Http/Support/ChangeInWords.php puts every change of the record in words of both languages: what a particular, a place, a registration, a fact, a link or a request to a bank says now and what it said before, who wrote it down, when, why, on which paper and by which decision. It is read in the life of a company and in a list of every change: backend/resources/js/components/legal/entity/ChangesSection.vue on the web, mobile/lib/ui/screens/legal/company_changes.dart on the phone. What a reader may not have (owners, a tax number, a tax registration, a warehouse out of reach) stays out, and the change says that something is kept from them. The earlier day itself is S16.14."
   },
   "S1.8": {
    "piece": "company",
@@ -298,7 +299,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md"
    ],
    "where": "mobile/lib/ui/screens/legal/company_part_screen.dart and mobile/lib/data/company_repository.dart",
-   "state": "open"
+   "state": "stood already",
+   "how": "Landed with 74021648: mobile/lib/ui/screens/legal/company_links.dart names an Odoo company out of those nobody has a record of, confirms it in a step of its own and separates it with a reason; mobile/lib/ui/screens/legal/company_part_screen.dart offers the three to whoever may write in the record. Held by the tests of mobile/test/legal_company_forms_test.dart under \"The companies it is in Odoo\". Who did it and when is also in the list of changes now."
   },
   "S1.9": {
    "piece": "wide",
@@ -898,7 +900,8 @@
     "rows.py 12: R12.5 'remains'"
    ],
    "where": "backend/app/Domain/Reporting/Statements/LiquidityJournals.php, backend/app/Providers/Legal/BooksLedgerReview.php, ClosingFigures.vue, closing_figures.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: backend/app/Domain/Intelligence/Audit/StatementsBesideBooks.php sets the bank's statement beside the books at the end of every month of the period, by the rules of the audit's own check, and says of an account without one why it has none. backend/app/Domain/Legal/Closing/ChecklistRegistry.php names the check for the step that bank and cash are reconciled: while something it found stands open, the step cannot be ticked and the period cannot be approved, until somebody explains it or two approvers accept it. Books whose statements are not kept in Odoo say so once and hold nothing. Web: backend/resources/js/components/legal/closing/ClosingStatements.vue and ClosingChecks.vue beside it. Phone: mobile/lib/ui/screens/legal/closing_figures.dart, mobile/lib/ui/screens/legal/closing_work.dart and mobile/lib/ui/screens/legal/closing_finding_screen.dart. The row no longer says that no statement is mirrored."
   },
   "S11.4": {
    "piece": "law",
@@ -963,7 +966,8 @@
     "legal.calendar.subtitle in both dictionaries"
    ],
    "where": "backend/app/Domain/Legal/Calendar/Dates/ and backend/app/Providers/Legal/DatedNotices.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Calendar/Dates/AgreementDates.php and DividendDates.php beside it put the last day of an agreement with a related party, the day a dividend between companies is payable and the day the owners' dividend is to be paid into the one calendar, which both clients draw from the server's own words. backend/app/Providers/Legal/DatedNotices.php tells of an agreement before its last day and once after it, and asks about a dividend again until all of it is on record as paid. Nobody is told that a dividend entered as an agreement was not paid, because what was paid under it is on no record."
   },
   "S11.7": {
    "piece": "run",
@@ -1029,7 +1033,8 @@
     "ClosingMissing.vue, closing_acts.dart:201, closing_work.dart:221"
    ],
    "where": "backend/app/Domain/Legal/Closing/ClosingWorkspace.php (open a task through TaskBoard), ClosingMissing.vue, closing_acts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: what a closing asks of a colleague is work of its own kind, given through the one board (backend/app/Domain/Legal/Closing/ClosingWorkspace.php, backend/app/Domain/Legal/Closing/InformationAsked.php). They are told, find it in \"My work\" and on the calendar, and answer it themselves. A bank or a supplier is still named in words, and its day is on the calendar too (backend/app/Domain/Legal/Calendar/Dates/ClosingDates.php). What an adviser from outside asks for names the period or is tied to it, and holds its approval until it is answered (backend/app/Domain/Legal/Closing/AdviceAwaited.php). Web: backend/resources/js/components/legal/closing/ClosingMissing.vue and backend/resources/js/components/legal/closing/ClosingAdvice.vue. Phone: mobile/lib/ui/screens/legal/closing_acts.dart, mobile/lib/ui/screens/legal/closing_work.dart and mobile/lib/ui/screens/legal/closing_advice.dart."
   },
   "S11.10": {
    "piece": "file",
@@ -1419,7 +1424,8 @@
     "backend/app/Http/Support/EntityTimeline.php l.72-90 ('fields'), backend/resources/js/components/legal/entity/TimelineSection.vue, mobile/lib/ui/screens/legal/company_life_screen.dart l.247-345"
    ],
    "where": "backend/resources/js/components/legal/entity/TimelineSection.vue, the ownership and governance pages, mobile/lib/ui/screens/legal/company_life_screen.dart and governance_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "A page of its own shows the whole company as it stood on a day: its standing and particulars, who owned it and who stood behind them, who could sign, its capital, places, activities, licences and registrations. Web: backend/resources/js/pages/legal/EntityDayPage.vue at /legal/entities/{id}/on/{day}. Phone: mobile/lib/ui/screens/legal/company_day_screen.dart, opened by the same link. The day is in the address and in view all the time, the page offers no act, a day to come is not shown, and what nobody recorded for that day is named as unknown. What each particular said before is S1.7."
   },
   "S16.15": {
    "piece": "company",
@@ -1438,7 +1444,8 @@
     "mobile/lib/ui/screens/legal/company_life_screen.dart"
    ],
    "where": "mobile/lib/ui/screens/legal/company_life_screen.dart",
-   "state": "open"
+   "state": "stood already",
+   "how": "Landed with 74021648: mobile/lib/ui/screens/legal/bank_requests.dart shows each request with what it is for, where it stands, each paper the bank asked to see and whether and when it was sent, and why it was refused; it is asked, brought up to date and answered there. Held by the tests of mobile/test/legal_company_forms_test.dart under \"A request to a bank\"."
   },
   "S16.16": {
    "piece": "company",
@@ -1458,7 +1465,8 @@
     "the decision forms of both clients"
    ],
    "where": "backend/app/Domain/Legal/Governance and backend/app/Domain/Legal/Calendar/Dates/ActDates.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Legal/Governance/Dividend.php divides a declared dividend by the owners of its record day, and gives no parts and says why where they do not come to the whole. DividendTax.php beside it takes the tax held back from the approved rules of withholding tax and leaves it unknown where none states a rate. DividendPayments.php keeps what was paid, when and on which paper; nothing is paid here. Web: backend/resources/js/components/legal/governance/DividendSection.vue. Phone: mobile/lib/ui/screens/legal/decision_dividend.dart. backend/app/Domain/Intelligence/Audit/Checks/LoansAndDistributions.php holds each distribution in the books against the decisions of the owners on record by its day. The day of payment in the calendar is S11.6."
   },
   "S16.17": {
    "piece": "product",
@@ -1518,7 +1526,8 @@
     "mobile/lib/l10n/strings.dart l.4332-4341"
    ],
    "where": "mobile/lib/ui/screens/legal/company_part_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/company_behind.dart shows on the pages of ownership, of governance and of a day who stands behind an owner that is itself a company: the people at the end of each path with their share, through which companies, or that the path leads out of the reader's view, goes in a circle, or that nobody recorded who is behind it. The words are those of the web."
   },
   "S16.20": {
    "piece": "product",
@@ -1561,7 +1570,8 @@
     "backend/tests/Feature/Legal/Modules/DueAlertsTest.php: a_renewed_permit_and_a_link_nobody_verified_raise_nothing holds the present behaviour, so it has to change too"
    ],
    "where": "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Domain/Notifications/Detectors/ComplianceDateDetector.php no longer leaves out an entity without a confirmed company: whoever was let into the entity is told, and a company is only where the notice is filed. The notices are the ones both clients already show, so neither needed anything new."
   },
   "S22.2": {
    "piece": "work",
@@ -1582,7 +1592,8 @@
     "Tests: DueAlertsTest and LegalNoticesTest never raise a register's notice a second time"
    ],
    "where": "backend/app/Providers/Legal/CentreNotices.php, with backend/app/Domain/Legal/Modules/Due/DueNotice.php",
-   "state": "open"
+   "state": "closed",
+   "how": "backend/app/Providers/Legal/CentreNotices.php asks the register whether a date still stands (backend/app/Domain/Legal/Modules/Due/DueNotices.php), so a notice nobody answers climbs once to those who can act, and one that was settled does not. backend/app/Domain/Notifications/NoticeEscalation.php reads every unanswered notice to the end instead of the first two hundred. Both clients show who took it on, as for every other notice."
   },
   "S22.3": {
    "piece": "papers",
@@ -1728,7 +1739,8 @@
     "Search for task in backend/app/Domain/Legal/Modules: no answer of a register entry or requirement carries the review that was asked for"
    ],
    "where": "backend/resources/js/components/legal/work/HandOver.vue and mobile/lib/ui/screens/legal/hand_over.dart, used from the letter, register, risk and recall pages or from the tower's list of work",
-   "state": "open"
+   "state": "closed",
+   "how": "Server: backend/app/Domain/Legal/Work/WorkHolder.php says for every piece of work what giving it to somebody else takes, and backend/app/Domain/Legal/Work/WorkAbout.php gives the page of a record the work about it. Web: backend/resources/js/components/legal/work/HandOn.vue stands on the pages of letters, entries, requirements, risks, incidents and recalls, recurring work, changes of the law, corrections of the audit, held operations, requests of advisers and closings, and on the list of everybody's work. Phone: mobile/lib/ui/screens/legal/work_pieces.dart on the same pages. The page of an entry and of a requirement says who was asked to review it, by when and whether they did. An adviser's own review is not handed on."
   },
   "S22.10": {
    "piece": "run",
@@ -1810,7 +1822,8 @@
     "DutyWatcher tells only of what is new since the last look; by contrast DueNotices repeats a late register date weekly for four weeks"
    ],
    "where": "backend/app/Domain/Notifications/NoticeEscalation.php and backend/app/Providers/Legal/DatedNotices.php",
-   "state": "open"
+   "state": "closed",
+   "how": "What is open after its day is asked about again: the morning after, once a week for a month and then every thirty days, first of whoever has it (backend/app/Domain/Legal/Calendar/LeadTime.php, backend/app/Providers/Legal/DatedNotices.php). Taking it on answers the question asked and not the next. Whoever is given a duty or a task, or is asked to step in, is told within the hour through every channel they chose (backend/app/Providers/Legal/GivenNotices.php). Both clients open what it is about and let it be taken on (backend/resources/js/components/notices/NoticeRow.vue, mobile/lib/ui/screens/notice_pieces.dart)."
   },
   "S22.14": {
    "piece": "papers",
@@ -2128,7 +2141,8 @@
     "backend/app/Domain/Legal/Tower/WorkInScope.php, References::CAP (50)"
    ],
    "where": "backend/resources/js/pages/legal/InboxPage.vue, mobile/lib/ui/screens/legal/inbox_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Everybody's work is the second page of the inbox, at /legal/inbox/everybody: by company, place, person, kind, day and state, with what nobody has and what is left with somebody whose account is closed. Server: backend/app/Domain/Legal/Work/Inbox.php. Web: backend/resources/js/pages/legal/EverybodysWorkPage.vue. Phone: mobile/lib/ui/screens/legal/everybodys_work_screen.dart. Work is given on from its row. What was finished is the latest five hundred of what was asked for, and the list says when there is more."
   },
   "S31.11": {
    "piece": "center",

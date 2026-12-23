@@ -552,6 +552,8 @@ final class AdHocView
             : ($arabic ? 'تنازلي' : 'descending')).').';
 
         if ($query->dimensions !== []) {
+            // The last page holds what is left, and a short answer less than a page.
+            $shown = max(0, min($query->limit, $totalGroups - $query->offset));
             $notes[] = match (true) {
                 $wholeSet && $totalGroups > $ceiling => $arabic
                     ? "في هذه النسخة أول {$ceiling} من المجموعات البالغ عددها {$totalGroups}، ولا يتسع الملف الواحد لأكثر."
@@ -560,8 +562,8 @@ final class AdHocView
                     ? "تشمل هذه النسخة جميع المجموعات البالغ عددها {$totalGroups}."
                     : "This file covers all {$totalGroups} groups.",
                 default => $arabic
-                    ? "هذه هي الصفحة المعروضة: {$query->limit} من {$totalGroups}."
-                    : "This is the displayed page: {$query->limit} of {$totalGroups}.",
+                    ? "هذه هي الصفحة المعروضة: {$shown} من {$totalGroups}."
+                    : "This is the displayed page: {$shown} of {$totalGroups}.",
             };
         }
 

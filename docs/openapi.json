@@ -20160,7 +20160,7 @@
         "/api/v1/legal/closing/authority": {
             "get": {
                 "operationId": "legalClosingAuthority",
-                "summary": "Who may prepare, review and approve a close, for each company of this reader's selection: the people, whether each holds it as an owner, by role or by a permission given for that company, and how many could approve. delegations lists the permissions given for named companies with their first and last day, whether they count today and who gave them. may_give is empty for anybody but an owner. Why a permission was given or taken back is shown to owners, its holder and whoever gave it.",
+                "summary": "Who may prepare, review and approve a close, for each company of this reader's selection: the people, whether each holds it as an owner, by role or by a permission given for that company, and how many could approve. delegations lists the permissions given for named companies with their first and last day, whether they count today and who gave them. may_give is empty for anybody but an owner. Why a permission was given or taken back is shown to owners, its holder and whoever gave it. own_books lists the companies that are not on Odoo with the same people. A permission given for named companies does not reach them.",
                 "tags": [
                     "Authentication"
                 ],
@@ -20539,7 +20539,7 @@
         "/api/v1/legal/closing/periods": {
             "get": {
                 "operationId": "legalClosingPeriodsIndex",
-                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. version is the version of the close, the approved one or the one being worked on, approved says who signed the approval that stands and when, and waiting names the decision it is waiting for and who asked. meta.may_open_for lists the companies this reader may open a close for. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
+                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. version is the version of the close, the approved one or the one being worked on, approved says who signed the approval that stands and when, and waiting names the decision it is waiting for and who asked. meta.may_open_for lists the companies this reader may open a close for, and meta.may_open_own_books_of the legal entities that are not on Odoo whose own books they may close. A period of own books has company_id null and names its legal entity. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20584,7 +20584,7 @@
             },
             "post": {
                 "operationId": "legalClosingPeriodsStore",
-                "summary": "Open the close of the period containing a date, for one company. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.prepare_closing, held in general or for this company, and whoever opens a period counts as one of those who prepared it.",
+                "summary": "Open the close of the period containing a date, for one company, or with legal_entity_id in its place for the own books of a legal entity that has no company on Odoo. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.prepare_closing, held in general or for this company, and whoever opens a period counts as one of those who prepared it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21015,7 +21015,7 @@
         "/api/v1/legal/closing/periods/{period}/bank-and-cash": {
             "get": {
                 "operationId": "legalClosingBankAndCash",
-                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. statements holds, for each account at the end of each month, what the bank's own statement says beside what the books say, with the difference and how much of it arose in that month, read by the rules of the financial audit's check. An account without a statement is listed with the reason, and where no statement can be read at all there is one reason and no rows. Without finance.view_bank_balances the answer carries the reason and no figures.",
+                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. statements holds, for each account at the end of each month, what the bank's own statement says beside what the books say, with the difference and how much of it arose in that month, read by the rules of the financial audit's check. An account without a statement is listed with the reason, and where no statement can be read at all there is one reason and no rows. Without finance.view_bank_balances the answer carries the reason and no figures. The own entries of a company that is not on Odoo do not say which account is a bank, so its answer is that reason.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22134,7 +22134,7 @@
         "/api/v1/legal/closing/periods/{period}/tax": {
             "get": {
                 "operationId": "legalClosingTax",
-                "summary": "The tax the company's books recorded for the period beside the tax the approved rules work out to, as two separate sets of figures with the difference as a third. The recorded side says what was charged, what was collected, what is recoverable, what was paid over and what is still owed, each from the posted tax entries, and names what it could not read. Without finance.view_tax or legal.view_financial_exposure the matching half says it is withheld, and without tax.view_exposure both do.",
+                "summary": "The tax the company's books recorded for the period beside the tax the approved rules work out to, as two separate sets of figures with the difference as a third. The recorded side says what was charged, what was collected, what is recoverable, what was paid over and what is still owed, each from the posted tax entries, and names what it could not read. Without finance.view_tax or legal.view_financial_exposure the matching half says it is withheld, and without tax.view_exposure both do. The own entries of a company that is not on Odoo name no tax: the recorded side is then unavailable with not_said_by_own_entries.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22192,7 +22192,7 @@
         "/api/v1/legal/closing/periods/{period}/tax-working-paper": {
             "get": {
                 "operationId": "legalClosingTaxWorkingPaper",
-                "summary": "The working behind the period's tax: one line for each tax, side of the trade, currency and exchange rate, with the rate recorded on the tax, what the tax comes to at the exchange rate held for those days, and the first of the Odoo entries it rests on. declared names the metrics and dimensions asked for. totals are asked for on their own over the whole period and lines_agree_with_totals says whether the lines add up to them. register names the report that lists every entry. Without finance.view_tax and tax.view_exposure the answer is unavailable with not_permitted.",
+                "summary": "The working behind the period's tax: one line for each tax, side of the trade, currency and exchange rate, with the rate recorded on the tax, what the tax comes to at the exchange rate held for those days, and the first of the Odoo entries it rests on. declared names the metrics and dimensions asked for. totals are asked for on their own over the whole period and lines_agree_with_totals says whether the lines add up to them. register names the report that lists every entry. Without finance.view_tax and tax.view_exposure the answer is unavailable with not_permitted. The own entries of a company that is not on Odoo name no tax, and its answer says so.",
                 "tags": [
                     "Analytics"
                 ],
@@ -23638,7 +23638,7 @@
         "/api/v1/legal/entities/{entity}": {
             "get": {
                 "operationId": "legalEntitiesShow",
-                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
+                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists. `own_books` is what a company that is not on Odoo keeps itself: whether its figures are read from them, and whether any entry is in them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -37702,7 +37702,7 @@
         "/api/v1/legal/entities/{entity}/filing-options": {
             "get": {
                 "operationId": "legalEntitiesFilingOptions",
-                "summary": "What a filing of this entity can be opened for: the obligations it carries, each with its period, its due date, the authorities of its place and of every place above it, the forms approved here that are for that period, and the filings already open. books holds the sets of books linked to the entity among the companies chosen, and books_not_shown names the ones the reader holds and did not choose. legal.view.",
+                "summary": "What a filing of this entity can be opened for: the obligations it carries, each with its period, its due date, the authorities of its place and of every place above it, the forms approved here that are for that period, and the filings already open. books holds the sets of books linked to the entity among the companies chosen, and books_not_shown names the ones the reader holds and did not choose. legal.view. A company that is not on Odoo has its own books there, with id null.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45570,7 +45570,7 @@
         "/api/v1/legal/entities/{entity}/tax-adjustments": {
             "get": {
                 "operationId": "legalEntitiesTaxAdjustmentsIndex",
-                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states and, in why, what keeps one from settling anything for this entity yet. Books that are not verified as this entity's answer 404. legal.view_financial_exposure and tax.view_exposure.",
+                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states and, in why, what keeps one from settling anything for this entity yet. places says, where the profit is taxed in more than one place, what an approved rule says of the part each of them taxes, or in why that none does, and under figures what was recorded for it and what is still asked, a figure nobody recorded being null and never nought. It is empty for a business in one place. measures names what can be recorded. Books that are not verified as this entity's answer 404. legal.view_financial_exposure and tax.view_exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45690,7 +45690,7 @@
         "/api/v1/legal/entities/{entity}/tax-alternatives": {
             "get": {
                 "operationId": "legalEntitiesTaxAlternatives",
-                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers (for sales with kind_not_said, how many of the lines counted may be the cost of a sale) and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read.",
+                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers (for sales with kind_not_said, how many of the lines counted may be the cost of a sale) and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure and tax.view_exposure, and what each tax costs its report to read. Without `company_id` it is about the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -45932,7 +45932,7 @@
         "/api/v1/legal/entities/{entity}/tax-lateness": {
             "get": {
                 "operationId": "legalEntitiesTaxLateness",
-                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure and tax.view_exposure; the tax due is also withheld from a reader who may not open its return.",
+                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure and tax.view_exposure; the tax due is also withheld from a reader who may not open its return. Without `company_id` it is about the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46235,6 +46235,68 @@
             "post": {
                 "operationId": "legalEntitiesTaxPeriodResultsStore",
                 "summary": "Propose the taxable result of a period that has ended. Signed: a loss is sent below nought. Only a tax that bears losses is accepted, which today is corporate_income — a quarter with little output tax is not a loss a later quarter may absorb. The result is the period's own, before any loss brought forward is taken off it: the loss schedule does that, and one recorded after it would have the same loss taken twice. A period that has not ended is refused, because what a year is expected to come to is a forecast. A period sharing a day with a result already recorded for the same tax and jurisdiction is refused; correcting one is a revision. Answers with the new row's id and status and no figure. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-place-figures": {
+            "post": {
+                "operationId": "legalEntitiesTaxPlaceFiguresStore",
+                "summary": "Record what was earned in one place over a period, or how much of the sales, the wages, the property or the people was there out of the whole (measure profit, sales, wages, property or people; here; everywhere for all but a profit), so that an approved rule can say how much of the profit is taxed there. Amounts are in the currency of the books. One figure stands at a time for each place, period and measure: a second is refused, and instead_of with a reason corrects the first, which is kept. Answers with the row's id and no figure. tax.prepare_calculations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46711,7 +46773,7 @@
         "/api/v1/legal/entities/{entity}/tax-settlements": {
             "get": {
                 "operationId": "legalEntitiesTaxSettlementsIndex",
-                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to), or was owed on an earlier day with `as_of`. A row of `balances` is one tax of one place for one period, and `kind` says whether it is a recorded liability, an estimated obligation or a settled liability; `kinds` puts each into words. `due` is what the authority assessed (`basis` assessed), what the return that was handed in states (filed) or what the approved rules work out to (worked_out); `charged` adds penalties, `paid` and `given_back` are what moved, `removed` is what a reversal, a cancellation or another settlement took off, `awaited` is what is still to come back, and `outstanding` follows from the others on each read. `counted_how` says where one tax is held by a longer or a shorter period and is therefore not counted again. `payments`, `claims` and `events` are the registers behind them. `register` says whether the tax ledger is turned on for this entity, since when it is not and why: turning it off changes none of these figures except the estimates it was asked to stop. With `as_of`, what happened later is left out, `known_later` marks what happened before that day and was written down after it, and a day to come answers 422. legal.view_financial_exposure and tax.view_exposure, and `due` also needs the grants of the return it is on.",
+                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to), or was owed on an earlier day with `as_of`. A row of `balances` is one tax of one place for one period, and `kind` says whether it is a recorded liability, an estimated obligation or a settled liability; `kinds` puts each into words. `due` is what the authority assessed (`basis` assessed), what the return that was handed in states (filed) or what the approved rules work out to (worked_out); `charged` adds penalties, `paid` and `given_back` are what moved, `removed` is what a reversal, a cancellation or another settlement took off, `awaited` is what is still to come back, and `outstanding` follows from the others on each read. `counted_how` says where one tax is held by a longer or a shorter period and is therefore not counted again. `payments`, `claims` and `events` are the registers behind them. `register` says whether the tax ledger is turned on for this entity, since when it is not and why: turning it off changes none of these figures except the estimates it was asked to stop. With `as_of`, what happened later is left out, `known_later` marks what happened before that day and was written down after it, and a day to come answers 422. legal.view_financial_exposure and tax.view_exposure, and `due` also needs the grants of the return it is on. Without `company_id` it is about the entity's own books: their entries name no tax, so `due` comes from a return or an assessment, or from the approved rules for the tax on profit, and what moved from the registers.",
                 "tags": [
                     "Analytics"
                 ],
@@ -46975,7 +47037,7 @@
         "/api/v1/legal/entities/{entity}/tax-withholding": {
             "get": {
                 "operationId": "legalEntitiesTaxWithholding",
-                "summary": "What one set of books has to hold back from its suppliers (company_id, from, to, optional `state` and `page`), one line for each supplier's document: its date, the supplier and the country recorded for it, the rate the rules gave on that day with the rule version, the tax, what the document itself shows as withheld, and `why` where nothing is to be withheld or no rate is settled. `treaty` says where a lower treaty rate stands for that supplier; the whole rate is used until one is concluded. `balances` is what is still to be handed over. Costs `finance.view_tax` for the documents, `legal.view_financial_exposure` for the tax, `tax.view_exposure` for either and `legal.view_sensitive_parties` for names; what is not opened says so.",
+                "summary": "What one set of books has to hold back from its suppliers (company_id, from, to, optional `state` and `page`), one line for each supplier's document: its date, the supplier and the country recorded for it, the rate the rules gave on that day with the rule version, the tax, what the document itself shows as withheld, and `why` where nothing is to be withheld or no rate is settled. `treaty` says where a lower treaty rate stands for that supplier; the whole rate is used until one is concluded. `balances` is what is still to be handed over. Costs `finance.view_tax` for the documents, `legal.view_financial_exposure` for the tax, `tax.view_exposure` for either and `legal.view_sensitive_parties` for names; what is not opened says so. The entity's own books, asked for without `company_id`, name no supplier's document: the answer says so, and `balances` rests on returns, assessments and payments alone.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47033,7 +47095,7 @@
         "/api/v1/legal/entities/{entity}/tax-working": {
             "get": {
                 "operationId": "legalEntitiesTaxWorking",
-                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. `place` asks for the same tax in another country where the entity is registered for it, worked out by that place's rules, in its currency and from the documents that fall there; a place without such a registration is not found. Costs what the report of the same name costs.",
+                "summary": "How one tax was worked out for one set of books over one period (kind vat_return, sales_tax or corporate_tax, company_id, from, to). `lines` carries each line with its base, rate, amount, the rule version, a sentence in both languages and, where a rate or a relief was applied, `working`: the amounts read, each exchange rate with its day, the reliefs by name, the rate and the rounding. `in_your_currency` repeats the figures in the currency the reader works in, for reading only. `place` asks for the same tax in another country where the entity is registered for it, worked out by that place's rules, in its currency and from the documents that fall there; a place without such a registration is not found. Costs what the report of the same name costs. Without `company_id` it is about the entity's own books, where it has no company on Odoo: the tax on profit is worked out from their entries once every month of the period is covered, and any other tax answers why entries cannot give it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -47147,7 +47209,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesTaxWorkingsStore",
-                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to, and `place` for a registration abroad). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs.",
+                "summary": "Keep a tax working as it comes out now (kind, company_id, from, to, and `place` for a registration abroad). Asking twice with nothing moved answers with the one already kept. It is never edited: a later working is another one. tax.prepare_calculations, and what the report of the same name costs. Without `company_id` it keeps the one of the entity's own books.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49787,7 +49849,7 @@
             },
             "post": {
                 "operationId": "legalFilingsStore",
-                "summary": "Open a filing for one obligation, one authority and one set of books. The obligation's own period is the filing's period. An entity with several books has to name one, an entity that is only planned has nothing to file, and a second filing for the same obligation and period is refused: amend the first. The filing starts as a draft. tax.prepare_returns.",
+                "summary": "Open a filing for one obligation, one authority and one set of books. The obligation's own period is the filing's period. An entity with several books has to name one, an entity that is only planned has nothing to file, and a second filing for the same obligation and period is refused: amend the first. The filing starts as a draft. tax.prepare_returns. Without company_id it is opened over the entity's own books, where it has no company on Odoo.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49960,7 +50022,7 @@
         "/api/v1/legal/filings/submissions/{submission}/outcome": {
             "put": {
                 "operationId": "legalFilingsSubmissionsOutcome",
-                "summary": "Record what the authority decided, accepted or rejected, on which day. source says where it was learned: authority_evidence names the paper it is written on, and manual_entry is what somebody was told and stays marked as that. A rejection needs its reason. Only a recorded acceptance makes the document an accepted submission. tax.prepare_returns.",
+                "summary": "Record what the authority decided, accepted or rejected, on which day. source says where it was learned: authority_evidence names the paper it is written on, or rests on what its system answered when it was asked, and manual_entry is what somebody was told and stays marked as that. A rejection needs its reason. Only a recorded acceptance makes the document an accepted submission. tax.prepare_returns.",
                 "tags": [
                     "Analytics"
                 ],
@@ -50264,7 +50326,7 @@
         "/api/v1/legal/filings/{filing}/answers": {
             "put": {
                 "operationId": "legalFilingsAnswers",
-                "summary": "Write down what nothing here can work out, by the key of the field. An answer to a field that is filled from the books is refused. A filing in review or approved goes back to a draft, because what was approved is not what it says now. tax.prepare_returns.",
+                "summary": "Write down what nothing here can work out, by the key of the field. An answer to a field that is filled from the books is refused. A filing in review or approved goes back to a draft, because what was approved is not what it says now. tax.prepare_returns. Where the figures come from own entries, a line they cannot give has may_be_typed and takes an amount from the company's papers here; net tax follows from the two that make it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -52121,7 +52183,7 @@
         "/api/v1/legal/inbox/everybody": {
             "get": {
                 "operationId": "legalInboxEverybody",
-                "summary": "Everybody's work, in pages: who has each piece and by when, and what nobody has. The rows are those of legal/inbox, with `holder`, `hand_on` and, once it is done, `finished`. Narrowed by entity, company, jurisdiction_id, assigned_to, unassigned, work (the kind), due or state; the counts, the people and the kinds are of what is still to do for the entity, the company and the place alone. Asked for done or cancelled work it lists the latest of it. Decisions and requests to step in are not on it, because each is one person's to answer.",
+                "summary": "Everybody's work, in pages: who has each piece and by when, and what nobody has. The rows are those of legal/inbox, with `holder`, `hand_on` and, once it is done, `finished`. Narrowed by entity, company, jurisdiction_id, assigned_to, unassigned, work (the kind), due or state; the counts, the people and the kinds are of what is still to do for the entity, the company and the place alone. Asked for done or cancelled work it lists the latest `meta.limit` of what was asked for, and `meta.is_cut` says whether there can be more. Decisions and requests to step in are not on it, because each is one person's to answer.",
                 "tags": [
                     "Analytics"
                 ],
@@ -67610,6 +67672,51 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/tax-place-figures/{figure}": {
+            "delete": {
+                "operationId": "legalTaxPlaceFiguresDestroy",
+                "summary": "Take a figure of a place out of the working, with a reason. The row is kept with who took it out and why; one already taken out answers 409. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "figure",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/tax-provisions/{provision}/approval": {
