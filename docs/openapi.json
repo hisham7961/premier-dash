@@ -4724,7 +4724,7 @@
             },
             "post": {
                 "operationId": "adminThresholdsStore",
-                "summary": "Add a rule at product, brand or company level.",
+                "summary": "Add a rule at product, brand or company level. One that names no company holds for every company, so only the owner adds it and everybody else is answered 422.",
                 "tags": [
                     "Administration"
                 ],
@@ -4774,7 +4774,7 @@
         "/api/v1/admin/thresholds/{threshold}": {
             "patch": {
                 "operationId": "adminThresholdsUpdate",
-                "summary": "Change a rule.",
+                "summary": "Change a rule. Only the owner changes one that holds for every company, or takes the company off another.",
                 "tags": [
                     "Administration"
                 ],
@@ -4834,7 +4834,7 @@
             },
             "delete": {
                 "operationId": "adminThresholdsDestroy",
-                "summary": "Remove a rule.",
+                "summary": "Remove a rule. Only the owner removes one that holds for every company.",
                 "tags": [
                     "Administration"
                 ],

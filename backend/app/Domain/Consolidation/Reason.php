@@ -7,6 +7,7 @@ namespace App\Domain\Consolidation;
 use App\Domain\Support\Figures;
 use App\Domain\Support\PeriodName;
 use App\Models\Company;
+use Illuminate\Support\Arr;
 
 /**
  * Why there is no figure, or why a report is not complete: a code and what it names.
@@ -14,7 +15,8 @@ use App\Models\Company;
  * Kept as a code because a report is read for years, in both languages, and the name of a company may
  * change in between. `company` and `other` are numbers of companies, and `companies` several of them with
  * commas between: they are turned into names when the sentence is written, for a reader who holds every
- * company of the report. An `amount` is written with its `currency`.
+ * company of the report. `numbers` are those of several entries, with commas between. An `amount` is
+ * written with its `currency`.
  */
 final class Reason
 {
@@ -80,7 +82,10 @@ final class Reason
         foreach ($reason['with'] as $what => $value) {
             $with[$what] = match (true) {
                 in_array($what, ['company', 'other'], true) => $names[(int) $value] ?? (string) $value,
-                $what === 'companies' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (string $one): string => $names[(int) $one] ?? $one, explode(',', (string) $value))),
+                $what === 'companies' => Arr::join(
+                    array_map(static fn (string $one): string => $names[(int) $one] ?? $one, explode(',', (string) $value)), $locale === 'ar' ? ' و' : ', ', $locale === 'ar' ? ' و' : ' and ',
+                ),
+                $what === 'numbers' => str_replace(',', $locale === 'ar' ? '، ' : ', ', (string) $value),
                 $what === 'amount' => Figures::inline(Figures::money((string) $value, (string) $reason['with']['currency'])),
                 $what === 'section' => (string) __('consolidation.words.section.'.$value, [], $locale),
                 is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 => PeriodName::day($value, $locale),

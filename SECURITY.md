@@ -148,9 +148,9 @@ permission than reading data.
   it takes their password and a code from their authenticator, how they made sure who is asking, and
   why. Every session, token and sign-in of the account ends at once, and nobody signs in to it until
   the recovery is over. Until then nobody changes its name, what it signs in with, its password or its
-  role either. The link is said once, kept only as a digest, works after a waiting time, for an hour
-  and once, and leads to the password, a new authenticator and new recovery codes, and to nothing
-  else. Where the person is to choose a new password, the link takes six digits as well, which whoever
+  role, and nobody gives it anything more to open. The link is said once, kept only as a digest, works
+  after a waiting time, for an hour and once, and leads to the password, a new authenticator and new
+  recovery codes, and to nothing else. Where the person is to choose a new password, the link takes six digits as well, which whoever
   made it says to them by voice. It signs nobody in, and it ends with the right of whoever made it,
   because they have read it. Nobody recovers their own account. A second person has to agree within 24
   hours where the account is an owner's, administers, may give the answer of a second person anywhere,
@@ -173,10 +173,51 @@ permission than reading data.
 - **Two people** — where an act takes a second person, an account that whoever asked made for them, or
   whose password they were the last to set, gives no second yes. Of an owner only the password counts,
   until its holder has chosen another.
+- **Advisers from outside** — an account of theirs opens nothing by itself. An engagement opens the
+  parts it names, for one business and until its last day, and every request asks again whether it
+  stands. A question put to an adviser ends with the engagement it was put under: the next one takes
+  over what it opens, and the rest is taken back with the reason on it. §9 says what they are told.
+- **What an adviser signs** — the link that opens an adviser's account goes through the hands of
+  whoever made it. So a signature takes, beside a licence that holds that day and in that place, a
+  colleague who says that the account is in the adviser's own hands, and how they know. That is
+  somebody who may manage advisers, and neither whoever let the adviser in nor whoever asks for the
+  signature. It ends by itself when somebody else sets a password, makes a new link or changes the name
+  or what the account signs in with, and whoever manages advisers can take it back. A signature given
+  before anybody was asked to say so stays as it is, and is marked.
 - **Company scope** — `CompanyContext` is the intersection of what was requested and what the
   account may see. `CompanyScope`, a global Eloquent scope, applies it to every model that
   carries a company. It **fails closed**: an account with no companies sees nothing, not
   everything.
+
+### What a data room gives
+
+Somebody without an account comes to a data room by a link that names whom it is for and ends on its
+day. Each paper in it was agreed to for that room. A copy is written anew each time one is asked for,
+and every page of it says who it was given to, what for and when.
+
+- **A PDF** holds its pages and what they are drawn with. It holds no page that was taken out of the
+  paper, no bookmarks, no small pictures of the pages, no tags for a screen reader, no attached file,
+  no script, no hidden note, no earlier state of the document and nothing about who made it. What lies
+  under a shape that was drawn over it, or outside the part of a page that is shown, belongs to the
+  drawing and goes along. To take words out of a paper, make a redacted copy of it.
+- **A photograph**, by itself or inside a PDF, holds the picture and nothing a telephone or a program
+  wrote beside it, such as where it was taken.
+- **What cannot be written anew like this** is not put in a room and not given from one that is open:
+  a PDF with a layer switched off, one with a drawing that cannot be read, and a picture of more dots
+  than [docs/LIMITS.md](docs/LIMITS.md) names. The log of the room says why.
+
+### Privileged papers and redacted copies
+
+A paper marked privileged is not there for whoever may not know of it, and no data room gives it. Every
+version of it and every redacted copy of it is marked with it, and one made later begins with the mark.
+Taking the mark off the paper leaves it on the copies: each is lifted by itself, with a reason.
+
+A redacted copy is made of the words that were read out of a paper and of nothing else, so nothing lies
+under a black bar. A passage is taken out wherever its letters and digits stand, however the paper
+writes them: in capitals, with letters drawn together or in other forms, across the end of a line, with
+a mark between them that nobody sees, or joined and stretched as Arabic is. A few letters are not put
+together across a space, because they would stand everywhere. The finished copy is read back by its
+letters and digits alone, and one in which a passage is still found is not kept.
 
 ---
 
@@ -260,6 +301,10 @@ asking. That makes the delivery path an authorisation surface, so:
   order. Deactivating a user stops their alerts in the same pass.
 - **A rule can only narrow.** Per-user rules raise thresholds, mute types and set quiet hours.
   There is no rule, and no setting, that widens who may receive a type.
+- **Somebody from outside is told by a list.** An adviser hears of a question put to them, of work given
+  to them, of their own account, and of days in the parts their engagement opens. Every other kind
+  stays inside, and so does a new one until somebody puts it on the list
+  (`app/Domain/Access/Engagement.php`). Whether a matter is taken on is for the business to say.
 - **A push message carries no figures.** `PushMessage` holds a per-type headline, the
   notification's own id and the company id — never an amount, a customer, a product or a
   balance, and never the notification's own title or body, which are written for a screen that

@@ -136,9 +136,7 @@ function count(row) {
     font-size: 14px;
     font-weight: 500;
     color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 .bars__secondary {
     color: var(--text-subtle);

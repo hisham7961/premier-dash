@@ -393,8 +393,6 @@ Named because §34 asks for the blocked prerequisite, not only the built control
   retrieval", and that revoked access must not leak through old conversations. V4 adds no AI surface
   yet, so there is nothing to scope; this arrives with M8 and must be built against the existing
   `Ai` module's privacy machinery rather than beside it.
-- **No document encryption or data room.** §29's expiring grants, watermarking, revocation and access
-  audit are M7.
 - **No delayed-job revalidation.** §29 asks that permissions be revalidated on every delayed job,
   share, download, export and AI memory retrieval. No V4 job exists yet.
 - **No egress restriction for legal sources.** The registry exists (M1b) and **nothing in it fetches

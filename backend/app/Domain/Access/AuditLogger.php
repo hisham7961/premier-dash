@@ -6,6 +6,7 @@ namespace App\Domain\Access;
 
 use App\Domain\Support\Redactor;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -288,6 +289,9 @@ class AuditLogger
      * Record a model change as before/after, with unchanged attributes omitted. It is filed under the
      * company the record belongs to, so what is read here is read by whoever may see that company.
      *
+     * Of a record that was another company's until now the entry says so, and which fields changed. What
+     * they held is left out, because it was the other one's.
+     *
      * @param  array<string, mixed>  $before
      * @param  list<string>  $unsaid  the ones a person writes in: the entry says that they changed,
      *                                and what they say stays with the record and its own readers
@@ -305,7 +309,9 @@ class AuditLogger
             }
         }
 
-        $kept = array_intersect_key($changes, array_flip($unsaid));
+        $company = self::companyOf($subject, $after);
+        $wasAnothers = ! in_array(self::companyOf($subject, $before), [null, $company], true);
+        $kept = $wasAnothers ? array_diff_key($changes, ['company_id' => true]) : array_intersect_key($changes, array_flip($unsaid));
 
         return $this->log(
             $action,
@@ -313,8 +319,20 @@ class AuditLogger
             array_diff_key($changes, $kept),
             $kept === [] ? [] : ['fields' => array_keys($changes)],
             $actor,
-            is_numeric($after['company_id'] ?? null) ? (int) $after['company_id'] : null,
+            $company,
         );
+    }
+
+    /**
+     * The company a record belonged to while it held this. A company belongs to itself.
+     *
+     * @param  array<string, mixed>  $held
+     */
+    private static function companyOf(Model $subject, array $held): ?int
+    {
+        $company = $subject instanceof Company ? $subject->getKey() : $held['company_id'] ?? null;
+
+        return is_numeric($company) ? (int) $company : null;
     }
 
     /**

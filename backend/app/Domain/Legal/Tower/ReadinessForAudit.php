@@ -18,6 +18,7 @@ use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * How far these companies are from being ready for somebody to audit them.
@@ -101,7 +102,8 @@ final readonly class ReadinessForAudit
             }
         };
 
-        $companies = Company::query()->whereKey(EntityBooks::verifiedCompanies($entity))->orderBy('id')->get();
+        $verified = EntityBooks::verifiedCompanies($entity);
+        $companies = $verified === [] ? new Collection : Company::query()->whereKey($verified)->orderBy('id')->get();
 
         if ($companies->isEmpty() && $entity->isPlanned()) {
             self::nothingToRead($entity, 'readiness.no_books', (string) RecordPage::about($entity), null, $mark);

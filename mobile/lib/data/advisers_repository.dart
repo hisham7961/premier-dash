@@ -48,6 +48,12 @@ class AdvisersRepository {
   Future<void> addLicence(int id, Json body) => _api.post('$_advisers/$id/credentials', body: body);
   Future<void> removeLicence(int id, int licence, String reason) =>
       _api.post('$_advisers/$id/credentials/$licence/withdrawal', body: {'reason': reason});
+
+  /// Says that the account is the adviser's own, and how the reader knows.
+  Future<void> vouch(int id, String how) =>
+      _api.post('$_advisers/$id/vouching', body: {'how': how});
+  Future<void> takeVouchingBack(int id, String reason) =>
+      _api.post('$_advisers/$id/vouching/withdrawal', body: {'reason': reason});
 }
 
 /// What the advisers of one business are engaged for, and what passes between them and it.

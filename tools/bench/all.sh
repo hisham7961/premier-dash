@@ -2,7 +2,8 @@
 #
 # Every measurement of docs/v4/PERFORMANCE_RESULTS.md, from an empty database to its tables.
 #
-#   bash tools/bench/all.sh              small, a few requests a case: a quarter of an hour
+#   bash tools/bench/all.sh              small, a few requests a case: a quarter of an hour, twice that on a
+#                                        machine others use
 #   bash tools/bench/all.sh large        the size V3 was measured at, 15 requests a case: some hours
 #
 #   BEFORE=d61d8c7                       ask the release at that commit the same questions on the same data

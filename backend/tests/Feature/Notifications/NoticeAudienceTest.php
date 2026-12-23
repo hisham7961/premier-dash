@@ -64,7 +64,8 @@ final class NoticeAudienceTest extends TestCase
         $meta = NotificationTypes::catalogue()[$type];
 
         self::assertLessThanOrEqual(48, strlen($type));
-        self::assertStringStartsWith('legal.', (string) $meta['permission']);
+        // How the work of the centre itself is getting on is for whoever runs the platform.
+        self::assertStringStartsWith($type === NotificationTypes::LEGAL_WORK_HEALTH ? 'admin.' : 'legal.', (string) $meta['permission']);
 
         foreach (['name_ar', 'description_ar', 'push_body_ar'] as $arabic) {
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $meta[$arabic], $arabic);

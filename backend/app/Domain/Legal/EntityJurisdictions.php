@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Whose law may reach a legal entity on a date: where it is, and where it only deals.
@@ -44,20 +46,21 @@ final class EntityJurisdictions
             $direct[] = (int) $entity->jurisdiction_id;
         }
 
-        $establishments = $entity->establishments()
+        $inView = app(LegalEntityContext::class);
+        $establishments = $inView->once("where {$entity->id} has a place on {$date}", static fn (): Collection => $entity->establishments()
             ->whereNotNull('jurisdiction_id')
             ->where(fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $date))
             ->where(fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $date))
-            ->pluck('jurisdiction_id');
+            ->pluck('jurisdiction_id'));
 
-        $registrations = $entity->registrations()
+        $registrations = $inView->once("where {$entity->id} is registered on {$date}", static fn (): Collection => $entity->registrations()
             ->whereNotNull('jurisdiction_id')
             // One that was given up since was in force until the day it ended, where that day is known.
             ->where(fn ($q) => $q->where('status', 'active')
                 ->orWhere(fn ($over) => $over->whereIn('status', ['deregistered', 'expired'])->whereNotNull('effective_to')))
             ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
             ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
-            ->pluck('jurisdiction_id');
+            ->pluck('jurisdiction_id'));
 
         foreach ([$establishments, $registrations] as $set) {
             foreach ($set as $id) {

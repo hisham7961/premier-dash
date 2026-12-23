@@ -12,6 +12,7 @@ import 'act_sheet.dart';
 import 'advice_screens.dart';
 import 'adviser_acts.dart';
 import 'adviser_pieces.dart';
+import 'adviser_screen.dart';
 import 'compliance_pieces.dart';
 import 'document_screen.dart';
 import 'paper_pieces.dart';
@@ -105,6 +106,7 @@ class _Engagement {
         ],
       ),
       if (!_stands) EngagementStanding(one),
+      ?_cannotSign(context),
       if (requests.isNotEmpty)
         _list(
           context,
@@ -181,6 +183,31 @@ class _Engagement {
   Future<void> _open(BuildContext context, Widget page) async {
     await openPage<void>(context, page);
     if (context.mounted) await RecordPage.of(context).again();
+  }
+
+  /// What a signature of theirs still waits for, and the page on which that is put right.
+  Widget? _cannotSign(BuildContext context) {
+    final strings = Strings.of(context);
+    final why = [for (final one in rowsOf(_meta['cannot_sign'])) ?saidIn(strings, one)];
+
+    return why.isEmpty
+        ? null
+        : NoteBox(
+            tone: Urgency.warning,
+            title: strings('legal.adviser.vouch.cannotSign'),
+            lines: why,
+            action: LinkText(
+              strings('legal.adviser.vouch.open'),
+              onTap: () => _open(
+                context,
+                AdviserScreen(
+                  auth: desk.auth,
+                  filters: desk.filters,
+                  id: idOf(mapOf(one['adviser'])['id']),
+                ),
+              ),
+            ),
+          );
   }
 
   /// A few of a list and the rest once somebody asks, so that the page stays one that is read.
