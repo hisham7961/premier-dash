@@ -10,6 +10,7 @@ use App\Domain\Legal\Worded;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
 use App\Models\LegalFormDefinition;
+use App\Models\LegalFormLayout;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalRule;
@@ -156,6 +157,29 @@ final class LawKinds
                     [$form->code, SearchHit::named($form->authority)],
                     $form->effective_from?->toDateString(),
                     $form->status,
+                ))->all(),
+            ],
+            'legal_layout' => [
+                'part' => CapabilityRegister::FILINGS,
+                'of' => PartsInSearch::NOBODY,
+                'permission' => Permissions::LEGAL_VIEW,
+                'route' => '/legal/filings/layouts',
+                'named' => ['title', 'title_ar'],
+                'recency' => 'title',
+                'order' => 'asc',
+                'query' => static fn (string $like): Builder => LegalFormLayout::query()
+                    ->with('authority')
+                    ->where(static fn (Builder $q): Builder => $q
+                        ->where('title', 'ilike', $like)
+                        ->orWhere('title_ar', 'ilike', $like)
+                        ->orWhere('code', 'ilike', $like))
+                    ->where('test_only', false),
+                'present' => static fn ($rows): array => $rows->map(static fn (LegalFormLayout $layout): array => SearchHit::of(
+                    $layout,
+                    SearchHit::inLanguage($layout->title, $layout->title_ar),
+                    [$layout->code, SearchHit::named($layout->authority)],
+                    $layout->effective_from?->toDateString(),
+                    $layout->status,
                 ))->all(),
             ],
             'legal_taxonomy' => [

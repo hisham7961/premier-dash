@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Analytics\Support\Metric;
 use App\Models\Company;
+use App\Models\User;
 
 /**
  * The tax on the profit of one set of books.
@@ -16,4 +18,11 @@ use App\Models\Company;
 interface ProfitTaxOfBooks
 {
     public function onProfit(Company $book, string $from, string $to): TaxComputation;
+
+    /**
+     * What stands in place of this tax for somebody who may not see what a profit is made of, or null.
+     *
+     * The tax and what it is charged on tell the profit, so they take what the profit takes.
+     */
+    public function withheldFrom(User $reader): ?Metric;
 }

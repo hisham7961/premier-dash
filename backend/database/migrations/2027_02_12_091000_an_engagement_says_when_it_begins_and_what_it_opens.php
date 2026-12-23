@@ -61,8 +61,12 @@ return new class extends Migration
             DB::statement('alter table '.self::TABLE.' drop constraint if exists '.self::TABLE."_{$name}");
         }
 
-        // One that has not begun would open at once with the column that holds it back gone.
-        DB::table(self::TABLE)->where('starts_at', '>', now())->delete();
+        // One that has not begun would open at once with the column that holds it back gone. One that ended
+        // before it began never opened anything, and has no days the older rule could count.
+        DB::table(self::TABLE)->where('starts_at', '>', now())->orWhereRaw('coalesce(starts_at, created_at) >= least(expires_at, revoked_at)')->delete();
+        // That rule counts from the day a grant was recorded. The next engagement of an adviser is recorded
+        // before the last one is over, so each now says the day it began.
+        DB::table(self::TABLE)->whereNotNull('starts_at')->update(['created_at' => DB::raw('starts_at')]);
         $this->swapTheOverlapRule('tsrange(created_at, least(expires_at, revoked_at))');
 
         Schema::table(self::TABLE, function (Blueprint $table): void {
