@@ -8,7 +8,6 @@ import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/recovery_screen.dart';
 import 'package:premier_dashboard/ui/screens/users_screen.dart';
 
-import 'legal_papers.dart' show Reading;
 import 'legal_screen.dart';
 
 Json said(String code, String en, String ar) => {'code': code, 'en': en, 'ar': ar};
