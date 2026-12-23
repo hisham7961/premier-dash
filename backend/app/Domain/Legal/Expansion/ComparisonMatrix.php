@@ -230,7 +230,7 @@ final class ComparisonMatrix
             'converted_with' => $ratesOf === null ? null : Company::query()->whereKey($ratesOf)->value('name'),
             'rules_as_of' => $on,
             'jurisdictions' => array_values(array_map(
-                static fn (Jurisdiction $j): array => [
+                fn (Jurisdiction $j): array => [
                     'id' => (int) $j->id,
                     'country_code' => $j->country_code,
                     'level' => $j->level,
