@@ -32,6 +32,7 @@ final class CentreNotices implements LegalNotices
         private readonly WaitingNotices $waiting,
         private readonly OfficerNotices $officer,
         private readonly AdviserNotices $advisers,
+        private readonly GivenNotices $given,
         private readonly CentrePartsAtRest $resting,
     ) {}
 
@@ -90,6 +91,7 @@ final class CentreNotices implements LegalNotices
             NotificationTypes::LEGAL_MONITORING => $this->found->of($entity, $type, $window),
             NotificationTypes::LEGAL_OFFICER => $this->officer->of($entity, $window),
             NotificationTypes::LEGAL_ADVISER_REQUEST => $this->advisers->of($entity, $window),
+            NotificationTypes::LEGAL_GIVEN_TO_YOU => $this->given->of($entity, $window),
             // What a text says today, and the day an announced one takes effect.
             NotificationTypes::LEGAL_REGULATION_CHANGED => [...$this->found->of($entity, $type, $window), ...$this->dated->of($entity, $type)],
             default => $this->dated->of($entity, $type),

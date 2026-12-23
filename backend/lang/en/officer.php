@@ -182,6 +182,8 @@ return [
         'the_person_may_not_read_legal_work' => 'This person may not open legal records.',
         'the_person_does_not_reach_this_entity' => 'This person was not given this entity.',
         'the_person_does_not_reach_this_company' => 'This person was not given the company it is about.',
+        'the_person_is_from_outside' => 'This person is an outside adviser, and this stays with your own people.',
+        'dates_are_ordered' => 'The legal deadline cannot be before the day the risk was found.',
 
         'whoever_allowed_it_is_gone' => 'Whoever gave it leave no longer has an active account.',
         'entity_out_of_their_reach' => 'Whoever gave it leave no longer reaches this entity.',

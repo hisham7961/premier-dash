@@ -159,7 +159,7 @@ Schedule::command('premier:escalate-guardrail-holds')
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
 // at an hour each entity chose, on its own clock, so what a run left is told here too.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request')
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_given_to_you')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')

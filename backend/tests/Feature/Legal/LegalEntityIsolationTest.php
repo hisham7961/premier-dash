@@ -88,6 +88,7 @@ use App\Models\LegalAuditRun;
 use App\Models\LegalAuthority;
 use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
+use App\Models\LegalCaseChange;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalChangeRecommendation;
@@ -150,6 +151,7 @@ use App\Models\LegalOutwardOutcome;
 use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
@@ -282,9 +284,11 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'restatement' => [LegalRestatement::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
+        yield 'correction of a risk' => [LegalRiskChange::class, 'legal_entity_id'];
         yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'what a case concerns' => [LegalCaseRisk::class, 'legal_entity_id'];
+        yield 'correction of a case' => [LegalCaseChange::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax adjustment' => [LegalTaxAdjustment::class, 'legal_entity_id'];
@@ -1742,6 +1746,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->monitoringFor($obligation);
         $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseRiskFor($this->caseFor($entity), $this->riskFor($entity));
+        $this->correctionsFor($this->caseFor($entity), $this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
@@ -2765,6 +2770,20 @@ final class LegalEntityIsolationTest extends TestCase
             'legal_risk_id' => $risk->id,
             'link' => CaseVocabulary::CONTESTS_PENALTY,
         ], ['recorded_at' => now()]);
+    }
+
+    /** What was corrected on each of them, and why. */
+    private function correctionsFor(LegalCase $case, LegalRisk $risk): void
+    {
+        $why = ['reason' => 'Written by the isolation fixture', 'recorded_at' => now()];
+
+        LegalRiskChange::query()->withoutLegalEntityScope()->create($why + [
+            'legal_risk_id' => $risk->id, 'legal_entity_id' => $risk->legal_entity_id, 'changes' => ['likelihood' => ['from' => 'likely', 'to' => 'rare']],
+        ]);
+        LegalCaseChange::query()->withoutLegalEntityScope()->create($why + [
+            'legal_case_id' => $case->id, 'legal_entity_id' => $case->legal_entity_id, 'kind' => LegalCaseChange::CORRECTED,
+            'changes' => ['action_deadline' => ['from' => null, 'to' => '2026-12-01']],
+        ]);
     }
 
     /** The first thing that happened to that letter. */

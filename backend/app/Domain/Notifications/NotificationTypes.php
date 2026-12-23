@@ -72,6 +72,9 @@ final class NotificationTypes
     /** An adviser from outside asked the business for something, or has an answer waiting. */
     public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
 
+    /** Somebody was put in charge of a risk or a case, told to nobody but them. */
+    public const LEGAL_GIVEN_TO_YOU = 'legal_given_to_you';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -389,6 +392,18 @@ final class NotificationTypes
                 'description_ar' => 'طلب منك مستشار خارجي شيئاً ناقصاً أو عملاً يُنجز، أو وصل الرد على ما طلبته أنت بصفتك مستشاراً.',
                 'push_body' => 'A request between the business and an adviser needs a look.',
                 'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_GIVEN_TO_YOU => [
+                'name' => 'Given to you in the legal centre',
+                'name_ar' => 'ما يُسند إليك في المركز القانوني',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Somebody put you in charge of a risk or a case.',
+                'description_ar' => 'كلّفك أحدهم بمخاطرة أو بقضية.',
+                'push_body' => 'Something was given to you in the legal centre.',
+                'push_body_ar' => 'أُسند إليك أمر في المركز القانوني.',
                 'about' => 'legal_entity',
             ],
             self::LEGAL_WORK_HEALTH => [
