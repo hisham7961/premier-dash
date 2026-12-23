@@ -397,7 +397,8 @@ Switching between providers is one setting on the admin screen, and the response
    a Standard plan no amount of code will work — every call is refused — and the symptom is
    a 403 that looks exactly like a missing access right. This is the cheapest thing on the
    list to check and the most expensive to debug blind.
-1. Create the read-only integration user in Odoo. **Not the owner's administrator account.**
+1. Create the read-only integration user in Odoo. **Not the owner's administrator account.** Every
+   company that user sees is copied, unless it is archived there, so let it see no other.
 2. Generate an API key on that user, in that very database.
 3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
    the key. It is encrypted with the app key on the way in. The box on that page names each step and
@@ -414,7 +415,8 @@ Switching between providers is one setting on the admin screen, and the response
    without it. A dataset the account may do without and cannot read is printed as not needed, and
    so is one that comes with an Odoo module this database does not have. A user who may not read
    what the platform needs does not pass, although they cannot change anything either.
-5. Go live, on the same page, and choose the companies. Do both before the first synchronisation.
+5. Go live, on the same page, before the first synchronisation. A company that is copied and that nobody
+   is to see here is taken out in Admin → Companies. That hides it everywhere and deletes nothing.
 6. Run a full import and watch Admin → Sync. No step begins before 1 to 5 are done, and the page says
    which one is open. `php artisan odoo:status --all` says it for every account.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.
