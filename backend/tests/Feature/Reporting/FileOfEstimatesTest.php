@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Reporting;
+
+use App\Domain\Analytics\Support\CommercialBasis;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\Delta;
+use App\Domain\Intelligence\QueryResult;
+use App\Domain\Intelligence\ResultRow;
+use App\Domain\Reporting\FigureStates;
+use App\Models\Company;
+use App\Models\User;
+use Brick\Math\BigDecimal;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsBooks;
+use Tests\TestCase;
+
+/**
+ * A quantity the engine calls an estimate leaves the building as one.
+ *
+ * A file is read months later by somebody who did not ask for it. While the invoice lines are being
+ * read again a quantity may hold the cost of a sale beside the sale, and the file printed it as a bare
+ * number.
+ */
+final class FileOfEstimatesTest extends TestCase
+{
+    use KeepsBooks;
+    use RefreshDatabase;
+
+    private Company $first;
+
+    private Company $second;
+
+    private User $reader;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedPermissions();
+        [, $this->first, $this->second] = $this->seedCompanies();
+        $this->second->update(['currency_code' => 'KWD']);
+        $this->reader = $this->userWithEverything([$this->first->id, $this->second->id]);
+
+        // One sale in the first company and three in the second, a unit each.
+        $this->document($this->first, '2026-11-10', '100.000');
+
+        foreach (['11', '12', '13'] as $day) {
+            $this->document($this->second, '2026-11-'.$day, '40.000');
+        }
+
+        DB::table('invoice_items')->update(['is_downpayment' => false]);
+        $this->forgetTheKindOf(1);
+
+        Storage::fake((string) config('premier.exports.disk'));
+    }
+
+    #[Test]
+    public function a_custom_report_says_the_state_of_each_quantity_on_the_screen_and_in_its_file(): void
+    {
+        $id = $this->report();
+        $answer = $this->actingAs($this->reader)->getJson($this->acrossCompanies("/api/v1/legal/custom-reports/{$id}/run"))->assertOk();
+
+        self::assertSame(['First Company', 'Second Company'], array_column($answer->json('data.rows'), 0));
+        self::assertSame(['ok', 'estimated'], array_map(static fn (array $row): string => $row[1]['state'], $answer->json('data.figures')));
+        self::assertSame('3', $answer->json('data.figures.1.1.value'), 'counted as it always was, and divided by nothing');
+        self::assertStringContainsString('1 of the 3 invoice lines', $answer->json('data.figures.1.1.basis'));
+        self::assertSame('3 (estimate)', $answer->json('data.rows.1.1'), 'a client that reads only the text is told as well');
+        self::assertStringContainsString('is an estimate for this period', $answer->json('meta.notes.0'));
+
+        $file = $this->fileOf($id);
+
+        self::assertStringContainsString('Invoiced quantity (net of returns): measured or estimate', $file);
+        self::assertMatchesRegularExpression('/First Company"?,1,Measured/', $file);
+        self::assertMatchesRegularExpression('/Second Company"?,3,Estimate/', $file, 'the number stays a number, with its state beside it');
+        self::assertStringContainsString('is an estimate for this period and not a measured figure. 1 of the 4 invoice lines', $file);
+    }
+
+    #[Test]
+    public function a_file_in_which_everything_was_measured_has_the_columns_it_always_had(): void
+    {
+        DB::table('invoice_items')->update(['display_type' => 'product']);
+        $file = $this->fileOf($this->report());
+
+        self::assertMatchesRegularExpression('/Second Company"?,3\R/', $file);
+        self::assertStringNotContainsString('measured or estimate', $file);
+        self::assertStringNotContainsString('Measured', $file);
+    }
+
+    #[Test]
+    public function a_withheld_quantity_says_why_in_the_language_of_the_file(): void
+    {
+        $this->forgetTheKindOf(3);
+        $file = $this->fileOf($this->report(), 'ar');
+
+        self::assertStringContainsString('لا يحمل أيٌّ من سطور الفواتير', $file);
+        self::assertStringNotContainsString('None of the', $file);
+        self::assertStringContainsString('لا رقم للمجموع', $file, 'and above the rows, that the whole has no figure either');
+    }
+
+    #[Test]
+    public function an_estimate_further_on_than_the_columns_were_decided_from_still_says_what_it_is(): void
+    {
+        $sure = Metric::ok(BigDecimal::of('5'));
+        $doubtful = CommercialBasis::decide(Metric::ok(BigDecimal::of('9')), [CommercialBasis::UNCLASSIFIED => 1, CommercialBasis::CLASSIFIED => 2]);
+        $page = new QueryResult([$this->row($sure)], ['invoiced_qty' => $sure], ['invoiced_qty'], 1);
+
+        self::assertSame(['9 (estimate)'], FigureStates::of($page, false, false)->cells('invoiced_qty', $doubtful));
+
+        // A total nobody could work out says nothing about the rows to come, so the column is there.
+        $unknown = new QueryResult([$this->row($sure)], ['invoiced_qty' => Metric::unavailable('data_not_available')], ['invoiced_qty'], 700);
+        self::assertTrue(FigureStates::of($unknown, true, false)->told('invoiced_qty'));
+        self::assertFalse(FigureStates::of($page, true, false)->told('invoiced_qty'));
+    }
+
+    #[Test]
+    public function two_periods_side_by_side_say_which_of_them_is_the_estimate(): void
+    {
+        $sure = Metric::ok(BigDecimal::of('5'));
+        $doubtful = CommercialBasis::decide(Metric::ok(BigDecimal::of('9')), [CommercialBasis::UNCLASSIFIED => 1, CommercialBasis::CLASSIFIED => 2]);
+        $moved = Delta::between($sure, $doubtful);
+        $states = FigureStates::ofPairs([['metrics' => ['invoiced_qty' => $moved->jsonSerialize()]]], ['invoiced_qty' => $moved], ['invoiced_qty'], false);
+
+        self::assertSame(['5', 'Measured'], $states->cells('invoiced_qty', $moved->current));
+        self::assertSame(['9', 'Estimate'], $states->cells('invoiced_qty', $moved->comparison));
+        self::assertSame(['-4', '-44.44', 'Estimate'], $states->cells('invoiced_qty', $moved->absolute, $moved->percent));
+        self::assertStringContainsString('for the period it is compared with', $states->notes()[0]);
+        self::assertStringContainsString('A change worked out from an estimate', $states->notes()[1]);
+    }
+
+    /** What an Odoo that was not asked for the kind of its lines leaves behind. */
+    private function forgetTheKindOf(int $lines): void
+    {
+        $ids = DB::table('invoice_items')->where('company_id', $this->second->id)->orderBy('id')->limit($lines)->pluck('id');
+        DB::table('invoice_items')->whereIn('id', $ids)->update(['display_type' => null]);
+    }
+
+    private function report(): int
+    {
+        return (int) $this->actingAs($this->reader)->postJson('/api/v1/legal/custom-reports', [
+            'name' => 'Units invoiced', 'figures' => ['invoiced_qty'], 'grouping' => ['company'],
+            'range' => 'custom', 'start' => '2026-11-01', 'end' => '2026-11-30', 'format' => 'csv',
+        ])->assertCreated()->json('data.id');
+    }
+
+    private function fileOf(int $report, string $locale = 'en'): string
+    {
+        $made = $this->actingAs($this->reader)->withHeader('X-Locale', $locale)
+            ->postJson($this->acrossCompanies("/api/v1/legal/custom-reports/{$report}/export"))->assertCreated();
+
+        return $this->get($made->json('data.download_url'))->assertOk()->streamedContent();
+    }
+
+    private function row(Metric $quantity): ResultRow
+    {
+        return new ResultRow([], [], null, ['invoiced_qty' => $quantity]);
+    }
+}
