@@ -1,5 +1,6 @@
 /// One part of a company's record: what it lacks, what is on record, and what may be written there.
-/// The page that enters a company part by part draws the same records (`entering_screen.dart`).
+/// The page that enters a company part by part draws the same records
+/// (`onboarding_steps_screen.dart`).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
+import 'company_months.dart' show booksOf;
 import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_links.dart';
@@ -106,7 +108,11 @@ class CompanyPartScreen extends StatelessWidget {
           'ownership' => [HoldingsPanel(mapOf(section['register'])), ...records.panels()],
           'people' => [...records.panels(), SignersPanel(records.forms, onWritten: written)],
           'activities' => [...records.panels(), BooksFootprint(desk)],
-          'money' => [...records.panels(), BankRequests(records.forms, onWritten: written)],
+          'money' => [
+            ...records.panels(),
+            BankRequests(records.forms, onWritten: written),
+            ...booksOf(desk, onWritten: written),
+          ],
           _ => records.panels(),
         },
       ];
@@ -123,6 +129,7 @@ class PartRecords {
     required this.section,
     required this.read,
     required this.onWritten,
+    this.isEntered = true,
   }) : strings = Strings.of(context),
        forms = RecordForms(desk, read.kinds);
 
@@ -136,6 +143,10 @@ class PartRecords {
 
   /// Asks for everything again, once something was written.
   final Future<void> Function() onWritten;
+
+  /// False while somebody is entering it. How it came in says then whether it is on Odoo, and one that
+  /// is not has no Odoo company to name.
+  final bool isEntered;
   final Strings strings;
   final RecordForms forms;
   final String today = todayHere();
@@ -143,7 +154,7 @@ class PartRecords {
   bool get _mayWrite => desk.mayWrite;
 
   List<Widget> panels() => switch (part) {
-    'identity' => [_particulars(), ..._facts(), _companies()],
+    'identity' => [_particulars(), ..._facts(), if (isEntered || _links.isNotEmpty) _companies()],
     'presence' => [_places(), ..._facts()],
     'registrations' => [_registrations(), ..._facts(), ?_waiting()],
     _ => _facts(),
@@ -213,16 +224,28 @@ class PartRecords {
   String? _about(Json kind) => switch (kind['key']) {
     'ultimate_beneficial_owner' => strings('legal.owners.beneficialBody'),
     'assigned_advisor' => strings('legal.record.advisorsBody'),
-    'fiscal_period' => switch (mapOf(section['year'])) {
-      {'name': final String name, 'from': final Object from, 'to': final Object to} => strings(
-        'legal.record.yearNow',
-        {'name': named(name), 'span': formatsOf(context).range('$from', '$to')},
-      ),
-      final none => inLanguage(strings, none['text'], none['text_ar']),
-    },
+    'fiscal_period' => _years(),
     'actual_activity' => _compared(),
     _ => null,
   };
+
+  /// The financial year today falls in, and beside it when the tax year opens in the places it
+  /// answers to, where that is on record.
+  String? _years() {
+    final said = [
+      ?switch (mapOf(section['year'])) {
+        {'name': final String name, 'from': final Object from, 'to': final Object to} => strings(
+          'legal.record.yearNow',
+          {'name': named(name), 'span': formatsOf(context).range('$from', '$to')},
+        ),
+        final none => inLanguage(strings, none['text'], none['text_ar']),
+      },
+      for (final year in rowsOf(section['years_of_places']))
+        ?inLanguage(strings, year['text'], year['text_ar']),
+    ];
+
+    return said.isEmpty ? null : said.join(' ');
+  }
 
   /// What it does held against what it may do. Two that share no code are for a person to compare.
   String? _compared() {
@@ -285,46 +308,41 @@ class PartRecords {
     );
   }
 
-  Widget _companies() {
-    final links = rowsOf(read.company!['company_links']);
+  List<Json> get _links => rowsOf(read.company!['company_links']);
 
-    return RecordPanel(
-      title: strings('legal.record.companies.title'),
-      rows: [
-        for (final link in links)
-          if (linkIsLive(link)) linkRow(strings, link),
-      ],
-      earlier: [
-        for (final link in links)
-          if (!linkIsLive(link)) linkRow(strings, link),
-      ],
-      empty: strings(
-        desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
-      ),
-      onWritten: onWritten,
-      acts: (row) => [
-        if (_mayWrite) ...[
-          if (row.record['link_state'] == 'proposed')
-            RecordAct(
-              strings('legal.record.companies.confirm'),
-              () => forms.confirmLink(context, row.record),
-              primary: true,
-            ),
+  Widget _companies() => RecordPanel(
+    title: strings('legal.record.companies.title'),
+    rows: [
+      for (final link in _links)
+        if (linkIsLive(link)) linkRow(strings, link),
+    ],
+    earlier: [
+      for (final link in _links)
+        if (!linkIsLive(link)) linkRow(strings, link),
+    ],
+    empty: strings(
+      desk.isPlanned ? 'legal.record.companies.nonePlanned' : 'legal.record.companies.none',
+    ),
+    onWritten: onWritten,
+    acts: (row) => [
+      if (_mayWrite) ...[
+        if (row.record['link_state'] == 'proposed')
           RecordAct(
-            strings('legal.record.companies.undo'),
-            () => forms.undoLink(context, row.record),
-            quiet: true,
+            strings('legal.record.companies.confirm'),
+            () => forms.confirmLink(context, row.record),
+            primary: true,
           ),
-        ],
+        RecordAct(
+          strings('legal.record.companies.undo'),
+          () => forms.undoLink(context, row.record),
+          quiet: true,
+        ),
       ],
-      foot: _mayWrite && !desk.isPlanned
-          ? RecordAct(
-              strings('legal.record.companies.linkAction'),
-              () => forms.linkCompany(context),
-            )
-          : null,
-    );
-  }
+    ],
+    foot: _mayWrite && !desk.isPlanned
+        ? RecordAct(strings('legal.record.companies.linkAction'), () => forms.linkCompany(context))
+        : null,
+  );
 
   // ─── Places and registrations ───
 

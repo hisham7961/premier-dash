@@ -158,8 +158,10 @@ Schedule::command('premier:escalate-guardrail-holds')
     ->description('Put a held operation nobody has answered in front of more people');
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
-// at an hour each entity chose, on its own clock, so what a run left is told here too.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request')
+// at an hour each entity chose, on its own clock, so what a run left is told here too. And whoever is
+// given something to do hears of it within the hour. Serious harm and a recall are told when they are
+// recorded; one whose notice did not get through then is told here.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request --type=legal_work_given --type=legal_product_case')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
@@ -345,6 +347,16 @@ Schedule::command('premier:check-legal-sources')
     ->withoutOverlapping(15)
     ->onOneServer()
     ->description('Look at the legal sources that are due, and record whether their text has changed');
+
+// A rule that entered into force before its texts had to be compared with the original goes on deciding.
+// Each of those texts is somebody's work until it has been compared. After the obligations, and off the hour.
+Schedule::command('premier:follow-uncompared-texts')
+    ->dailyAt('04:20')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-uncompared-texts')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Open the work of comparing each text that a rule in force rests on and nobody has compared');
 
 // Daily rather than hourly: what an entity owes changes when the law changes, a fact is recorded or a
 // period turns over, and none of those happens on the hour. The run is idempotent — an obligation

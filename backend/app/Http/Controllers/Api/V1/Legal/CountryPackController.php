@@ -24,6 +24,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * V4 §6's compliance packs: what this platform holds about one topic of one country's law.
@@ -269,9 +270,15 @@ class CountryPackController extends Controller
             return response()->json(['message' => __('legal.country_pack_version_not_found')], 404);
         }
 
-        $data = $request->validate(['status' => ['required', 'string', 'max:32']]);
+        $data = $request->validate([
+            'status' => ['required', 'string', 'max:32'],
+            'note' => [
+                Rule::requiredIf(in_array($request->input('status'), CountryPackVersion::WITHOUT_LAW, true)),
+                'nullable', 'string', 'max:2000',
+            ],
+        ]);
 
-        [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user());
+        [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user(), $data['note'] ?? null);
 
         if ($marked === null) {
             return Refusal::because($problems, 'legal_rules');
@@ -279,6 +286,7 @@ class CountryPackController extends Controller
 
         $this->audit->log('legal.country_pack_version.marked', $marked, ['status'], [
             'status' => $marked->status,
+            'note' => $marked->status_note,
         ], $request->user());
 
         return response()->json(['data' => $this->presentVersion($marked)]);
@@ -433,6 +441,8 @@ class CountryPackController extends Controller
                 ],
                 'on' => $on,
                 'support' => PlaceSupport::worded($support->ofAll()[(int) $row->id]['level']),
+                // The authorities' forms are not among what an engagement opens, nor is what was filed on one.
+                'published' => $request->user()?->isFromOutside() === false ? PlaceSupport::published((int) $row->id) : null,
                 ...PlaceCoverage::of($row, $on),
             ],
             'meta' => ['note' => __('legal.country_pack_coverage_is_derived')],
@@ -504,6 +514,7 @@ class CountryPackController extends Controller
             'country_pack_id' => (int) $version->country_pack_id,
             'version_label' => $version->version_label,
             'status' => $version->status,
+            'status_note' => $version->status_note,
             'summary' => $version->summary,
             'summary_ar' => $version->summary_ar,
             // The legal clock.

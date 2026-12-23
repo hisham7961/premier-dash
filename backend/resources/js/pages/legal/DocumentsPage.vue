@@ -1,12 +1,14 @@
 <script setup>
 /*
- * Every paper of one legal entity: how many want something, and the list to find one in.
+ * Every paper of one legal entity, or of every one the reader may open: how many want something, and
+ * the list to find one in.
  *
  * Each figure opens exactly the papers it counted, so nobody has to work out which filters it was.
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
+import EachCompany from '../../components/legal/EachCompany.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -50,9 +52,10 @@ const BEHIND = ['authority_id', 'state', 'issued_from', 'issued_to', 'expires_fr
 const list = useLegalList(
     (entity, params, signal) => api.documents(entity, params, signal),
     ['q', 'classification', ...BEHIND, 'expiry', 'authoritative_expiry', 'awaiting_review', 'held'],
-    ['place'],
+    ['place', 'form'],
+    { several: true },
 );
-const { resource, meta, filters, rows } = list;
+const { resource, meta, filters, rows, every } = list;
 
 const horizon = computed(() => words.read('documents')?.default_expiry_window_days ?? 60);
 const viewName = (key) => t(`legal.document.view.${key}`, { n: horizon.value });
@@ -71,6 +74,14 @@ const figures = computed(() => {
         figure('on_hold', summary.on_hold),
     ];
 });
+
+/** The same, company by company, where the list is of them all. */
+const each = computed(() => [
+    ['to_check', 'awaiting_review', 'warning'], ['lapsed', 'lapsed', 'danger'], ['lapsing', 'lapsing', 'warning'], ['current', 'current'], ['on_hold', 'on_hold'],
+].map(([view, key, tone]) => ({ key, label: viewName(view), tone, opens: VIEWS[view] })));
+
+/** There is a paper on file, whatever the filters leave of them. */
+const hasAny = computed(() => meta.value !== null && (every.value ? meta.value.companies.some(({ counts }) => counts.total > 0) : meta.value.summary.total > 0));
 
 const view = computed(() => viewOf(VIEWS, filters.value));
 const narrowed = computed(() => list.narrowed() > 0);
@@ -106,14 +117,15 @@ function added(document) {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.document.title')" :subtitle="t('legal.document.subtitle')" entity :follows="['place']">
+  <LegalPage :title="t('legal.document.title')" :subtitle="t('legal.document.subtitle')" entity several :follows="['place', 'form']">
     <template #actions>
-      <UiButton v-if="mayAdd" variant="primary" @click="adding = true">{{ t('legal.document.add') }}</UiButton>
+      <UiButton v-if="mayAdd && !every" variant="primary" @click="adding = true">{{ t('legal.document.add') }}</UiButton>
     </template>
 
-    <FigureStrip v-if="meta && meta.summary.total > 0" :figures="figures" />
+    <EachCompany v-if="every" :meta="meta" :address="list.address" :figures="each" />
+    <FigureStrip v-else-if="hasAny" :figures="figures" />
 
-    <FilterBar v-if="meta && (meta.summary.total > 0 || narrowed)" :hidden="list.narrowed(BEHIND)">
+    <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
       <SearchField
         id="documents-q"
         :label="t('legal.document.search')"
@@ -153,7 +165,7 @@ function added(document) {
     </FilterBar>
 
     <StateBlock
-      v-if="resource.isReady.value && meta?.summary.total === 0 && !narrowed && rows.length === 0"
+      v-if="resource.isReady.value && meta && !hasAny && !narrowed && rows.length === 0"
       state="empty"
       :title="t('legal.document.emptyTitle')"
       :body="t('legal.document.emptyBody')"
@@ -164,7 +176,7 @@ function added(document) {
       </template>
       <ResourceState :resource="resource" :rows="6">
         <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t('legal.document.noMatchBody')" />
-        <DocumentRows v-else :rows="rows" />
+        <DocumentRows v-else :rows="rows" :several="every" />
       </ResourceState>
     </PageSection>
 
@@ -173,7 +185,7 @@ function added(document) {
       <ListNotes :notes="notes" />
     </div>
 
-    <UploadDialog :open="adding" :entity="entityId" @close="adding = false" @added="added" />
+    <UploadDialog v-if="!every" :open="adding" :entity="entityId" @close="adding = false" @added="added" />
   </LegalPage>
 </template>
 

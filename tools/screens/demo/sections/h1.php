@@ -182,9 +182,9 @@ return static function (LegalDemoWorld $world): void {
 
             return $one;
         };
-        $inForce = function (LegalSource $on, string $label, string $words, string $from) use ($owner, $agree): LegalSourceVersion {
+        $inForce = function (LegalSource $on, string $label, string $words, string $from, string $checked = LegalSourceVersion::HUMAN_VERIFIED) use ($owner, $agree): LegalSourceVersion {
             $this->scopeTo($owner);
-            [$version, $problems] = app(SourceRegistry::class)->recordVersion($on, ['version_label' => $label, 'original_text' => $words, 'effective_from' => $from, 'verification_state' => 'human_verified'], $owner);
+            [$version, $problems] = app(SourceRegistry::class)->recordVersion($on, ['version_label' => $label, 'original_text' => $words, 'effective_from' => $from, 'verification_state' => $checked], $owner);
             self::assertSame([], $problems, 'recordVersion');
             [$version] = app(SourceRegistry::class)->submitForReview($version);
             $this->scopeTo($owner);
@@ -229,6 +229,11 @@ return static function (LegalDemoWorld $world): void {
         $licences = $source($this->kuwait, 'kw/licences', 'Example Ministry of Trade: licensing decision', 'وزارة التجارة التجريبية: قرار التراخيص', ['kind' => 'official_gazette']);
         $old = $inForce($licences, 'Example decision 12', "Article 1. A commercial licence is renewed every year.\n\nArticle 2. The fee is 50 dinars.", '2026-01-01');
         $quotes($old, 'licence.renewal', $this->kuwait, 'Article 1');
+
+        // One rule in force also leans on a text nobody compared with the original, as rules from before did.
+        $guide = $source($this->kuwait, 'kw/licences-guide', 'Example Chamber: guide to licences', 'الغرفة التجريبية: دليل التراخيص', ['kind' => 'legal_pdf', 'trust_tier' => 'secondary'], false);
+        $quotes($inForce($guide, 'Example guide, second edition', 'A commercial licence is renewed at the counter every year.', '2026-01-01', LegalSourceVersion::UNVERIFIED), 'licence.renewal', $this->kuwait, 'Page 3');
+
         $look($licences, $page('Article 1. A commercial licence is renewed every year.', 'Article 2. The fee is 50 dinars.'));
         $look($licences, $page('Article 1. A commercial licence is renewed every two years.', 'Article 2. The fee is 90 dinars.'));
 

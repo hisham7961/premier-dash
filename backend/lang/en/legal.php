@@ -198,6 +198,7 @@ return [
     // Why a rule's question could not be answered from what is recorded.
     'rule_gap_nobody_recorded_it' => 'Nobody has recorded this yet.',
     'rule_gap_recorded_but_not_verified' => 'It is recorded, and nobody has verified it yet.',
+    'rule_gap_it_is_recorded_only_for_another_place' => 'It is recorded for another place only, and not for the one this rule belongs to.',
     'rule_gap_nobody_supplied_it' => 'It was not given with the question.',
     'rule_gap_this_question_is_not_asked_of_a_sale' => 'This asks about a single sale, and there is no sale here to read it from.',
     'rule_gap_this_question_is_asked_of_a_record' => 'This asks about a single record, and there is no record here to read it from.',
@@ -220,7 +221,10 @@ return [
     'rule_gap_the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
     'rule_gap_a_holder_has_no_country_on_record' => 'One of the holders has no country on record.',
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
-    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
+    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company on Odoo is linked to this legal entity by a verified link, and no entries of its own books were brought in.',
+    'rule_gap_some_months_have_no_entry_in_its_own_books' => 'The entries of its own books say nothing of some of these months, so there may be more.',
+    'rule_gap_its_own_entries_are_in_several_currencies' => 'The entries of its own books are in more than one currency, and it states none of its own.',
+    'rule_gap_an_entry_of_its_own_books_does_not_say_this' => 'It is not on Odoo, and the entries of its own books do not say this.',
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the legal entity, and you do not hold all of them.',
     'rule_gap_the_books_of_this_entity_are_in_several_odoo_accounts' => 'The books of this legal entity are in more than one Odoo account, and their amounts are not added together.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
@@ -229,7 +233,11 @@ return [
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
     'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
     'rule_gap_the_rule_does_not_say_which_country' => 'The rule does not say which country it means.',
+    'rule_gap_the_rule_does_not_say_which_state' => 'The rule does not say which state it means.',
+    'rule_gap_the_state_is_not_on_the_register_of_places' => 'The state the rule names is not among the places on record.',
     'rule_gap_some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+    'rule_gap_some_customers_have_no_state_on_record' => 'Some of the customers in that country have no state in Odoo, so part of these sales may have been there.',
+    'rule_gap_odoo_does_not_say_of_some_customers_whether_they_are_businesses' => 'Of some of the customers Odoo does not say enough to tell a business from an individual, so part of these sales may belong here.',
     'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted. The bank account itself was not examined.',
     'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts.',
     'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
@@ -312,6 +320,10 @@ return [
         .'tax applied. The sales base is read from the sale lines and covers the sale whether a '
         .'tax was charged on it or not, which is why a difference between them is a finding rather '
         .'than an error.',
+    'taxes_abroad_note' => 'Each place is worked out by its own approved rules and in its own currency, from the '
+        .'documents that fall under it. What an approved rule or the record does not place is counted as not settled and '
+        .'is in neither place\'s figures. The figures of this entity\'s own country above are read from the same books as '
+        .'before, and nothing here is added to them.',
     'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
         .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
     'threshold_crossing_is_not_an_obligation' => 'A figure over a limit means the figure is over '
@@ -342,6 +354,7 @@ return [
     'threshold_already_crossed_so_no_forecast' => 'This limit has already been reached, so there '
         .'is no date to project. What the books record, and when it was reached, is on the '
         .'threshold screen.',
+    'threshold_known_in_part' => 'What the entries come to is less than the limit, and some of these months have none, so whether it was passed is not known.',
     'threshold_not_comparable_so_no_forecast' => 'This limit could not be compared against the '
         .'books, so nothing can be projected from them either. The reason the comparison was '
         .'refused is given on the threshold screen and applies here unchanged.',

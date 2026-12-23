@@ -187,7 +187,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       label: strings('kpi.$key'),
                       metricKey: key,
                       metric: series.current,
-                      change: series.percent,
+                      change: series,
                       dense: true,
                     );
                   },

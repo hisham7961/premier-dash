@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../testing/openPage.mjs';
 import { estimate, money, unavailable } from '../testing/legal.mjs';
+import { offers, written } from '../testing/visit.mjs';
 
 const NO_DAY = ['They are paid through the year, and no rule here says on which days.', 'تُدفع خلال السنة، ولا قاعدة هنا تحدّد الأيام.'];
 const SUPPOSED = { code: 'a_scenario_is_supposed', en: 'The scenario you added is a supposition.', ar: 'السيناريو الذي أضفته افتراض.' };
@@ -184,4 +185,76 @@ test('in Arabic the taxes read in Arabic and their figures stand still', async (
     } finally {
         page.close();
     }
+});
+
+/* ── Money somebody plans for ───────────────────────────────────────────────────────────── */
+
+const READ = 'a'.repeat(64);
+const asks = (over = {}) => ({
+    id: 73, operation: 'finance.planned_cash.approve', subject_id: 24, status: 'pending', payload_digest: READ, summary: null, requested_by: 'Amal', requested_at: '2026-12-20T06:00:00+00:00',
+    request_note: null, is_mine: false, may_decide: true, may_withdraw: true, needs_somebody_else: false, why_not_yours: null, ...over,
+});
+const rent = (over = {}) => ({
+    id: 24, company_id: 1, direction: 'outflow', label: 'Rent of the second shop', amount: '900.250000', currency: 'KWD', currency_decimals: 3, expected_on: '2027-01-15', status: 'proposed',
+    note: null, pays_for: null, entered_by: 'Amal', entered_at: '2026-12-20T06:00:00+00:00', decided_by: null, decided_at: null, decision_note: null, waiting: asks(), ...over,
+});
+const approved = rent({ status: 'approved', decided_by: 'Badr', decided_at: '2026-12-22T06:00:00+00:00', waiting: null });
+const DECIDE = 'PATCH /analytics/cash-flow/assumptions/24';
+
+/** The page with this plan on it, and with the other one once an answer was sent and it is read again. */
+async function withPlan(first, then, answer, look, options = {}) {
+    const list = (plan) => ({ data: [plan], meta: { permissions: { 'finance.plan_cash': true }, needs_somebody_else: true } });
+    let sent = false;
+    const page = await openPage('/cash-flow', { ...options, answers: {
+        ...answers(),
+        '/analytics/cash-flow/assumptions': () => list(sent ? then : first),
+        [DECIDE]: () => { sent = true; return typeof answer === 'function' ? answer() : answer; },
+    } });
+
+    try {
+        await look(page);
+    } finally {
+        page.close();
+    }
+}
+
+test('a plan that waits is approved for what was read, and the statement is asked for again', async () => {
+    await withPlan(rent(), approved, { data: approved }, async (page) => {
+        assert.match(page.text(), /Rent of the second shop\n?Goes out on Jan 15, 2027\n?Asked by Amal, Dec 20, 2026/);
+
+        await page.click('Approve');
+        assert.deepEqual(written(page), [[DECIDE, { status: 'approved', seen_digest: READ }]]);
+        assert.deepEqual(page.toasts(), ['Approved.']);
+        assert.match(page.text(), /Approved by Badr, Dec 22, 2026/);
+        assert.equal(askedOf(page).length, 2);
+    });
+});
+
+test('whoever was a moment later is told so, and sees who decided', async () => {
+    const late = { message: 'This plan was not found, or it has been decided already.', message_ar: 'سبق البتّ فيه.' };
+
+    await withPlan(rent(), approved, () => new Response(JSON.stringify(late), { status: 404 }), async (page) => {
+        await page.click('Approve');
+        assert.deepEqual(page.toasts(), [late.message]);
+        assert.match(page.text(), /Approved by Badr, Dec 22, 2026/);
+        assert.doesNotMatch(page.text(), /Asked by Amal/, 'nothing waits any more');
+    });
+});
+
+test('whoever asked for a plan takes it back, and whoever may not decide is told what is missing', async () => {
+    const mine = rent({ waiting: asks({ is_mine: true, may_decide: false, needs_somebody_else: true }) });
+    const missing = 'It needs the permission “Plan cash flow assumptions”.';
+    const theirs = rent({ waiting: asks({ may_decide: false, may_withdraw: false, why_not_yours: { en: missing, ar: 'يحتاج إلى صلاحية.' } }) });
+
+    await withPlan(mine, rent({ status: 'withdrawn', waiting: null }), { data: mine }, async (page) => {
+        assert.match(page.text(), /You asked for it, so somebody else decides it\./);
+        assert.deepEqual(offers(page, 'Approve', 'Refuse', 'Withdraw'), ['Withdraw']);
+
+        await page.click('Withdraw');
+        assert.deepEqual(written(page), [[DECIDE, { status: 'withdrawn' }]]);
+    });
+    await withPlan(theirs, theirs, null, async (page) => {
+        assert.ok(page.text().includes(missing));
+        assert.deepEqual(offers(page, 'Approve', 'Refuse', 'Withdraw'), []);
+    });
 });

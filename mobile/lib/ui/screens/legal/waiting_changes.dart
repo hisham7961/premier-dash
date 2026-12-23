@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
@@ -18,7 +19,13 @@ import 'paper_pieces.dart';
 import 'request_words.dart';
 
 class WaitingChanges extends StatelessWidget {
-  const WaitingChanges(this.changes, {super.key, required this.desk, required this.onDecided});
+  const WaitingChanges(
+    this.changes, {
+    super.key,
+    required this.desk,
+    required this.onDecided,
+    this.at,
+  });
 
   /// The `waiting` of the answer the page was drawn from.
   final List<Json> changes;
@@ -26,6 +33,9 @@ class WaitingChanges extends StatelessWidget {
   /// Whose they are.
   final Desk desk;
   final Future<void> Function() onDecided;
+
+  /// Where they are decided, for those that are not decided among the center's own requests.
+  final String? at;
 
   @override
   Widget build(BuildContext context) {
@@ -51,11 +61,12 @@ class WaitingChanges extends StatelessWidget {
           RequestLine(line, auth: desk.auth, filters: desk.filters),
         if (!mayDecide)
           ProseText(
-            strings(
-              one['needs_somebody_else'] == true
-                  ? 'legal.approval.needsSomebodyElse'
-                  : 'legal.approval.notYours',
-            ),
+            saidOf(strings, one['why_not_yours']) ??
+                strings(
+                  one['needs_somebody_else'] == true
+                      ? 'legal.approval.needsSomebodyElse'
+                      : 'legal.approval.notYours',
+                ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         // An engagement opens what waits to be read, and never the request itself.
@@ -69,6 +80,7 @@ class WaitingChanges extends StatelessWidget {
                   filters: desk.filters,
                   id: idOf(one['id']),
                   desk: desk,
+                  at: at,
                 ),
                 primary: mayDecide,
               ),

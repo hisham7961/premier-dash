@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Support\Redactor;
@@ -119,7 +120,9 @@ final class ToolRegistry
     public function restedOn(string $key, array $arguments, User $reader): array
     {
         $tool = $this->tools[$key] ?? null;
-        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->hasPermission(...)) : [];
+        // Half of what an amount of tax takes opened none of it, and an answer that kept it would be closed to
+        // the very person it was given to.
+        $more = $tool instanceof OpensMore ? array_filter($tool->opens($arguments), $reader->mayReadFiguresOf(...)) : [];
 
         return array_values(array_unique(array_filter([$tool?->permission(), ...$more])));
     }
@@ -137,9 +140,7 @@ final class ToolRegistry
         $out = [];
 
         foreach ($this->tools as $tool) {
-            $permission = $tool->permission();
-
-            if ($permission !== null && ! $context->user->hasPermission($permission)) {
+            if (! $this->isOpenIn($context, $tool)) {
                 continue;
             }
 
@@ -174,16 +175,37 @@ final class ToolRegistry
         $levels = [];
 
         foreach ($this->tools as $tool) {
-            $permission = $tool->permission();
-
-            if ($permission !== null && ! $context->user->hasPermission($permission)) {
-                continue;
+            if ($this->isOpenIn($context, $tool)) {
+                $levels[] = $tool->ceiling();
             }
-
-            $levels[] = $tool->ceiling();
         }
 
         return $levels === [] ? Classification::NONE : Classification::highest($levels);
+    }
+
+    /** Whether this reader holds what it asks for, and it has anything to read in this scope. */
+    private function isOpenIn(ToolContext $context, AiTool $tool): bool
+    {
+        $permission = $tool->permission();
+
+        return ($permission === null || $context->user->hasPermission($permission))
+            && ! ($context->companies->isEmpty() && self::readsTheBooks($tool));
+    }
+
+    /**
+     * Whether what it reads belongs to a company from Odoo.
+     *
+     * The records of a legal entity do not: it can have no company at all. Nor does a file the reader put
+     * on the question themselves, which is the one thing that asks for no permission.
+     */
+    private static function readsTheBooks(AiTool $tool): bool
+    {
+        return $tool->permission() !== null && ! self::readsLegalRecords($tool);
+    }
+
+    private static function readsLegalRecords(AiTool $tool): bool
+    {
+        return str_starts_with((string) $tool->permission(), 'legal.');
     }
 
     /**
@@ -267,14 +289,16 @@ final class ToolRegistry
             throw ToolRefused::notPermitted($permission, $context->user);
         }
 
-        if ($context->companies->isEmpty()) {
+        if ($context->companies->isEmpty() && self::readsTheBooks($tool)) {
             throw ToolRefused::noCompanies();
         }
 
         $lookup = fn (): ToolResult => $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+        // Whose business it is, for a policy. A legal entity can have no company to be known by.
+        $entities = $context->companies->isEmpty() || self::readsLegalRecords($tool) ? app(LegalEntityContext::class)->ids() : [];
 
         try {
-            $result = $this->guard === null ? $lookup() : $this->guard->around($name, $context, $lookup);
+            $result = $this->guard === null ? $lookup() : $this->guard->around($name, $context, $entities, $lookup);
         } catch (ToolRefused $refusal) {
             throw $refusal;
         } catch (\Throwable $e) {

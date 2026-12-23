@@ -239,7 +239,8 @@ final class ComparisonEngine
      * `metrics` — plus `present_in`, and that resemblance is a trap worth naming: `metrics` here
      * holds a *serialised `Delta`* per metric, not a `Metric`, so every slot is six figures
      * (`current`, `comparison`, `absolute`, `percent`, `direction`, `share_of_change`) rather
-     * than one. A paired row is a different value from a measured one and is typed as one, which
+     * than one, with `share_of_change_estimated` where that share comes from an estimate. A paired
+     * row is a different value from a measured one and is typed as one, which
      * is why reading it with `$row->metrics` is a fatal error rather than a wrong number.
      *
      * Callers reconcile the two shapes at their own boundary rather than the engine flattening
@@ -269,10 +270,15 @@ final class ComparisonEngine
             $comparisonMetric = $then?->metrics[$metricId] ?? $this->emptyLike($now?->metrics[$metricId] ?? null);
 
             $delta = Delta::between($currentMetric, $comparisonMetric, $definition);
+            $share = $this->shareOfChange($delta, $totals[$metricId] ?? null, $definition);
 
             $deltas[$metricId] = [
                 ...$delta->jsonSerialize(),
-                'share_of_change' => $this->shareOfChange($delta, $totals[$metricId] ?? null, $definition),
+                'share_of_change' => $share,
+                // A bare number with no state of its own, so the doubt stands beside it.
+                ...($share !== null && ($delta->absolute->isEstimated() || $totals[$metricId]->absolute->isEstimated())
+                    ? ['share_of_change_estimated' => true]
+                    : []),
             ];
         }
 

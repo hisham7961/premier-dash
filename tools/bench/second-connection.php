@@ -145,17 +145,15 @@ $inSet = array_flip($tables);
 /** @var array<string, array<string, string>> $references  table => column => referenced table */
 $references = [];
 
+// From the catalogue and not from `information_schema`, whose joins take half a minute over a schema of
+// this size. A key of two columns names both, each with the table it points into.
 foreach ($db->select(<<<'SQL'
-    select
-        tc.table_name,
-        kcu.column_name,
-        ccu.table_name as referenced
-    from information_schema.table_constraints tc
-    join information_schema.key_column_usage kcu
-      on kcu.constraint_name = tc.constraint_name and kcu.table_schema = tc.table_schema
-    join information_schema.constraint_column_usage ccu
-      on ccu.constraint_name = tc.constraint_name and ccu.table_schema = tc.table_schema
-    where tc.constraint_type = 'FOREIGN KEY' and tc.table_schema = 'public'
+    select c.conrelid::regclass::text as table_name, a.attname as column_name, c.confrelid::regclass::text as referenced
+    from pg_constraint c
+    cross join unnest(c.conkey) as k(mine)
+    join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.mine
+    where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+    order by c.conrelid, array_length(c.conkey, 1) desc, c.oid
     SQL) as $row) {
     $references[$row->table_name][$row->column_name] = $row->referenced;
 }

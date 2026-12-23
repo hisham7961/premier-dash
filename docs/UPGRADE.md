@@ -148,10 +148,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 
 ## 5. What is left for a person
 
-- **Odoo accounts.** From this release on an account synchronises only after its user was asked what it
-  may do, for every kind of record. `premier:upgrade` names each account that stands still for it. One
-  press of Test the connection brings it back, with the workers running:
-  [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
+- **Odoo accounts.** An account that was being read goes on being read, also where its host is named only
+  in `ODOO_ALLOWED_HOSTS`. What this release wants to know of it besides, above all what its user may do
+  with every kind of record, the platform asks by itself with the next readings, with the workers running.
+  It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
+  that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **Invoice lines that were copied before quantities were corrected.** Whether they have to be read
   again, and with which command, `php artisan odoo:invoice-lines --all` says for each account. Until then
   the quantities counted from them are shown as not available. The same document, §6.
@@ -168,6 +169,10 @@ then the old containers may already have been replaced. That is why section 2 ru
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
   everything goes on as before and the two checks say that they were not made. With it they answer once a
   night's full reading has gone by.
+- **Planned cash and what to buy.** Both are now decided as every other approval is, by whoever could
+  decide them before and still alone. Deciding asks for the password again. Where two people should
+  decide, that is chosen under Legal, Settings, and from then on each decision waits for somebody else.
+  A plan that waited before the upgrade goes on waiting, now also in the list of approvals.
 - **Stored files.** Reports, returns, packages and exports, and the files attached to a question to the
   assistant, lay on the disk as they are. From this release on every stored file is encrypted. What is
   older stays readable, `premier:upgrade` says how many there are, and `php artisan premier:seal-files`
@@ -279,6 +284,7 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_10_090000`, `2027_03_12_091000`, `2027_03_13_094000`, and `2026_12_18_040000` before them | The permissions they added, and those the last two gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
 | `2027_03_12_093000` | What answers, reviews and files that were kept ask for before they are read again: the permissions for tax | Nothing. Those permissions stay as well, so whoever was given them still opens what was kept |
 | `2027_03_15_090000` | Nothing of what the demo data had answered under the name of a server | Nothing. The account is tested once more |
+| `2027_03_03_090000` | The requests about planned cash that were answered, and those about what to buy. The plan or the decision no longer says which of them stands behind it | Nothing. What was decided stands. Coming forward again, a plan that still waits is asked about anew |
 | `2027_03_10_092000` | Nothing: an approval about a group of companies is deleted, because the older release has no groups | Restore the backup to have it |
 | `2027_03_14_091000` | A duty that came from a file, which now reads as entered by hand and has lost the title it was given | Restore the backup to have both |
 | `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |

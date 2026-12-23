@@ -94,14 +94,12 @@ final readonly class Evidence implements ExecutiveStep
     /** @param  list<string>  $checks */
     private function books(StepAt $at, StepTold $told, array $checks): void
     {
-        if ($at->booksNotTheirs > 0) {
+        if ($at->booksNotTheirs > 0 || $at->books->isEmpty()) {
             // Which ones they are is not theirs to know. That the review is not of all of them is.
-            $told->found('books_not_theirs', ['count' => $at->booksNotTheirs], StepTold::UNKNOWN)->doubt('books_not_read');
+            $told->withoutBooks($at);
         }
 
         if ($at->books->isEmpty()) {
-            $told->found('no_books', [], StepTold::UNKNOWN)->doubt('no_books');
-
             return;
         }
 

@@ -13,6 +13,7 @@ import 'document_rows.dart';
 import 'paper_pieces.dart';
 import 'document_part.dart';
 import 'document_screen.dart';
+import 'redacted_copy_screen.dart';
 
 class PaperFile extends PaperPart {
   PaperFile(super.page) : super.of();
@@ -48,12 +49,15 @@ class PaperFile extends PaperPart {
     );
   }
 
-  /// The copies made of it with words taken out. Making one stays at a desk, where they are marked
-  /// in the text.
+  /// Another copy can be made of it: the reader may have the file, there is one, and they file papers.
+  bool get mayBeRedacted => paper['may_be_redacted'] == true && RedactedCopyScreen.isFor(desk);
+
+  /// The copies made of it with words taken out, and making another.
   ({String title, String? said, List<Widget> children}) redactedCopies() => (
     title: strings('legal.redaction.copies'),
     said: null,
     children: [
+      if (listOf(paper['redacted_copies']).isEmpty) line(strings('legal.redaction.noCopies')),
       for (final copy in rowsOf(paper['redacted_copies']))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
@@ -72,6 +76,16 @@ class PaperFile extends PaperPart {
             ],
           ),
         ),
+      if (mayBeRedacted) ...[
+        const SizedBox(height: 10),
+        ActRow([
+          RecordAct(strings('legal.redaction.makeOne'), () async {
+            await openPage<void>(context, RedactedCopyScreen(desk: desk, id: id));
+
+            return true;
+          }),
+        ]),
+      ],
     ],
   );
 

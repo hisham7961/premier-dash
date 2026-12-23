@@ -741,6 +741,8 @@ final class CountryPackSchemaTest extends TestCase
             'original_text' => $text,
             'original_language' => 'ar',
             'effective_from' => '2026-01-01',
+            // A rule enters into force only on a text somebody compared with the original.
+            'verification_state' => LegalSourceVersion::HUMAN_VERIFIED,
             // M1b's `legal_source_versions_acceptance_is_attributed`: an accepted text names who
             // checked it and when. A fixture is not exempt from that, which is the point of it.
             'reviewed_by' => in_array($status, LegalSourceVersion::CITABLE, true) ? $this->curator()->id : null,

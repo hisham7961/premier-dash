@@ -51,25 +51,20 @@ final class FinancialEngineTest extends TestCase
         // arithmetic in the codebase: the difference is usually small, so a float would look
         // right in every test and be wrong in the one case that matters.
         'Domain/Quality',
-        // V4 §10's tax position. Recorded tax summed across an entity's companies, and an
-        // estimate derived from an approved rule's rate — money arithmetic in both halves, so
-        // the rule follows the work into the room it moved to, as it did for budgets and for
-        // reconciliation above. The narrower path and not `Domain/Legal`: the rest of that
-        // module holds dates, rules and obligations, and should stay outside this exemption.
-        'Domain/Legal/Tax',
-        // V4 §10's derived figures: the turnover and purchase sums a registration-threshold
-        // rule is tested against. The same money arithmetic as the tax position above and
-        // the same narrow path, for the same reason — a statutory threshold compared against
-        // a figure a float rounded is the one case where being nearly right is being wrong.
-        'Domain/Legal/Derived',
-        // Loan interest, shared costs and tax withheld on a payment to a related party, and the
-        // two ledgers of a pair compared currency by currency. Interest is the case a float gets
-        // wrong by a coin a month and nobody notices until two entities disagree.
-        'Domain/Legal/CrossBorder',
         'Domain/Reconciliation',
         // The books of a group translated, added together and set against each other, to the last place.
         'Domain/Consolidation',
     ];
+
+    /**
+     * The one file of the legal officer that totals money columns, and why no metric does it.
+     *
+     * A company without Odoo has books of its own: entries somebody recorded in the centre, on no
+     * mirrored table and under no metric. Everything else there asks the engines and works on what
+     * they answer, in PHP. Its folders once stood in the list above, and any file in them could have
+     * written a second definition of turnover without anybody hearing of it.
+     */
+    private const BOOKS_WITHOUT_AN_ENGINE = 'Domain/Legal/Derived/OwnBooks.php';
 
     /**
      * The layers that present money, which Rule 2 covers as well.
@@ -93,8 +88,8 @@ final class FinancialEngineTest extends TestCase
      *
      * The legal officer: a penalty between two figures, what opening in a place would cost, a
      * turnover set against the limit that calls for an audit. All of it is held in `Money` and in
-     * decimals, and none of it sums a money column outside the paths `ENGINE` names, so it stands
-     * here: `ENGINE` is also the list Rule 1 lets through, and nothing here needs letting through.
+     * decimals, and one file of it sums a money column, so it stands here: `ENGINE` is also the list
+     * Rule 1 lets through.
      *
      * The whole domain and not a list of its folders. The ban once stopped at three of them, a
      * turnover was compared with a legal limit as a float in a fourth, and nothing said so.
@@ -149,6 +144,10 @@ final class FinancialEngineTest extends TestCase
             }
         }
 
+        // The leave is for a file that needs it, and goes when it no longer does.
+        self::assertArrayHasKey(self::BOOKS_WITHOUT_AN_ENGINE, $offenders, 'this file adds up no money any more, so it needs no leave');
+        unset($offenders[self::BOOKS_WITHOUT_AN_ENGINE]);
+
         self::assertSame(
             [],
             $offenders,
@@ -183,7 +182,7 @@ final class FinancialEngineTest extends TestCase
         foreach ([...self::ENGINE, ...self::PRESENTERS, ...self::WORKED_OUT_IN_PHP] as $directory) {
             foreach (self::sourcesIn($directory) as $path => $source) {
                 if (self::holdsAFloat($source)) {
-                    // By name, because a folder of the legal officer may stand in two of the lists.
+                    // By name, because a folder may stand in two of the lists.
                     $withAFloat[self::relative($path)] = true;
                 }
             }

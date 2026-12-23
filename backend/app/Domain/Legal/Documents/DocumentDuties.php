@@ -35,6 +35,14 @@ final class DocumentDuties
 
     public const RENEWAL_KEY = 'document:renewal';
 
+    /** What the end of a paper is filed under where the paper is no licence. */
+    private const SUBJECT_OF = [
+        DocumentCategory::CONTRACT => self::CONTRACT_TOPIC,
+        DocumentCategory::BANK_DOCUMENT => self::CONTRACT_TOPIC,
+        DocumentCategory::SHAREHOLDER_DOCUMENT => self::CONTRACT_TOPIC,
+        DocumentCategory::INCORPORATION_DOCUMENT => 'company_formation',
+    ];
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly ObligationRegistry $obligations,
@@ -111,7 +119,7 @@ final class DocumentDuties
 
         return DB::transaction(fn (): array => $this->record($document, [
             'obligation_key' => self::RENEWAL_KEY,
-            'topic' => 'licensing',
+            'topic' => self::SUBJECT_OF[(string) $document->classification] ?? 'licensing',
             'trigger_key' => self::expiryTrigger($document),
             'due_basis' => 'Set by the person who recorded this duty.',
             'manual_provenance' => sprintf(

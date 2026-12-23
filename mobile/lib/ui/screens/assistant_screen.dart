@@ -1245,6 +1245,10 @@ class AnswerTurn extends StatelessWidget {
       if (message.toolCalls > 0)
         strings.plural('assistant.lookups', message.toolCalls, {'n': '${message.toolCalls}'}),
       ?message.model,
+      if (message.givenAt case final at?)
+        strings('assistant.givenAt', {
+          'when': isolated(Formats(strings.locale.languageCode).dateTime(at)),
+        }),
     ];
 
     return Padding(

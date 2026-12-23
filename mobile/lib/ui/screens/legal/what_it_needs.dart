@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -18,7 +19,12 @@ import 'compliance_pieces.dart' show StateChip;
 import 'legal_modules.dart';
 
 /// The parts that need nothing from outside. The web's list, which the server's register holds.
-const needNothing = {LegalModule.overview, LegalModule.inbox, LegalModule.approvals};
+const needNothing = {
+  LegalModule.overview,
+  LegalModule.inbox,
+  LegalModule.approvals,
+  LegalModule.settings,
+};
 
 class WhatItNeeds extends StatelessWidget {
   const WhatItNeeds({super.key, required this.module, required this.auth, required this.filters});
@@ -74,31 +80,42 @@ class _Needs extends StatelessWidget {
             spacing: 4,
             children: [
               FigureRow(
-                start: ProseText(_said(strings, need['name']), style: theme.textTheme.titleSmall),
-                end: StateChip(_said(strings, need['standing']), switch (mapOf(
-                  need['standing'],
-                )['code']) {
-                  'there' => Signal.positive,
-                  // It asks somebody to act. What a person gives every time does not.
-                  'missing' => Signal.warning,
-                  _ => Signal.none,
-                }),
+                start: ProseText(
+                  saidOf(strings, need['name']) ?? '',
+                  style: theme.textTheme.titleSmall,
+                ),
+                end: NeedStanding(need),
               ),
-              for (final line in [
-                strings('legal.needs.who', {'who': _said(strings, need['who'])}),
-                if (mapOf(need['standing'])['code'] != 'there')
-                  strings('legal.needs.untilThen', {'what': _said(strings, need['until_then'])}),
-              ])
+              for (final line in needSentences(strings, need))
                 ProseText(line, style: theme.textTheme.bodySmall),
             ],
           ),
       ],
     );
   }
-
-  String _said(Strings strings, Object? words) {
-    final pair = mapOf(words);
-
-    return inLanguage(strings, pair['en'], pair['ar']) ?? '';
-  }
 }
+
+/// Whether something the center needs from outside is here.
+class NeedStanding extends StatelessWidget {
+  const NeedStanding(this.need, {super.key});
+
+  final Map<String, dynamic> need;
+
+  @override
+  Widget build(BuildContext context) => StateChip(
+    saidOf(Strings.of(context), need['standing']) ?? '',
+    switch (mapOf(need['standing'])['code']) {
+      'there' => Signal.positive,
+      // It asks somebody to act. What a person gives every time does not.
+      'missing' => Signal.warning,
+      _ => Signal.none,
+    },
+  );
+}
+
+/// Who can supply it, and what is so until they do.
+List<String> needSentences(Strings strings, Map<String, dynamic> need) => [
+  strings('legal.needs.who', {'who': saidOf(strings, need['who']) ?? ''}),
+  if (mapOf(need['standing'])['code'] != 'there')
+    strings('legal.needs.untilThen', {'what': saidOf(strings, need['until_then']) ?? ''}),
+];

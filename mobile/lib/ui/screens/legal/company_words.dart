@@ -262,6 +262,7 @@ const _beside = <String, List<String>>{
   'related_party': ['relationship'],
   'share_capital': ['class'],
   'shareholder': ['percentage'],
+  'tax_classification': ['jurisdiction_code'],
   'ultimate_beneficial_owner': ['percentage'],
 };
 
@@ -393,9 +394,15 @@ RecordRow registrationRow(Strings strings, Json registration) {
       (
         label: strings('legal.record.registration.cycle'),
         // Never "yearly": a cycle nobody looked up, and one that follows an event, are unknown here.
-        value: days == null
-            ? strings('legal.record.registration.cycleUnknown')
-            : strings.plural('legal.record.registration.everyDays', days.toInt()),
+        value:
+            nameOf(strings, registration['filing_frequency_name']) ??
+            (days == null
+                ? strings('legal.record.registration.cycleUnknown')
+                : strings.plural('legal.record.registration.everyDays', days.toInt())),
+      ),
+      (
+        label: strings('legal.record.registration.cycleFrom'),
+        value: dayIn(strings, registration['filing_periods_from']),
       ),
       if (registration['group_registration'] == true)
         (label: strings('legal.record.registration.group'), value: strings('app.yes')),
@@ -410,10 +417,12 @@ String? paperName(Strings strings, Json? paper) => paper?['title_masked'] == tru
     ? strings('legal.record.paperWithheld')
     : inLanguage(strings, paper?['title'], paper?['title_ar']);
 
-/// A registration in a few words: what it is, and its number.
+/// A registration in a few words: what it is and its number, or that more is not for this reader.
 String registrationName(Strings strings, Json registration) => together(strings, [
   nameOf(strings, registration['kind_name']),
-  registration['number'] as String?,
+  registration['masked'] == true
+      ? strings('legal.shared.withheld')
+      : registration['number'] as String?,
 ]);
 
 /// Somebody who holds a share: the number of the holding, their name, and how much it is.

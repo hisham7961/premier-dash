@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\FirstReading;
 use App\Domain\Notifications\Detectors\Detector;
 use App\Domain\Notifications\Detectors\ReportsTruncation;
 use App\Domain\Support\Redactor;
 use App\Models\AppSetting;
-use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -34,27 +34,14 @@ use Throwable;
  * have stopped being true. Its watermark is left where it was, so the window it failed on is
  * offered to the next run rather than skipped: advancing past a window nobody examined is
  * how an alert goes missing for good.
+ *
+ * An account that is being read for the first time holds back the alerts about its own companies and no
+ * others: see `WaitingAlerts`. Which of its records were there already when that reading ended is not
+ * news, exactly as on the very first run of all.
  */
 final class NotificationEngine
 {
     private const WATERMARK = 'notifications.last_evaluation_started_at';
-
-    /**
-     * The alerts that describe the platform rather than the business.
-     *
-     * None of them reads a figure out of the mirror, so none of them can be wrong because the
-     * mirror is half-filled — and the first of them is the one that says so.
-     *
-     * @var list<string>
-     */
-    private const PLATFORM_HEALTH_TYPES = [
-        NotificationTypes::SYNC_FAILING,
-        NotificationTypes::ODOO_KEY_EXPIRING,
-        NotificationTypes::ODOO_KEY_EXPIRED,
-        NotificationTypes::SECURITY_EVENT,
-        NotificationTypes::MALWARE_SCAN,
-        NotificationTypes::LEGAL_WORK_HEALTH,
-    ];
 
     /** @var list<Detector> */
     private array $detectors;
@@ -75,17 +62,10 @@ final class NotificationEngine
     {
         $startedAt = CarbonImmutable::now();
 
-        // Not a return. While the mirror is half-filled the business alerts wait, but the
-        // alerts about the platform itself are exactly what the owner needs to hear then —
-        // an earlier version skipped the whole pass, so a stalled first sync reported its
-        // own silence as "the first full synchronisation is still running".
-        $waiting = $this->shouldWaitForTheFirstSync();
-
-        if ($waiting) {
-            $onlyTypes = $onlyTypes === null
-                ? self::PLATFORM_HEALTH_TYPES
-                : array_values(array_intersect($onlyTypes, self::PLATFORM_HEALTH_TYPES));
-        }
+        // Not a return, and not a question about the whole installation. An earlier version skipped the
+        // pass, so a stalled first sync reported its own silence as "still running". The next one let
+        // one unfinished account silence every other.
+        $waits = WaitingAlerts::now();
 
         $this->rules->preload();
 
@@ -118,9 +98,10 @@ final class NotificationEngine
                     since: $watermark,
                     now: $startedAt,
                     isFirstRun: $watermark === null,
+                    stillArriving: $waits->companiesFor($type),
                 );
 
-                $outcome = $this->runDetector($detector, $window, $dryRun);
+                $outcome = $this->runDetector($detector, $window, $waits, $dryRun);
 
                 // One class can answer for several types, and the second must not overwrite what
                 // the first found.
@@ -143,7 +124,7 @@ final class NotificationEngine
         return [
             'since' => array_map(static fn (?CarbonImmutable $at): ?string => $at?->toIso8601String(), $watermarks),
             'started_at' => $startedAt->toIso8601String(),
-            'waiting_for_initial_sync' => $waiting,
+            'waiting_for_initial_sync' => $waits->any(),
             'detectors' => $perDetector,
             'outcomes' => $this->dispatcher->outcomes(),
             'dry_run' => $dryRun,
@@ -151,25 +132,40 @@ final class NotificationEngine
     }
 
     /**
-     * @return array{candidates: int, truncated?: bool, error?: string}
+     * @return array{candidates: int, held: int, truncated?: bool, error?: string}
      */
-    private function runDetector(Detector $detector, DetectionWindow $window, bool $dryRun): array
+    private function runDetector(Detector $detector, DetectionWindow $window, WaitingAlerts $waits, bool $dryRun): array
     {
         $candidates = 0;
+        $held = 0;
+
+        // Nobody has looked at these before, although others of the same type were looked at long ago.
+        $new = $window->since === null || ! isset(NotificationTypes::READ_FROM_ODOO[$detector->type()])
+            ? []
+            : FirstReading::companiesArrivedSince($window->since);
 
         try {
             foreach ($detector->detect($window) as $candidate) {
+                if ($waits->hold($candidate)) {
+                    $held++;
+
+                    continue;
+                }
+
                 $candidates++;
 
                 if (! $dryRun) {
-                    $this->dispatcher->dispatch($candidate, $window);
+                    $this->dispatcher->dispatch(
+                        $candidate,
+                        array_intersect($candidate->companies(), $new) === [] ? $window : $window->asFirstRun(),
+                    );
                 }
             }
 
             if ($detector instanceof ReportsTruncation && $detector->truncated()) {
                 // The window held more than the detector would read. Visible here rather
                 // than only in the log, because what was dropped is never offered again.
-                return ['candidates' => $candidates, 'truncated' => true];
+                return ['candidates' => $candidates, 'held' => $held, 'truncated' => true];
             }
         } catch (Throwable $e) {
             Log::error('notifications.detector_failed', [
@@ -178,40 +174,10 @@ final class NotificationEngine
                 'error' => Redactor::string($e->getMessage()),
             ]);
 
-            return ['candidates' => $candidates, 'error' => Redactor::string($e->getMessage())];
+            return ['candidates' => $candidates, 'held' => $held, 'error' => Redactor::string($e->getMessage())];
         }
 
-        return ['candidates' => $candidates];
-    }
-
-    /**
-     * While the first full read of Odoo is still running, the mirror is a half-filled table:
-     * orders arrive without their invoices, stock without its thresholds. Alerting from it
-     * would bury the owner in thousands of notifications about history, and some of them
-     * would be wrong. So the business alerts wait — the ones in PLATFORM_HEALTH_TYPES do not.
-     *
-     * The question is asked of the *connection*, which latches the answer once its first read
-     * finishes. It used to be asked of the checkpoints: "does any step have
-     * `backfill_complete = false`?" Every checkpoint is created false, so adding one model to
-     * the sync registry a year after go-live answered yes at the next incremental tick and
-     * silenced all twelve types — and nothing ever set the column true, because the scheduler
-     * only runs `incremental` and `reconcile` while only `initial` and `backfill` flip it.
-     * A deployment driven by the scheduler alone therefore raised no alert, ever.
-     */
-    private function shouldWaitForTheFirstSync(): bool
-    {
-        if (! config('premier.notifications.suppress_during_initial_sync', true)) {
-            return false;
-        }
-
-        return OdooConnection::query()
-            ->where('is_active', true)
-            ->whereNull('initial_sync_completed_at')
-            // A connection with no checkpoints at all has not started rather than stalled —
-            // a demo or fixture install, where the mirror was filled by other means. Waiting
-            // for a first read that nothing is performing would be waiting forever.
-            ->whereHas('checkpoints', fn ($q) => $q->where('backfill_complete', false))
-            ->exists();
+        return ['candidates' => $candidates, 'held' => $held];
     }
 
     /**

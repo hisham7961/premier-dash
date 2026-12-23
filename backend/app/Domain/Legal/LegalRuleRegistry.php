@@ -6,6 +6,8 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Derived\StateInTheBooks;
+use App\Domain\Legal\Monitoring\TextComparisons;
 use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -40,8 +42,8 @@ use Illuminate\Support\Facades\DB;
  * §29 lists `legal.rule_version.activate` as an approved operation and §7 gives it a qualified
  * reviewer. `activate()` consumes an approval bound to the expression digest and the outcome, so a
  * rule edited between the request and the activation no longer matches the approval. Four database
- * guards sit under that: an active row must name an approval, must cite an accepted text, must have a
- * case it can be held to, and must not be `ai_proposed`.
+ * guards sit under that: an active row must name an approval, must rest on accepted texts that somebody
+ * compared with the original, must have a case it can be held to, and must not be `ai_proposed`.
  *
  * ## What a model may do here
  *
@@ -291,6 +293,14 @@ final class LegalRuleRegistry
             foreach ($unread as $name) {
                 $problems[] = 'declared_but_never_read:'.$name;
             }
+
+            // Only the database knows which states there are. One it does not have, or a place no
+            // address states, would leave the figure unknown for good.
+            foreach ($declared as $name => $input) {
+                if (isset($input['state']) && StateInTheBooks::of((string) $input['state']) === null) {
+                    $problems[] = 'not_a_state_on_the_register:'.$name;
+                }
+            }
         }
 
         $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
@@ -511,7 +521,7 @@ final class LegalRuleRegistry
      *
      * @return array{0: ?LegalRuleVersion, 1: list<string>}
      */
-    public function markVersion(LegalRuleVersion $version, string $status, User $by): array
+    public function markVersion(LegalRuleVersion $version, string $status, User $by, ?string $note = null): array
     {
         $reachable = [
             LegalRuleVersion::RESEARCHED,
@@ -538,6 +548,7 @@ final class LegalRuleRegistry
 
         $version->forceFill([
             'status' => $status,
+            'status_note' => $note,
             'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
                 ? $by->id
                 : $version->reviewed_by,
@@ -753,6 +764,10 @@ final class LegalRuleRegistry
             if (! $citable) {
                 $problems[] = 'cites_no_accepted_text';
             }
+
+            // Accepted is not the same as compared with what was published. Both are asked, of every
+            // accepted text it quotes, and the database asks the same on the way in.
+            $problems = [...$problems, ...TextComparisons::problemsBehind($version)];
         }
 
         return $problems;

@@ -26,6 +26,9 @@ final class ScenarioInput
     /** A share above nought and up to a hundred. */
     public const PERCENT = 'percent';
 
+    /** What one unit of a currency comes to in another. Never nought. */
+    public const RATE = 'rate';
+
     public const CURRENCY = 'currency';
 
     public const INTEGER = 'integer';
@@ -73,7 +76,21 @@ final class ScenarioInput
         ];
 
         return [
-            'supposed_turnover' => $label('Supposed turnover', 'الإيراد المفترَض', 'For the whole period the limit is measured over.', 'عن كامل المدة التي يُقاس عليها الحدّ.'),
+            'supposed_turnover' => $label('Supposed turnover', 'الإيراد المفترَض', 'For the whole period the limit is measured over, and taken as a year where a profit is worked out from it.', 'عن كامل المدة التي يُقاس عليها الحدّ، ويُؤخذ على أنه لسنة حيث يُحتسب منه ربح.'),
+            'added_sales' => $label('Sales it would add in a year', 'المبيعات التي يضيفها في سنة', 'Without tax. Write 0 if it would add none.', 'من دون ضريبة. اكتب 0 إن لم يُضف شيئاً.'),
+            'running_costs' => $label('What running it costs in a year', 'تكلفة تشغيله في سنة', 'Goods, rent, pay and everything else, without tax and without the official fees asked for here. Without it no profit is worked out.', 'البضاعة والإيجار والأجور وكل ما عداها، من دون الضريبة ومن دون الرسوم الرسمية المطلوبة هنا. وبدونها لا يُحتسب ربح.'),
+            'other_costs' => $label('Other costs that come with it', 'تكاليف أخرى تأتي معه', 'Everything that is not worked out here, for a year where it goes on. Where it is not stated, the profit is given without it and says so.', 'كل ما لا يُحتسب هنا، لسنة حيث يستمر. وحيث لا يُذكر يُعطى الربح من دونه ويُذكر ذلك.'),
+            'formation_cost' => $label('Cost of forming it', 'تكلفة التأسيس', 'If you have a price for it. Without one the researched cost is used, where there is one.', 'إن كان لديك سعر لها. وبدونه تُستعمل التكلفة المبحوثة، حيث توجد.'),
+            'yearly_fees' => $label('Licence renewal and other official fees in a year', 'تجديد الرخصة والرسوم الرسمية الأخرى في سنة', 'If you know them. Without them the researched cost is used, where there is one.', 'إن كنت تعرفها. وبدونها تُستعمل التكلفة المبحوثة، حيث توجد.'),
+            'licence_fee' => $label('Cost of the licence', 'تكلفة الرخصة', 'What is paid once to add the activity. Write 0 if nothing is paid.', 'ما يُدفع مرة واحدة لإضافة النشاط. اكتب 0 إن لم يُدفع شيء.'),
+            'licence_renewal' => $label('Renewing the licence each year', 'تجديد الرخصة كل سنة', 'What the activity adds to the yearly renewal. Write 0 if it adds nothing.', 'ما يضيفه النشاط إلى التجديد السنوي. اكتب 0 إن لم يُضف شيئاً.'),
+            'entry_cost_by_jurisdiction' => $label('Cost of entering', 'تكلفة الدخول', 'What is paid once to begin there: registering, a representative, a licence. Write 0 if nothing is paid.', 'ما يُدفع مرة واحدة للبدء هناك: التسجيل أو وكيل أو رخصة. اكتب 0 إن لم يُدفع شيء.'),
+            'costs_by_jurisdiction' => $label('Costs of selling there in a year', 'تكاليف البيع هناك في سنة', 'Goods, delivery and everything else that comes with these sales, without tax.', 'البضاعة والتوصيل وكل ما يأتي مع هذه المبيعات، من دون ضريبة.'),
+            'resale_value' => $label('What the goods would be sold for', 'ثمن بيع البضاعة', 'All of them, without tax.', 'كلها، من دون ضريبة.'),
+            'import_tax_is_recovered' => $label('The tax on importing is recovered', 'ضريبة الاستيراد تُسترد', 'If it is, it is no cost. Where this is not said, the profit is shown with it and without it.', 'إن كانت تُسترد فليست تكلفة. وحيث لا يُذكر ذلك يُعرض الربح معها ومن دونها.'),
+            'recipient_is_in_the_group' => $label('The shareholder is a company of the group', 'المساهم شركة من المجموعة', 'Then only what is withheld leaves the companies seen together.', 'عندها لا يخرج من الشركات المعروضة معاً إلا ما يُستقطع.'),
+            'exchange_rate' => $label('Exchange rate', 'سعر الصرف', 'What one unit of the currency above comes to in the currency of the books. Only where the two differ. Without it the rate kept in Odoo is used where there is one, and shown with its day.', 'كم تساوي وحدة واحدة من العملة أعلاه بعملة الدفاتر. فقط حيث تختلف العملتان. وبدونه يُستعمل السعر المحفوظ في أودو حيث يوجد، ويُعرض مع تاريخه.'),
+            'rate_between_the_two' => $label('Exchange rate between the two companies', 'سعر الصرف بين الشركتين', 'What one unit of the currency of the company sales move from comes to in the currency of the other. Only where the two differ. Without it the rate kept in Odoo is used where there is one, and shown with its day.', 'كم تساوي وحدة واحدة من عملة الشركة التي تنتقل منها المبيعات بعملة الأخرى. فقط حيث تختلف العملتان. وبدونه يُستعمل السعر المحفوظ في أودو حيث يوجد، ويُعرض مع تاريخه.'),
             'supposed_monthly_turnover' => $label('Supposed sales a month', 'المبيعات المفترَضة شهرياً', 'From the date above onwards. It places the month a limit would be passed.', 'ابتداءً من التاريخ أعلاه. وبه يُحدَّد الشهر الذي يُتجاوَز فيه الحدّ.'),
             'currency' => $label('Currency', 'العملة'),
             'distribution_amount' => $label('Amount to distribute', 'المبلغ المراد توزيعه'),
@@ -99,7 +116,10 @@ final class ScenarioInput
             'to_form' => $label('Legal form considered', 'الشكل القانوني قيد الدراسة'),
             'joins_a_tax_group' => $label('It would join a tax group', 'ينضمّ إلى مجموعة ضريبية'),
             'adds_a_holding_company' => $label('A holding company would own it', 'تملكه شركة قابضة'),
-            'expected_on' => $label('When it would happen', 'متى يحدث', 'Places the costs on the cash flow. Without it they have no date.', 'يضع التكاليف على التدفق النقدي. وبدونه لا تاريخ لها.'),
+            'salaries_paid_from' => $label('First day salaries are paid', 'أول يوم تُدفع فيه الرواتب', 'A twelfth of a year of pay is counted on the cash flow every month from this day. Without it the pay is listed there and not counted.', 'يُحتسب على التدفق النقدي جزء من اثني عشر من رواتب السنة كل شهر من هذا اليوم. وبدونه تُذكر الرواتب هناك ولا تُحتسب.'),
+            'contributions_paid_from' => $label('First day the employer pays contributions', 'أول يوم يدفع فيه صاحب العمل الاشتراكات', 'A twelfth of a year of them is counted on the cash flow every month from this day. Without it they are listed there and not counted.', 'يُحتسب على التدفق النقدي جزء من اثني عشر من اشتراكات السنة كل شهر من هذا اليوم. وبدونه تُذكر هناك ولا تُحتسب.'),
+            'yearly_costs_from' => $label('First day the yearly fees are paid', 'أول يوم تُدفع فيه الرسوم السنوية', 'They are counted on the cash flow on this day of every year. Without it they are listed there and not counted.', 'تُحتسب على التدفق النقدي في هذا اليوم من كل سنة. وبدونه تُذكر هناك ولا تُحتسب.'),
+            'expected_on' => $label('When it would happen', 'متى يحدث', 'Places what is paid at that time on the cash flow. Without it that has no date.', 'يضع ما يُدفع حينها على التدفق النقدي. وبدونه لا تاريخ له.'),
         ];
     }
 
@@ -121,6 +141,7 @@ final class ScenarioInput
                 )],
             self::DECIMAL => self::decimal($name, $raw),
             self::PERCENT => self::percent($name, $raw),
+            self::RATE => self::rate($name, $raw),
             self::INTEGER => self::integer($name, $raw),
             self::BOOLEAN => is_bool($raw)
                 ? [$raw, null]
@@ -179,6 +200,16 @@ final class ScenarioInput
         return $decimal->isZero() || $decimal->isGreaterThan(100)
             ? [null, self::wrong('an_input_is_not_a_share', $name, 'has to be more than 0 and no more than 100', 'يجب أن تكون أكبر من 0 ولا تزيد على 100')]
             : [$value, null];
+    }
+
+    /** @return array{0: string|null, 1: array{code: string, en: string, ar: string}|null} */
+    private static function rate(string $name, mixed $raw): array
+    {
+        [$value, $problem] = self::decimal($name, $raw);
+
+        return $value !== null && BigDecimal::of($value)->isZero()
+            ? [null, self::wrong('an_input_is_not_a_rate', $name, 'has to be more than 0', 'يجب أن تكون أكبر من 0')]
+            : [$value, $problem];
     }
 
     /** @return array{0: int|null, 1: array{code: string, en: string, ar: string}|null} */

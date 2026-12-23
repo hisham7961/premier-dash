@@ -5,7 +5,8 @@
 library;
 
 import '../core/api_client.dart';
-import '../models/papers.dart' show Json, rowsOf;
+import '../models/papers.dart' show Json, fieldsOf, rowsOf;
+import 'file_source.dart';
 
 class CompanyRepository {
   const CompanyRepository(this._api, this.entityId);
@@ -91,6 +92,82 @@ class CompanyRepository {
       _data(_api.patch('$_company/onboarding', body: {'step': part, 'state': state, 'note': note}));
 
   Future<Json> finishEntering() => _data(_api.post('$_company/onboarding/finish'));
+
+  // ─── What comes in from a file ───
+
+  Future<Json> _upload(String path, ChosenFile file, [Json said = const {}]) => _data(
+    _api.upload(
+      path,
+      field: 'file',
+      filePath: file.path,
+      filename: file.name,
+      fields: fieldsOf(said),
+    ),
+  );
+
+  /// Where a file goes, by what it holds: `facts`, `evidence` or `duties`.
+  String _fileOf(String holds) =>
+      '$_company/${holds == 'duties' ? 'obligations' : holds}/from-file';
+
+  /// The columns such a file has, and what may stand in them.
+  Future<Json> fileNeeds(String holds) => _data(_api.get(_fileOf(holds)));
+
+  /// Every row of the file, as the record it would become or with what is wrong with it. Nothing of
+  /// it is kept. [columns] is what was said of those whose heading does not tell what they are, by
+  /// the letter above each.
+  Future<Json> lookAtFile(
+    String holds,
+    ChosenFile file, [
+    Map<String, String> columns = const {},
+  ]) => _upload('${_fileOf(holds)}/look', file, _byLetter(columns));
+
+  /// Takes in the file that was looked at, read as it was then. The digest says that it is still the
+  /// same one.
+  Future<Json> takeFile(
+    String holds,
+    ChosenFile file,
+    String digest, [
+    Map<String, String> columns = const {},
+  ]) => _upload(_fileOf(holds), file, {'file_sha256': digest, ..._byLetter(columns)});
+
+  Json _byLetter(Map<String, String> columns) => {
+    for (final MapEntry(key: letter, value: holds) in columns.entries) 'columns[$letter]': holds,
+  };
+
+  // ─── Its own books ───
+
+  /// The files of books that were read for it, and where its record says they are kept.
+  Future<Json> books() => _api.get('$_company/books');
+
+  /// One file: what it adds up to, its first entries, and why a line of it could not be read.
+  Future<Json> book(int id) => _data(_api.get('$_company/books/$id'));
+
+  /// Reads a file and says what is in it. Nothing of it counts until it is accepted.
+  Future<Json> readBooks(ChosenFile file, Json said) => _upload('$_company/books', file, said);
+
+  Future<Json> acceptBooks(int id) => _data(_api.post('$_company/books/$id/accept'));
+
+  /// Puts away a file nobody accepted, or takes one back that was.
+  Future<Json> closeBooks(int id, {String? reason}) =>
+      _data(_api.post('$_company/books/$id/close', body: {'reason': ?reason}));
+
+  /// One year of its own books, month by month, and the accounts anything was booked to.
+  Future<Json> bookMonths({int? year}) =>
+      _api.get('$_company/books/months', query: {'year': ?year});
+
+  /// What was booked in one month, written `2026-03`: entries somebody typed, and lines from files.
+  Future<Json> bookedIn(String month) =>
+      _data(_api.get('$_company/books/entries', query: {'month': month}));
+
+  /// Books one entry. It counts at once, and only [reverseEntry] undoes it.
+  Future<Json> bookEntry(Json said) => _data(_api.post('$_company/books/entries', body: said));
+
+  Future<Json> reverseEntry(int id, Json said) =>
+      _data(_api.post('$_company/books/entries/$id/reverse', body: said));
+
+  /// Says that nothing was booked in some months, so that they are nought and no longer unknown.
+  Future<Json> nothingBooked(Json said) =>
+      _data(_api.post('$_company/books/quiet-months', body: said));
 
   // ─── What is written ───
 

@@ -14,6 +14,7 @@ use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -376,7 +377,7 @@ final class CountryPackRegistry
      *
      * @return array{0: ?CountryPackVersion, 1: list<string>}
      */
-    public function markVersion(CountryPackVersion $version, string $status, User $by): array
+    public function markVersion(CountryPackVersion $version, string $status, User $by, ?string $note = null): array
     {
         $reachable = [
             CountryPackVersion::RESEARCHED,
@@ -405,6 +406,7 @@ final class CountryPackRegistry
 
         $version->forceFill([
             'status' => $status,
+            'status_note' => $note,
             'reviewed_by' => in_array($status, [CountryPackVersion::VERIFIED, CountryPackVersion::REVIEWED], true)
                 ? $by->id
                 : $version->reviewed_by,
@@ -550,6 +552,14 @@ final class CountryPackRegistry
             // A published pack with no rules reads as "this topic is covered" and answers nothing.
             // §4's "No coverage means unknown" is defeated as much by an empty pack as by a missing one.
             return ($version->pack?->isSynthetic() ?? false) ? $problems : [...$problems, 'carries_no_rules'];
+        }
+
+        // A rule that was put in force before its texts had to be compared would come to decide here
+        // for the first time. The text can still be compared, and that is what is asked for.
+        if (! ($version->pack?->isSynthetic() ?? false) && $version->ruleVersions()->where('status', LegalRuleVersion::ACTIVE)
+            ->whereHas('sourceVersions', static fn ($text) => $text->whereIn('legal_source_versions.status', LegalSourceVersion::CITABLE)->notVerified())
+            ->exists()) {
+            $problems[] = 'carries_a_rule_on_a_text_nobody_compared';
         }
 
         // Last, because it is the last thing done: a version nobody tried out, tried out in another

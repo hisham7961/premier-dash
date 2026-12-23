@@ -20,6 +20,9 @@ final class NotificationTypes
 
     public const EXECUTIVE_BRIEF = 'executive_brief';
 
+    /** A file somebody asked to have made for them, day after day, is there. */
+    public const SCHEDULED_REPORT = 'scheduled_report';
+
     public const LARGE_ORDER = 'large_order';
 
     public const LARGE_PAYMENT = 'large_payment';
@@ -72,6 +75,12 @@ final class NotificationTypes
     /** An adviser from outside asked the business for something, or has an answer waiting. */
     public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
 
+    /** Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. */
+    public const LEGAL_WORK_GIVEN = 'legal_work_given';
+
+    /** A product seriously harmed somebody, or product is being taken back from the market. */
+    public const LEGAL_PRODUCT_CASE = 'legal_product_case';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -86,6 +95,31 @@ final class NotificationTypes
 
     /** Somebody is being let back into their account: opened, used, over. */
     public const ACCOUNT_RECOVERY = 'account_recovery';
+
+    /**
+     * The alerts that are worked out of what came from Odoo, and the datasets each one is read from.
+     *
+     * They wait while the books of the companies they are about are being read for the first time. One
+     * whose dataset Odoo never gave goes on waiting for that dataset alone. Those without a dataset are
+     * worked out of the figures, and each figure says by itself what was never read.
+     *
+     * Every other alert rests on what people recorded, on the law or on this platform, or looks at the
+     * books and says what it could not look at. None of those waits.
+     *
+     * @var array<string, list<string>>
+     */
+    public const READ_FROM_ODOO = [
+        self::LARGE_ORDER => ['sales_orders'],
+        self::LARGE_PAYMENT => ['payments'],
+        self::OVERDUE_INVOICE => ['invoices'],
+        self::LOW_STOCK => ['products', 'locations', 'quants'],
+        self::EXPIRING_STOCK => ['products', 'locations', 'lots', 'quants'],
+        self::TARGET_REACHED => [],
+        self::TARGET_AT_RISK => [],
+        self::BUDGET_OVERSPENT => [],
+        self::DAILY_SUMMARY => [],
+        self::EXECUTIVE_BRIEF => [],
+    ];
 
     /**
      * `escalates_to` is the permission a person needs to be told the second time, when nobody
@@ -128,6 +162,17 @@ final class NotificationTypes
                 'description_ar' => 'ما وجده مركز الرؤى، مرة كل صباح. وكل فحص يلتزم بصلاحياتك وشركاتك.',
                 'push_body' => 'Your executive brief is ready.',
                 'push_body_ar' => 'موجزك التنفيذي جاهز.',
+            ],
+            self::SCHEDULED_REPORT => [
+                'name' => 'Scheduled report ready',
+                'name_ar' => 'التقرير المجدول جاهز',
+                'permission' => Permissions::REPORTS_EXPORT,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'A report you scheduled has been made. It goes to you alone.',
+                'description_ar' => 'أُعد تقرير وضعت له جدولة. يصل إليك وحدك.',
+                'push_body' => 'A report you scheduled is ready.',
+                'push_body_ar' => 'تقرير وضعت له جدولة جاهز.',
             ],
             self::LARGE_ORDER => [
                 'name' => 'Large order confirmed',
@@ -392,6 +437,39 @@ final class NotificationTypes
                 'description_ar' => 'طلب منك مستشار خارجي شيئاً ناقصاً أو عملاً يُنجز، أو وصل الرد على ما طلبته أنت بصفتك مستشاراً.',
                 'push_body' => 'A request between the business and an adviser needs a look.',
                 'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_WORK_GIVEN => [
+                'name' => 'Work given to you',
+                'name_ar' => 'عمل أُسند إليك',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'You were given a duty, a task, a risk or a case, or were asked to step in on a duty.',
+                'description_ar' => 'أُسند إليك التزام أو مهمة أو مخاطرة أو قضية، أو طُلب منك التدخل في التزام.',
+
+                // True of the person it was given to and, when they do not answer, of those who give it out.
+                'push_body' => 'Work was given out and waits to be taken on.',
+                'push_body_ar' => 'أُسند عمل وينتظر من يتولاه.',
+                // Not said to be about one legal entity: work on a company's books or on an official text is about none.
+                'escalates_to' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            ],
+            self::LEGAL_PRODUCT_CASE => [
+                'name' => 'Serious harm or a recall',
+                'name_ar' => 'ضرر خطير أو استرداد منتج',
+                // Whoever answers for the duties of the company, because a law can give days from it.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                // Some laws count it in hours.
+                'urgent' => true,
+                'thresholds' => [],
+                'description' => 'A report that a product seriously harmed somebody was recorded, or a recall was opened. It is sent at once, at any hour.',
+                'description_ar' => 'سُجّل بلاغ بأن منتجًا ألحق بأحد ضررًا خطيرًا، أو فُتحت حالة استرداد. يُرسل فورًا وفي أي ساعة.',
+
+                // Which product, how serious and who was hurt are read on the page.
+                'push_body' => 'Something about a product needs you now.',
+                'push_body_ar' => 'أمر يتعلق بأحد المنتجات يحتاج إليك الآن.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'about' => 'legal_entity',
             ],
             self::LEGAL_WORK_HEALTH => [

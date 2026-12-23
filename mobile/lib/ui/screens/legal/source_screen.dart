@@ -5,9 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/legal_choices.dart';
+import '../../../data/places_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
@@ -209,7 +211,18 @@ class _Source {
           LabelledDay(_w('from'), from)
         else
           ProseText(daysCovered(strings, from, text['effective_to']), style: _text.bodyMedium),
-        _quiet(saidOf(strings, said['verification_state']) ?? ''),
+        if (text['published_on'] case final String day) LabelledDay(_w('publishedOn'), day),
+        _quiet(howChecked(strings, text)),
+        if (mapOrNull(text['comparison']) case final comparison?) ...[
+          if (comparison['note'] case final String differs)
+            Text(isolated(differs), style: _text.bodyMedium),
+          if (comparison['compared_with_url'] case final String url)
+            // An address is held to be copied, and runs from left to right in either language.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: SelectableText(url, style: _text.bodySmall),
+            ),
+        ],
         if (text['original_text'] == null)
           if (text['evidence_reference'] case final String where)
             Text(isolated(where), style: _text.bodySmall),
@@ -226,7 +239,8 @@ class _Source {
   }
 
   List<RecordAct> _actsOn(Json text, String label) {
-    final words = text['original_text'] ?? text['interpretation'];
+    final words = text['original_text'];
+    final beside = besideTheWords(strings, text);
     final name = {'name': named(label)};
 
     RecordAct decide(
@@ -260,6 +274,13 @@ class _Source {
     final note = FormAsk.words('note', _w('note'), lines: 3);
 
     return [
+      // A text that was refused or taken back is used for nothing, so nobody has to compare it.
+      if (desk.keepsSources && !const {'rejected', 'withdrawn'}.contains(text['status']))
+        RecordAct.asking(
+          _w('compare'),
+          () => _compareSheet(text, name),
+          quiet: text['is_verified'] == true,
+        ),
       if (desk.decidesOnTexts)
         ...switch (text['status']) {
           'draft' || 'pending_review' => [
@@ -293,15 +314,17 @@ class _Source {
           ],
           _ => const [],
         },
-      if (words is String)
+      if (words is String || beside.isNotEmpty)
         RecordAct(_w('read'), () async {
           await openPage<void>(
             context,
             TextScreen(
               title: label,
+              parts: beside,
               load: () async => {
                 'words': words,
-                if (text['original_text'] == null) 'note': _w('interpretationHint'),
+                if (text['confidence'] case final sure?)
+                  'note': _w('readBySoSure', {'sure': isolated('${sureness(sure)}%')}),
               },
             ),
           );
@@ -311,10 +334,33 @@ class _Source {
     ];
   }
 
+  /// How a text came out beside the original. It puts nothing in force, and no rule enters into
+  /// force before somebody has said it.
+  FormSheet _compareSheet(Json text, Map<String, String> name) {
+    List<FormAsk> asks(Json answers) =>
+        comparisonAsks(strings, answers, authoritative: source['is_authoritative'] == true);
+
+    return FormSheet(
+      title: _w('compareOf', name),
+      body: _w('compareBody'),
+      action: _w('keepComparison'),
+      asks: asks,
+      send: (answers) => desk.law
+          .compare(
+            id,
+            idOf(text['id']),
+            filledIn([for (final ask in asks(answers)) ask.name], answers),
+          )
+          .then((_) => _w('comparisonKept')),
+    );
+  }
+
   FormSheet _recordSheet(List<Json> texts) {
-    final asks = textAsks(
+    List<FormAsk> asks(Json answers) => textAsks(
       strings,
+      answers,
       mayCopy: source['text_is_permitted'] == true,
+      authoritative: source['is_authoritative'] == true,
       states: meta['verification_states'],
       kinds: meta['version_kinds'],
       earlier: [
@@ -330,9 +376,9 @@ class _Source {
         'change_kind': firstCode(meta['version_kinds']),
         'verification_state': firstCode(meta['verification_states']),
       },
-      asks: (_) => asks,
+      asks: asks,
       send: (answers) =>
-          desk.law.recordText(id, textBody(asks, answers)).then((_) => _w('recorded')),
+          desk.law.recordText(id, textBody(asks(answers), answers)).then((_) => _w('recorded')),
     );
   }
 
@@ -492,32 +538,32 @@ class _Source {
     );
   }
 
-  /// The places a source can speak for are asked for only when somebody opens the form.
-  Widget _correctSheet() => LoadedSheet<List<Json>>(
-    load: () async => [
-      for (final row in rowsOf((await desk.law.places())['data'])) mapOf(row['jurisdiction']),
-    ],
-    builder: (context, places) {
-      final asks = sourceAsks(strings, mapOf(meta['worded']), places);
+  /// The places a source can speak for, and their authorities, are asked for only when somebody
+  /// opens the form.
+  Widget _correctSheet() => LoadedSheet<(Json, List<Json>)>(
+    load: () => (desk.law.places(), PlacesRepository(desk.auth.api).authorities()).wait,
+    builder: (context, known) {
+      final places = [for (final row in rowsOf(known.$1['data'])) mapOf(row['jurisdiction'])];
+      List<FormAsk> asks(Json answers) =>
+          sourceAsks(strings, mapOf(meta['worded']), places, known.$2, answers);
       final held = {
         ...source,
-        'jurisdiction_id': switch (mapOf(source['jurisdiction'])['id']) {
-          null => null,
-          final place => '$place',
-        },
+        'jurisdiction_id': mapOf(source['jurisdiction'])['id']?.toString(),
+        'authority_id': mapOf(source['authority'])['id']?.toString(),
       };
 
       return FormSheet(
         title: _w('correctOf', {'name': named(name)}),
         action: strings('app.save'),
         held: held,
-        asks: (_) => asks,
+        asks: asks,
+        settle: settleSource,
         // A new address is a new place to read, so the permission to read the old one is gone, and
         // the server says so.
         send: (answers) async =>
             await desk.law.correct(
               id,
-              sourceBody(filledIn([for (final ask in asks) ask.name], answers, held), places),
+              sourceBody(filledIn(asks(answers).map((ask) => ask.name), answers, held), places),
             ) ??
             strings('app.saved'),
       );

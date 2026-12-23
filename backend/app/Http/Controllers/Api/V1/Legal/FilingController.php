@@ -8,12 +8,14 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingAuthorities;
+use App\Domain\Legal\Filings\FilingCounts;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingRegister;
 use App\Domain\Legal\Filings\SubmissionGate;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\FilingPresenter;
+use App\Http\Support\ListAcross;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -42,8 +44,23 @@ class FilingController extends Controller
         private readonly ReadableBooks $books,
     ) {}
 
-    /** The register, the next one to hand in first. The original and every amendment of it have a row each. */
-    public function index(Request $request): JsonResponse
+    /**
+     * The register, the next one to hand in first. The original and every amendment of it have a row each.
+     *
+     * Asked of all the reader's companies in `entities`, how many there are and whose books are left out
+     * is told company by company.
+     */
+    public function index(Request $request, ListAcross $lists): JsonResponse
+    {
+        if (! $request->filled('entities')) {
+            return $this->listing($request);
+        }
+
+        return $lists->over($request, fn (array $companies, int $off): JsonResponse => $this->listing($request, $companies, $off));
+    }
+
+    /** @param  list<LegalEntity>|null  $several  where several companies were asked about by name */
+    private function listing(Request $request, ?array $several = null, int $off = 0): JsonResponse
     {
         $asked = $request->validate([
             'legal_entity_id' => ['sometimes', 'integer'],
@@ -64,6 +81,7 @@ class FilingController extends Controller
         $rows = (clone $register)
             ->when($asked['status'] ?? null, static fn ($query, $status) => $query->where('status', '=', $status))
             ->paginate((int) ($asked['per_page'] ?? 50));
+        $each = $several === null ? [] : $this->countedForEach($several, $asked['jurisdiction_id'] ?? null);
         $next = $register->whereNotIn('status', LegalFiling::FILED)->first();
 
         return response()->json([
@@ -79,11 +97,31 @@ class FilingController extends Controller
                 ),
                 // Whatever stage the list is narrowed to.
                 'next' => $next === null ? null : FilingPresenter::summary($next),
-                ...$this->booksLeftOut(isset($asked['legal_entity_id']) ? LegalEntity::query()->find((int) $asked['legal_entity_id']) : null),
+                ...($several === null
+                    ? $this->booksLeftOut(isset($asked['legal_entity_id']) ? LegalEntity::query()->find((int) $asked['legal_entity_id']) : null)
+                    : ListAcross::about(ListAcross::counting($several, $each), $off)),
                 'sending_is_open' => SubmissionGate::isOpen(),
                 'disclaimer' => FilingReadiness::disclaimer(),
             ],
         ]);
+    }
+
+    /**
+     * How many filings each company has, how many are still to be handed in, and which of its books are
+     * not in the answer.
+     *
+     * @param  list<LegalEntity>  $companies
+     * @return array<int, array<string, mixed>>
+     */
+    private function countedForEach(array $companies, int|string|null $place): array
+    {
+        $each = FilingCounts::ofEach(ListAcross::numbers($companies), $place === null ? null : (int) $place);
+
+        foreach ($companies as $company) {
+            $each[(int) $company->id] += $this->booksLeftOut($company);
+        }
+
+        return $each;
     }
 
     /** What a filing of this entity may be opened for, with whom, on which form and for which books. */
@@ -135,7 +173,7 @@ class FilingController extends Controller
                     'forms' => ($forms->get($authority->id) ?? collect())
                         ->filter(static fn (LegalFormDefinition $form): bool => $obligation->period_end === null || $form->isFor($obligation->period_end->toDateString()))
                         ->map(static fn (LegalFormDefinition $form): array => [
-                            'id' => (int) $form->id, 'code' => $form->code, 'version' => $form->version,
+                            'id' => (int) $form->id, 'code' => $form->code, 'version' => $form->version, 'test_only' => $form->isInvented(),
                             'title' => $form->title, 'title_ar' => $form->title_ar,
                             'effective_from' => $form->effective_from->toDateString(),
                             'effective_to' => $form->effective_to?->toDateString(),

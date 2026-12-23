@@ -252,7 +252,7 @@ final class ExecutionHistoryTest extends TestCase
         self::assertNull($withheld['answered_by']);
     }
 
-    /** Read from the classifier's source, so a seventh reason cannot reach an Arabic reader in English. */
+    /** Read from the classifier's source, so a ninth reason cannot reach an Arabic reader in English. */
     #[Test]
     public function every_reason_the_classifier_can_give_has_its_arabic(): void
     {
@@ -266,7 +266,7 @@ final class ExecutionHistoryTest extends TestCase
             static fn (string $reason): bool => str_contains($reason, ' '),
         )));
 
-        self::assertCount(6, $given);
+        self::assertCount(8, $given);
         self::assertEqualsCanonicalizing(array_keys(TaskClass::REASONS_AR), $given);
     }
 

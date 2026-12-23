@@ -115,18 +115,28 @@ final class LedgerBalances
      * The currencies this company's posted lines are kept in. More than one means its books were
      * restated at some point, and no single column of figures describes them.
      *
+     * Looked up one after the other in the index that has them in order. Asking for them with
+     * `distinct` reads every line there is, to find one currency nearly every time.
+     *
      * @return list<string>
      */
     public function currencies(int $companyId, string $to): array
     {
-        return self::posted($companyId)
-            ->where('l.date', '<=', $to)
-            ->distinct()
-            ->orderBy('l.company_currency_code')
-            ->pluck('l.company_currency_code')
-            ->map(static fn (mixed $code): string => strtoupper((string) $code))
-            ->values()
-            ->all();
+        $posted = "from accounting_entry_lines as l where l.company_id = ? and l.move_state = 'posted' and l.removed_at is null";
+
+        $found = DB::select(
+            "with recursive kept (code) as (
+                select min(l.company_currency_code) {$posted}
+                union all
+                select (select min(l.company_currency_code) {$posted} and l.company_currency_code > kept.code) from kept where kept.code is not null
+            )
+            select code from kept
+            where code is not null and exists (select 1 {$posted} and l.company_currency_code = kept.code and l.date <= ?)
+            order by code",
+            [$companyId, $companyId, $companyId, $to],
+        );
+
+        return array_map(static fn (object $row): string => strtoupper((string) $row->code), $found);
     }
 
     /** Whether any posted line at all is held for this company. */

@@ -266,7 +266,7 @@ final class GenerateCoverageDoc extends Command
             '',
             'By what people do, one step after another, and by nothing the software does:',
             '',
-            '- a rule: '.$steps(['written', 'cited', 'dated', 'tested', 'reviewed', 'asked', 'approved', 'in_force', 'published']).';',
+            '- a rule: '.$steps(['written', 'cited', 'compared', 'dated', 'tested', 'reviewed', 'asked', 'approved', 'in_force', 'published']).';',
             '- a rule a model proposed: the same, and before anything else '.$steps(['claimed']).';',
             '- a pack: '.$steps(['written', 'filled', 'dated', 'tried_out', 'reviewed', 'asked', 'approved', 'put_out']).'.',
             '',

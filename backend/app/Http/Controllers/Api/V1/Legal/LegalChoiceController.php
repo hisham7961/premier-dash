@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Http\Controllers\Controller;
@@ -55,13 +56,17 @@ final class LegalChoiceController extends Controller
     }
 
     /**
-     * What every page of the center can be narrowed to: a country or a part of one, and an activity.
+     * What every page of the center can be narrowed to: a country or a part of one, an activity, and the
+     * legal form of a company.
      *
-     * Where the reader's own entities have something is marked, so that a menu can begin there.
+     * Where the reader's own entities have something is marked, so that a menu can begin there. A place
+     * that is switched off is left out unless they have something in it: that is still theirs to read.
+     * The forms are the ones their companies are recorded with, whichever company is looked at now.
      */
-    public function view(): JsonResponse
+    public function view(Request $request, LegalEntityContext $entities): JsonResponse
     {
-        $places = Jurisdiction::query()->where('is_active', true)->orderBy('name')->get(['id', 'parent_id', 'level', 'name', 'name_ar'])->keyBy('id');
+        $places = Jurisdiction::query()->orderBy('name')->get(['id', 'parent_id', 'level', 'name', 'name_ar'])->keyBy('id');
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $own = [];
 
         foreach ([LegalEntity::class, LegalObligation::class, LegalEntityRegistration::class, LegalEntityEstablishment::class] as $record) {
@@ -74,7 +79,7 @@ final class LegalChoiceController extends Controller
         }
 
         return response()->json(['data' => [
-            'places' => $places->map(static fn (Jurisdiction $place): array => [
+            'places' => $places->reject(static fn (Jurisdiction $place): bool => isset($switchedOff[(int) $place->id]) && ! isset($own[(int) $place->id]))->map(static fn (Jurisdiction $place): array => [
                 'id' => (int) $place->id,
                 'parent_id' => $place->parent_id === null ? null : (int) $place->parent_id,
                 'level' => $place->level,
@@ -85,6 +90,19 @@ final class LegalChoiceController extends Controller
             'activities' => array_values(array_map(static fn (BusinessActivity $one): array => [
                 'code' => $one->key, 'label' => $one->label, 'label_ar' => $one->labelAr,
             ], ActivityRegistry::all())),
+            'forms' => $entities->runOverGranted($request->user(), self::formsHeld(...)),
         ]]);
+    }
+
+    /** @return list<string> each once, however it was capitalised, in the words of the register */
+    private static function formsHeld(): array
+    {
+        return LegalEntity::query()->whereNotNull('entity_form')->orderBy('id')->pluck('entity_form')
+            ->map(static fn (string $form): string => trim($form))
+            ->filter(static fn (string $form): bool => $form !== '')
+            ->unique(static fn (string $form): string => mb_strtolower($form))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
     }
 }

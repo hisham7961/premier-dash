@@ -42,10 +42,14 @@ final class LimitWatcher implements Watcher
         $near = [];
 
         foreach ($position['thresholds'] as $limit) {
+            if ($limit['crossed'] === null) {
+                $seen->couldNotLook(self::UNDECIDED);
+            }
+
+            // What is certain can be near a limit while nobody knows whether the rest passed it.
             match (true) {
-                $limit['crossed'] === null => $seen->couldNotLook(self::UNDECIDED),
-                $limit['crossed'] => $passed[] = (int) $limit['rule_version_id'],
-                self::isNear($limit) => $near[] = (int) $limit['rule_version_id'],
+                $limit['crossed'] === true => $passed[] = (int) $limit['rule_version_id'],
+                ($limit['crossed'] === false || $limit['at_least']) && self::isNear($limit) => $near[] = (int) $limit['rule_version_id'],
                 default => null,
             };
         }

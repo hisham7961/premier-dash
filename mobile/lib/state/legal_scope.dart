@@ -42,6 +42,9 @@ class LegalScope extends ChangeNotifier {
     _directoryOf = {...companies};
   }
 
+  /// Somebody changed what the list says, on a page that does not read it.
+  void forgetDirectory() => _directory = null;
+
   /// The entity a page opens on: the one the reader chose, else the one that answers for the books
   /// they chose, else the first registered one whose figures come from somebody's books, else the
   /// first registered one, else the first.

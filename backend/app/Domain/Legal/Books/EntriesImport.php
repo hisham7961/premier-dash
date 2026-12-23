@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class EntriesImport
 {
+    use WritesToOneEntity;
+
     public function __construct(private readonly LegalEntityContext $entities) {}
 
     /**
@@ -132,7 +134,8 @@ final class EntriesImport
     }
 
     /**
-     * Not this file: before it is accepted that needs no reason, and afterwards it does.
+     * Not this file: before it is accepted that needs no reason, and afterwards it does. Somebody's word
+     * that nothing was booked is taken back the same way, and an entry somebody typed never is.
      *
      * @return array{0: ?LegalAccountingImport, 1: list<string>}
      */
@@ -143,6 +146,7 @@ final class EntriesImport
             $counted = $import->state === LegalAccountingImport::ACCEPTED;
 
             $problem = match (true) {
+                $import->kind === LegalAccountingImport::TYPED => 'a_typed_entry_is_reversed:import',
                 ! $counted && $import->state !== LegalAccountingImport::READ => 'not_the_next_state:import',
                 $counted && $reason === null => 'missing:reason',
                 default => null,
@@ -196,23 +200,6 @@ final class EntriesImport
         }
 
         return $here;
-    }
-
-    /**
-     * @param  Closure(LegalEntity): array{0: ?LegalAccountingImport, 1: list<string>}  $work
-     * @return array{0: ?LegalAccountingImport, 1: list<string>}
-     */
-    private function onEntity(int $entityId, Closure $work): array
-    {
-        if (! $this->entities->allows($entityId)) {
-            return [null, ['unknown:legal_entity']];
-        }
-
-        return DB::transaction(static function () use ($entityId, $work): array {
-            $entity = LegalEntity::query()->whereKey($entityId)->lockForUpdate()->first();
-
-            return $entity instanceof LegalEntity ? $work($entity) : [null, ['unknown:legal_entity']];
-        });
     }
 
     /**

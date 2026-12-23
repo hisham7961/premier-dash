@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Legal;
 
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\Guardrails\FindingKind;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailMode;
@@ -84,14 +85,29 @@ final class GuardrailVocabularyTest extends TestCase
 
         foreach ($found as $problem) {
             [$key, $field] = array_pad(explode(':', $problem, 2), 2, null);
+            $said = GuardrailVocabulary::problem($problem);
 
-            self::assertArrayHasKey($key, $sentences, $problem.' has no sentence');
-            $this->isSaid(GuardrailVocabulary::problem($problem), $problem);
+            // In this page's words or in the gate's, never in the sentence that fits anything.
+            self::assertTrue(isset($sentences[$key]) || isset(ApprovalWords::SENTENCES[$problem]), $problem.' has no sentence');
+            self::assertNotSame($sentences['other'], $said['en'], $problem.' has no sentence');
+            $this->isSaid($said, $problem);
 
-            if ($field !== null && str_contains((string) $sentences[$key], ':field')) {
+            $namesAField = str_contains((string) ($sentences[$key] ?? ''), ':field');
+
+            if ($field !== null && $namesAField && ! isset(ApprovalWords::SENTENCES[$problem])) {
                 self::assertArrayHasKey($field, $fields, $problem.' names a field nobody has put into words');
             }
+
+            // A key that is given its field only when it is answered is looked at below, by those fields.
+            if ($field !== null || ! $namesAField || isset(ApprovalWords::SENTENCES[$problem])) {
+                foreach ($said as $locale => $text) {
+                    self::assertDoesNotMatchRegularExpression('/ {2}| [.,،]/u', $text, $problem.' leaves a gap where the field belongs, in '.$locale);
+                }
+            }
         }
+
+        self::assertSame(ApprovalWords::SENTENCES['taken_back'], array_values(GuardrailVocabulary::problem('taken_back')));
+        self::assertSame(ApprovalWords::SENTENCES['scope_mismatch'], array_values(GuardrailVocabulary::problem('scope_mismatch')));
 
         // The fields a key is completed with at run time.
         foreach ([
@@ -142,8 +158,13 @@ final class GuardrailVocabularyTest extends TestCase
             }
         }
 
-        $key = 'guardrails.reason.held.violation_of_no_named_rule';
-        $this->isSaid(['en' => (string) __($key, [], 'en'), 'ar' => (string) __($key, [], 'ar')], $key);
+        foreach ([
+            'guardrails.reason.held.violation_of_no_named_rule',
+            'guardrails.reason.warned.violation_with_no_policy',
+            'guardrails.who_can_say_more',
+        ] as $key) {
+            $this->isSaid(['en' => (string) __($key, [], 'en'), 'ar' => (string) __($key, [], 'ar')], $key);
+        }
 
         foreach (['approval', ...LegalGuardrailRelease::KINDS] as $how) {
             $key = 'guardrails.reason.released.'.$how;

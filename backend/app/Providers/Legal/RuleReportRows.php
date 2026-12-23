@@ -18,7 +18,8 @@ use Illuminate\Http\Request;
 use WeakMap;
 
 /**
- * The rule-based reports as rows, one company's working after another's.
+ * The rule-based reports as rows, one company's working after another's, and after its own country's one
+ * for each place abroad where it is registered for that tax.
  *
  * Asked three things of one report: whether it can be answered, its rows, and what its file has to
  * name. The working is kept for the length of the request so that all three speak of the same one.
@@ -30,7 +31,7 @@ final readonly class RuleReportRows implements RuleReports
         'currency' => null, 'rule' => null, 'rule_ar' => null, 'rule_version' => null,
     ];
 
-    /** @var WeakMap<Request, array<string, TaxComputation>> */
+    /** @var WeakMap<Request, array<string, non-empty-list<TaxComputation>>> */
     private WeakMap $worked;
 
     public function __construct(
@@ -50,13 +51,14 @@ final readonly class RuleReportRows implements RuleReports
         $why = [];
 
         foreach ($this->companies->companies() as $company) {
-            $refused = $this->working($report, $company, $from, $to)->refused;
+            $worked = $this->worked($report, $company, $from, $to);
 
-            if ($refused === null) {
+            // One place that can be answered is an answer, and the others say in it why they are not.
+            if (array_filter($worked, static fn (TaxComputation $one): bool => $one->refused === null) !== []) {
                 return null;
             }
 
-            $why[$refused['key']][] = [$company->displayName(), $refused];
+            $why[$worked[0]->refused['key']][] = [$company->displayName(), $worked[0]->refused];
         }
 
         return NoCompanyAnswers::because($why);
@@ -67,7 +69,9 @@ final readonly class RuleReportRows implements RuleReports
         $rows = [];
 
         foreach ($this->companies->companies() as $company) {
-            $rows = [...$rows, ...$this->ofCompany($company, $this->working($report, $company, $from, $to))];
+            foreach ($this->worked($report, $company, $from, $to) as $worked) {
+                $rows = [...$rows, ...$this->ofCompany($company, $worked)];
+            }
         }
 
         return $rows;
@@ -79,7 +83,10 @@ final readonly class RuleReportRows implements RuleReports
         $versions = [];
 
         foreach ($this->companies->companies() as $company) {
-            $versions = [...$versions, ...$this->working($report, $company, $from, $to)->ruleVersionIds()];
+            foreach ($this->worked($report, $company, $from, $to) as $worked) {
+                $versions = [...$versions, ...$worked->ruleVersionIds()];
+            }
+
             $entity = EntityBooks::entityOf($company);
 
             if ($entity instanceof LegalEntity) {
@@ -95,14 +102,34 @@ final readonly class RuleReportRows implements RuleReports
         ];
     }
 
-    private function working(string $report, Company $company, string $from, string $to): TaxComputation
+    /** @return non-empty-list<TaxComputation> its own country's first */
+    private function worked(string $report, Company $company, string $from, string $to): array
     {
         $which = implode('|', [$report, $company->id, $from, $to]);
         $kept = $this->worked[request()] ?? [];
-        $kept[$which] ??= $this->workings->of($report, $company, $from, $to);
+        $kept[$which] ??= [
+            $this->workings->of($report, $company, $from, $to),
+            ...$this->workings->abroad($report, $company, $from, $to),
+        ];
         $this->worked[request()] = $kept;
 
         return $kept[$which];
+    }
+
+    /** @return list<array<string, mixed>> what opens the part about a place abroad */
+    private static function opening(Company $company, TaxComputation $worked): array
+    {
+        return $worked->place === null ? [] : [[
+            ...self::BLANK,
+            'company' => $company->displayName(),
+            'level' => TaxComputationLine::HEADING,
+            'line' => 'Registered in '.$worked->place['name'],
+            'line_ar' => 'التسجيل في '.$worked->place['name_ar'],
+            'place' => $worked->place['name'],
+            'place_ar' => $worked->place['name_ar'],
+            'note' => 'Worked out by its own rules from the documents that fall under it, and added to no other place.',
+            'note_ar' => 'محتسَب بقواعده من المستندات التي تخضع له، ولا يُضاف إلى أي مكان آخر.',
+        ]];
     }
 
     /** @return list<array<string, mixed>> */
@@ -111,7 +138,7 @@ final readonly class RuleReportRows implements RuleReports
         $said = $worked->refused ?? $worked->notApplicable;
 
         if ($said !== null) {
-            return [[
+            return [...self::opening($company, $worked), [
                 ...self::BLANK,
                 'company' => $company->displayName(),
                 'level' => TaxComputationLine::HEADING,
@@ -125,7 +152,7 @@ final readonly class RuleReportRows implements RuleReports
         $titles = LegalRuleVersion::query()->with('rule')->whereKey($worked->ruleVersionIds())->get()
             ->mapWithKeys(static fn (LegalRuleVersion $version): array => [(int) $version->id => $version->rule]);
 
-        return array_map(static function (TaxComputationLine $line) use ($company, $worked, $titles): array {
+        return [...self::opening($company, $worked), ...array_map(static function (TaxComputationLine $line) use ($company, $worked, $titles): array {
             $rule = $line->ruleVersionId === null ? null : $titles->get($line->ruleVersionId);
             $because = $line->amount !== null && ! $line->amount->isAvailable() ? Unavailable::because($line->amount) : null;
             // Its amount, rate and rule stand in columns of their own.
@@ -136,8 +163,8 @@ final readonly class RuleReportRows implements RuleReports
                 'level' => $line->level,
                 'line' => $line->label,
                 'line_ar' => $line->labelAr,
-                'place' => $line->place,
-                'place_ar' => $line->placeAr,
+                'place' => $line->place ?? $worked->place['name'] ?? null,
+                'place_ar' => $line->placeAr ?? $worked->place['name_ar'] ?? null,
                 'base' => $line->base?->decimal(),
                 'rate' => $line->rate,
                 'amount' => $line->amount?->decimal(),
@@ -151,6 +178,6 @@ final readonly class RuleReportRows implements RuleReports
                 'note' => $because['en'] ?? $how,
                 'note_ar' => $because['ar'] ?? $howAr,
             ];
-        }, $worked->lines);
+        }, $worked->lines)];
     }
 }

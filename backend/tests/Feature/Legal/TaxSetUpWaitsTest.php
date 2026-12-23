@@ -100,8 +100,10 @@ final class TaxSetUpWaitsTest extends TestCase
 
         // The one who asked holds the permission too, and it is not theirs to answer.
         $this->decided($waiting, $asker)->assertUnprocessable()->assertJsonPath('problems.0', 'needs_a_second_person');
-        // Every other permission there is does not replace this one.
-        $this->decided($waiting, $this->everythingBut(P::TAX_APPROVE_SETTINGS))->assertForbidden();
+        // Every other permission there is does not replace this one, and whoever lacks it is told which it is.
+        $without = $this->everythingBut(P::TAX_APPROVE_SETTINGS);
+        $this->decided($waiting, $without)->assertForbidden();
+        self::assertStringContainsString('Approve changes to tax settings', (string) $this->callAs($without, 'GET', $this->doorOf($waiting))->json('data.why_not_yours.en'));
         self::assertSame($was, $read());
         self::assertTrue($waiting->fresh()->isPending());
 

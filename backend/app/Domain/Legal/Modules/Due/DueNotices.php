@@ -6,12 +6,15 @@ namespace App\Domain\Legal\Modules\Due;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Calendar\LeadTime;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Support\Figures;
 use App\Domain\Support\PeriodName;
+use App\Models\ComplianceRecord;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -19,15 +22,15 @@ use Carbon\CarbonImmutable;
  * Which of the dates in {@see DueItems} are worth an alert today.
  *
  * Not one a day. A licence ninety days from its end would otherwise be said ninety times, and a
- * reader learns to swipe the kind away. It is said as each step below is reached, then once a week
- * for a month after the day has passed. The due list goes on showing it for as long as it is open.
+ * reader learns to swipe the kind away. It is said as each step below is reached, and asked about again
+ * after its day at the pace {@see LeadTime} keeps for everything else, for as long as it is open.
  */
 final readonly class DueNotices
 {
     /** Days before a date. The reader's own setting decides from which of them they hear. */
-    public const STEPS = [90, 60, 30, 14, 7, 3, 1, 0];
+    public const STEPS = LeadTime::STEPS;
 
-    private const WEEKS_LATE = 4;
+    private const LATE = 'late';
 
     public function __construct(
         private LegalEntityContext $context,
@@ -43,11 +46,10 @@ final readonly class DueNotices
             $notices = [];
 
             foreach (LegalEntity::query()->registered()->live()->orderBy('id')->get() as $entity) {
-                // A register is kept on one of two pages, and is silent while its page is off.
-                $on = array_filter(ComplianceModule::WORKSPACES, fn (string $page): bool => $this->parts->isOn($page, (int) $entity->id));
+                $on = $this->pagesOn($entity);
 
                 foreach ($on === [] ? [] : $this->items->of($entity, self::STEPS[0], $now)['items'] as $item) {
-                    $step = array_intersect(ComplianceModuleRegistry::get($item->module)->workspaces, $on) === [] ? null : self::stepOf($item);
+                    $step = self::isKeptOn($item, $on) ? self::stepOf($item) : null;
 
                     if ($step !== null) {
                         $notices[] = $this->noticeOf((int) $entity->id, $item, $step);
@@ -57,6 +59,87 @@ final readonly class DueNotices
 
             return $notices;
         });
+    }
+
+    /**
+     * Whether a date somebody was told of is still open, still pressing, and the last that was said of it.
+     *
+     * The registers are asked and not the notice: a permit that was renewed since has no such date, and
+     * nobody has to press a button to say so. The caller has established which entity it is held to.
+     *
+     * @param  array<string, mixed>  $data  what the notice carried
+     */
+    public function stands(LegalEntity $entity, array $data): bool
+    {
+        $on = $this->pagesOn($entity);
+
+        if ($on === [] || ! in_array($data['subject'], DueItem::SUBJECTS, true)) {
+            return false;
+        }
+
+        $open = $this->items->ofSeveral(
+            [(int) $entity->id], LeadTime::PRESSING, subjects: [$data['subject']], zone: (new EntityClock)->zoneOf($entity)['zone'],
+        )['items'];
+
+        foreach ($open as $item) {
+            $itIsThis = $item->subjectId === (int) $data['subject_id'] && $item->dueOn === $data['due_on']
+                // One written before a notice said which of an entry's days it was about.
+                && $item->key === ($data['date'] ?? $item->key);
+
+            if ($itIsThis) {
+                return self::isKeptOn($item, $on)
+                    // Another step has been said since, and silence is asked about there.
+                    && self::stepAt($item->daysLeft) === self::stepAt((int) ($data['days_remaining'] ?? $item->daysLeft));
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The papers whose last day is told here, because an entry rests on the paper and ends with it.
+     *
+     * A contract and the document it is in end together, and nobody is to hear that twice. The entry says
+     * more, so the paper is the silent one, though only where whoever may read the paper may read the entry.
+     *
+     * @return array<string, true> by the paper's number and the day: "17 2027-12-31"
+     */
+    public function papersSpokenFor(LegalEntity $entity): array
+    {
+        $on = $this->pagesOn($entity);
+        $entries = $on === [] ? [] : ComplianceRecord::query()
+            ->where('legal_entity_id', $entity->id)
+            ->live()
+            ->whereNotNull('legal_document_id')
+            ->whereNotNull('ends_on')
+            ->get();
+        $papers = [];
+
+        foreach ($entries as $entry) {
+            $module = ComplianceModuleRegistry::get((string) $entry->module_key);
+
+            if ($module?->permission === Permissions::LEGAL_VIEW && array_intersect($module->workspaces, $on) !== [] && ! $entry->awaitsConfirmation()) {
+                $papers[$entry->legal_document_id.' '.$entry->ends_on->toDateString()] = true;
+            }
+        }
+
+        return $papers;
+    }
+
+    /**
+     * A register is kept on one of two pages, and is silent while its page is off.
+     *
+     * @return list<string>
+     */
+    private function pagesOn(LegalEntity $entity): array
+    {
+        return array_values(array_filter(ComplianceModule::WORKSPACES, fn (string $page): bool => $this->parts->isOn($page, (int) $entity->id)));
+    }
+
+    /** @param  list<string>  $pages */
+    private static function isKeptOn(DueItem $item, array $pages): bool
+    {
+        return array_intersect(ComplianceModuleRegistry::get($item->module)->workspaces, $pages) !== [];
     }
 
     private static function stepOf(DueItem $item): ?string
@@ -71,22 +154,27 @@ final readonly class DueNotices
             return null;
         }
 
-        if ($item->daysLeft < 0) {
-            $week = intdiv(-$item->daysLeft - 1, 7);
+        return self::stepAt($item->daysLeft);
+    }
 
-            return $week < self::WEEKS_LATE ? 'late'.$week : null;
-        }
-
-        return (string) min(array_filter(self::STEPS, static fn (int $step): bool => $step >= $item->daysLeft));
+    private static function stepAt(int $daysLeft): ?string
+    {
+        return $daysLeft < 0 ? self::LATE.LeadTime::timesAsked(-$daysLeft) : LeadTime::stepOf($daysLeft);
     }
 
     private function noticeOf(int $entityId, DueItem $item, string $step): DueNotice
     {
         [$what, $whatAr] = self::register($item);
         $module = ComplianceModuleRegistry::get($item->module);
+        $matter = "compliance_due:{$item->key}:{$item->dueOn}";
+        $afterwards = "{$matter}:".self::LATE;
+        $again = $item->isOverdue() && LeadTime::timesAsked(-$item->daysLeft) > 0;
 
         return new DueNotice(
-            key: "compliance_due:{$item->key}:{$item->dueOn}:{$step}",
+            key: "{$matter}:{$step}",
+            // Whoever took it on ahead of the day answered the reminders, and not the day passing unmet.
+            matter: $item->isOverdue() ? $afterwards : $matter,
+            askedBefore: $again ? [$matter, $afterwards] : [],
             legalEntityId: $entityId,
             item: $item,
             title: $what.': '.self::left($item->daysLeft),

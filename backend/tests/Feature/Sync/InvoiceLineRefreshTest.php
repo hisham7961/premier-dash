@@ -8,7 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Sync\InvoiceLineRefresh;
+use App\Domain\Reconciliation\InvoiceLineRefresh;
 use App\Domain\Sync\SyncRunner;
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\Company;

@@ -6,6 +6,8 @@ namespace Tests\Feature\Reporting;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Reporting\StoppedExport;
 use App\Models\Notification;
 use App\Models\OdooConnection;
 use App\Models\Product;
@@ -124,6 +126,102 @@ final class ScheduledReportTest extends TestCase
             ->count());
     }
 
+    /** The file says itself that nobody asked for it that day, and what period it is of, in words. */
+    #[Test]
+    public function the_file_names_the_schedule_it_was_made_on(): void
+    {
+        $schedule = $this->schedule();
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $export = ReportExport::query()->findOrFail($schedule->refresh()->last_export_id);
+        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+
+        $this->assertStringContainsString('Made on a schedule: Daily sales', $file);
+        $this->assertStringContainsString("Period: {$export->filters['from']} to {$export->filters['to']}", $file);
+    }
+
+    /** It is one of the kinds a person chooses, like every other. The file is made all the same. */
+    #[Test]
+    public function whoever_turns_the_notice_off_gets_the_file_and_no_notice(): void
+    {
+        $listed = collect($this->actingAs($this->owner)->getJson('/api/v1/notifications/rules')->json('data'))->keyBy('type');
+        $this->assertTrue($listed[NotificationTypes::SCHEDULED_REPORT]['configurable']);
+
+        $this->putJson('/api/v1/notifications/rules', ['type' => NotificationTypes::SCHEDULED_REPORT, 'enabled' => false])->assertOk();
+        app()->forgetScopedInstances();
+
+        $schedule = $this->schedule();
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $this->assertSame('delivered', $schedule->refresh()->last_status);
+        $this->assertNotNull($schedule->last_export_id);
+        $this->assertSame(0, Notification::query()->count());
+    }
+
+    /** Somebody else's schedule is nobody's news, whatever they may see. */
+    #[Test]
+    public function only_the_owner_of_a_schedule_hears_of_it(): void
+    {
+        $this->userWithEverything([$this->companyId]);
+        $this->schedule();
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $this->assertSame([$this->owner->id], Notification::query()->pluck('user_id')->map(intval(...))->all());
+    }
+
+    /** What stopped it is for whoever runs the platform. Its owner is told what to do, in their language. */
+    #[Test]
+    public function a_fault_is_told_in_words_and_never_by_its_name(): void
+    {
+        config(['premier.exports.disk' => 'a_disk_nobody_described']);
+        $schedule = $this->schedule();
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $shown = $this->actingAs($this->owner)->getJson('/api/v1/reports/schedules')->json('data.0');
+        $why = StoppedExport::why('anything a program says');
+
+        $this->assertSame(['failed', $why['en'], $why['ar']], [$shown['last_status'], $shown['last_reason'], $shown['last_reason_ar']]);
+        $this->assertStringNotContainsString('a_disk_nobody_described', (string) json_encode($shown));
+        $this->assertSame(0, Notification::query()->count(), 'a file that is not there was announced');
+        $this->assertSame($schedule->id, $shown['id']);
+    }
+
+    /** A file its owner stopped is not one that arrived. */
+    #[Test]
+    public function a_file_that_was_stopped_is_not_called_delivered(): void
+    {
+        ReportExport::created(static fn (ReportExport $row) => $row->forceFill(['cancel_requested_at' => now()])->saveQuietly());
+        $this->manyMoreProducts(600);
+        $schedule = $this->schedule();
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $schedule->refresh();
+        $this->assertSame(ReportExport::CANCELLED, ReportExport::query()->sole()->status);
+        $this->assertSame(['skipped', 'Stopped because you asked.', 'أُوقف بناءً على طلبك.'], [$schedule->last_status, $schedule->last_reason, $schedule->last_reason_ar]);
+        $this->assertSame(0, Notification::query()->count());
+    }
+
+    /** One line sold of each, so that the report is long enough to be stopped on the way. */
+    private function manyMoreProducts(int $how): void
+    {
+        $order = SalesOrder::query()->firstOrFail();
+        $line = SalesOrderItem::query()->firstOrFail();
+        $product = Product::query()->firstOrFail();
+
+        foreach (range(1, $how) as $one) {
+            $new = $product->replicate()->fill(['odoo_id' => 90000 + $one, 'name' => "Product {$one}", 'default_code' => "P-{$one}"]);
+            $new->save();
+            $line->replicate()->fill([
+                'odoo_id' => 900000 + $one, 'sales_order_id' => $order->id,
+                'product_id' => $new->id, 'product_odoo_id' => $new->odoo_id, 'name' => $new->name,
+            ])->save();
+        }
+    }
+
     #[Test]
     public function a_second_run_in_the_same_slot_delivers_nothing(): void
     {
@@ -169,6 +267,7 @@ final class ScheduledReportTest extends TestCase
         $schedule->refresh();
         $this->assertSame('skipped', $schedule->last_status);
         $this->assertStringContainsString('no longer active', (string) $schedule->last_reason);
+        $this->assertStringContainsString('نشط', (string) $schedule->last_reason_ar);
         $this->assertSame(0, ReportExport::query()->count());
     }
 

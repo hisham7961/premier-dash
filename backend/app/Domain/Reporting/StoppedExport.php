@@ -44,6 +44,14 @@ final class StoppedExport
             'en' => 'The report has more than %s rows, which is the most a file may hold. Choose a shorter period.',
             'ar' => 'في التقرير أكثر من %s صف، وهو أقصى ما يحمله الملف. اختر فترة أقصر.',
         ],
+        '/^The package was still being written after/' => [
+            'en' => 'The package took longer than one may. Whoever runs the platform can raise the limit.',
+            'ar' => 'استغرق إعداد الحزمة وقتاً أطول من المسموح. ويمكن لمن يدير المنصة رفع الحد.',
+        ],
+        '/^The package has more than (\d+) rows/' => [
+            'en' => 'The package has more than %s rows, which is the most one may hold. Whoever runs the platform can raise the limit.',
+            'ar' => 'في الحزمة أكثر من %s صف، وهو أقصى ما تحمله. ويمكن لمن يدير المنصة رفع الحد.',
+        ],
         '/^The file did not match the shape/' => [
             'en' => 'The file did not come out as this report declares it, so it was not kept.',
             'ar' => 'لم يخرج الملف كما يعلنه هذا التقرير، فلم يُحفظ.',
@@ -57,10 +65,8 @@ final class StoppedExport
             return ['en' => null, 'ar' => null];
         }
 
-        if ($recorded === (new MissingPdfBrowser)->getMessage()) {
-            ['message' => $en, 'message_ar' => $ar] = MissingPdfBrowser::answer();
-
-            return ['en' => $en, 'ar' => $ar];
+        if ($recorded === MissingPdfBrowser::RECORDED) {
+            return MissingPdfBrowser::said();
         }
 
         foreach (self::REASONS as $pattern => $said) {

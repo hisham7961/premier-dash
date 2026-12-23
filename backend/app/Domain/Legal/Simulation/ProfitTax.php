@@ -6,12 +6,14 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\ProfitBands;
+use App\Domain\Legal\Tax\RateBasis;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
-use App\Domain\Support\PeriodName;
+use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
-use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
@@ -21,11 +23,8 @@ use Carbon\CarbonImmutable;
  * The what-if engine works out a profit and asks this what the law takes from it. The engine knows
  * no rule and this knows no lever; what passes between them is one figure and its answer.
  *
- * ## The whole profit has to be spoken for
- *
- * A rule may charge a band of the profit. If the bands in force leave part of it uncovered, there is
- * no total: a missing band is a rate nobody has written down, and adding up the rest would read as
- * though the missing part were free.
+ * The bands of the profit and what each comes to are {@see ProfitBands}'s, which the tax centre
+ * charges by as well.
  *
  * ## The books are not a tax return
  *
@@ -44,6 +43,24 @@ final class ProfitTax
      */
     public function on(ScenarioRun $run, int $place, Metric $profit, CarbonImmutable $from, CarbonImmutable $to): array
     {
+        return $this->chargedTo($run, $run->entity, new Supposition, $place, $profit, $from, $to);
+    }
+
+    /**
+     * The same, of whoever would pay it: the other side of a move, a company under another legal
+     * form, or one nobody has formed, for which only what is supposed answers.
+     *
+     * @return array{tax: Metric, trace: list<array<string, mixed>>}
+     */
+    public function chargedTo(
+        ScenarioRun $run,
+        ?LegalEntity $payer,
+        Supposition $shape,
+        int $place,
+        Metric $profit,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+    ): array {
         $money = $profit->money();
 
         if (! $profit->isAvailable() || $money === null) {
@@ -51,54 +68,45 @@ final class ProfitTax
             return ['tax' => $profit, 'trace' => []];
         }
 
-        $bands = [];
+        $rates = [];
         $undecided = [];
 
-        $rates = $run->read(
-            $place, [RuleOutcome::RATE], $this->profitOf($money), $run->entity,
-            about: static fn (LegalRuleVersion $version): bool => RuleReading::topicOf($version) === self::TOPIC,
+        $found = $run->read(
+            $place, [RuleOutcome::RATE], $shape->with($this->profitOf($money)), $payer, about: self::isARateOnProfit(...),
         );
 
-        foreach ($rates as $reading) {
-            if (($reading->outcome()['unit'] ?? null) !== 'percent') {
-                continue;
-            }
-
+        foreach ($found as $reading) {
             if ($reading->verdict->isUnknown()) {
                 $undecided[] = $reading;
             } elseif ($reading->verdict->isYes()) {
-                $bands[] = [$reading, ChargeBasis::band($reading->outcome()['basis'] ?? null)];
+                $rates[] = self::rateOf($reading);
             }
         }
 
-        $bands = self::inOrder($bands);
-        $why = $this->cannotCharge($run, $bands, $undecided, $money, $from, $to);
+        $bands = $rates === [] ? self::noRate($undecided) : ProfitBands::of($rates);
+        $why = $bands instanceof Metric ? $bands : $bands->whyNot($money, $from->toDateString(), $to->toDateString());
 
         if ($why !== null) {
             return ['tax' => $why, 'trace' => []];
         }
 
-        $charged = $money->amount->isPositive() ? $money->amount : BigDecimal::zero();
-        $sum = BigDecimal::zero();
+        [$parts, $sum] = ProfitBands::charging($bands->withRates(), $money->amount);
         $trace = [];
 
-        foreach ($bands as [$reading, $band]) {
-            $rate = BigDecimal::of((string) $reading->outcome()['rate']);
-            $top = $band['to'] === null || $charged->isLessThan($band['to']) ? $charged : $band['to'];
-            $part = $top->isGreaterThan($band['from']) ? $top->minus($band['from']) : BigDecimal::zero();
-            $sum = $sum->plus($part->multipliedBy($rate));
+        foreach ($bands->rates as $at => $rate) {
+            [$reading, $band] = [$rate['reading'], $rate['terms']->band];
 
             $trace[] = [
                 ...ScenarioEntries::cite($reading),
                 'component' => 'profit_tax',
                 'label' => (string) $reading->rule->title,
                 'label_ar' => (string) $reading->rule->title_ar,
-                'base' => $run->disclosure->text((string) $part),
+                'base' => $run->disclosure->text((string) $parts[$at]),
                 'base_currency' => $money->currency,
-                'band_from' => (string) $band['from'],
-                'band_to' => $band['to'] === null ? null : (string) $band['to'],
-                'rate_percent' => (string) $rate,
-                'amount' => $run->disclosure->text((string) $part->multipliedBy($rate)->dividedBy(100, 6, RoundingMode::HalfUp)),
+                'band_from' => (string) $band->from,
+                'band_to' => $band->to === null ? null : (string) $band->to,
+                'rate_percent' => $rate['rate'],
+                'amount' => $run->disclosure->text((string) $parts[$at]->multipliedBy($rate['rate'])->dividedBy(100, 6, RoundingMode::HalfUp)),
                 'base_is_an_assumption' => true,
                 'base_is_the_profit_in_the_books' => true,
                 'rate_is_from_an_approved_rule' => true,
@@ -112,7 +120,7 @@ final class ProfitTax
                 [
                     'from' => $from->toDateString(),
                     'to' => $to->toDateString(),
-                    'rule_version_ids' => array_map(static fn (array $b): int => (int) $b[0]->version->id, $bands),
+                    'rule_version_ids' => array_column($bands->rates, 'rule_version_id'),
                     'undecided_rule_version_ids' => array_map(static fn (RuleReading $r): int => (int) $r->version->id, $undecided),
                     'charged_on' => 'the_profit_in_the_books',
                 ],
@@ -122,131 +130,50 @@ final class ProfitTax
     }
 
     /**
-     * Why no figure can be given, or null.
+     * Whether a rule states what a profit is charged at.
      *
-     * @param  list<array{0: RuleReading, 1: array{from: BigDecimal, to: BigDecimal|null, currency: string|null}|null}>  $bands
-     * @param  list<RuleReading>  $undecided
+     * A pack about this tax also states how much of a cost is put back onto the profit, and may state
+     * a rate of another tax. Neither is a rate on the profit.
      */
-    private function cannotCharge(
-        ScenarioRun $run,
-        array $bands,
-        array $undecided,
-        Money $profit,
-        CarbonImmutable $from,
-        CarbonImmutable $to,
-    ): ?Metric {
-        if ($bands === []) {
-            return $undecided === []
-                ? SimulatedBasis::noCoverage(
-                    'No approved rule states a rate of tax on profits here. The tax is unknown, which is not nought.',
-                    'لا توجد هنا قاعدة معتمدة تنصّ على نسبة ضريبة على الأرباح. والضريبة غير معروفة، وهذا ليس صفراً.',
-                )
-                : SimulatedBasis::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
-                    'Which rate of tax on profits applies depends on questions this scenario has not answered yet.',
-                    'أيُّ نسبة من ضريبة الأرباح تنطبق يتوقّف على أسئلة لم يُجب عنها هذا السيناريو بعد.',
-                );
-        }
+    private static function isARateOnProfit(LegalRuleVersion $version): bool
+    {
+        $outcome = (array) $version->outcome;
 
-        foreach ($bands as [$reading, $band]) {
-            if ($band === null) {
-                [$named, $namedAr] = RuleName::of($reading->rule);
-
-                return SimulatedBasis::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
-                    'The rule '.$named.' states a rate and does not say what part of the profit it is charged on.',
-                    'تنصّ القاعدة '.$namedAr.' على نسبة ولا تذكر أيّ جزء من الربح تُحتسب عليه.',
-                );
-            }
-
-            if ($band['currency'] !== null && $band['currency'] !== $profit->currency) {
-                return SimulatedBasis::unavailable(
-                    Unavailable::UNITS_DO_NOT_CONVERT,
-                    'The bands of this tax are stated in '.$band['currency'].' and the profit is in '.$profit->currency.'. They are not compared on an unstated rate.',
-                    'شرائح هذه الضريبة منصوصة بعملة '.$band['currency'].' والربح بعملة '.$profit->currency.'. ولا تُجرى المقارنة بسعر صرف غير مذكور.',
-                );
-            }
-
-            if ($band['currency'] !== null && ! self::isAWholeYear($from, $to)) {
-                return SimulatedBasis::unavailable(
-                    Unavailable::DATA_NOT_AVAILABLE,
-                    'The bands of this tax are for a year and these figures cover '.PeriodName::between($from->toDateString(), $to->toDateString(), 'en', within: true).'. Choose a whole year.',
-                    'شرائح هذه الضريبة لسنة كاملة وهذه الأرقام تغطي '.PeriodName::between($from->toDateString(), $to->toDateString(), 'ar').'. اختر سنة كاملة.',
-                );
-            }
-        }
-
-        return $this->bandsDoNotAddUp($bands, $profit);
+        return RuleReading::topicOf($version) === self::TOPIC
+            && ($outcome['unit'] ?? null) === 'percent'
+            && isset($outcome['rate'])
+            && RateBasis::of($outcome) === null
+            && in_array($outcome['tax'] ?? TaxType::CORPORATE_INCOME, [TaxType::CORPORATE_INCOME, ''], true);
     }
 
-    /**
-     * Whether the bands leave part of this profit out, or claim part of it twice.
-     *
-     * @param  list<array{0: RuleReading, 1: array{from: BigDecimal, to: BigDecimal|null, currency: string|null}}>  $bands
-     */
-    private function bandsDoNotAddUp(array $bands, Money $profit): ?Metric
+    /** @return array<string, mixed> as {@see ProfitBands} reads one, with the reading it came from */
+    private static function rateOf(RuleReading $reading): array
     {
-        $reached = BigDecimal::zero();
-
-        foreach ($bands as [, $band]) {
-            if ($reached === null || $band['from']->isLessThan($reached)) {
-                return SimulatedBasis::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
-                    'Two approved rules state different rates for the same part of this profit, so none is applied.',
-                    'تنصّ قاعدتان معتمدتان على نسبتين مختلفتين للجزء نفسه من هذا الربح، فلا تُطبَّق أيٌّ منهما.',
-                );
-            }
-
-            if ($band['from']->isGreaterThan($reached) && $profit->amount->isGreaterThan($reached)) {
-                return self::unspokenFor($reached, $band['from'], $profit->currency);
-            }
-
-            $reached = $band['to'];
-        }
-
-        return $reached !== null && $profit->amount->isGreaterThan($reached)
-            ? self::unspokenFor($reached, null, $profit->currency)
-            : null;
+        return [
+            'rate' => (string) $reading->outcome()['rate'],
+            'rule_key' => $reading->key(),
+            'rule_version_id' => (int) $reading->version->id,
+            'pack_version' => (string) $reading->version->packVersion?->version_label,
+            'title' => (string) $reading->rule->title,
+            'title_ar' => (string) $reading->rule->title_ar,
+            'terms' => RateTerms::of($reading->outcome(), TaxType::CORPORATE_INCOME),
+            'reading' => $reading,
+        ];
     }
 
-    private static function unspokenFor(BigDecimal $from, ?BigDecimal $to, string $currency): Metric
+    /** @param  list<RuleReading>  $undecided */
+    private static function noRate(array $undecided): Metric
     {
-        return SimulatedBasis::unavailable(
-            Unavailable::NO_RATE_RULE_IN_FORCE,
-            'No approved rule states the rate on the part of the profit '
-                .($to === null ? 'above '.$from : 'between '.$from.' and '.$to).' '.$currency.', so no total is given.',
-            'لا توجد قاعدة معتمدة تنصّ على النسبة للجزء من الربح '
-                .($to === null ? 'فوق '.$from : 'بين '.$from.' و'.$to).' '.$currency.'، فلا يُعطى إجمالي.',
-        );
-    }
-
-    /**
-     * From the first unit of profit upwards, with one rate written in two packs read once.
-     *
-     * @param  list<array{0: RuleReading, 1: array{from: BigDecimal, to: BigDecimal|null, currency: string|null}|null}>  $bands
-     * @return list<array{0: RuleReading, 1: array{from: BigDecimal, to: BigDecimal|null, currency: string|null}|null}>
-     */
-    private static function inOrder(array $bands): array
-    {
-        $seen = [];
-
-        foreach ($bands as $pair) {
-            [$reading, $band] = $pair;
-            $key = $band === null ? 'unread:'.$reading->version->id : implode('|', [
-                $band['from']->strippedOfTrailingZeros(),
-                $band['to']?->strippedOfTrailingZeros() ?? '',
-                BigDecimal::of((string) ($reading->outcome()['rate'] ?? '0'))->strippedOfTrailingZeros(),
-            ]);
-
-            $seen[$key] ??= $pair;
-        }
-
-        $bands = array_values($seen);
-
-        usort($bands, static fn (array $a, array $b): int => ($a[1]['from'] ?? BigDecimal::zero())
-            ->compareTo($b[1]['from'] ?? BigDecimal::zero()));
-
-        return $bands;
+        return $undecided === []
+            ? SimulatedBasis::noCoverage(
+                'No approved rule states a rate of tax on profits here. The tax is unknown, which is not nought.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على نسبة ضريبة على الأرباح. والضريبة غير معروفة، وهذا ليس صفراً.',
+            )
+            : SimulatedBasis::unavailable(
+                Unavailable::RATE_NOT_SETTLED,
+                'Which rate of tax on profits applies depends on questions this scenario has not answered yet.',
+                'أيُّ نسبة من ضريبة الأرباح تنطبق يتوقّف على أسئلة لم يُجب عنها هذا السيناريو بعد.',
+            );
     }
 
     private function profitOf(Money $profit): Supposition
@@ -254,10 +181,5 @@ final class ProfitTax
         return new Supposition(named: [
             SuppositionName::TAXABLE_PROFIT => Supposition::money($profit->toDecimalString(), $profit->currency),
         ]);
-    }
-
-    private static function isAWholeYear(CarbonImmutable $from, CarbonImmutable $to): bool
-    {
-        return $from->startOfDay()->addYearNoOverflow()->subDay()->isSameDay($to);
     }
 }

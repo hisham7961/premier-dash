@@ -36,7 +36,7 @@ final class RecordQuestion
     ): array {
         $declared = is_array($version->inputs) ? $version->inputs : [];
 
-        return self::answer($version, $declared, ...self::gather($declared, $values, $entity, $asOf));
+        return self::answer($version, $declared, ...self::gather($declared, $values, $entity, $asOf, $version));
     }
 
     /**
@@ -47,9 +47,10 @@ final class RecordQuestion
      *
      * @param  array<string, mixed>  $declared  the version's own inputs
      * @param  array<string, mixed>  $values  keyed by {@see RecordAttribute}
+     * @param  LegalRuleVersion|null  $asking  whose place the facts of the entity are read for
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
-    public static function gather(array $declared, array $values, ?LegalEntity $entity, CarbonImmutable $asOf): array
+    public static function gather(array $declared, array $values, ?LegalEntity $entity, CarbonImmutable $asOf, ?LegalRuleVersion $asking = null): array
     {
         [$evidence, $gaps] = RecordEvidence::gather($declared, $values);
 
@@ -59,7 +60,7 @@ final class RecordQuestion
                 static fn ($input): bool => is_array($input) && ($input['source'] ?? null) !== RuleInputs::FROM_RECORD,
             );
 
-            [$known, $unknown] = FactEvidence::gather($entity, $ofTheEntity, $asOf);
+            [$known, $unknown] = FactEvidence::gather($entity, $ofTheEntity, $asOf, place: $asking);
 
             $evidence += $known;
             $gaps += $unknown;

@@ -13,7 +13,7 @@ use App\Models\Scopes\ConsolidationScope;
  * The dealings between the companies of one report: which are verified and still hold, and how many
  * documents of each company are still in the figures though the other side is in them too.
  */
-final readonly class Dealings
+final readonly class IntercompanyDealings
 {
     public function __construct(private Documents $documents, private KnownPartners $partners) {}
 

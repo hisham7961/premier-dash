@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\AuditServiceProvider;
 use App\Providers\ConsolidationServiceProvider;
+use App\Providers\FaultServiceProvider;
 use App\Providers\HealthServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use App\Providers\IntelligenceServiceProvider;
@@ -15,6 +16,7 @@ return [
     AppServiceProvider::class,
     AuditServiceProvider::class,
     ConsolidationServiceProvider::class,
+    FaultServiceProvider::class,
     HealthServiceProvider::class,
     HorizonServiceProvider::class,
     IntelligenceServiceProvider::class,

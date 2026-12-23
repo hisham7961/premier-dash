@@ -79,7 +79,7 @@ final class TaxDoorsTest extends TestCase
         P::TAX_VIEW_EXPOSURE => [
             'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index', 'legal.entities.tax-lateness',
             'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index', 'legal.entities.tax-provisions.index', 'legal.entities.tax-settlements.index',
-            'legal.modules.stays',
+            'legal.entities.taxes-abroad', 'legal.modules.stays',
         ],
         P::TAX_VIEW_REGISTRATIONS.' + '.P::TAX_VIEW_EXPOSURE => ['tax.consistency'],
         P::TAX_VIEW_REGISTRATIONS.' + '.P::TAX_APPROVE_SETTINGS => ['tax.changes.approve'],

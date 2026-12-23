@@ -98,6 +98,9 @@ return [
         'it_was_reported_before_it_happened' => 'The report is dated before the event.',
         'a_report_does_not_move_from_there_to_there' => 'A report cannot move to that step from where it is.',
         'an_assessment_needs_its_conclusion' => 'Write the conclusion first, or why the report is being closed without one.',
+        'the_report_is_closed' => 'This report is closed. Record a new one if there is news.',
+        'nothing_was_changed' => 'Nothing is different from what is on record. Change what was wrong first.',
+        'these_words_say_something_about_the_person' => 'These words repeat something the report keeps about a person. Leave out the name, the contact details and what was said about their health.',
         'say_whether_it_is_a_recall_or_a_field_action' => 'Say whether the product is being taken back or corrected where it is.',
         'a_recall_needs_a_title_and_a_reason' => 'Give the case a title and a reason.',
         'the_report_is_about_another_product' => 'That report is about another product.',
@@ -164,10 +167,45 @@ return [
         'the_moves_of_a_batch_are_not_mirrored' => 'Where a batch has been is not copied here. This is where it is now.',
     ],
 
+    // What the people responsible are told at once. It says which case and how serious. The product, the
+    // country and the person are read on the page.
+    'notice' => [
+        'report' => [
+            'title' => 'Serious harm was reported',
+            'body' => ':whose: report :reference of :on. Severity: :how. A law can leave little time to tell an authority. Open the report, give the work to somebody and see whether a duty follows from it.',
+        ],
+        'recall' => [
+            'title' => 'A recall was opened',
+            'body' => ':whose: case :reference, opened on :on. What is to be done: :kind. A law can ask for an authority to be told. Open the case, give the work to somebody and see whether a duty follows from it.',
+        ],
+    ],
+
+    'source' => [
+        'consumer' => 'Consumer',
+        'healthcare_professional' => 'Healthcare professional',
+        'distributor' => 'Distributor',
+        'authority' => 'Authority',
+        'other' => 'Other',
+    ],
+
+    'severity' => [
+        'not_serious' => 'Not serious',
+        'serious' => 'Serious',
+        'life_threatening' => 'Life-threatening',
+        'fatal' => 'Fatal',
+        'not_known' => 'Not known',
+    ],
+
+    'recall_kind' => [
+        'recall' => 'Take back',
+        'field_corrective_action' => 'Correct where it is',
+    ],
+
     // Whose missing paper comes first
     'first' => [
         'sales_withheld' => 'What sells most is not shown to you here.',
         'purchases_withheld' => 'What is running low and what should be ordered is not shown to you here.',
         'not_ranked' => 'The products could not be put in order of what they sell.',
+        'low_too_many' => 'More than :count products are at or below their stock threshold, too many to look at here. What has to be ordered is not taken into account.',
     ],
 ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Guardrails;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
@@ -141,7 +142,7 @@ final class GuardrailVocabulary
         $said = [];
 
         foreach ([
-            'everything_starts_watching', 'reaches_only_this_platform', 'overrides_end', 'policy_waits',
+            'without_a_policy', 'reaches_only_this_platform', 'overrides_end', 'policy_waits',
             'enforcement_waits', 'dry_run_changes_nothing', 'dry_run_reads_today', 'dry_run_ignores_arrivals',
             'dry_run_counts_the_assistant', 'company_without_a_person',
         ] as $key) {
@@ -162,16 +163,17 @@ final class GuardrailVocabulary
     public static function problem(string $problem): array
     {
         [$key, $field] = array_pad(explode(':', $problem, 2), 2, null);
+        [$english, $arabic] = ApprovalWords::SENTENCES[$problem] ?? [null, null];
         $said = [];
 
         foreach (self::LOCALES as $locale) {
-            $sentences = trans('guardrails.problem', [], $locale);
-            $fields = trans('guardrails.field', [], $locale);
-            $sentence = is_array($sentences) ? ($sentences[$key] ?? $sentences['other']) : '';
+            $sentences = (array) trans('guardrails.problem', [], $locale);
+            $named = (string) (((array) trans('guardrails.field', [], $locale))[$field ?? ''] ?? '');
+            $own = $sentences[$key] ?? null;
+            // The gate's own words, where this page has none or would leave the field it names empty.
+            $gates = $own === null || (str_contains((string) $own, ':field') && $named === '') ? ($locale === 'ar' ? $arabic : $english) : null;
 
-            $said[$locale] = strtr((string) $sentence, [
-                ':field' => (string) (is_array($fields) ? ($fields[$field ?? ''] ?? '') : ''),
-            ]);
+            $said[$locale] = $gates ?? strtr((string) ($own ?? $sentences['other'] ?? ''), [':field' => $named]);
         }
 
         /** @var array{en: string, ar: string} $said */

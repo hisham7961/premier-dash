@@ -11,11 +11,16 @@ use App\Domain\Legal\Rules\RuleWords;
  */
 final class FigureName
 {
-    /** Where a figure means nothing until somebody says which country. */
+    /** Where a figure means nothing until somebody says which country, or which state. */
     private const NOT_SAID_YET = ['en' => 'one country', 'ar' => 'دولة واحدة'];
 
-    /** @return array{en: string, ar: string}|null null for a figure no catalogue holds */
-    public static function of(string $key, ?string $country = null): ?array
+    private const NO_STATE_SAID_YET = ['en' => 'one state', 'ar' => 'ولاية واحدة'];
+
+    /**
+     * @param  string|null  $state  by its code on the register of places
+     * @return array{en: string, ar: string}|null null for a figure no catalogue holds
+     */
+    public static function of(string $key, ?string $country = null, ?string $state = null): ?array
     {
         $figure = DerivedFigure::catalogue()[$key] ?? OwnershipFigure::catalogue()[$key] ?? DealingFigure::catalogue()[$key] ?? null;
 
@@ -23,12 +28,14 @@ final class FigureName
             return null;
         }
 
-        $there = $country === null || $country === '' ? self::NOT_SAID_YET : RuleWords::country($country);
+        $there = match (true) {
+            DealingFigure::namesAState($key) => $state === null || $state === '' ? self::NO_STATE_SAID_YET : StateInTheBooks::called($state),
+            $country === null || $country === '' => self::NOT_SAID_YET,
+            default => RuleWords::country($country),
+        };
+        $named = static fn (string $label, string $where): string => str_replace([':country', ':state'], $where, $label);
 
-        return [
-            'en' => str_replace(':country', $there['en'], $figure['label']),
-            'ar' => str_replace(':country', $there['ar'], $figure['label_ar']),
-        ];
+        return ['en' => $named($figure['label'], $there['en']), 'ar' => $named($figure['label_ar'], $there['ar'])];
     }
 
     /**
@@ -40,8 +47,8 @@ final class FigureName
     public static function read(array $input): ?array
     {
         $key = $input['derived_key'] ?? null;
-        $country = $input['country'] ?? null;
+        [$country, $state] = [$input['country'] ?? null, $input['state'] ?? null];
 
-        return is_string($key) ? self::of($key, is_string($country) ? $country : null) : null;
+        return is_string($key) ? self::of($key, is_string($country) ? $country : null, is_string($state) ? $state : null) : null;
     }
 }

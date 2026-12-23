@@ -21,7 +21,10 @@ use App\Models\LegalOutwardAttempt;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
@@ -318,6 +321,12 @@ final class TaskBoard
             return [$task, ['the_text_is_not_decided_yet']];
         }
 
+        // Nor is a text compared with its original by saying that it was.
+        if ($state === Task::DONE && $task->subject instanceof LegalSourceVersion
+            && LegalSourceVersion::query()->whereKey($task->subject->id)->notVerified()->exists()) {
+            return [$task, ['the_text_is_not_compared_yet']];
+        }
+
         // The same for what passes between a business and its adviser: the answer is what ends it.
         if (in_array($state, Task::SETTLED, true)
             && ($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest)
@@ -465,6 +474,19 @@ final class TaskBoard
             return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
+        if ($subject instanceof ProductAdverseEvent || $subject instanceof ProductComplianceProfile) {
+            // Its page opens for whoever holds that company, and so does the work on it.
+            return [
+                Task::SCOPE_COMPANY,
+                [
+                    'company_id' => (int) $subject->company_id,
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
         if ($subject instanceof LegalAuditRemediationRequest) {
             $company = $subject->booksFinding()->withoutCompanyScope()->value('company_id');
 
@@ -512,10 +534,10 @@ final class TaskBoard
 
         // The law is the same for everybody, so work on reading it belongs to nobody's company. What a
         // change means for one entity is worked out separately and read through that entity.
-        if ($subject instanceof LegalSourceChange || $subject instanceof LegalRuleVersion) {
-            $jurisdictionId = $subject instanceof LegalSourceChange
-                ? $subject->source?->jurisdiction_id
-                : $subject->packVersion?->pack?->jurisdiction_id;
+        if ($subject instanceof LegalSourceChange || $subject instanceof LegalSourceVersion || $subject instanceof LegalRuleVersion) {
+            $jurisdictionId = $subject instanceof LegalRuleVersion
+                ? $subject->packVersion?->pack?->jurisdiction_id
+                : $subject->source?->jurisdiction_id;
 
             return [
                 Task::SCOPE_GLOBAL,

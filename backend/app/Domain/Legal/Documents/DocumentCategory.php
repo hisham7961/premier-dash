@@ -20,13 +20,16 @@ namespace App\Domain\Legal\Documents;
  * So there is no default here, `exists()` refuses anything off the list, and nothing in this module
  * narrows `unclassified` on its own: a person or a classifier that names its method does it.
  *
- * ## Which of these expire
+ * ## Which of these end
  *
- * {@see EXPIRABLE} is the subset whose paper carries an end date — a licence, a certificate, a
- * registration-shaped approval. It exists because `DocumentExpiry` refuses to read an expiry date
- * off a document whose kind does not have one: an audit report with an `expires_on` is a data-entry
- * error worth refusing rather than a document about to lapse. It says nothing about whether a
- * lapse creates a duty — see that class for why those are two questions.
+ * {@see MAY_END} is every kind whose paper can carry a last day: a licence, a contract, a guarantee of a
+ * bank, an agreement among shareholders, and a paper nobody has classified, of which nobody can say that
+ * it has none. An end date is asked for, read and counted for these. For the rest it is not asked for,
+ * and one that is sent all the same is refused: an audit report with a last day is a paper filed under
+ * the wrong kind, and dropping the day in silence would hide that. {@see EXPIRABLE} is the part of them that
+ * is not complete without one, so that a list says "no end date" of a licence and not of a contract that
+ * runs until somebody ends it. Neither says whether an end creates a duty: see `DocumentExpiry` for why
+ * that is another question.
  */
 final class DocumentCategory
 {
@@ -75,7 +78,21 @@ final class DocumentCategory
     ];
 
     /**
-     * The kinds whose paper states an end date.
+     * The kinds whose paper can carry a last day.
+     *
+     * @var list<string>
+     */
+    public const MAY_END = [
+        ...self::EXPIRABLE,
+        self::INCORPORATION_DOCUMENT,
+        self::CONTRACT,
+        self::BANK_DOCUMENT,
+        self::SHAREHOLDER_DOCUMENT,
+        self::UNCLASSIFIED,
+    ];
+
+    /**
+     * The kinds a missing last day is worth remarking on.
      *
      * @var list<string>
      */
@@ -139,7 +156,7 @@ final class DocumentCategory
 
     public static function expires(string $category): bool
     {
-        return in_array($category, self::EXPIRABLE, true);
+        return in_array($category, self::MAY_END, true);
     }
 
     public static function namesAParty(string $category): bool

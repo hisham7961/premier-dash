@@ -98,7 +98,8 @@ const movedFrom = computed(() => {
 
 /** When it comes back, as far as an approved rule reaches. */
 const after = computed(() => inOneLine((duty.value.next_dates ?? []).filter((one) => one.due_on).map((one) => (one.moved_from
-    ? t('legal.duty.nextMoved', { date: day(one.due_on), from: day(one.moved_from) }) : day(one.due_on))), locale.value));
+    ? t('legal.duty.nextMoved', { date: day(one.due_on), from: day(one.moved_from) }) : day(one.due_on))), locale.value)
+    || (duty.value.is_place_switched_off ? t('legal.duty.nextNone') : ''));
 
 const about = computed(() => [
     { key: 'from', label: t('legal.duty.countedFrom'), value: countedFrom.value },

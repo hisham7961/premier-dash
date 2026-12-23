@@ -359,12 +359,18 @@ export const routes = [
                 component: () => import('./pages/legal/CalendarPage.vue'),
                 meta: { permission: 'legal.view' },
             },
-            /* What waits for the reader. The notifications page keeps what they were told. */
+            /* What waits for the reader, and who has everything else. The notifications page keeps what they were told. */
             {
                 path: '/legal/inbox',
                 name: 'legal.inbox',
                 component: () => import('./pages/legal/InboxPage.vue'),
                 meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/inbox/everybody',
+                name: 'legal.inbox.everybody',
+                component: () => import('./pages/legal/EverybodysWorkPage.vue'),
+                meta: { permission: 'legal.view', label: 'legal.trail.everybodysWork' },
             },
             /* What is looked at without anybody asking, and how the center is run. */
             {

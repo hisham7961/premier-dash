@@ -13,7 +13,9 @@ declare(strict_types=1);
  *     companies of the first Odoo connection, the second to those of the second, and the others to no
  *     Odoo account at all, which is how a company looks that is entered by hand;
  *   - `--depth` times inside each company, for the registers that grow with the years. A duty, a paper,
- *     a risk, a case, a letter and what hangs from each are repeated; who the company is, is not.
+ *     a risk, a case, a letter and what hangs from each are repeated; who the company is, is not;
+ *   - `--package` times deeper still in the first company, for the registers a package of evidence is
+ *     made of, because one company with a large one is what has to be timed, and not all of them.
  *
  * The law, the packs and the people are there once, as they are in a real installation.
  *
@@ -29,7 +31,8 @@ declare(strict_types=1);
  * -----
  *   php tools/bench/dataset.php --database=premier_bench
  *   php tools/bench/second-connection.php --database=premier_bench
- *   php tools/bench/legal-records.php --database=premier_bench --world=pd_demo --groups=4 --depth=20
+ *   php tools/bench/legal-records.php --database=premier_bench --world=pd_demo                                      # seconds
+ *   php tools/bench/legal-records.php --database=premier_bench --world=pd_demo --groups=4 --depth=20 --package=25   # the published size
  */
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
@@ -48,7 +51,8 @@ $options = [
     /** A database `tools/screens/demo/legal.php` has filled, on the same release. */
     'world' => 'pd_demo',
     'groups' => 4,
-    'depth' => 20,
+    'depth' => 3,
+    'package' => 10,
     /** The account that loads. Reading and measuring go on as the application's own. */
     'username' => 'postgres',
     'password' => '',
@@ -79,7 +83,7 @@ config([
 ]);
 $world = DB::connection('world');
 $bench = DB::connection('bench');
-[$groups, $depth] = [$options['groups'], $options['depth']];
+[$groups, $depth, $wide] = [$options['groups'], $options['depth'], $options['depth'] * $options['package']];
 
 $release = 'select string_agg(migration, chr(10) order by migration) as said from migrations';
 
@@ -114,6 +118,12 @@ const DEEP = [
     'legal_risk_evidence', 'legal_risks',
 ];
 
+/** The registers a package of evidence holds. */
+const PACKAGE = [
+    'compliance_assessments', 'compliance_control_exceptions', 'compliance_control_tests', 'compliance_controls', 'compliance_evidence',
+    'compliance_record_amounts', 'compliance_record_deadlines', 'compliance_record_links', 'compliance_records', 'compliance_requirements',
+];
+
 $columns = [];
 
 foreach ($bench->select("select table_name as t, column_name as c, is_nullable = 'YES' as may, data_type as type, character_maximum_length as room
@@ -132,6 +142,15 @@ foreach ($bench->select("select c.conrelid::regclass::text as t, a.attname as c,
     join pg_attribute b on b.attrelid = c.confrelid and b.attnum = k.theirs
     where c.contype = 'f' and b.attname = 'id'") as $row) {
     $points[$row->t][$row->c] = $row->parent;
+}
+
+// Whose a row is may be held only together with what it hangs from, in a key of two columns.
+foreach (['legal_entity_id' => 'legal_entities', 'company_id' => 'companies'] as $column => $parent) {
+    foreach (array_keys($columns) as $table) {
+        if (isset($columns[$table][$column])) {
+            $points[$table][$column] ??= $parent;
+        }
+    }
 }
 
 $tables = array_values(array_filter(array_keys($columns), static fn (string $table): bool => ! in_array($table, LEFT, true)
@@ -170,6 +189,12 @@ foreach ($tables as $table) {
     }
 }
 
+// The demonstration has a policy under which every file waits until somebody lets it go. Waiting for a
+// person has no speed, so that policy stays behind, and what hangs from it goes the way of every orphan.
+if (in_array('legal_guardrail_policies', $filled, true)) {
+    $bench->delete("delete from world.legal_guardrail_policies where operation = 'export.produce'");
+}
+
 // A row is a company's where it says so, or where what it hangs from is one's.
 foreach ($filled as $table) {
     $says = array_intersect(['legal_entity_id', 'company_id'], array_keys($columns[$table]));
@@ -202,7 +227,13 @@ $owned = ['companies', ...array_filter($filled, static fn (string $table): bool 
 const APART = 1_000_000;
 
 $deep = array_values(array_intersect(DEEP, $filled));
-$shift = static fn (string $table): string => in_array($table, $deep, true) ? '(g * '.$depth.' + k)' : '(g * '.$depth.')';
+$packed = array_values(array_intersect(PACKAGE, $deep));
+$first = (int) $world->selectOne('select min(legal_entity_id) as id from legal_entity_companies')->id;
+$shift = static fn (string $table): string => match (true) {
+    in_array($table, $packed, true) => "(g * {$wide} + k)",
+    in_array($table, $deep, true) => "(g * {$wide} + k % {$depth})",
+    default => "(g * {$wide})",
+};
 
 /** What the database had before: the trail of its own installation, and nobody's records. */
 $ahead = [];
@@ -240,7 +271,7 @@ foreach ($filled as $table) {
             || (! $grows && ($key === 'subject_id' || in_array($points[$table][$key] ?? '', $owned, true)))
             // Empty here, and nothing is the same as nothing.
             || (isset($points[$table][$key]) && ! in_array($points[$table][$key], [...$filled, 'companies', 'odoo_connections', 'users'], true)));
-        $words = array_filter($keys, static fn (string $key): bool => str_starts_with($columns[$table][$key]->type ?? '', 'character varying'));
+        $words = array_filter($keys, static fn (string $key): bool => str_starts_with($columns[$table][$key]->type ?? '', 'character'));
 
         if ($told === [] && $words === []) {
             $stop("{$table} has to be told apart by ".implode(', ', $keys).', which no word can do. Take it out of DEEP.');
@@ -269,6 +300,8 @@ foreach ($filled as $table) {
                 return $cases === '' ? 'w.subject_id' : "(case w.subject_type{$cases} end)::{$about->type}";
             })(),
             $parent !== null && $parent !== 'users' => $numbered($parent, 'w.'.$column),
+            // The digest of a link or a file has one length, and only another digest takes its place.
+            $column === $apart && $about->type === 'character' && $about->room === 64 => "case when w.of_a_company and g + k > 0 then encode(sha256(convert_to(w.{$column} || '~' || {$shift($table)}, 'UTF8')), 'hex') else w.{$column} end",
             $column === $apart => "case when w.of_a_company and g + k > 0 then left(w.{$column}, ".($about->room - 6).") || '~' || {$shift($table)} else w.{$column} end",
             default => 'w.'.$column,
         };
@@ -293,14 +326,15 @@ foreach ($filled as $table) {
         : '';
     $names = implode(', ', array_keys($chosen));
     $values = implode(', ', array_map(static fn (string $column, string $value): string => "{$value} as {$column}", array_keys($chosen), $chosen));
-    $copies = $grows ? $depth : 1;
+    $copies = in_array($table, $packed, true) ? $wide : ($grows ? $depth : 1);
+    $further = $copies > $depth ? " and (k.k < {$depth} or (g.g = 0 and w.legal_entity_id = {$first}))" : '';
     $written = $bench->affectingStatement("insert into public.{$table} ({$names})
         select {$names} from (
             select {$values}
             from world.{$table} w
             cross join generate_series(0, {$groups} - 1) as g(g)
             cross join generate_series(0, {$copies} - 1) as k(k)
-            where (w.of_a_company or (g.g = 0 and k.k = 0)){$about}".implode('', $elsewhere).($table === 'users' ? ' and w.id not in (select id from public.users)' : '').'
+            where (w.of_a_company or (g.g = 0 and k.k = 0)){$further}{$about}".implode('', $elsewhere).($table === 'users' ? ' and w.id not in (select id from public.users)' : '').'
         ) x'.($needed === [] ? '' : ' where '.implode(' and ', $needed)));
 
     $total += $written;
@@ -309,7 +343,7 @@ foreach ($filled as $table) {
 
 // ── Whatever its parent did not come along for ───────────────────────────────────────────────
 
-$left = 0;
+$left = [];
 
 /** The reference let go of, or the row with it where its table does not let it stand without one. */
 $letGo = static function (string $table, string $column, string $orphan) use ($bench): array {
@@ -339,22 +373,43 @@ do {
             };
             $gone = $alone === null ? 0 : $bench->delete("delete from public.{$table} t where {$orphan}{$alone}");
             [$let, $with] = $columns[$table][$column]->may ? $letGo($table, $column, $orphan) : [0, 0];
-            $left += $gone + $with;
+            $left[$table] = ($left[$table] ?? 0) + $gone + $with;
             $changed += $gone + $with + $let;
         }
     }
 } while ($changed > 0);
 
+// Every key as the database states it, those of two columns as a whole: nothing held them while the rows
+// were written.
+foreach ($bench->select("select c.conname as name, c.conrelid::regclass::text as t, c.confrelid::regclass::text as parent,
+        (select string_agg(format('p.%I = t.%I', b.attname, a.attname), ' and ' order by k.at) from unnest(c.conkey, c.confkey) with ordinality as k(mine, theirs, at)
+            join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.mine join pg_attribute b on b.attrelid = c.confrelid and b.attnum = k.theirs) as same,
+        (select string_agg(format('t.%I is not null', a.attname), ' and ') from unnest(c.conkey) as k(mine) join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.mine) as said
+    from pg_constraint c where c.contype = 'f'") as $key) {
+    if (in_array($key->t, $filled, true) && ($wrong = (int) $bench->selectOne("select count(*) as n from public.{$key->t} t where {$key->said} and not exists (select 1 from public.{$key->parent} p where {$key->same})")->n) > 0) {
+        $stop("{$key->t}: {$wrong} rows break {$key->name}. Nothing was written.");
+    }
+}
+
 foreach ($filled as $table) {
     $bench->statement("select setval(pg_get_serial_sequence('public.{$table}', 'id'), (select max(id) from public.{$table}))");
+}
+
+// An adviser from outside is one by the role they hold, and those roles are in every database.
+foreach ($world->select('select u.id, r.key from users u join roles r on r.id = u.role_id') as $person) {
+    $bench->update('update public.users set role_id = (select id from public.roles where key = ?) where id = ? and role_id is null', [$person->key, $person->id]);
 }
 
 $bench->statement('drop schema world cascade');
 $bench->commit();
 $bench->statement('vacuum analyze');
 
-printf("\n%s rows in %d tables, %s left out for want of what they belong to. %d legal entities, %d of them linked to %d companies of %d Odoo accounts. %.1fs\n",
-    number_format($total - $left), count($filled), number_format($left),
+foreach (array_filter($left) as $table => $rows) {
+    printf("  %-42s %8s left out, for want of what they belong to\n", $table, number_format($rows));
+}
+
+printf("\n%s rows in %d tables, %s left out. %d legal entities, %d of them linked to %d companies of %d Odoo accounts. %.1fs\n",
+    number_format($total - array_sum($left)), count($filled), number_format(array_sum($left)),
     $bench->selectOne('select count(*) as n from legal_entities')->n,
     $bench->selectOne('select count(distinct legal_entity_id) as n from legal_entity_companies')->n,
     $bench->selectOne('select count(distinct company_id) as n from legal_entity_companies')->n,

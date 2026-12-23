@@ -28,7 +28,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { legalRules as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
-import { sureness, versionLine, VERSION_TONES } from '../../lib/legalLaw.js';
+import { markForm, sureness, versionLine, VERSION_TONES } from '../../lib/legalLaw.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -76,10 +76,14 @@ const { busy, refusals, run } = useAct();
 const texts = ref(null);
 const doing = ref(null);
 
+/** Where the first text nobody has compared is held beside the original: the page of its source. */
+const uncompared = computed(() => sheet.value.trust.sources.find(({ verification_state: checked }) => checked !== 'human_verified') ?? null);
+
 const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: sheet.value.pack.id }, query: { rule: sheet.value.rule.id, correct: version.value.id } }));
 const acts = computed(() => ({
     claimed: { label: t('legal.law.answerFor') },
     cited: { label: t('legal.law.cite') },
+    ...(uncompared.value ? { compared: { label: t('legal.source.openSource'), to: { name: 'legal.source', params: { source: uncompared.value.id } } } } : {}),
     dated: { label: t('legal.law.setDays'), to: writing.value },
     tested: { label: t('legal.law.putRight'), to: writing.value },
     reviewed: { label: t('legal.law.markChecked') },
@@ -94,20 +98,23 @@ async function act(step) {
     if (step === 'claimed') { doing.value = 'claim'; return; }
 
     const done = await run(() => ({
-        reviewed: () => api.mark(...of.value, 'reviewed'),
+        reviewed: () => api.mark(...of.value, { status: 'reviewed' }),
         asked: () => api.askToActivate(...of.value),
         in_force: () => api.activate(...of.value, sheet.value.path.approval.id),
     }[step]()));
     if (done) record.load();
 }
 
-const claim = computed(() => ({
-    title: t('legal.law.answerFor'),
-    action: t('legal.law.answerFor'),
-    body: t('legal.law.answerForBody'),
-    fields: [{ key: 'note', type: 'long', label: t('legal.law.whatYouRead'), required: true }],
-    send: (body) => api.answerFor(...of.value, body),
-}));
+const form = computed(() => doing.value && {
+    claim: () => ({
+        title: t('legal.law.answerFor'),
+        action: t('legal.law.answerFor'),
+        body: t('legal.law.answerForBody'),
+        fields: [{ key: 'note', type: 'long', label: t('legal.law.whatYouRead'), required: true }],
+        send: (body) => api.answerFor(...of.value, body),
+    }),
+    mark: () => ({ ...markForm(version.value, sheet.value.marks, words.value), send: (body) => api.mark(...of.value, body) }),
+}[doing.value]());
 </script>
 
 <template>
@@ -124,6 +131,7 @@ const claim = computed(() => ({
           <router-link :to="{ name: 'legal.jurisdiction', params: { place: sheet.place.id } }"><bdi>{{ inLocale(sheet.place, 'name', locale) }}</bdi></router-link>
         </p>
         <p class="scope">{{ isolateFigures(versionLine(version, words)) }}</p>
+        <p v-if="version.status_note" class="scope"><bdi>{{ version.status_note }}</bdi></p>
         <template v-if="sheet.pack.test_only || isProposal" #answer>
           <template v-if="sheet.pack.test_only">
             <StatusChip tone="info" :label="t('legal.law.invented')" />
@@ -137,6 +145,9 @@ const claim = computed(() => ({
       </LeadFigure>
 
       <PageSection v-if="sheet.live_version_id !== version.id || sheet.path.next" :title="t('legal.law.path')">
+        <template v-if="mayKeep" #actions>
+          <UiButton variant="ghost" size="sm" @click="doing = 'mark'">{{ t('legal.law.mark') }}</UiButton>
+        </template>
         <PathSteps :path="sheet.path" :acts="acts" :busy="busy" :refusals="refusals" @act="act" />
       </PageSection>
 
@@ -180,7 +191,7 @@ const claim = computed(() => ({
       </PageSection>
     </ResourceState>
 
-    <ActForm v-if="doing === 'claim'" open v-bind="claim" @close="doing = null" @done="record.load()" />
+    <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="record.load()" />
   </LegalPage>
 </template>
 

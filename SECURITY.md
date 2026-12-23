@@ -69,10 +69,15 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 
 ### Redaction
 
-`app/Domain/Odoo/Support/` redacts credentials from anything logged — exception messages,
-request traces, sync error records, audit entries. There is a test that asserts it
-(`the redactor removes credentials from anything logged`). A log file is a file someone will
+`backend/app/Domain/Support/Redactor.php` takes credentials out of anything logged: messages of
+faults, request traces, sync error records, audit entries. A log file is a file someone will
 eventually email to someone else.
+
+A fault of the database says which rule was broken, and nothing of the row it was about. PostgreSQL
+quotes the row it refuses and the framework writes a query out with what it was asked with, so an
+owner's name or a share could stand in the log. The connection leaves both out where the fault
+begins (`backend/app/Domain/Support/Faults/`), and every log, the table of failed jobs and the list
+of faults clean what they are given once more. `FaultsQuoteNoRowTest` holds it.
 
 ### Custody and replacement of the key
 

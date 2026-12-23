@@ -160,8 +160,7 @@ final class BudgetView
 
         foreach ([...array_values($period), ...array_values($year)] as $value) {
             if ($value instanceof Metric && ! $value->isAvailable()) {
-                $reason = (string) $value->reason;
-                $reasons[$reason] = $value->detail ?? $reason;
+                $reasons[(string) $value->reason] = (string) $value->explained()[$arabic ? 'ar' : 'en'];
             }
         }
 

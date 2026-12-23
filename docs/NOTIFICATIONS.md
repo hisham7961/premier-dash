@@ -42,12 +42,13 @@ a figure that person's own dashboard would refuse to show them.
 | `large_order` | A sales order is confirmed | `sales.view` | yes |
 | `large_payment` | An inbound customer payment lands | `finance.view` | yes |
 | `overdue_invoice` | An invoice crosses 1, 7, 14, 30, 60 or 90 days late | `finance.view_receivables` | yes |
+| `scheduled_report` | A report somebody scheduled has been made. It goes to its owner alone | `reports.export` | yes |
 | `low_stock` | A product falls to or below its own rule | `inventory.view` | yes |
 | `expiring_stock` | A lot enters its own warning window | `inventory.view` | yes |
 | `target_reached` | A month's target is met | `targets.view` | yes |
 | `target_at_risk` | Behind an even run-rate, period more than half gone | `targets.view` | yes |
 | `budget_overspent` | A spending budget reaches the share its owner asked to be warned at | `targets.view` | yes |
-| `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives | `legal.view` | yes |
+| `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives. Where nobody wrote a policy: work going ahead over an established breach | `legal.view`, and `legal.manage_obligations` for the last | yes |
 | `legal_deadline_approaching` | A dated matter in the compliance calendar comes up, or has passed | `legal.view` | yes |
 | `legal_obligation_overdue` | An obligation passed its due date with no filing recorded | `legal.view` | yes |
 | `legal_renewal_due` | A licence, a registration or a document is about to lapse | `legal.view` | yes |
@@ -55,6 +56,8 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_approval_pending` | A decision waits for somebody who may give it | `legal.view`, and the approval's own | yes |
 | `legal_monitoring` | A scheduled look at an entity found something | `legal.view` | yes |
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
+| `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
+| `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -158,6 +161,19 @@ level 2, to the people who can act on it (`escalates_to` in the catalogue; the o
 is the first one with a suffix, so it cannot be raised twice, and there is no level 3. A matter that
 was settled in the meantime is not escalated.
 
+Taking something on is not the end of it. A duty, a risk, a case, a letter, a piece of work, a
+registration and a date of a register are asked about again for as long as they are open: the morning
+after their day, once a week for a month, and every thirty days from then on (`LeadTime`). The question
+goes first to whoever has it, by the record or because they took the last one on. Where none of them can
+be told, it goes to everybody who may hear it. A question asked again is a notice of its own, so its
+silence climbs like that of any other. What ran out more than a year ago and was never told of stays in
+its register: an installation does not begin with its backlog.
+
+Whoever is given a duty, a task, a risk or a case, or is asked to step in, is told within the hour
+(`legal_work_given`), with the day it is wanted by. Of a risk or a case the notice says only that there
+is one, because what it is about can name anybody. Taking on the notice of a request to step in answers
+the request.
+
 ### Quiet hours
 
 Quiet hours suppress the *push*, not the record. The notification is written and is there in
@@ -165,9 +181,13 @@ the morning; `push_result` says `quiet_hours`. It is not queued for later either
 about something six hours old is noise, and the alert has already been delivered to the one
 place that always works.
 
-A recovery of an account is the exception. It is sent at any hour, by every channel that is
+A recovery of an account is an exception. It is sent at any hour, by every channel that is
 connected and past the daily cap, to the devices it has just signed out as well, because the person
 has to be able to stop it while it is going on (`urgent` in the catalogue).
+
+Serious harm from a product and a recall are the other one, because a law can count the time to report
+them in hours. The notice names the case and how serious it was said to be. The product, the country
+and the person are read on the page.
 
 ### The daily cap
 
@@ -347,6 +367,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `budget_overspent` | `budget_{status}:{budget}:{period start}` | once per budget period per status |
 | `legal_guardrail` | `guardrail:held:{decision}`, `guardrail:unanswered:{decision}` | once per hold, and once more if nobody answers |
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
+| | `guardrail:advised:{entity}:risk-{id}`, `:obligation-{id}` | once for the breach confirmed last, however many operations go ahead over it |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 | `malware_scan` | `malware_scan:{audit_log_id}` | never; the trail says once that the scanner stopped answering, and not again until it answered in between |

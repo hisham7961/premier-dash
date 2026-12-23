@@ -215,6 +215,8 @@ question that does not fit is refused.
 |---|---|---|---|
 | Passages a search in the law and in the papers gives | 30 | `KnowledgeSearch::MOST_RESULTS` | The best 30 are shown, and the page says that 30 are the most |
 | Legal documents on one page | 100 | `DocumentSearch::MAX_PER_PAGE` | Refused with 422 |
+| Products whose papers come first, in each of the two lists of them | 50 | `ProductsToSeeTo::MOST` | The number of all of them stands above. More are refused with 422 |
+| Products at or below their stock threshold that are looked at for it | 20,000 | `DemandOfProducts::MOST` | None is counted as running low, and the page says so |
 | Letters on one page | 100 | `CorrespondenceSearch::MAX_PER_PAGE` | Refused with 422 |
 | Duties in one compliance report on the screen | 200 | `StatusReport::LIMIT` | The number of all of them stands above. The file has every one |
 | Entries of the calendar, in each of its three lists | 500 | `CalendarView::LIMIT` | The numbers above count all of them |

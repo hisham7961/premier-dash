@@ -84,6 +84,7 @@ use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityDutyController;
+use App\Http\Controllers\Api\V1\Legal\EntityEntriesController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
@@ -158,6 +159,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAlternativesController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxesAbroadController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLiabilityController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
@@ -193,6 +195,7 @@ use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\TextComparisonController;
 use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -1407,6 +1410,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('correspondence', [LegalCorrespondenceController::class, 'search'])->name('correspondence.search');
 
                 /*
+                | One list over several companies: the ones named in `entities`, or `all` the reader may
+                | open. More than one costs `reports.view_combined`. Each company is answered by the code
+                | of its own address below and under the same permission, every line names its company, and
+                | what is counted is counted company by company. Whoever comes from outside the business
+                | reads one company at a time, so none of these is open to them.
+                */
+                Route::name('across.')->group(function (): void {
+                    Route::get('risks', [LegalRiskController::class, 'across'])->name('risks');
+                    Route::get('cases', [LegalCaseController::class, 'across'])->name('cases');
+                    Route::get('arrangements', [LegalArrangementController::class, 'across'])->name('arrangements');
+                    Route::get('compliance-records', [ComplianceRegisterController::class, 'across'])->name('compliance-records');
+                    Route::get('compliance-requirements', [ComplianceRequirementController::class, 'across'])->name('compliance-requirements');
+                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'across'])
+                        ->middleware('permission:tax.view_registrations')->name('tax-registrations');
+                    Route::get('tax-settlements', [LegalTaxSettlementController::class, 'across'])
+                        ->middleware(['permission:legal.view_financial_exposure', 'permission:tax.view_exposure'])->name('tax-settlements');
+
+                    Route::middleware('permission:legal.manage_advisors')->group(function (): void {
+                        Route::get('engagements', [EngagementController::class, 'across'])->name('engagements');
+                        Route::get('data-rooms', [DataRoomController::class, 'across'])->name('data-rooms');
+                    });
+                });
+
+                /*
                 | The people from outside the business. Inviting one makes an account that opens
                 | nothing: what they reach is an engagement, given for one entity under it.
                 */
@@ -1702,6 +1729,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // What a company's own books say is recorded money, whoever keeps them.
                     Route::whereNumber(['entity', 'import'])->middleware('permission:finance.view')->name('books.')->group(function (): void {
                         Route::get('{entity}/books', [EntityBooksController::class, 'index'])->name('index');
+                        // Entries typed by hand, beside those that came in files.
+                        Route::get('{entity}/books/months', [EntityEntriesController::class, 'months'])->name('months');
+                        Route::get('{entity}/books/entries', [EntityEntriesController::class, 'index'])->name('entries.index');
                         Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
                         Route::middleware('permission:legal.manage_entities')->group(function (): void {
                             // Read once and not kept, so it is looked at for malware on the way in. Every other file is
@@ -1709,6 +1739,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/books', [EntityBooksController::class, 'store'])->middleware('scanned')->name('store');
                             Route::post('{entity}/books/{import}/accept', [EntityBooksController::class, 'accept'])->name('accept');
                             Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
+                            Route::post('{entity}/books/entries', [EntityEntriesController::class, 'store'])->name('entries.store');
+                            Route::post('{entity}/books/entries/{import}/reverse', [EntityEntriesController::class, 'reverse'])->name('entries.reverse');
+                            Route::post('{entity}/books/quiet-months', [EntityEntriesController::class, 'quiet'])->name('quiet-months.store');
                         });
                     });
                     Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])
@@ -1842,6 +1875,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalCaseController::class, 'store'])->name('store');
                             Route::patch('{case}', [LegalCaseController::class, 'update'])
                                 ->whereNumber('case')->name('update');
+                            Route::post('{case}/corrections', [LegalCaseController::class, 'correct'])
+                                ->whereNumber('case')->name('corrections');
                             Route::post('{case}/stage', [LegalCaseController::class, 'moveStage'])
                                 ->whereNumber('case')->name('stage');
                             Route::post('{case}/risks', [LegalCaseController::class, 'linkRisk'])
@@ -1855,6 +1890,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalRiskController::class, 'store'])->name('store');
+                            Route::post('{risk}/corrections', [LegalRiskController::class, 'correct'])
+                                ->whereNumber('risk')->name('corrections');
                             Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
                                 ->whereNumber('risk')->name('evidence.store');
                             Route::put('{risk}/rule', [LegalRiskRuleController::class, 'update'])
@@ -1962,6 +1999,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('document')->whereNumber('finding')->name('clauses.obligation');
                             Route::post('{document}/renewal-obligation', [LegalDocumentReadingController::class, 'renewalObligation'])
                                 ->whereNumber('document')->name('renewal-obligation');
+                            // What an entry of the register of contracts would begin with. Nothing is written.
+                            Route::get('{document}/contract-entry', [ComplianceRegisterController::class, 'beginFromPaper'])
+                                ->whereNumber('document')->name('contract-entry');
                         });
 
                     /*
@@ -2113,9 +2153,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::patch('{entity}/lifecycle/stages/{stage}', [EntityLifecycleController::class, 'assign'])->name('assign');
                             Route::post('{entity}/lifecycle/stages/{stage}/outcome', [EntityLifecycleController::class, 'settle'])->name('settle');
                             Route::post('{entity}/promotion', [EntityLifecycleController::class, 'promote'])->name('promote');
-                            Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
-                            Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
-                            Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+
+                            // Which bank it is and what it said are hidden from whoever may not see
+                            // parties. Nobody answers or changes a request they cannot read.
+                            Route::middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                                Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
+                                Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
+                                Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
+                            });
                         });
 
                         /*
@@ -2304,6 +2349,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // Texts a person has to bring, and what is on record country by country.
                     Route::get('requests', [SourceTextController::class, 'requests'])->name('requests');
                     Route::get('coverage', [SourceTextController::class, 'coverage'])->name('coverage');
+                    // Rules in force whose text nobody has compared with the original, text by text.
+                    Route::get('uncompared', [TextComparisonController::class, 'index'])->name('uncompared');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [LegalSourceController::class, 'store'])->name('store');
@@ -2311,6 +2358,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        // A text held beside the original, and how it came out. It decides nothing: a rule
+                        // may enter into force on the text afterwards, with its own approval.
+                        Route::post('{source}/versions/{version}/comparisons', [TextComparisonController::class, 'store'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.comparisons.store');
                         Route::post('{source}/texts', [SourceTextController::class, 'store'])
                             ->whereNumber('source')->name('texts.store');
                         Route::put('{source}/reader', [LegalSourceController::class, 'nameReader'])
@@ -2606,6 +2657,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('status')->name('status.')->group(function (): void {
                     Route::get('/', [ObligationStatusController::class, 'index'])->name('index');
+                    // The duties themselves, of the companies named in `entities`.
+                    Route::get('duties', [ObligationStatusController::class, 'across'])->name('duties');
                     Route::get('{legalEntity}', [ObligationStatusController::class, 'show'])
                         ->whereNumber('legalEntity')->name('show');
                     Route::get('{legalEntity}/missing', [ObligationStatusController::class, 'missing'])
@@ -2927,6 +2980,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('versions', [ComplianceRegisterController::class, 'supersede'])->name('supersede');
                                 Route::patch('status', [ComplianceRegisterController::class, 'move'])->name('move');
                                 Route::post('confirmation', [ComplianceRegisterController::class, 'confirm'])->name('confirm');
+                                // One thing read in its paper, taken over or left as it is.
+                                Route::post('readings', [ComplianceRegisterController::class, 'compare'])->name('readings.compare');
                                 Route::post('decision-request', [ComplianceRegisterController::class, 'askForDecision'])->name('decision-request');
                                 Route::post('evidence', [ComplianceRegisterController::class, 'attach'])->name('evidence.attach');
                                 Route::delete('evidence/{evidence}', [ComplianceRegisterController::class, 'detach'])
@@ -3102,6 +3157,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
+
+                // The other places where it is registered for a tax, each by its own rules and in its
+                // currency. Both halves of it take this one, and each is judged by its own besides.
+                Route::get('entities/{entity}/taxes-abroad', LegalTaxesAbroadController::class)
+                    ->whereNumber('entity')->middleware('permission:tax.view_exposure')->name('entities.taxes-abroad');
 
                 // The same two halves for each set of books: every recorded measure beside what is worked out.
                 Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
@@ -3781,6 +3841,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{taxonomy}', [FilingTaxonomyController::class, 'show'])->whereNumber('taxonomy')->name('show');
                     Route::get('{taxonomy}/concepts', [FilingTaxonomyController::class, 'concepts'])
                         ->whereNumber('taxonomy')->name('concepts');
+                    Route::get('{taxonomy}/breakdown', [FilingTaxonomyController::class, 'breakdown'])
+                        ->whereNumber('taxonomy')->name('breakdown');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [FilingTaxonomyController::class, 'store'])->name('store');
@@ -4111,6 +4173,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // What waits for the person asking. Whoever holds a task says how far along it is, on
                 // `legal.view` alone, because work can be given to somebody who may only read.
                 Route::get('inbox', [LegalInboxController::class, 'index'])->name('inbox');
+                Route::get('inbox/everybody', [LegalInboxController::class, 'everybodys'])->name('inbox.everybody');
                 Route::post('inbox/tasks/{task}/progress', [LegalInboxController::class, 'progress'])
                     ->whereNumber('task')->name('inbox.tasks.progress');
 

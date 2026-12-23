@@ -6,7 +6,6 @@ namespace App\Domain\Reporting;
 
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\ComparisonEngine;
 use App\Domain\Intelligence\ComparisonMode;
@@ -16,7 +15,6 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
 use App\Domain\Intelligence\ResultRow;
-use App\Domain\Money\Money;
 use App\Models\User;
 use Generator;
 
@@ -75,12 +73,9 @@ final class AdHocView
         bool $wholeSet = false,
     ): array {
         $arabic = $locale === 'ar';
-        $paired = $comparison !== ComparisonMode::NONE;
         $ceiling = max(1, (int) config('premier.exports.max_rows', 100000));
 
-        $shape = $this->shape($query, $arabic, $paired, $comparison);
-
-        if ($paired) {
+        if ($comparison !== ComparisonMode::NONE) {
             $answer = $this->comparisons->run(
                 $wholeSet ? $query->overWholeSet() : $query,
                 $context,
@@ -89,11 +84,14 @@ final class AdHocView
                 $compareEnd,
             );
 
+            $metrics = $answer['current']->metrics;
+            $states = FigureStates::ofPairs($answer['rows'], $answer['totals'], $metrics, $arabic);
+
             return [
-                ...$shape,
+                ...$this->shape($query, $metrics, $states, $arabic, $comparison),
                 'title' => $this->title($query, $arabic),
-                'rows' => self::pairedRows($answer['rows'], $query, $answer['current']->metrics, $arabic, $ceiling),
-                'notes' => $this->notes($query, $context, $arabic, $comparison, $wholeSet, $answer['total_groups']),
+                'rows' => self::pairedRows($answer['rows'], $query, $metrics, $states, $ceiling),
+                'notes' => [...$this->notes($query, $context, $arabic, $comparison, $wholeSet, $answer['total_groups']), ...$states->notes()],
                 'total_groups' => $answer['total_groups'],
             ];
         }
@@ -108,12 +106,47 @@ final class AdHocView
          */
         $page = $wholeSet ? min(AnalyticsQuery::MAX_LIMIT, $ceiling) : $query->limit;
         $first = $this->engine->run($wholeSet ? $query->page($page, 0) : $query, $context);
+        $states = FigureStates::of($first, $wholeSet && $first->totalGroups > count($first->rows), $arabic);
+
+        return [
+            ...$this->shape($query, $first->metrics, $states, $arabic),
+            'title' => $this->title($query, $arabic),
+            'rows' => $this->plainRows($first, $query, $context, $states, $page, $ceiling, $wholeSet),
+            'notes' => [...$this->notes($query, $context, $arabic, $comparison, $wholeSet, $first->totalGroups), ...$states->notes()],
+            'total_groups' => $first->totalGroups,
+        ];
+    }
+
+    /**
+     * The same table for a screen: its first rows as the file holds them, and beside them each figure
+     * itself, with its state and its reason in both languages, which a cell of text cannot carry.
+     *
+     * @return array{
+     *     columns: list<string>,
+     *     types: list<string>,
+     *     headers: list<string>,
+     *     rows: list<list<string>>,
+     *     figures: list<list<?Metric>>,
+     *     notes: list<string>,
+     *     total_groups: int
+     * }
+     */
+    public function firstRows(AnalyticsQuery $query, MetricContext $context, string $locale, int $atMost): array
+    {
+        $arabic = $locale === 'ar';
+        $first = $this->engine->run($query->page($atMost, 0), $context);
+        $states = FigureStates::of($first, false, $arabic)->withoutColumns();
+        $shape = $this->shape($query, $first->metrics, $states, $arabic);
+        $before = array_fill(0, count($shape['columns']) - count($first->metrics), null);
 
         return [
             ...$shape,
-            'title' => $this->title($query, $arabic),
-            'rows' => $this->plainRows($first, $query, $context, $arabic, $page, $ceiling, $wholeSet),
-            'notes' => $this->notes($query, $context, $arabic, $comparison, $wholeSet, $first->totalGroups),
+            'rows' => array_map(static fn (ResultRow $row): array => self::line($row, $query->dimensions, $first->metrics, $states), $first->rows),
+            'figures' => array_map(static fn (ResultRow $row): array => [
+                ...$before,
+                ...array_map(static fn (string $id): ?Metric => $row->metrics[$id] ?? null, $first->metrics),
+            ], $first->rows),
+            'notes' => $states->notes(),
             'total_groups' => $first->totalGroups,
         ];
     }
@@ -121,9 +154,14 @@ final class AdHocView
     /**
      * The columns, in the order the screen reads them: when, what, then the figures.
      *
+     * `$metrics` are the figures of the answer and not of the question: under the tax switch they go
+     * by other names, and where it shows net, tax and gross at once they are three for one.
+     *
+     * @param  list<string>  $metrics
+     * @param  ?string  $comparison  what each figure is set beside, where it is set beside anything
      * @return array{columns: list<string>, types: list<string>, headers: list<string>}
      */
-    private function shape(AnalyticsQuery $query, bool $arabic, bool $paired, string $comparison): array
+    private function shape(AnalyticsQuery $query, array $metrics, FigureStates $states, bool $arabic, ?string $comparison = null): array
     {
         $columns = [];
         $types = [];
@@ -143,34 +181,36 @@ final class AdHocView
             $headers[] = $arabic ? $definition->labelAr : $definition->label;
         }
 
-        $against = ComparisonMode::labels()[$comparison] ?? ['en' => 'comparison', 'ar' => 'المقارنة'];
-        $againstLabel = $arabic ? $against['ar'] : $against['en'];
-
-        foreach ($query->metrics as $metric) {
+        foreach ($metrics as $metric) {
             $definition = MetricRegistry::get($metric);
             $name = $arabic ? $definition->labelAr : $definition->label;
 
-            $columns[] = $metric;
-            $types[] = $definition->valueType;
-            $headers[] = $name;
+            // What stands under one state: the figure, the one it is set beside, and how it changed.
+            $groups = [[[$metric, $definition->valueType, $name]]];
 
-            if (! $paired) {
-                continue;
+            if ($comparison !== null) {
+                $against = ComparisonMode::labels()[$comparison] ?? ['en' => 'comparison', 'ar' => 'المقارنة'];
+
+                // Named by the window rather than by the word "comparison": a column headed
+                // "Revenue (same period last year)" needs no footnote.
+                $groups[] = [[$metric.'.comparison', $definition->valueType, $name.' ('.$against[$arabic ? 'ar' : 'en'].')']];
+                $groups[] = [
+                    [$metric.'.change', $definition->valueType, $arabic ? 'التغير في '.$name : $name.' change'],
+                    [$metric.'.change_percent', 'percent', $arabic ? 'نسبة التغير في '.$name : $name.' change %'],
+                ];
             }
 
-            // Named by the window rather than by the word "comparison": a column headed
-            // "Revenue (same period last year)" needs no footnote.
-            $columns[] = $metric.'.comparison';
-            $types[] = $definition->valueType;
-            $headers[] = $name.' ('.$againstLabel.')';
+            foreach ($groups as $group) {
+                if ($states->told($metric)) {
+                    $group[] = [$group[0][0].'.state', 'text', $states->heading($group[0][2])];
+                }
 
-            $columns[] = $metric.'.change';
-            $types[] = $definition->valueType;
-            $headers[] = $arabic ? 'التغير في '.$name : $name.' change';
-
-            $columns[] = $metric.'.change_percent';
-            $types[] = 'percent';
-            $headers[] = $arabic ? 'نسبة التغير في '.$name : $name.' change %';
+                foreach ($group as [$column, $type, $heading]) {
+                    $columns[] = $column;
+                    $types[] = $type;
+                    $headers[] = $heading;
+                }
+            }
         }
 
         return ['columns' => $columns, 'types' => $types, 'headers' => $headers];
@@ -206,7 +246,7 @@ final class AdHocView
         QueryResult $first,
         AnalyticsQuery $query,
         MetricContext $context,
-        bool $arabic,
+        FigureStates $states,
         int $page,
         int $ceiling,
         bool $wholeSet,
@@ -218,7 +258,7 @@ final class AdHocView
 
         while (true) {
             foreach ($batch->rows as $row) {
-                yield self::line($row, $query->dimensions, $batch->metrics, $arabic);
+                yield self::line($row, $query->dimensions, $batch->metrics, $states);
 
                 if (++$written >= $ceiling) {
                     return;
@@ -243,7 +283,7 @@ final class AdHocView
      * @param  list<string>  $metrics
      * @return Generator<int, list<string>>
      */
-    private static function pairedRows(array $rows, AnalyticsQuery $query, array $metrics, bool $arabic, int $ceiling): Generator
+    private static function pairedRows(array $rows, AnalyticsQuery $query, array $metrics, FigureStates $states, int $ceiling): Generator
     {
         $written = 0;
 
@@ -262,10 +302,12 @@ final class AdHocView
             foreach ($metrics as $id) {
                 $delta = $row['metrics'][$id] ?? [];
 
-                foreach (['current', 'comparison', 'absolute', 'percent'] as $part) {
-                    $figure = $delta[$part] ?? null;
-                    $line[] = $figure instanceof Metric ? self::cell($figure, $arabic) : '';
-                }
+                array_push(
+                    $line,
+                    ...$states->cells($id, $delta['current'] ?? null),
+                    ...$states->cells($id, $delta['comparison'] ?? null),
+                    ...$states->cells($id, $delta['absolute'] ?? null, $delta['percent'] ?? null),
+                );
             }
 
             yield $line;
@@ -283,7 +325,7 @@ final class AdHocView
      * @param  list<string>  $metrics
      * @return list<string>
      */
-    private static function line(ResultRow $row, array $dimensions, array $metrics, bool $arabic): array
+    private static function line(ResultRow $row, array $dimensions, array $metrics, FigureStates $states): array
     {
         $line = [];
 
@@ -297,30 +339,10 @@ final class AdHocView
         }
 
         foreach ($metrics as $id) {
-            $metric = $row->metrics[$id] ?? null;
-            $line[] = $metric === null ? '' : self::cell($metric, $arabic);
+            array_push($line, ...$states->cells($id, $row->metrics[$id] ?? null));
         }
 
         return $line;
-    }
-
-    /**
-     * One figure as text.
-     *
-     * An unavailable figure writes the reason it is unavailable, never a zero and never a
-     * blank: in a spreadsheet both read as "nothing sold", and one of them is wrong.
-     */
-    private static function cell(Metric $metric, bool $arabic): string
-    {
-        if ($metric->isAvailable()) {
-            return (string) ($metric->value instanceof Money
-                ? $metric->value->toResponseString()
-                : $metric->value);
-        }
-
-        $described = Unavailable::describe((string) $metric->reason, $metric->detail);
-
-        return $arabic ? $described['ar'] : $described['en'];
     }
 
     /**

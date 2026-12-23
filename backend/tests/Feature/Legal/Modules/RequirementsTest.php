@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -499,6 +500,33 @@ final class RequirementsTest extends TestCase
         self::assertSame([$this->manager()->id, $this->entity()->id, $this->reader()->id], [
             $line->user_id, json_decode($line->context, true)['legal_entity_id'], json_decode($line->context, true)['assigned_to'],
         ]);
+    }
+
+    /** Asked for and forgotten looks like asked for and done, unless the page says who has it. */
+    #[Test]
+    public function the_page_says_who_was_asked_to_review_it_by_when_and_whether_they_did(): void
+    {
+        $page = $this->url('compliance-requirements/'.(int) $this->enter('contract')->json('data.id'));
+        $by = now()->addWeek()->toDateString();
+        $ask = fn (User $of) => $this->actingAs($this->manager())->postJson($page.'/review-task', ['assigned_to' => $of->id, 'target_on' => $by]);
+
+        self::assertSame([], $this->actingAs($this->manager())->getJson($page)->assertOk()->json('data.work'));
+        $task = (int) $ask($this->reader())->assertCreated()->json('data.id');
+
+        $asked = $this->getJson($page)->assertOk()->json('data.work.0');
+        self::assertSame([$this->reader()->name, $this->manager()->name, $by, 'open', null], [$asked['holder'], $asked['asked_by'], $asked['target_on'], $asked['state']['code'], $asked['done_at']]);
+        self::assertSame($task, $asked['hand_on']['id']);
+        self::assertNull($this->actingAs($this->reader())->getJson($page)->assertOk()->json('data.work.0.hand_on'));
+
+        // One review at a time. A second person is given that one, and is not asked for another.
+        $ask($this->signer())->assertUnprocessable()->assertJsonPath('problems.0', 'a_review_is_open');
+        $this->postJson("/api/v1/legal/tasks/{$task}/assignment", ['assigned_to' => $this->signer()->id])->assertOk();
+
+        $this->actingAs($this->signer())->postJson("/api/v1/legal/inbox/tasks/{$task}/progress", ['state' => 'done', 'completion_note' => 'Still as it stands.'])->assertOk();
+        $done = $this->getJson($page)->assertOk()->json('data.work.0');
+        self::assertSame(['done', $this->signer()->name, 'Still as it stands.', null], [$done['state']['code'], $done['done_by'], $done['done_note'], $done['hand_on']]);
+        // Reviewed is not met. The requirement stands where it stood.
+        self::assertNotSame('met', $this->getJson($page)->json('data.status'));
     }
 
     #[Test]

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
-use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
+use App\Domain\Legal\Tax\ProfitBand;
 
 /**
  * What a rate rule may say it is charged on, where a scenario has to work the charge out.
@@ -32,12 +31,7 @@ final class ChargeBasis
 
     public const EMPLOYEE_PER_PERSON = 'employee_per_person';
 
-    /**
-     * The profit of a year, or a band of it.
-     *
-     * On its own it means the whole profit. A band is written after it, with the currency its ends
-     * are in: `taxable_profit:0-375000:AED`, and `taxable_profit:375000-:AED` for everything above.
-     */
+    /** The profit of a year, or a band of it: {@see ProfitBand}. */
     public const PROFIT = 'taxable_profit';
 
     /** Whether this is what goods are charged as they cross a border. Such a rate is not the one on a sale. */
@@ -74,7 +68,7 @@ final class ChargeBasis
             return null;
         }
 
-        $band = self::band($basis);
+        $band = ProfitBand::read($basis);
         $label = self::labels()[$band === null ? $basis : self::PROFIT] ?? null;
         $asWritten = str_replace('_', ' ', $basis);
 
@@ -82,36 +76,7 @@ final class ChargeBasis
             'basis' => $basis,
             'label' => $label['en'] ?? $asWritten,
             'label_ar' => $label['ar'] ?? $asWritten,
-            'band' => $band === null || $band['currency'] === null ? null : [
-                'from' => (string) $band['from'],
-                'to' => $band['to'] === null ? null : (string) $band['to'],
-                'currency' => $band['currency'],
-            ],
+            'band' => $band === null || $band->isTheWhole() ? null : $band->toArray(),
         ];
-    }
-
-    /**
-     * The band of profit a basis names, or null where it names no profit at all.
-     *
-     * @return array{from: BigDecimal, to: BigDecimal|null, currency: string|null}|null
-     */
-    public static function band(mixed $basis): ?array
-    {
-        if ($basis === self::PROFIT) {
-            return ['from' => BigDecimal::zero(), 'to' => null, 'currency' => null];
-        }
-
-        if (! is_string($basis) || preg_match('/^'.self::PROFIT.':(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)?:([A-Za-z]{3})$/', $basis, $parts) !== 1) {
-            return null;
-        }
-
-        try {
-            $from = BigDecimal::of($parts[1]);
-            $to = $parts[2] === '' ? null : BigDecimal::of($parts[2]);
-        } catch (MathException) {
-            return null;
-        }
-
-        return $to !== null && $to->isLessThanOrEqualTo($from) ? null : ['from' => $from, 'to' => $to, 'currency' => mb_strtoupper($parts[3])];
     }
 }

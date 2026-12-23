@@ -14,7 +14,7 @@ import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
-import { answered, nextOf } from '../../../lib/filings.js';
+import { answered, nextOf, versionName } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,7 +28,9 @@ const { t, locale } = useI18n();
 const acts = useFilingActs(() => props.one);
 
 const said = (row, key) => inLocale(row, key, locale.value);
-const lines = computed(() => (props.one.lines ?? []).map((line) => ({ ...line, label: said(line, 'label'), section: said(line, 'section'), note: said(line, 'basis') })));
+/** Which days it is of, where they are not the filing's own, and how it was reached. */
+const noteOf = (line) => [said(line, 'days') && t('legal.filing.lines.of', { days: said(line, 'days') }), said(line, 'basis')].filter(Boolean).join(' ');
+const lines = computed(() => (props.one.lines ?? []).map((line) => ({ ...line, label: said(line, 'label'), section: said(line, 'section'), note: noteOf(line) })));
 const filed = computed(() => props.one.lines_are === 'as_filed');
 
 /** Every decimal the server sent: a filing is copied from here, digit by digit. */
@@ -57,7 +59,7 @@ async function chooseForm() {
         body: t(forms.length > 0 ? 'legal.filing.lines.chooseFormBody' : 'legal.filing.lines.noForms'),
         fields: [{
             key: 'form', type: 'choice', label: t('legal.filing.form'), wide: true, placeholder: t('legal.filing.noForm'),
-            options: forms.map((form) => ({ value: form.id, label: t('legal.filing.formVersion', { form: said(form, 'title'), version: form.version }) })),
+            options: forms.map((form) => ({ value: form.id, label: versionName(form, { t, locale: locale.value }) })),
         }],
         held: { form: props.one.form_definition_id },
         send: ({ form }) => api.chooseForm(props.one.id, form ? Number(form) : null),

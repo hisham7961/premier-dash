@@ -117,6 +117,18 @@ final readonly class ReadScope
         );
     }
 
+    /**
+     * Whether there is anybody's record this reader could ask about.
+     *
+     * A company from Odoo, or a legal entity, which can have none: somebody may have been let into nothing
+     * but a company abroad, or one that is still planned.
+     */
+    public function coversAnybody(): bool
+    {
+        return $this->companyIds !== []
+            || ($this->legalEntityIds !== [] && $this->holds(Permissions::LEGAL_VIEW, [], $this->legalEntityIds));
+    }
+
     /** Readable now? */
     public function permits(AiMessage $message): bool
     {

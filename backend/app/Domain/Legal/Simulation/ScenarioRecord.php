@@ -8,8 +8,10 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\RulePlace;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -50,11 +52,16 @@ final class ScenarioRecord
      * Read something once. It has to be something JSON can hold.
      *
      * @param  Closure(): mixed  $now
+     * @param  string|null  $formerly  the name an earlier version of this product kept it under
      */
-    public function remember(string $key, Closure $now): mixed
+    public function remember(string $key, Closure $now, ?string $formerly = null): mixed
     {
         if (array_key_exists($key, $this->read)) {
             return $this->read[$key];
+        }
+
+        if ($this->recorded !== null && $formerly !== null && ! array_key_exists($key, $this->recorded) && array_key_exists($formerly, $this->recorded)) {
+            return $this->read[$key] = $this->recorded[$formerly];
         }
 
         if ($this->recorded !== null && array_key_exists($key, $this->recorded)) {
@@ -99,12 +106,13 @@ final class ScenarioRecord
      * What is on file about an entity that answers one input of a rule.
      *
      * @param  array<string, mixed>  $spec
+     * @param  LegalRuleVersion  $asking  the rule, whose place the facts are read for
      * @return array{0: mixed, 1: string|null} the evidence, why there is none, or both where part of it is not certain
      */
-    public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf): array
+    public function evidence(LegalEntity $entity, array $spec, CarbonImmutable $asOf, LegalRuleVersion $asking): array
     {
-        $now = function () use ($entity, $spec, $asOf): array {
-            [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures);
+        $now = function () use ($entity, $spec, $asOf, $asking): array {
+            [$found, $missing] = FactEvidence::gather($entity, ['asked' => $spec], $asOf, derived: $this->figures, place: $asking);
 
             return [$found['asked'] ?? null, $missing['asked'] ?? (array_key_exists('asked', $found) ? null : 'nothing_on_record')];
         };
@@ -116,14 +124,20 @@ final class ScenarioRecord
         }
 
         // Everything that decides the answer, and none of the wording around it.
-        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'period', 'reads', 'unit', 'order_unit']));
+        $asked = array_intersect_key($spec, array_flip(['type', 'source', 'fact_key', 'derived_key', 'country', 'state', 'period', 'reads', 'unit', 'order_unit']));
         ksort($asked);
 
+        $named = static fn (array $asked): string => implode('|', [
+            'evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked)),
+        ]);
+
+        // A fact recorded for one place is a different reading for a rule of another.
+        $place = FactEvidence::readsByPlace($spec) ? RulePlace::of($asking)?->code() : null;
+
         /** @var array{0: mixed, 1: string|null} */
-        return $this->remember(
-            implode('|', ['evidence', $entity->id, $asOf->toDateString(), hash('sha256', (string) json_encode($asked))]),
-            $now,
-        );
+        return $place === null
+            ? $this->remember($named($asked), $now)
+            : $this->remember($named([...$asked, 'place' => $place]), $now, $named($asked));
     }
 
     /** @return array<string, mixed> */

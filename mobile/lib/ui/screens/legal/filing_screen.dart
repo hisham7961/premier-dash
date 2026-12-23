@@ -435,6 +435,8 @@ class _Line extends StatelessWidget {
         if (!settled && line['state'] != 'unanswered')
           if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
             ProseText(why, style: small),
+        if (inLanguage(strings, line['days'], line['days_ar']) case final days?)
+          ProseText(strings('legal.filing.lines.of', {'days': days}), style: small),
         if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
           ProseText(basis, style: small),
         if (differs != null)
@@ -508,6 +510,22 @@ class _Documents extends StatelessWidget {
             ProseText(
               inLanguage(strings, finding['message'], finding['message_ar']) ?? '',
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          // The lines a document in a taxonomy does not report, each with why.
+          if (rowsOf(validation['left_out']) case final leftOut when leftOut.isNotEmpty)
+            FoldedPart(
+              title: strings.plural('legal.filing.documents.leftOut', leftOut.length),
+              inset: 0,
+              children: [
+                for (final line in leftOut)
+                  ProseText(
+                    [
+                      inLanguage(strings, line['label'], line['label_ar']),
+                      inLanguage(strings, line['why'], line['why_ar']),
+                    ].nonNulls.join(': '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
           if (document['withheld'] == true)
             ProseText(
@@ -633,12 +651,15 @@ class _Authority extends StatelessWidget {
               'format': isolated(formatName(made['format'])),
               'language': strings('legal.filing.documents.in.${made['language']}'),
             }),
-          row['reference'] == null
-              ? said('noReference')
-              : said('under', {'reference': named(row['reference'])}),
-          row['receipt'] == null
-              ? said('noReceipt')
-              : said('receipt', {'paper': paper(row['receipt'])}),
+          if (row['nothing_to_show'] == true) said('hadNeither'),
+          if (row['reference'] case final reference?)
+            said('under', {'reference': named(reference)})
+          else if (row['nothing_to_show'] != true)
+            said('noReference'),
+          if (row['receipt'] case final receipt?)
+            said('receipt', {'paper': paper(receipt)})
+          else if (row['nothing_to_show'] != true)
+            said('noReceipt'),
           if (row['note'] != null) written('${row['note']}'),
           ...answer(row),
         ],

@@ -44,6 +44,7 @@ final class RulesInBrief
             'INPUTS, an object that holds every NAME the expression uses and no other. A NAME is small letters, digits and underscores. Each is one of:',
             '{"type": T, "source": "fact", "fact_key": K}, what is on record about the company. A decimal also has a "unit". K with its T: '.self::typed($offered['records'][RuleInputs::FROM_FACT]),
             '{"type": "decimal", "source": "derived", "derived_key": K, "unit": U, "period": P}, what its books add up to over a window. P is '.implode(' | ', DerivedFigure::WINDOWS).'. K: '.self::figures($offered['records'][RuleInputs::FROM_DERIVED]),
+            'STATE: '.($offered['states'] === [] ? 'none is on record, so no figure of one state can be asked for' : implode(' | ', array_column($offered['states'], 'code'))),
             '{"type": T, "source": "sale", "sale_key": K}, about one sale. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_SALE]),
             '{"type": T, "source": "record", "record_key": K}, about one record. One rule asks about one sort of record. K with its T: '.self::typed($offered['records'][RuleInputs::FROM_RECORD]),
             '{"type": T, "source": "supplied"}, for something none of the others holds. T is '.implode(' | ', RuleInputs::TYPES).'.',
@@ -75,7 +76,8 @@ final class RulesInBrief
     {
         return implode('; ', array_map(static fn (array $one): string => $one['code']
             .($one['unit'] === null ? '' : ' (unit '.$one['unit'].($one['over'] ? '' : ', no period').')')
-            .($one['country'] ? ' (with "country": the two letters of the country)' : ''), $figures));
+            .($one['country'] ? ' (with "country": the two letters of the country)' : '')
+            .($one['state'] ? ' (with "state": a STATE)' : ''), $figures));
     }
 
     /** @param  array<string, list<array{code: string}>>  $lists */

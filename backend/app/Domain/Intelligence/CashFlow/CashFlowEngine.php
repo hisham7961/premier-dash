@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Domain\Money\Money;
+use App\Domain\Support\Figures;
 
 /**
  * V3 §35's cash flow forecast: opening cash, what is due in, what is due out, what is left.
@@ -97,11 +98,11 @@ final class CashFlowEngine
 
         $receivables = $context->can(Permissions::FINANCE_VIEW_RECEIVABLES)
             ? $this->openItems->receivables($context, $horizon, $shift)
-            : $this->withheld($horizon, 'Money owed to the business needs the receivables permission.');
+            : $this->withheld($horizon, 'Money owed to the business needs the receivables permission.', 'تحتاج المبالغ المستحقة للشركة إلى صلاحية «عرض الذمم المدينة».');
 
         $payables = $context->can(Permissions::FINANCE_VIEW_PAYABLES)
             ? $this->openItems->payables($context, $horizon)
-            : $this->withheld($horizon, 'Money the business owes needs the payables permission.');
+            : $this->withheld($horizon, 'Money the business owes needs the payables permission.', 'تحتاج المبالغ المستحقة على الشركة إلى صلاحية «عرض الذمم الدائنة».');
 
         $commitments = $this->commitments->outflows($context, $horizon);
 
@@ -230,6 +231,8 @@ final class CashFlowEngine
                     'items' => $supposed['items'],
                     'undated' => $supposed['undated'],
                     'outside' => $supposed['outside'],
+                    // What the scenario is about and gives no payment for, in no balance either.
+                    'left_out' => $supposed['left_out'],
                     'converted_on' => $horizon->from->toDateString(),
                     'stratum' => Stratum::ASSUMED,
                 ],
@@ -241,7 +244,10 @@ final class CashFlowEngine
     /**
      * What a reader has to know about a scenario laid beside their own bills.
      *
-     * @param  array{items: list<array<string, mixed>>, undated: int, outside: int, ...}  $supposed
+     * What is not in the balances is said by its name and its amount. A sentence that some of it is
+     * missing leaves a reader to believe that it is little.
+     *
+     * @param  array{items: list<array<string, mixed>>, undated: int, outside: int, left_out: list<array<string, mixed>>, ...}  $supposed
      * @return list<array<string, mixed>>
      */
     private function supposedWarnings(?SupposedOutflows $supposing, array $supposed): array
@@ -250,26 +256,55 @@ final class CashFlowEngine
             return [];
         }
 
+        $isEmpty = $supposed['items'] === [] && $supposed['left_out'] === [];
         $warnings = [[
             'code' => 'a_scenario_is_supposed',
-            'en' => $supposed['items'] === []
-                ? 'The scenario you added names no tax, duty or official fee the business would pay, so it changes nothing here.'
-                : 'The scenario you added is a supposition. What it would have the business pay is in the balances with assumptions only, and the sales or savings it might bring are not counted.',
-            'ar' => $supposed['items'] === []
-                ? 'لا يذكر السيناريو الذي أضفته ضريبة أو رسماً جمركياً أو رسماً رسمياً تدفعه المنشأة، فلا يغيّر شيئاً هنا.'
-                : 'السيناريو الذي أضفته افتراض. وما كان سيجعل المنشأة تدفعه يدخل في الأرصدة مع الافتراضات وحدها، ولا يُحتسب ما قد يجلبه من مبيعات أو وفورات.',
+            'en' => $isEmpty
+                ? 'The scenario you added names no payment the business would make, so it changes nothing here. That does not mean it would cost nothing.'
+                : 'The scenario you added is a supposition. What it would have the business pay on a day in this statement is in the balances with assumptions only. The sales or savings it might bring are not counted.',
+            'ar' => $isEmpty
+                ? 'لا يذكر السيناريو الذي أضفته دفعة تسدّدها المنشأة، فلا يغيّر شيئاً هنا. ولا يعني ذلك أنه لا يكلّف شيئاً.'
+                : 'السيناريو الذي أضفته افتراض. وما كان سيجعل المنشأة تدفعه في يوم من أيام هذا البيان يدخل في الأرصدة مع الافتراضات وحدها. ولا يُحتسب ما قد يجلبه من مبيعات أو وفورات.',
         ]];
 
-        if ($supposed['undated'] > 0) {
+        $missing = [
+            ...array_filter($supposed['items'], static fn (array $item): bool => $item['placement'] === DatedPayments::UNDATED),
+            ...$supposed['left_out'],
+        ];
+
+        if ($missing !== []) {
             $warnings[] = [
-                'code' => 'a_scenario_payment_has_no_date',
-                'payments' => $supposed['undated'],
-                'en' => 'Some of what the scenario would have the business pay has no date, so it is listed and is in no balance.',
-                'ar' => 'بعض ما كان السيناريو سيجعل المنشأة تدفعه بلا تاريخ، فهو مذكور وليس في أي رصيد.',
+                'code' => $supposed['undated'] > 0 ? 'a_scenario_payment_has_no_date' : 'a_scenario_leaves_something_out',
+                'payments' => count($missing),
+                'en' => 'Left out of every balance: '.self::listed($missing, arabic: false).'. The balances with assumptions are too high by whatever of it would be paid in this time.',
+                'ar' => 'لم يدخل في أي رصيد: '.self::listed($missing, arabic: true).'. والأرصدة مع الافتراضات أعلى مما ينبغي بقدر ما يُدفع منه خلال هذه المدة.',
             ];
         }
 
         return $warnings;
+    }
+
+    /**
+     * Payments by name, each with its amount where there is one this reader may see.
+     *
+     * @param  list<array<string, mixed>>  $payments
+     */
+    private static function listed(array $payments, bool $arabic): string
+    {
+        return implode($arabic ? '، ' : ', ', array_map(static function (array $payment) use ($arabic): string {
+            /** @var Metric $amount */
+            $amount = $payment['amount'];
+            $most = $amount->isRange() ? $amount->high : $amount->money();
+            $named = (string) $payment[$arabic ? 'label_ar' : 'label'];
+
+            if (! $most instanceof Money) {
+                return $named;
+            }
+
+            $upTo = $amount->isRange() ? ($arabic ? 'حتى ' : 'up to ') : '';
+
+            return $named.' ('.$upTo.Figures::money($most->amount, $most->currency).')';
+        }, array_values($payments)));
     }
 
     /**
@@ -342,6 +377,7 @@ final class CashFlowEngine
                     ($a?->isAvailable() === false ? $a->reason : $b?->reason) ?? Unavailable::DATA_NOT_AVAILABLE,
                     'One of the two kinds of outflow could not be valued, so their sum would be '
                         .'understated.',
+                    detailAr: 'تعذّر تحديد أحد نوعي المدفوعات، فلو جُمعا لجاء المجموع أقل من الحقيقة.',
                 );
 
                 continue;
@@ -363,9 +399,9 @@ final class CashFlowEngine
      *
      * @return array{buckets: array<string, Metric>, overdue: Metric, beyond: Metric, total: Metric}
      */
-    private function withheld(Horizon $horizon, string $detail): array
+    private function withheld(Horizon $horizon, string $detail, string $detailAr): array
     {
-        $metric = Metric::unavailable(Unavailable::NOT_PERMITTED, $detail);
+        $metric = Metric::unavailable(Unavailable::NOT_PERMITTED, $detail, detailAr: $detailAr);
 
         return [
             'buckets' => array_fill_keys($horizon->buckets(), $metric),

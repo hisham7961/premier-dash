@@ -11,6 +11,7 @@ use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Chat\AskedAbout;
+use App\Domain\Ai\Chat\ReadScope;
 use App\Domain\Ai\Gateway\AiChat;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
@@ -99,6 +100,9 @@ final class Answerer implements Answers
           say how old the figures are if they are stale.
         - If a tool says a figure is unavailable, say that it is unavailable and why. A period
           that was never synchronised is not a period with no sales.
+        - A figure whose state is `estimated` was not measured. Say that it is an estimate, and
+          why, in the same sentence as the figure: the reason is its `basis`. The same goes for a
+          change worked out from it. Never give either as a fact.
         - If you do not have a figure, say so. Do not produce a number to be helpful.
         - Names may arrive as references like [[C1]] or [[P2]]. Use them exactly as given. Never
           invent one.
@@ -163,7 +167,7 @@ final class Answerer implements Answers
             );
         }
 
-        if ($companies->isEmpty()) {
+        if ($companies->isEmpty() && ! ReadScope::for($user, $companies)->coversAnybody()) {
             return Answer::refused(
                 ToolRefused::NO_COMPANIES,
                 [
@@ -232,6 +236,12 @@ final class Answerer implements Answers
         $registry = $registry->restrictedTo(
             $attachments === [] ? $agent->tools : [...$agent->tools, 'read_attachment'],
         );
+
+        // Every lookup of this specialist reads the books, and there are none here. A model with nothing to
+        // look up is not asked to put into words what nobody could read.
+        if ($companies->isEmpty() && $registry->definitions($context) === []) {
+            return Answer::refused(ToolRefused::NO_COMPANIES, ToolRefused::noCompanies()->said, []);
+        }
 
         /*
          * What this request is classified as, and the floor under it.
@@ -371,7 +381,7 @@ final class Answerer implements Answers
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
 
-        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent);
+        $messages = $this->opening($question, $history, $minimiser, $definitions === [], $attachments, $about, $context->isArabic(), $agent, ! $companies->isEmpty());
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
@@ -654,8 +664,9 @@ final class Answerer implements Answers
         $isLegal = $agent->key === AgentRegistry::LEGAL || $legal->touched();
         $weighed = $legal->weigh($text, $isLegal, $locale === 'ar');
         $text = $weighed['text'];
-        // And what it said it had done, or called a figure, that no assistant here can or may.
-        $doubts = [...$weighed['notes'], ...Overstated::in($text)];
+        // And what it said it had done, or called a figure, that no assistant here can or may, and an
+        // estimate it gave as though somebody had measured it.
+        $doubts = [...$weighed['notes'], ...Overstated::in($text), ...self::areEstimates($figures->estimatesGivenAsMeasured($text))];
 
         // 10. Words only, in a vocabulary a client renders by type — and then the figures the
         //     application itself measured, appended as blocks it built from the tool's own
@@ -751,6 +762,18 @@ final class Answerer implements Answers
             movements: self::movements($measured),
             legal: $isLegal ? $legal->toArray($weighed['withdrawn'], $weighed['unsettled']) : null,
         );
+    }
+
+    /**
+     * @param  list<string>  $written  estimates the answer gives without a word that they are
+     * @return list<array{en: string, ar: string}>
+     */
+    private static function areEstimates(array $written): array
+    {
+        return $written === [] ? [] : [[
+            'en' => 'These figures in the answer are estimates and were not measured: '.implode(', ', $written).'.',
+            'ar' => 'هذه الأرقام الواردة في الجواب تقديرات ولم تُقَس: '.implode('، ', $written).'.',
+        ]];
     }
 
     /**
@@ -1043,11 +1066,19 @@ final class Answerer implements Answers
             // is the one thing a reader may never be shown, and it is the mirror of the fault
             // this cycle started from: a measured number reported as missing.
             $text = $this->cell($metric['current'], $currency, $arabic);
-            $movement = $this->cell($metric['percent'] ?? null, null, $arabic);
+            $change = is_array($metric['percent'] ?? null) ? $metric['percent'] : [];
 
-            return $movement === '' || $movement === ($arabic ? 'غير متاح' : 'not available')
-                ? $text
-                : $text.' ('.$movement.($arabic ? '٪ عن الفترة المقارنة)' : '% vs. compared period)');
+            if (($change['value'] ?? null) === null || ($change['state'] ?? null) === Metric::UNAVAILABLE) {
+                return $text;
+            }
+
+            // The change is written without a mark of its own inside the brackets, and the mark comes last
+            // where only the change is an estimate: the period it is measured against was one.
+            $alone = ($change['state'] ?? null) === Metric::ESTIMATED && ($metric['current']['state'] ?? null) !== Metric::ESTIMATED;
+
+            return $text.' ('.Figures::group((string) $change['value'])
+                .($arabic ? '٪ عن الفترة المقارنة' : '% vs. compared period')
+                .($alone ? ($arabic ? '، تقديرياً' : ', estimated') : '').')';
         }
 
         $state = $metric['state'] ?? null;
@@ -1208,6 +1239,9 @@ final class Answerer implements Answers
                 'arguments' => $call['arguments'],
                 'classification' => $outcome->classification,
                 'rows' => is_array($payload['rows'] ?? null) ? count($payload['rows']) : null,
+                // Which of its figures the reader was told are estimates or missing, for whoever
+                // opens the answer after those figures have changed.
+                ...($outcome->doubted === null ? [] : ['doubted' => $outcome->doubted]),
             ],
         ];
     }
@@ -1262,6 +1296,7 @@ final class Answerer implements Answers
         ?AskedAbout $about = null,
         bool $arabic = false,
         ?AgentProfile $agent = null,
+        bool $hasBooks = true,
     ): array {
         $system = self::SYSTEM;
 
@@ -1288,6 +1323,12 @@ final class Answerer implements Answers
         if ($toolless) {
             $system .= "\n\nYou have no tools in this conversation. Say that you cannot look "
                 .'anything up for this reader, and do not answer from memory.';
+        }
+
+        if (! $hasBooks) {
+            // A legal entity that is not on Odoo, or whose companies this reader may not open.
+            $system .= "\n\nNo company from Odoo is in scope, so there are no sales, invoices, stock or accounts to "
+                .'look up. If the question needs them, say that they cannot be read here.';
         }
 
         if ($minimiser !== null) {

@@ -36,6 +36,9 @@ final class WorkHolder
     /** Whoever reads what changed in an official text decides what becomes of it. */
     public const MAY_NOT_DECIDE = 'the_person_may_not_decide_a_change';
 
+    /** Whoever compares a text with its original writes down how it came out. */
+    public const MAY_NOT_COMPARE = 'the_person_may_not_compare_a_text';
+
     /**
      * @param  ?string  $kind  the kind of work, where it takes more of its holder than the rest does, or less
      * @return list<string>
@@ -58,11 +61,31 @@ final class WorkHolder
             return [self::MAY_NOT_DECIDE];
         }
 
+        if ($kind === Task::RULE_REVIEW && ! $person->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS)) {
+            return [self::MAY_NOT_COMPARE];
+        }
+
         if ($legalEntityId !== null && ! in_array($legalEntityId, LegalEntityContext::grantedTo($person), true)) {
             return [self::NOT_THIS_ENTITY];
         }
 
         return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
+    }
+
+    /**
+     * What is wrong with an account a form named by its number. Naming nobody is nothing wrong.
+     *
+     * @return list<string>
+     */
+    public static function problemsWith(mixed $userId, int $legalEntityId): array
+    {
+        if ($userId === null) {
+            return [];
+        }
+
+        $person = User::query()->find((int) $userId);
+
+        return $person instanceof User ? self::problems($person, $legalEntityId) : [self::NO_ACCOUNT];
     }
 
     /** The same question about an account a form named by its number. */
@@ -126,5 +149,25 @@ final class WorkHolder
         return $kind !== Task::ADVISER_REVIEW
             && $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
             && $reader->hasPermission(self::givenWith($kind));
+    }
+
+    /**
+     * What giving this piece of work to somebody else takes: whose it is, so that a page can ask who could
+     * have it, and who has it now. Null once it is settled and for a reader who may not, and the page then
+     * offers nothing.
+     *
+     * @return array{id: int, kind: string, holder: ?int, entity: ?int, company: ?int}|null
+     */
+    public static function handOn(Task $task, User $reader): ?array
+    {
+        $number = static fn (mixed $id): ?int => $id === null ? null : (int) $id;
+
+        return $task->isSettled() || ! self::mayHandOn($reader, (string) $task->kind) ? null : [
+            'id' => (int) $task->id,
+            'kind' => (string) $task->kind,
+            'holder' => $number($task->assigned_to),
+            'entity' => $number($task->legal_entity_id),
+            'company' => $number($task->company_id),
+        ];
     }
 }

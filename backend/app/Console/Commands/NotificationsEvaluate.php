@@ -40,9 +40,9 @@ class NotificationsEvaluate extends Command
         $summary = $engine->run($types === [] ? null : $types, (bool) $this->option('dry-run'));
 
         if ($summary['waiting_for_initial_sync'] ?? false) {
-            $this->warn('The first full synchronisation is still running.');
-            $this->line('Only the platform-health alerts were evaluated: alerting on figures from a');
-            $this->line('half-filled mirror would be both noisy and wrong.');
+            $this->warn('Some books have not arrived in full from Odoo yet.');
+            $this->line('Alerts worked out from those books wait. Every other alert was evaluated.');
+            $this->line('What is still missing, account by account: php artisan odoo:status --all');
         }
 
         $rows = [];
@@ -54,13 +54,14 @@ class NotificationsEvaluate extends Command
                 // minute schedule and the morning one must not move each other on.
                 $summary['since'][$result['type']] ?? 'the beginning (first run)',
                 (string) $result['candidates'],
+                (string) $result['held'],
                 ($result['truncated'] ?? false) ? 'read only '.$result['candidates'].', more waiting' : '',
                 $result['error'] ?? '',
             ];
         }
 
         if ($rows !== []) {
-            $this->table(['Detector', 'Window since', 'Found', 'Truncated', 'Error'], $rows);
+            $this->table(['Detector', 'Window since', 'Found', 'Waiting', 'Truncated', 'Error'], $rows);
         }
 
         foreach ($summary['outcomes'] as $outcome => $count) {
