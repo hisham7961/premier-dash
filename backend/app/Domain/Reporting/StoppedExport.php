@@ -65,10 +65,8 @@ final class StoppedExport
             return ['en' => null, 'ar' => null];
         }
 
-        if ($recorded === (new MissingPdfBrowser)->getMessage()) {
-            ['message' => $en, 'message_ar' => $ar] = MissingPdfBrowser::answer();
-
-            return ['en' => $en, 'ar' => $ar];
+        if ($recorded === MissingPdfBrowser::RECORDED) {
+            return MissingPdfBrowser::said();
         }
 
         foreach (self::REASONS as $pattern => $said) {

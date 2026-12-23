@@ -126,6 +126,7 @@ class DeliverScheduledReports extends Command
                 // would fail again in a minute, and an hourly scheduler would then produce
                 // a failure every hour until somebody looked; one failure a slot, recorded,
                 // is what the owner can actually act on.
+                // @redaction-exempt — looked for among this application's own sentences, and only those are kept.
                 $this->record($schedule, 'failed', StoppedExport::why($e->getMessage() === '' ? $e::class : $e->getMessage()));
                 $this->reportTheFault($schedule, $e);
                 $stoodAside++;
@@ -182,7 +183,7 @@ class DeliverScheduledReports extends Command
         }
 
         if ($schedule->format === 'pdf' && ReportWriter::browser() === null) {
-            return $this->record($schedule, 'skipped', StoppedExport::why((new MissingPdfBrowser)->getMessage()));
+            return $this->record($schedule, 'skipped', MissingPdfBrowser::said());
         }
 
         /*
