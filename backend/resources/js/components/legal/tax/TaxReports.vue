@@ -1,7 +1,8 @@
 <script setup>
 /*
  * The tax reports of the report centre, each opened over these books and this period. They are run
- * there and nowhere else: this is the way to them.
+ * there and nowhere else: this is the way to them. All of them read the tax lines of Odoo, so there
+ * are none for a company that is not there.
  */
 import { computed } from 'vue';
 import BookPicker from '../filings/BookPicker.vue';
@@ -14,7 +15,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { books, book, choose, readInReports } = useEntityBooks();
+const { books, book, choose, readInReports } = useEntityBooks({ onOdoo: true });
 const { period } = useFilingPeriod();
 
 const catalogue = useEntityResource(async (entity, signal) => {

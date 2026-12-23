@@ -133,6 +133,15 @@ final class WhoCanBeGivenWorkTest extends TestCase
         self::assertContains((int) $decider->id, $offered);
         self::assertNotContains((int) $asker->id, $offered);
         self::assertSame([WorkHolder::MAY_NOT_DECIDE], WorkHolder::problems($asker, null, kind: Task::SOURCE_REVIEW));
+
+        // Comparing a kept text with its original is the other work that takes more of its holder.
+        self::assertSame([WorkHolder::MAY_NOT_COMPARE], WorkHolder::problems($decider, null, kind: Task::RULE_REVIEW));
+        self::assertSame([], WorkHolder::problems($asker, null, kind: Task::RULE_REVIEW));
+        $reader = $this->userWith([Permissions::LEGAL_VIEW]);
+
+        foreach (array_diff(Task::KINDS, [Task::SOURCE_REVIEW, Task::RULE_REVIEW]) as $kind) {
+            self::assertSame([], WorkHolder::problems($reader, null, kind: $kind), $kind);
+        }
     }
 
     #[Test]
@@ -144,13 +153,13 @@ final class WhoCanBeGivenWorkTest extends TestCase
         ));
         self::assertGreaterThan(5, count($codes));
 
-        // Only a change in an official text asks more of its reader. The steps of a company's life and what an
+        // Only work on an official text asks more of its reader. The steps of a company's life and what an
         // adviser is asked belong to the entity and to none of its companies in the ERP.
-        $usual = array_values(array_diff($codes, [WorkHolder::MAY_NOT_DECIDE]));
+        $usual = array_values(array_diff($codes, [WorkHolder::MAY_NOT_DECIDE, WorkHolder::MAY_NOT_COMPARE]));
         $ofTheEntity = array_values(array_diff($usual, [WorkHolder::NOT_THIS_COMPANY]));
 
         foreach ([
-            'a duty, or a change in an official text' => [$codes, Refusal::explain(...)],
+            'a duty, or work on an official text' => [$codes, Refusal::explain(...)],
             'a risk' => [$usual, RiskProblems::explain(...)],
             'what the officer suggests' => [$usual, static fn (array $problems): array => Sentences::sentences($problems, 'officer')],
             'a step of a company\'s life' => [$ofTheEntity, static fn (array $problems): array => Sentences::sentences($problems, 'legal_lifecycle')],

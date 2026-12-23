@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\CashFlowAssumption;
+use App\Models\ClosingBlocker;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -36,9 +37,11 @@ use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
+use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
@@ -134,7 +137,9 @@ final class RecordPage
 
     /** What is read on the page of something else: the column that names it, and what that is. */
     public const PART_OF = [
+        ClosingBlocker::class => ['closing_period_id', ClosingPeriod::class],
         ClosingException::class => ['closing_period_id', ClosingPeriod::class],
+        LegalDividendPayment::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
@@ -144,6 +149,7 @@ final class RecordPage
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceSearch::class => ['jurisdiction_id', Jurisdiction::class],
+        LegalExchangeRateList::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
@@ -246,6 +252,14 @@ final class RecordPage
         [$column, $of] = self::PART_OF[$record::class];
         $id = $record->getAttribute($column);
 
-        return $id === null ? null : self::PAGES[$of].$id;
+        if ($id === null) {
+            return null;
+        }
+
+        // A period is read in its company's books. Whoever was asked for something is told of it while
+        // they look at another, so the address says which.
+        $books = $record instanceof ClosingBlocker && $record->company_id !== null ? '?company='.$record->company_id : '';
+
+        return self::PAGES[$of].$id.$books;
     }
 }

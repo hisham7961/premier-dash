@@ -54,7 +54,7 @@ class FilingLayoutController extends Controller
             ->when($asked['form_id'] ?? null, static fn ($query, $form) => $query->where('form_definition_id', '=', (int) $form))
             ->orderBy('authority_id')->orderBy('code')->orderByDesc('effective_from')->orderByDesc('id')
             ->get()
-            ->map(self::row(...))
+            ->map(ReferencePresenter::layout(...))
             ->all()]);
     }
 
@@ -223,30 +223,12 @@ class FilingLayoutController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private static function row(LegalFormLayout $layout): array
-    {
-        return [
-            ...ReferencePresenter::row($layout),
-            ...self::ofItsForm($layout),
-            'kind' => (string) $layout->kind,
-            'format' => $layout->format(),
-            'place_count' => count($layout->places),
-        ];
-    }
-
-    /** @return array{form_definition_id: int, form: string, form_ar: string} */
-    private static function ofItsForm(LegalFormLayout $layout): array
-    {
-        return ['form_definition_id' => (int) $layout->form_definition_id, 'form' => $layout->form->named()['en'], 'form_ar' => $layout->form->named()['ar']];
-    }
-
-    /** @return array<string, mixed> */
     private function presented(Request $request, LegalFormLayout $layout): array
     {
         $layout = ($layout->fresh() ?? $layout)->load([...self::RELATIONS, self::SCHEMAS]);
 
         return [
-            ...self::row($layout),
+            ...ReferencePresenter::layout($layout),
             ...ReferencePresenter::whole($layout, self::reader($request)),
             'still_needs' => $this->library->stillNeeds($layout, self::reader($request)),
             'settings' => $layout->settings,

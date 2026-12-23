@@ -10,7 +10,7 @@
 /** Pages of the center, by the part of an engagement that opens them. They are names of routes. */
 export const PAGES = {
     obligations: ['legal.status', 'legal.duty', 'legal.calendar'],
-    filings: ['legal.filings', 'legal.filing', 'legal.filing.forms', 'legal.filing.form', 'legal.filing.taxonomies', 'legal.filing.taxonomy'],
+    filings: ['legal.filings', 'legal.filing', 'legal.filing.forms', 'legal.filing.form', 'legal.filing.layout', 'legal.filing.taxonomies', 'legal.filing.taxonomy'],
     tax: [
         'legal.taxPosition', 'legal.taxReconciliation', 'legal.taxWorkings', 'legal.taxWorking', 'legal.taxAlternatives',
         'legal.otherTaxes', 'legal.withholding', 'legal.taxRegistrations', 'legal.taxStanding', 'legal.thresholds',

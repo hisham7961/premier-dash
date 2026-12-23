@@ -32,6 +32,13 @@ final class FigureStates
         Metric::UNAVAILABLE => ['en' => 'Not available', 'ar' => 'غير متاح'],
     ];
 
+    /** The same three for a program, which is told them in one language whatever the file is in. */
+    public const CODES = [
+        Metric::OK => 'measured',
+        Metric::ESTIMATED => 'estimated',
+        Metric::UNAVAILABLE => 'unavailable',
+    ];
+
     /**
      * @param  array<string, bool>  $told  by figure, whether its state has a column
      * @param  list<string>  $notes
@@ -108,6 +115,23 @@ final class FigureStates
         }
 
         return new self($told, array_values($notes), $doubted, $arabic);
+    }
+
+    /**
+     * One figure as a program finds it: its digits, its state, and what it was estimated from or why
+     * there is none.
+     *
+     * @return array{0: ?string, 1: string, 2: ?string}
+     */
+    public static function fields(?Metric $figure, bool $arabic): array
+    {
+        $locale = $arabic ? 'ar' : 'en';
+
+        if ($figure === null || ! $figure->isAvailable()) {
+            return [null, self::CODES[Metric::UNAVAILABLE], $figure?->explained()[$locale]];
+        }
+
+        return [$figure->decimal(), self::CODES[$figure->isEstimated() ? Metric::ESTIMATED : Metric::OK], $figure->basisIn($locale)];
     }
 
     /** The same figures where each brings its state with it and no column is needed. */

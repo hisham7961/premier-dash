@@ -345,7 +345,7 @@ final class IntercompanyLedgersTest extends TestCase
 
         self::assertTrue($answer->json('meta.amounts_withheld'));
         self::assertSame([null, 1, null, 'not_permitted'], [$sold['ours'][0]['recorded'], $sold['to_look_at'], $sold['rows'][0]['ours']['amount'], $sold['differences'][0]['difference']['reason']]);
-        self::assertStringNotContainsString('1234', $answer->getContent());
+        self::assertFigureNowhere('1234', $answer->getContent());
     }
 
     #[Test]

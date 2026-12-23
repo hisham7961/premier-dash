@@ -5,12 +5,12 @@ declare(strict_types=1);
 /**
  * Put invented records into every table that has none, so that a migration meets some.
  *
- *   php tools/upgrade/fill.php DATABASE
+ *   php tools/upgrade/fill.php DATABASE [SEED]      another number fills it with other records
  *
  * A migration that runs over empty tables has shown little: what stops one is a record. These obey the
  * database and nothing else. Its types, keys and checks are read from it, a record is tried, and where the
  * database refuses it, what the refusal is about is changed and the rest stays. So they mean nothing, and
- * nobody is meant to look at them. The same database is filled the same way each time.
+ * nobody is meant to look at them. The same database and the same number give the same records.
  *
  * It ends by naming the tables no record was found for, because those the rehearsal says nothing about.
  */
@@ -23,11 +23,16 @@ const FROM_THE_START_AFTER = 80;
 
 /**
  * What a record may be tied to, where the database allows more than the platform does. The question
- * whether planned cash is agreed is behind that plan and nothing else, and the way back takes it away.
+ * whether planned cash is agreed is behind that plan and nothing else, and a file without a place of its
+ * own is behind nothing. The way back takes both away.
  */
-const TIED_TO = ['approvals' => "operation <> 'finance.planned_cash.approve'"];
+const TIED_TO = [
+    'approvals' => "operation <> 'finance.planned_cash.approve'",
+    // Asked of the record as it is, because the older release has the first of these places only.
+    'ai_attachments' => "coalesce(to_jsonb(it) ->> 'ai_conversation_id', to_jsonb(it) ->> 'legal_entity_id', to_jsonb(it) ->> 'closing_period_id', to_jsonb(it) ->> 'legal_source_id') is not null",
+];
 
-mt_srand(20261223);
+mt_srand((int) ($argv[2] ?? 20261223));
 
 $pdo = rehearsal((string) ($argv[1] ?? ''));
 $all = static function (string $sql) use ($pdo): array {
@@ -172,7 +177,7 @@ $insert = static function (string $table, array $record) use ($pdo): ?string {
 /** One record another may be tied to: the values of the columns asked for, or null where there is none. */
 $one = static function (string $table, array $of) use ($all): ?array {
     $list = implode(', ', array_map(static fn (string $c): string => "\"{$c}\"", $of));
-    $from = "select {$list} from \"{$table}\" where ".(TIED_TO[$table] ?? 'true');
+    $from = "select {$list} from \"{$table}\" it where ".(TIED_TO[$table] ?? 'true');
 
     return $all($from.' offset '.mt_rand(0, 3).' limit 1')[0] ?? $all($from.' limit 1')[0] ?? null;
 };
@@ -186,7 +191,7 @@ $make = static function (string $table, int $deep = 0) use (&$make, &$refusals, 
 
     $free = array_filter($columns[$table], static fn (array $c, string $name): bool => $c['is_identity'] !== 'YES' && $c['is_generated'] !== 'ALWAYS'
         && ! ($name === 'id' && $c['column_default'] !== null), ARRAY_FILTER_USE_BOTH);
-    $must = array_filter($free, static fn (array $c): bool => $c['is_nullable'] === 'NO' && $c['column_default'] === null);
+    $must = array_filter($free, static fn (array $c, string $name): bool => in_array($name, ['created_at', 'updated_at'], true) || ($c['is_nullable'] === 'NO' && $c['column_default'] === null), ARRAY_FILTER_USE_BOTH);
     $tied = [];
 
     foreach ($keys[$table] ?? [] as $key) {

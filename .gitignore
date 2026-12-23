@@ -75,3 +75,8 @@ premier-backup.key
 
 # Python tools
 __pycache__/
+
+# What tools/screens/tour.mjs and tour-phone.mjs write where no folder is named.
+/tour-report/
+/backend/tour-report/
+/mobile/tour-report/

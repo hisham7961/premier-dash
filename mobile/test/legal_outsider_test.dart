@@ -414,14 +414,33 @@ void main() {
         '/legal/rules/in-force': {
           'data': {'on': '2026-12-22', 'governing': const <Json>[], 'ambiguous': const <Json>[]},
         },
+        '/legal/jurisdictions/1/exchange-rates': {
+          'data': [
+            {
+              'id': 7,
+              'state': {'code': 'approved', 'en': 'In use', 'ar': 'مستخدم'},
+              'rates': [
+                {
+                  'said': {'en': '100 USD = 30.75 KWD', 'ar': '100 USD = 30.75 KWD'},
+                },
+              ],
+              'text': {'source_version_id': 31, 'source_id': 21, 'name': 'Example rates'},
+            },
+          ],
+          'meta': {'total': 1, 'page': 1, 'per_page': 20, 'pages': 1},
+        },
       },
     );
 
-    // Its law is there to read. What a company may be formed as there, and what a model drafted
-    // from its texts, are neither asked for nor named.
+    // Its law is there to read, and the exchange rates its authority publishes. What a company may be
+    // formed as there, what a model drafted from its texts and what a search of the web brought up are
+    // neither asked for nor named.
     expect(law.says(en('legal.place.rulesInForce')), isTrue);
+    expect(law.says('100 USD = 30.75 KWD'), isTrue);
+    expect(law.says(en('legal.place.rates.record')), isFalse);
     expect(law.didAsk('/legal/jurisdictions/1/forms-of-company'), isFalse);
     expect(law.didAsk('/legal/jurisdictions/1/rule-research'), isFalse);
+    expect(law.didAsk('/legal/jurisdictions/1/source-searches'), isFalse);
 
     const formed = {'entity_form': 'Example form'};
     final entity = await openLegalScreen(

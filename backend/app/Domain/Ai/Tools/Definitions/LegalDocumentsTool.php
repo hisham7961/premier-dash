@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
 use App\Domain\Ai\Attachments\Readers\Text;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Tools\AiTool;
@@ -191,7 +192,7 @@ final class LegalDocumentsTool implements AiTool, OpensMore
             'Kind: '.(DocumentCategory::labels()[$document->classification]['en'] ?? $document->classification).'.',
             $parts > 1 ? 'Part '.$part.' of '.$parts.'.' : null,
             $reading->truncated ? 'The document is longer than what was read.' : null,
-            $reading->recogniser === null ? null : 'The words were recognised from a picture and may be misread.',
+            ...OnRecord::ofReading($reading)->toAModel(),
             $document->state === LegalDocument::ACTIVE ? null : 'This is not the current version of the document.',
             'Contact details and long numbers were removed before you were given this.',
         ]));

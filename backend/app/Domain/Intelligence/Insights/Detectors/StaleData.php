@@ -185,13 +185,14 @@ final class StaleData implements Detector
             return null;
         }
 
+        $age = AccountInWords::age($hours);
         $which = AccountInWords::dataset((string) $oldest->step_key);
         $read = CarbonImmutable::instance($at)->timezone(BusinessTime::zone());
 
         return $this->insight(
             title: $named
-                ? ['en' => "Figures of {$name} are ".$this->age($hours, false).' old', 'ar' => "أرقام {$name} قديمة بمقدار ".$this->age($hours, true)]
-                : ['en' => 'Figures are '.$this->age($hours, false).' old', 'ar' => 'الأرقام قديمة بمقدار '.$this->age($hours, true)],
+                ? ['en' => "Figures of {$name} are {$age['en']} old", 'ar' => "عمر أرقام {$name} {$age['ar']}"]
+                : ['en' => "Figures are {$age['en']} old", 'ar' => "عمر الأرقام {$age['ar']}"],
             body: [
                 'en' => $which['en'].' came last on '.PeriodName::day($read->toDateString(), 'en').' at '.$read->format('H:i')
                     .', earlier than everything else. Every figure '.($named ? 'of theirs' : 'shown').' is from then.',
@@ -268,16 +269,5 @@ final class StaleData implements Detector
                 ],
             ],
         );
-    }
-
-    private function age(int $hours, bool $arabic): string
-    {
-        $days = intdiv($hours, 24);
-
-        if ($days < 1) {
-            return $arabic ? $hours.' ساعة' : $hours.' hours';
-        }
-
-        return $arabic ? $days.' يوم' : $days.($days === 1 ? ' day' : ' days');
     }
 }

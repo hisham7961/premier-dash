@@ -25,6 +25,7 @@ import '../../widgets/states.dart';
 import '../ask_sheet.dart';
 import 'act_sheet.dart';
 import 'companies_screen.dart';
+import 'company_day_screen.dart';
 import 'company_life_screen.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
@@ -66,7 +67,8 @@ class EntitiesScreen extends StatelessWidget {
       if (subject.every) return [CompaniesFound(auth: auth, filters: filters, every: true)];
 
       final desk = CompanyDesk.of(auth, filters, subject);
-      final list = fromTheList
+      // One company is no list.
+      final list = fromTheList || listOf(subject.directory['data']).length < 2
           ? null
           : () => openAndReturn(context, CompaniesScreen(auth: auth, filters: filters));
 
@@ -88,11 +90,10 @@ class EntitiesScreen extends StatelessWidget {
                     label: nameOf(Strings.of(context), desk.company) ?? '',
                   ),
                 ),
-                // One company is no list.
-                if (list != null && listOf(subject.directory['data']).length > 1)
+                if (list != null)
                   TextButton.icon(
                     onPressed: list,
-                    icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
+                    icon: const Icon(Icons.table_rows_rounded, size: 18),
                     label: Text(Strings.of(context)('legal.entities.all')),
                   ),
               ],
@@ -329,6 +330,13 @@ class _Overview extends StatelessWidget {
             CompanyLifeScreen(desk: desk, onWritten: () => _again(context)),
           ),
         ),
+        // One that nobody has formed yet stood on no day before this one.
+        if (!desk.isPlanned && !desk.auth.fromOutside)
+          row(
+            strings('legal.onADay.link'),
+            strings('legal.onADay.choose'),
+            () => openPage<void>(context, CompanyDayScreen(desk: desk)),
+          ),
       ],
     );
   }
@@ -653,7 +661,7 @@ class _Everyone extends StatelessWidget {
 
   final Json meta;
 
-  /// The list of them. Null where it is behind this page already.
+  /// The list of them. Null where there is none, or where it is behind this page already.
   final VoidCallback? onList;
 
   /// Null where this reader enters no company.

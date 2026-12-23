@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
+use App\Domain\Analytics\Support\AccountInWords;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use Carbon\CarbonImmutable;
 
@@ -33,6 +34,14 @@ abstract class MirrorCheck implements QualityCheck
     protected function retryAction(): ?string
     {
         return null;
+    }
+
+    /** $finding with the page its account is read again from, where nothing but another reading settles it. */
+    protected function settledByReading(Finding $finding): Finding
+    {
+        return $finding->connectionId === null
+            ? $finding
+            : $finding->opens('/admin/sync?connection='.$finding->connectionId);
     }
 
     /**
@@ -130,6 +139,26 @@ abstract class MirrorCheck implements QualityCheck
         );
     }
 
+    /**
+     * What a step of the synchronisation reads, called what an alert and the page about it call it. The
+     * step's own name stands in the evidence, for whoever has to look it up.
+     *
+     * @return array{en: string, ar: string}
+     */
+    protected static function called(string $step): array
+    {
+        return AccountInWords::dataset($step);
+    }
+
+    /**
+     * A moment out of a table, with its zone. Without one a client takes it for a time of its own, and
+     * says of a reading at noon that it was made in the morning.
+     */
+    protected static function moment(mixed $at): ?string
+    {
+        return $at === null ? null : CarbonImmutable::parse((string) $at)->toIso8601String();
+    }
+
     /** The condition in words, for the titles this class writes. */
     abstract protected function label(): string;
 
@@ -153,6 +182,11 @@ abstract class MirrorCheck implements QualityCheck
         ?string $lastVerifiedAt,
     ): Finding {
         $retry = $this->retryAction();
+        // A finding about one account carries the date of that account. The oldest of all in scope
+        // would call a mirror old that was read this morning.
+        $verifiedAt = $connectionId !== null && in_array($lastVerifiedAt, $this->readAt, true)
+            ? $this->readAt[$connectionId] ?? null
+            : $lastVerifiedAt;
 
         return new Finding(
             check: $this->key(),
@@ -170,11 +204,8 @@ abstract class MirrorCheck implements QualityCheck
             connection: $connection,
             companyId: $companyId,
             company: $company,
-            // A finding about one account carries the date of that account. The oldest of all in scope
-            // would call a mirror old that was read this morning.
-            lastVerifiedAt: $connectionId !== null && in_array($lastVerifiedAt, $this->readAt, true)
-                ? $this->readAt[$connectionId] ?? null
-                : $lastVerifiedAt,
+            // Straight from the table it carries no zone, and a client would take it for its own.
+            lastVerifiedAt: in_array($verifiedAt, [null, ''], true) ? null : CarbonImmutable::parse($verifiedAt)->toIso8601String(),
         );
     }
 

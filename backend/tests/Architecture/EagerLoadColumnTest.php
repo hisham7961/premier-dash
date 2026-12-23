@@ -178,8 +178,8 @@ final class EagerLoadColumnTest extends TestCase
     /** The model a statement begins with, where the call at the end of it belongs to that same query or record. */
     private static function beginsWith(string $before): ?string
     {
-        // A record handed to the method is of the kind its signature says.
-        if (preg_match('/\$(\w+)$/', $before, $loaded) === 1) {
+        // A record handed to the method is of the kind its signature says, and so is one read again first.
+        if (preg_match('/(?|\$(\w+)|\(\$(\w+)->fresh\(\) \?\? \$\1\))$/', $before, $loaded) === 1) {
             $signature = (string) strstr((string) substr($before, (int) strrpos($before, ' function ')), '{', true);
 
             return preg_match('/\b([A-Z]\w+) \$'.$loaded[1].'\b/', $signature, $found) === 1 ? self::model($found[1]) : null;

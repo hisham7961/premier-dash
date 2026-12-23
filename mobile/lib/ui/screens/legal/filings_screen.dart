@@ -317,7 +317,8 @@ class _RegisterState extends State<_Register> with Acts {
           if (version > 1) strings('legal.filing.versionOf', {'n': isolated('$version')}),
         ]),
         isolated(inLanguage(strings, row['authority'], row['authority_ar']) ?? ''),
-        if (several && !widget.desk.every) isolated('${row['company']}'),
+        if (several && !widget.desk.every)
+          isolated(inLanguage(strings, row['company'], row['company_ar']) ?? ''),
         if (due == null) strings('legal.filing.${version > 1 ? 'amendmentUndated' : 'noDate'}'),
       ],
       children: [

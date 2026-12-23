@@ -12,6 +12,7 @@ use App\Domain\Ai\Chat\SubjectRefused;
 use App\Domain\Ai\Chat\Subjects;
 use App\Domain\Ai\Gateway\AiFailure;
 use App\Domain\Ai\Gateway\AiGateway;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\LegalEntity;
@@ -42,6 +43,9 @@ final readonly class SpecialistWords
      */
     public const NOT_ONE_BOOK = 'not_one_book';
 
+    /** The entity is not on Odoo, and what a specialist is asked here is answered from there. */
+    public const OWN_BOOKS = 'own_books';
+
     public function __construct(
         private Conversations $conversations,
         private Subjects $subjects,
@@ -54,6 +58,7 @@ final readonly class SpecialistWords
         $why = match (true) {
             ! $by->hasPermission(Permissions::AI_USE) => self::NOT_PERMITTED,
             ! AiGateway::enabled() => AiFailure::DISABLED,
+            $books === 0 && OwnBooks::areRead($entity) => self::OWN_BOOKS,
             $books !== 1 => self::NOT_ONE_BOOK,
             default => null,
         };

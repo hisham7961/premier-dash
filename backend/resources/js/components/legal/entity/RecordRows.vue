@@ -25,6 +25,7 @@ const { tn } = useI18n();
   <PageSection :title="title" :subtitle="subtitle">
     <template #actions><slot name="actions" /></template>
     <OpeningRows v-if="rows.length > 0" v-slot="{ row }" :rows="rows">
+      <slot name="said" :row="row" />
       <FactList :facts="row.facts" />
       <div v-if="$slots.acts" class="records__acts"><slot name="acts" :row="row" /></div>
     </OpeningRows>

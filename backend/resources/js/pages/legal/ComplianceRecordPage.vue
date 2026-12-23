@@ -13,6 +13,7 @@ import DeclaredValue from '../../components/legal/compliance/DeclaredValue.vue';
 import EntryDates from '../../components/legal/compliance/EntryDates.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import ListedMark from '../../components/legal/compliance/ListedMark.vue';
 import NoticeList from '../../components/legal/compliance/NoticeList.vue';
 import PageSection from '../../components/PageSection.vue';
 import QuoteText from '../../components/legal/QuoteText.vue';
@@ -157,6 +158,7 @@ const addUnder = (child) => actions.ask({
         </p>
         <EntryDates :record="record" :kind="kind" />
         <ul v-if="wrong.length > 0" class="wrong"><li v-for="sentence in wrong" :key="sentence">{{ sentence }}</li></ul>
+        <ListedMark v-for="mark in record.listed ?? []" :key="mark.name" :mark="mark" :name="mark.name" :entity="entityId" />
         <p v-if="mayWrite" class="do">
           <UiButton v-if="record.may.confirm" size="sm" variant="primary" :loading="busy === 'confirm'" @click="confirm">{{ t('legal.compliance.entry.confirm') }}</UiButton>
           <UiButton v-if="record.may.ask_for_decision" size="sm" variant="primary" @click="askDecision">{{ t('legal.compliance.decision.ask') }}</UiButton>

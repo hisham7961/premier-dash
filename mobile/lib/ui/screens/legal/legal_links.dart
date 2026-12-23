@@ -101,6 +101,7 @@ Future<void> Function()? legalLink(
                 filters: filters,
                 entityId: entity,
                 booksOf: books,
+                ofOneCompany: address.path.startsWith('/legal/closing/'),
                 title: Strings.of(context)('legal.modules.${module.name}'),
                 page: (_) => page,
               ),
@@ -134,7 +135,7 @@ String? _readIn(String path) {
     _ when behind('/legal/jurisdictions') || behind('/legal/cross-border/treaties') => 'rules',
     _ when behind('/legal/rules/packs') || behind('/legal/filings/reports') => '',
     _
-        when RegExp(r'^/legal/(entities/\d+/(access|from-file)|documents/\d+/redacted-copy)\b')
+        when RegExp(r'^/legal/(entities/\d+/(access|from-file|on)|documents/\d+/redacted-copy)\b')
             .hasMatch(path) =>
       '',
     _ => null,

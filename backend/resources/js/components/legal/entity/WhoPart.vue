@@ -6,6 +6,9 @@ import ParticularsSection from './ParticularsSection.vue';
 import PlaceSection from './PlaceSection.vue';
 import RegistrationSection from './RegistrationSection.vue';
 import ReportLink from '../ReportLink.vue';
+import { useI18n } from '../../../i18n/index.js';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -15,5 +18,6 @@ import ReportLink from '../ReportLink.vue';
   <RegistrationSection />
   <ReportLink report="legal_licences" of="company" />
   <PlaceSection />
+  <FactSection kind="has_none" :subtitle="t('legal.record.noneBody')" />
   <FactSection kind="employee_count" />
 </template>

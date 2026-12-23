@@ -36,6 +36,7 @@ final class InputWords
         LegalFactKey::CERTIFICATE => ['certificates', 'الشهادات'],
         LegalFactKey::RELATED_PARTY => ['related parties', 'الأطراف ذات العلاقة'],
         LegalFactKey::SHARE_CAPITAL => ['share capital', 'رأس المال'],
+        LegalFactKey::HAS_NONE => ['what it does not have', 'ما ليس لديه'],
     ];
 
     /** @var array<string, array{0: string, 1: string}> */

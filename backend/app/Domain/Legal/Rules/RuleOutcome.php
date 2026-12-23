@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Rules;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\LimitCurrency;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
@@ -261,7 +262,9 @@ final class RuleOutcome
      * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
      * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
      * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
-     * `renewable` (one of `DutyEvent::RENEWABLE`).
+     * `renewable` (one of `DutyEvent::RENEWABLE`), `rate_share` and `penalty_share` (what a percentage
+     * is taken of, in the words of `ShareOf`; others are well formed, and `LegalRuleRegistry` refuses
+     * them where a percentage is newly written).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -302,6 +305,11 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // At which exchange rate a figure of books kept in another currency is brought into the
+            // limit's own, and for which day where the law names one. Left out, the two are not
+            // compared: a limit is passed at one day's rate and not at another's.
+            'conversion_basis' => ['limit_conversion', false],
+            'conversion_day' => ['date', false],
             // Which tax it is a limit of, so that a business near two of them is told which is which.
             // Read off the rule's own name where it is left out.
             'tax' => ['tax_type', false],
@@ -338,7 +346,7 @@ final class RuleOutcome
         self::RATE => [
             'rate' => ['decimal', true],
             'unit' => ['unit', true],
-            'basis' => ['text', false],
+            'basis' => ['rate_share', false],
             'applies_per' => ['period', false],
             // Which tax this rate is for, as `TaxType` names them. Optional, because rules
             // already in force were written before this field existed and must not become
@@ -391,7 +399,7 @@ final class RuleOutcome
             'unit' => ['unit', false],
             'per' => ['period', false],
             'cap' => ['decimal', false],
-            'basis' => ['text', false],
+            'basis' => ['penalty_share', false],
             // What a part of a period costs, for a charge counted in months or longer: all of one,
             // nothing, or by the day over the number of days stated beside it. Without this the
             // law's answer is not on record, and an estimate is the range between the first two.
@@ -574,7 +582,7 @@ final class RuleOutcome
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
             'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
-            'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
+            'text', 'rate_share', 'penalty_share' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
@@ -608,6 +616,8 @@ final class RuleOutcome
             'price_treatment' => in_array($value, RateTerms::PRICE_TREATMENTS, true) ? [] : $wrong,
             'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
             'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
+            'limit_conversion' => in_array($value, LimitCurrency::CONVERSIONS, true) ? [] : $wrong,
+            'date' => RuleInputs::problemsWithValue(RuleInputs::DATE, $value, $field),
             'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
             'form_code' => is_string($value) && preg_match(self::FORM_CODE, $value) === 1 ? [] : $wrong,
             'duty_event' => in_array($value, DutyEvent::ALL, true) ? [] : $wrong,
@@ -639,6 +649,19 @@ final class RuleOutcome
             // Two hundred sales and two hundred dollars are different limits, and no figure could be
             // held against one written in the other's unit.
             $problems[] = 'the_unit_is_not_what_is_measured:registration_threshold';
+        }
+
+        if ($kind === self::REGISTRATION_THRESHOLD) {
+            $namesADay = in_array($outcome['conversion_basis'] ?? null, LimitCurrency::OF_A_NAMED_DAY, true);
+
+            // Either without the other is half an exchange rate.
+            if ($has('conversion_day') !== $namesADay) {
+                $problems[] = ($namesADay ? 'a_named_day_needs_its_date' : 'a_date_is_for_a_named_day').':registration_threshold';
+            }
+
+            if ($has('conversion_basis') && ($outcome['unit'] ?? null) === 'count') {
+                $problems[] = 'a_number_has_no_exchange_rate:registration_threshold';
+            }
         }
 
         if ($kind === self::PENALTY && ! $has('amount') && ! $has('rate')) {

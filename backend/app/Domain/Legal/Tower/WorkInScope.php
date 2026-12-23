@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tower;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
@@ -49,12 +48,12 @@ final class WorkInScope
      */
     private function rows(TowerScope $scope, Builder $tasks): array
     {
-        $namesParties = $scope->may(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $kept = Task::kindsWithheldFrom($scope->reader);
 
         return $tasks->clone()->withSubjectNamed()->with('assignee:id,name')
             ->orderByRaw('state = ? desc, target_on asc nulls last', [Task::BLOCKED])->orderBy('id')->limit(References::CAP)->get()
-            ->map(static function (Task $task) use ($scope, $namesParties): array {
-                $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $namesParties;
+            ->map(static function (Task $task) use ($scope, $kept): array {
+                $withheld = in_array($task->kind, $kept, true);
                 $entityId = $task->legal_entity_id === null ? null : (int) $task->legal_entity_id;
                 $entity = $entityId === null ? null : $scope->everyone->get($entityId);
 

@@ -111,7 +111,7 @@ works it out, the others wait for it.
 
 ## 5. Work behind the screens
 
-Eight lanes, read by five groups of workers. A job on a lane whose workers are busy waits. It is not
+Nine lanes, read by six groups of workers. A job on a lane whose workers are busy waits. It is not
 lost and not skipped, and no other lane waits for it. The numbers are those of `production` in
 `backend/config/horizon.php`.
 
@@ -123,11 +123,13 @@ lost and not skipped, and no other lane waits for it. The numbers are those of `
 | `sync-4` | The fourth Odoo account | 4 | 1,860 seconds | 512 MB | 300 seconds |
 | `notifications` | Notices to devices and by mail | 4 | 120 seconds | 192 MB | 60 seconds |
 | `exports` | Files somebody asked for | 2 | 600 seconds | 768 MB | 180 seconds |
-| `legal` | Duties, official pages, documents, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `legal` | Duties, official pages, checks of the books, the legal officer | 2 | 960 seconds | 512 MB | 900 seconds |
+| `reading` | Files read in the background: photographs, scans, and what the malware scan let through | 1 | 960 seconds | 512 MB | 900 seconds |
 | `default` | Everything else | 3 | 120 seconds | 192 MB | 60 seconds |
 
 The four lanes of the Odoo accounts share four workers. A job may name a longer time of its own: an
-export stops itself after its budget of section 2 and is given two minutes more to say so.
+export stops itself after its budget of section 2 and is given two minutes more to say so. The worker
+of `reading` starts programs that recognise text, and those take up to 2 GB beside its own memory.
 
 | What | Limit | Set by | When it is reached |
 |---|---|---|---|
@@ -195,6 +197,11 @@ They grow. The first two are the ones to watch in a backup.
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
 | Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
+| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The file goes on being held and the scanner is asked again |
+| Pages read of one scan or photograph | 50 | `premier.ai.attachments.recognition.max_pages`, `TEXT_RECOGNITION_MAX_PAGES` | The rest is not read, and the file is marked as read in part |
+| Time for reading one such page | 60 seconds | `premier.ai.attachments.recognition.page_seconds`, `TEXT_RECOGNITION_PAGE_SECONDS` | Nothing of that page is taken, and the file names it |
+| Time for reading one such file | 600 seconds | `premier.ai.attachments.recognition.seconds`, `TEXT_RECOGNITION_SECONDS` | The pages read by then are kept, and the file is marked as read in part. No more than 840 seconds count |
+| Dots of one picture that is not drawn anew first | 64,000,000 | `TesseractRecognition::MOST_DOTS` | It is not read, and the file asks for a smaller copy |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
@@ -203,8 +210,6 @@ They grow. The first two are the ones to watch in a backup.
 | Columns read of a table | 64 | `premier.ai.attachments.max_columns`, `AI_ATTACHMENT_MAX_COLUMNS` | Marked as read in part |
 | Pages of a PDF that are told apart | 200 | `premier.ai.attachments.max_pages`, `AI_ATTACHMENT_MAX_PAGES` | The text of a longer one is read all the same, and no page is named for a passage of it |
 | One part of a PDF once it is unpacked | 32 MB | `premier.ai.attachments.max_inflated_stream_bytes`, `AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES` | That part is not read |
-| Waiting for the malware scanner while somebody uploads a file, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is kept and opens for nobody until the scanner has looked at it, which is tried again every five minutes |
-| The time the scanner is given then | 150 seconds | `ClamAvScanner::PATIENCE` | The same |
 | Length of a recording | 120 seconds | `premier.ai.voice.max_seconds`, `AI_VOICE_MAX_SECONDS` | Refused with a sentence |
 | Size of a recording | 25 MB | `premier.ai.voice.max_bytes`, `AI_VOICE_MAX_BYTES` | Refused with a sentence. The web server stops earlier, see section 10 |
 
@@ -244,6 +249,8 @@ question that does not fit is refused.
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Shortest pause before this platform asks an authority's system about a filing again | 1 hour | `FilingSubmissions::ASKED_AGAIN_AFTER` | Each pause is as long as the filing has waited so far, and never shorter than this |
+| Longest such pause | 24 hours | `FilingSubmissions::ASKED_AGAIN_WITHIN` | The pauses grow no further. It is asked once in this time until there is a decision |
 | Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
 | Readings of official texts the legal officer begins in one run, and searches for where a law is published | 2 of each | `LawCoverage::BEGUN_AT_ONCE` | The rest is left for its next run, which says how many |
 | Pages kept from one search for where a law is published | 20 | `KeptPages::AT_MOST` | The rest is counted and not kept |
@@ -255,6 +262,7 @@ question that does not fit is refused.
 | A workbook once it is unpacked | 100 MB | `TableFile::MOST_UNPACKED` | Refused with a sentence |
 | Rows in one sanctions list | 100,000 | `SanctionsLists::MOST_ROWS` | The whole list is refused |
 | The files of one filing taxonomy, together | 24 MB | `TaxonomyLibrary::MOST_BYTES` | The file that crosses it is refused |
+| The schemas of one layout an authority asks for, together | 8 MB | `LayoutLibrary::MOST_BYTES` | The same |
 | Documents of one period compared between two companies | 2,000 | `IntercompanyLedgers::MOST_ROWS` | No comparison is given; a shorter period is asked for |
 | Pairs of documents settled at once | 200 | `MatchDesk::MOST_AT_ONCE` | Refused with 422 |
 | Documents without a counterpart shown at once | 300 | `LeftAlone::MOST` | A shorter period shows the rest |

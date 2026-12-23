@@ -7,6 +7,8 @@ namespace App\Http\Support;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
+use App\Domain\Ai\Attachments\Recognition\RecognisedPage;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\Folded;
@@ -59,9 +61,28 @@ final class RedactedCopies
         return match (true) {
             $reading === null, ! $reading->hasWords() => [null, ['no_words']],
             // Whoever is given the copy could not tell that the rest of it is missing.
-            $reading->truncated => [null, ['words_cut_short']],
+            $reading->truncated, self::pictures($source)->unread() !== [] => [null, ['words_cut_short']],
             default => [(string) $reading->text, []],
         };
+    }
+
+    /** What is on record of the pages of the original that are pictures. Its words are the copy's. */
+    private static function pictures(LegalDocument $source): OnRecord
+    {
+        $reading = $source->latestExtraction()->first();
+
+        return $reading === null ? OnRecord::ofNothing() : OnRecord::ofReading($reading);
+    }
+
+    /**
+     * What somebody who takes passages out of recognised words has to know: one name can stand in them in
+     * several spellings, and only the one that was chosen goes.
+     *
+     * @return array{text: string, text_ar: string}|null
+     */
+    public static function warning(LegalDocument $source): ?array
+    {
+        return self::pictures($source)->gaveWords() ? Words::text(RoomView::WORDS.'.redacted.look_twice') : null;
     }
 
     /**
@@ -124,7 +145,8 @@ final class RedactedCopies
         }
 
         $companies = array_values(array_map(intval(...), (array) $source->attachment?->company_ids));
-        $front = self::front($source, $titles, array_sum($found));
+        $pictures = self::pictures($source);
+        $front = self::front($source, $titles, array_sum($found), $pictures->gaveWords());
         $file = $this->files->storeMadeForLegalEntity((int) $source->legal_entity_id, $by, $companies, 'redacted-copy.pdf', ReportWriter::printed(self::page($front, $titles[0], $left)));
 
         // It is checked against what can be read in it, and one the malware scan holds has been read by nothing.
@@ -143,7 +165,7 @@ final class RedactedCopies
         // Its words are known to the letter here, and a reader would only guess at them.
         $words = implode("\f", [implode("\n", array_merge(...array_values($front))), $left]);
 
-        [$copy, $problems] = DB::transaction(fn (): array => $this->keep($by, $source, $file, $words, $titles, [
+        [$copy, $problems] = DB::transaction(fn (): array => $this->keep($by, $source, $file, $words, $pictures, $titles, [
             'passages' => count($passages),
             'places' => array_sum($found),
             'kinds' => array_count_values(array_column($passages, 'kind')),
@@ -162,7 +184,7 @@ final class RedactedCopies
      * @param  array{passages: int, places: int, kinds: array<string, int>, reason: string}  $what
      * @return array{0: LegalDocument|null, 1: list<string>}
      */
-    private function keep(User $by, LegalDocument $source, AiAttachment $file, string $words, array $titles, array $what): array
+    private function keep(User $by, LegalDocument $source, AiAttachment $file, string $words, OnRecord $pictures, array $titles, array $what): array
     {
         [$copy, $problems] = $this->register->record([
             'legal_entity_id' => (int) $source->legal_entity_id,
@@ -178,8 +200,12 @@ final class RedactedCopies
             text: $words,
             reader: 'redacted-copy',
             readerVersion: '1',
+            // The words are the same ones, one page further on.
+            recogniser: $pictures->engine,
+            recogniserVersion: $pictures->version,
             pages: $file->pages,
             paged: true,
+            recognition: $pictures->keptBehind(1),
         ));
 
         if ($copy !== null) {
@@ -279,12 +305,13 @@ final class RedactedCopies
      * @param  array{0: string, 1: string}  $titles
      * @return array<string, array{0: string, 1: string, 2: string}>
      */
-    private static function front(LegalDocument $source, array $titles, int $places): array
+    private static function front(LegalDocument $source, array $titles, int $places, bool $recognised): array
     {
         $in = static fn (string $locale, string $called): array => [
             (string) __(RoomView::WORDS.'.redacted.heading', [], $locale),
             $called,
-            (string) __(RoomView::WORDS.'.redacted.said', ['version' => (string) $source->version, 'count' => (string) $places, 'mark' => self::MARK], $locale),
+            __(RoomView::WORDS.'.redacted.said', ['version' => (string) $source->version, 'count' => (string) $places, 'mark' => self::MARK], $locale)
+                .($recognised ? ' '.__(RoomView::WORDS.'.redacted.recognised', ['mark' => RecognisedPage::LEFT_OUT], $locale) : ''),
         ];
 
         return ['ar' => $in('ar', $titles[1]), 'en' => $in('en', $titles[0])];

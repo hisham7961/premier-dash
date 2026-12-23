@@ -93,6 +93,7 @@ final class NoHardcodedCountryRuleTest extends TestCase
      * @var array<string, array{0: string, 1: string}>
      */
     private const NOT_A_PLACE_HERE = [
+        'app/Domain/Ai/Research/RulesInBrief.php' => ['TO', 'the upper end of a part of the profit'],
         'app/Console/Commands/OdooSyncStatus.php' => ['NO', 'the word no'],
         'app/Console/Commands/OdooTestConnection.php' => ['NO', 'the word no'],
         'app/Domain/Ai/Attachments/Readers/PdfReader.php' => ['BT', 'what opens a piece of text inside a PDF'],

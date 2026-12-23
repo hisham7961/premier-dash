@@ -38,6 +38,8 @@ export function provideEntityRecord(entityId) {
         taxNumber: auth.can('tax.manage_registrations'),
         parties: auth.can('legal.view_sensitive_parties'),
         money: auth.can('finance.view'),
+        /** What was typed into its books by hand. No engagement opens that to somebody from outside. */
+        entries: auth.can('finance.view') && !auth.isFromOutside,
         papers: auth.can('legal.manage_documents'),
     };
 
@@ -63,7 +65,7 @@ export function provideEntityRecord(entityId) {
      */
     const held = {
         data: computed(() => (catalogue.kindsState === 'ready' ? facts.data.value : null)),
-        state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'offline'].includes(state))
+        state: computed(() => [facts.state.value, catalogue.kindsState].find((state) => ['error', 'forbidden', 'off', 'offline'].includes(state))
             ?? (facts.state.value === 'ready' && catalogue.kindsState === 'ready' ? 'ready' : 'loading')),
         error: facts.error,
         load: () => Promise.all([catalogue.ensureKinds(), facts.load()]),

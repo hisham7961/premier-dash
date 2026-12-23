@@ -35,6 +35,9 @@ export function findingLine({ what, how_many: n, how_many_new: fresh }, { t, loc
     return t(`legal.monitoring.${words}`, { what: said(what, locale), n: formatNumber(n, { locale }), new: formatNumber(fresh, { locale }) });
 }
 
+/** What is said of each record of a finding, where the server says more of one than that it was found. */
+export const saidOfEach = (finding, locale) => (finding.said ?? []).map((one) => said(one, locale));
+
 /** What was left out and why, with whose it was. */
 export function gapLine({ why, company, is_company_withheld: hidden }, { t, locale }) {
     if (company === null && !hidden) return said(why, locale);

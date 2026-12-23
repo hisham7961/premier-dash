@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -13,6 +14,7 @@ use App\Domain\Money\Money;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\User;
 
 /**
  * Any tax a place charges an entity, rule by rule, from the code that works that tax out everywhere else.
@@ -22,6 +24,7 @@ use App\Models\LegalEntity;
  * reads no base for says so, and so does a place the entity is not registered in.
  *
  * What is said of the disclosure of these figures is for whoever asks: every one is worked out whole.
+ * One of them takes more than the permissions on tax, and {@see self::withheldFrom()} says which.
  */
 final readonly class TaxesByRule
 {
@@ -34,6 +37,12 @@ final readonly class TaxesByRule
         private ProfitTaxOfBooks $profit,
     ) {}
 
+    /** What stands in place of a tax for a reader who may see figures of tax and not this one, or null. */
+    public function withheldFrom(string $tax, User $reader): ?Metric
+    {
+        return $tax === TaxType::CORPORATE_INCOME ? $this->profit->withheldFrom($reader) : null;
+    }
+
     /**
      * @param  list<string|null>  $bases  what the rules asked about are a share of, as {@see RateBasis::of()} says it.
      *                                    A tax on value added is two workings, what is owed on sales and what is
@@ -44,6 +53,12 @@ final readonly class TaxesByRule
         // Asked before anything is added up: records nobody may read, or nobody has imported, come to no
         // lines at all, and a sum over none of them would be nought.
         $companies = EntityBooks::verifiedCompanies($entity);
+
+        // Entries of its own say what came in and what went out, which is all this one tax begins from.
+        if ($tax === TaxType::CORPORATE_INCOME && $companies === [] && OwnBooks::areRead($entity)) {
+            return $this->onProfit($place, $entity, [$entity], $from, $to);
+        }
+
         $currency = EntityBooks::currencyFor($entity, $companies);
         $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity);
 
@@ -323,7 +338,7 @@ final readonly class TaxesByRule
         return $worked;
     }
 
-    /** @param  list<Company>  $books */
+    /** @param  non-empty-list<Company|LegalEntity>  $books */
     private function onProfit(Jurisdiction $place, LegalEntity $entity, array $books, string $from, string $to): TaxByRule|Metric
     {
         $taxing = ProfitTaxPlaces::of($entity, $to);

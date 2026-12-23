@@ -102,6 +102,7 @@ use App\Models\LegalCost;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
+use App\Models\LegalDividendPayment;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
@@ -116,6 +117,7 @@ use App\Models\LegalEntityModuleDecision;
 use App\Models\LegalEntityModuleSwitch;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
+use App\Models\LegalExchangeRateList;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalExecutiveStep;
 use App\Models\LegalFiling;
@@ -275,6 +277,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
         yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
         yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
+        yield 'what was paid of a dividend' => [LegalDividendPayment::class, 'legal_entity_id'];
         yield 'entering a company' => [LegalOnboarding::class, 'legal_entity_id'];
         yield 'a file of its own books' => [LegalAccountingImport::class, 'legal_entity_id'];
         yield 'an entry in its own books' => [LegalAccountingEntry::class, 'legal_entity_id'];
@@ -966,7 +969,7 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleResearchRun::class, LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceFind::class, LegalSourceSearch::class, LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class, LegalExchangeRateList::class,
         // What an authority asks for and where it takes it. No filing of anybody's is in them.
         LegalFormDefinition::class, LegalFormLayout::class, LegalFormLayoutFile::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
@@ -1001,6 +1004,7 @@ final class LegalEntityIsolationTest extends TestCase
             'check' => app(BooksAudit::class)->checks()[0]->key(),
             'subject' => ExpansionDimension::ALL[0],
             'item' => ChecklistRegistry::ids()[0],
+            'format' => 'xml',
             'amount' => array_key_first(MadeOf::AMOUNTS),
         ];
     }
@@ -1278,6 +1282,94 @@ final class LegalEntityIsolationTest extends TestCase
         }
 
         self::assertEqualsCanonicalizing(array_keys(array_filter(self::NARROWED_BY)), array_keys($tried));
+    }
+
+    /**
+     * One list over every company a reader may open. Whoever holds two of three is told of two: in the
+     * lines, in what is counted beside each company, and in no figure for all of them together.
+     */
+    #[Test]
+    public function a_list_over_every_company_is_of_those_the_reader_may_open_and_no_other(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $answer = $reader->getJson("{$list}?companies=all&entities=all&from=2026-01-01&to=2026-12-31")->assertOk();
+            $each = $answer->json('meta.companies');
+
+            self::assertEqualsCanonicalizing(array_keys($mine), array_column($each, 'legal_entity_id'), $list);
+            self::assertEqualsCanonicalizing($mine, array_unique(array_column($answer->json('data'), 'legal_entity', 'legal_entity_id')), "{$list}: each line names the company it is of");
+            self::assertStringNotContainsString($theirs->name, (string) $answer->getContent(), $list);
+            // How many lines the list has is no figure about anybody.
+            self::assertSame([], array_diff(array_intersect(array_keys($answer->json('meta')), array_keys($each[0]['counts'])), ['total']), "{$list} counts something for all of them together");
+
+            // Somebody else's, named beside one's own, is a number nobody has. The list is not read without it.
+            $beside = static fn (int $other): string => str_replace((string) $other, 'the other', (string) $reader
+                ->getJson("{$list}?companies=all&entities=".array_key_first($mine).",{$other}&from=2026-01-01&to=2026-12-31")->assertUnprocessable()->getContent());
+            self::assertSame($beside(987654321), $beside((int) $theirs->id), $list);
+        }
+    }
+
+    /** Several companies at once are a permission of their own. Without it a list is of the one that was chosen. */
+    #[Test]
+    public function without_the_permission_to_read_several_a_list_is_of_the_chosen_company_alone(): void
+    {
+        [$mine, , $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        $reader = $this->actingAs($this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), [Permissions::REPORTS_VIEW_COMBINED])), $books));
+        $chosen = array_key_first($mine);
+
+        foreach (self::listsOverSeveral() as $list) {
+            foreach (['all', implode(',', array_keys($mine))] as $several) {
+                $reader->getJson("{$list}?entities={$several}&from=2026-01-01&to=2026-12-31")->assertForbidden();
+            }
+
+            $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
+            self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * Three companies with one of everything each, and the books of the two that are held.
+     *
+     * @return array{0: array<int, string>, 1: LegalEntity, 2: list<int>} the names of those two by their number, the third, and the books
+     */
+    private function threeCompaniesOfWhichTwoAreHeld(): array
+    {
+        $this->seedPermissions();
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->travelTo('2026-06-15 09:00:00');
+        [, $first, $second] = $this->seedCompanies();
+        $third = $first->replicate()->forceFill(['odoo_id' => 3, 'name' => 'Third Company']);
+        $third->save();
+        $made = [];
+
+        foreach (['Aqeeq Trading' => $first, 'Yaqut Trading' => $second, 'Zumurrud Holding' => $third] as $name => $company) {
+            $this->oneOfEachFor($made[] = $this->entityLinkedTo($company, $name), $company);
+        }
+
+        return [
+            [(int) $made[0]->id => $made[0]->name, (int) $made[1]->id => $made[1]->name], $made[2], [(int) $first->id, (int) $second->id],
+        ];
+    }
+
+    /** @return list<string> the addresses of the lists that can be asked about several companies, read from the router */
+    private static function listsOverSeveral(): array
+    {
+        $older = ['documents.search', 'correspondence.search', 'filings.index', 'status.duties'];
+        $lists = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $name = Str::after((string) $route->getName(), 'api.v1.legal.');
+
+            if (in_array('GET', $route->methods(), true) && (str_starts_with($name, 'across.') || in_array($name, $older, true))) {
+                $lists[] = '/'.$route->uri();
+            }
+        }
+
+        self::assertGreaterThan(count($older) + 8, count($lists));
+
+        return $lists;
     }
 
     /** @return array<class-string, int> what is on file in that company's books and in nobody else's */
@@ -2031,6 +2123,10 @@ final class LegalEntityIsolationTest extends TestCase
         LegalEntitySuccession::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'successor_id' => $other->id, 'structure' => 'asset_purchase', 'effective_on' => '2026-01-01',
             'legal_governance_act_id' => $act->id, 'act_entity_id' => $entity->id,
+        ]);
+        LegalDividendPayment::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_governance_act_id' => $act->id, 'legal_entity_fact_id' => $this->factFor($entity)->id,
+            'paid_on' => '2026-01-01', 'amount' => '1', 'currency' => 'ZZZ', 'reference' => 'Fixture '.$entity->id,
         ]);
     }
 

@@ -1,5 +1,6 @@
 /// How the reading of one Odoo account goes: what keeps it from starting, how far its first complete
-/// reading has come, what fails and why, and which alerts wait for it.
+/// reading has come, what fails and why, which alerts wait for it, and whether its invoice lines can
+/// be counted from.
 ///
 /// It speaks of one account at a time. Each is read with its own key and on its own schedule, so there
 /// is no such thing as how all of them are doing together. What Odoo changed since the last reading can
@@ -23,6 +24,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'account_pieces.dart';
 import 'comparison_screen.dart';
+import 'invoice_lines.dart';
 import 'legal/act_sheet.dart';
 import 'legal/compliance_pieces.dart'
     show FactRow, FirstFew, LinkLine, RowTile, RowsCard, StateChip;
@@ -112,6 +114,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
         ?_first(first),
         ?_failing(steps, besides: {for (final one in rowsOf(first['missing'])) one['dataset']}),
         if (running ?? mapOrNull(data['last_run']) case final run?) _run(run, now: running != null),
+        InvoiceLines(auth: widget.auth, account: idOf(account['id'])),
         if (steps.isNotEmpty) _sets(steps),
         SectionCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

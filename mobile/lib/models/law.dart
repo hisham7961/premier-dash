@@ -74,12 +74,14 @@ String? lawInvented(Strings strings, Json held) => switch (_count(held['invented
   final n => strings.plural('legal.place.invented', n),
 };
 
-/// A version by its name and the days it covers.
+/// A version by its name and the days it covers, and how far its texts were checked where that is
+/// sent with it.
 String versionLine(Strings strings, Json version) => together(strings, [
   named(version['version_label']),
   version['effective_from'] == null
       ? strings('legal.law.noDay')
       : daysCovered(strings, version['effective_from'], version['effective_to']),
+  saidOf(strings, version['texts']),
 ]);
 
 /// How sure a model said it was of its own proposal, out of a hundred.

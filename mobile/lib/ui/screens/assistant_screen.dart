@@ -28,6 +28,7 @@ import '../../models/assistant.dart';
 import '../../models/papers.dart' show inLanguage, named;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/choice_menu.dart';
 import '../widgets/file_needs.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -596,6 +597,28 @@ class _ConversationScreenState extends State<ConversationScreen> {
     });
   }
 
+  /// From the camera where the words on a photograph can be read here, or among the files. Null when
+  /// the reader thinks better of it.
+  Future<ChosenFile?> _choose(Strings strings) async {
+    final source = FileSource.instance;
+
+    if (_limits.textRecognition && source.hasCamera) {
+      final photograph = await showChoiceSheet<bool>(
+        context,
+        title: strings('assistant.attach'),
+        value: null,
+        choices: [
+          (true, strings('legal.document.upload.camera'), null),
+          (false, strings('legal.document.upload.files'), null),
+        ],
+      );
+      if (photograph == null) return null;
+      if (photograph) return source.photograph();
+    }
+
+    return source.choose(_limits.accepted);
+  }
+
   Future<void> _attach() async {
     if (_uploading || !_limits.usable) return;
 
@@ -607,7 +630,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return;
     }
 
-    final picked = await FileSource.instance.choose(_limits.accepted);
+    final picked = await _choose(strings);
     if (picked == null || !mounted) return;
 
     setState(() => _uploading = true);
@@ -656,6 +679,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
           backgroundColor: PremierColors.of(context).negative,
         ),
       );
+    } finally {
+      await picked.forget();
     }
   }
 

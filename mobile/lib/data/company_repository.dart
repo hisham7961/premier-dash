@@ -20,8 +20,16 @@ class CompanyRepository {
 
   // ─── What is on record ───
 
-  /// Where the company stands: every part of its record, what each lacks, what its books say.
-  Future<Json> twin() => _data(_api.get('$_company/twin'));
+  /// Where the company stands: every part of its record, what each lacks, what its books say. [on] a
+  /// day that is past, written `2026-03-31`, it is the record as it holds for that day.
+  Future<Json> twin({String? on}) => _data(_api.get('$_company/twin', query: {'as_of': ?on}));
+
+  /// Everything that was written in its record, newest first: what each particular says now and what
+  /// it said before. [subject] narrows it to one part of the record.
+  Future<Json> changes({String subject = '', int page = 1}) => _api.get(
+    '$_company/changes',
+    query: {if (subject.isNotEmpty) 'subject': subject, 'page': '$page', 'per_page': '25'},
+  );
 
   /// Where its books in Odoo show it buying and selling, beside where its record says it does.
   Future<Json> footprint() => _data(_api.get('$_company/footprint'));
@@ -41,13 +49,14 @@ class CompanyRepository {
   Future<Json> registrations() => _api.get('$_company/registrations', query: {'history': '1'});
 
   /// Who owns it, how much of it is accounted for, and who is behind the owners.
-  Future<Json> ownership() => _data(_api.get('$_company/ownership'));
+  Future<Json> ownership({String? on}) =>
+      _data(_api.get('$_company/ownership', query: {'as_of': ?on}));
 
-  Future<Json> capital() => _data(_api.get('$_company/capital'));
+  Future<Json> capital({String? on}) => _data(_api.get('$_company/capital', query: {'as_of': ?on}));
 
   /// Who may sign for it and who acts on its behalf, by a decision on record.
-  Future<List<Json>> authorities() async =>
-      rowsOf((await _api.get('$_company/authorities'))['data']);
+  Future<List<Json>> authorities({String? on}) async =>
+      rowsOf((await _api.get('$_company/authorities', query: {'as_of': ?on}))['data']);
 
   /// Being formed, being closed, and what a bank was asked.
   Future<Json> lifecycle() => _api.get('$_company/lifecycle');
@@ -257,4 +266,10 @@ class CompanyRepository {
   Future<Json> markReplaced(int id, int successor, Json said) =>
       _api.post(_act(id, '/supersession'), body: {'successor_act_id': successor, ...said});
   Future<Json> ledTo(int id, Json said) => _api.post(_act(id, '/outcome'), body: said);
+
+  /// That an owner was paid of a dividend. It pays nobody.
+  Future<Json> dividendPaid(int id, Json said) =>
+      _api.post(_act(id, '/dividend-payments'), body: said);
+  Future<Json> takeBackDividendPayment(int id, int payment, Json said) =>
+      _api.post(_act(id, '/dividend-payments/$payment/withdraw'), body: said);
 }

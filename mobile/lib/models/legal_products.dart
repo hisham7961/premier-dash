@@ -192,6 +192,11 @@ List<({bool isRecall, Json row, String on})> happenedTo(Json product) => [
 /// What a market file lacks, in the words the file itself has for it, and how much it wants
 /// attention.
 (String, Signal) lackState(Strings strings, Json lack) => switch ((lack['status'], lack['state'])) {
+  // Sold there with no file at all, so there is none to say how it stands.
+  _ when lack.containsKey('file_id') && lack['file_id'] == null => (
+    strings('legal.products.trade.soldNoFile'),
+    Signal.danger,
+  ),
   (final String status, _) => (strings('legal.products.state.$status'), standingSignal(status)),
   (_, final String state) => (
     strings('legal.products.file.states.$state'),

@@ -11,10 +11,9 @@ import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import PageSection from '../../components/PageSection.vue';
-import ResourceState from '../../components/ResourceState.vue';
+import RecordState from '../../components/legal/RecordState.vue';
 import ReviewStep from '../../components/legal/workspace/ReviewStep.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
-import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalWorkspace as api } from '../../api/endpoints.js';
 import { CONCLUSION_TONES, STATE_TONES } from '../../lib/executiveReviews.js';
@@ -65,8 +64,7 @@ const facts = computed(() => {
 
 <template>
   <LegalPage :title="isolateFigures(title)" whose>
-    <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="words('notHere')" :body="words('notHereBody')" :retryable="false" />
-    <ResourceState v-else :resource="record" :rows="6">
+    <RecordState :resource="record" :title="words('notHere')" :body="words('notHereBody')">
       <StandingLead :label="words('label')" v-bind="lead">
         <template #answer>
           <section v-if="doubts.length > 0" class="lead__part">
@@ -87,7 +85,7 @@ const facts = computed(() => {
         </ol>
       </PageSection>
       <ListNotes :notes="[told(review.statement)]" />
-    </ResourceState>
+    </RecordState>
   </LegalPage>
 </template>
 

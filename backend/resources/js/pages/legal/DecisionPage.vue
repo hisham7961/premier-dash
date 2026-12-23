@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import ApprovalsLink from '../../components/legal/ApprovalsLink.vue';
+import DividendSection from '../../components/legal/governance/DividendSection.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -123,6 +124,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
         </div>
       </PageSection>
 
+      <DividendSection v-if="act.dividend" :act="act" />
       <MeetingSection v-if="act.meeting" :meeting="act.meeting" />
       <ProofSection v-if="!isDraft" :act="act" />
 

@@ -42,7 +42,7 @@ final class BalanceChain
     /** @var list<array<string, mixed>> */
     private array $shortfalls = [];
 
-    public function __construct(Metric $opening, private readonly string $currency)
+    public function __construct(private readonly Metric $opening, private readonly string $currency)
     {
         $this->running = $opening->money();
         $this->broken = $opening->isAvailable()
@@ -143,7 +143,7 @@ final class BalanceChain
         return $this->shortfalls;
     }
 
-    /** A balance, or the reason the chain could not reach it. */
+    /** A balance, no surer than the one the chain started from, or the reason it could not be reached. */
     private function figure(?Money $money): Metric
     {
         if ($money === null) {
@@ -157,6 +157,6 @@ final class BalanceChain
             );
         }
 
-        return Metric::ok($money);
+        return Metric::ok($money)->asSureAs($this->opening);
     }
 }

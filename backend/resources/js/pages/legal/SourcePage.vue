@@ -145,7 +145,7 @@ function corrected(answer) {
         :title="t('legal.source.correctOf', { name: asWritten(title) })"
         :action="t('app.save')"
         size="lg"
-        :fields="sourceFields(meta.worded, known, places.data.value.authorities, { t, locale })"
+        :fields="sourceFields(meta.worded, known, places.data.value?.authorities ?? [], { t, locale })"
         :held="held"
         :send="(body) => api.correct(source.id, sourceBody(body, known))"
         @close="correcting = false"

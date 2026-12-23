@@ -136,7 +136,7 @@ final class RecordNames
             $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)
                 && ($row->attachment === null || $row->attachment->stillReadableBy($this->companies->grantedIds()))
                 ? [$row->title, $row->title_ar] : [null, null],
-            $row instanceof Task => in_array((string) $row->kind, Task::NAMES_PARTIES, true) && ! $parties
+            $row instanceof Task => in_array((string) $row->kind, Task::kindsWithheldFrom($reader), true)
                 ? [null, null] : [$row->title, $row->title],
             $row instanceof LegalEntity => [$row->displayName('en'), $row->displayName('ar')],
             $row instanceof LegalEntityRegistration => self::registration($row, $reader),

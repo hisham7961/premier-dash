@@ -355,6 +355,10 @@ could say which. The lines are read again, and Odoo says what each of them is.
   customer's page, are **not available** while more lines have no known kind than have one. The reason is
   written beside it. That is not zero, and it is never shown as zero.
 - Where at least half are known the figure is shown as an estimate that says how many are not.
+- While Odoo has not said of a line whether it is a down payment, which is no goods, a figure that counts it
+  is an estimate too. The same reading asks for it.
+- That state goes with the figure wherever it stands: files, tables, charts, comparisons, the outlook and
+  the answers of the assistant.
 - Every amount is shown as before, and is right.
 - Administration, Synchronisation, choose the account: the card "Invoice lines" says where it stands and
   carries the button for the next step. Administration, Data quality has two checks about these lines.
@@ -372,7 +376,9 @@ php artisan odoo:invoice-lines --all
 
 It counts for each company how many lines are held, how many are of a known kind and how many are not,
 says how many requests the next reading takes, and prints the next command with everything filled in. It
-answers 0 when there is nothing left to do and 1 otherwise.
+answers 0 once quantities can be counted, or where no line is held, and 1 otherwise. That is 1 as well where
+Odoo has no field for the kind of a line or for down payments: nothing is left to do there, and quantities
+are still not certain. `premier:upgrade` names each account for which something is still to be done.
 
 **2. Read the lines again.**
 
@@ -426,7 +432,7 @@ stops early and is no comparison. Never set the kind of a line by hand in the da
 
 | Look at | It is complete when |
 |---|---|
-| `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document. Quantities can be counted."*, and it answers 0 |
+| `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment. Quantities can be counted."*, and it answers 0 |
 | `php artisan odoo:verify-completeness --connection=<id> --step=invoice_items` | `complete`, with the same number under Odoo and Mirror. Up to 50,000 lines it compares them one by one, above that only their number |
 | Administration, Data quality | The checks on lines that are no sale, and on down payments, find nothing |
 | The quantities on the pages | A number, with no remark about kinds of line |
@@ -444,7 +450,9 @@ Then compare with Odoo, on three levels:
    of two or three months down before step 2.
 
 An Odoo of version 15 or earlier keeps the kind of a line in another place. There the kind stays unknown,
-the first command says so, and the quantities stay unavailable. The amounts are right all the same.
+the first command says so, and the quantities stay unavailable. The amounts are right all the same. An Odoo
+without the sales application says of no line whether it is a down payment. There the quantities stay
+estimates, and the first command says that nothing more is to be done.
 
 ### 6.5 Taking it back
 
@@ -456,6 +464,23 @@ php artisan odoo:mirror-repair --connection=<id> --table=invoice_items --undo="<
 
 The first lists each pass with its moment and number, the second says what would come back, and the third
 does it. Only the copy here changes.
+
+### 6.6 The lines of orders, which put themselves right
+
+Odoo keeps a down payment on the order as a line of its own, and no earlier release asked which lines
+those are. Until Odoo has been asked, a quantity ordered, delivered or invoiced that is taken from orders
+is shown as an estimate where a line for a service, or for a product not known here, is among them. Goods
+are never in doubt, and no amount is.
+
+Nobody has to do anything. The comparison of the night, at 03:17, reads every line of an order again and
+keeps the answer. To have it at once:
+
+```bash
+php artisan odoo:sync --connection=<id> --step=sales_order_lines --mode=reconcile
+```
+
+Administration, Data quality, "Down payments counted on orders" says when no line is without an answer
+any more. An Odoo that does not have the field leaves these quantities estimates for good.
 
 ---
 

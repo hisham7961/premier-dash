@@ -96,11 +96,11 @@ final class AuditFindingsView
     public function reliesOn(User $reader): array
     {
         $needed = array_map(
-            static fn (LedgerCheck $check): ?string => $check->permission(),
+            BooksAudit::needs(...),
             array_filter($this->audit->checks(), fn (LedgerCheck $check): bool => in_array($check->key(), $this->written($reader), true)),
         );
 
-        return array_values(array_unique(array_filter($needed)));
+        return array_values(array_unique(array_merge(...array_values($needed))));
     }
 
     /**

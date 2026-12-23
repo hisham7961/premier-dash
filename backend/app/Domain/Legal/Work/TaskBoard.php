@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Domain\Legal\Closing\ClosingDuties;
+use App\Domain\Legal\EntityBooks;
+use App\Models\ClosingBlocker;
 use App\Models\Company;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
@@ -30,6 +33,7 @@ use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -101,13 +105,13 @@ final class TaskBoard
             return [null, ['this_kind_names_somebody:'.$kind]];
         }
 
-        $problems = $assignTo === null ? [] : WorkHolder::problems(
+        $problems = $assignTo === null ? [] : (WorkHolder::problems(
             $assignTo,
             $scope['legal_entity_id'] ?? null,
             $scope['company_id'] ?? null,
             // An adviser holds the verdict they were asked for, and nothing else under that name.
             $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
-        );
+        ) ?: self::against($subject, $assignTo));
 
         if ($problems !== []) {
             return [null, $problems];
@@ -211,7 +215,7 @@ final class TaskBoard
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             $task->company_id === null ? null : (int) $task->company_id,
             (string) $task->kind,
-        );
+        ) ?: self::against(self::askedForIn($task), $to);
 
         if ($problems !== []) {
             return [$task, $problems];
@@ -327,10 +331,11 @@ final class TaskBoard
             return [$task, ['the_text_is_not_compared_yet']];
         }
 
-        // The same for what passes between a business and its adviser: the answer is what ends it.
+        // The same for what passes between a business and its adviser, and for what a closing asks for:
+        // the answer is what ends it.
         if (in_array($state, Task::SETTLED, true)
-            && ($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest)
-            && $task->subject->isOpen()) {
+            && ((($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest) && $task->subject->isOpen())
+                || self::askedForIn($task)?->isOpen() === true)) {
             return [$task, ['this_ends_with_its_answer']];
         }
 
@@ -432,6 +437,31 @@ final class TaskBoard
     }
 
     /**
+     * What a closing asked for, where that is what this work is. Read past the companies being looked at:
+     * whoever may see the work may open that company, and is not always looking at it.
+     */
+    private static function askedForIn(Task $task): ?ClosingBlocker
+    {
+        return (string) $task->subject_type === (new ClosingBlocker)->getMorphClass()
+            ? ClosingBlocker::query()->withoutCompanyScope()->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()])->find($task->subject_id)
+            : null;
+    }
+
+    /**
+     * What the thing itself has against this person having it, beyond what any such work takes.
+     *
+     * Answering for a closing is work on it, and whoever reviews or approves the period does none of that.
+     *
+     * @return list<string>
+     */
+    private static function against(?Model $subject, User $person): array
+    {
+        $period = $subject instanceof ClosingBlocker ? $subject->period : null;
+
+        return array_values(array_filter([$period === null ? null : ClosingDuties::whyNotAsk($period, $person)]));
+    }
+
+    /**
      * Which of the three scopes a subject puts a task in.
      *
      * An obligation is always legal-entity scoped, because an obligation is, and what an audit found
@@ -495,6 +525,14 @@ final class TaskBoard
             return $company === null
                 ? [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []]
                 : [Task::SCOPE_COMPANY, ['company_id' => (int) $company, 'legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        if ($subject instanceof ClosingBlocker) {
+            // A closing is of one set of books, and so is what it waits for. The entity is named beside a
+            // company where it is settled whose books they are, which puts the day in its calendar.
+            return $subject->company_id === null
+                ? [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []]
+                : [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->company_id, 'legal_entity_id' => EntityBooks::ownerOf((int) $subject->company_id)], []];
         }
 
         if ($subject instanceof Company) {

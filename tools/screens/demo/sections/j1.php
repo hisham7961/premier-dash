@@ -113,7 +113,9 @@ return static function (LegalDemoWorld $world): void {
         $say = static fn (int $review, string $verdict, ?string $remarks): array => $theirs("{$desk}/reviews/{$review}/verdict", [
             'verdict' => $verdict, 'remarks' => $remarks, 'seen' => $theirs("{$desk}/reviews/{$review}", method: 'GET')['data']['versions']['now'],
         ]);
-        $want = static fn (string $kind, string $title, ?string $detail, ?string $by): int => (int) $theirs("{$desk}/requests", ['kind' => $kind, 'title' => $title, 'detail' => $detail, 'needed_on' => $by])['data']['id'];
+        $want = static fn (string $kind, string $title, ?string $detail, ?string $by, ?int $for = null): int => (int) $theirs("{$desk}/requests", [
+            'kind' => $kind, 'title' => $title, 'detail' => $detail, 'needed_on' => $by, 'closing_period_id' => $for,
+        ])['data']['id'];
 
         $third = $on(20, static fn (): int => $ask('filing', (int) LegalFiling::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)->where('status', 'approved')->orderByDesc('id')->value('id'),
             'Is anything missing before it goes to the authority?', $day(-15)));
@@ -192,6 +194,9 @@ return static function (LegalDemoWorld $world): void {
         $on(3, static fn (): int => $ask('rule_version', (int) LegalRuleVersion::query()->where('version_label', '2027')
             ->whereHas('rule', static fn ($rule) => $rule->where('title', 'like', 'Rate on goods sold%'))->value('id'), 'We want to use this rate from January.', $day(6)));
         $on(2, static fn (): int => $want('task', 'Cancel the three draft invoices of September in Odoo', 'They are counted nowhere, and the return cannot be closed while they stand there.', $day(4)));
+        // The latest of the periods whose books are being closed waits for this one.
+        $books = $theirs($desk, method: 'GET')['data']['closings'][0]['id'] ?? null;
+        $on(1, static fn (): int => $want('missing_data', 'The signed stock count of the end of the month', 'Without it I cannot say what the goods sold have cost.', $day(5), $books));
 
         $waiting = $invite('Example Customs Adviser', 'customs.adviser@example.test', 'external_advisor');
         $engage($holding, $lawyer, [

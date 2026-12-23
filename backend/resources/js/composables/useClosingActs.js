@@ -38,13 +38,16 @@ export function useClosingActs(one) {
 
     const nameOf = (stage) => word(SIGNED_AS[stage][0]);
 
+    /** What approving does to the books: nothing in Odoo, and in a company's own no more entry is taken. */
+    const effect = (stage) => (['approval', 'second_approval'].includes(stage) ? word(one.value.company_id ? 'locksNothing' : 'locksOwn') : null);
+
     function sign(waiting) {
         const firstOfTwo = waiting.stage === 'approval' && one.value.scope === 'year';
 
         return {
             title: nameOf(waiting.stage),
             action: nameOf(waiting.stage),
-            body: word(firstOfTwo ? 'yearBody' : SIGNED_AS[waiting.stage][1]),
+            body: [word(firstOfTwo ? 'yearBody' : SIGNED_AS[waiting.stage][1]), effect(waiting.stage)].filter(Boolean).join(' '),
             fields: signature(),
             send: (typed) => (isDecidedOnThePeriod(waiting.stage)
                 ? api.decide(one.value.id, waiting.stage, { decision: 'approve', seen_digest: waiting.digest, ...typed })

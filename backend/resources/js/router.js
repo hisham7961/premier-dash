@@ -414,6 +414,8 @@ export const routes = [
                 path: '/legal/rules/packs/:pack(\\d+)/write',
                 name: 'legal.rule.write',
                 component: () => import('./pages/legal/WriteRulePage.vue'),
+                // A rule is written into one version of the law, which is chosen on the law's own page.
+                beforeEnter: ({ params, query }) => (query.version || query.correct ? true : { name: 'legal.pack', params }),
                 meta: { permission: ['legal.view', 'legal.manage_jurisdictions'], within: 'legal.pack', label: 'legal.trail.ruleForm', passing: true },
             },
             {
@@ -759,7 +761,7 @@ export const routes = [
              */
             { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/closing/people', name: 'legal.closing.people', component: () => import('./pages/legal/ClosingPeoplePage.vue'), meta: { permission: 'legal.view', label: 'legal.closing.tabs.people' } },
-            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod' } },
+            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod', ofOneCompany: true } },
             /*
              * What is filed with each authority. Where a filing stands is for everybody who may see the
              * center; what it says is for those who may read the reports its figures come from.
@@ -770,6 +772,7 @@ export const routes = [
             { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'], label: 'legal.filing.tabs.adjustments' } },
             { path: '/legal/filings/forms', name: 'legal.filing.forms', component: () => import('./pages/legal/FilingFormsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.forms' } },
             { path: '/legal/filings/forms/:form(\\d+)', name: 'legal.filing.form', component: () => import('./pages/legal/FilingFormPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.form' } },
+            { path: '/legal/filings/layouts/:layout(\\d+)', name: 'legal.filing.layout', component: () => import('./pages/legal/FilingLayoutPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.layout' } },
             { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.taxonomies' } },
             { path: '/legal/filings/taxonomies/:taxonomy(\\d+)', name: 'legal.filing.taxonomy', component: () => import('./pages/legal/FilingTaxonomyPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.taxonomies', label: 'legal.trail.taxonomy' } },
             { path: '/legal/filings/connections', name: 'legal.filing.connections', component: () => import('./pages/legal/FilingConnectionsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.connections' } },

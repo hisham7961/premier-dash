@@ -21,6 +21,10 @@ return [
             'title' => ':what, :period (:place)',
             'detail' => 'A review of the file put this on the list because the duty falls due or is late. Prepare what it asks for, have it approved, hand it in outside and record it with the receipt.',
         ],
+        'to_register' => [
+            'title' => 'Registration after a limit was passed: :what (:place)',
+            'detail' => 'A review of the file put this on the list because a registration limit was passed and the last day to register is near or over. Look at the duty, register with the authority outside, and record the registration with its paper.',
+        ],
         'undecided' => [
             'title' => 'Find out whether this applies: :what (:place)',
             'detail' => 'A review of the file could not tell whether this rule applies. The duty says which facts are missing. Record them, and it is judged again.',

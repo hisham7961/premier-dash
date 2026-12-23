@@ -1785,6 +1785,13 @@ class ComplianceRepository {
   Future<Map<String, dynamic>> decideMatch(int id, Map<String, dynamic> decision) =>
       _api.patch('$_entity/sanctions-matches/$id', body: decision);
 
+  /// Records the risk of a party somebody confirmed to be on a list, where none is open.
+  Future<Map<String, dynamic>> riskOfMatch(int id, Map<String, dynamic> how) =>
+      _api.post('$_entity/sanctions-matches/$id/risk', body: how);
+
+  Future<Map<String, dynamic>> liftMatch(int id, Map<String, dynamic> why) =>
+      _api.post('$_entity/sanctions-matches/$id/lifting', body: why);
+
   // ─── Controls ───
 
   Future<Map<String, dynamic>> controls() => _api.get('$_entity/internal-controls');

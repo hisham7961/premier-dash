@@ -89,7 +89,7 @@ final class PlaceExitAndRisksTest extends TestCase
         self::assertSame(['Strike the company off', 14], [$cell['steps'][0]['label'], $cell['steps'][0]['days']]);
         self::assertSame('not_permitted', $cell['steps'][0]['cost']['reason']);
         self::assertSame(['not_permitted', null], [$cell['figure']['reason'], $cell['breakdown']]);
-        self::assertStringNotContainsString('321', (string) json_encode($cell));
+        self::assertFigureNowhere('321', $cell);
     }
 
     /**
