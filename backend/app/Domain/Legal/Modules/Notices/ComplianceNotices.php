@@ -270,7 +270,7 @@ final readonly class ComplianceNotices
 
         return match (true) {
             $approval->isPending() => Words::AWAITING_APPROVAL,
-            $approval->isUsable() => Words::APPROVED,
+            $approval->isUsable() && app(ApprovalGate::class)->stillGivenBy($approval) => Words::APPROVED,
             $approval->status === Approval::REJECTED => Words::REFUSED,
             default => Words::DRAFT,
         };

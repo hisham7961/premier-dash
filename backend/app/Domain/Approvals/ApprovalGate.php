@@ -399,6 +399,9 @@ final class ApprovalGate
      * both run it; exactly one affects a row, and the loser gets `already_consumed`. Doing this as
      * a read followed by a write would let both pass.
      *
+     * Whoever said yes has to be somebody who could still say it. An account that was closed since, or a
+     * permission or a company that was taken away, ends what was not acted on yet.
+     *
      * An approval for an operation that is not single use is not spent by consuming it; the call
      * still verifies the digest, the expiry and the status, which is what the caller needs before
      * acting, and records the act.
@@ -438,6 +441,11 @@ final class ApprovalGate
 
         if ($row->wasTakenBack()) {
             $problems[] = 'taken_back';
+        }
+
+        // One that was used already says so. Whatever became of its approver since changes nothing about it.
+        if ($row->isApproved() && ! $row->wasConsumed() && ! $this->stillGivenBy($row)) {
+            $problems[] = 'approver_may_not_any_more';
         }
 
         if (! $this->differing->same($row->payload_digest, $digest)) {
@@ -504,8 +512,9 @@ final class ApprovalGate
      * The approval that currently authorises an operation on a subject, or null.
      *
      * Convenience for the common question an acting service asks: "may I do this?". It returns
-     * only approvals that still authorise — approved, unexpired, unspent — and it is scoped, so an
-     * approval raised under a company the caller cannot reach is not an answer.
+     * only approvals that still authorise — approved, unexpired, unspent, by somebody who could still
+     * give them — and it is scoped, so an approval raised under a company the caller cannot reach is
+     * not an answer.
      */
     public function standingFor(string $operation, string $subjectType, int $subjectId): ?Approval
     {
@@ -515,9 +524,42 @@ final class ApprovalGate
             ->forSubject($subjectType, $subjectId)
             ->usable()
             ->latest('decided_at')
-            ->first();
+            ->get()
+            ->first($this->stillGivenBy(...));
 
         return $row;
+    }
+
+    /**
+     * Whether whoever said yes to this could say it today: the account is open, and what the decision
+     * takes is still theirs for the company or the legal person it is about.
+     *
+     * For an act that is still to be done on it. What was carried out on an approval stays as it is.
+     */
+    public function stillGivenBy(Approval $given): bool
+    {
+        // Read anew: a relation that was loaded before the change would answer for yesterday.
+        $by = $given->decided_by === null ? null : User::query()->find($given->decided_by);
+
+        return $by !== null && $by->is_active && self::stillReaches($by, $given) && $this->mayDecideThis($by, $given);
+    }
+
+    /** Whether somebody may still answer this or act on it. One that is neither keeps nobody from asking again. */
+    public function isStillOpen(Approval $request): bool
+    {
+        return $request->isPending() || ($request->isUsable() && $this->stillGivenBy($request));
+    }
+
+    /** Nobody decides about a company, a legal person or a group that was not opened to them, whatever their role holds. */
+    private static function stillReaches(User $by, Approval $given): bool
+    {
+        $companies = [
+            ...($given->company_id === null ? [] : [(int) $given->company_id]),
+            ...($given->consolidation_group_id === null ? [] : ConsolidationGroup::query()->withoutGlobalScopes()->find($given->consolidation_group_id)?->companyIds() ?? [0]),
+        ];
+
+        return array_filter($companies, static fn (int $company): bool => ! $by->canAccessCompany($company)) === []
+            && ($given->legal_entity_id === null || in_array((int) $given->legal_entity_id, LegalEntityContext::grantedTo($by), true));
     }
 
     /**

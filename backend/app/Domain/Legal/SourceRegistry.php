@@ -716,6 +716,7 @@ final class SourceRegistry
             ->with('requester:id,name')
             ->orderBy('id')
             ->get()
+            ->filter(fn (Approval $open): bool => $open->isPending() || $this->approvals->stillGivenBy($open))
             ->keyBy('subject_id');
     }
 

@@ -488,7 +488,7 @@ final class ClosingDecision implements DecisionRule, HearsWhenDropped, KeepsStep
     {
         $first = ClosingApproval::firstOf($second);
 
-        return $first !== null && $first->isApproved() && ! $first->wasTakenBack();
+        return $first !== null && $first->isApproved() && ! $first->wasTakenBack() && $this->approvals->stillGivenBy($first);
     }
 
     /** Whether this is one of the names on a decision that everybody it takes has given. */

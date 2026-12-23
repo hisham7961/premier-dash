@@ -435,6 +435,29 @@ final class FilingSubmissionTest extends TestCase
         Http::assertNothingSent();
     }
 
+    /** Whoever agreed to the sending has left the business before it goes out. */
+    #[Test]
+    public function a_return_does_not_go_out_on_the_word_of_somebody_who_was_shut_out_since(): void
+    {
+        $id = $this->approvedFiling();
+        $this->connected();
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertCreated();
+        $asked = $this->waitingOn(LegalFiling::class, $id);
+        $this->decideWaiting(LegalFiling::class, $id)->assertOk();
+        $agreed = User::query()->findOrFail($asked->refresh()->decided_by);
+        self::assertFalse($agreed->is_owner);
+        $agreed->forceFill(['is_active' => false])->save();
+        $agreed->permissionOverrides()->detach();
+
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertUnprocessable()
+            ->assertJsonPath('problems', ['sending_not_approved']);
+        self::assertSame([], StandInConnector::$received);
+
+        // It can be asked for again, and goes out on the word of somebody who may give it.
+        $agreed->forceFill(['is_active' => true])->save();
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertCreated();
+    }
+
     /** The whole way, with something in the authority's place that has no network. */
     #[Test]
     public function a_filing_goes_out_once_on_an_approval_of_its_own(): void

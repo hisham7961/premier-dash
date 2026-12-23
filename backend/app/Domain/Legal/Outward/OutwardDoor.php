@@ -186,6 +186,7 @@ final class OutwardDoor
             $approval->status !== Approval::APPROVED && $approval->status !== Approval::PENDING => 'approval_ended',
             $approval->hasExpired() => 'approval_expired',
             $approval->status === Approval::PENDING => 'approval_waiting',
+            ! $this->approvals->stillGivenBy($approval) => 'approval_giver_may_not_any_more',
             default => null,
         };
     }
@@ -223,6 +224,7 @@ final class OutwardDoor
             'already_consumed' => 'approval_spent',
             'digest_mismatch' => 'approval_of_something_else',
             'not_approved' => 'approval_waiting',
+            'approver_may_not_any_more' => 'approval_giver_may_not_any_more',
             default => 'approval_missing',
         };
     }

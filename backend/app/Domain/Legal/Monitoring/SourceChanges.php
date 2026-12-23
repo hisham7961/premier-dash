@@ -262,7 +262,7 @@ final readonly class SourceChanges
 
         $approval = $row->approval;
 
-        if ($approval instanceof Approval && ($approval->isPending() || $approval->status === Approval::APPROVED)) {
+        if ($approval instanceof Approval && ($approval->isPending() || ($approval->status === Approval::APPROVED && $this->gate->stillGivenBy($approval)))) {
             return [$approval, []];
         }
 
