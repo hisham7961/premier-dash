@@ -8941,6 +8941,12 @@ export default {
             carriedOn: 'يُمارَس',
             whereRules: 'القواعد الخاصة به',
             requirementsOf: 'ما يترتب عليه',
+            topics: 'ما يستحق البحث من أجله',
+            topicsNote: 'موضوعات كثيرًا ما تتناولها قوانين الدول في هذا النوع من الأعمال. ولا شيء هنا يقول إن أحدها ينطبق، فذلك لا تقوله إلا قاعدة معتمدة.',
+            topicHeld: 'قواعد سارية في: {places}.',
+            topicOpen: 'لا شيء ساريًا بعد في: {places}.',
+            researchedAt: 'قوانينها محفوظة في صفحة',
+            pages: 'صفحات تخصه',
             reason: {
                 rules_approved: 'قواعد معتمدة',
                 rules_recorded_and_not_in_force: 'مسجَّلة وغير سارية',

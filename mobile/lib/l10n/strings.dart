@@ -9671,6 +9671,12 @@ const Map<String, String> _en = {
       'What was recorded about it has ended, or it is another entity’s.',
 
   // What leaves one country for another.
+  'legal.industries.pages': 'Pages that deal with it',
+  'legal.industries.researchedAt': 'Their law is kept on the page of',
+  'legal.industries.topicHeld': 'Rules in force: {places}.',
+  'legal.industries.topicOpen': 'Nothing in force yet: {places}.',
+  'legal.industries.topics': 'Worth researching for it',
+  'legal.industries.topicsNote': 'Subjects the law of a country often covers for this kind of business. Nothing here says that one of them applies: only an approved rule does.',
   'legal.crossBorder.title': 'Across borders',
   'legal.crossBorder.tabs.kinds': 'What is sold',
   'legal.crossBorder.tabs.dealings': 'By country',
@@ -21689,6 +21695,12 @@ const Map<String, String> _ar = {
   'legal.industries.activityGoneWhy': 'انتهى ما سُجِّل عنه، أو أنه يخص كياناً آخر.',
 
   // What leaves one country for another.
+  'legal.industries.pages': 'صفحات تخصه',
+  'legal.industries.researchedAt': 'قوانينها محفوظة في صفحة',
+  'legal.industries.topicHeld': 'قواعد سارية في: {places}.',
+  'legal.industries.topicOpen': 'لا شيء ساريًا بعد في: {places}.',
+  'legal.industries.topics': 'ما يستحق البحث من أجله',
+  'legal.industries.topicsNote': 'موضوعات كثيرًا ما تتناولها قوانين الدول في هذا النوع من الأعمال. ولا شيء هنا يقول إن أحدها ينطبق، فذلك لا تقوله إلا قاعدة معتمدة.',
   'legal.crossBorder.title': 'عبر الحدود',
   'legal.crossBorder.tabs.kinds': 'ما يُباع',
   'legal.crossBorder.tabs.dealings': 'حسب البلد',

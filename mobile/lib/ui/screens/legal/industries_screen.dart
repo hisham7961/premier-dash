@@ -131,7 +131,14 @@ class _Business extends StatelessWidget {
             ),
           ],
         ),
-        _Activities(scope, meta: meta, entity: entity, viewed: viewed, auth: auth),
+        _Activities(
+          scope,
+          meta: meta,
+          entity: entity,
+          viewed: viewed,
+          auth: auth,
+          filters: filters,
+        ),
         _Requirements(requirements, listed: rowsOf(meta['activities']), viewed: viewed),
         _Places(scope, entity: entity, auth: auth),
         WaysOn([
@@ -161,6 +168,7 @@ class _Activities extends StatelessWidget {
     required this.entity,
     required this.viewed,
     required this.auth,
+    required this.filters,
   });
 
   final Json scope;
@@ -168,6 +176,7 @@ class _Activities extends StatelessWidget {
   final int entity;
   final bool viewed;
   final AuthController auth;
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +201,13 @@ class _Activities extends StatelessWidget {
             lines: [whatItBrings(strings, one)],
             onTap: () => openAndReturn(
               context,
-              ActivityScreen(auth: auth, entity: entity, code: one['code'], label: one['label']),
+              ActivityScreen(
+                auth: auth,
+                filters: filters,
+                entity: entity,
+                code: one['code'],
+                label: one['label'],
+              ),
             ),
           ),
       ],

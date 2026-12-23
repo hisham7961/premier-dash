@@ -8480,6 +8480,12 @@ export default {
             carriedOn: 'Carried on',
             whereRules: 'Rules about it',
             requirementsOf: 'What it brings',
+            topics: 'Worth researching for it',
+            topicsNote: 'Subjects the law of a country often covers for this kind of business. Nothing here says that one of them applies: only an approved rule does.',
+            topicHeld: 'Rules in force: {places}.',
+            topicOpen: 'Nothing in force yet: {places}.',
+            researchedAt: 'Their law is kept on the page of',
+            pages: 'Pages that deal with it',
             reason: {
                 rules_approved: 'Rules approved',
                 rules_recorded_and_not_in_force: 'Recorded, none in force',

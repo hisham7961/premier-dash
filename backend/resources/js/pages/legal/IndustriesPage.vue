@@ -115,7 +115,7 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
         <template #actions>
           <UiButton v-if="mayWrite && scope.activities.length > 0" size="sm" @click="acts.activity()">{{ t('legal.industries.record') }}</UiButton>
         </template>
-        <ActivityRows v-if="scope.activities.length > 0" :scope="scope" :may-write="mayWrite" @record="acts.activity" @confirm="acts.confirm" @end="acts.end" />
+        <ActivityRows v-if="scope.activities.length > 0" :scope="scope" :topics="resource.data.value.meta.topics" :may-write="mayWrite" @record="acts.activity" @confirm="acts.confirm" @end="acts.end" />
         <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.industries.doesNothing')">
           <UiButton v-if="mayWrite" size="sm" @click="acts.activity()">{{ t('legal.industries.record') }}</UiButton>
         </NothingYet>

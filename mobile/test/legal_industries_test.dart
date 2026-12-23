@@ -533,7 +533,13 @@ void main() {
     final page = await openLegalScreen(
       tester,
       LegalModule.industries,
-      page: (auth, _) => ActivityScreen(auth: auth, entity: 1, code: 'trading', label: 'Trading'),
+      page: (auth, filters) => ActivityScreen(
+        auth: auth,
+        filters: filters,
+        entity: 1,
+        code: 'trading',
+        label: 'Trading',
+      ),
       answers: {_path: _scope()},
     );
     expect(page.says('Nothing is on record about this activity now'), isTrue);
@@ -608,8 +614,13 @@ void main() {
     final pages = {
       'the business': (null, 'المتطلب 10', 'الكويت، بسبب مستحضرات التجميل'),
       'an activity': (
-        (dynamic auth, dynamic _) =>
-            ActivityScreen(auth: auth, entity: 1, code: 'cosmetics', label: 'Cosmetics') as Widget,
+        (dynamic auth, dynamic filters) => ActivityScreen(
+          auth: auth,
+          filters: filters,
+          entity: 1,
+          code: 'cosmetics',
+          label: 'Cosmetics',
+        ) as Widget,
         null,
         'يترتب عليه متطلب واحد',
       ),
