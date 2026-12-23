@@ -272,6 +272,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'read without the scope and one job each is queued. Only how many there are goes back '
                 .'to that person.',
         ],
+        'Domain/Legal/Documents/CorrespondenceThread.php::daysOffChanged' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The holidays of a place move the last day of letters written to every entity it sent '
+                .'one to, and whoever records them may not reach all of those. It reads entity ids and hands '
+                .'each one to the method below, which counts held to that entity. Nothing of it is answered.',
+        ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
             'kinds' => ['enumerates'],
             'why' => 'The entities a changed text concerns were worked out when it was noticed. Whoever '

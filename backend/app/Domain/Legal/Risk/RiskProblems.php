@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
+use App\Domain\Approvals\ApprovalWords;
 use App\Domain\Legal\ProblemSentences;
 
 /**
@@ -79,6 +80,41 @@ final class RiskProblems
         'an_estimate_comes_from_its_rule' => ['An estimate from a rule is worked out from that rule and is not typed in.', 'التقدير المستند إلى قاعدة يُحسب من تلك القاعدة ولا يُكتب يدوياً.'],
         'whoever_lowered_it_does_not_close_it' => ['You lowered this confirmed breach from critical, so somebody else has to close it.', 'خفّضتَ هذه المخالفة المؤكَّدة عن الدرجة الحرجة، فيلزم أن يغلقها شخص آخر.'],
 
+        'unknown:legal_document_id' => ['That document is not among this company\'s documents.', 'هذا المستند ليس بين مستندات هذه الشركة.'],
+        'the_paper_is_evidence_already' => ['This document is evidence of this risk already.', 'هذا المستند دليل على هذه المخاطرة بالفعل.'],
+        'integrity' => ['The file of this document is no longer the one that arrived, so it proves nothing. Upload the original again.', 'ملف هذا المستند لم يعد الملف الذي وصل، فلا يثبت شيئاً. ارفع الأصل من جديد.'],
+        'integrity:no_original' => ['No file was ever uploaded for this document, so it proves nothing yet.', 'لم يُرفع ملف لهذا المستند، فلا يثبت شيئاً بعد.'],
+        'integrity:bytes_discarded' => ['The file of this document was deleted when its retention ended.', 'حُذف ملف هذا المستند عند انتهاء مدة حفظه.'],
+        'quarantined' => ['The file of this document was set aside by the virus scan and cannot be used.', 'عُزل ملف هذا المستند عند فحص الفيروسات، فلا يمكن استخدامه.'],
+
+        'a_fine_stands_on_it' => ['An authority has set a fine on this risk, so it cannot be withdrawn as if it had never been one. Resolve or accept it.', 'فرضت جهة رسمية غرامة على هذه المخاطرة، فلا تُسحب كأنها لم تكن. عالجها أو اقبلها.'],
+        'a_closed_risk_takes_no_fine' => ['This risk is closed and has no fine on it. Record a new risk for this decision.', 'هذه المخاطرة مغلقة ولا غرامة عليها. سجّل مخاطرة جديدة لهذا القرار.'],
+        'a_change_of_the_fine_is_waiting' => ['A lower amount is already waiting for somebody else to agree. Record this once that is answered or taken back.', 'يوجد مبلغ أقل ينتظر موافقة شخص آخر. سجّل هذا بعد الرد عليه أو سحبه.'],
+        'a_fine_is_not_negative' => ['A fine cannot be below zero.', 'لا تكون الغرامة أقل من صفر.'],
+        'nothing_is_asked_for_yet' => ['No fine is on record here, so there is none to take away. Give the amount the authority set.', 'لا غرامة مسجَّلة هنا لتُسقط. اذكر المبلغ الذي حددته الجهة.'],
+        'more_decimals_than_the_currency_has' => ['This amount has more decimals than its currency has.', 'في هذا المبلغ منازل عشرية أكثر مما في عملته.'],
+        'in_the_future:decided_on' => ['The day of the decision has not come yet.', 'لم يحلّ يوم القرار بعد.'],
+        'due_before_it_was_decided' => ['It cannot be due before the day it was decided.', 'لا يحين موعد سدادها قبل يوم القرار.'],
+        'missing:paper' => ['Name the paper of the decision: a document, a letter on file, or what the paper is called.', 'اذكر مستند القرار: مستنداً محفوظاً أو مراسلة محفوظة أو اسم الورقة.'],
+        'unknown:document_id' => ['That document is not among this company\'s documents.', 'هذا المستند ليس بين مستندات هذه الشركة.'],
+        'unknown:correspondence_id' => ['That letter is not among this company\'s letters.', 'هذه المراسلة ليست بين مراسلات هذه الشركة.'],
+        'unknown:legal_case_id' => ['That case is not tied to this risk.', 'هذه القضية غير مرتبطة بهذه المخاطرة.'],
+        'it_paid_none_of_it' => ['This cost is not among what was paid of this fine.', 'هذه التكلفة ليست مما سُدِّد من هذه الغرامة.'],
+        'no_fine_stands' => ['No fine is on record for this risk.', 'لا غرامة مسجَّلة على هذه المخاطرة.'],
+        'a_fine_on_a_tax_is_paid_there' => ['This fine is on the register of its tax. Record what was paid there.', 'هذه الغرامة في سجل ضريبتها. سجّل ما سُدِّد هناك.'],
+        'unknown:legal_cost_id' => ['That payment is not among this company\'s legal costs.', 'هذا السداد ليس بين التكاليف القانونية لهذه الشركة.'],
+        'the_payment_is_of_another_fine' => ['That payment already belongs to a fine.', 'هذا السداد يخص غرامة أخرى بالفعل.'],
+        'unknown:fine' => ['What this request is about is no longer there.', 'لم يعد ما يخصه هذا الطلب موجوداً.'],
+        'already_over' => ['This was already decided or taken back.', 'بُتّ في هذا أو سُحب من قبل.'],
+        'may_not_see_what_is_asked_for' => ['Agreeing to a lower fine takes being able to see amounts. Ask somebody who can.', 'لا يوافق على خفض غرامة إلا من يستطيع رؤية المبالغ. اطلب ذلك ممن يستطيع.'],
+        'put_it_on_its_tax_first' => ['Say first which tax this fine is on. After that, record the later decision.', 'حدّد أولاً الضريبة التي تخصها هذه الغرامة، ثم سجّل القرار اللاحق.'],
+        'it_is_on_its_tax_already' => ['This fine is on the register of its tax already.', 'هذه الغرامة في سجل ضريبتها بالفعل.'],
+        'it_was_paid_as_a_cost' => ['Something was paid of this fine as a legal cost. Take that off the legal costs first and record it as paid on the tax.', 'سُدِّد شيء من هذه الغرامة كتكلفة قانونية. احذفه من التكاليف القانونية أولاً وسجّله سداداً على الضريبة.'],
+        'the_penalty_is_of_another_amount' => ['The penalty on that tax is not of this amount and currency.', 'الغرامة على تلك الضريبة ليست بهذا المبلغ وهذه العملة.'],
+        'a_fine_on_a_tax_keeps_its_currency' => ['This fine is on the register of its tax in one currency, so a later decision about it is recorded in that currency.', 'هذه الغرامة في سجل ضريبتها بعملة واحدة، فيُسجَّل القرار اللاحق بشأنها بالعملة نفسها.'],
+        'unknown:legal_tax_liability_event_id' => ['That penalty is not on a tax register you can open, or it belongs to another risk.', 'هذه الغرامة ليست في سجل ضريبة يمكنك فتحه، أو تخص مخاطرة أخرى.'],
+        'not_the_tax_registers' => ['Your role does not include recording on the registers of taxes, and this fine is on one.', 'لا يتضمن دورك التسجيل في سجلات الضرائب، وهذه الغرامة في أحدها.'],
+
         'the_risk_is_closed' => ['This risk is closed.', 'هذه المخاطرة مغلقة.'],
         'title_is_blank' => ['Say what has to be done.', 'اذكر ما يجب عمله.'],
         'blocked_states_no_reason' => ['Say what is holding it up.', 'اذكر ما يعطّله.'],
@@ -119,6 +155,12 @@ final class RiskProblems
         'external_reference' => ['the external reference', 'المرجع الخارجي'],
     ];
 
+    /** Whether this is a refusal of the register, or one of another whose words are elsewhere. */
+    public static function knows(string $code): bool
+    {
+        return ProblemSentences::has([...ApprovalWords::SENTENCES, ...self::SENTENCES], $code);
+    }
+
     /**
      * @param  list<string>  $codes
      * @return list<array{code: string, en: string, ar: string}>
@@ -126,7 +168,8 @@ final class RiskProblems
     public static function explain(array $codes): array
     {
         return ProblemSentences::explain(
-            self::SENTENCES,
+            // The gate refuses in its own words where a risk has none for it.
+            [...ApprovalWords::SENTENCES, ...self::SENTENCES],
             ['This could not be recorded as it was given.', 'تعذّر تسجيل هذا بالصورة المذكورة.'],
             $codes,
             self::EVIDENCE,

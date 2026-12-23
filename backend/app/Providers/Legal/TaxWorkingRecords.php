@@ -66,7 +66,7 @@ final readonly class TaxWorkingRecords
 
         return $this->books->opened([(int) $book->id], fn (): CalculationArtifact => $this->artifacts->keep(
             kind: self::KIND,
-            companyId: (int) $book->id,
+            book: (int) $book->id,
             subject: self::subjectOf($entity).$kind.':'.$from.':'.$to.($place === null ? '' : ':'.$place->id()),
             metricIds: self::READS[$kind],
             scope: CanonicalJson::digest($asked),

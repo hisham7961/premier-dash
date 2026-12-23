@@ -311,6 +311,8 @@ return [
     'threshold_already_crossed_so_no_forecast' => 'بُلغ هذا الحدّ فعلاً، فلا تاريخ يُسقَط. وما '
         .'تسجّله الدفاتر وموعد بلوغه مذكوران في شاشة الحدود.',
     'threshold_known_in_part' => 'ما تبلغه القيود أقل من الحدّ، وبعض هذه الأشهر بلا قيود، فلا يُعرف هل جرى تجاوزه.',
+    'threshold_known_apart_from_some_sales' => 'المؤكد أقل من الحدّ، وقد يزيد مع المبيعات التي لا يُعرف مكانها، فلا يُعرف هل تجاوزه.',
+    'threshold_is_in_another_unit' => 'أحدهما عدد مبيعات والآخر مبلغ، فلا يُقارَن بينهما.',
     'threshold_not_comparable_so_no_forecast' => 'تعذّرت مقارنة هذا الحدّ بالدفاتر، فتعذّر كذلك '
         .'الإسقاط منها. وسبب رفض المقارنة مذكور في شاشة الحدود وينطبق هنا كما هو.',
     'threshold_forecast_has_no_series' => 'تعذّر بناء تاريخ شهري لهذا الرقم، فلا شيء يُسقَط منه. '
@@ -344,6 +346,7 @@ return [
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
         'legal.risk.close' => 'إغلاق خطر',
+        'legal.risk_fine.lower' => 'خفض غرامة مفروضة أو إسقاطها',
         'legal.obligation_evidence.accept' => 'قبول دليل على الوفاء بالتزام أو عدم الوفاء به',
         'legal.obligation_status.override' => 'إحلال تقدير شخص محل حالة الالتزام المحسوبة',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
@@ -546,6 +549,10 @@ return [
             'change_in_sales' => 'التغيّر في المبيعات',
             'change_in_profit' => 'التغيّر في الربح',
             'change_in_tax' => 'التغيّر في ضريبته',
+            'profit_in_a_year' => 'الربح في سنتها الأولى قبل الضريبة',
+            'left_in_a_year' => 'ما يبقى بعد الضريبة في سنتها الأولى',
+            'tax_together' => 'التغيّر في الضريبة، للشركات معاً',
+            'left_together' => 'التغيّر في ما يبقى، للشركات معاً',
             'employing' => 'ما يكلّفه توظيفهم في سنة',
             'salaries' => 'الرواتب',
             'employer_contributions' => 'ما يدفعه صاحب العمل فوقها',

@@ -250,7 +250,7 @@ final class Dealings
 
         // Not one of them is known to be with somebody. Saying "none" would be a nought nobody read.
         if ($thatWay === [] && $unsorted[$asked['side']] > 0) {
-            return KnownAmount::unknown(Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, ...self::notSorted()), self::NONE_IS_SORTED);
+            return KnownAmount::unknown(self::notSorted(), self::NONE_IS_SORTED);
         }
 
         $there = array_filter($thatWay, static fn (array $row): bool => $isThere($row['country']) && (! $asked['cash'] || $row['in_cash']));
@@ -306,14 +306,13 @@ final class Dealings
             ->exists();
     }
 
-    /** @return array{0: string, 1: array<string, mixed>, 2: string} */
-    public static function notSorted(): array
+    private static function notSorted(): Metric
     {
-        return [
+        return Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
             'Odoo does not say which of these payments are transfers between the company\'s own accounts, so none of them is counted.',
-            [],
-            'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها، فلم يُحتسب أيٌّ منها.',
-        ];
+            detailAr: 'لا يبيّن أودو أيّ هذه المدفوعات تحويلات بين حسابات الشركة نفسها، فلم يُحتسب أيٌّ منها.',
+        );
     }
 
     /**

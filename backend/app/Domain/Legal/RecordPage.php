@@ -56,6 +56,7 @@ use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleResearchRun;
@@ -137,6 +138,7 @@ final class RecordPage
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
+        LegalRiskFine::class => ['legal_risk_id', LegalRisk::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
         LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],

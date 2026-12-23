@@ -13,6 +13,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalRiskFine;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductRecallText;
 
@@ -26,6 +27,7 @@ final class AboutARecord implements SaysWhatIsAsked
             ApprovalOperation::EVIDENCE_ACCEPT => $this->evidence($asked, $said),
             ApprovalOperation::STATUS_OVERRIDE => $this->judgement($asked, $said),
             ApprovalOperation::RISK_CLOSE => $this->risk($asked, $said),
+            ApprovalOperation::RISK_FINE_LOWER => $this->fine($asked, $said),
             ApprovalOperation::COMPLIANCE_RECORD_DECIDE => $this->entry($asked, $said),
             ApprovalOperation::COMPLIANCE_NOTICE_RELEASE => $this->notice($asked, $said),
             ApprovalOperation::WORKFLOW_STEP_APPROVE => $this->step($asked, $said),
@@ -70,6 +72,28 @@ final class AboutARecord implements SaysWhatIsAsked
             ->from('determination', 'legal_answers.determination', $asked['determination'] ?? null)
             ->count('papers', $asked['evidence']['count'] ?? null)
             ->typed('why', $asked['note'] ?? null);
+    }
+
+    /**
+     * Less of a fine, or nothing any more. The request holds the number of the decision and neither its
+     * amounts nor its reason, which are read here for whoever may see them.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function fine(array $asked, Said $said): void
+    {
+        $fine = LegalRiskFine::query()->find($asked['fine_id'] ?? null);
+
+        $said->record('risk', 'risk', $asked['legal_risk_id'] ?? null)
+            ->code('what_is_done', 'fine_does', $asked['does'] ?? null)
+            ->exposure('asked_for_now', $fine?->amount, $fine?->currency)
+            ->exposure('asked_for_before', $fine?->was['amount'] ?? null, $fine?->was['currency'] ?? null)
+            ->day('decided_on', $asked['decided_on'] ?? null)
+            ->day('due_on', $asked['due_on'] ?? null)
+            ->record('paper', 'document', $asked['document_id'] ?? null)
+            ->record('letter', 'letter', $asked['correspondence_id'] ?? null)
+            ->aboutParties('paper', $asked['document_id'] ?? $asked['correspondence_id'] ?? null ? null : $fine?->paper)
+            ->aboutParties('why', $fine?->reason);
     }
 
     /** @param array<string, mixed> $asked */

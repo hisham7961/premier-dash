@@ -16,6 +16,9 @@ final class FigureName
 
     private const NO_STATE_SAID_YET = ['en' => 'one state', 'ar' => 'ولاية واحدة'];
 
+    /** In place of a code: the place the rule belongs to. */
+    private const THE_LAW_S_OWN = 'of the law';
+
     /**
      * @param  string|null  $state  by its code on the register of places
      * @return array{en: string, ar: string}|null null for a figure no catalogue holds
@@ -29,6 +32,9 @@ final class FigureName
         }
 
         $there = match (true) {
+            $country === self::THE_LAW_S_OWN => DealingFigure::namesAState($key)
+                ? ['en' => 'the state whose law this is', 'ar' => 'الولاية صاحبة هذا القانون']
+                : ['en' => 'the country whose law this is', 'ar' => 'الدولة صاحبة هذا القانون'],
             DealingFigure::namesAState($key) => $state === null || $state === '' ? self::NO_STATE_SAID_YET : StateInTheBooks::called($state),
             $country === null || $country === '' => self::NOT_SAID_YET,
             default => RuleWords::country($country),
@@ -36,6 +42,16 @@ final class FigureName
         $named = static fn (string $label, string $where): string => str_replace([':country', ':state'], $where, $label);
 
         return ['en' => $named($figure['label'], $there['en']), 'ar' => $named($figure['label_ar'], $there['ar'])];
+    }
+
+    /**
+     * What a limit is measured on, where the country or the state is the one whose law the limit is.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function ofTheLaw(string $key): ?array
+    {
+        return self::of($key, self::THE_LAW_S_OWN, self::THE_LAW_S_OWN);
     }
 
     /**

@@ -49,9 +49,9 @@ final class OdooInvoiceLines extends Command
         $n = static fn (int $number): string => number_format($number);
         $names = Company::withoutGlobalScopes()->whereIn('id', array_column($now['companies'], 'company_id'))->pluck('name', 'id');
 
-        $this->table(['Company', 'Lines held', 'Kind known', 'Kind not known', 'Not of the document', 'Marked as gone'], array_map(static fn (array $row): array => [
+        $this->table(['Company', 'Lines held', 'Kind known', 'Kind not known', 'Not of the document', 'Down payment or not: no answer', 'Marked as gone'], array_map(static fn (array $row): array => [
             $names[$row['company_id']] ?? '#'.$row['company_id'],
-            $n($row['held']), $n($row['of_a_known_kind']), $n($row['of_no_known_kind']), $n($row['not_of_the_document']), $n($row['marked_gone']),
+            $n($row['held']), $n($row['of_a_known_kind']), $n($row['of_no_known_kind']), $n($row['not_of_the_document']), $n($row['no_down_payment_answer']), $n($row['marked_gone']),
         ], $now['companies']));
 
         if (($last = $now['last_pass']) !== null) {
@@ -67,18 +67,21 @@ final class OdooInvoiceLines extends Command
 
         $command = "php artisan odoo:sync --connection={$connection->id} --step=".InvoiceLineRefresh::STEP.' --mode=reconcile';
         $seconds = $now['expected']['seconds'];
+        $unanswered = $n($now['no_down_payment_answer']).' of '.$n($now['held']);
         $this->newLine();
 
         match ($now['state']) {
             InvoiceLineRefresh::NOTHING_HELD => $this->info('No invoice line of this account is held here.'),
-            InvoiceLineRefresh::DONE => $this->info('Every line held is known to be a line of its document. Quantities can be counted.'),
+            InvoiceLineRefresh::DONE => $this->info('Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment. Quantities can be counted.'),
             InvoiceLineRefresh::UNDER_WAY => $this->line('A reconciliation of these lines is running.'),
             InvoiceLineRefresh::NOT_SAID => $this->warn('This Odoo does not say what kind of line each one is; Odoo 16 is the first that does. Quantities taken from invoices stay unavailable. Amounts are not touched by it.'),
             InvoiceLineRefresh::READ_AGAIN => $this->warn('Quantities taken from these lines are not to be trusted yet. Read them again from Odoo:'."\n  ".$command),
             InvoiceLineRefresh::ALLOW => $this->allow($now, $command),
+            InvoiceLineRefresh::DOWN_PAYMENTS_NOT_READ => $this->warn("Every line held is known to be a line of its document. For {$unanswered} lines Odoo has not been asked whether they are a down payment, so quantities count them and are shown as estimates. Read them again from Odoo:\n  ".$command),
+            InvoiceLineRefresh::DOWN_PAYMENTS_NOT_SAID => $this->warn("Every line held is known to be a line of its document. This Odoo has no field that says whether a line is a down payment, so quantities count {$unanswered} lines without knowing it and stay estimates. There is nothing more to do here, and amounts are not affected."),
         };
 
-        if (in_array($now['state'], [InvoiceLineRefresh::READ_AGAIN, InvoiceLineRefresh::ALLOW], true)) {
+        if (in_array($now['state'], InvoiceLineRefresh::READING_HELPS, true)) {
             $this->line('At most '.$n($now['expected']['requests']).' requests to Odoo, all of them reads. '.($seconds === null
                 ? 'No earlier pass says how long that takes here.'
                 : 'At the speed of earlier passes: '.($seconds < 60 ? 'under a minute.' : 'about '.(int) ceil($seconds / 60).' minutes.')));

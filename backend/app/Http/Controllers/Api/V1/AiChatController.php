@@ -439,7 +439,7 @@ class AiChatController extends Controller
     public function detach(Request $request, AiAttachment $attachment): JsonResponse
     {
         $this->myFile($request, $attachment);
-        $attachment->delete();
+        $attachment->letGo();
 
         return response()->json(['data' => ['deleted' => true]]);
     }
@@ -456,8 +456,8 @@ class AiChatController extends Controller
         $this->myFile($request, $attachment);
 
         // The conversation says that such a file cannot be downloaded, and so it cannot.
-        if ($attachment->isQuarantined()) {
-            throw AttachmentRefused::quarantined()->asValidation($this->locale($request));
+        if ($attachment->isQuarantined() || $attachment->awaitsAScan()) {
+            throw ($attachment->isQuarantined() ? AttachmentRefused::quarantined() : AttachmentRefused::awaitsItsScan())->asValidation($this->locale($request));
         }
 
         abort_if($attachment->path === null, 404);
@@ -635,7 +635,7 @@ class AiChatController extends Controller
                     'id' => $a->id,
                     'name' => $a->original_name,
                     'extension' => $a->extension,
-                    'state' => $a->state,
+                    'state' => $a->standing(),
                     'readable' => $a->hasText(),
                 ])->all()
                 : [],

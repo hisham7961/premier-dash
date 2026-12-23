@@ -19,6 +19,7 @@ use App\Models\CrossBorderDetermination;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalTaxCredit;
@@ -47,6 +48,7 @@ final readonly class RequestsInAList
         TaxTreatyVersion::class => ['treaty', 'tax_treaty_id'],
         LegalObligationEvidence::class => ['duty', 'legal_obligation_id'],
         LegalObligationOverride::class => ['duty', 'legal_obligation_id'],
+        LegalRiskFine::class => ['risk', 'legal_risk_id'],
         LegalGovernanceActRegistration::class => ['governance_act', 'legal_governance_act_id'],
         ComplianceNotice::class => ['record', 'compliance_record_id'],
         ProductRecallText::class => ['recall', 'product_recall_id'],
@@ -100,6 +102,8 @@ final readonly class RequestsInAList
         ApprovalOperation::FILING_APPROVE => self::A_RETURN,
         ApprovalOperation::FILING_SUBMIT_EXTERNAL => self::A_RETURN,
 
+        // Its amounts are not in the request, because not everybody who reads the list may see them.
+        ApprovalOperation::RISK_FINE_LOWER => [['on', 'day', 'decided_on']],
         ApprovalOperation::EVIDENCE_ACCEPT => [['on', 'day', 'occurred_on']],
         ApprovalOperation::STATUS_OVERRIDE => [['until', 'day', 'until']],
         ApprovalOperation::WORKFLOW_STEP_APPROVE => [['what', 'typed', 'title']],

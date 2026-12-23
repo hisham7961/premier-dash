@@ -221,7 +221,7 @@ final class DataQualityCenterTest extends TestCase
                 'healthy', 'methodology'],
             'meta' => ['conditions', 'note'],
         ]);
-        self::assertCount(29, $response->json('meta.conditions'));
+        self::assertSame(QualityRegistry::conditions(), $response->json('meta.conditions'));
         self::assertNull($response->json('data.methodology.score'));
         self::assertSame([['id' => $this->first->id, 'name' => 'First Company']],
             $response->json('data.scope.companies'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Attachments;
 
+use App\Domain\Ai\Attachments\Recognition\RecognisedPages;
 use App\Models\AiAttachment;
 
 /**
@@ -11,12 +12,13 @@ use App\Models\AiAttachment;
  *
  * Localised here rather than in the clients, for the same reason the answer's blocks are: the
  * sentence that says *why* a file could not be read is a statement about what this application
- * did, and the clients would each have to carry a copy of seven states and their explanations.
+ * did, and the clients would each have to carry a copy of every state and its explanation.
  * The web dashboard and the phone show the same words because they are the same words.
  *
  * The `detail` line is the honest one. A reader who attaches a scanned invoice and sees only
  * "attached" will assume the assistant read it. What they see instead is that the file is a
- * scan, that Premier has no text recognition, and therefore that nothing in it was read.
+ * scan, and that nothing in it was read, or that its words were recognised from a picture and
+ * may be wrong.
  */
 final class AttachmentView
 {
@@ -39,8 +41,8 @@ final class AttachmentView
             'extension' => $attachment->extension,
             'kind' => $attachment->kind,
             'bytes' => (int) $attachment->bytes,
-            'state' => $attachment->state,
-            'failure' => $attachment->failure,
+            'state' => $attachment->standing(),
+            'failure' => $attachment->whyUnread(),
             'readable' => $attachment->hasText(),
             'pages' => $attachment->pages,
             'rows' => $attachment->rows,
@@ -51,6 +53,7 @@ final class AttachmentView
             // headers, how many cells held formulas, which active keys a PDF carries.
             'summary' => $attachment->summary,
             'detail' => self::detail($attachment, $arabic),
+            'recognition' => self::recognition($attachment),
             'warnings' => self::warnings($attachment, $arabic),
             'created_at' => $attachment->created_at?->toIso8601String(),
         ];
@@ -59,15 +62,25 @@ final class AttachmentView
     /** What happened to this file, in one sentence. */
     public static function detail(AiAttachment $attachment, bool $arabic): string
     {
-        return match ($attachment->state) {
-            AiAttachment::EXTRACTED => $arabic
-                ? 'قُرئ محتوى هذا الملف ويمكن سؤال المساعد عنه.'
-                : 'This file was read and the assistant can be asked about it.',
-            AiAttachment::NO_TEXT_LAYER => $arabic
-                ? 'هذا الملف مسح ضوئي لا يحتوي على نصّ قابل للقراءة آلياً. لا يملك بريمير قدرة على التعرّف على '
-                    .'الحروف، فلم يُقرأ منه شيء. ارفع نسخة يمكن تحديد نصّها.'
-                : 'This is a scan with no machine-readable text. Premier has no text recognition, so nothing in '
+        return match ($attachment->standing()) {
+            AiAttachment::WAITING => self::waiting($attachment, $arabic),
+            AiAttachment::EXTRACTED => match (true) {
+                $attachment->recognised() !== null => $arabic
+                    ? 'قُرئت كلمات هذا الملف من صورة بالتعرّف على النصوص، فقد يكون في بعضها خطأ. يمكن سؤال المساعد عنه.'
+                    : 'The words in this file were recognised from a picture, so some may be wrong. The assistant can be asked about it.',
+                $arabic => 'قُرئ محتوى هذا الملف ويمكن سؤال المساعد عنه.',
+                default => 'This file was read and the assistant can be asked about it.',
+            },
+            AiAttachment::NO_TEXT_LAYER => match (true) {
+                self::wasLookedAt($attachment) => $arabic
+                    ? 'صفحات هذا الملف صور، ولم يجد التعرّف على النصوص فيها كلمات. ارفع نسخة أوضح، أو نسخة يمكن تحديد نصّها.'
+                    : 'The pages of this file are pictures, and text recognition found no words in them. Upload a clearer copy, '
+                        .'or one whose text can be selected.',
+                $arabic => 'هذا الملف مسح ضوئي لا يحتوي على نصّ قابل للقراءة آلياً، ولا توجد هنا خدمة للتعرّف على النصوص، '
+                    .'فلم يُقرأ منه شيء. ارفع نسخة يمكن تحديد نصّها.',
+                default => 'This is a scan with no machine-readable text. There is no text recognition here, so nothing in '
                     .'it was read. Upload a copy whose text can be selected.',
+            },
             AiAttachment::UNREADABLE_TEXT => $arabic
                 ? 'خرجت حروف من هذا الملف لكنها ليست كلمات — خطوطه لا تحمل جدول ترميز. لم يُقرأ محتواه.'
                 : 'Characters came out of this file but they were not words — its fonts carry no character map. '
@@ -84,13 +97,56 @@ final class AttachmentView
             AiAttachment::WITHHELD => $arabic
                 ? 'هذا الملف يخصّ ما لم يعد ضمن صلاحيتك، فلا يمكن عرض محتواه.'
                 : 'This file covers something you no longer have access to, so its contents cannot be shown.',
-            AiAttachment::QUARANTINED => $arabic
-                ? 'عثر فحص البرمجيات الخبيثة على شيء في هذا الملف. لم يُقرأ، ولا يمكن فتحه أو تنزيله.'
-                : 'A malware scan found something in this file. It was not read and it cannot be opened or downloaded.',
-            default => $arabic
-                ? 'تعذّرت قراءة هذا الملف.'
-                : 'This file could not be read.',
+            AiAttachment::QUARANTINED => match (true) {
+                $attachment->path === null => $arabic
+                    ? 'عثر فحص البرمجيات الخبيثة على شيء في هذا الملف، فأُتلف. لم يبقَ منه إلا هذا السجل.'
+                    : 'A malware scan found something in this file and it was destroyed. This record is all that is left of it.',
+                $arabic => 'عثر فحص البرمجيات الخبيثة على شيء في هذا الملف. لم يُقرأ، ولا يمكن فتحه أو تنزيله.',
+                default => 'A malware scan found something in this file. It was not read and it cannot be opened or downloaded.',
+            },
+            default => match (true) {
+                $attachment->failure === 'recognition_failed' => $arabic
+                    ? 'تعذّر على التعرّف على النصوص إتمام قراءة هذا الملف، فلم يُقرأ منه شيء. جرّب نسخة أوضح أو أقصر.'
+                    : 'Text recognition did not get through this file, so nothing in it was read. Try a clearer or a shorter copy.',
+                $arabic => 'تعذّرت قراءة هذا الملف.',
+                default => 'This file could not be read.',
+            },
         };
+    }
+
+    /** Nothing has read it yet, and why. */
+    private static function waiting(AiAttachment $attachment, bool $arabic): string
+    {
+        return match (true) {
+            $attachment->whyUnread() !== AiAttachment::READING_QUEUED => $arabic
+                ? 'هذا الملف بانتظار فحص البرمجيات الخبيثة. لم يُقرأ بعد ولا يمكن لأحد فتحه، ويُسأل الفاحص عنه من جديد كل بضع دقائق.'
+                : 'This file is waiting for the malware scan. It has not been read and nobody can open it yet. The scanner is '
+                    .'asked about it again every few minutes.',
+            $arabic => 'هذا الملف قيد القراءة، ويظهر ما فيه هنا عند انتهائها.',
+            default => 'This file is being read. What is in it appears here once that is done.',
+        };
+    }
+
+    /** Text recognition looked at its pages, whatever came of it. */
+    private static function wasLookedAt(AiAttachment $attachment): bool
+    {
+        return ($attachment->summary['recognition']['available'] ?? false) === true;
+    }
+
+    /**
+     * What recognised its words, and how sure it was of each page.
+     *
+     * @return array{engine: string, version: ?string, pages: list<array{page: int, confidence: ?int}>}|null
+     */
+    public static function recognition(AiAttachment $attachment): ?array
+    {
+        $said = $attachment->standing() === AiAttachment::EXTRACTED ? $attachment->recognised() : null;
+
+        return $said === null ? null : [
+            'engine' => (string) $said['engine'],
+            'version' => $said['version'] ?? null,
+            'pages' => RecognisedPages::named((array) ($said['confidence'] ?? [])),
+        ];
     }
 
     /**
@@ -100,18 +156,24 @@ final class AttachmentView
      * the words are searched and proposals are made from them, and a person decides. Where nothing
      * was read the original is still held, and saying so stops a reader uploading it again.
      *
-     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, scan: array<string, mixed>}
+     * @return array{state: string, readable: bool, sentence: string, recognition: array<string, mixed>|null, warnings: list<string>, scan: array<string, mixed>}
      */
     public static function asRecord(AiAttachment $attachment, bool $arabic): array
     {
         return [
             'state' => (string) $attachment->state,
             'readable' => $attachment->state === AiAttachment::EXTRACTED,
+            // Of the reading, which a paper from before the scanner was connected keeps. That its file is
+            // held is what `scan` says.
             'sentence' => match ($attachment->state) {
-                AiAttachment::EXTRACTED => $arabic
-                    ? 'قُرئ نصّ هذا المستند. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يؤكّده شخص.'
-                    : 'The text of this document was read. What was taken from it is proposed, and none of it counts until a person confirms it.',
-                AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+                AiAttachment::EXTRACTED => match (true) {
+                    $attachment->recognised() !== null => $arabic
+                        ? 'قُرئت كلمات هذا المستند من صورة بالتعرّف على النصوص، فقد يكون في بعضها خطأ. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يقارنه شخص بالملف ويؤكّده.'
+                        : 'The words of this document were recognised from a picture, so some may be wrong. What was taken from it is proposed, and none of it counts until a person compares it with the file and confirms it.',
+                    $arabic => 'قُرئ نصّ هذا المستند. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يؤكّده شخص.',
+                    default => 'The text of this document was read. What was taken from it is proposed, and none of it counts until a person confirms it.',
+                },
+                AiAttachment::NO_TEXT_LAYER => self::wasLookedAt($attachment)
                     ? ($arabic
                         ? 'هذه صورة لصفحة، ولم يجد التعرّف على النصوص فيها كلمات. الأصل محفوظ كما وصل.'
                         : 'This is a picture of a page, and text recognition found no words in it. The original is kept as it arrived.')
@@ -120,6 +182,7 @@ final class AttachmentView
                         : 'This is a picture of a page and no text recognition service is connected, so nothing in it was read. The original is kept as it arrived.'),
                 default => self::detail($attachment, $arabic),
             },
+            'recognition' => self::recognition($attachment),
             'warnings' => self::warnings($attachment, $arabic),
             'scan' => self::scan($attachment, $arabic),
         ];
@@ -136,18 +199,27 @@ final class AttachmentView
     public static function scan(AiAttachment $attachment, bool $arabic): array
     {
         $engine = $attachment->scan_engine === null ? null : (string) $attachment->scan_engine;
+        $state = $attachment->awaitsAScan() ? AiAttachment::WAITING : (string) $attachment->scan_state;
 
         return [
-            'state' => (string) $attachment->scan_state,
+            'state' => $state,
             'engine' => $engine,
             'at' => $attachment->scanned_at?->toIso8601String(),
-            'sentence' => match ((string) $attachment->scan_state) {
+            'sentence' => match ($state) {
+                AiAttachment::WAITING => $arabic
+                    ? 'هذا الملف بانتظار فحص البرمجيات الخبيثة، ولا يُفتح لأحد حتى ينظر فيه الفاحص. يُسأل عنه من جديد كل بضع دقائق.'
+                    : 'This file is waiting for the malware scan and opens for nobody until the scanner has looked at it. It is asked '
+                        .'about again every few minutes.',
                 'clean' => $arabic
-                    ? 'فُحص هذا الملف عند وصوله ولم يعثر الفاحص '.$engine.' على شيء.'
-                    : 'This file was scanned when it arrived and '.$engine.' found nothing.',
-                'quarantined' => $arabic
-                    ? 'عثر الفاحص '.$engine.' على شيء في هذا الملف، وهو محفوظ جانباً.'
-                    : $engine.' found something in this file, and it is being kept aside.',
+                    ? 'فُحص هذا الملف بحثاً عن برمجيات خبيثة ولم يعثر الفاحص '.$engine.' على شيء.'
+                    : 'This file was scanned for malware and '.$engine.' found nothing.',
+                'quarantined' => match (true) {
+                    $attachment->path === null => $arabic
+                        ? 'عثر الفاحص '.$engine.' على شيء في هذا الملف، وقد أُتلف.'
+                        : $engine.' found something in this file, and it was destroyed.',
+                    $arabic => 'عثر الفاحص '.$engine.' على شيء في هذا الملف، وهو معزول.',
+                    default => $engine.' found something in this file, and it is being kept aside.',
+                },
                 default => $arabic
                     ? 'لم يُفحص هذا الملف بحثاً عن برمجيات خبيثة، إذ لا توجد خدمة فحص متصلة. افتحه بالحذر الذي تفتح به أي ملف وارد.'
                     : 'This file was not scanned for malware, because no scanning service is connected. Open it with the care you would give any file sent to you.',
@@ -175,6 +247,20 @@ final class AttachmentView
                     .'ولا يُنفَّذ، وقد سُجّلت المحاولة هنا كي تطّلع عليها.'
                 : 'This file contains text that tries to give the assistant instructions. File contents are read '
                     .'as quoted material and never acted on; the attempt is recorded here so you can see it.';
+        }
+
+        $faint = RecognisedPages::faint((array) (self::recognition($attachment)['pages'] ?? []));
+
+        if ($faint !== []) {
+            $pages = implode($arabic ? '، ' : ', ', $faint);
+            $out[] = match (true) {
+                $arabic => count($faint) === 1
+                    ? 'قُرئت الصفحة '.$pages.' بصعوبة، والأرقام فيها خاصةً قد تكون خطأ. قارنها بالملف.'
+                    : 'قُرئت الصفحات '.$pages.' بصعوبة، والأرقام فيها خاصةً قد تكون خطأ. قارنها بالملف.',
+                default => count($faint) === 1
+                    ? 'Page '.$pages.' was hard to read, and its figures in particular may be wrong. Compare it with the file.'
+                    : 'Pages '.$pages.' were hard to read, and their figures in particular may be wrong. Compare them with the file.',
+            };
         }
 
         if ($attachment->truncated) {

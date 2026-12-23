@@ -55,6 +55,9 @@ final class OwnBooks
 
     public const JOURNALS = 'journals';
 
+    /** What an expense was for: a cost of what was sold, or of running the company. */
+    public const COSTS = 'costs';
+
     /** Whether anything counts: an entry, or somebody's word that a month had none. */
     public static function areKept(LegalEntity $entity): bool
     {
@@ -215,10 +218,113 @@ final class OwnBooks
             ->map(static fn (object $row): array => ['code' => $row->code, 'name' => $row->name, 'type' => (string) $row->type])->all();
     }
 
+    /** The first day anything was booked on, or null where nothing ever was. */
+    public static function firstDay(LegalEntity $entity): ?string
+    {
+        $first = self::counted($entity)->min('entry_date');
+
+        return $first === null ? null : substr((string) $first, 0, 10);
+    }
+
+    /**
+     * The lines a figure over these days rests on, by number.
+     *
+     * @return list<int>
+     */
+    public static function linesBetween(LegalEntity $entity, string $from, string $to): array
+    {
+        return self::counted($entity)->whereBetween('entry_date', [$from, $to])->orderBy('id')->pluck('id')->map(intval(...))->all();
+    }
+
+    /** Whether everything booked up to a day is in this one currency. What an account holds has no rate of one day. */
+    public static function areAllIn(LegalEntity $entity, string $currency, string $to): bool
+    {
+        return ! self::counted($entity)->where('entry_date', '<=', $to)->where('currency', '<>', $currency)->exists();
+    }
+
+    /**
+     * Every account of them: where it stood before a span, what went through it, and where that left it.
+     * Debit less credit, in the currency they are booked in.
+     *
+     * @return list<array{account: string, code: ?string, name: string, type: string, opening: BigDecimal, debit: BigDecimal, credit: BigDecimal, closing: BigDecimal, lines: int}>
+     */
+    public static function balances(LegalEntity $entity, string $from, string $to): array
+    {
+        return self::counted($entity)
+            ->where('entry_date', '<=', $to)
+            ->groupByRaw('account_code, case when account_code is null then lower(account_name) end, account_type')
+            ->orderBy('account_type')->orderBy('account_code')->orderByRaw('max(account_name)')
+            ->toBase()
+            ->selectRaw('account_code as code, max(account_name) as name, account_type as type,
+                COUNT(*) FILTER (WHERE entry_date >= ?) as lines,
+                COALESCE(SUM(debit - credit) FILTER (WHERE entry_date < ?), 0)::text as opening,
+                COALESCE(SUM(debit) FILTER (WHERE entry_date >= ?), 0)::text as debit,
+                COALESCE(SUM(credit) FILTER (WHERE entry_date >= ?), 0)::text as credit,
+                SUM(debit - credit)::text as closing', [$from, $from, $from, $from])
+            ->get()
+            ->map(static fn (object $row): array => [
+                'account' => ($row->code ?? mb_strtolower((string) $row->name)).'|'.$row->type,
+                'code' => $row->code,
+                'name' => (string) ($row->name ?? $row->code),
+                'type' => (string) $row->type,
+                'opening' => BigDecimal::of((string) $row->opening),
+                'debit' => BigDecimal::of((string) $row->debit),
+                'credit' => BigDecimal::of((string) $row->credit),
+                'closing' => BigDecimal::of((string) $row->closing),
+                'lines' => (int) $row->lines,
+            ])->all();
+    }
+
+    /**
+     * What is booked in a span, currency by currency, as text: what a later entry is noticed by.
+     *
+     * @return list<array{currency: string, lines: int, debit: string, credit: string}>
+     */
+    public static function totals(LegalEntity $entity, string $from, string $to): array
+    {
+        return self::counted($entity)
+            ->whereBetween('entry_date', [$from, $to])
+            ->groupBy('currency')->orderBy('currency')
+            ->toBase()
+            ->selectRaw('currency, count(*) as lines, SUM(debit)::text as debit, SUM(credit)::text as credit')
+            ->get()
+            ->map(static fn (object $row): array => [
+                'currency' => (string) $row->currency, 'lines' => (int) $row->lines,
+                'debit' => (string) $row->debit, 'credit' => (string) $row->credit,
+            ])->all();
+    }
+
+    /**
+     * The files and typed entries of a span whose two sides do not come to the same.
+     *
+     * @return array{examined: int, found: list<array{import: int, name: ?string, on: string, currency: string, debit: string, credit: string, difference: string}>}
+     */
+    public static function unbalanced(LegalEntity $entity, string $from, string $to): array
+    {
+        $touched = self::counted($entity)->whereBetween('entry_date', [$from, $to])->distinct()->pluck('legal_accounting_import_id')->all();
+
+        // The whole of each: one half of a file in these days and one half after them is no difference.
+        $rows = self::counted($entity)
+            ->whereIn('legal_accounting_import_id', $touched)
+            ->join('legal_accounting_imports as brought', 'brought.id', '=', 'legal_accounting_entries.legal_accounting_import_id')
+            ->groupBy('legal_accounting_import_id', 'brought.file_name', 'legal_accounting_entries.currency')
+            ->havingRaw('SUM(debit) <> SUM(credit)')
+            ->orderByRaw('max(entry_date) desc')->orderByDesc('legal_accounting_import_id')
+            ->toBase()
+            ->selectRaw('legal_accounting_import_id as import, brought.file_name as name, max(entry_date) as last_on, legal_accounting_entries.currency as currency,
+                SUM(debit)::text as debit, SUM(credit)::text as credit, SUM(debit - credit)::text as difference')
+            ->get();
+
+        return ['examined' => count($touched), 'found' => $rows->map(static fn (object $row): array => [
+            'import' => (int) $row->import, 'name' => $row->name, 'on' => substr((string) $row->last_on, 0, 10), 'currency' => (string) $row->currency,
+            'debit' => (string) $row->debit, 'credit' => (string) $row->credit, 'difference' => (string) $row->difference,
+        ])->all()];
+    }
+
     /**
      * The answer to a question no entry can answer.
      *
-     * @param  string  $what  one of the five above
+     * @param  string  $what  one of the six above
      */
     public static function doNotSay(string $what): Metric
     {

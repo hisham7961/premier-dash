@@ -113,12 +113,26 @@ class CompanyRepository {
   Future<Json> fileNeeds(String holds) => _data(_api.get(_fileOf(holds)));
 
   /// Every row of the file, as the record it would become or with what is wrong with it. Nothing of
-  /// it is kept.
-  Future<Json> lookAtFile(String holds, ChosenFile file) => _upload('${_fileOf(holds)}/look', file);
+  /// it is kept. [columns] is what was said of those whose heading does not tell what they are, by
+  /// the letter above each.
+  Future<Json> lookAtFile(
+    String holds,
+    ChosenFile file, [
+    Map<String, String> columns = const {},
+  ]) => _upload('${_fileOf(holds)}/look', file, _byLetter(columns));
 
-  /// Takes in the file that was looked at. The digest says that it is still the same one.
-  Future<Json> takeFile(String holds, ChosenFile file, String digest) =>
-      _upload(_fileOf(holds), file, {'file_sha256': digest});
+  /// Takes in the file that was looked at, read as it was then. The digest says that it is still the
+  /// same one.
+  Future<Json> takeFile(
+    String holds,
+    ChosenFile file,
+    String digest, [
+    Map<String, String> columns = const {},
+  ]) => _upload(_fileOf(holds), file, {'file_sha256': digest, ..._byLetter(columns)});
+
+  Json _byLetter(Map<String, String> columns) => {
+    for (final MapEntry(key: letter, value: holds) in columns.entries) 'columns[$letter]': holds,
+  };
 
   // ─── Its own books ───
 

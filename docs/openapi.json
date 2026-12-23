@@ -1250,6 +1250,119 @@
                 }
             }
         },
+        "/api/v1/admin/files": {
+            "get": {
+                "operationId": "adminFilesIndex",
+                "summary": "The files a malware scan found something in, the undecided ones first: what was found and by what, where the file came in, who brought it and what was decided. Its name is given only to a reader who could have read it there. `meta.scanner` says whether a scanner is connected and answering, how old its definitions are and how many files wait for it.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.decide_files"
+                ],
+                "description": "Requires: admin.view, admin.decide_files. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/files/{attachment}/decision": {
+            "post": {
+                "operationId": "adminFilesDecide",
+                "summary": "Keep such a file shut or destroy it, with a reason. Kept can still become destroyed and destroyed is for good; nothing opens the file or hands it over. Refused for a document under a legal hold. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "attachment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.decide_files"
+                ],
+                "description": "Requires: admin.view, admin.decide_files. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/integrations": {
             "get": {
                 "operationId": "adminIntegrationsIndex",
@@ -1916,7 +2029,7 @@
         "/api/v1/admin/odoo/hosts": {
             "get": {
                 "operationId": "adminOdooHosts",
-                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and separately the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API.",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API. Each says where its permission comes from, whether it can be reached now, and which accounts use it.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3068,7 +3181,7 @@
         "/api/v1/admin/reconciliation": {
             "get": {
                 "operationId": "adminReconciliationShow",
-                "summary": "The latest financial reconciliation: the run, how far it got, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other.",
+                "summary": "The latest financial reconciliation of one account: the account, the run, how far it got, why it ended early if it did, and one row per measure, company, currency and period with what each side reported and the difference between them. Neither figure is adjusted to meet the other. `accounts` are the accounts this reader may ask for, each with the companies they may see of it; the rows are of the companies in view.",
                 "tags": [
                     "Administration"
                 ],
@@ -3172,7 +3285,7 @@
         "/api/v1/admin/reconciliation/run": {
             "post": {
                 "operationId": "adminReconciliationRun",
-                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting.",
+                "summary": "Queue V3 §31's financial reconciliation: eight measures — sales totals, invoiced revenue, payments, receivables, payables, tax, inventory quantity and inventory value — compared between Odoo and the mirror per company, currency and month. Read-only: Odoo is aggregated with read_group and never written. Bounded and resumable, so an interrupted run continues rather than restarting. Of one account: the one in `connection_id`, or else the one the company in view is kept in. 422 `setup_incomplete` where that account cannot be read, with the reason, and 409 while a comparison or a synchronisation of it is going on.",
                 "tags": [
                     "Administration"
                 ],
@@ -4363,7 +4476,7 @@
         "/api/v1/admin/sync/invoice-lines": {
             "get": {
                 "operationId": "adminSyncInvoiceLines",
-                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
+                "summary": "Whether the invoice lines of one account are known well enough to count units: how many are of a known kind, of how many Odoo has not said whether they are a down payment, what the last reconciliation of them did, and the one thing that comes next. Asks Odoo nothing.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4411,7 +4524,7 @@
         "/api/v1/admin/sync/run": {
             "post": {
                 "operationId": "adminSyncRun",
-                "summary": "Queue a sync run: incremental, or a confirmed full historical import, backfill or reconciliation. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
+                "summary": "Queue a sync run of one account: incremental, or a confirmed full historical import, backfill or reconciliation. 422 `setup_incomplete` where a step of the setup is open or the account is switched off: the message names the account and says why, and `blocking` carries the step, the reason in both languages and the route that advances it. 409 while another run holds the connection. A reconciliation that would mark a large part of a table as gone marks nothing until `allow_large_removal` is sent, and `at_most` holds that to the number the refused run named.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -4464,7 +4577,7 @@
         "/api/v1/admin/sync/status": {
             "get": {
                 "operationId": "adminSyncStatus",
-                "summary": "Per-step freshness, recent runs and unresolved errors.",
+                "summary": "The synchronisation of one account: how each dataset stands, recent runs and unresolved errors. `connection.health` is what the last reading met with, and until when the account is left alone after failures. `blocking` is the step of its setup that keeps a synchronisation from starting, or null. `first_reading` says how much has arrived, what does not come and why, and which alerts wait for it. `accounts` are the ones this reader may ask for; where none is named, the first that is being read answers.",
                 "tags": [
                     "Synchronisation"
                 ],
@@ -17990,7 +18103,7 @@
         "/api/v1/invoices/{invoice}": {
             "get": {
                 "operationId": "invoicesShow",
-                "summary": "One invoice with its lines.",
+                "summary": "One invoice with its lines. Each line says in counts_as what quantities take it for: goods, a down payment, which they leave out, or a line of which Odoo has not said its kind or whether it is a down payment. A line of unknown kind may be the cost of a sale, which carries the same product and quantity; items_remarks says how many there are, in both languages.",
                 "tags": [
                     "Records"
                 ],
@@ -22114,7 +22227,7 @@
         "/api/v1/legal/compliance-records": {
             "get": {
                 "operationId": "legalAcrossComplianceRecords",
-                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them.",
+                "summary": "What is on the compliance registers of several companies, with the filters of the registers of one: `kind`, `module`, `status`, `jurisdiction_id`, `activity_code`, `search`. Asked with `entities`: the numbers of the companies, or `all` for every one the reader may open; more than one costs reports.view_combined. Every line names its company in `legal_entity_id` and `legal_entity`. `meta.companies` has what was counted for each of them and there is no figure for them together. `meta.turned_off_for` says how many of their companies are left out because this part is turned off there. `legal_form` narrows it to companies of one form. For each, `names_no_place` and `names_no_activity` count the entries a country or an activity left out because nobody wrote one on them, and `on_file` how many each register holds. Where `module` is named, `meta.module` and `meta.registers` describe it and what its registers ask for.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36208,7 +36321,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesEvidenceFromFileStore",
-                "summary": "Take in the `file` of evidence that was looked at, whole, with its `file_sha256`. Each piece waits for somebody to accept it, like one that was typed, and proves nothing until then.",
+                "summary": "Take in the `file` of evidence that was looked at, whole, with its `file_sha256` and what was said of its `columns`. Each piece waits for somebody to accept it, like one that was typed, and proves nothing until then.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36693,7 +36806,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesFactsFromFileStore",
-                "summary": "Take in the `file` that was looked at, whole, with the `file_sha256` that looking at it gave. Refused while any row cannot be recorded and where every row is on record already. The file is filed among the company's papers and every row names it as what it rests on. Records that name people or accounts are taken in only by somebody who may see them.",
+                "summary": "Take in the `file` that was looked at, whole, with the `file_sha256` that looking at it gave and with what was said of its `columns`. Refused while any row cannot be recorded and where every row is on record already. The file is filed among the company's papers and every row names it as what it rests on. Records that name people or accounts are taken in only by somebody who may see them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36756,7 +36869,7 @@
         "/api/v1/legal/entities/{entity}/facts/from-file/look": {
             "post": {
                 "operationId": "legalEntitiesFactsFromFileLook",
-                "summary": "Look at a csv or xlsx `file` of facts before anything is written. Every row goes through the register as it would on the day and is undone, so `rows` gives what each would record, whether it is new, already here or refused, and every thing wrong with it beside its column. `file_sha256` is what taking the file in asks for. A row that names another company is refused in one way, whether that company exists or not.",
+                "summary": "Look at a csv or xlsx `file` of facts before anything is written. Every row goes through the register as it would on the day and is undone, so `rows` gives what each would record, whether it is new, already here or refused, and every thing wrong with it beside its column. `columns` names, by the letter above each, the columns no heading settles, with what was said of them: send `columns[C]` with the heading that column should have had, or `left_out`, and look again. `file_sha256` is what taking the file in asks for. A row that names another company is refused in one way, whether that company exists or not.",
                 "tags": [
                     "Analytics"
                 ],
@@ -39735,7 +39848,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesObligationsFromFileStore",
-                "summary": "Take in the `file` of duties that was looked at, whole, with its `file_sha256`. Each new one is on record as brought in from a file, with the basis its row gives. Where a row has a date, the document it names states it, or this file where it names none. One that is on record already is left as it is, whoever or whatever put it there.",
+                "summary": "Take in the `file` of duties that was looked at, whole, with its `file_sha256` and what was said of its `columns`. Each new one is on record as brought in from a file, with the basis its row gives. Where a row has a date, the document it names states it, or this file where it names none. One that is on record already is left as it is, whoever or whatever put it there.",
                 "tags": [
                     "Analytics"
                 ],
@@ -43324,7 +43437,7 @@
         "/api/v1/legal/entities/{entity}/risks/{risk}/evidence": {
             "post": {
                 "operationId": "legalEntitiesRisksEvidenceStore",
-                "summary": "Attach a piece of evidence to a risk: a document, a transaction, a filing receipt, correspondence, a calculation or an external reference, each with where it came from and the hash of what was seen. Its own act, before any promotion, because a promotion that attached its own evidence would be one person writing both the finding and the proof of it in a single breath.",
+                "summary": "Attach a piece of evidence to a risk: a document, a transaction, a filing receipt, correspondence, a calculation or an external reference, each with where it came from, the hash of what was seen and the figures it affects. A paper of the archive is named by `legal_document_id`: its hash is read from the file on the server, one that no longer matches what arrived is refused, and the paper is tied to the risk as well. Its own act, before any promotion, because a promotion that attached its own evidence would be one person writing both the finding and the proof of it in a single breath.",
                 "tags": [
                     "Analytics"
                 ],
@@ -43378,6 +43491,351 @@
                     "legal.manage_obligations"
                 ],
                 "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/fine": {
+            "get": {
+                "operationId": "legalEntitiesRisksFineShow",
+                "summary": "What there is to choose from when the decision of an authority about the fine of a risk is recorded: the books this reader may use with their currency, the taxes and places a fine can be on, the penalties on the registers of those taxes that no risk names yet, the penalties among the legal costs that name no fine, and what can be read off the duty the risk belongs to.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesRisksFineStore",
+                "summary": "Record what an authority decided about the fine of a risk: the amount, its currency, the day, the day it is to be paid by, the paper and why. One decision stands at a time and it is all of what is asked for; what the risk said before, an estimate or an earlier decision, stays readable on the one that took over from it. The risk counts as imposed from that day and is decided by that paper. A fine on a tax goes on the register of that tax, or names the penalty that is there already, so that one fine is one amount. Less than what already counts as imposed waits for a second person. Records only: nothing is paid and no authority is told.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/fine/payments": {
+            "post": {
+                "operationId": "legalEntitiesRisksFinePaymentsStore",
+                "summary": "Record that some of a fine was paid, as a legal cost that names the decision, or say of a penalty among the legal costs that it paid this one. Never more than is left. A fine on a tax is refused here, because it is paid on the register of that tax.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/fine/payments/{cost}": {
+            "delete": {
+                "operationId": "legalEntitiesRisksFinePaymentsDestroy",
+                "summary": "Say that a payment was of something else. It stays among the legal costs and the fine is open again by as much.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "cost",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/fine/tax-register": {
+            "post": {
+                "operationId": "legalEntitiesRisksFineTaxRegister",
+                "summary": "Move a fine that stands on a risk to the register of the tax it turns out to be on, or name the penalty of the same amount that is there already. Refused once some of it was paid as a legal cost, and while a lower amount waits for a second person.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_financial_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -57774,7 +58232,7 @@
         "/api/v1/legal/product-adverse-events/{event}": {
             "get": {
                 "operationId": "legalProductAdverseEventsShow",
-                "summary": "One report. Who reported it, who was hurt and what is written about them need `legal.view_adverse_events`; without it those fields are masked whether or not anything was written in them. Each time somebody opens them the audit trail says who did.",
+                "summary": "One report. Who reported it, who was hurt and what is written about them need `legal.view_adverse_events`; without it those fields are masked whether or not anything was written in them. Each time somebody opens them the audit trail says who did. `duties` are the ones an approved rule began because of it, each with the authority and the day the rule gives, or null where it gives none. Where there is no duty, `duties_note` says what that means: it is still being worked out, the rules do not reach it, or no approved rule speaks of it, which is not a finding that nothing has to be done.",
                 "tags": [
                     "Analytics"
                 ],
@@ -57847,6 +58305,132 @@
                 "responses": {
                     "200": {
                         "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_adverse_events"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_adverse_events. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-adverse-events/{event}/corrections": {
+            "post": {
+                "operationId": "legalProductAdverseEventsCorrectionsStore",
+                "summary": "Put right how serious it was, where, when, who reported it or which batch, with why. Nothing about the person can be changed here, and a closed report is not corrected. What was changed is kept with who did it, and where the seriousness, the country or the day of the report changed, the duties are worked out again.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.view_adverse_events"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.view_adverse_events. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/product-adverse-events/{event}/tasks": {
+            "post": {
+                "operationId": "legalProductAdverseEventsTasksStore",
+                "summary": "Give somebody something to do about a report. Words that repeat something the report keeps about a person are refused, because work stands on lists that more people read than the report.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -59119,7 +59703,7 @@
         "/api/v1/legal/product-recalls/{recall}": {
             "get": {
                 "operationId": "legalProductRecallsShow",
-                "summary": "One case: why it was opened, every step with who took it and their note, who has what to do (with `hand_on` where this reader may give a task to somebody else), and the drafts written for people outside. `transmission` is `blocked`: nothing in this platform sends any of them.",
+                "summary": "One case: why it was opened, every step with who took it and their note, who has what to do (with `hand_on` where this reader may give a task to somebody else), the duties an approved rule began because of it, and the drafts written for people outside. `duties` and `duties_note` read as they do on a report of harm. `transmission` is `blocked`: nothing in this platform sends any of them.",
                 "tags": [
                     "Analytics"
                 ],
@@ -62251,6 +62835,68 @@
                 "responses": {
                     "200": {
                         "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/sources/{source}/readings": {
+            "post": {
+                "operationId": "legalSourcesReadingsStore",
+                "summary": "Ask for a source to be read now and not at its hour. It goes through the same queue, the same fetcher and the same two permissions as the scheduled look: somebody allowed this source to be read, and whoever runs the server listed its host. Answers 202 with how it stands; what came of it is a look like any other. Refused, saying why, where the source may not be read, where a reading of it is still to come, and within two minutes of its last one.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "source",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted: the work is under way, or waits for somebody to agree to it, and the body carries the row to watch",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -66780,7 +67426,7 @@
         "/api/v1/notifications": {
             "get": {
                 "operationId": "notificationsIndex",
-                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away.",
+                "summary": "This account's notifications, re-authorised against the companies the reader holds now rather than the ones they held when each was delivered. A notification carries a figure and often a counterparty, so one for a company since withdrawn is absent from the list and from the unread count; one carrying no company is about the installation rather than a business and stays. Delivered notifications are deleted once past their retention window by premier:prune-notifications — unread ones are kept four times as long, because an owner back from leave should still find what happened while they were away. `meta.waiting` names what this reader is not told yet: for each Odoo account that is still being read for the first time, or that gives nothing for an alert to be worked out from, the companies, the alerts, and why, in both languages.",
                 "tags": [
                     "Notifications"
                 ],
@@ -67197,7 +67843,7 @@
         "/api/v1/orders/{order}": {
             "get": {
                 "operationId": "ordersShow",
-                "summary": "One order. Line items need sales.view_order_detail.",
+                "summary": "One order. Line items need sales.view_order_detail. Each line says in counts_as whether quantities count it as goods, leave it out as a down payment, or count it although Odoo has not said whether it is one; items_remarks says how many lines that is true of, in both languages.",
                 "tags": [
                     "Records"
                 ],

@@ -39,7 +39,7 @@ final class FilingCycles
     /** The rule runs on a period this company has none of, as one of a financial year nobody recorded. */
     public const NO_PERIOD = 'no_period_could_be_placed';
 
-    /** @var Collection<int, LegalEntityRegistration>|null those that name a tax and say how often it is filed, or once said */
+    /** @var Collection<int, LegalEntityRegistration>|null those that name a tax and a place */
     private ?Collection $registrations = null;
 
     /** @var Collection<int, LegalEntityChange> */
@@ -101,18 +101,22 @@ final class FilingCycles
         return $period !== null && $period->key !== $name;
     }
 
+    /** @return Collection<int, LegalEntityRegistration> those on record for a tax in a place or anywhere inside it, as they stand now */
+    public function registeredFor(string $tax, int $place): Collection
+    {
+        $names = in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : [$tax];
+
+        return $this->registrations()->filter(fn (LegalEntityRegistration $row): bool => in_array($row->tax_domain, $names, true)
+            && in_array($place, $this->line((int) $row->jurisdiction_id), true))->values();
+    }
+
     /** What an authority gave the registration for a tax in a place, as it stood on a day. */
     private function given(string $tax, int $place, CarbonImmutable $day): ?FilingCycle
     {
         $on = $day->toDateString();
-        $names = in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : [$tax];
         $found = [];
 
-        foreach ($this->registrations() as $row) {
-            if (! in_array($row->tax_domain, $names, true) || ! in_array($place, $this->line((int) $row->jurisdiction_id), true)) {
-                continue;
-            }
-
+        foreach ($this->registeredFor($tax, $place) as $row) {
             $then = clone $row;
             $then->forceFill(RecordHistory::differencesAmong($this->changes->where('subject_id', $row->id), $on));
 
