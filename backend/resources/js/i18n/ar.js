@@ -49,6 +49,7 @@ export default {
             legal_source_change: 'تغييرات النصوص الرسمية',
             legal_treaty: 'المعاهدات الضريبية',
             legal_form: 'نماذج الجهات الرسمية',
+            legal_layout: 'تنسيقات الملفات لدى الجهات',
             legal_taxonomy: 'التصنيفات',
             legal_guardrail_policy: 'سياسات الضوابط',
             legal_finding: 'نتائج التدقيق',

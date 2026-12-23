@@ -49,6 +49,7 @@ export default {
             legal_source_change: 'Changes in official texts',
             legal_treaty: 'Tax treaties',
             legal_form: 'Forms of the authorities',
+            legal_layout: 'File layouts of the authorities',
             legal_taxonomy: 'Taxonomies',
             legal_guardrail_policy: 'Guardrail policies',
             legal_finding: 'Audit findings',
