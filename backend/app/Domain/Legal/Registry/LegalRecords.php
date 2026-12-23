@@ -28,6 +28,7 @@ use App\Models\LegalAuthority;
 use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
 use App\Models\LegalChangeRecommendation;
+use App\Models\LegalContractText;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
@@ -122,6 +123,7 @@ final class LegalRecords
 
             // Papers and letters.
             new LegalRecordKind('document', LegalDocument::class, 'Legal/Documents', 'Document', 'مستند', ['legal.document.']),
+            new LegalRecordKind('contract_text', LegalContractText::class, 'Legal/Documents', 'Draft or template of a contract', 'مسودة عقد أو قالب له', ['legal.contract_text.']),
             new LegalRecordKind('letter', LegalCorrespondence::class, 'Legal/Documents', 'Letter', 'مراسلة', ['legal.correspondence.']),
             new LegalRecordKind('data_room', LegalDataRoom::class, 'Legal/DataRooms', 'Data room', 'غرفة بيانات', ['dataroom.'], Permissions::LEGAL_MANAGE_ADVISORS),
             new LegalRecordKind('filing', LegalFiling::class, 'Legal/Filings', 'Filing', 'إقرار', ['legal.filing_']),

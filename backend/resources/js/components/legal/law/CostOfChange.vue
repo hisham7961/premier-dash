@@ -40,7 +40,13 @@ const byTax = computed(() => [
     { key: 'difference', label: t('legal.change.difference'), numeric: true, align: 'end' },
 ]);
 
-const rules = computed(() => props.figure.rules ?? []);
+const rules = computed(() => {
+    const rows = props.figure.rules ?? [];
+    const often = (row) => rows.filter((one) => one.rule_version_id === row.rule_version_id).length > 1;
+
+    // A rule of a country about the taxes of its parts moves several of them, and each line says which.
+    return rows.map((row) => ({ ...row, key: `${row.rule_version_id}:${row.tax}:${row.place?.id}`, in: often(row) ? asWritten(inLocale(row.place, 'name', locale.value)) : null }));
+});
 /** A relief has no rate, so its columns are not called one. */
 const haveRates = computed(() => rules.value.every((row) => row.rate_now || row.rate_proposed));
 const byRule = computed(() => [
@@ -83,8 +89,8 @@ const without = computed(() => (props.figure.without_an_amount ?? []).map((row) 
 
     <template v-if="rules.length > 0">
       <div class="cost__table">
-        <DataTable :columns="byRule" :rows="rules" row-key="rule_version_id">
-          <template #cell-rule="{ row }"><bdi>{{ nameOf(row) }}</bdi><span v-if="row.move && row.move.code !== 'changes'" class="cost__move">{{ saidIn(row.move, locale) }}</span></template>
+        <DataTable :columns="byRule" :rows="rules" row-key="key">
+          <template #cell-rule="{ row }"><bdi>{{ nameOf(row) }}</bdi><span v-if="row.in" class="cost__move">{{ row.in }}</span><span v-if="row.move && row.move.code !== 'changes'" class="cost__move">{{ saidIn(row.move, locale) }}</span></template>
           <template #cell-was="{ row }">{{ isolateFigures(wording(row.said_now, row.rate_now)) }}</template>
           <template #cell-is="{ row }">{{ isolateFigures(wording(row.said_proposed, row.rate_proposed)) }}</template>
           <template #cell-base="{ value }"><FigureValue :metric="value" /></template>

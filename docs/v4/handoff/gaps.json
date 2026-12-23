@@ -226,7 +226,8 @@
     "grep 'references' over the tower files of both clients: nothing"
    ],
    "where": "backend/resources/js/components/legal/tower/AmountRows.vue and mobile/lib/ui/screens/legal/tower_parts.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "An amount of the tower opens into its parts, each with the duties, tax entries, rule versions, papers and places it rests on and the page of each: GET legal/entities/{entity}/amounts/{amount}, app/Domain/Legal/Tower/MadeOf.php and app/Http/Support/AmountInWords.php. Web: components/legal/tower/AmountParts.vue under each company's amount on the tower; phone: mobile/lib/ui/screens/legal/amount_parts_screen.dart. On the company's own page its taxes lead to their lines, on both."
   },
   "S1.6": {
    "piece": "law",
@@ -345,7 +346,8 @@
     "row R2.31"
    ],
    "where": "backend/app/Domain/Intelligence/MetricRegistry.php and backend/app/Domain/Budgeting",
-   "state": "open"
+   "state": "closed",
+   "how": "Legal and compliance costs are a kind of expense (app/Domain/Business/ExpenseCategory.php) the owner gives accounts to like the others, and the budget engine measures a budget on it. The page of legal costs shows budget and spending of each company of the entity: GET legal/entities/{entity}/cost-budget, app/Http/Support/LegalCostBudget.php; web components/legal/compliance/panels/CostBudget.vue, phone mobile/lib/ui/screens/legal/compliance_budget.dart."
   },
   "S6.1": {
    "piece": "taxes",
@@ -1641,7 +1643,7 @@
    ],
    "where": "backend/app/Domain/Ai/Attachments/Recognition and infrastructure/Dockerfile",
    "state": "closed",
-   "how": "Tesseract reads Arabic and English on the server itself, and pdftoppm draws the pages first (backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php), each as a process without a shell, in an empty folder, with no key of ours and limits on pages, time and memory. infrastructure/Dockerfile installs both; a host installs three packages (DEPLOYMENT.md §3). It is on where the programs and both languages answer. What it reads is marked as recognised with its certainty page by page on the web, the phone and to a model, a figure it was not sure of is left out and marked, and it goes the way of extracted text: quoted, not trusted, proposals only. Older scans are read by `premier:read-scans`. Tried on invented pages in both languages with Tesseract 5.3.4. The image was not built. Figures in the digits ٠ to ٩ are left out, because hardly one was read right: such a page needs a person."
+   "how": "Tesseract reads Arabic and English on the server itself, and pdftoppm draws the pages first (backend/app/Domain/Ai/Attachments/Recognition/TesseractRecognition.php), each as a process without a shell, in an empty folder, with no key of ours and limits on pages, time and memory. infrastructure/Dockerfile installs both; a host installs three packages (DEPLOYMENT.md §3). It is on where the programs and both languages answer. What it reads is marked as recognised with its certainty page by page on the web, the phone and to a model, a figure it was not sure of is left out and marked, and it goes the way of extracted text: quoted, not trusted, proposals only. Older scans are read by `premier:read-scans`. Tried on invented pages in both languages with Tesseract 5.3.4. The image was not built. A figure written ٠ to ٩ is never given: what Tesseract knows of Arabic holds two of these ten signs. The file says so, and that some may be missing without a mark, so such a page needs a person."
   },
   "S22.5": {
    "piece": "papers",
@@ -1950,7 +1952,8 @@
     "mobile/lib/ui/screens/search_screen.dart, mobile/lib/ui/screens/legal/legal_nav.dart"
    ],
    "where": "backend/app/Domain/Legal/Workspace/LegalSearch.php",
-   "state": "open"
+   "state": "closed",
+   "how": "app/Domain/Legal/Workspace/LegalSearch.php with the files of app/Domain/Legal/Workspace/Search/ and app/Providers/Legal/FindingsInSearch.php find every kind of record that has a page and a name: 44 kinds for an owner, the business ones among them. Each is asked through its own scope and permission, a few of each, by name first; a duty recorded by hand by its own title. A kind whose page is not the reader's is neither asked nor named. Trigram indexes: migration 2027_04_04_090000. What is found opens on the phone as well; forms, layouts and taxonomies, which are set up at a desk, lead there to the page of filings. Left out because they have no name or no page of their own: officer runs, single guardrail decisions, account recoveries, compliance controls, advice reviews and requests; and everything invented for practice."
   },
   "S31.2": {
    "piece": "own",
@@ -2169,7 +2172,8 @@
     "backend/app/Domain/Legal/Workspace/LegalSearch.php: no pages among its kinds"
    ],
    "where": "backend/resources/js/components/legal/LegalNav.vue, LegalNavSheet.vue, mobile/lib/ui/screens/legal/legal_nav.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "Pages are found by name in Arabic and English in the same box, before records, and only those the reader may open. Web: backend/resources/js/lib/pagesByName.js and composables/useNamedPages.js; phone: mobile/lib/ui/screens/named_pages.dart and mobile/lib/ui/screens/legal/legal_pages.dart; the areas of compliance come from the server (app/Domain/Legal/Workspace/Search/AreasByName.php)."
   },
   "S31.12": {
    "piece": "center",
@@ -2189,7 +2193,8 @@
     "grep for the ids of the five reports over both clients: nothing"
    ],
    "where": "backend/resources/js/pages/legal (StatusPage.vue, FilingsPage.vue, CasesPage.vue), mobile/lib/ui/screens/legal",
-   "state": "open"
+   "state": "closed",
+   "how": "Duties, filings, cases and rules lead from their pages to the report about them, licences and registrations from the company's page, under the report's own name and on the company being read. Web: components/legal/ReportLink.vue; phone: mobile/lib/ui/screens/legal/report_line.dart. Offered only to whoever may open the report center."
   },
   "S31.13": {
    "piece": "wide",
@@ -2250,7 +2255,8 @@
     "backend/app/Providers/Legal/LegalCostsInCash.php: read by the cash forecast"
    ],
    "where": "backend/app/Domain/Budgeting/BudgetMeasure.php, backend/app/Domain/Intelligence/MetricRegistry.php",
-   "state": "open"
+   "state": "closed",
+   "how": "The same as S1.10. What was spent is what the books say on the accounts given to the kind; what is expected comes from the estimates the cash forecast reads and stands apart, never added. Without accounts given it says so and shows no nought. Accounts are given in the web application, as those of the other kinds are, and the phone says so."
   },
   "S31.16": {
    "piece": "center",
@@ -2271,7 +2277,8 @@
     "backend/resources/js/router.js: redirect from /admin/tax"
    ],
    "where": "backend/resources/js/components/SideNav.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "The one entry of the menu is there for whoever may open any page of the center and leads to the first that is theirs, so whoever holds what the tax settings ask for since the owner's third decision (finance.view, finance.view_tax, tax.view_registrations) is led to them. Web: components/SideNav.vue and lib/legalModules.js; phone: mobile/lib/ui/screens/shell_screen.dart and mobile/lib/ui/screens/legal/legal_modules.dart. Somebody with admin.view and admin.manage_settings alone would be refused by the page, so the entry is not offered to them."
   },
   "S31.17": {
    "piece": "center",
@@ -2291,7 +2298,8 @@
     "rows R35.1 and R35.2: say nothing of the name"
    ],
    "where": "backend/resources/js/i18n/en.js and ar.js, mobile/lib/l10n/strings.dart (nav.legal)",
-   "state": "open"
+   "state": "closed",
+   "how": "The entry is called \"Legal & Compliance Center\" and «مركز الشؤون القانونية والامتثال» on both clients (i18n/en.js, i18n/ar.js, mobile/lib/l10n/strings.dart). It stands in no bar of either client, so no short form was needed."
   },
   "P1.1": {
    "piece": "p1",

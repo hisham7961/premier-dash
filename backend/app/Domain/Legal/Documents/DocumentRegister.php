@@ -66,6 +66,7 @@ final class DocumentRegister
      * Record a document, optionally as the next version of one already held.
      *
      * @param  array<string, mixed>  $attributes
+     * @param  bool  $draft  the paper of a contract that is being drafted, which only its drafting files
      * @return array{0: LegalDocument|null, 1: list<string>}
      */
     public function record(
@@ -73,13 +74,14 @@ final class DocumentRegister
         ?User $by,
         ?AiAttachment $attachment = null,
         ?DocumentText $reading = null,
+        bool $draft = false,
     ): array {
         $entityId = isset($attributes['legal_entity_id']) ? (int) $attributes['legal_entity_id'] : 0;
         $attributes = $this->withClassification($attributes, $attachment, $reading);
         $problems = $this->problemsWith($attributes, $entityId);
 
         if (isset($attributes['supersedes_id'])) {
-            array_push($problems, ...$this->problemsSuperseding((int) $attributes['supersedes_id'], $entityId, $attachment));
+            array_push($problems, ...$this->problemsSuperseding((int) $attributes['supersedes_id'], $entityId, $attachment, $draft));
         }
 
         if ($attachment !== null && $attachment->legal_entity_id !== null
@@ -91,7 +93,7 @@ final class DocumentRegister
             return [null, $problems];
         }
 
-        $document = DB::transaction(function () use ($attributes, $by, $attachment, $reading): ?LegalDocument {
+        $document = DB::transaction(function () use ($attributes, $by, $attachment, $reading, $draft): ?LegalDocument {
             $supersedes = isset($attributes['supersedes_id'])
                 ? LegalDocument::query()->whereKey((int) $attributes['supersedes_id'])->lockForUpdate()->first()
                 : null;
@@ -108,7 +110,7 @@ final class DocumentRegister
                 'ai_attachment_id' => $attachment?->id,
                 'version' => $supersedes === null ? 1 : ((int) $supersedes->version + 1),
                 'supersedes_id' => $supersedes?->id,
-                'state' => LegalDocument::ACTIVE,
+                'state' => $draft ? LegalDocument::DRAFT : LegalDocument::ACTIVE,
                 'recorded_by' => $by?->id,
             ]);
 
@@ -193,7 +195,7 @@ final class DocumentRegister
             $proposed['expiry_provenance'] = LegalDocument::ASSERTED;
         }
 
-        $problems = $this->problemsWith($proposed, $entityId);
+        $problems = $document->isADraft() ? ['is_a_draft:document'] : $this->problemsWith($proposed, $entityId);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -249,9 +251,10 @@ final class DocumentRegister
     /**
      * Take a document out of use without replacing it.
      *
+     * @param  bool  $withItsDraft  the draft it is the paper of has ended. On its own it is not retired.
      * @return array{0: LegalDocument|null, 1: list<string>}
      */
-    public function retire(LegalDocument $document, string $reason, User $by): array
+    public function retire(LegalDocument $document, string $reason, User $by, bool $withItsDraft = false): array
     {
         if (! $this->entities->isGranted((int) $document->legal_entity_id)) {
             return [null, ['unknown:legal_entity']];
@@ -261,8 +264,8 @@ final class DocumentRegister
             return [null, ['required:reason']];
         }
 
-        if ($document->state !== LegalDocument::ACTIVE) {
-            return [null, ['not_active:document']];
+        if ($document->state !== ($withItsDraft ? LegalDocument::DRAFT : LegalDocument::ACTIVE)) {
+            return [null, [$document->state === LegalDocument::DRAFT ? 'is_a_draft:document' : 'not_active:document']];
         }
 
         DB::transaction(function () use ($document, $reason, $by): void {
@@ -711,7 +714,7 @@ final class DocumentRegister
     }
 
     /** @return list<string> */
-    private function problemsSuperseding(int $id, int $entityId, ?AiAttachment $attachment): array
+    private function problemsSuperseding(int $id, int $entityId, ?AiAttachment $attachment, bool $draft): array
     {
         // Resolved through the scope rather than around it: a predecessor the reader cannot reach
         // is a predecessor that does not exist as far as this call is concerned, which is the
@@ -725,6 +728,9 @@ final class DocumentRegister
             // R22.9: a chain is a line. Superseding an already-superseded version would fork it,
             // and "which one was current in March" would then have two answers.
             $supersedes->superseded_by_id !== null => ['already_superseded'],
+            // Signed or not, a file somebody brings in is not the next version of words written here,
+            // and those are not the next version of a paper that arrived.
+            ($supersedes->state === LegalDocument::DRAFT) !== $draft => ['is_a_draft:document'],
             // The file it already holds, sent again. A new version that changes nothing would close
             // the one people cite and open one that says the same.
             $attachment !== null && $attachment->sha256 === $supersedes->attachment?->sha256 => ['duplicate:same_file_as_current'],

@@ -136,7 +136,7 @@ const errors = ref([]);
 const lacking = () => {
     const leaves = (node) => (node.leaf ? [node] : node.parts.flatMap(leaves));
     const forms = [[aboutFields.value, about.value], [givesFields.value, outcome.value], [dayFields.value, days.value], ...leaves(root.value).map((leaf) => [conditions.value, leaf.values])];
-    const of = (find) => [...new Set(forms.flatMap(([fields, values]) => find(fields, values)))];
+    const of = (find) => [...new Set(forms.flatMap(([fields, values]) => find(fields, values, t('legal.frame.inEnglish'))))];
 
     return [['needed', of(stillNeeded)], ['unchosen', of(notChosen)]]
         .filter(([, labels]) => labels.length > 0)

@@ -61,6 +61,7 @@ const stop = () => props.actions.ask({
           <span class="step__name"><bdi>{{ said(step, locale, 'title') }}</bdi></span>
           <StatusChip :tone="TONES[step.state] ?? toneOf(step.state)" :label="wordFor(answer.data.value.meta.words.step_states, step.state, locale)" />
           <DateDue v-if="step.due_on && step.state !== 'done'" :on="step.due_on" />
+          <span v-if="step.state !== 'done' && (step.owner || step.state === 'current')" class="step__who">{{ t('legal.compliance.ownedBy', { name: quoted(step.owner?.name) || t('legal.compliance.nobody') }) }}</span>
         </div>
         <p v-if="step.detail" class="quiet"><bdi>{{ step.detail }}</bdi></p>
         <p v-if="step.evidence_wanted && step.evidence.length === 0" class="quiet">{{ t('legal.compliance.workflow.wants', { what: quoted(step.evidence_wanted) }) }}</p>
@@ -94,6 +95,7 @@ const stop = () => props.actions.ask({
 .step__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; }
 .step__name { font-size: 14.5px; font-weight: 600; color: var(--text); }
 .step--waiting .step__name { font-weight: 500; color: var(--text-muted); }
+.step__who { color: var(--text-muted); }
 .step__note { display: block; }
 .quiet { margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 0; }

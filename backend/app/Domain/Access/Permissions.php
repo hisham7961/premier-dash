@@ -758,8 +758,12 @@ final class Permissions
     }
 
     /**
-     * The ones among them that only an owner hands out. They decide, and whoever was trusted with a
-     * decision does not pass it on.
+     * The ones that only an owner hands out: with a role, to a person, or for named companies.
+     *
+     * Each is the yes somebody else has to give before an act of two people goes ahead, or lets a
+     * person back into an account. Whoever was trusted with such a decision does not pass it on, so
+     * the second person is never of the first one's choosing. {@see Escalation} holds everybody else
+     * to it.
      *
      * @return list<string>
      */
@@ -768,9 +772,41 @@ final class Permissions
         return [
             self::LEGAL_REVIEW_CLOSING,
             self::LEGAL_APPROVE_CLOSING,
+            self::LEGAL_APPROVE_ACTIONS,
+            self::LEGAL_APPROVE_RULES,
+            self::FINANCE_APPROVE_CONSOLIDATION,
             self::TAX_REVIEW_CALCULATIONS,
             self::TAX_APPROVE_RETURNS,
             self::TAX_APPROVE_SETTINGS,
+            self::ADMIN_RECOVER_ACCOUNTS,
+        ];
+    }
+
+    /**
+     * The ones that administer: they decide who gets in, what the platform is connected to and how it
+     * works, or open what is kept about everybody.
+     *
+     * Named one by one, because not every permission that begins with `admin` is one of them. Seeing
+     * how old the figures are is something a manager and an accountant need for their own work.
+     *
+     * @return list<string>
+     */
+    public static function thatAdminister(): array
+    {
+        return [
+            self::ADMIN_VIEW,
+            self::ADMIN_MANAGE_USERS,
+            self::ADMIN_MANAGE_ROLES,
+            self::ADMIN_MANAGE_COMPANIES,
+            self::ADMIN_MANAGE_ODOO,
+            self::ADMIN_RUN_SYNC,
+            self::ADMIN_VIEW_AUDIT_LOG,
+            self::ADMIN_MANAGE_SETTINGS,
+            self::ADMIN_VIEW_ERRORS,
+            self::ADMIN_TRIAGE_ERRORS,
+            self::ADMIN_MANAGE_INTEGRATIONS,
+            self::ADMIN_RECOVER_ACCOUNTS,
+            self::ADMIN_DECIDE_FILES,
         ];
     }
 

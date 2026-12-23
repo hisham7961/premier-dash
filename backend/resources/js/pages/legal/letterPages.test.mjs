@@ -136,6 +136,7 @@ test('no mailbox is said to be read, whatever mailboxes are named', async () => 
 test('a letter that arrived is not recorded without something that shows it did', async () => {
     await inbox(letters([letterRow()]), {}, async (page) => {
         await page.click('Record a letter');
+        assert.match(page.text(), /One language is enough\./, 'nothing says that a subject in one language will do');
         await page.click('Record it');
         assert.match(page.text(), /Choose the letter, or give its delivery reference\.\nChoose the kind of letter\.\nGive it a subject\./);
         assert.ok(!page.asked.some((request) => request.method === 'POST'));

@@ -75,7 +75,7 @@ export const requirement = ({ source_class: asks = 'statute', status = 'unknown'
 
 /** The same with what only its own page says. */
 export const requirementPage = (over = {}) => ({
-    data: { ...requirement(over), module_label: 'Licences and permits', module_label_ar: 'الرخص والتصاريح', detail: null, detail_ar: null, evidence: [], assessments: [], ...over },
+    data: { ...requirement(over), module_label: 'Licences and permits', module_label_ar: 'الرخص والتصاريح', detail: null, detail_ar: null, evidence: [], assessments: [], work: [], runs: [], ...over },
     meta: { legal_entity_id: 1, words: WORDS },
 });
 
@@ -142,7 +142,7 @@ export const recordPage = ({ definition = permits(), notices = null, ...over } =
         authority: null, document: null, evidence: [], provenance: 'entered', citation: null, confidence: null, confirmed_by: null, confirmed_at: null, decided: null, rule: null,
         deadlines: [], retain_until: null, personal_data_erased_at: null, supersedes_id: null, superseded_by_id: null,
         recorded_by: 'Test reader', recorded_at: '2026-12-01T09:00:00+00:00',
-        definition, registers_under: [], under_it: [], requirements: [], notices: [],
+        definition, registers_under: [], under_it: [], requirements: [], notices: [], work: [], runs: [],
         may: { revise: true, supersede: false, confirm: false, ask_for_decision: false, move_to: ['retired'], draft_notice: [] },
         ...over,
     },

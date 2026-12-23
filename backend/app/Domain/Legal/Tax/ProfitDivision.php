@@ -116,7 +116,7 @@ final readonly class ProfitDivision
 
         return RuleOutcome::problemsWith(RuleOutcome::PROFIT_DIVISION, $outcome) !== [] ? null : new self(
             $outcome['divided_by'],
-            array_filter(array_map(static fn (string $field): int => (int) ($outcome[$field] ?? 0), self::WEIGHTS)),
+            self::weightsIn($outcome),
             $outcome['divided_when'] ?? null,
             [
                 'key' => (string) $rule->key, 'title' => (string) $rule->title,
@@ -136,6 +136,16 @@ final readonly class ProfitDivision
     public function divides(): bool
     {
         return $this->way !== self::WHOLE;
+    }
+
+    /**
+     * The same of a rule whose fields nobody has read yet.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    public static function mayTaxLess(array $outcome): bool
+    {
+        return ($outcome['divided_by'] ?? null) !== self::WHOLE;
     }
 
     /** @return list<string> what somebody has to record for the place before its part is known */
@@ -199,13 +209,43 @@ final readonly class ProfitDivision
      */
     public function inWords(): array
     {
-        $parts = array_sum($this->weights);
-        $in = fn (string $language): string => (string) __('legal_tax_places.says.'.($this->way === self::SHARES ? $this->moment : $this->way), [
+        return self::saying($this->way, $this->weights, $this->moment);
+    }
+
+    /**
+     * The same of a wording that is only proposed, or nothing where it is not one that could be approved.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{en: string, ar: string}
+     */
+    public static function said(array $outcome): array
+    {
+        return RuleOutcome::problemsWith(RuleOutcome::PROFIT_DIVISION, $outcome) !== [] ? ['en' => '', 'ar' => '']
+            : self::saying($outcome['divided_by'], self::weightsIn($outcome), $outcome['divided_when'] ?? null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $outcome
+     * @return array<string, int> by what they are of, each above nought
+     */
+    private static function weightsIn(array $outcome): array
+    {
+        return array_filter(array_map(static fn (string $field): int => (int) ($outcome[$field] ?? 0), self::WEIGHTS));
+    }
+
+    /**
+     * @param  array<string, int>  $weights
+     * @return array{en: string, ar: string}
+     */
+    private static function saying(string $way, array $weights, ?string $moment): array
+    {
+        $parts = array_sum($weights);
+        $in = static fn (string $language): string => (string) __('legal_tax_places.says.'.($way === self::SHARES ? $moment : $way), [
             'measures' => implode($language === 'ar' ? '، ' : ', ', array_map(
                 static fn (string $measure, int $weight): string => (string) __('legal_tax_places.says.'.($weight === $parts ? 'alone' : 'weighed'), [
                     'measure' => PlaceMeasure::named($measure)[$language === 'ar' ? 1 : 0], 'weight' => $weight, 'parts' => $parts,
                 ], $language),
-                array_keys($this->weights), $this->weights,
+                array_keys($weights), $weights,
             )),
         ], $language);
 

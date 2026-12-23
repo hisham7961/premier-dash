@@ -131,6 +131,7 @@ return [
         'needs_a_limit' => 'Say how many copies may be taken, from 1 to 100.',
         'paper_privileged' => 'This paper is marked privileged. It leaves only after somebody has lifted the marker and said why.',
         'paper_retired' => 'This paper has been taken out of use.',
+        'paper_is_a_draft' => 'This is the draft of a contract nobody has signed. A person takes a draft outside, once its words are approved.',
         'paper_has_no_file' => 'There is no file with this paper, so there is nothing to share.',
         'paper_set_aside' => 'The file of this paper was set aside by the virus check.',
         'paper_awaits_a_scan' => 'The file of this paper is waiting for the virus check. It can be shared once that is done.',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Attachments;
 
+use App\Domain\Ai\Attachments\Recognition\OnRecord;
+use App\Domain\Ai\Attachments\Recognition\PicturesOfPages;
 use App\Domain\Legal\Monitoring\HtmlText;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\SourceReading;
@@ -31,6 +33,13 @@ final readonly class LegalTextReader implements ReadsSourceText
         $isPlain = $contentType === 'text/plain';
 
         return $this->screen($isPlain ? $bytes : HtmlText::of($bytes));
+    }
+
+    public function ofFile(AiAttachment $file): SourceReading
+    {
+        return $file->hasText()
+            ? SourceReading::read((string) $file->text, $file->flags ?? [], (bool) $file->truncated, $file->pages, OnRecord::of($file)->unread())
+            : SourceReading::unread(self::stateOf((string) $file->state), $file->pages);
     }
 
     public function screen(string $words): SourceReading
@@ -66,7 +75,7 @@ final readonly class LegalTextReader implements ReadsSourceText
 
         return $screened->words === null
             ? $screened
-            : SourceReading::read($screened->words, $screened->flags, $read->truncated, $read->pages);
+            : SourceReading::read($screened->words, $screened->flags, $read->truncated, $read->pages, $read->summary[PicturesOfPages::BARE] ?? []);
     }
 
     private static function stateOf(string $state): string

@@ -161,7 +161,7 @@ final class ScenarioRecord
 
         // Everything that decides the answer, and none of the wording around it.
         $asked = array_intersect_key($spec, array_flip([
-            'type', 'source', 'fact_key', 'derived_key', 'entity_key', 'registration', 'where', 'country', 'state', 'period', 'reads', 'unit', 'order_unit',
+            'type', 'source', 'fact_key', 'derived_key', 'entity_key', 'registration', 'where', 'country', 'state', 'of', 'category', 'period', 'reads', 'unit', 'order_unit',
         ]));
         ksort($asked);
 

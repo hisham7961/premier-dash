@@ -27,7 +27,7 @@ const rows = computed(() => cases.value.map((one, at) => ({ key: at, name: inLoc
 /** The place in the list of the one being changed, or -1 for a new one. */
 const at = ref(null);
 const fields = computed(() => [
-    { key: 'name', type: 'both', label: t('legal.law.caseName'), hint: t('legal.law.caseNameHint'), required: true },
+    { key: 'name', type: 'both', label: t('legal.law.caseName'), hint: t('legal.law.caseNameHint'), required: 'english' },
     ...evidenceFields(props.reads, { t, locale: locale.value }),
     { key: 'expects', type: 'choice', label: t('legal.law.shouldSay'), options: ['yes', 'no', 'unknown'].map((value) => ({ value, label: t(`legal.law.expects.${value}`) })), required: true },
     ...resultFields(props.kind, props.outcome, { t }),

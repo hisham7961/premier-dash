@@ -38,7 +38,8 @@ final class PapersGivenForFindings implements ArchivedPapers
             ->whereNotNull('d.ai_attachment_id')
             ->whereNull('d.bytes_discarded_at')
             ->whereNull('d.privileged_at')
-            ->where('d.state', '<>', LegalDocument::RETIRED)
+            // Nor is a draft, which says what somebody would like to agree.
+            ->whereNotIn('d.state', [LegalDocument::RETIRED, LegalDocument::DRAFT])
             ->distinct()
             ->selectRaw("(f.evidence->>'odoo_id')::bigint as document")
             ->pluck('document')

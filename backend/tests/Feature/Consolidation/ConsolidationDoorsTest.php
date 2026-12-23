@@ -102,7 +102,7 @@ final class ConsolidationDoorsTest extends TestCase
         $keys = [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION];
         $stranger = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), $keys)), $this->all());
 
-        self::assertTrue($stranger->can(Permissions::REPORTS_VIEW_COMBINED));
+        self::assertTrue($stranger->hasPermission(Permissions::REPORTS_VIEW_COMBINED));
         $this->actingAs($stranger)->getJson(self::BASE.'/groups')->assertForbidden();
         $this->actingAs($stranger)->getJson($this->at())->assertForbidden();
         $this->actingAs($stranger)->postJson($this->at('/reports'), $this->quarter())->assertForbidden();
@@ -479,9 +479,15 @@ final class ConsolidationDoorsTest extends TestCase
     #[Test]
     public function the_keys_of_consolidation_open_no_other_record_and_no_other_company(): void
     {
-        $holder = $this->userWith([Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], [$this->head->id]);
+        $keys = [Permissions::FINANCE_VIEW_CONSOLIDATION, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION];
+        $alone = $this->userWith($keys, [$this->head->id]);
 
-        $this->actingAs($holder)->getJson('/api/v1/invoices')->assertForbidden();
+        // They rest on the key of the finance pages, and open nothing without it.
+        $this->actingAs($alone)->getJson('/api/v1/invoices')->assertForbidden();
+        $this->actingAs($alone)->getJson('/api/v1/exports')->assertForbidden();
+        $this->actingAs($alone)->getJson(self::BASE.'/options')->assertForbidden();
+
+        $holder = $this->userWith([...$keys, Permissions::FINANCE_VIEW], [$this->head->id]);
         $this->actingAs($holder)->getJson('/api/v1/exports')->assertForbidden();
         self::assertSame([$this->head->id], array_column($this->actingAs($holder)->getJson(self::BASE.'/options')->assertOk()->json('data.companies'), 'id'));
         $this->actingAs($holder)->postJson(self::BASE.'/groups', ['name' => 'Another', 'head_company_id' => $this->head->id, 'company_ids' => [$this->dollars->id]])->assertNotFound();

@@ -30,14 +30,19 @@ final readonly class DivisionInForce
 
         return $this->rules->one(
             $entity, LawOfAPlace::reaching($here), $from, $to, RuleOutcome::PROFIT_DIVISION,
-            static function (LegalRule $rule, LegalRuleVersion $version) use ($here, $tax): bool {
-                $outcome = (array) $version->outcome;
-                $isOfThisPlace = (int) $version->packVersion?->pack?->jurisdiction_id === $here;
-
-                return ($outcome['tax'] ?? null) === $tax && $isOfThisPlace !== (($outcome['for_its_parts'] ?? null) === true);
-            },
+            static fn (LegalRule $rule, LegalRuleVersion $version): bool => self::speaksOf($version, $here, $tax),
             ProfitDivision::statedBy(...),
             static fn (ProfitDivision $one, ProfitDivision $other): bool => $one->saysTheSameAs($other),
         );
+    }
+
+    /** Whether a rule of this place, or of what it is part of, is about this place's tax. */
+    public static function speaksOf(LegalRuleVersion $version, int $here, string $tax): bool
+    {
+        $outcome = (array) $version->outcome;
+        // A wording that is only proposed may belong to no version of a pack yet, and its rule always has one.
+        $pack = $version->relationLoaded('packVersion') ? $version->packVersion?->pack : $version->rule?->pack;
+
+        return ($outcome['tax'] ?? null) === $tax && ((int) $pack?->jurisdiction_id === $here) !== (($outcome['for_its_parts'] ?? null) === true);
     }
 }

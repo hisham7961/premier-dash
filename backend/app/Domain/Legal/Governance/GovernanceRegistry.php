@@ -1538,8 +1538,10 @@ final class GovernanceRegistry
         }
 
         if ($payload['supersedes_registration_id'] !== null) {
+            // What it replaces is a proof of the same decision, and one that nobody has taken back.
             $exists = LegalGovernanceActRegistration::query()
-                ->where('legal_entity_id', $entityId)
+                ->where('legal_governance_act_id', $act->id)
+                ->whereNull('withdrawn_at')
                 ->whereKey($payload['supersedes_registration_id'])
                 ->exists();
 
@@ -1548,13 +1550,13 @@ final class GovernanceRegistry
             }
         }
 
-        if ($payload['outcome'] === LegalGovernanceActRegistration::REGISTERED
-            && $payload['external_party'] !== null
-            && $payload['supersedes_registration_id'] === null) {
+        if ($payload['outcome'] === LegalGovernanceActRegistration::REGISTERED && $payload['external_party'] !== null) {
             $standing = LegalGovernanceActRegistration::query()
                 ->where('legal_governance_act_id', $act->id)
                 ->where('external_party', $payload['external_party'])
                 ->standing()
+                ->whereDoesntHave('replacement')
+                ->when($payload['supersedes_registration_id'], static fn ($q, int $replaced) => $q->whereKeyNot($replaced))
                 ->exists();
 
             if ($standing) {

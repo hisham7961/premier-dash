@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\AttachmentView;
+use App\Domain\Legal\Documents\Contracts\ContractStanding;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\DocumentExpiry;
@@ -38,7 +39,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 final class LegalDocumentView
 {
     /** Everything a row reads; the presenter queries for nothing itself. */
-    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity'];
+    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity', 'draftedAs.text'];
 
     /** Opening the same page again within this long is one viewing of it. */
     private const ONE_VIEWING_MINUTES = 10;
@@ -96,7 +97,7 @@ final class LegalDocumentView
      */
     public function mayHandOn(LegalDocument $document, User $reader): bool
     {
-        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files;
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files && ContractStanding::lackedForPaper($reader, $document) === null;
     }
 
     /** @return array<string, mixed> */
@@ -108,7 +109,12 @@ final class LegalDocumentView
             return $this->withheld($document);
         }
 
-        return $disclosure->payload($document) + [
+        $shown = $disclosure->payload($document);
+
+        return [
+            ...$shown,
+            // The paper of a draft says what the draft says, a price in it included.
+            'may_download' => $shown['may_download'] && ContractStanding::lackedForPaper($reader, $document) === null,
             'jurisdiction' => self::named($document->jurisdiction),
             'authority' => self::named($document->authority),
             'expiry' => $this->expiry->of($document, null, $windowDays ?? DocumentExpiry::DEFAULT_WINDOW_DAYS),
@@ -145,6 +151,11 @@ final class LegalDocumentView
             ],
             ...$this->decisions($document, $disclosure),
             'version_chain' => $versions,
+            // The draft it is the paper of, which is where its words are changed and approved.
+            'drafted_as' => $document->draftedAs === null ? null : [
+                'id' => (int) $document->draftedAs->legal_contract_text_id,
+                'version' => (int) $document->draftedAs->version,
+            ],
             ...$this->redactions($document, $disclosure),
             'readings' => $readings->map($disclosure->reading(...))->all(),
             'values' => $this->values($document, $disclosure),

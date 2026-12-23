@@ -259,7 +259,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             $told = $row['outstanding']->jsonSerialize();
 
             return [
-                'book' => $row['book'],
+                'book' => $arabic ? $row['book_ar'] : $row['book'],
                 'tax' => $arabic ? $row['label_ar'] : $row['label'],
                 'from' => $row['from'],
                 'to' => $row['to'],

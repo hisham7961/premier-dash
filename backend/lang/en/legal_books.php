@@ -30,6 +30,7 @@ return [
         'taxes' => 'This company is not on Odoo, and an entry of its own books does not say what tax was charged on a sale or paid on a purchase.',
         'dealings' => 'This company is not on Odoo, and an entry of its own books does not say whom it was with or where they are.',
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
+        'traded' => 'This company is not on Odoo, and an entry of its own books does not say what was sold or bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
         'costs' => 'This company is not on Odoo, and an entry of its own books does not say whether an expense was a cost of what was sold.',

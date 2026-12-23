@@ -1,0 +1,27 @@
+/*
+ * The application over a demonstration world, for as long as a tour lasts.
+ */
+import { spawn } from 'node:child_process';
+import { stop } from './asked.mjs';
+import { BACKEND } from './pages.mjs';
+
+/** Starts it where a port was asked for, waits until it answers, and hands back how to stop it. */
+export async function served({ flags, base, workers }) {
+    let server = null;
+    if (flags.serve) {
+        if (!/^pd_/.test(process.env.DB_DATABASE ?? '')) stop('--serve looks at the database that DB_DATABASE names, and its name starts with pd_.');
+        server = spawn('php', ['-d', 'opcache.enable_cli=1', '-d', 'opcache.max_accelerated_files=30000', '-S', `127.0.0.1:${flags.serve}`, '-t', 'public', '../tools/screens/tour/serve.php'], {
+            cwd: BACKEND, stdio: 'ignore', detached: true,
+            env: { ...process.env, CACHE_STORE: 'file', SESSION_DRIVER: 'file', QUEUE_CONNECTION: 'sync', APP_URL: base, PHP_CLI_SERVER_WORKERS: String(workers + 2) },
+        });
+    }
+    const stopServer = () => { if (server) try { process.kill(-server.pid); } catch { /* It is gone already. */ } server = null; };
+    process.on('exit', stopServer);
+
+    for (let tries = 0; !await fetch(`${base}/up`).then((answer) => answer.ok, () => false); tries++) {
+        if (tries > 60) stop(`Nothing answers at ${base}.`);
+        await new Promise((done) => { setTimeout(done, 500); });
+    }
+
+    return stopServer;
+}

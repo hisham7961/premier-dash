@@ -48,7 +48,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatList } from '../../lib/format.js';
-import { ApiError } from '../../api/client.js';
+import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -171,16 +171,6 @@ function payload() {
     return body;
 }
 
-function absorb(cause) {
-    if (cause instanceof ApiError && cause.isValidation) {
-        errors.value = Object.fromEntries(
-            Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
-        );
-    } else {
-        errors.value = { _: cause.message };
-    }
-}
-
 async function submit() {
     busy.value = true;
     errors.value = {};
@@ -195,7 +185,7 @@ async function submit() {
         }
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
@@ -222,7 +212,7 @@ async function submitPassword() {
         ui.toast(t('admin.users.passwordSet'), 'success');
         await load();
     } catch (cause) {
-        absorb(cause);
+        errors.value = linesOf(cause);
     } finally {
         busy.value = false;
     }
