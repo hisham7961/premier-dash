@@ -69,6 +69,9 @@ final class NotificationTypes
     /** What the legal officer's run left for people, a run that did not get through, or an attempt outside with no answer. */
     public const LEGAL_OFFICER = 'legal_officer';
 
+    /** An adviser from outside asked the business for something, or has an answer waiting. */
+    public const LEGAL_ADVISER_REQUEST = 'legal_adviser_request';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -368,6 +371,18 @@ final class NotificationTypes
                 'description_ar' => 'ترك لك المسؤول القانوني ما يحتاج إلى نظرك، أو لم يُكمل عمله، أو حاول إجراءً خارج المنصة ولم يصله ردّ.',
                 'push_body' => 'The legal officer left something for you to look at.',
                 'push_body_ar' => 'ترك لك المسؤول القانوني ما يحتاج إلى نظرك.',
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_ADVISER_REQUEST => [
+                'name' => 'Requests between you and an adviser',
+                'name_ar' => 'الطلبات بينك وبين مستشار خارجي',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An adviser from outside asked you for something that is missing or has to be done, or what you asked for as an adviser was answered.',
+                'description_ar' => 'طلب منك مستشار خارجي شيئاً ناقصاً أو عملاً يُنجز، أو وصل الرد على ما طلبته أنت بصفتك مستشاراً.',
+                'push_body' => 'A request between the business and an adviser needs a look.',
+                'push_body_ar' => 'طلب بين المنشأة ومستشارها يحتاج إلى نظرك.',
                 'about' => 'legal_entity',
             ],
             self::LEGAL_WORK_HEALTH => [

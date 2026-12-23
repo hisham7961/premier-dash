@@ -159,13 +159,13 @@ Schedule::command('premier:escalate-guardrail-holds')
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
 // at an hour each entity chose, on its own clock, so what a run left is told here too.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer')
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
     ->withoutOverlapping(30)
     ->onOneServer()
-    ->description('Tell whoever can decide that a decision or a piece of work is waiting for them');
+    ->description('Tell whoever can decide or answer that a decision, a piece of work or an adviser is waiting for them');
 
 // Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
 // written when everything has been answered.

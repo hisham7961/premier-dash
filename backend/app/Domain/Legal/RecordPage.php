@@ -137,6 +137,12 @@ final class RecordPage
         return '/legal/advisors/'.$legalEntityId.'/engagements/'.$id;
     }
 
+    /** What an adviser from outside starts on: their own engagement with one entity. */
+    public static function portal(int $legalEntityId): string
+    {
+        return '/legal/portal?entity='.$legalEntityId;
+    }
+
     /** The page a record is read on: its own, or the page of what it is a part of. */
     public static function about(?Model $record): ?string
     {

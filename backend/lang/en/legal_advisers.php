@@ -30,6 +30,18 @@ return [
         'role_opens_nothing' => 'What an outside adviser may do is decided by each engagement, so nothing is added to this role.',
     ],
 
+    // What is told in the inbox of the platform. That there is something, and never what it says.
+    'notice' => [
+        'asked' => [
+            'title' => 'An adviser asked for something',
+            'body' => 'An adviser engaged for :whose asked for work to be done, or for a paper or a figure that is missing. Open the request to see what it is, and answer it there.',
+        ],
+        'answered' => [
+            'title' => 'Your request was answered',
+            'body' => 'There is an answer to what you asked :whose for. Read it on your page, and close the request once you have what you need.',
+        ],
+    ],
+
     'role' => [
         'external_accountant' => 'Accountant',
         'external_lawyer' => 'Lawyer',
