@@ -397,8 +397,8 @@ final class OtherTaxPositionTest extends TestCase
         $estimated = $this->withheld($entity)['estimated'];
 
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
-        self::assertStringContainsString('withholding.royalties (5%), withholding.interest (10%)', (string) $estimated->detail);
-        self::assertStringContainsString('withholding.royalties (5%)، withholding.interest (10%)', (string) $estimated->detailAr);
+        self::assertStringContainsString($this->ruleNamed('withholding.royalties').' (5%), '.$this->ruleNamed('withholding.interest').' (10%)', (string) $estimated->detail);
+        self::assertStringContainsString($this->ruleNamed('withholding.royalties', 'ar').' (5%)، '.$this->ruleNamed('withholding.interest', 'ar').' (10%)', (string) $estimated->detailAr);
     }
 
     /** `5` and `5.0` are how two curators wrote one number. */
@@ -516,7 +516,7 @@ final class OtherTaxPositionTest extends TestCase
 
         self::assertSame('no', $withholding['rules_in_force'][0]['applies']);
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
-        self::assertStringContainsString('do not cover this company: withholding.large (10%)', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('do not cover this company: '.$this->ruleNamed('withholding.large').' (10%)', (string) $withholding['estimated']->detail);
         self::assertStringContainsString('لا تشمل هذه الشركة', (string) $withholding['estimated']->detailAr);
     }
 
@@ -582,8 +582,8 @@ final class OtherTaxPositionTest extends TestCase
 
         self::assertSame(['yes', 'unknown'], array_column($withholding['rules_in_force'], 'applies'));
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
-        self::assertStringContainsString('withholding.large (20%)', (string) $withholding['estimated']->detail);
-        self::assertStringContainsString('Not on record: staff', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString($this->ruleNamed('withholding.large').' (20%)', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('Not on record: Employees', (string) $withholding['estimated']->detail);
         self::assertSame(['staff'], $withholding['estimated']->meta['not_on_record']);
     }
 
@@ -614,7 +614,7 @@ final class OtherTaxPositionTest extends TestCase
         self::assertSame(['withholding.services'], array_column($withholding['rules_ambiguous'], 'rule_key'));
         self::assertSame([], $withholding['rules_in_force']);
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
-        self::assertStringContainsString('withholding.services (10%, 15%)', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString($this->ruleNamed('withholding.services').' (10%, 15%)', (string) $withholding['estimated']->detail);
     }
 
     #[Test]

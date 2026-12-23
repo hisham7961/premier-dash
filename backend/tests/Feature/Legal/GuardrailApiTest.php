@@ -328,8 +328,8 @@ final class GuardrailApiTest extends TestCase
             ->assertJsonPath('data.trace.policy.title', 'Export control')
             ->assertJsonPath('data.rule_version', 'fixture.records '.$rule->version_label);
         self::assertStringContainsString('Export control', $shown->json('data.reason_en'));
-        // Kept in one piece: in an Arabic sentence the number would land before the rule it numbers.
-        self::assertStringContainsString("\u{2068}fixture.records {$rule->version_label}\u{2069}", $shown->json('data.reason_ar'));
+        // By its name, kept in one piece, with its number after it and not before.
+        self::assertStringContainsString($this->ruleNamed('fixture.records', 'ar')." (الإصدار {$rule->version_label})", $shown->json('data.reason_ar'));
         self::assertStringNotContainsString('Something else entirely', (string) $shown->getContent());
     }
 

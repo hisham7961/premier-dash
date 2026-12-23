@@ -288,4 +288,15 @@ trait BuildsAnApprovedRule
     {
         self::assertSame([], $problems, "the fixture's {$step} step was refused");
     }
+
+    /**
+     * A rule as a sentence names it: by its title and never by its key, between the marks that keep it in one
+     * piece inside a line of the other direction.
+     */
+    private function ruleNamed(string $key, string $locale = 'en'): string
+    {
+        $rule = LegalRule::query()->where('key', $key)->latest('id')->firstOrFail();
+
+        return $locale === 'ar' ? "«\u{2068}{$rule->title_ar}\u{2069}»" : "“\u{2068}{$rule->title}\u{2069}”";
+    }
 }

@@ -282,8 +282,8 @@ final class TaxPositionTest extends TestCase
         // the broader rule to exclude what the other covers.
         $group = $position['classification']['shapes'][0];
         self::assertSame(RateDecision::SEVERAL_RATES_APPLY, $group['state']);
-        self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
-        self::assertStringContainsString('vat.zero (0%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.standard').' (5%)', (string) $group['reason']);
+        self::assertStringContainsString($this->ruleNamed('vat.zero').' (0%)', (string) $group['reason']);
         self::assertNotSame('', trim((string) $group['reason_ar']));
 
         // Both rules are still named as in force, because §33 asks a reader checking this period
@@ -488,8 +488,8 @@ final class TaxPositionTest extends TestCase
 
         self::assertSame(Metric::UNAVAILABLE, $estimated->state);
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
-        self::assertStringContainsString('Two approved versions of vat.standard claim the same dates', (string) $estimated->detail);
-        self::assertStringContainsString('vat.standard', (string) $estimated->detailAr);
+        self::assertStringContainsString('Two approved versions of '.$this->ruleNamed('vat.standard').' claim the same dates', (string) $estimated->detail);
+        self::assertStringContainsString($this->ruleNamed('vat.standard', 'ar'), (string) $estimated->detailAr);
 
         self::assertSame(['vat.standard'], array_column($position['basis']['rules_ambiguous'], 'rule_key'));
         self::assertSame([], $position['basis']['rates_in_force']);
@@ -780,13 +780,14 @@ final class TaxPositionTest extends TestCase
     #[Test]
     public function an_entity_with_no_currency_and_companies_that_disagree_adds_nothing(): void
     {
-        [, , $second] = $this->seedCompanies();
+        // The other company of the same account: across two accounts nothing is added whatever the currency.
+        $second = (int) DB::table('companies')->where('odoo_connection_id', $this->connectionId)->where('id', '!=', $this->companyId)->value('id');
 
         $entity = $this->entity(currency: null);
         $this->link($entity, 'verified');
-        $this->link($entity, 'verified', companyId: (int) $second->id);
+        $this->link($entity, 'verified', companyId: $second);
 
-        DB::table('companies')->where('id', $second->id)->update(['currency_code' => 'AED']);
+        DB::table('companies')->where('id', $second)->update(['currency_code' => 'AED']);
         DB::table('companies')->where('id', $this->companyId)->update(['currency_code' => 'KWD']);
 
         $collected = $this->position($entity)['figures']['tax_collected'];

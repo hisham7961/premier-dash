@@ -281,8 +281,8 @@ final class LawPublishedAheadOfTimeTest extends TestCase
 
         self::assertSame([], $position['thresholds']);
         self::assertSame(['vat.registration'], array_column($position['rules_ambiguous'], 'rule_key'));
-        self::assertStringContainsString('Two approved versions of vat.registration claim the same dates', (string) $position['problem']);
-        self::assertStringContainsString('vat.registration', (string) $position['problem_ar']);
+        self::assertStringContainsString('Two approved versions of '.$this->ruleNamed('vat.registration').' claim the same dates', (string) $position['problem']);
+        self::assertStringContainsString($this->ruleNamed('vat.registration', 'ar'), (string) $position['problem_ar']);
     }
 
     // ── Fixtures ──────────────────────────────────────────────────────────────────────

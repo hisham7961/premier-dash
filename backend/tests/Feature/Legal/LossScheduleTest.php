@@ -547,7 +547,7 @@ final class LossScheduleTest extends TestCase
 
         $schedule = $this->schedule();
         $this->assertStoppedAt(['from' => '2024-01-01', 'to' => '2024-12-31'], Unavailable::LOSS_RELIEF_NOT_SETTLED, 1, $schedule);
-        self::assertStringContainsString('turns on what nobody has recorded: staff.', $schedule['closing_balance']['detail']);
+        self::assertStringContainsString('turns on what nobody has recorded: Employees.', $schedule['closing_balance']['detail']);
         self::assertSame([(int) $rule->id], $schedule['closing_balance']['meta']['rule_version_ids']);
 
         $this->employees(12, from: '2025-01-01');
@@ -571,7 +571,7 @@ final class LossScheduleTest extends TestCase
         $schedule = $this->schedule();
 
         $this->assertStoppedAt(['from' => '2024-01-01', 'to' => '2024-12-31'], Unavailable::NO_LOSS_RELIEF_RULE_IN_FORCE, 1, $schedule);
-        self::assertStringContainsString('not covering this entity: '.self::RULE, $schedule['closing_balance']['detail']);
+        self::assertStringContainsString('not covering this entity: '.$this->ruleNamed(self::RULE), $schedule['closing_balance']['detail']);
     }
 
     /** Two versions of one rule with one start and no link. The registry cannot make it; a repair could. */
@@ -622,7 +622,7 @@ final class LossScheduleTest extends TestCase
         $schedule = $this->schedule();
 
         self::assertSame(Unavailable::LOSS_RELIEF_NOT_SETTLED, $schedule['closing_balance']['reason']);
-        self::assertStringContainsString('corporate_income.losses_again could not be read', $schedule['closing_balance']['detail']);
+        self::assertStringContainsString($this->ruleNamed('corporate_income.losses_again').' could not be read', $schedule['closing_balance']['detail']);
         self::assertSame([(int) $broken->id], $schedule['closing_balance']['meta']['rule_version_ids']);
         self::assertNotSame((int) $sound->id, (int) $broken->id);
     }
