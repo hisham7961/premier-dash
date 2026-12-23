@@ -260,7 +260,7 @@ function recorded() {
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
-    <RiskForm v-if="mayRecord" :open="recording" @close="recording = false" @recorded="recorded" />
+    <RiskForm v-if="mayRecord" :open="recording" @close="recording = false" @done="recorded" />
   </LegalPage>
 </template>
 
