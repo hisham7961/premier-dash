@@ -303,7 +303,7 @@ final class TaxMirrorTest extends TestCase
     public function tax_lines_are_read_again_where_their_base_may_have_been_told_wrong_and_nowhere_else(): void
     {
         [$inParts, $company, , $older] = $this->seedTwoConnections();
-        $neither = tap($older->replicate()->forceFill(['name' => 'Third account', 'base_url' => 'https://third-account.odoo.com']))->save();
+        $neither = tap($older->replicate()->forceFill(['name' => 'Third account', 'base_url' => 'https://other.odoo.com']))->save();
         $documentId = DB::table('invoices')->where('odoo_id', $this->invoice($inParts, $company, 'in_invoice'))->value('id');
 
         foreach ([801 => '3.000', 802 => '2.000'] as $odooId => $amount) {

@@ -184,6 +184,7 @@ const DYNAMIC_ONLY = {
     'search.groups.product': ['components/SearchBox.vue'],
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
     'permissions.group.products': ['pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
+    'quality.dataset.customers': ['pages/admin/DataQualityPage.vue'],
 };
 
 // ── Deriving the same thing from the tree ───────────────────────────────────────────────────

@@ -12181,6 +12181,7 @@ const Map<String, String> _en = {
   'legal.crossBorder.party.register': 'The register',
   'legal.crossBorder.party.name': 'Related party',
   'legal.crossBorder.party.why': 'Related through',
+  'legal.crossBorder.party.done': 'Done in the period',
   'legal.crossBorder.party.nothingDone': 'Nothing in these books',
   'legal.crossBorder.party.none': 'Nobody is on the register. That is not a finding that there are no related parties: somebody has to declare them.',
   'legal.crossBorder.party.declare': 'Declare a party',
@@ -26800,6 +26801,7 @@ const Map<String, String> _ar = {
   'legal.crossBorder.party.register': 'السجل',
   'legal.crossBorder.party.name': 'الطرف ذو العلاقة',
   'legal.crossBorder.party.why': 'سبب العلاقة',
+  'legal.crossBorder.party.done': 'المعاملات في الفترة',
   'legal.crossBorder.party.nothingDone': 'لا شيء في هذه الدفاتر',
   'legal.crossBorder.party.none':
       'السجل فارغ. هذا لا يعني عدم وجود أطراف ذات علاقة، فلا بد أن يعلنها شخص.',

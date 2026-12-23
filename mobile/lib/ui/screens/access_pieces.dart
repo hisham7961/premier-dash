@@ -58,7 +58,7 @@ class _SecretFieldState extends State<SecretField> {
       errorMaxLines: 3,
       suffixIcon: IconButton(
         onPressed: () => setState(() => _covered = !_covered),
-        icon: Icon(_covered ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+        icon: UprightIcon(_covered ? Icons.visibility_outlined : Icons.visibility_off_outlined),
       ),
     ),
   );
@@ -136,7 +136,7 @@ class _AuthenticatorKeyState extends State<AuthenticatorKey> {
       copy: strings('recover.copyKey'),
       also: OutlinedButton.icon(
         onPressed: _open,
-        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+        icon: const UprightIcon(Icons.open_in_new_rounded, size: 18),
         label: Text(strings('recover.openApp')),
       ),
       after: _nobodyTookIt ? strings('recover.noApp') : null,
@@ -242,7 +242,7 @@ class _CarryOverState extends State<CarryOver> {
             children: [
               OutlinedButton.icon(
                 onPressed: _copy,
-                icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
+                icon: UprightIcon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
                 label: Semantics(
                   liveRegion: _copied,
                   child: Text(_copied ? strings('app.copied') : widget.copy),
