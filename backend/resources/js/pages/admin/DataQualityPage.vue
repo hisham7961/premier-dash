@@ -197,7 +197,7 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
                         <dl v-if="evidence(row).length" class="card__evidence">
                             <div v-for="pair in evidence(row)" :key="pair.key" class="card__pair">
                                 <dt>{{ t(`quality.evidence.${pair.key}`, {}, pair.key.replace(/_/g, ' ')) }}</dt>
-                                <dd dir="ltr">{{ pair.value }}</dd>
+                                <dd dir="ltr" data-code>{{ pair.value }}</dd>
                             </div>
                         </dl>
 
