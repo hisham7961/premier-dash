@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\HolidayLists;
+use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
@@ -20,7 +21,11 @@ class LegalHolidayController extends Controller
 {
     use SaysWhyRefused;
 
-    public function __construct(private readonly HolidayLists $lists, private readonly ReEvaluation $again) {}
+    public function __construct(
+        private readonly HolidayLists $lists,
+        private readonly ReEvaluation $again,
+        private readonly CorrespondenceThread $letters,
+    ) {}
 
     public function index(Request $request, Jurisdiction $jurisdiction): JsonResponse
     {
@@ -76,6 +81,7 @@ class LegalHolidayController extends Controller
     {
         $answer = $this->answer($jurisdiction, $year);
         $answer['meta']['entities_asked_again'] = $this->again->afterDaysOff($jurisdiction, $request->user());
+        $this->letters->daysOffChanged($jurisdiction, $request->user());
 
         return response()->json($answer);
     }

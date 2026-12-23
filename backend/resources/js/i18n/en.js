@@ -5077,6 +5077,15 @@ export default {
                 none: 'It gives no day',
                 day: 'Day to answer by',
                 several: 'The letter gives more than one day. Which of them applies is for a person to say.',
+                passedOver: 'Not counted: {days}.',
+                weekendDays: { one: '{n} day of the weekend', other: '{n} days of the weekend' },
+                missing: {
+                    place: 'It is not said which country this letter is from, so its weekend and holidays are not known and the working days cannot be counted.',
+                    weekend: 'The weekend in {place} is not on record, so the working days cannot be counted.',
+                    holidays: 'The official holidays in {place} for {year} are not all on record, so the working days cannot be counted.',
+                },
+                countsOtherwise: 'By the weekend and the holidays on record today, the period ends on {date}. Look at the day again.',
+                recordDaysOff: 'Record them in the calendar',
             },
             demand: {
                 title: 'What it asks for',
@@ -13361,6 +13370,7 @@ export default {
                         state_changed: 'Letter moved to another stage',
                         severity_changed: 'Urgency of a letter changed',
                         extraction_reviewed: 'What was read from a letter reviewed',
+                        counted_again: 'Time to answer a letter counted again',
                         draft_saved: 'Draft reply saved',
                         approval_requested: 'Approval of a letter requested',
                         approval_refused: 'Letter not approved',
