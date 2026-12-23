@@ -33,6 +33,7 @@ final readonly class CalendarEntry
      * @param  bool  $tellsOfHarm  whom its title can name is somebody a product hurt, and that has a permission of its own
      * @param  list<int>  $filedUnder  the companies the paper or the letter came under, all of which somebody has to hold to be told its title
      * @param  string|null  $part  which of the lists its number is from, where records of one kind are kept in several
+     * @param  int|null  $withEntity  another of the owner's own entities its title can name, which somebody has to hold to be told it
      */
     public function __construct(
         public string $kind,
@@ -60,6 +61,7 @@ final readonly class CalendarEntry
         public bool $tellsOfHarm = false,
         public array $filedUnder = [],
         public ?string $part = null,
+        public ?int $withEntity = null,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

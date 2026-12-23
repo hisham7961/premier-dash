@@ -227,6 +227,44 @@ final class UserCreationTest extends TestCase
         self::assertNotNull($colleague->fresh()?->deleted_at);
     }
 
+    /** A switched-off account keeps what it signs in with, so whoever types that is told of the way back. */
+    #[Test]
+    public function what_a_switched_off_account_signs_in_with_is_refused_with_the_way_to_bring_it_back(): void
+    {
+        $owner = $this->owner();
+        $this->actingAs($owner);
+        $this->postJson('/api/v1/admin/users', $this->payload(['email' => 'colleague@premier-dash.test']))->assertCreated();
+        $gone = User::query()->where('username', 'colleague')->sole();
+        $another = $this->userWith([], [$this->companyId]);
+        $sent = ['username' => 'Colleague', 'email' => 'Colleague@premier-dash.test'];
+
+        // While somebody signs in with it, it is taken, and it is no other account's either way.
+        foreach ($sent as $field => $value) {
+            $this->postJson('/api/v1/admin/users', $this->payload(['username' => null, 'email' => null, $field => $value]))
+                ->assertUnprocessable()->assertJsonPath("errors.{$field}.0", trans('validation.unique', ['attribute' => $field], 'en'));
+        }
+        $this->patchJson("/api/v1/admin/users/{$gone->id}", ['username' => 'colleague', 'email' => 'colleague@premier-dash.test'])->assertOk();
+
+        $this->deleteJson("/api/v1/admin/users/{$gone->id}")->assertOk();
+
+        foreach (['en', 'ar'] as $language) {
+            $words = __('company_authority.people.switched_off_account_has_it', locale: $language);
+            self::assertNotSame('company_authority.people.switched_off_account_has_it', $words);
+
+            foreach ($sent as $field => $value) {
+                $this->postJson('/api/v1/admin/users', $this->payload(['username' => null, 'email' => null, $field => $value]), ['X-Locale' => $language])
+                    ->assertUnprocessable()->assertJsonPath("errors.{$field}.0", $words);
+                $this->patchJson("/api/v1/admin/users/{$another->id}", [$field => $value], ['X-Locale' => $language])
+                    ->assertUnprocessable()->assertJsonPath("errors.{$field}.0", $words);
+            }
+        }
+
+        // It is no list of names either.
+        $this->postJson('/api/v1/admin/users', $this->payload(['username' => ['colleague']]))->assertUnprocessable();
+
+        $this->postJson("/api/v1/admin/users/{$gone->id}/restore")->assertOk()->assertJsonPath('data.sign_in_identifier', 'colleague');
+    }
+
     // ── 4. No e-mail address required ────────────────────────────────────────────
 
     #[Test]

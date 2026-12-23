@@ -70,7 +70,7 @@ export function gathered(faults) {
         || new Set(b.found.map(({ address }) => address)).size - new Set(a.found.map(({ address }) => address)).size);
 }
 
-export function write(folder, { faults, views, corners, minutes, command, cut = false }) {
+export function write(folder, { faults, views, pageless = [], corners, minutes, command, cut = false }) {
     const groups = gathered(faults);
     const files = new Map();
     for (const group of groups) {
@@ -110,8 +110,10 @@ export function write(folder, { faults, views, corners, minutes, command, cut = 
         lines.push('');
     }
 
+    if (pageless.length > 0) lines.push('## Addresses the app has no page for', '', pageless.map((address) => `\`${address}\``).join(', '), '');
+
     writeFileSync(join(folder, 'faults.md'), lines.join('\n'));
-    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, views, faults }, null, 1)}\n`);
+    writeFileSync(join(folder, 'faults.json'), `${JSON.stringify({ command, corners: called, minutes, whole: !cut, pageless, views, faults }, null, 1)}\n`);
 
     return groups;
 }

@@ -1,17 +1,21 @@
 <script setup>
 /* Label + control + error, so every form in the app reports problems the same way. */
-defineProps({
+import { sayFieldLabel } from '../composables/useFieldLabel.js';
+
+const props = defineProps({
     label: { type: String, required: true },
     hint: { type: String, default: null },
     error: { type: String, default: null },
     forId: { type: String, default: null },
     required: { type: Boolean, default: false },
 });
+
+const labelId = sayFieldLabel(props.forId !== null);
 </script>
 
 <template>
     <div class="field">
-        <label class="t-label field__label" :for="forId">
+        <label :id="labelId" class="t-label field__label" :for="forId">
             {{ label }}
             <span v-if="required" aria-hidden="true" class="field__required">*</span>
         </label>

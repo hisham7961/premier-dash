@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Calendar;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Status\MissingFacts;
@@ -58,6 +59,7 @@ final class CalendarView
         private readonly LegalCalendar $calendar,
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
+        private readonly TwoSides $sides,
         private readonly WorkingDays $days = new WorkingDays,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
@@ -157,7 +159,8 @@ final class CalendarView
         // The day of a paper is the entity's own. Its name is for whoever holds every company it came under,
         // and its page is closed to the others.
         $isClosed = array_diff($entry->filedUnder, $this->held, $this->entities->givenWhole()[(int) $entry->legalEntityId] ?? []) !== [];
-        $withheld = $isClosed || ($entry->namesSomebody && ! $mayNamePeople);
+        $withheld = $isClosed || ($entry->namesSomebody && ! $mayNamePeople)
+            || ($entry->withEntity !== null && $this->sides->held($entry->withEntity) === null);
         $isSomeTax = $entry->namesATax && ! $this->taxes->opensAt((int) $entry->legalEntityId);
         $day = $entry->on === null || $place === null ? null : $this->days->dayIn($place, $entry->on);
 

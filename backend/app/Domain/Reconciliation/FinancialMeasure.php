@@ -83,6 +83,12 @@ final class FinancialMeasure
         self::INVENTORY_VALUE,
     ];
 
+    /** How an Odoo up to 15.0 is asked for the same accounts: what one is for is a field of its own there. */
+    private const UP_TO_15 = [
+        'asset_receivable' => ['account_id.internal_type', '=', 'receivable'],
+        'liability_payable' => ['account_id.internal_type', '=', 'payable'],
+    ];
+
     /**
      * Every measure, fully declared.
      *
@@ -266,6 +272,21 @@ final class FinancialMeasure
                 'metrics' => ['inventory_value', 'inventory_turnover'],
             ],
         ];
+    }
+
+    /**
+     * The filter of a measure in the words of the Odoo it is asked of.
+     *
+     * @param  array{source_domain: list<mixed>}  $measure
+     * @param  bool  $namesKinds  whether an account of this Odoo says its kind in the present words
+     * @return list<mixed>
+     */
+    public static function domain(array $measure, bool $namesKinds): array
+    {
+        return $namesKinds ? $measure['source_domain'] : array_map(
+            static fn (mixed $leaf): mixed => is_array($leaf) && $leaf[0] === 'account_id.account_type' ? self::UP_TO_15[$leaf[2]] : $leaf,
+            $measure['source_domain'],
+        );
     }
 
     /**

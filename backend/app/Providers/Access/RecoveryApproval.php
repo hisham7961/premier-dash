@@ -63,6 +63,21 @@ final class RecoveryApproval implements SecondPerson
         return $problems;
     }
 
+    public function whoAgreed(AccountRecovery $recovery): ?User
+    {
+        $decided = $recovery->approval_id === null ? null : $this->here(
+            static fn () => Approval::query()->whereKey($recovery->approval_id)
+                ->where('status', Approval::APPROVED)->value('decided_by'),
+        );
+
+        return $decided === null ? null : User::query()->find($decided);
+    }
+
+    public function permissionsThatDecide(): array
+    {
+        return ApprovalOperation::permissionsOfASecondPerson();
+    }
+
     public function drop(AccountRecovery $recovery, ?User $by): void
     {
         $this->here(fn (): array => $this->gate->supersede((int) $recovery->approval_id, $by, (string) $recovery->state));

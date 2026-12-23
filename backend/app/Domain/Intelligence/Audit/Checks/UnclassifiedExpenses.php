@@ -13,6 +13,7 @@ use App\Domain\Intelligence\Audit\Fact;
 use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
+use App\Models\AccountingEntryLine;
 
 /**
  * Money spent on accounts nobody has said the kind of.
@@ -74,10 +75,14 @@ final class UnclassifiedExpenses extends CompanyCheck
             );
         }
 
-        $lines = $books->during($books->table('accounting_entry_lines', 'l'), 'l.date')
-            ->where('l.move_state', 'posted')
-            ->where('l.internal_group', 'expense')
-            ->whereNotIn('l.account_type', array_merge(...array_values(ExpenseCategory::discoverable())));
+        // An account whose kind Odoo does not say needs a category all the more.
+        $lines = AccountingEntryLine::whereKindIsNot(
+            $books->during($books->table('accounting_entry_lines', 'l'), 'l.date')
+                ->where('l.move_state', 'posted')
+                ->where('l.internal_group', 'expense'),
+            array_merge(...array_values(ExpenseCategory::discoverable())),
+            'l.account_type',
+        );
 
         $examined = (clone $lines)->distinct()->count('l.account_odoo_id');
 

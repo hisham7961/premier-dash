@@ -65,10 +65,12 @@ final readonly class CrossBorderReview
     /**
      * What is withheld from one payment under an agreement. One answer stands for each agreement,
      * about the payment that was asked about last.
+     *
+     * @param  string|null  $costs  what a payment this business receives cost it to earn
      */
-    public function ofPayment(LegalEntity $entity, IntercompanyArrangement $arrangement, string $gross, CarbonImmutable $on, ?User $by): CrossBorderDetermination
+    public function ofPayment(LegalEntity $entity, IntercompanyArrangement $arrangement, string $gross, CarbonImmutable $on, ?User $by, ?string $costs = null): CrossBorderDetermination
     {
-        $payment = Payment::under($arrangement, $entity, $gross, $on);
+        $payment = Payment::under($arrangement, $entity, $gross, $on, $costs);
 
         return $this->determinations->keep(
             $entity, [CrossBorderVocabulary::ABOUT_A_PAYMENT, $payment->arrangementId], $this->withholding->put($payment, $entity), $on, $by,
@@ -99,7 +101,7 @@ final readonly class CrossBorderReview
             $arrangement = IntercompanyArrangement::query()->find($row->subject_id);
 
             if ($arrangement instanceof IntercompanyArrangement) {
-                $this->ofPayment($entity, $arrangement, (string) $row->case_put['gross'], CarbonImmutable::parse($row->as_of), null);
+                $this->ofPayment($entity, $arrangement, (string) $row->case_put['gross'], CarbonImmutable::parse($row->as_of), null, $row->case_put['costs'] ?? null);
             }
         }
 

@@ -8,26 +8,40 @@ namespace App\Domain\Support\Pdf;
  * A PDF written out anew with something drawn over each of its pages.
  *
  * Written anew and not added to. Something added to the end of a PDF leaves the file as it was in
- * front of it, and cutting the end off gives the original back. For the same reason what no page
- * leads to does not come along: an earlier state of the document, the files somebody attached inside
- * it, the scripts, and who made it with which program. The pages come as they are, with their links.
+ * front of it, and cutting the end off gives the original back.
  *
- * What is drawn is a PDF of two pages itself. The first is laid along the foot of every page and the
- * second across its middle, each scaled to the page, so one stamp serves a page of any size.
+ * It holds the pages and what they are shown with: their drawing, what the drawing names, the notes,
+ * links and filled in fields that stand on them. Whatever else a file can hold stays behind: a page
+ * that was taken out and is still in the file, small pictures of the pages, bookmarks, the tags for a
+ * screen reader, an earlier state of the document, the files somebody attached inside it, the scripts,
+ * who made it with which program, and what a telephone wrote into a photograph. What lies under
+ * something else in a page's own drawing is part of the drawing, and comes along.
+ *
+ * What is drawn over them is a PDF of two pages itself. The first is laid along the foot of every page
+ * and the second across its middle, each scaled to the page, so one stamp serves a page of any size.
  *
  * A signature that was made over the original's bytes cannot hold for other bytes, so the copy does
  * not carry one that would only read as broken.
  */
 final class StampedPdf
 {
-    /** What a file can hold besides its pages. */
+    /** What of a page is written out as it is said there. Its drawing, its things and its notes are asked for apart. */
+    private const PAGE = ['ArtBox', 'BleedBox', 'CropBox', 'Group', 'MediaBox', 'OutputIntents', 'Rotate', 'Tabs', 'TrimBox', 'UserUnit'];
+
+    /** What anything that is shown can hold beside what is seen of it. */
     private const LEFT_BEHIND = [
-        'AA', 'AF', 'Collection', 'DSS', 'EF', 'EmbeddedFiles', 'JS', 'JavaScript', 'Metadata', 'OpenAction', 'Perms', 'PieceInfo',
-        'RichMediaContent', 'RichMediaSettings', 'SigFlags', 'XFA',
+        '3DD', 'AA', 'AF', 'Alternates', 'EF', 'JS', 'Metadata', 'Movie', 'OPI', 'PieceInfo', 'Ref', 'RichMediaContent', 'RichMediaSettings', 'Sound',
     ];
 
-    /** What a link may not do in a file that goes out under somebody's name. */
-    private const NOT_DONE = ['/GoToE', '/ImportData', '/JavaScript', '/Launch', '/Movie', '/Rendition', '/RichMediaExecute', '/Sound', '/SubmitForm'];
+    /** What a link may do in a file that goes out under somebody's name: go to a place in it, turn a page, open an address. */
+    private const DONE = ['/GoTo', '/Named', '/URI'];
+
+    /** What such a link says. Whatever else it holds would be done after it. */
+    private const OF_A_LINK = ['D', 'IsMap', 'N', 'S', 'URI'];
+
+    /** The smallest stamp there is, for asking whether a paper can carry one. */
+    private const EMPTY_STAMP = "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R 3 0 R] /Count 2 >> endobj\n"
+        ."3 0 obj << /Type /Page /MediaBox [0 0 1 1] >> endobj\ntrailer << /Root 1 0 R >>\n";
 
     /** @var array<int, string> */
     private array $written = [];
@@ -37,7 +51,7 @@ final class StampedPdf
     /** @var array<int, array<int, int>> by the file it comes from: the number it had and the one it has here */
     private array $numbers = [];
 
-    /** @var list<array{0: PdfFile, 1: int, 2: int}> */
+    /** @var list<array{0: WhatPagesShow, 1: int, 2: int}> */
     private array $ahead = [];
 
     private function __construct() {}
@@ -45,12 +59,22 @@ final class StampedPdf
     /** @throws PdfRefused */
     public static function of(string $original, string $stamp): string
     {
-        return (new self)->write(PdfFile::open($original), PdfFile::open($stamp));
+        return (new self)->write(new WhatPagesShow(PdfFile::open($original)), new WhatPagesShow(PdfFile::open($stamp)));
     }
 
-    private function write(PdfFile $file, PdfFile $stamp): string
+    /**
+     * Whether a copy of this one could carry a stamp, asked by making one with nothing on it.
+     *
+     * @throws PdfRefused where it could not
+     */
+    public static function tryOn(string $original): void
     {
-        $drawn = $stamp->pages();
+        self::of($original, self::EMPTY_STAMP);
+    }
+
+    private function write(WhatPagesShow $paper, WhatPagesShow $stamp): string
+    {
+        $drawn = $stamp->file->pages();
 
         if (count($drawn) < 2) {
             throw PdfRefused::damaged();
@@ -60,38 +84,51 @@ final class StampedPdf
         $tree = ++$this->last;
         $begin = $this->add("<< /Length 2 >>\nstream\nq\n\nendstream");
         [$foot, $middle] = [$this->form($stamp, $drawn[0][1]), $this->form($stamp, $drawn[1][1])];
-        $side = self::sides($stamp, $drawn[0][1])[0];
+        $side = self::sides($stamp->file, $drawn[0][1])[0];
         $kids = [];
 
         // Numbered first, so that a link to a later page finds it.
-        foreach ($file->pages() as $i => [$number]) {
+        foreach ($paper->file->pages() as $i => [$number]) {
             $kids[$i] = ++$this->last;
 
             if ($number !== 0) {
-                $this->numbers[spl_object_id($file)][$number] ??= $kids[$i];
+                $this->numbers[spl_object_id($paper)][$number] ??= $kids[$i];
             }
         }
 
-        foreach ($file->pages() as $i => [, $page]) {
-            $this->written[$kids[$i]] = $this->page($file, $page, $tree, $begin, $foot, $middle, $side);
+        foreach ($paper->file->pages() as $i => [, $page]) {
+            $this->written[$kids[$i]] = $this->page($paper, $page, $tree, $begin, $foot, $middle, $side);
         }
 
         $list = implode(' ', array_map(static fn (int $kid): string => $kid.' 0 R', $kids));
         $this->written[$tree] = '<< /Type /Pages /Kids ['.$list.'] /Count '.count($kids).' >>';
-        $this->written[$root] = $this->dictionary($file, ['Type' => '/Catalog', 'Pages' => $tree.' 0 R'] + $file->catalogue()->of);
+        $this->writeWhatIsNamed();
 
-        while (($step = array_pop($this->ahead)) !== null) {
-            [$from, $number, $here] = $step;
-            $this->written[$here] = $this->said($from, $from->object($number));
+        // Asked once the pages are written: a layer that none of them draws on is not in the copy at all.
+        if (array_intersect_key(array_flip($paper->layersSwitchedOff()), $this->numbers[spl_object_id($paper)]) !== []) {
+            throw PdfRefused::hidesALayer();
         }
+
+        $this->written[$root] = $this->dictionary($paper, ['Type' => '/Catalog', 'Pages' => $tree.' 0 R'] + $paper->ofTheDocument());
+        $this->writeWhatIsNamed();
 
         return $this->bound($root);
     }
 
-    private function page(PdfFile $file, PdfDict $page, int $tree, int $begin, int $foot, int $middle, float $side): string
+    /** Everything that what is written so far leads to. */
+    private function writeWhatIsNamed(): void
     {
-        [$x, $y, $right, $top] = self::box($file, $page);
-        $turned = ((((int) $file->resolve($page->of['Rotate'] ?? '0')) % 360) + 360) % 360;
+        while (($step = array_pop($this->ahead)) !== null) {
+            [$from, $number, $here] = $step;
+            $value = $from->file->object($number);
+            $this->written[$here] = $value instanceof PdfStream ? $this->stream($from, $number, $value) : $this->said($from, $value);
+        }
+    }
+
+    private function page(WhatPagesShow $paper, PdfDict $page, int $tree, int $begin, int $foot, int $middle, float $side): string
+    {
+        [$x, $y, $right, $top] = self::box($paper->file, $page);
+        $turned = (($paper->file->whole($page->of['Rotate'] ?? null) % 360) + 360) % 360;
         $tall = in_array($turned, [90, 270], true);
         [$wide, $high] = $tall ? [$top - $y, $right - $x] : [$right - $x, $top - $y];
 
@@ -105,10 +142,8 @@ final class StampedPdf
         $along = $wide / $side;
         $across = min($wide, $high) / $side;
 
-        $resources = $file->resolve($page->of['Resources'] ?? null);
-        $resources = $resources instanceof PdfDict ? $resources->of : [];
-        $forms = $file->resolve($resources['XObject'] ?? null);
-        $forms = $forms instanceof PdfDict ? $forms->of : [];
+        $things = $paper->usedOn($page)->of;
+        $forms = ($things['XObject'] ?? new PdfDict([]))->of;
         $name = 'PdStamp';
 
         while (isset($forms[$name.'A']) || isset($forms[$name.'B'])) {
@@ -120,25 +155,27 @@ final class StampedPdf
             .'q '.self::matrix($upright, $along, 0, 0).' cm /'.$name."B Do Q\n";
         $close = $this->add('<< /Length '.strlen($end)." >>\nstream\n".$end."\nendstream");
         $contents = $page->of['Contents'] ?? null;
-        $contents = is_array($list = $file->resolve($contents)) ? $list : ($contents === null ? [] : [$contents]);
+        $contents = is_array($list = $paper->file->resolve($contents)) ? $list : ($contents === null ? [] : [$contents]);
+        $notes = $paper->notesOn($page);
 
-        return $this->dictionary($file, [
+        return $this->dictionary($paper, [
             'Type' => '/Page',
             'Parent' => $tree.' 0 R',
             'Contents' => [$begin.' 0 R', ...$contents, $close.' 0 R'],
-            'Resources' => new PdfDict(['XObject' => new PdfDict([$name.'A' => $middle.' 0 R', $name.'B' => $foot.' 0 R'] + $forms)] + $resources),
-        ] + $page->of + ['MediaBox' => ['0', '0', '612', '792']]);
+            'Resources' => new PdfDict(['XObject' => new PdfDict([$name.'A' => $middle.' 0 R', $name.'B' => $foot.' 0 R'] + $forms)] + $things),
+            ...$notes === [] ? [] : ['Annots' => $notes],
+        ] + array_intersect_key($page->of, array_flip(self::PAGE)) + ['MediaBox' => ['0', '0', '612', '792']]);
     }
 
     /** One page of the stamp as a drawing that other pages can put down. */
-    private function form(PdfFile $stamp, PdfDict $page): int
+    private function form(WhatPagesShow $stamp, PdfDict $page): int
     {
-        $contents = $stamp->resolve($page->of['Contents'] ?? null);
+        $contents = $stamp->file->resolve($page->of['Contents'] ?? null);
         $drawing = '';
 
         foreach (is_array($contents) ? $contents : [$contents] as $part) {
-            $part = $stamp->resolve($part);
-            $drawing .= $part instanceof PdfStream ? $stamp->opened($part)."\n" : '';
+            $part = $stamp->file->resolve($part);
+            $drawing .= $part instanceof PdfStream ? $stamp->file->opened($part)."\n" : '';
         }
 
         $packed = (string) gzcompress($drawing);
@@ -162,48 +199,100 @@ final class StampedPdf
     }
 
     /** A value as it is written, with every number it names turned into the one it has here. */
-    private function said(PdfFile $from, mixed $value): string
+    private function said(WhatPagesShow $from, mixed $value): string
     {
         return match (true) {
-            $value instanceof PdfRef => $this->numberOf($from, $value->number).' 0 R',
-            $value instanceof PdfStream => $this->dictionary($from, ['Length' => (string) strlen($value->raw)] + $value->dict->of)."\nstream\n".$value->raw."\nendstream",
+            $value instanceof PdfRef => $this->numbered($from, $value->number),
             $value instanceof PdfDict => $this->dictionary($from, $value->of),
             is_array($value) => '['.implode(' ', array_map(fn (mixed $one): string => $this->said($from, $one), $value)).']',
             default => $value === null || $value === '' ? 'null' : (string) $value,
         };
     }
 
-    /** @param  array<string, mixed>  $of */
-    private function dictionary(PdfFile $from, array $of): string
+    private function stream(WhatPagesShow $from, int $number, PdfStream $stream): string
     {
-        $does = $from->resolve($of['S'] ?? null);
+        [$of, $bytes] = [$stream->dict->of, $stream->raw];
+        $packing = $from->file->packing($stream);
+        $last = count($packing) - 1;
+        $picture = $packing[$last] ?? null;
 
-        // A part of the document's own outline is named by the same letter, and always says whose part it is.
-        if ((is_string($does) && in_array(PdfFile::name($does), self::NOT_DONE, true) && ! isset($of['P'])) || isset($of['ByteRange'])) {
+        if (in_array($picture, ['/DCTDecode', '/JPXDecode'], true)) {
+            $bytes = $from->file->opened($stream, $picture);
+            $bytes = $picture === '/DCTDecode' ? BarePicture::jpeg($bytes) : BarePicture::jpeg2000($bytes);
+            $of = array_filter(['Filter' => $picture, 'DecodeParms' => $from->file->packedWith($stream, $last)]) + array_diff_key($of, ['DecodeParms' => true]);
+        }
+
+        if (isset($of['Resources'])) {
+            $of['Resources'] = $from->usedIn($number, $stream);
+        }
+
+        return $this->dictionary($from, ['Length' => (string) strlen($bytes)] + $of)."\nstream\n".$bytes."\nendstream";
+    }
+
+    /** @param  array<string, mixed>  $of */
+    private function dictionary(WhatPagesShow $from, array $of): string
+    {
+        // A signature, which cannot hold for other bytes than those it was made over.
+        if (isset($of['ByteRange'])) {
             return 'null';
+        }
+
+        $isALink = $this->isDone($from, $of);
+        $of = array_diff_key($isALink ? array_intersect_key($of, array_flip(self::OF_A_LINK)) : $of, array_flip(self::LEFT_BEHIND));
+
+        $does = $from->file->resolve($of['A'] ?? null);
+
+        if ($does instanceof PdfDict && ! $this->isDone($from, $does->of)) {
+            unset($of['A']);
+        }
+
+        if (! $this->isReached($from, $of[$to = $isALink ? 'D' : 'Dest'] ?? null)) {
+            unset($of[$to]);
+        }
+
+        if (isset($of['Kids'])) {
+            $of['Kids'] = $from->fields($of['Kids']);
         }
 
         $said = '<<';
 
         foreach ($of as $name => $value) {
-            if (! in_array($name, self::LEFT_BEHIND, true)) {
-                $said .= ' /'.preg_replace_callback('~[^!"$&\'*+,\-.0-9:;=?@A-Z\\\\^_`a-z|\~]~', static fn (array $odd): string => sprintf('#%02X', ord($odd[0])), (string) $name).' '.$this->said($from, $value);
-            }
+            $said .= ' /'.preg_replace_callback('~[^!"$&\'*+,\-.0-9:;=?@A-Z\\\\^_`a-z|\~]~', static fn (array $odd): string => sprintf('#%02X', ord($odd[0])), (string) $name).' '.$this->said($from, $value);
         }
 
         return $said.' >>';
     }
 
-    private function numberOf(PdfFile $from, int $number): int
+    /** @param  array<string, mixed>  $of */
+    private function isDone(WhatPagesShow $from, array $of): bool
+    {
+        $does = $from->file->resolve($of['S'] ?? null);
+
+        return is_string($does) && in_array(PdfFile::name($does), self::DONE, true);
+    }
+
+    /** Whether the place a link leads to is on a page that is there. One it only names is looked for by the reader. */
+    private function isReached(WhatPagesShow $from, mixed $place): bool
+    {
+        $place = $from->file->resolve($place);
+
+        return ! is_array($place) || ! ($place[0] ?? null) instanceof PdfRef || $from->place($place) !== null;
+    }
+
+    private function numbered(WhatPagesShow $from, int $number): string
     {
         $file = spl_object_id($from);
 
         if (! isset($this->numbers[$file][$number])) {
+            if (! $from->has($number)) {
+                return 'null';
+            }
+
             $this->numbers[$file][$number] = ++$this->last;
             $this->ahead[] = [$from, $number, $this->last];
         }
 
-        return $this->numbers[$file][$number];
+        return $this->numbers[$file][$number].' 0 R';
     }
 
     private function bound(int $root): string

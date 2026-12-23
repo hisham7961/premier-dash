@@ -19,5 +19,7 @@ final readonly class Rate
         public array $missing = [],
         public ?string $missingOn = null,
         public int $days = 1,
+        /** The day it was given on, and for an average the earliest of those it was made of. */
+        public ?string $givenOn = null,
     ) {}
 }

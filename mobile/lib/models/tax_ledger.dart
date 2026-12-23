@@ -111,7 +111,8 @@ class RegisterEntry {
   Json? get approval => mapOrNull(row['approval']);
 
   /// Somebody named the paper that shows it.
-  bool get hasPaper => row['evidence_kind'] != null || row['evidence_is_referenced'] == true;
+  bool get hasPaper =>
+      row['paper'] != null || row['evidence_kind'] != null || row['evidence_is_referenced'] == true;
 
   EntryStanding get standing => row['is_carried'] == true
       ? EntryStanding.carried

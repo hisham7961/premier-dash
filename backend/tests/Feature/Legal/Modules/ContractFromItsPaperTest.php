@@ -6,6 +6,8 @@ namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Domain\Legal\Modules\Due\DueNotice;
 use App\Domain\Legal\Modules\Due\DueNotices;
@@ -160,6 +162,41 @@ final class ContractFromItsPaperTest extends TestCase
         $this->actingAs($stranger)->postJson("{$theirs}/compliance-records/{$entry}/readings", ['about' => 'ends_on', 'reading' => $read['ends_on']['reading'], 'outcome' => 'taken'])->assertNotFound();
         $this->actingAs($stranger)->getJson("{$theirs}/documents/{$paper}/contract-entry")->assertNotFound();
         $this->compare($entry, $read['ends_on'], 'taken', by: $stranger)->assertNotFound();
+    }
+
+    #[Test]
+    public function an_end_is_read_in_the_words_contracts_use_for_it_and_a_year_of_accounts_ends_no_contract(): void
+    {
+        $end = static function (string $sentence): ?string {
+            foreach (app(ValueReader::class)->read(new DocumentText('extracted', hash('sha256', $sentence), $sentence, paged: true), 'contract') as $one) {
+                if (($one->value['kind'] ?? null) === 'expires') {
+                    return $one->value['date'];
+                }
+            }
+
+            return null;
+        };
+
+        foreach ([
+            'This Agreement ends on 31 March 2029 unless it is renewed.',
+            'The term begins on 1 April 2027 and ends on 31 March 2029.',
+            'This Agreement shall remain in full force and effect until 31 March 2029.',
+            'تنتهي هذه الاتفاقية في ٣١ مارس ٢٠٢٩ ما لم تُجدَّد.',
+            'مدة العقد سنتان تبدأ من 1 أبريل 2027 وتنتهي في 31 مارس 2029.',
+            'هذا العقد ساري المفعول حتى 31/03/2029.',
+            'The financial year ends on 31 December. This contract expires on 31 March 2029.',
+        ] as $sentence) {
+            $this->assertSame('2029-03-31', $end($sentence), $sentence);
+        }
+
+        foreach ([
+            'The financial year of the Distributor begins on 1 January 2027 and ends on 31 December 2027.',
+            'The trial period expires on 30 June 2027.',
+            'تبدأ السنة المالية في 1 يناير 2027 وتنتهي في 31 ديسمبر 2027.',
+            'تنتهي الفترة التجريبية في 30 يونيو 2027.',
+        ] as $sentence) {
+            $this->assertNull($end($sentence), $sentence);
+        }
     }
 
     /** @return list<string> what told of a last day: the paper's own date, or the entry of a register */

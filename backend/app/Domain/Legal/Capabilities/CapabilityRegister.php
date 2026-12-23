@@ -214,7 +214,7 @@ final class CapabilityRegister
                 ],
                 ofAnEntity: [
                     'tax-book-entries', 'tax-credits', 'tax-lateness', 'tax-liability-events', 'tax-loss-schedule', 'tax-payments', 'tax-period-results',
-                    'tax-provisions', 'tax-refund-claims', 'tax-registers', 'tax-settlements',
+                    'tax-provisions', 'tax-refund-claims', 'tax-registers', 'tax-settlements', 'tax-withheld-abroad',
                 ],
                 betterWith: [Prerequisite::BOOKS, Prerequisite::APPROVED_RULES, Prerequisite::AUTHORITY_PAPERS],
                 keepsRecords: true,

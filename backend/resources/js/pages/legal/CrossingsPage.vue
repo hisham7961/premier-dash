@@ -130,9 +130,9 @@ const notes = computed(() => [
         </FilterBar>
 
         <div class="framed">
-          <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.crossBorder.supply.none')" :row-to="(row) => `/legal/cross-border/documents/${row.id}`">
+          <DataTable :columns="columns" :rows="rows" :empty-text="t('legal.crossBorder.supply.none')" :row-to="(row) => ({ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } })">
             <template #cell-document="{ row }">
-              <router-link :to="`/legal/cross-border/documents/${row.id}`" class="record" @click.stop><bdi>{{ row.document.name }}</bdi></router-link>
+              <router-link :to="{ path: `/legal/cross-border/documents/${row.id}`, query: { entity: entityId } }" class="record" @click.stop><bdi>{{ row.document.name }}</bdi></router-link>
               <span class="under">{{ t(`legal.crossBorder.supply.type.${row.document.type}`) }}</span>
             </template>
             <template #cell-date="{ row }">{{ formatDate(row.document.date, locale) }}</template>

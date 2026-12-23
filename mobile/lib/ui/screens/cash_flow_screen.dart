@@ -108,7 +108,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('cashFlow.title')),
+        title: ScreenTitle(strings('cashFlow.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: AsyncView<_Answer>(

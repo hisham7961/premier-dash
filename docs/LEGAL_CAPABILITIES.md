@@ -116,7 +116,7 @@ One real server has been read, by the owner’s own installation: Odoo 19.0, Ent
 
 | Protocol | In Odoo since | Tried end to end | Offered and not tried |
 |---|---|---|---|
-| JSON-2 | 19.0 | 19.0 | 20.0, 20.1 |
+| JSON-2 | 18.4 | 19.0 | 20.0, 20.1 |
 | JSON-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
 | XML-RPC | 8.0 | none: its requests and replies were tried with invented answers | 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 20.1 |
 

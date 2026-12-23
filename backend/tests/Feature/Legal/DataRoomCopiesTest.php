@@ -40,6 +40,18 @@ final class DataRoomCopiesTest extends TestCase
         Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ADVISORS, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
     ];
 
+    /** A small photograph, red on the left and blue on the right, with where, when and by whom it was taken written into it. */
+    private const PHOTOGRAPH = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QDCRXhpZgAATU0AKgAAAAgAAwESAAMAAAABAAEAAAE7AAIAAAAJAAAAMoglAAQAAAABAAAAPAAAAABULiBTbGF0ZQAAAAUAAQACAAAAAk4AAAAAAgAFAAAAAw'
+        .'AAAH4AAwACAAAAAkUAAAAABAAFAAAAAwAAAJYAHQACAAAACwAAAK4AAAAAAAAAAQAAAAEAAAACAAAAAQAAAAMAAAABAAAABAAAAAEAAAAFAAAAAQAAAAYAAAABMjAwMTowMjowMwAA//4AFkEgcmVt'
+        .'YXJrIG9mIFQuIFNsYXRl/9sAQwANCQoLCggNCwoLDg4NDxMgFRMSEhMnHB4XIC4pMTAuKS0sMzpKPjM2RjcsLUBXQUZMTlJTUjI+WmFaUGBKUVJP/9sAQwEODg4TERMmFRUmTzUtNU9PT09PT09PT0'
+        .'9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P/8AAEQgAEAAgAwEiAAIRAQMRAf/EABUAAQEAAAAAAAAAAAAAAAAAAAAF/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABYBAQEB'
+        .'AAAAAAAAAAAAAAAAAAYFB//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AIQCcYpYDQgZ/9k=';
+
+    /** The same as a drawing program keeps it. */
+    private const DRAWING = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAQAQMAAABNzu8aAAAAD3RFWHRBdXRob3IAVC4gU2xhdGWyWbHuAAAABlBMVEXIHh4eHshgjNd+AAAAumVYSWZNTQAqAAAACAADARIAAwAAAAEAAQAAATsAAg'
+        .'AAAAkAAAAyiCUABAAAAAEAAAA8AAAAAFQuIFNsYXRlAAAABQABAAIAAAACTgAAAAACAAUAAAADAAAAfgADAAIAAAACRQAAAAAEAAUAAAADAAAAlgAdAAIAAAALAAAArgAAAAAAAAABAAAAAQAAAAIA'
+        .'AAABAAAAAwAAAAEAAAAEAAAAAQAAAAUAAAABAAAABgAAAAEyMDAxOjAyOjAzAAATvgn2AAAAE0lEQVR4nGNkYPjPwMTAwEAlAgBSAwEfBzdkBwAAAABJRU5ErkJggg==';
+
     private User $manager;
 
     private LegalDocument $agreement;
@@ -110,6 +122,80 @@ final class DataRoomCopiesTest extends TestCase
         }
 
         self::assertStringContainsString('to somebody', $pages[0]);
+    }
+
+    // ── What a file holds beside what is seen ─────────────────────────────────────────
+
+    /** Where a picture was taken, when and by whom is not on the page, so nobody is sent it. */
+    #[Test]
+    #[DataProvider('pictures')]
+    public function a_picture_goes_out_with_what_is_seen_on_it_and_nothing_else(string $bytes, string $name, bool $isTurned): void
+    {
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        self::assertStringContainsString('T. Slate', $bytes);
+        [, $kept, , $secret] = $this->roomBehindALink($this->filed($bytes, $name, ['title' => 'A picture']));
+        $copy = $this->served($this->guest($secret, 'GET', '/documents/'.$kept->id));
+
+        foreach (['T. Slate', 'Exif', '2001:02:03'] as $beside) {
+            self::assertStringNotContainsString($beside, self::unpacked($copy));
+        }
+
+        // It is still the picture, and stands the way it was taken.
+        [$red, $blue] = $this->halvesIn($copy);
+        self::assertSame([$isTurned, ! $isTurned], [$blue[1] > $red[1] + 2, $blue[0] > $red[0] + 2]);
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: bool}> */
+    public static function pictures(): array
+    {
+        $photograph = (string) base64_decode(self::PHOTOGRAPH, true);
+
+        return [
+            'a photograph' => [$photograph, 'photo.jpg', false],
+            // The telephone was held upright: it wrote that down, and left the picture lying.
+            'one taken upright' => [substr_replace($photograph, "\6", 49, 1), 'upright.jpg', true],
+            'a drawing' => [(string) base64_decode(self::DRAWING, true), 'drawing.png', false],
+        ];
+    }
+
+    /** Whoever puts a paper in a room is told at once why it cannot go out, and how it could. */
+    #[Test]
+    #[DataProvider('whatCannotGoOut')]
+    public function what_cannot_go_out_as_it_is_seen_is_not_put_in_a_room_and_not_given_from_one(string $bytes, string $name, string $why): void
+    {
+        $paper = $this->filed($bytes, $name, ['title' => 'A paper']);
+        $room = [
+            'name' => 'Papers for a loan', 'recipient' => 'Cobble Bank', 'purpose' => 'To consider a loan',
+            'from' => now('Asia/Kuwait')->toDateString(), 'until' => now('Asia/Kuwait')->addDays(20)->toDateString(),
+            'documents' => [['document_id' => (int) $paper->id, 'allows' => LegalDataRoomDocument::VIEW]],
+        ];
+        $this->callAs($this->manager, 'POST', $this->entity('/data-rooms'), $room)->assertUnprocessable()
+            ->assertJsonPath('problems', [$why])
+            ->assertJsonPath('details.0.en', __('legal_data_rooms.problems.'.$why, locale: 'en'))
+            ->assertJsonPath('details.0.ar', __('legal_data_rooms.problems.'.$why, locale: 'ar'));
+        self::assertNotSame('legal_data_rooms.problems.'.$why, __('legal_data_rooms.problems.'.$why, locale: 'ar'));
+
+        [, $kept, , $secret] = $this->roomBehindALink($paper);
+        $this->guest($secret, 'GET', '/documents/'.$kept->id)->assertForbidden()->assertJsonPath('error', 'not_available');
+        self::assertSame($why, AuditLog::query()->where('action', RoomGuests::REFUSED)->sole()->context['why']);
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string}> */
+    public static function whatCannotGoOut(): array
+    {
+        $part = static fn (string $name, string $says): string => pack('N', strlen($says)).$name.$says.pack('N', crc32($name.$says));
+        // A few bytes that say they are a picture of 8,001 by 8,000 dots.
+        $large = "\x89PNG\r\n\x1A\n".$part('IHDR', pack('NN', 8001, 8000)."\1\0\0\0\0").$part('IDAT', (string) gzcompress("\0")).$part('IEND', '');
+        $layered = "%PDF-1.5\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /OFF [5 0 R] >> >> >>\nendobj\n"
+            ."2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Properties << /Remarks 5 0 R >> >> >>\nendobj\n"
+            ."4 0 obj\n<< /Length 23 >>\nstream\n/OC /Remarks BDC EMC q Q\nendstream\nendobj\n5 0 obj\n<< /Type /OCG /Name (Remarks) >>\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
+
+        return [
+            'a picture that takes more to draw than there is room for' => [$large, 'large.png', 'paper_too_large'],
+            'a PDF with a layer that is switched off' => [$layered, 'layered.pdf', 'paper_hides_a_layer'],
+            'a PDF whose drawing cannot be read' => [str_replace('/Length 23', '/Length 23 /Filter /Unheard', $layered), 'unread.pdf', 'paper_damaged'],
+        ];
     }
 
     // ── A copy that is met again ──────────────────────────────────────────────────────
@@ -381,6 +467,27 @@ final class DataRoomCopiesTest extends TestCase
         unlink($path);
 
         return array_values(array_filter(array_map(static fn (string $page): string => trim((string) preg_replace('/\s+/u', ' ', $page)), explode("\f", $text))));
+    }
+
+    /** Where the red and the blue half of a picture lie on the first page, in dots from its left and its top. @return list<array{0: float, 1: float}> */
+    private function halvesIn(string $pdf): array
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'room');
+        file_put_contents($path, $pdf);
+        $seen = (string) shell_exec('pdftoppm -r 72 -f 1 -l 1 '.escapeshellarg($path).' 2>/dev/null');
+        unlink($path);
+        self::assertSame(1, preg_match('~\AP6\s(\d+)\s(\d+)\s\d+\s~', $seen, $head));
+        $found = [[], []];
+
+        foreach (str_split(substr($seen, strlen($head[0])), 3) as $i => $dot) {
+            [$red, , $blue] = array_map(ord(...), str_split($dot));
+
+            if (abs($red - $blue) > 100) {
+                $found[$red > $blue ? 0 : 1][] = [$i % (int) $head[1], intdiv($i, (int) $head[1])];
+            }
+        }
+
+        return array_map(static fn (array $dots): array => [array_sum(array_column($dots, 0)) / max(1, count($dots)), array_sum(array_column($dots, 1)) / max(1, count($dots))], $found);
     }
 
     /** The bytes of a file with whatever is packed in it opened as well. */

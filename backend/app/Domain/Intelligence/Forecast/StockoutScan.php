@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Forecast;
 
+use App\Domain\Support\Figures;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use JsonSerializable;
@@ -148,7 +149,7 @@ final class StockoutScan implements JsonSerializable
                 .'is a floor there and a method fitted through it projects the shortage forward. '
                 .$how,
             'basis_ar' => 'لم يكن لدى هذا الصنف أي مخزون على الرف في '.$days.' يوماً عبر '
-                .$count.' فترة من هذا التاريخ. وما تسجّله تلك الفترات هو ما أمكن بيعه، وهو على '
+                .Figures::periods($count).' من هذا التاريخ. وما تسجّله تلك الفترات هو ما أمكن بيعه، وهو على '
                 .'الأكثر ما كان مطلوباً، فالتاريخ هناك حدٌّ أدنى، والطريقة المركَّبة عبره تُسقط '
                 .'النقص إلى الأمام. '.$howAr,
         ];

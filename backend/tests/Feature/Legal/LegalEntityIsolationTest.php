@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Agents\ExecutiveRoles;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Audit\AuditPeriod;
@@ -34,6 +35,7 @@ use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
@@ -237,6 +239,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\EngagesAnAdviser;
@@ -1284,7 +1287,6 @@ final class LegalEntityIsolationTest extends TestCase
 
                 $said = function (int $with) use ($reader, $record, $route, $name): string {
                     [$answer] = array_values($this->everyAnswer($reader, $record, "?from=2026-01-01&to=2026-06-30&tax=vat&{$name}={$with}", $route->uri()));
-                    self::assertLessThan(500, $answer[0], "{$route->uri()} breaks when it is narrowed by {$name}");
 
                     return str_replace((string) $with, 'the number asked for', json_encode($answer, JSON_THROW_ON_ERROR));
                 };
@@ -1341,6 +1343,59 @@ final class LegalEntityIsolationTest extends TestCase
 
             $lines = $reader->getJson("{$list}?entities={$chosen}&from=2026-01-01&to=2026-12-31")->assertOk()->json('data');
             self::assertSame([$chosen], array_values(array_unique(array_column($lines, 'legal_entity_id'))), $list);
+        }
+    }
+
+    /**
+     * A legal form chooses which companies such a list is of. That somebody else's company has it is
+     * told no differently from a form no company has.
+     */
+    #[Test]
+    public function a_legal_form_keeps_a_list_to_the_companies_that_have_it(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$partnership, $limited] = array_keys($mine);
+
+        foreach ([$partnership => 'General Partnership', $limited => 'Limited Liability', $theirs->id => 'Holding'] as $entity => $form) {
+            LegalEntity::query()->withoutLegalEntityScope()->whereKey($entity)->update(['entity_form' => $form]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+
+        foreach (self::listsOverSeveral() as $list) {
+            $of = static fn (string $form): array => $reader->getJson("{$list}?companies=all&entities=all&legal_form={$form}&from=2026-01-01&to=2026-12-31")->assertOk()->json();
+            $answer = $of('limited%20LIABILITY');
+
+            self::assertSame([$limited], array_column($answer['meta']['companies'], 'legal_entity_id'), $list);
+            self::assertSame([$limited], array_values(array_unique(array_column($answer['data'], 'legal_entity_id'))), $list);
+            self::assertSame([[], []], [$of('Holding')['data'], $of('Holding')['meta']['companies']], $list);
+            self::assertSame($of('Trust'), $of('Holding'), $list);
+        }
+    }
+
+    /** A register over several companies is narrowed by its own closed lists, and by nothing it does not declare as one. */
+    #[Test]
+    public function a_register_over_several_companies_is_narrowed_by_its_own_closed_lists(): void
+    {
+        [$mine, $theirs, $books] = $this->threeCompaniesOfWhichTwoAreHeld();
+        [$both, $english] = array_keys($mine);
+
+        foreach ([[$both, 'ar'], [$both, 'en'], [$english, 'en'], [(int) $theirs->id, 'ar']] as [$entity, $language]) {
+            ComplianceRecord::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity, 'module_key' => 'e_commerce', 'kind' => 'published_policy',
+                'label' => 'A policy in '.$language, 'data' => ['policy_type' => 'privacy', 'locale' => $language],
+            ]);
+        }
+
+        $reader = $this->actingAs($this->userWithEverything($books));
+        $ask = static fn (string $by): TestResponse => $reader->getJson('/api/v1/legal/compliance-records?companies=all&entities=all&kind=published_policy&'.$by);
+
+        self::assertSame([$both], array_column($ask('filter[locale]=ar')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertEqualsCanonicalizing([$both, $english], array_column($ask('filter[locale]=en&filter[policy_type]=privacy')->assertOk()->json('data'), 'legal_entity_id'));
+        self::assertSame([], $ask('filter[locale]=en&filter[policy_type]=terms')->assertOk()->json('data'));
+
+        foreach (['filter[locale]=fr', 'filter[approved_by]=Somebody', 'filter[of]=ar'] as $no) {
+            $ask($no)->assertUnprocessable();
         }
     }
 
@@ -1584,7 +1639,7 @@ final class LegalEntityIsolationTest extends TestCase
 
         $answers = [];
         // What belongs to nobody still has to be there: a page about a country can count what is on file in it.
-        $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')];
+        $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')] + self::words();
 
         foreach (Route::getRoutes() as $route) {
             if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/') || ($of !== null && $of !== $route->uri())) {
@@ -1593,6 +1648,8 @@ final class LegalEntityIsolationTest extends TestCase
 
             $address = self::address($route, ($private[$route->uri()] ?? []) + $public).$asked;
             $answer = $this->actingAs($reader)->getJson($address);
+            // Two pages that broke are the same whatever either of them would have told.
+            self::assertLessThan(500, $answer->status(), $address.' breaks, so nothing can be learned from it');
             $said = str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null;
 
             if (is_array($said['data'] ?? null)) {
@@ -1806,7 +1863,8 @@ final class LegalEntityIsolationTest extends TestCase
                 'span' => 'recent', 'covers_from' => '2026-01-01', 'covers_to' => '2026-01-31', 'starts_at' => 'usual_window', 'opened_at' => now(),
             ]),
             BooksAuditFinding::class => DB::table('books_audit_findings')->insertGetId($books + [
-                'books_audit_method_id' => $method, 'check_key' => 'fixture', 'fingerprint' => $digest, 'kind' => 'fixture', 'reference' => 'Fixture', 'starts_on' => '2026-01-01', 'ends_on' => '2026-01-31',
+                // Of a check there is, or nobody could open it, whosever books it is about.
+                'books_audit_method_id' => $method, 'check_key' => self::words()['check'], 'fingerprint' => $digest, 'kind' => 'fixture', 'reference' => 'Fixture', 'starts_on' => '2026-01-01', 'ends_on' => '2026-01-31',
                 'evidence' => '{}', 'first_seen_at' => now(), 'last_seen_at' => now(),
             ]),
             Product::class => DB::table('products')->insertGetId($books + $mirrored + ['name' => 'Fixture']),
@@ -1846,7 +1904,8 @@ final class LegalEntityIsolationTest extends TestCase
             'working' => DB::table('calculation_artifacts')->insertGetId([
                 'company_id' => $company->id, 'kind' => TaxWorkingRecords::KIND, 'subject' => 'legal_entity:'.$entity->id.':'.CorporateTaxComputation::KIND.':2026-01-01:2026-01-31',
                 'artifact_key' => hash('sha256', 'working:'.$entity->id), 'metric_ids' => '[]', 'scope_fingerprint' => $digest, 'engine_version' => 'fixture', 'rule_pack_versions' => '[]',
-                'payload' => '{}', 'payload_digest' => $digest, 'record_references' => '[]', 'created_at' => now(),
+                'payload' => json_encode((new TaxComputation(CorporateTaxComputation::KIND, '2026-01-01', '2026-01-31', 'KWD'))->kept()),
+                'payload_digest' => $digest, 'record_references' => '[]', 'created_at' => now(),
                 'inputs' => json_encode(['kind' => CorporateTaxComputation::KIND, 'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'from' => '2026-01-01', 'to' => '2026-01-31']),
             ]),
             WhatIfScenarioRun::class => DB::table('what_if_scenario_runs')->insertGetId([
@@ -1992,7 +2051,7 @@ final class LegalEntityIsolationTest extends TestCase
             'because' => '[]', 'open' => '[]', 'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
         ]);
         DB::table('legal_executive_steps')->insert($its + [
-            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => 'internal_auditor', 'agent_key' => 'fixture',
+            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => ExecutiveRoles::INTERNAL_AUDITOR, 'agent_key' => 'fixture',
             'state' => LegalExecutiveStep::DONE, 'engine' => 'quality_center', 'engine_version' => 'fixture', 'basis' => LegalExecutiveStep::MEASURED,
             'permissions' => json_encode([Permissions::LEGAL_VIEW]), 'started_at' => now(), 'finished_at' => now(),
         ]);
@@ -2839,7 +2898,7 @@ final class LegalEntityIsolationTest extends TestCase
         CrossBorderDetermination::query()->withoutGlobalScopes()->firstOrCreate($entity + [
             'question' => 'permanent_establishment', 'subject_type' => 'country', 'subject_id' => $profile->jurisdiction_id,
         ], [
-            'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => [], 'case_put' => [],
+            'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => ['reasons' => []], 'case_put' => ['asked' => []],
             'rule_version_ids' => [], 'as_of' => '2026-01-01', 'engine_version' => '1', 'fingerprint' => str_repeat('0', 64),
             'reviewer_permission' => 'legal.manage_obligations', 'determined_at' => now(),
         ]);
@@ -3329,7 +3388,8 @@ final class LegalEntityIsolationTest extends TestCase
         $document = LegalFilingArtifact::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
             ...$of, 'legal_filing_id' => $filing->id, 'report_export_id' => $file, 'kind' => LegalFilingArtifact::STATEMENT,
             'format' => 'csv', 'language' => 'en', 'calculation_artifact_id' => $lines, 'figures_digest' => str_repeat('d', 64),
-            'content_sha256' => str_repeat('e', 64), 'validation' => ['outcome' => 'complete'], 'made_from' => [],
+            'content_sha256' => str_repeat('e', 64), 'made_from' => [],
+            'validation' => ['outcome' => 'complete', 'validator' => 'fixture', 'validator_version' => '1', 'findings' => []],
         ]);
         LegalFilingSubmission::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
             ...$of, 'legal_filing_id' => $filing->id, 'artifact_id' => $document->id,

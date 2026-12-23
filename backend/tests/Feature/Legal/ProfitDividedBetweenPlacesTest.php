@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -13,25 +12,16 @@ use App\Domain\Legal\Tax\CorporateTaxComputation as Tax;
 use App\Domain\Legal\Tax\PlaceMeasure;
 use App\Domain\Legal\Tax\ProfitDivision;
 use App\Domain\Legal\Tax\RateBasis;
-use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxComputationLine;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\AuditLog;
-use App\Models\Company;
 use App\Models\Jurisdiction;
-use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
-use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxPlaceFigure;
-use App\Models\User;
-use App\Providers\Legal\RuleWorkings;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\KeepsBooks;
-use Tests\Support\RunsATaxLedger;
-use Tests\Support\SupersedesAnApprovedRule;
+use Tests\Support\TaxesOneProfit;
 use Tests\TestCase;
 
 /**
@@ -43,15 +33,7 @@ use Tests\TestCase;
  */
 final class ProfitDividedBetweenPlacesTest extends TestCase
 {
-    use KeepsBooks, RefreshDatabase, RunsATaxLedger, SupersedesAnApprovedRule;
-
-    private const FROM = '2026-01-01';
-
-    private const TO = '2026-11-30';
-
-    private User $owner;
-
-    private Jurisdiction $country;
+    use RefreshDatabase, TaxesOneProfit;
 
     private Jurisdiction $north;
 
@@ -61,28 +43,11 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
     {
         parent::setUp();
 
-        $this->travelTo(CarbonImmutable::parse('2026-12-10 09:00:00', 'Asia/Kuwait'));
-        $this->seedPermissions();
-        [, $this->company] = $this->seedCompanies();
-        $this->owner = $this->userWith([], [], true);
-        $this->contextFor($this->owner);
-
-        $this->country = $this->jurisdiction = $this->place('ZZ', 'country', 'Fixtureland');
+        $this->startWithAProfit();
         $this->north = $this->place('ZZ-N', 'state', 'Northshire', (int) $this->country->id);
         $this->south = $this->place('ZZ-S', 'state', 'Southshire', (int) $this->country->id);
-        $this->entity = $this->anEntityOwning($this->company);
-        LegalEntity::query()->withoutGlobalScopes()->whereKey($this->entity->id)->update([
-            'jurisdiction_id' => $this->north->id, 'country_code' => 'ZZ', 'formation_date' => self::FROM,
-        ]);
-        $this->entity = LegalEntity::query()->withoutGlobalScopes()->findOrFail($this->entity->id);
+        $this->livesIn($this->north);
         $this->officeIn($this->south);
-
-        // Earned 20,000 and spent 8,000.
-        $this->openBook($this->company);
-        $this->booksRead($this->company, '2026-12-09 22:00:00');
-        $this->document($this->company, '2026-03-05', '20000.000');
-        $this->journalEntry($this->company, '2026-04-30', [['5000', '8000', '0'], ['1200', '0', '8000']]);
-        app(LegalEntityContext::class)->resolve($this->owner);
     }
 
     #[Test]
@@ -133,10 +98,7 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
         // The branch abroad lost money, which is no tax there and is not taken from anybody else's.
         self::assertSame(['-250.500', '0.000'], [$this->amount($worked, 'YY:'.Tax::TAXED_HERE), $this->amount($worked, 'YY:'.Tax::DUE)]);
 
-        // What was kept is added up again from itself, and comes to the same.
-        $again = TaxComputation::again(json_decode((string) json_encode($worked->kept()), true));
-        self::assertArrayHasKey('ZZ-S:'.Tax::DUE, $again);
-        self::assertSame([], array_keys(array_filter($again, static fn (array $line): bool => ! $line['agrees'])));
+        self::assertAddsUpAgain($worked);
     }
 
     #[Test]
@@ -324,53 +286,6 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
 
     // ───────────────────────────────────── the invented world ─────────────────────────────────────
 
-    private function worked(): TaxComputation
-    {
-        app(LegalEntityContext::class)->resolve($this->owner);
-
-        return app(RuleWorkings::class)->of(Tax::KIND, Company::query()->findOrFail($this->company->id), self::FROM, self::TO);
-    }
-
-    private function amount(TaxComputation $worked, string $key): ?string
-    {
-        return $worked->line($key)?->amount?->money()?->toResponseString();
-    }
-
-    private function place(string $code, string $level, string $name, ?int $under = null, string $country = 'ZZ'): Jurisdiction
-    {
-        return Jurisdiction::query()->create([
-            'code' => $code, 'level' => $level, 'country_code' => $country, 'parent_id' => $under,
-            'name' => $name, 'name_ar' => $name, 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
-        ]);
-    }
-
-    /**
-     * The rules of one place about its tax on a profit, approved together. A place has one pack for each subject.
-     *
-     * @param  array<string, array{0: string, 1: array<string, mixed>}>  $rules
-     * @return array<string, LegalRuleVersion>
-     */
-    private function rules(Jurisdiction $place, array $rules, string $topic = 'corporate_tax'): array
-    {
-        $last = array_key_last($rules);
-        $made = [];
-
-        foreach ($rules as $name => [$kind, $outcome]) {
-            $made[$name] = $this->approvedRule(
-                $place, $kind, ['tax' => TaxType::CORPORATE_INCOME, ...$outcome], key: 'profit.'.$name,
-                packCode: 'FIX.'.$place->code.'.'.$topic, topic: $topic, publish: $name === $last,
-            );
-        }
-
-        return $made;
-    }
-
-    /** @return array{0: string, 1: array<string, mixed>} */
-    private function taxed(string $rate, ?string $basis = null): array
-    {
-        return [RuleOutcome::RATE, ['rate' => $rate, 'unit' => 'percent', ...($basis === null ? [] : ['basis' => $basis])]];
-    }
-
     /**
      * @param  array<string, mixed>  $more
      * @return array{0: string, 1: array<string, mixed>}
@@ -380,28 +295,11 @@ final class ProfitDividedBetweenPlacesTest extends TestCase
         return [RuleOutcome::PROFIT_DIVISION, ['divided_by' => $way, ...$more]];
     }
 
-    /** @param  array<string, mixed>  $more */
-    private function record(Jurisdiction $place, string $measure, string $here, ?string $everywhere, array $more = [], ?User $by = null): TestResponse
-    {
-        return $this->actingAs($by ?? $this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-place-figures', [
-            'company_id' => $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => $place->id,
-            'measure' => $measure, 'here' => $here, ...($everywhere === null ? [] : ['everywhere' => $everywhere]), 'basis' => 'Written for this test.', ...$more,
-        ]);
-    }
-
     private function adjust(Jurisdiction $place, string $amount): void
     {
         $this->actingAs($this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments', [
             'company_id' => $this->company->id, 'period_from' => self::FROM, 'period_to' => self::TO, 'jurisdiction_id' => $place->id,
             'direction' => 'added_back', 'name' => 'Invented fines', 'rule_key' => 'profit.fines', 'amount' => $amount, 'basis' => 'Written for this test.',
         ])->assertCreated();
-    }
-
-    private function officeIn(Jurisdiction $place): void
-    {
-        LegalEntityEstablishment::query()->withoutGlobalScopes()->create([
-            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $place->id, 'name' => 'Synthetic office '.$place->code,
-            'kind' => 'branch', 'country_code' => $place->country_code, 'opened_on' => self::FROM,
-        ]);
     }
 }

@@ -40,8 +40,9 @@ final readonly class Supply
      * A mirrored document with whatever was recorded about it.
      *
      * @param  array{kind: string|null, id: int|null, provenance: string|null}  $classification  what the products on it were classified as, where they all agree
+     * @param  bool|null  $isToABusiness  whether the other party is a business, or null where the books do not say
      */
-    public static function onAnInvoice(Invoice $invoice, ?CrossBorderFact $fact, array $classification, ?string $home): self
+    public static function onAnInvoice(Invoice $invoice, ?CrossBorderFact $fact, array $classification, ?string $home, ?bool $isToABusiness): self
     {
         $isASale = in_array($invoice->move_type, Invoice::CUSTOMER_TYPES, true);
         $ours = self::country($invoice->company?->country_code);
@@ -53,7 +54,7 @@ final readonly class Supply
         $books = [
             RecordAttribute::SUPPLIER_COUNTRY => $isASale ? $ours : $theirs,
             RecordAttribute::CUSTOMER_COUNTRY => $isASale ? $theirs : $ours,
-            RecordAttribute::CUSTOMER_IS_A_BUSINESS => $isASale ? $invoice->partner?->is_company : true,
+            RecordAttribute::CUSTOMER_IS_A_BUSINESS => $isASale ? $isToABusiness : true,
         ];
 
         foreach (array_filter($books, static fn (mixed $value): bool => $value !== null) as $field => $value) {

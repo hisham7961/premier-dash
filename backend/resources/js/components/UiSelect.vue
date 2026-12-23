@@ -1,4 +1,6 @@
 <script setup>
+import { useFieldLabel } from '../composables/useFieldLabel.js';
+
 defineProps({
     modelValue: { type: [String, Number, null], default: '' },
     options: { type: Array, required: true }, // [{ value, label }]
@@ -7,6 +9,8 @@ defineProps({
     placeholder: { type: String, default: null },
 });
 defineEmits(['update:modelValue']);
+
+const label = useFieldLabel();
 </script>
 
 <template>
@@ -15,6 +19,7 @@ defineEmits(['update:modelValue']);
         class="select"
         :value="modelValue"
         :disabled="disabled"
+        :aria-labelledby="$attrs['aria-label'] ? null : label"
         @change="$emit('update:modelValue', $event.target.value)"
     >
         <option v-if="placeholder" value="">{{ placeholder }}</option>

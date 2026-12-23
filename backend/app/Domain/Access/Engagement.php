@@ -134,6 +134,7 @@ final class Engagement
         'audit_findings',
         'legal_guardrail',
         'legal_approval_pending',
+        'decision_waiting',
         'legal_monitoring',
         'legal_source_unreachable',
         'legal_closing_unfinished',

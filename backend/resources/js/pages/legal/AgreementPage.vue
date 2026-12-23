@@ -31,7 +31,7 @@ import { useAgreementActs } from '../../components/legal/crossBorder/useAgreemen
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { PAID_UNDER, percentText, termFacts } from '../../lib/agreements.js';
+import { PAID_UNDER, agreementName, percentText, termFacts } from '../../lib/agreements.js';
 import { asFigure } from '../../lib/crossBorder.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
@@ -56,7 +56,7 @@ const dialog = useDialog(() => resource.load());
 const { opening } = dialog;
 const acts = useAgreementActs(dialog, entityId);
 
-const title = computed(() => (one.value ? word('titled', { name: asWritten(one.value.title) }) : t('legal.crossBorder.title')));
+const title = computed(() => (one.value ? word('titled', { name: asWritten(agreementName(one.value, t)) }) : t('legal.crossBorder.title')));
 const partyName = (party) => party?.name ?? t('legal.crossBorder.party.withheld');
 
 const facts = computed(() => [

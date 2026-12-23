@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Access;
 
-use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -20,9 +18,6 @@ use Laravel\Sanctum\PersonalAccessToken;
 final class StrongReauthentication
 {
     public const MINUTES = 5;
-
-    /** Longer than a code is accepted for, on either side of its half minute. */
-    private const A_CODE_LIVES_SECONDS = 120;
 
     public static function stamp(PersonalAccessToken $token): CarbonImmutable
     {
@@ -50,18 +45,5 @@ final class StrongReauthentication
             ->whereKey($token->getKey())
             ->where('second_factor_at', '>', CarbonImmutable::now()->subMinutes(self::MINUTES))
             ->update(['second_factor_at' => null]) === 1;
-    }
-
-    /**
-     * Whether this code is met here for the first time.
-     *
-     * A code is accepted for a minute and a half, which is long enough to be read over a shoulder and
-     * typed a second time.
-     */
-    public static function isFirstUseOf(User $user, string $code): bool
-    {
-        $digits = (string) preg_replace('/\D+/', '', $code);
-
-        return Cache::add('strong-code:'.$user->getKey().':'.hash('sha256', $digits), true, self::A_CODE_LIVES_SECONDS);
     }
 }

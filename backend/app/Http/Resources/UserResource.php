@@ -73,6 +73,8 @@ class UserResource extends JsonResource
             ],
             'security' => [
                 'two_factor_enabled' => $this->hasTwoFactorEnabled(),
+                // Somebody who runs out of them unnoticed has nothing left but the telephone.
+                'recovery_codes_left' => $this->hasTwoFactorEnabled() ? count((array) $this->two_factor_recovery_codes) : null,
                 // Whether anybody is obliged to enrol, as distinct from whether this account
                 // has. Shipped false, so a client can present two-factor as the option it now
                 // is instead of as a step the person has not finished.

@@ -338,6 +338,13 @@ String partyName(Strings strings, Object? party) => switch (mapOf(party)['name']
   _ => strings('legal.crossBorder.party.withheld'),
 };
 
+/// What an agreement is called. Whoever typed that often named the other side in it, so somebody who
+/// may not be told who that is reads the kind of agreement in its place.
+String agreementName(Strings strings, Json one) => switch (one['title']) {
+  final String name when name.isNotEmpty => name,
+  _ => strings('legal.crossBorder.agreement.kind.${one['kind']}'),
+};
+
 /// The terms this kind of agreement has, each with its name. What nobody filled in is left out.
 List<({String term, String label, String value, String? note})> termsOf(
   Strings strings,

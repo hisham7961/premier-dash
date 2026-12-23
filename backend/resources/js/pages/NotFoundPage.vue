@@ -9,7 +9,7 @@ const auth = useAuthStore();
 
 <template>
     <div class="nf">
-        <StateBlock state="empty" :title="t('states.notFound')" :body="''" :retryable="false" />
+        <StateBlock page state="empty" :title="t('states.notFound')" :body="''" :retryable="false" />
         <router-link to="/" class="nf__link">{{ t(auth.isFromOutside ? 'legal.portal.title' : 'nav.dashboard') }}</router-link>
     </div>
 </template>

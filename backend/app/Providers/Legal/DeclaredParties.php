@@ -13,6 +13,7 @@ use App\Domain\Legal\CrossBorder\RelatedParties;
 use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
+use App\Models\IntercompanyArrangement;
 use App\Models\LegalEntity;
 use App\Models\RelatedParty;
 use Illuminate\Database\Eloquent\Builder;
@@ -116,6 +117,14 @@ final readonly class DeclaredParties
         $reader = $this->companies->user();
 
         return $reader !== null && $this->register->mayName($party, $reader);
+    }
+
+    /** Whether an agreement may be called by the name somebody gave it, which often names the other side. */
+    public function mayTitle(IntercompanyArrangement $agreement): bool
+    {
+        $reader = $this->companies->user();
+
+        return $reader !== null && $this->register->mayTitle($agreement, $reader);
     }
 
     /** @return array{en: string, ar: string} what stands in a column of names, where two that are withheld are still two */

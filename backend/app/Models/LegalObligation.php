@@ -171,6 +171,12 @@ class LegalObligation extends Model
     /** Which registration its period was read off, where an authority gave that one periods of its own. */
     public const PERIOD_GIVEN = 'period_given';
 
+    /** What left the answer open beside the conditions of the rule, as codes. */
+    public const LEFT_OPEN_BY = 'left_open_by';
+
+    /** And why it is not asked for, whatever those conditions come to. */
+    public const NOT_ASKED = 'not_asked';
+
     protected $guarded = ['id'];
 
     protected function casts(): array

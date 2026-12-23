@@ -639,6 +639,7 @@ class _BrandSheetState extends State<_BrandSheet> {
                 decoration: InputDecoration(
                   labelText: strings('brands.nameAr'),
                   helperText: strings('brands.nameArHelp'),
+                  helperMaxLines: 3,
                 ),
               ),
               const SizedBox(height: 12),
@@ -648,6 +649,7 @@ class _BrandSheetState extends State<_BrandSheet> {
                 decoration: InputDecoration(
                   labelText: strings('brands.sortOrder'),
                   helperText: strings('brands.sortOrderHelp'),
+                  helperMaxLines: 3,
                 ),
                 validator: (value) {
                   final text = (value ?? '').trim();

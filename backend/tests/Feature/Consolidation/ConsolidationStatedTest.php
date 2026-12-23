@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Consolidation;
+
+use App\Domain\Consolidation\Working\Part;
+use App\Models\ConsolidationMatch;
+use App\Models\ConsolidationMember;
+use App\Models\ConsolidationRun;
+use App\Models\ConsolidationRunPart;
+use App\Models\ConsolidationStructure;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\ConsolidatesAGroup;
+use Tests\TestCase;
+
+/**
+ * What a report of a group states of itself: a gross profit only where there is one, the way back from
+ * an amount to the entries it was added up from, and how old a rate is.
+ */
+final class ConsolidationStatedTest extends TestCase
+{
+    use ConsolidatesAGroup;
+    use RefreshDatabase;
+
+    private const BASE = '/api/v1/finance/consolidation';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->openAGroup();
+        $this->tradeForAQuarter();
+    }
+
+    // -------------------------------------------------------------- gross profit
+
+    /** With a cost of nought every dinar sold would read as profit. */
+    #[Test]
+    public function there_is_no_gross_profit_where_no_cost_of_sales_was_entered(): void
+    {
+        $this->approveTheBasis();
+        $alone = $this->report(ConsolidationRun::COMBINED, reach: ConsolidationRun::ONE_COMPANY, ids: [(int) $this->head->id]);
+        $this->assertTotals(['income' => '700', 'gross_profit' => 'none', 'expenses' => '200', 'result' => '500'], $alone);
+
+        $run = $this->report();
+        $this->assertTotals(['income' => '849.2', 'gross_profit' => 'none', 'result' => '617.2'], $run);
+        self::assertSame(['no_cost_basis'], array_column($run->totals['gross_profit']['all']['missing'], 'code'));
+        self::assertTrue($run->is_reconciled);
+
+        $said = $this->read($run);
+        $gross = collect($said->json('data.totals'))->firstWhere('what.code', 'gross_profit')['all'];
+        self::assertSame(['unavailable', null, 'No cost of sales was entered in these books, so there is no gross profit to state.'], [$gross['state'], $gross['value'], $gross['detail']]);
+    }
+
+    /** 50 of cost against sales of 700 and of 24.6. The 37.04 of the company that is only influenced is a result, and no sale of the group. */
+    #[Test]
+    public function a_result_of_a_company_taken_in_as_one_line_is_no_part_of_it(): void
+    {
+        $this->booked($this->headBooks, '2026-03-10', ['expense_direct_cost', 'Goods sold'], ['asset_cash', 'Bank'], '50');
+        $this->approveTheBasis([], $this->influenced());
+        $run = $this->report();
+
+        $this->assertTotals(['income' => '761.64', 'gross_profit' => '674.6', 'result' => '511.64'], $run);
+        self::assertTrue($run->is_reconciled);
+    }
+
+    /**
+     * Goods for 62 dinars, bought for stock at 200 dollars, which is 64 on the day. Taking the dealing out
+     * lessens a cost that nobody has entered, by a line of the report's own. That is no cost of sales.
+     */
+    #[Test]
+    public function goods_bought_inside_the_group_for_stock_are_no_cost_of_sales(): void
+    {
+        $this->headBooks->invoice('INV/2026/0007', '2026-02-10', ['untaxed' => '62', 'partner' => $this->headBooks->partner('Beta Second Company'), 'product' => $this->headBooks->product('Fixture goods')]);
+        $this->dollarBooks->bill('BILL/2026/0007', '2026-02-12', [
+            'untaxed' => '200', 'partner' => $this->dollarBooks->partner('First Company'), 'ref' => 'INV/2026/0007',
+            'account' => $this->dollarBooks->account('asset_current', 'Stock'), 'product' => $this->dollarBooks->product('Fixture goods'),
+        ]);
+        $this->approveTheBasis();
+        $this->decided($this->proposed(), ConsolidationMatch::VERIFIED);
+        $run = $this->report();
+
+        self::assertSame('-64', $this->plain($this->lineOf($run, 'own:goods_bought_inside')->amount));
+        // The 62 the first earned on it stay in the result, because the goods are still there, and the report says that they may be.
+        $this->assertTotals(['income' => '849.2', 'gross_profit' => 'none', 'result' => '679.2'], $run);
+        self::assertContains('stock_may_hold_a_profit', array_column($run->coverage['notes'], 'code'));
+        self::assertTrue($run->is_reconciled);
+    }
+
+    // -------------------------------------------------------------- back to the entries
+
+    /**
+     * 90 were sold on 20 December, before the period. The second company is taken in as one line, by 40 of
+     * every hundred, and the share of the third went up on 10 March.
+     */
+    #[Test]
+    public function every_amount_that_comes_from_accounts_leads_to_exactly_their_entries(): void
+    {
+        $this->booked($this->headBooks, '2025-12-20', ['asset_cash', 'Bank'], ['income', 'Sales'], '90');
+        $this->booked($this->riyalBooks, '2026-03-20', ['expense', 'Rent'], ['asset_cash', 'Bank'], '100');
+        $this->approveTheBasis([], $this->influenced());
+        $this->approved(ConsolidationStructure::class, ['effective_from' => '2026-03-10'] + $this->structure($this->influenced() + [$this->riyals->id => ['ownership' => '75']]));
+        $run = $this->report();
+        self::assertTrue($run->is_reconciled);
+
+        $earlier = $this->partOf($run, 'own:earlier_results');
+        $behind = $this->behind($run, $earlier)->assertOk()->assertJsonPath('meta.agrees', true)->assertJsonPath('meta.net.value', '90.000')
+            ->assertJsonPath('meta.from', null)->assertJsonPath('meta.to', '2025-12-31')->assertJsonPath('meta.total', 1);
+        self::assertSame(['2025-12-20'], array_column($behind->json('data'), 'on'));
+
+        // 1300 dollars of bank, 1000 of capital, 400 sold and 100 paid for rent, each by 40 of every hundred.
+        $this->assertAmounts(['158.6'], $this->amounts($run, 'own:share_of_net_worth'));
+        $this->assertAmounts(['120'], $this->amounts($run, 'own:share_of_equity'));
+        $this->assertAmounts(['-12.8', '49.84'], $this->amounts($run, 'own:share_of_result'));
+
+        // On record are the days of each part, and behind each are the entries of those days and no others.
+        self::assertSame(['50 until 2026-03-09', '75 until 2026-03-31'], $this->theThird($run));
+        $opened = $this->openAll($run);
+        self::assertSame(['account', 'earlier_result', 'share_of_net_worth'], array_values(array_unique($opened)));
+
+        // A report from before did not keep the days. They follow from the period.
+        DB::table('consolidation_run_parts')->where('consolidation_run_id', $run->id)->where('company_id', '<>', $this->riyals->id)->update(['counted_from' => null, 'counted_to' => null]);
+        self::assertCount(count($opened), $this->openAll($run));
+        $this->behind($run, $earlier)->assertOk()->assertJsonPath('meta.to', '2025-12-31')->assertJsonPath('meta.agrees', true);
+
+        // What translating did is worked out from other amounts, and the answer says that.
+        $this->behind($run, $this->partOf($run, 'own:translation'))->assertUnprocessable()->assertJsonPath('problems', ['part_has_no_entries']);
+    }
+
+    // -------------------------------------------------------------- the day of a rate
+
+    /** The last rate of the dollar is of 1 March. It holds until the next one, and the report says which day it is of. */
+    #[Test]
+    public function a_rate_that_was_given_before_the_last_day_says_so(): void
+    {
+        $this->approveTheBasis();
+        $run = $this->report();
+        $rates = collect($this->read($run)->json('data.rates'))->where('company.id', $this->dollars->id)->mapWithKeys(static fn (array $one): array => [$one['period'] => $one['given_on']])->all();
+
+        self::assertSame(['2025-12-15' => '2025-12-15', '2026-01' => '2026-01-01', '2026-02' => '2026-02-01', '2026-03-31' => '2026-03-01'], collect($rates)->sortKeys()->all());
+        self::assertContains('No rate of 31 March 2026 is on record to turn USD into KWD. The last one before it was used, of 1 March 2026.', $this->noted($run));
+
+        $this->dollarBooks->rate('KWD', '2026-03-31', '0.305');
+        self::assertSame(['No rate of 31 March 2026 is on record to turn SAR into KWD. The last one before it was used, of 1 March 2026.'], array_values(array_filter(
+            $this->noted($this->report()), static fn (string $one): bool => str_starts_with($one, 'No rate of'),
+        )));
+    }
+
+    // -------------------------------------------------------------- helpers
+
+    /** @return array<int, array<string, mixed>> */
+    private function influenced(): array
+    {
+        return [$this->dollars->id => ['ownership' => '40', 'control' => ConsolidationMember::INFLUENCE, 'method' => ConsolidationMember::EQUITY]];
+    }
+
+    private function read(ConsolidationRun $run): TestResponse
+    {
+        return $this->actingAs($this->preparer)->getJson(self::BASE.'/groups/'.$this->group->id.'/reports/'.$run->id)->assertOk();
+    }
+
+    private function behind(ConsolidationRun $run, ConsolidationRunPart $part): TestResponse
+    {
+        return $this->actingAs($this->preparer)->getJson(self::BASE.'/groups/'.$this->group->id.'/reports/'.$run->id.'/parts/'.$part->id.'/entries');
+    }
+
+    private function partOf(ConsolidationRun $run, string $key): ConsolidationRunPart
+    {
+        return $this->lineOf($run, $key)->madeOf->sortBy('company_id')->first();
+    }
+
+    /** @return list<string> the smallest first */
+    private function amounts(ConsolidationRun $run, string $key): array
+    {
+        return $this->lineOf($run, $key)->madeOf->pluck('amount')->sort(SORT_NUMERIC)->values()->all();
+    }
+
+    /** @return list<string> the share of each result of the third company, and the last of its days */
+    private function theThird(ConsolidationRun $run): array
+    {
+        return $run->lines->whereIn('section', ['income', 'expenses'])->flatMap->madeOf->where('company_id', $this->riyals->id)
+            ->map(fn (ConsolidationRunPart $part): string => $this->plain($part->share).' until '.$part->counted_to->toDateString())->sort()->values()->all();
+    }
+
+    /** @return list<string> the kind of every part that can be opened, each of which came to what it says */
+    private function openAll(ConsolidationRun $run): array
+    {
+        $kinds = [];
+
+        foreach ($run->lines->flatMap->madeOf->where('side', ConsolidationRunPart::COMPANIES)->whereNotNull('account_odoo_id') as $part) {
+            $this->behind($run, $part)->assertOk()->assertJsonPath('meta.agrees', true);
+            $kinds[] = $part->kind;
+        }
+
+        sort($kinds);
+
+        return $kinds;
+    }
+}

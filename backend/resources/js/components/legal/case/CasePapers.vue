@@ -18,6 +18,7 @@ import { useResource } from '../../../composables/useResource.js';
 import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useUiStore } from '../../../stores/ui.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ one: { type: Object, required: true } });
@@ -35,6 +36,12 @@ const lifting = ref(null);
 function mark() {
     marking.value = true;
     documents.load();
+}
+
+function isMarked({ data }) {
+    if (data?.redacted_copies_marked > 0) useUiStore().toast(isolateFigures(t('legal.case.papers.copiesToo', { count: data.redacted_copies_marked })), 'success');
+
+    return papers.load();
 }
 
 const columns = computed(() => [
@@ -70,6 +77,7 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
       <DataTable v-else :columns="columns" :rows="rows">
         <template #cell-title="{ row }">
           <span class="paper">{{ nameIn(named(row)) }}</span>
+          <span v-if="row.is_redacted_copy" class="paper__why">{{ t('legal.room.paper.redacted') }}</span>
           <span v-if="row.privilege_reason" class="paper__why">{{ nameIn(row.privilege_reason) }}</span>
         </template>
         <template #cell-kind="{ row }">{{ inLanguage(locale, row.classification_label, row.classification_label_ar) }}</template>
@@ -86,7 +94,7 @@ const liftFields = computed(() => [{ key: 'reason', type: 'long', label: t('lega
       :fields="markFields"
       :send="({ document, ...body }) => api.markPaper(one.legal_entity_id, document ?? 0, { ...body, legal_case_id: one.id })"
       @close="marking = false"
-      @done="papers.load()"
+      @done="isMarked"
     />
     <ActForm
       :open="lifting !== null"
