@@ -11,11 +11,13 @@ import LeadFigure from '../../LeadFigure.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
-import { answerBy, counted, daysTo, nameOf, periodText } from '../../../lib/legalWords.js';
-import { formatDate } from '../../../lib/format.js';
+import { answerBy, counted, daysTo, nameOf } from '../../../lib/legalWords.js';
+import { formatDate, formatList } from '../../../lib/format.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { mayChange } from '../../../lib/letterSteps.js';
 import { useLetterActs } from './useLetterActs.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ letter: { type: Object, required: true } });
@@ -41,6 +43,24 @@ const lead = computed(() => {
     return { label: t('legal.letter.deadline.title'), statement: said.value.text };
 });
 
+/** Where a period runs in working days, what counting it passed over, or what nobody has on record yet. */
+const working = computed(() => deadline.value.counted?.working ?? null);
+const offDays = computed(() => {
+    const { weekend_days: weekend, holidays, missing } = working.value;
+    if (missing) return null;
+
+    return formatList([
+        weekend > 0 && tn('legal.letter.deadline.weekendDays', weekend),
+        ...holidays.map((day) => `${inLocale(day, 'name', locale.value)} (${date(day.on)})`),
+    ].filter(Boolean), locale.value);
+});
+const place = computed(() => nameOf(props.letter.jurisdiction, locale.value));
+/** Not where the letter names no country: that is put right on the letter itself. */
+const mayRecordDaysOff = computed(() => ['weekend', 'holidays'].includes(working.value?.missing?.what) && useAuthStore().can('legal.manage_jurisdictions'));
+/** The days off were put right after somebody confirmed the day, or the day was not the one they give. */
+const countsOtherwise = computed(() => Boolean(working.value?.ends_on && deadline.value.on && working.value.ends_on !== deadline.value.on)
+    && !['answered', 'closed'].includes(deadline.value.position));
+
 /** What the letter itself says about the day, and more than one of them is for a person to choose from. */
 const passages = computed(() => props.letter.paper?.deadlines ?? []);
 const why = computed(() => {
@@ -58,6 +78,9 @@ const why = computed(() => {
             date: date(period.from),
         }),
         period?.day_type === 'unstated' && t('legal.letter.deadline.unsure'),
+        working.value && offDays.value && t('legal.letter.deadline.passedOver', { days: offDays.value }),
+        working.value?.missing && t(`legal.letter.deadline.missing.${working.value.missing.what}`, { place: place.value, year: working.value.missing.year }),
+        countsOtherwise.value && t('legal.letter.deadline.countsOtherwise', { date: date(working.value.ends_on) }),
         on && zone && t('legal.letter.deadline.zone', { zone: nameOf(props.letter.jurisdiction, locale.value) ?? zone }),
         reviewed && t('legal.letter.deadline.confirmed', { when: date(reviewed) }),
     ].filter(Boolean);
@@ -92,6 +115,9 @@ async function chosen(value) {
     <template v-if="passages.length > 0 || why.length > 0" #default>
       <QuoteText v-for="passage in passages" :key="passage.id" class="passage" :passage="passage" />
       <p v-for="line in why" :key="line" class="line">{{ isolateFigures(line) }}</p>
+      <p v-if="mayRecordDaysOff" class="line">
+        <router-link :to="{ name: 'legal.calendar', query: { entity: letter.legal_entity_id } }">{{ t('legal.letter.deadline.recordDaysOff') }}</router-link>
+      </p>
     </template>
   </LeadFigure>
 

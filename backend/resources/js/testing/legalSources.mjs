@@ -37,6 +37,7 @@ export const source = ({ kind = 'tax_authority', trust_tier = 'official', review
     consecutive_failures: 0, last_failure_reason: null, is_stale: health === 'overdue',
     worded: { kind: words(KINDS, kind), trust_tier: words(TIERS, trust_tier), review_state: words(REVIEWS, review_state), health: words(HEALTH, health) },
     health: worded(health, `Sentence about ${health}.`), undecided_changes: 0, reader: null,
+    reading: { why_not: null, is_under_way: false, asked: null },
     review_state, review_note: null, reviewed_at: null, is_citable: review_state === 'accepted', versions_count: 1,
     jurisdiction: place({ level: 'country' }), authority: null,
     ...over,

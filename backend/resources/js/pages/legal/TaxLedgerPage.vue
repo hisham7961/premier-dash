@@ -3,11 +3,14 @@
  * What a company owes each tax authority for one filing period, what was paid or given back, and
  * what being late could cost.
  *
+ * Over every company at once it is what each of them owes, a line a tax (`BalancesOfEvery.vue`).
+ *
  * Two authorities are never owed one sum, so nothing here is added up. A payment nobody recorded is
  * not a payment of nought, and says so. A liability goes when it is paid, or by what is recorded here
  * with its document, and turning the register off is neither.
  */
 import { computed } from 'vue';
+import BalancesOfEvery from '../../components/legal/tax/BalancesOfEvery.vue';
 import BookPicker from '../../components/legal/filings/BookPicker.vue';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
@@ -35,8 +38,10 @@ import { balanceRemarks, KIND_TONES } from '../../components/legal/tax/balanceRe
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod, useLegalView } from '../../composables/useLegalScope.js';
+import { useLegalList } from '../../composables/useLegalList.js';
 import { useSettlementActs } from '../../components/legal/tax/useSettlementActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { EVERY } from '../../lib/everyCompany.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { today } from '../../lib/legalRisk.js';
@@ -55,13 +60,21 @@ const { view } = useLegalView(['day']);
 const chosenDay = computed(() => view.value.as_of ?? null);
 const asOf = computed(() => (chosenDay.value !== null && chosenDay.value < today() ? chosenDay.value : null));
 
+/* What every company owes is asked for where they are all read, and the rest of the page where one is. */
+const across = useLegalList(
+    async (whose, params, signal) => (whose === EVERY ? api.settlements(whose, { ...params, from: period.value.from, to: period.value.to }, signal) : { data: [], meta: null }),
+    [], ['day', 'form'], { several: true, also: () => period.value.key },
+);
+const { every } = across;
+
 const asked = () => `${book.value?.id} ${period.value.key}`;
 const about = () => ({ company_id: book.value.id, from: period.value.from, to: period.value.to });
 const ledger = useEntityResource(
     async (entity, signal) => (book.value === null ? { data: null } : api.settlements(entity, { ...about(), ...(asOf.value ? { as_of: asOf.value } : {}) }, signal)),
     () => `${asked()} ${asOf.value}`,
+    { alone: true },
 );
-const lateness = useEntityResource(async (entity, signal) => (book.value === null ? { data: null } : api.lateness(entity, about(), signal)), asked);
+const lateness = useEntityResource(async (entity, signal) => (book.value === null ? { data: null } : api.lateness(entity, about(), signal)), asked, { alone: true });
 
 const found = computed(() => ledger.data.value?.data ?? null);
 const late = computed(() => (lateness.data.value?.data ? lateness.data.value : null));
@@ -174,12 +187,13 @@ const claims = computed(() => found.value.claims.map((row) => ({
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity period :follows="['day']">
-    <template #choices><BookPicker :books="books" :book="book" @choose="choose" /></template>
+  <LegalPage :title="t('legal.taxLedger.title')" :subtitle="t('legal.taxLedger.subtitle')" entity several period :follows="['day', 'form']">
+    <template v-if="!every" #choices><BookPicker :books="books" :book="book" @choose="choose" /></template>
     <TaxLedgerTabs />
-    <RegisterAtRest register="taxLedger" still="liability" />
+    <RegisterAtRest v-if="!every" register="taxLedger" still="liability" />
 
-    <ResourceState :resource="ledger" :rows="6">
+    <BalancesOfEvery v-if="every" :list="across" />
+    <ResourceState v-else :resource="ledger" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxLedger.noBooks')" />
       <template v-else>
         <p v-if="chosenDay !== null && asOf === null" class="asof">{{ t('legal.taxLedger.asOf.notYet') }}</p>

@@ -75,6 +75,7 @@ final _documentWords = {
       'government_correspondence': both('Government correspondence', 'مراسلة حكومية'),
     },
     'expirable_categories': ['commercial_licence'],
+    'may_end_categories': ['commercial_licence', 'contract', 'unclassified'],
     'sensitive_categories': ['contract'],
     'states': ['active', 'superseded', 'retired'],
     'expiry_positions': ['lapsed', 'lapsing', 'current', 'unknown'],

@@ -23,13 +23,13 @@ asked.
 
 > بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`sales_orders`** — Confirmed sales orders (state Sale or Done), measured on the order date.
 
 > طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، مقاسة على تاريخ الطلب.
 
-Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `invoice_status`, `delivery_status`, `order_status`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `invoice_status`, `delivery_status`, `order_status`
 
 **`invoice_lines`** — Lines of posted customer invoices and credit notes, measured on the invoice date.
 
@@ -41,7 +41,7 @@ Can be cut by: `company`, `connection`, `product`, `brand`, `product_type`, `cus
 
 > فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.
 
-Can be cut by: `company`, `connection`, `customer`, `country`, `currency`, `payment_status`, `document_type`
+Can be cut by: `company`, `connection`, `customer`, `country`, `customer_state`, `customer_kind`, `currency`, `payment_status`, `document_type`
 
 **`payments`** — Settled inbound customer payments, excluding internal transfers, measured on the payment date.
 
@@ -65,7 +65,7 @@ Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product
 
 > طلبات البيع المؤكدة التي يصنّفها أودو اشتراكات، كما سجَّلتها آخر مزامنة. لا تُرشَّح بفترة التقرير: تحتفظ النسخة المحلية بالحالة الحالية لكل اشتراك دون تاريخها، لذلك تصف هذه الأرقام الوضع القائم ولا يمكن سؤالها عن فترة ماضية.
 
-Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
+Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`, `country`, `city`, `customer_state`, `customer_kind`, `currency`, `subscription_plan`, `billing_cycle`, `subscription_state`
 
 **`purchase_lines`** — Lines of confirmed purchase orders (state Purchase or Done), measured on the order date.
 
@@ -343,7 +343,7 @@ Follows the tax switch: including tax becomes `purchase_cost_incl_tax`, and ther
 
 **`purchase_line_count`** · How many purchase order lines were confirmed in this period.
 
-**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines. The unit named is the product's default unit of measure; a line ordered in a different unit is added in as it stands and is not distinguished.
+**`purchase_qty_ordered`** · Quantity on confirmed purchase order lines. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.
 
 **`purchase_qty_received`** · Quantity actually received against confirmed purchase order lines, as Odoo records it.
 
@@ -381,13 +381,13 @@ Recomputed as `purchase_total` ÷ `purchase_order_count`.
 | `returned_qty` — Credit-noted quantity | الكمية على إشعارات الدائن | quantity | `additive` | invoice_date | `none` | `finance.view` |
 | `returned_goods_qty` — Returned goods quantity | كمية البضاعة المرتجعة | quantity | `additive` | movement_date | `none` | `sales.view` |
 
-**`qty_ordered`** · Quantity ordered on confirmed order lines. The unit named is the product's default unit of measure; a line recorded in a different unit is added in as it stands and is not distinguished.
+**`qty_ordered`** · Quantity ordered on confirmed order lines, without down payments. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.
 
-**`qty_delivered`** · Quantity actually delivered against confirmed order lines, as Odoo records it.
+**`qty_delivered`** · Quantity actually delivered against confirmed order lines, as Odoo records it, without down payments.
 
-**`qty_invoiced`** · Quantity invoiced against confirmed order lines, as Odoo records it on the order.
+**`qty_invoiced`** · Quantity invoiced against confirmed order lines, as Odoo records it on the order, without down payments.
 
-**`qty_undelivered`** · Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another.
+**`qty_undelivered`** · Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another. Down payments are left out.
 
 **`average_order_quantity`** · Ordered quantity divided by the number of distinct orders.
 
@@ -397,9 +397,9 @@ Recomputed as `qty_ordered` ÷ `order_count`.
 
 Recomputed as `qty_delivered` ÷ `qty_ordered` × 100.
 
-**`invoiced_qty`** · Quantity on posted customer documents, with credit-note quantities subtracted.
+**`invoiced_qty`** · Quantity on posted customer documents, with credit-note quantities subtracted and down payments left out.
 
-**`returned_qty`** · Quantity on posted credit notes alone. The money side of a return — for the goods that physically came back, see returned goods quantity.
+**`returned_qty`** · Quantity on posted credit notes alone, without down payments. The money side of a return — for the goods that physically came back, see returned goods quantity.
 
 **`returned_goods_qty`** · Quantity on completed goods movements Odoo marked as customer returns — what physically came back, measured on the day it moved.
 
@@ -423,7 +423,7 @@ Follows the tax switch: including tax becomes `revenue_incl_tax`, tax alone beco
 
 **`revenue_incl_tax`** · The value of confirmed order lines as the customer was billed, including the tax Odoo recorded on each line.
 
-**`line_count`** · The number of sellable order lines, excluding Odoo's section and note rows.
+**`line_count`** · The number of sellable order lines, excluding Odoo's section and note rows and the lines Odoo calls a down payment.
 
 **`order_count`** · The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.
 
@@ -516,6 +516,8 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
 | `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
+| `customer_state` — Customer state | ولاية العميل أو محافظته | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
+| `customer_kind` — Business or individual | منشأة أو فرد | business | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
 | `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
 | `revenue_category` — Revenue category | تصنيف الإيراد | finance | yes | `income_lines` |
@@ -553,4 +555,4 @@ filter that silently returns nothing.
 
 ---
 
-94 metrics across 11 groups, 38 dimensions, 15 record sets, 4 aggregation classes.
+94 metrics across 11 groups, 40 dimensions, 15 record sets, 4 aggregation classes.

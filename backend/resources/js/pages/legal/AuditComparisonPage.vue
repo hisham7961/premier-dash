@@ -193,6 +193,7 @@ function finished() {
         @close="opened = null"
         @ask="askingAbout = opened; opened = null"
         @finish="finishing = $event; opened = null"
+        @changed="resource.load()"
       />
       <AskDialog
         :open="askingAbout !== null"

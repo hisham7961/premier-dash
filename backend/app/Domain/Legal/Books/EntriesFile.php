@@ -193,7 +193,7 @@ final class EntriesFile
      * "1,234.50" and "1234.5" are one amount. "1.234,50" is not read: which mark is the decimal
      * point is something the file does not say.
      */
-    private static function amount(string $said): ?BigDecimal
+    public static function amount(string $said): ?BigDecimal
     {
         if ($said === '') {
             return BigDecimal::zero()->toScale(4);

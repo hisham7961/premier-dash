@@ -176,9 +176,19 @@ List<(String, String, String?)> choicesOf(Strings strings, Object? rows) => [
   for (final row in rowsOf(rows)) ('${row['code']}', saidOf(strings, row) ?? '', null),
 ];
 
-/// The form that adds a source, and the one that corrects it. [worded] is what a source can be, and
-/// [places] the ones it may speak for.
-List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
+/// The form that adds a source, and the one that corrects it. [worded] is what a source can be,
+/// [places] the ones it may speak for, and [authorities] every one on record. Which of them can be
+/// chosen follows from the place among the [answers].
+List<FormAsk> sourceAsks(
+  Strings strings,
+  Json worded,
+  List<Json> places,
+  List<Json> authorities,
+  Json answers,
+) {
+  final place = places
+      .where((one) => '${one['id']}' == '${answers['jurisdiction_id']}')
+      .firstOrNull;
   final names = [
     FormAsk.words('name', strings('legal.source.nameEn'), required: true),
     FormAsk.words('name_ar', strings('legal.source.nameAr'), required: true),
@@ -189,6 +199,16 @@ List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
     FormAsk.choice('jurisdiction_id', strings('legal.source.place'), [
       for (final place in places) ('${place['id']}', isolated(nameOf(strings, place) ?? ''), null),
     ], required: true),
+    FormAsk.choice('authority_id', strings('legal.source.authority'), [
+      for (final one in authoritiesFor(place, authorities))
+        (
+          '${one['id']}',
+          isolated(nameOf(strings, one) ?? ''),
+          mapOf(one['jurisdiction'])['id'] == place?['id']
+              ? null
+              : nameOf(strings, one['jurisdiction']),
+        ),
+    ], hint: strings('legal.source.authorityHint')),
     FormAsk.choice(
       'kind',
       strings('legal.source.kind'),
@@ -223,6 +243,11 @@ List<FormAsk> sourceAsks(Strings strings, Json worded, List<Json> places) {
     ),
     FormAsk.words('terms_note', strings('legal.source.terms'), lines: 3),
   ];
+}
+
+/// One place's authorities are not another's, so the choice is made again.
+void settleSource(String name, Json answers) {
+  if (name == 'jurisdiction_id') answers.remove('authority_id');
 }
 
 /// Which original a text was held beside, and when. Where its source is not itself the original, the

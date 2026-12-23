@@ -259,7 +259,7 @@ final readonly class TaxLateness
         return LegalRisk::query()->authoritative()
             ->where('legal_obligation_id', $duty)
             ->whereIn('penalty_basis', RiskVocabulary::IMPOSED_BASES)
-            ->whereNotNull('penalty_amount')
+            ->where('penalty_amount', '>', 0)
             ->orderBy('id')->get()
             ->map(static fn (LegalRisk $risk): array => [
                 'risk_id' => (int) $risk->id,

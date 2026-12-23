@@ -199,6 +199,7 @@ return [
         'formed_during_it' => 'The company was formed during it.',
         'year_end_moved' => 'The company moved its year end.',
         'not_recorded' => 'Nobody has recorded when the financial year opens.',
+        'of_a_place' => 'The tax year in :place starts on :day.',
     ],
 
     /** The company's own particulars, as they are called where one of them changed. */

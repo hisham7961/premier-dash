@@ -49,7 +49,7 @@ class ClosingDocumentController extends Controller
             $file = $this->attachments->storeForClosingPeriod(
                 (int) $period->id,
                 $user,
-                (int) $period->company_id,
+                $period->book()->companyId,
                 $request->file('file'),
             );
         } catch (AttachmentRefused $refused) {
@@ -61,7 +61,7 @@ class ClosingDocumentController extends Controller
 
         if ($document === null) {
             // The bytes arrived and the binding did not, so they go. Nothing would point at them.
-            $file->delete();
+            $file->letGo();
 
             return $this->refused($problems);
         }

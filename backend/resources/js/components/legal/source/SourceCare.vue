@@ -2,15 +2,20 @@
 /*
  * What people have decided about one source: whether it may be quoted, whether this platform may
  * read it, and who is told when it changes. Three separate permissions, and three separate acts.
+ *
+ * One that may be read is read at its hour, or now where somebody asks.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import PageSection from '../../PageSection.vue';
+import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api, legalWork } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, calledApart } from '../../../lib/bilingual.js';
+import { formatDateTime } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
+import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -23,12 +28,19 @@ const emit = defineEmits(['changed']);
 const { t, locale } = useI18n();
 const auth = useAuthStore();
 
+/** A reading somebody asked for that is still to come, or never came. */
+const asked = computed(() => {
+    const { asked: one } = props.source.reading;
+
+    return one && [said(one, locale.value), one.by && t('legal.source.readAskedBy', { name: asWritten(one.by), when: formatDateTime(one.at, locale.value) })].filter(Boolean).join(' ');
+});
+
 /** What may be decided next, by how it stands. */
 const NEXT = { proposed: ['accepted', 'rejected'], accepted: ['retired'], rejected: ['accepted'], retired: ['accepted'] };
 
 const rows = computed(() => {
     const { source } = props;
-    const { fetch_allowed: allowed, fetch_host: host, access } = source;
+    const { fetch_allowed: allowed, fetch_host: host, access, reading } = source;
     const locked = access.code === 'credentials';
 
     return [
@@ -43,8 +55,13 @@ const rows = computed(() => {
             key: 'network',
             label: t('legal.source.network'),
             value: locked ? said(access, locale.value) : allowed ? t('legal.source.networkAllowed', { host: asWritten(host) }) : t('legal.source.networkClosed'),
+            // That nobody allowed it is the line above. What the server itself still lacks is not.
+            note: allowed && reading.why_not ? said(reading.why_not, locale.value) : asked.value,
             // What would be refused is not offered: a source nobody accepted, a service without credentials.
-            acts: auth.can('legal.manage_settings') && !locked && (allowed || source.is_citable) ? [{ key: allowed ? 'stop' : 'allow', label: t(`legal.source.${allowed ? 'stop' : 'allow'}`) }] : [],
+            acts: [
+                auth.can('legal.manage_jurisdictions') && !reading.why_not && !reading.is_under_way && { key: 'read', label: t('legal.source.readNow') },
+                auth.can('legal.manage_settings') && !locked && (allowed || source.is_citable) && { key: allowed ? 'stop' : 'allow', label: t(`legal.source.${allowed ? 'stop' : 'allow'}`) },
+            ].filter(Boolean),
         },
         {
             key: 'reader',
@@ -59,7 +76,13 @@ const rows = computed(() => {
 const people = useResource((signal) => legalWork.holders({ kind: 'source_review' }, signal));
 
 const doing = ref(null);
+const { busy, refusals, run } = useAct();
+/** Reading changes nothing and asks nothing, so it is done where it is pressed. */
+async function readNow() {
+    if (await run(() => api.readNow(props.source.id))) emit('changed');
+}
 function start(act) {
+    if (act === 'read') return readNow();
     if (act === 'reader') people.load();
     doing.value = act;
 }
@@ -105,13 +128,14 @@ const form = computed(() => {
         <dt>{{ row.label }}</dt>
         <dd>
           {{ isolateFigures(row.value) }}
-          <span v-if="row.note" class="care__note"><bdi>{{ row.note }}</bdi></span>
+          <span v-if="row.note" class="care__note"><bdi>{{ isolateFigures(row.note) }}</bdi></span>
         </dd>
         <dd v-if="row.acts.length > 0" class="care__acts">
-          <UiButton v-for="act in row.acts" :key="act.key" size="sm" @click="start(act.key)">{{ act.label }}</UiButton>
+          <UiButton v-for="act in row.acts" :key="act.key" size="sm" :disabled="busy && act.key === 'read'" @click="start(act.key)">{{ act.label }}</UiButton>
         </dd>
       </div>
     </dl>
+    <RefusalNote :reasons="refusals" />
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
   </PageSection>
 </template>

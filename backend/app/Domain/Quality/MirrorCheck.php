@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
-use Illuminate\Support\Facades\DB;
+use App\Domain\Analytics\Support\ProvenanceLine;
+use Carbon\CarbonImmutable;
 
 /**
  * What every check that reads the mirror shares: how it builds a finding about itself.
@@ -17,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  */
 abstract class MirrorCheck implements QualityCheck
 {
+    /** @var array<int, string> when each account asked about was last read */
+    private array $readAt = [];
+
     public function permission(): ?string
     {
         return null;
@@ -166,30 +170,32 @@ abstract class MirrorCheck implements QualityCheck
             connection: $connection,
             companyId: $companyId,
             company: $company,
-            lastVerifiedAt: $lastVerifiedAt,
+            // A finding about one account carries the date of that account. The oldest of all in scope
+            // would call a mirror old that was read this morning.
+            lastVerifiedAt: $connectionId !== null && in_array($lastVerifiedAt, $this->readAt, true)
+                ? $this->readAt[$connectionId] ?? null
+                : $lastVerifiedAt,
         );
     }
 
     /**
-     * The most recent moment the mirror was written for these connections, as a verification date.
+     * When the mirror of these connections was last read, as a verification date: of the one that is
+     * furthest behind.
      *
      * A check over the mirror verifies the mirror as it stood when it was last written, so this is
-     * the honest answer to §30's *"last verification date"* for every condition that reads it. A
-     * condition with a verification of its own — completeness, reconciliation — overrides this with
-     * the date of that run instead.
+     * the honest answer to §30's *"last verification date"* for every condition that reads it. The
+     * newest of several would say of all of them what is true of one. A condition with a verification
+     * of its own — completeness, reconciliation — overrides this with the date of that run instead.
      *
      * @param  list<int>  $connectionIds
      */
     protected function mirrorWrittenAt(array $connectionIds): ?string
     {
-        if ($connectionIds === []) {
-            return null;
-        }
+        $this->readAt = array_map(
+            static fn (CarbonImmutable $at): string => $at->toIso8601String(),
+            ProvenanceLine::readAt($connectionIds),
+        );
 
-        $at = DB::table('sync_checkpoints')
-            ->whereIn('odoo_connection_id', $connectionIds)
-            ->max('last_success_at');
-
-        return $at === null ? null : (string) $at;
+        return $this->readAt === [] ? null : min($this->readAt);
     }
 }

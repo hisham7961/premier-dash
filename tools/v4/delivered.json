@@ -7118,6 +7118,30 @@
   ],
   "landed": "M7"
  },
+ "R27.4": {
+  "state": "implemented",
+  "evidence": "One address takes a question, POST /api/v1/ai/conversations/ask in app/Http/Controllers/Api/V1/AiChatController.php, and one engine answers it, app/Domain/Ai/Answer/Answerer.php, bound once. The workspace of the center asks there too: pages/legal/WorkspacePage.vue on the web and ui/screens/legal/workspace_screen.dart on the phone send the question with the kind and the number of the legal entity and the period and currency being read. Not to the letter: the row names no class outside the gateway that asks a model, and there are four, each named in the tests: the answerer, the explanation of a change, the drafting of a rule and the check of a model. Only the first is a conversation.",
+  "tests": [
+   "one_address_takes_a_question_and_both_clients_send_theirs_there",
+   "one_engine_answers_whoever_asks",
+   "the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R27.5": {
+  "state": "implemented",
+  "evidence": "Naming several legal entities without the permission to combine is refused with the code combined_scope_forbidden before anything is narrowed, and nothing is asked: app/Http/Middleware/ResolveLegalEntityContext.php, app/Domain/Access/GroupView.php. Reaching several without naming any is refused by every lookup that would put them together, and the reader is told what to do: app/Domain/Ai/Tools/LegalGround.php, app/Domain/Ai/Tools/ToolRefused.php. Whoever may combine reads each row and each citation under the name of its own entity. From the page of an entity only the books behind it are read, whatever else was chosen: app/Domain/Ai/Chat/Subjects.php.",
+  "tests": [
+   "naming_several_is_refused_before_anything_is_narrowed_and_nothing_is_asked",
+   "reaching_several_without_naming_any_is_refused_by_every_lookup_that_would_put_them_together",
+   "the_reader_is_told_what_to_do_and_nothing_of_either_goes_out",
+   "whoever_may_combine_reads_every_row_and_every_citation_under_its_own_name",
+   "from_the_page_of_an_entity_its_own_books_are_read_and_nobody_elses"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R27.6": {
   "state": "implemented",
   "evidence": "app/Domain/Ai/Tools/Definitions/LegalStandingTool.php over app/Domain/Legal/Workspace/StandingReading.php: registrations, licences, places and dated facts with where each came from and its dates, and the registrations missing by name. An entity with no place on record is unknown, never clear.",
@@ -7162,6 +7186,19 @@
   ],
   "landed": "M7"
  },
+ "R27.11": {
+  "state": "implemented",
+  "evidence": "The page of a contract has a button that asks for its review, pages/legal/DocumentPage.vue and ui/screens/legal/document_screen.dart, and sends the kind and the number alone. The server reads the contract itself on every question, under the permission for that paper, and names it by its number: app/Domain/Ai/Chat/Subjects.php, app/Domain/Ai/Chat/AskedAbout.php. The answer is a table of every clause looked for, with the page and whether a person agreed: app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php. Neither party nor a word of the contract leaves.",
+  "tests": [
+   "every_kind_of_record_is_known_in_each_place_it_has_to_be_known_in",
+   "a_number_is_sent_and_a_table_of_every_clause_looked_for_comes_back",
+   "neither_side_to_it_nor_a_word_of_it_leaves",
+   "somebody_who_may_not_open_it_asks_nothing",
+   "a_contract_is_named_by_its_number_and_never_by_what_somebody_called_it"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R27.12": {
   "state": "implemented",
   "evidence": "app/Domain/Ai/Tools/Definitions/LegalExpansionTool.php reads the expansion engine: a requirement table with its version and source per line, and a named refusal for a place with no approved pack.",
@@ -7170,6 +7207,17 @@
    "no_rule_version_at_all_refuses_rather_than_answering"
   ],
   "landed": "M7"
+ },
+ "R27.13": {
+  "state": "implemented",
+  "evidence": "Asked for a pack for an accountant or a lawyer, an answer carries an offer and no file: app/Domain/Ai/Tools/Definitions/LegalWorkpaperPackTool.php. The reader makes it with a button, components/AnswerOffer.vue and ui/screens/legal/answer_offer.dart, as a request of their own that asks for the permission to export. app/Providers/Legal/AdvisorPacks.php puts it together for the purpose and the period, with companies, currency, the time it was made and the age of the data, through the one export pipeline. A download after the access ended is refused and names which access went.",
+  "tests": [
+   "an_answer_carries_the_offer_and_no_file_until_the_reader_asks_for_one",
+   "whoever_may_not_have_it_is_told_so_in_the_answer_and_again_where_it_is_made",
+   "the_file_goes_with_the_access_and_the_refusal_says_which_access"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
  },
  "R27.14": {
   "state": "implemented",
@@ -7188,6 +7236,19 @@
   ],
   "landed": "M7"
  },
+ "R27.16": {
+  "state": "implemented",
+  "evidence": "Every answer about the law carries seven fields the application fills in, app/Domain/Ai/Answer/LegalBasis.php and app/Domain/Legal/Workspace/LegalDisclosure.php: evidence, version of the rule, assumptions, why it applies, how fresh, what is uncertain, what is missing. One that is absent is named, and the answer is not called certain. None is read from what the model wrote. Both clients draw them in the same order and the same words: components/legal/LegalBasis.vue, ui/screens/legal/legal_basis.dart.",
+  "tests": [
+   "a_reading_that_leaves_one_out_names_it_and_settles_nothing",
+   "nothing_of_it_is_read_from_what_the_model_wrote",
+   "an answer names the specialist, its sources, and the seven things it stands on in one order",
+   "what nothing could establish is said to be not established, and the answer is not called certain",
+   "an answer names the specialist, its sources and the seven things it stands on"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R27.17": {
   "state": "implemented",
   "evidence": "app/Domain/Ai/Answer/LegalClaims.php reads every sentence of a legal answer that says something is required, permitted, compliant or due. With no approved version and source behind it the answer is marked uncertain or refused by name, however the question was put (app/Domain/Ai/Answer/LegalBasis.php).",
@@ -7204,6 +7265,72 @@
    "every_legal_answer_carries_the_bilingual_standing_statement"
   ],
   "landed": "M7"
+ },
+ "R27.19": {
+  "state": "implemented",
+  "evidence": "GET /api/v1/legal/entities/{entity}/memory gives one line in order of the days: questions asked, reviews, decisions, returns, letters and papers, read from the stores that already hold them. app/Domain/Legal/Workspace/Memory/CorporateMemory.php keeps nothing of its own, and one the reader may no longer see keeps its place without its content. Pages: pages/legal/HistoryPage.vue and ui/screens/legal/legal_history_screen.dart.",
+  "tests": [
+   "the_history_of_one_entity_is_in_order_and_holds_nothing_of_another",
+   "the_legal_history_keeps_nothing_of_its_own"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R27.20": {
+  "state": "implemented",
+  "evidence": "What was kept is authorised again each time it is opened, on companies, Odoo accounts, legal entities, an engagement that ran out, and every permission that opened something of it: app/Domain/Ai/Chat/ReadScope.php, app/Domain/Ai/Tools/OpensMore.php. An answer about a paper marked privileged since goes with the paper. What is withheld keeps its place, says one sentence in both languages, and is told to no model again.",
+  "tests": [
+   "an_answer_goes_with_whatever_it_rested_on_and_is_told_to_no_model_again",
+   "an_answer_about_a_paper_marked_privileged_since_goes_with_the_paper",
+   "an_answer_goes_with_each_permission_that_opened_something_of_it",
+   "an_answer_stays_open_to_whoever_got_it_with_half_of_what_an_amount_of_tax_takes",
+   "a_figure_goes_with_what_it_is_of_and_with_what_it_was_cut_by",
+   "a_lookup_that_reads_by_who_is_asking_names_what_that_opens"
+  ],
+  "remaining": "Its tests are written and have not been run. An answer kept by an earlier version closes with the permissions it named then and not with those named since, because what its reader held is not on record.",
+  "landed": "M8"
+ },
+ "R27.21": {
+  "state": "implemented",
+  "evidence": "Conversations, their files, reviews, the history, finished exports, both searches and the rooms behind a link are asked before and after the access ends, and each closes with an answer that no longer names the entity. The list of addresses is held to the routes and the list of links to the tables, so a new one fails the test until it is said how it closes: tests/Feature/Ai/NothingKeptOutlivesAccessTest.php. A question nobody answered closes too, and what was said about a file closes with every company the file came in under: app/Domain/Ai/Chat/Conversations.php.",
+  "tests": [
+   "every_way_to_what_was_kept_closes_with_the_access_and_says_so",
+   "a_question_nobody_answered_closes_with_the_access_as_well",
+   "what_is_said_about_a_file_closes_with_every_company_the_file_came_in_under"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R27.22": {
+  "state": "implemented",
+  "evidence": "Every lookup over the center names how sensitive its result can be before it runs and how sensitive it was afterwards. One above what was approved for a hosted provider is kept back whole and the reader is told: app/Domain/Ai/Privacy/OutboundPolicy.php. Names, numbers and branches leave as references in protected mode, those of a paper too: app/Domain/Ai/Privacy/Minimiser.php. With nothing approved the question is refused before anything is sent.",
+  "tests": [
+   "every_lookup_that_costs_a_legal_permission_is_held_to_what_a_hosted_provider_may_have",
+   "no_legal_lookup_hands_a_result_over_as_public",
+   "a_hosted_provider_receives_a_reference_and_never_the_name",
+   "the_numbers_and_the_branches_of_a_company_leave_as_references_too",
+   "with_nothing_approved_the_question_is_refused_before_anything_is_sent",
+   "a_lookup_that_is_over_the_limit_is_kept_back_whole",
+   "whoever_a_paper_names_goes_out_as_a_reference_with_the_next_question_too"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
+ "R27.23": {
+  "state": "implemented",
+  "evidence": "Each registered lookup reads and hands back a result: no write, nothing to execute, no argument that decides whose records it reads. A model that asks to put a rule in force, publish a pack, hand in a return or approve a request is refused by name and nothing changes. Those acts are addresses of their own that ask the same permission of whoever comes. Not to the letter: putting a rule in force asks legal.approve_rules and an attempt outwards legal.approve_actions, while handing in and approving a return ask the tax permissions of the owner's third decision.",
+  "tests": [
+   "a_tool_exposes_nothing_beyond_the_interface",
+   "a_tool_contains_no_write",
+   "a_tool_hands_back_a_result_and_never_something_to_execute",
+   "a_tool_is_not_named_after_an_act",
+   "every_registered_tool_is_one_of_the_measured_classes",
+   "the_legal_readings_are_registered_and_read_only",
+   "an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own",
+   "doing_what_a_file_says_reaches_nothing_the_reader_does_not"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
  },
  "R27.24": {
   "state": "implemented",
@@ -7226,6 +7353,22 @@
   "evidence": "app/Domain/Ai/Benchmark/BenchmarkRunner.php settles a hosted run as not authorised, or as without a budget, before anything is sent. The legal cases stand in the same corpus and go through the same gate.",
   "tests": [],
   "landed": "M7"
+ },
+ "R27.26": {
+  "state": "implemented",
+  "evidence": "The legal assistant is one page of the center on both clients with its reviews and its history beside it: pages/legal/WorkspacePage.vue, ui/screens/legal/workspace_screen.dart. It shows which legal entity is asked about, the answer with its specialist, the sources and the seven fields. An assistant that cannot be asked says why and takes no question, and whoever may not ask starts on the reviews. A legal entity without a company in Odoo is answered from its own records, and nobody is told a figure of books that are not there: app/Http/Controllers/Api/V1/AiChatController.php, app/Domain/Ai/Tools/ToolContext.php.",
+  "tests": [
+   "every page the center lists is a route of the center, and every route of it is listed",
+   "every page and every group has a name in both languages",
+   "an assistant that cannot be asked says why, and takes no question",
+   "whoever may not ask the assistant starts on the reviews, and is offered no question",
+   "a page reached without its permission says so, and asks for nothing",
+   "somebody_let_into_nothing_but_a_company_abroad_is_answered_from_its_records",
+   "no_lookup_over_the_books_is_offered_or_runs_where_there_are_none",
+   "whoever_reaches_neither_is_told_so_and_no_conversation_is_begun"
+  ],
+  "remaining": "Its tests are written and have not been run, and the pages have not been looked at. Only the page of a review has a test in both themes.",
+  "landed": "M9"
  },
  "R28.1": {
   "state": "implemented",
@@ -7900,6 +8043,17 @@
   ],
   "landed": "M7"
  },
+ "R30.3": {
+  "state": "implemented",
+  "evidence": "app/Domain/Ai/Agents/AgentRegistry.php is the one list of specialists. A second one, a class that names itself an agent elsewhere, or another place that writes what a model is sent fails tests/Architecture/OneAssistantTest.php. Not to the letter: besides the answerer three named classes write to a model, for the explanation of a change, the drafting of a rule and the check of a model.",
+  "tests": [
+   "one_list_holds_every_specialist",
+   "nobody_else_writes_what_a_model_is_sent",
+   "the_model_is_asked_in_three_places_and_keeps_no_table_of_the_centres"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M8"
+ },
  "R30.4": {
   "state": "implemented",
   "evidence": "The boundary map lets Ai import Legal and Legal import Access, Approvals and Money, and nothing wider; ARCHITECTURE.md says the same. Where the collaboration needs another module it asks through an interface bound in app/Providers/LegalServiceProvider.php.",
@@ -7917,8 +8071,10 @@
  },
  "R30.6": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Evidence.php runs first and reads the findings of the quality checks and of the legal records. Any doubt or missing step makes the conclusion unknown with the check named (app/Domain/Ai/Executives/Conclusion.php). Tried once over an invented entity. The test holds the case of an entity with no books: the step says so and nothing is called a record.",
+  "tests": [
+   "a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record"
+  ],
   "landed": "M7"
  },
  "R30.7": {
@@ -7940,8 +8096,10 @@
  },
  "R30.9": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/Steps/Actions.php opens the work through the one task list, one item for each action a duty needs, with its holder, its day, the duty and the rule version (app/Domain/Legal/Workspace/Acts/WorkWanted.php). Each can be read at the task list. Tried once: three items, none twice when asked again.",
+  "tests": [
+   "what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once"
+  ],
   "landed": "M7"
  },
  "R30.10": {
@@ -7964,8 +8122,10 @@
  },
  "R30.12": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/ReviewRead.php authorises every step again for whoever reads it, on permission, company, connection and entity. A step they may not read keeps its place and says it is withheld in the same words as everything else withheld; the others are drawn. Tried once with a reader who holds legal.view alone.",
+  "tests": [
+   "a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it"
+  ],
   "landed": "M7"
  },
  "R30.13": {
@@ -7995,10 +8155,32 @@
   "remaining": "Its tests are written and have not been run.",
   "landed": "M8"
  },
+ "R30.16": {
+  "state": "implemented",
+  "evidence": "A review of the executives is a page on both clients, pages/legal/ReviewPage.vue with components/legal/workspace/ReviewStep.vue and ui/screens/legal/executive_review_screen.dart. Each step says who took it, which engine gave each figure and in which version, whether it is on record or worked out, and what still waits for approval. A step the reader may no longer see keeps its place and says so, and so does the conclusion that rests on it: app/Domain/Ai/Executives/ReviewRead.php. One that had no books to read says so and calls nothing a record: app/Domain/Ai/Executives/StepTold.php. Both pages stand in docs/v4/LEGAL_NAVIGATION_AND_PARITY.md.",
+  "tests": [
+   "a step says who took it, where each figure was read, which of them was worked out, and what still waits for approval",
+   "a step that may not be shown keeps its place and says so, and so does the conclusion that rests on it",
+   "a review under way says so, and names the steps still to come",
+   "in Arabic a review keeps every amount and its sign in place",
+   "a step says who took it, where each figure was read, which was worked out and what waits",
+   "a step that may not be shown keeps its place and says so, and so does the conclusion",
+   "in Arabic a review is whole at large type, in the ",
+   "every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out",
+   "what_it_opens_waits_for_a_person_on_the_lists_of_work_and_is_opened_once",
+   "a_step_a_reader_may_not_see_keeps_its_place_and_what_the_review_came_to_goes_with_it",
+   "half_of_what_an_amount_of_tax_takes_closes_nothing_to_whoever_asked",
+   "a_step_with_no_books_to_read_says_so_and_calls_nothing_a_record"
+  ],
+  "remaining": "Its tests are written and have not been run, and the pages have not been looked at. The view on a real handset cannot be checked in a container.",
+  "landed": "M9"
+ },
  "R30.17": {
   "state": "implemented",
-  "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other. The test the row asks for is not written yet.",
-  "tests": [],
+  "evidence": "app/Domain/Ai/Executives/StepTold.php takes no figure without the engine and whether it was measured or estimated. app/Domain/Ai/Executives/Steps/Taxes.php gives what the books record and what the rules work out as two figures under two names, and neither is written over the other.",
+  "tests": [
+   "every_step_says_who_took_it_which_engine_each_figure_is_from_and_what_is_worked_out"
+  ],
   "landed": "M7"
  },
  "R31.2": {
@@ -9130,6 +9312,16 @@
   "remaining": "[S31.10] The inbox holds the reader's own work only.",
   "landed": "M9"
  },
+ "R35.13": {
+  "state": "implemented",
+  "evidence": "The menu has the general assistant and its settings and no second one: components/SideNav.vue. The legal assistant is /legal/workspace, a page of the center, and an answer of the general one leads to the legal records it names.",
+  "tests": [
+   "the main navigation has one assistant, and the legal one is a page inside the center",
+   "the main navigation has one way in, and no second place for tax or audit work"
+  ],
+  "remaining": "Its tests are written and have not been run.",
+  "landed": "M9"
+ },
  "R35.14": {
   "state": "partial",
   "evidence": "pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had.",
@@ -9189,7 +9381,7 @@
  },
  "R35.21": {
   "state": "partial",
-  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead. The acts on a company have left it: they are done on the handset now. Forming and closing a company: ui/screens/legal/company_life_acts.dart opens the work with the steps it needs, gives a step to somebody with its day, ends one only with what shows it (a decision, a tax registration in force, an opened account, a document), corrects a finished one only with a reason, gives the work up, and enters a planned company as registered. Takeovers and mergers, and setting one aside, are in the same file. ui/screens/legal/bank_requests.dart asks a bank, changes the request and enters its answer. ui/screens/legal/share_transfer.dart moves a share to another owner. Decisions of the company's bodies: ui/screens/legal/decision_forms.dart writes one and changes it as a draft; ui/screens/legal/decision_acts.dart asks a second person, puts it on record, enters what an authority did, takes either back, says which decision replaced it and what it led to. Each act is offered only where ui/screens/legal/company_pieces.dart (CompanyDesk) finds that this reader may, a refusal stands in the server's own words beside its box, and core/api_client.dart asks for the password where the server does. Entering a company part by part is on the handset as well (ui/screens/legal/onboarding_steps_screen.dart). mobile/lib/ui/screens/legal/legal_modules.dart gives the reasons for the whole pages that stay on the web, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected.",
+  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead. The acts on a company have left it: they are done on the handset now. Forming and closing a company: ui/screens/legal/company_life_acts.dart opens the work with the steps it needs, gives a step to somebody with its day, ends one only with what shows it (a decision, a tax registration in force, an opened account, a document), corrects a finished one only with a reason, gives the work up, and enters a planned company as registered. Takeovers and mergers, and setting one aside, are in the same file. ui/screens/legal/bank_requests.dart asks a bank, changes the request and enters its answer. ui/screens/legal/share_transfer.dart moves a share to another owner. Decisions of the company's bodies: ui/screens/legal/decision_forms.dart writes one and changes it as a draft; ui/screens/legal/decision_acts.dart asks a second person, puts it on record, enters what an authority did, takes either back, says which decision replaced it and what it led to. Each act is offered only where ui/screens/legal/company_pieces.dart (CompanyDesk) finds that this reader may, a refusal stands in the server's own words beside its box, and core/api_client.dart asks for the password where the server does. Entering a company: ui/screens/legal/onboarding_screen.dart lists those begun and begins one, showing once who it might already be; ui/screens/legal/onboarding_steps_screen.dart goes through it part by part with what each lacks, puts a part off with what it waits for, takes it up again and finishes it. Both write with the forms of a company's own page (ui/screens/legal/company_forms.dart). Records, duties and evidence from a file: ui/screens/legal/entity_file_screen.dart and ui/screens/legal/entity_file_pieces.dart show each row as the record it would become, name what is wrong line by line, ask what a column holds whose heading nobody here knows, and take the file in whole or not at all. That question is on both clients: app/Domain/Legal/Intake/RecordsFile.php reads a column as it was told, by its letter, and resources/js/components/legal/entity/FileColumns.vue asks it on the web. A company's books from a file: ui/screens/legal/company_books.dart reads one, shows what is in it, takes it in, takes it back or discards it. A copy of a document without some of its words: ui/screens/legal/redacted_copy_screen.dart, where words are chosen by holding or typing them, marked wherever they stand and what is left is read once more; core/redaction.dart finds a passage as the server does. None of these screens meets somebody from outside, but for the books, which the server opens to an adviser who may see money. How the center is run, the tax settings and writing a guardrail policy are on the handset too (ui/screens/legal/center_settings_screen.dart, ui/screens/legal/tax_settings_screen.dart, ui/screens/legal/guardrail_policy_form.dart). mobile/lib/ui/screens/legal/legal_modules.dart gives the reasons for the whole pages that stay on the web, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected.",
   "tests": [
    "each page is on the phone as well, or the reason why not is given",
    "a link to a record opens the screen that is named here",
@@ -9200,9 +9392,26 @@
    "is refused beside its box with what was typed kept, and then taken",
    "names an account only where the bank opened one, and a reason where it did not",
    "goes on record once a second person agreed to the words it has now",
-   "what may be done is offered only to whoever may do it"
+   "what may be done is offered only to whoever may do it",
+   "each says what is next, and is taken up where it was left",
+   "whoever it might already be is shown once, before it gets a record",
+   "a part names what it lacks over the records it holds",
+   "a part is put off only with what it waits for",
+   "finishing is offered once no part is untouched, and opens the company",
+   "a file is looked at first, and the one that was looked at is taken in",
+   "one line that is wrong keeps the whole file out, and says all that is wrong",
+   "what is said of a column nobody here knows goes with the file each time",
+   "a column nobody here knows is asked about, and what is said of it goes with the file each time",
+   "a_column_nobody_here_knows_is_read_as_what_somebody_says_it_is_and_the_file_is_filed_as_it_came",
+   "what_is_said_of_a_column_is_a_heading_known_here_or_it_settles_nothing",
+   "a file shows what it holds, and counts from when somebody takes it in",
+   "words marked once are taken out wherever they stand",
+   "what is left is read once more, and then the copy is made of it",
+   "an adviser from outside does not meet it",
+   "an adviser from outside meets neither the page nor a way to it",
+   "a paper offers it to whoever files papers here, and to nobody from outside"
   ],
-  "remaining": "Built by `acts` and not run: the acts on a company named above. Still open on the handset: taking records, duties, evidence or an accountant's books in from a file, and making a copy of a document without some of its words (`add`); the settings of the center and of the taxes, and writing a guardrail policy (`run`, S31.6 and S31.8). The parity document still says that entering a company is on the web alone, although its screens are in (`add`).",
+  "remaining": "The halves of `acts` and `add` are built and none of their tests was run. Open on the handset: writing the law, which is neither a source nor a credential (places, authorities, weekends and holidays, rules and their approval; gaps S6.16, S31.7 and S22.17, piece `lawphone`, not begun). docs/v4/LEGAL_NAVIGATION_AND_PARITY.md still lists the tax settings, how the center is run and writing a policy as web only, although their screens are in, and lacks the page /legal/inbox/everybody: the lead edits both.",
   "landed": "M9"
  },
  "R35.22": {

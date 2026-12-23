@@ -12,6 +12,7 @@ use App\Domain\Legal\Outward\OutwardActs;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Outward\OutwardOutcomes;
 use App\Domain\Legal\Registry\LegalRecords;
+use App\Domain\Legal\Work\WorkAbout;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalOutwardAttempt;
@@ -61,12 +62,18 @@ final class OutwardView
         $tried = $this->newest('tried', $this->reached(LegalOutwardAttempt::query(), $entity)->with('actor:id,name'));
 
         $this->names = $this->named($approvals, $done, $tried, $reader);
+        $work = WorkAbout::openOn($tried, $reader);
 
         return [
             'data' => [
                 'allowed' => $approvals->map(fn (Approval $row): ?array => $this->allowed($row, $reader))->filter()->values()->all(),
                 'done' => $done->map(fn (LegalOutwardOutcome $row): ?array => $this->done($row, $reader))->filter()->values()->all(),
-                'tried' => $tried->map(fn (LegalOutwardAttempt $row): ?array => $this->tried($row))->filter()->values()->all(),
+                // With who is finding out what became of it, where nobody has heard back.
+                'tried' => $tried->map(function (LegalOutwardAttempt $row) use ($work): ?array {
+                    $line = $this->tried($row);
+
+                    return $line === null ? null : $line + ['work' => $work[(int) $row->id] ?? null];
+                })->filter()->values()->all(),
             ],
             'meta' => [
                 'operations' => $this->operations(),

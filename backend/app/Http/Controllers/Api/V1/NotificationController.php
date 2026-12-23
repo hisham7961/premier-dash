@@ -13,6 +13,7 @@ use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NoticeRows;
+use App\Http\Support\WaitingAlertsView;
 use App\Models\LegalObligationEscalation;
 use App\Models\Notification;
 use App\Models\User;
@@ -37,6 +38,7 @@ final class NotificationController extends Controller
         private readonly AuditLogger $audit,
         private readonly LegalEntityContext $entities,
         private readonly ObligationDesk $desk,
+        private readonly WaitingAlertsView $waiting,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -73,6 +75,8 @@ final class NotificationController extends Controller
                 'per_page' => $notifications->perPage(),
                 'current_page' => $notifications->currentPage(),
                 'last_page' => $notifications->lastPage(),
+                // What this reader is not told yet, so that silence is not taken for quiet.
+                'waiting' => $this->waiting->for($request->user(), $allowed),
             ],
         ]);
     }

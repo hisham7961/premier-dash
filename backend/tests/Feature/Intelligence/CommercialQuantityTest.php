@@ -6,6 +6,7 @@ namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -255,6 +256,9 @@ final class CommercialQuantityTest extends TestCase
         // column existed is null too. Treating silence as a down payment would drop ordinary sales
         // from every quantity on such an installation, which is the larger error in the opposite
         // direction. The same judgement `display_type`'s null already gets.
+        //
+        // This test used to demand a measured figure as well. The quality page told the owner that such
+        // a quantity is reported as unverified, and it was not: counted, and an estimate.
         $this->line(
             odooId: 8_807,
             displayType: 'product',
@@ -264,10 +268,14 @@ final class CommercialQuantityTest extends TestCase
             isDownPayment: null,
         );
 
-        self::assertSame(
-            (float) self::SOLD + 30.0,
-            $this->figure($this->ask(['invoiced_qty']), 'invoiced_qty'),
-        );
+        $metric = $this->ask(['invoiced_qty'])->totals['invoiced_qty'];
+
+        self::assertInstanceOf(Metric::class, $metric);
+        self::assertSame((float) self::SOLD + 30.0, (float) (string) $metric->value, 'counted, as it always was');
+        self::assertSame(Metric::ESTIMATED, $metric->state, 'and nobody has said that it is goods');
+        self::assertSame(1, $metric->meta[CommercialBasis::UNANSWERED] ?? null);
+        self::assertStringContainsString('whether they are a down payment', (string) $metric->basis);
+        self::assertNotSame('', trim((string) $metric->basisAr));
     }
 
     /**
@@ -385,7 +393,9 @@ final class CommercialQuantityTest extends TestCase
         string $unit,
         string $subtotal,
         string $discount = '0',
-        ?bool $isDownPayment = null,
+        // What a mirror holds after one full synchronisation. Null is nobody's answer, and a figure
+        // that counts such a line is an estimate.
+        ?bool $isDownPayment = false,
         ?int $uomId = null,
     ): void {
         InvoiceItem::query()->create([

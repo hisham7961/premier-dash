@@ -194,6 +194,7 @@ They grow. The first two are the ones to watch in a backup.
 | In what time | 120 seconds | `premier.ai.breaker.window_seconds`, `AI_BREAKER_WINDOW_SECONDS` | Older failures no longer count |
 | How long it is left alone | 60 seconds | `premier.ai.breaker.cooldown_seconds`, `AI_BREAKER_COOLDOWN_SECONDS` | One question is let through as a trial |
 | Size of an attached file | 10 MB | `premier.ai.attachments.max_bytes`, `AI_ATTACHMENT_MAX_BYTES` | Refused with a sentence. The same number holds for a legal document |
+| Waiting for the malware scan of an upload, where one is connected | 30 seconds | `premier.ai.attachments.clamav.seconds`, `CLAMAV_SECONDS` | The file is held and opens for nobody. The scanner is asked again within five minutes, with more time |
 | Files in one conversation | 20 | `premier.ai.attachments.max_per_conversation`, `AI_ATTACHMENT_MAX_PER_CONVERSATION` | Refused with a sentence |
 | Files with one question | 4 | `premier.ai.attachments.max_per_question`, `AI_ATTACHMENT_MAX_PER_QUESTION` | Refused with a sentence |
 | Text kept of one file | 200,000 characters | `premier.ai.attachments.max_text_characters`, `AI_ATTACHMENT_MAX_TEXT_CHARACTERS` | The rest is not read, and the file is marked as read in part |
@@ -239,6 +240,7 @@ question that does not fit is refused.
 | Redirections it follows | 3 | `premier.legal.fetch.max_redirects`, `LEGAL_FETCH_MAX_REDIRECTS` | The same |
 | Sources looked at in one hour | 25 | `premier.legal.monitoring.batch_size`, `LEGAL_MONITORING_BATCH_SIZE` | The rest comes in the next hour, the one that waited longest first |
 | How often one source is looked at | 24 hours | `premier.legal.monitoring.recheck_hours`, `LEGAL_MONITORING_RECHECK_HOURS` | It is due again |
+| Between two readings of one source when somebody asks for it | 2 minutes | `ReadOnRequest::MINUTES_BETWEEN` | Refused with a sentence |
 | Rows in one file of records | 500 | `RecordsFile::MOST_ROWS` | The whole file is refused and nothing is written |
 | Size of such a file | 5 MB | `EntityIntakeController::LARGEST_KILOBYTES` | Refused with a sentence |
 | Lines in one file of ledger entries | 20,000 | `EntriesFile::MOST_LINES` | The whole file is refused and nothing is written |

@@ -235,6 +235,7 @@ class Attachment {
     this.truncated = false,
     this.detail = '',
     this.warnings = const [],
+    this.failure,
   });
 
   final int id;
@@ -242,8 +243,11 @@ class Attachment {
   final String extension;
 
   /// 'extracted' | 'empty' | 'no_text_layer' | 'unreadable_text' | 'unsupported' |
-  /// 'too_large' | 'failed' | 'withheld'. Printed through [detail], never interpreted.
+  /// 'too_large' | 'failed' | 'waiting' | 'quarantined' | 'withheld'. Said in [detail].
   final String state;
+
+  /// Why nothing was read, as a code.
+  final String? failure;
 
   /// Whether anything was read out of it. A file that is not readable cannot be carried on
   /// a question: there would be nothing to carry.
@@ -269,6 +273,12 @@ class Attachment {
   /// would leave a conversation that quietly made less sense.
   bool get withheld => state == 'withheld';
 
+  /// Nothing has read it yet, so it is worth asking about again.
+  bool get waits => state == 'waiting';
+
+  /// The malware scan found something in it or has not looked at it yet, so it opens for nobody.
+  bool get shut => state == 'quarantined' || (waits && failure != 'reading_queued');
+
   factory Attachment.from(Map<String, dynamic> map) => Attachment(
     id: map['id'] is int ? map['id'] as int : 0,
     name: '${map['name'] ?? ''}',
@@ -282,6 +292,7 @@ class Attachment {
     truncated: map['truncated'] == true,
     detail: '${map['detail'] ?? ''}',
     warnings: ((map['warnings'] as List?) ?? const []).map((line) => '$line').toList(),
+    failure: map['failure'] as String?,
   );
 }
 
@@ -419,6 +430,7 @@ class ChatMessage {
     this.failure,
     this.attachments = const [],
     this.askedAbout,
+    this.givenAt,
     this.pending = false,
   });
 
@@ -460,6 +472,10 @@ class ChatMessage {
   /// which product, and over which period.
   final AskedAboutChip? askedAbout;
 
+  /// When this turn was written, as the server sent it. An answer is kept as it was given, and its
+  /// figures are those of that moment.
+  final String? givenAt;
+
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
 
@@ -483,6 +499,7 @@ class ChatMessage {
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
     askedAbout: AskedAboutChip.from(map['asked_about']),
+    givenAt: map['created_at'] is String ? map['created_at'] as String : null,
     attachments: ((map['attachments'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => Attachment.from(node.cast<String, dynamic>()))

@@ -184,6 +184,7 @@ return [
         'formed_during_it' => 'تأسست الشركة خلالها.',
         'year_end_moved' => 'غيّرت الشركة نهاية سنتها المالية.',
         'not_recorded' => 'لم يدوّن أحد متى تبدأ السنة المالية.',
+        'of_a_place' => 'تبدأ السنة الضريبية في :place يوم :day.',
     ],
 
     'particulars' => [

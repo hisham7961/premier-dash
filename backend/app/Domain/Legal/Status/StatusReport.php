@@ -55,16 +55,22 @@ final readonly class StatusReport
     /**
      * One line for each entity this reader reaches, with what is confirmed wrong ahead of them all.
      *
+     * A place and an activity narrow what is counted for each, as they do for one. A legal form is
+     * about the entities themselves: the others are not on the list.
+     *
+     * @param  array{jurisdiction_id?: ?int, activity_code?: ?string, legal_form?: ?string}  $only
      * @return array{confirmed_critical: array<string, mixed>, entities: list<array<string, mixed>>}
      */
-    public function overview(): array
+    public function overview(array $only = []): array
     {
         $confirmed = $this->critical->perEntity();
+        $about = self::about($only);
 
         return [
             'confirmed_critical' => $this->critical->findings(),
             'entities' => LegalEntity::query()
                 ->live()
+                ->when(($only['legal_form'] ?? null) !== null, static fn ($q) => $q->ofForm((string) $only['legal_form']))
                 ->with('jurisdiction')
                 ->orderBy('name')
                 ->get()
@@ -74,9 +80,43 @@ final readonly class StatusReport
                     'name_ar' => $entity->displayName('ar'),
                     'planned' => $entity->isPlanned(),
                     'confirmed' => $confirmed[(int) $entity->id] ?? 0,
-                    ...$this->rollUp($entity),
+                    ...$this->rollUp($entity, $about),
                 ])
                 ->all(),
+        ];
+    }
+
+    /**
+     * What several entities owe, as one list in the order of the report. Each duty is judged by the day
+     * its own entity is on, and the counts are kept entity by entity.
+     *
+     * @param  list<LegalEntity>  $entities
+     * @param  array{status?: ?string, topic?: ?string, due?: ?string, jurisdiction_id?: ?int, activity_code?: ?string}  $only
+     * @return array{rows: list<array<string, mixed>>, total: int, topics: list<string>, confirmed_critical: array<string, mixed>, counted: array<int, array<string, mixed>>}
+     */
+    public function across(array $entities, array $only, int $page, int $size): array
+    {
+        $ids = array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities);
+        $about = self::about($only);
+        $rows = self::listed($this->live($ids, $about), $only);
+        $confirmed = $this->critical->perEntity($ids);
+        [$today, $counted] = [[], []];
+
+        foreach ($entities as $entity) {
+            $today[(int) $entity->id] = $this->clock->today($entity)->toDateString();
+            $counted[(int) $entity->id] = [
+                'confirmed' => $confirmed[(int) $entity->id] ?? 0,
+                'planned' => $entity->isPlanned(),
+                'today' => $today[(int) $entity->id],
+            ] + $this->rollUp($entity, $about);
+        }
+
+        return [
+            'total' => $rows->clone()->count(),
+            'rows' => $this->lines($rows->forPage($page, $size), $today),
+            'topics' => $this->live($ids, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
+            'confirmed_critical' => $this->critical->findings($ids),
+            'counted' => $counted,
         ];
     }
 
@@ -96,20 +136,9 @@ final readonly class StatusReport
     {
         $zone = $this->clock->zoneOf($entity);
         $today = $this->clock->today($entity)->toDateString();
-        $about = [
-            'places' => ($only['jurisdiction_id'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction_id']),
-            'activity' => $only['activity_code'] ?? null,
-        ];
-
-        $rows = $this->live($entity, $about)
-            ->when(($only['status'] ?? null) !== null, fn ($q) => $q->where('compliance_status', $only['status']))
-            ->when(($only['topic'] ?? null) !== null, fn ($q) => $q->where('topic', $only['topic']))
-            // As the control tower counts them, so that its count and this list are the same duties.
-            ->when(($only['due'] ?? null) === self::OVERDUE, static fn ($q) => DutiesInScope::unmet($q)->pastDueAt(CarbonImmutable::now()))
-            ->when(($only['due'] ?? null) === self::DUE_SOON, static fn ($q) => DutiesInScope::unmet($q)
-                ->dueWithin(CarbonImmutable::now(), ControlTower::DUE_SOON_DAYS))
-            ->when(($only['due'] ?? null) === self::NOTHING_RECORDED, static fn ($q) => $q->untold())
-            ->when(($only['due'] ?? null) !== self::NOTHING_RECORDED && ($only['status'] ?? null) !== LegalObligation::UNKNOWN, static fn ($q) => $q->exceptUntold());
+        $about = self::about($only);
+        $ids = [(int) $entity->id];
+        $rows = self::listed($this->live($ids, $about), $only);
 
         $total = $rows->clone()->count();
 
@@ -125,9 +154,9 @@ final readonly class StatusReport
             'timezone' => $zone,
             ...$this->rollUp($entity, $about),
             // The subjects this entity has a duty in, whatever the rows were narrowed to.
-            'topics' => $this->live($entity, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
+            'topics' => $this->live($ids, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
-            'rows' => $this->lines($rows->limit(self::LIMIT), $today),
+            'rows' => $this->lines($rows->limit(self::LIMIT), [(int) $entity->id => $today]),
             // How far back somebody looked for duties of periods already over, and what came of it.
             'earlier' => $entity->isPlanned() ? null : EarlierPeriods::told($entity),
             'missing' => $this->missing->register($entity),
@@ -142,14 +171,48 @@ final readonly class StatusReport
      */
     public function everyDuty(LegalEntity $entity): array
     {
-        return $this->lines($this->live($entity), $this->clock->today($entity)->toDateString());
+        return $this->lines($this->live([(int) $entity->id]), [(int) $entity->id => $this->clock->today($entity)->toDateString()]);
+    }
+
+    /**
+     * What the whole answer is about.
+     *
+     * @param  array<string, mixed>  $only
+     * @return array{places: list<int>|null, activity: string|null}
+     */
+    private static function about(array $only): array
+    {
+        return [
+            'places' => ($only['jurisdiction_id'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction_id']),
+            'activity' => $only['activity_code'] ?? null,
+        ];
     }
 
     /**
      * @param  Builder<LegalObligation>  $duties
+     * @param  array<string, mixed>  $only
+     * @return Builder<LegalObligation>
+     */
+    private static function listed(Builder $duties, array $only): Builder
+    {
+        return $duties
+            ->when(($only['status'] ?? null) !== null, static fn ($q) => $q->where('compliance_status', $only['status']))
+            ->when(($only['topic'] ?? null) !== null, static fn ($q) => $q->where('topic', $only['topic']))
+            // As the control tower counts them, so that its count and this list are the same duties.
+            ->when(($only['due'] ?? null) === self::OVERDUE, static fn ($q) => DutiesInScope::unmet($q)->pastDueAt(CarbonImmutable::now()))
+            ->when(($only['due'] ?? null) === self::DUE_SOON, static fn ($q) => DutiesInScope::unmet($q)
+                ->dueWithin(CarbonImmutable::now(), ControlTower::DUE_SOON_DAYS))
+            // Of a period that was over before anybody looked. Listed for whoever asks for them, or for all that is unknown.
+            ->when(($only['due'] ?? null) === self::NOTHING_RECORDED, static fn ($q) => $q->untold())
+            ->when(($only['due'] ?? null) !== self::NOTHING_RECORDED && ($only['status'] ?? null) !== LegalObligation::UNKNOWN, static fn ($q) => $q->exceptUntold());
+    }
+
+    /**
+     * @param  Builder<LegalObligation>  $duties
+     * @param  array<int, string>  $today  the day each entity is on, by its number
      * @return list<array<string, mixed>>
      */
-    private function lines(Builder $duties, string $today): array
+    private function lines(Builder $duties, array $today): array
     {
         return $duties
             ->with([
@@ -160,7 +223,7 @@ final readonly class StatusReport
             ->orderByRaw('due_on is null, due_on asc')
             ->orderBy('id')
             ->get()
-            ->map(static fn (LegalObligation $row): array => self::line($row, $today))
+            ->map(static fn (LegalObligation $row): array => ['legal_entity_id' => (int) $row->legal_entity_id] + self::line($row, $today[(int) $row->legal_entity_id]))
             ->values()
             ->all();
     }
@@ -205,7 +268,7 @@ final readonly class StatusReport
      */
     private function rollUp(LegalEntity $entity, array $about = []): array
     {
-        $counts = ComplianceScore::count($this->live($entity, $about));
+        $counts = ComplianceScore::count($this->live([(int) $entity->id], $about));
         $places = array_filter(
             EntityJurisdictions::on($entity, $this->clock->today($entity)->toDateString()),
             static fn (Jurisdiction $place): bool => ($about['places'] ?? null) === null || in_array((int) $place->id, $about['places'], true),
@@ -219,13 +282,14 @@ final readonly class StatusReport
     }
 
     /**
+     * @param  list<int>  $entities
      * @param  array{places?: list<int>|null, activity?: string|null}  $about
      * @return Builder<LegalObligation>
      */
-    private function live(LegalEntity $entity, array $about = []): Builder
+    private function live(array $entities, array $about = []): Builder
     {
         return LegalObligation::query()
-            ->where('legal_entity_id', $entity->id)
+            ->whereIn('legal_entity_id', $entities)
             ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
             ->when(($about['places'] ?? null) !== null, static fn ($q) => $q->whereIn('jurisdiction_id', $about['places']))
             ->when(($about['activity'] ?? null) !== null, static fn ($q) => $q->whereHas(

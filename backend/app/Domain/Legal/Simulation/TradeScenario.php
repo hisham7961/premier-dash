@@ -28,6 +28,12 @@ use Brick\Math\BigDecimal;
  */
 final class TradeScenario implements ScenarioBlocks
 {
+    /** A tax on sales is collected from the customer and handed on, so it is no cost of selling. */
+    public const PAID_ON = [
+        'reading' => 'Charged to customers and paid on, once registered. Not a cost of the sale.',
+        'reading_ar' => 'تُحصَّل من العملاء وتُورَّد بعد التسجيل. وليست تكلفة على البيع.',
+    ];
+
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -133,9 +139,7 @@ final class TradeScenario implements ScenarioBlocks
                 'base' => $sales,
                 'rate_percent' => $decision['rate'],
                 'rule_version_id' => (int) $decision['reading']->version->id,
-                // Collected from the customer and handed on, so it is not a cost of selling there.
-                'reading' => 'Charged to customers and paid on, once registered. Not a cost of the sale.',
-                'reading_ar' => 'تُحصَّل من العملاء وتُورَّد بعد التسجيل. وليست تكلفة على البيع.',
+                ...self::PAID_ON,
             ]));
             $line = [
                 ...ScenarioEntries::cite($decision['reading']),

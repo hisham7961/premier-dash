@@ -14,6 +14,7 @@ use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskChange;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRiskFine;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -79,6 +80,24 @@ final class RiskRegister
 
     public const CLOSED = 'legal.risk_closed';
 
+    /** What an authority decided about its fine, and what became of that. Written by {@see RiskFines}. */
+    public const FINE_RECORDED = 'legal.risk_fine_recorded';
+
+    public const FINE_LOWERING_ASKED = 'legal.risk_fine_lowering_asked';
+
+    public const FINE_LOWERED = 'legal.risk_fine_lowered';
+
+    public const FINE_LOWERING_REFUSED = 'legal.risk_fine_lowering_refused';
+
+    public const FINE_TAKEN_BACK = 'legal.risk_fine_taken_back';
+
+    public const FINE_ON_ITS_TAX = 'legal.risk_fine_on_its_tax';
+
+    public const FINE_PAID = 'legal.risk_fine_paid';
+
+    /** A payment turned out to have been of something else. */
+    public const FINE_PAYMENT_LOOSENED = 'legal.risk_fine_payment_loosened';
+
     /** Every action above, for the dictionaries and for a reader filtering the history. */
     public const ACTIONS = [
         self::RECORDED,
@@ -90,6 +109,14 @@ final class RiskRegister
         self::REMEDIATION_MOVED,
         self::CLOSURE_REQUESTED,
         self::CLOSED,
+        self::FINE_RECORDED,
+        self::FINE_LOWERING_ASKED,
+        self::FINE_LOWERED,
+        self::FINE_LOWERING_REFUSED,
+        self::FINE_TAKEN_BACK,
+        self::FINE_ON_ITS_TAX,
+        self::FINE_PAID,
+        self::FINE_PAYMENT_LOOSENED,
     ];
 
     /** What somebody wrote about it. Named wherever a correction is told of, and never repeated there. */
@@ -678,6 +705,7 @@ final class RiskRegister
             // around the protection it exists to give.
             'legal_entity_id' => $risk->legal_entity_id,
             'kind' => $kind,
+            'legal_document_id' => $attributes['legal_document_id'] ?? null,
             'reference' => trim((string) $attributes['reference']),
             'description' => $attributes['description'] ?? null,
             'content_digest' => $attributes['content_digest'] ?? null,
@@ -698,9 +726,74 @@ final class RiskRegister
             // makes the set checkable a year later.
             'content_digest' => $evidence->content_digest,
             'provenance' => (string) $evidence->provenance,
+            'document_id' => $evidence->legal_document_id === null ? null : (int) $evidence->legal_document_id,
         ], $by);
 
         return [$evidence, []];
+    }
+
+    /**
+     * What a risk says of its penalty, as it is kept where a decision takes over from it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function priced(LegalRisk $risk): array
+    {
+        return [
+            'basis' => $risk->penalty_basis,
+            'amount' => $risk->penalty_amount,
+            'low' => $risk->penalty_low,
+            'high' => $risk->penalty_high,
+            'currency' => $risk->penalty_currency,
+            'rule_version_id' => $risk->penalty_rule_version_id === null ? null : (int) $risk->penalty_rule_version_id,
+            'unavailable_reason' => $risk->amount_unavailable_reason,
+            'imposed_on' => $risk->penalty_imposed_on?->toDateString(),
+        ];
+    }
+
+    /** Put on the risk what an authority decided. What it said before is on the decision. */
+    public function impose(LegalRisk $risk, LegalRiskFine $fine): void
+    {
+        $this->price($risk, [
+            'basis' => RiskVocabulary::IMPOSED,
+            'amount' => $fine->amount,
+            'currency' => $fine->currency,
+            'imposed_on' => $fine->decided_on->toDateString(),
+        ]);
+    }
+
+    /**
+     * Leave the penalty as it was before a decision that turned out not to have been made.
+     *
+     * @param  array<string, mixed>  $was  as {@see self::priced()} gave it
+     */
+    public function putBack(LegalRisk $risk, array $was): void
+    {
+        $this->price($risk, $was);
+    }
+
+    /** @param  array<string, mixed>  $as */
+    private function price(LegalRisk $risk, array $as): void
+    {
+        $risk->forceFill(self::pricedAs($as))->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $as  as {@see self::priced()} gives it
+     * @return array<string, mixed> the same on the columns of a risk
+     */
+    public static function pricedAs(array $as): array
+    {
+        return [
+            'penalty_basis' => $as['basis'] ?? null,
+            'penalty_amount' => $as['amount'] ?? null,
+            'penalty_low' => $as['low'] ?? null,
+            'penalty_high' => $as['high'] ?? null,
+            'penalty_currency' => $as['currency'] ?? null,
+            'penalty_rule_version_id' => $as['rule_version_id'] ?? null,
+            'amount_unavailable_reason' => $as['unavailable_reason'] ?? null,
+            'penalty_imposed_on' => $as['imposed_on'] ?? null,
+        ];
     }
 
     /**
@@ -944,6 +1037,11 @@ final class RiskRegister
 
         if (! RiskVocabulary::mayMoveTo($from, $to)) {
             return ['cannot_move:'.$from.':'.$to];
+        }
+
+        if ($to === RiskVocabulary::WITHDRAWN && LegalRiskFine::query()->standing()->where('legal_risk_id', $risk->id)->where('amount', '>', 0)->exists()) {
+            // Withdrawn says that it was never a risk, and an authority has said otherwise.
+            return ['a_fine_stands_on_it'];
         }
 
         $required = is_array($risk->required_closure_documents) ? $risk->required_closure_documents : [];

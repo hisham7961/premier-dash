@@ -68,6 +68,9 @@ class Formats {
     return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
+  /// A month of the year by its number, as "April".
+  String monthName(int month) => DateFormat('MMMM', locale).format(DateTime(2000, month));
+
   String dateTime(String? iso) => _moment(_parse(iso));
 
   /// A moment by the clock of the place it was written for: `2026-12-23T06:00:00+03:00` is six

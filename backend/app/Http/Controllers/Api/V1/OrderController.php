@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Business\RelatedDocuments;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Money\CurrencyPrecision;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
+use App\Models\InvoiceItem;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use Illuminate\Http\JsonResponse;
@@ -205,7 +207,7 @@ final class OrderController extends Controller
              * converted, so labelling the quantity with the reference would publish forty boxes
              * as forty pieces — the mistake this key exists to prevent.
              */
-            $detail['items'] = $order->items()
+            $lines = $order->items()
                 ->leftJoin('products as unit_product', 'unit_product.id', '=', 'sales_order_items.product_id')
                 ->leftJoin(
                     'units_of_measure as line_unit',
@@ -215,9 +217,17 @@ final class OrderController extends Controller
                     'sales_order_items.*',
                     'line_unit.name as resolved_unit',
                     DB::raw('case when sales_order_items.uom_id is not null then \'line\' when unit_product.uom_id is not null then \'product\' end as resolved_unit_basis'),
+                    'unit_product.product_type as product_kind',
                 ])
                 ->orderBy('sequence')
-                ->get()
+                ->get();
+
+            $sold = $lines->whereNull('display_type');
+            $detail['items_remarks'] = OrderLineBasis::remarks($sold->count(), $sold
+                ->filter(static fn (SalesOrderItem $item): bool => $item->countsAs($item->product_kind) === InvoiceItem::DOWN_PAYMENT_NOT_SAID)
+                ->count());
+
+            $detail['items'] = $lines
                 ->map(function (SalesOrderItem $item): array {
                     $line = [
                         'id' => $item->id,
@@ -237,6 +247,8 @@ final class OrderController extends Controller
                         'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit,
                         'unit_basis' => $item->resolved_unit === null ? null : (string) $item->resolved_unit_basis,
                         'is_note' => $item->display_type !== null,
+                        // Goods, a down payment, or a line Odoo has not said it of.
+                        'counts_as' => $item->display_type === null ? $item->countsAs($item->product_kind) : null,
                     ];
 
                     if ($item->resolved_unit === null) {

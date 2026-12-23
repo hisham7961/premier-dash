@@ -25,7 +25,7 @@ final class CalendarView
     public const LIMIT = 500;
 
     /** The days that leave something undone once they are gone. */
-    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'pay_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
 
     /** The records that have such a day. */
     private const LEAVE_SOMETHING_UNDONE = [

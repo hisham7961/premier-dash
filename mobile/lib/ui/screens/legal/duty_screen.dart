@@ -195,7 +195,10 @@ class _Duty extends DutyPart {
             if (mapOrNull(dayOff['moved_from']) case final moved?)
               Fact(w('movedFrom'), together(strings, [?_dayOffOf(moved), dayOf(moved['on'])])),
             // When it comes back, as far as an approved rule reaches.
-            if (next.isNotEmpty) Fact(w('next'), together(strings, next)),
+            if (next.isNotEmpty)
+              Fact(w('next'), together(strings, next))
+            else if (duty['is_place_switched_off'] == true)
+              Fact(w('next'), w('nextNone')),
             Fact(w('stage'), w('stages.${duty['lifecycle_state']}')),
           ],
         ),

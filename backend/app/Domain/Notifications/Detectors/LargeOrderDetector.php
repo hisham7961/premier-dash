@@ -47,7 +47,7 @@ final class LargeOrderDetector implements Detector, ReportsTruncation
                 // it left nothing at all, and `canAccessCompany()` downstream checks the grant
                 // and `is_active`, never `is_selected`, so a deselected company's orders still
                 // reached a phone.
-                ->whereIn('company_id', $this->activeCompanyIds())
+                ->whereIn('company_id', $this->activeCompanyIds($window))
                 ->whereIn('state', ['sale', 'done'])
                 ->where('synced_at', '>=', $window->appearedSince())
                 ->orderByDesc('amount_total'),

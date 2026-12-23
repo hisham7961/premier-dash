@@ -8,7 +8,7 @@ import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { taxonomies as api } from '../../../api/endpoints.js';
-import { nameOf, namesOf } from '../../../lib/formDefinition.js';
+import { groupOf, nameOf, namesOf } from '../../../lib/formDefinition.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -23,11 +23,12 @@ const emit = defineEmits(['changed']);
 
 const { t, tn, locale } = useI18n();
 const names = computed(() => namesOf(props.vocabulary, { t, locale: locale.value }));
-const groupOf = (figure) => [...names.value.figures, ...names.value.facts, ...names.value.answers].find(({ value }) => value === figure)?.group ?? null;
 
+/** The part of a breakdown a name is for, as the taxonomy calls it. */
+const partOf = ({ members }) => members.map((one) => one.member_name).join(locale.value === 'ar' ? '، ' : ', ');
 const lines = computed(() => props.one.mappings
-    .map((mapping) => ({ key: mapping.id, mapping, label: nameOf(names.value, mapping.figure), section: groupOf(mapping.figure) }))
-    .sort((a, b) => String(a.section).localeCompare(String(b.section), locale.value)));
+    .map((mapping) => ({ key: mapping.id, mapping, label: nameOf(names.value, mapping.figure), section: groupOf(names.value, mapping.figure) }))
+    .sort((a, b) => String(a.section).localeCompare(String(b.section), locale.value) || String(a.label).localeCompare(String(b.label), locale.value)));
 
 /** To the penny, to the whole unit, or rounded further than that, which a negative number says. */
 function exactness(decimals) {
@@ -58,7 +59,7 @@ function saved() {
 const drop = (line) => props.dialog.ask({
     title: t('legal.filing.taxonomies.removeName'),
     action: t('legal.filing.taxonomies.removeName'),
-    body: t('legal.filing.taxonomies.removeNameBody', { figure: line.label }),
+    body: t('legal.filing.taxonomies.removeNameBody', { figure: [line.label, partOf(line.mapping)].filter(Boolean).join(': ') }),
     danger: true,
     send: () => api.unmap(props.one.id, line.mapping.id),
 });
@@ -71,6 +72,7 @@ const drop = (line) => props.dialog.ask({
       <FormSheet :lines="lines" :numbered="false" :caption="t('legal.filing.taxonomies.names')" :heads="[t('legal.filing.taxonomies.figure'), t('legal.filing.taxonomies.name')]">
         <template #value="{ line }">
           <bdi class="name">{{ line.mapping.concept_name }}</bdi>
+          <bdi v-if="line.mapping.members.length > 0" class="part">{{ partOf(line.mapping) }}</bdi>
           <span class="how">{{ how(line.mapping) }}</span>
           <span v-if="ways.length > 1" class="how">{{ identified(line.mapping) }}</span>
         </template>
@@ -90,5 +92,6 @@ const drop = (line) => props.dialog.ask({
 
 <style scoped>
 .name { font-weight: 600; }
+.part { display: block; }
 .how { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
 </style>

@@ -9,7 +9,6 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
-use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
@@ -82,9 +81,6 @@ class LegalThresholdController extends Controller
                 'near_from' => ThresholdPosition::NEAR_FROM,
                 'near_note' => __('legal.threshold_near_is_our_own_mark', ['share' => ThresholdPosition::NEAR_FROM]),
                 'may_read_figures' => $mayReadFigures && $everyBookIsOpen,
-                // What a curator may write a threshold against, so a screen can name a figure it
-                // has never seen before without a dictionary entry per key.
-                'figures' => DerivedFigure::catalogue(),
             ],
         ]);
     }
@@ -213,8 +209,10 @@ class LegalThresholdController extends Controller
             'title' => $row['title'] ?? null,
             'title_ar' => $row['title_ar'] ?? null,
             'measures' => $row['measures'] ?? null,
+            'measures_name' => $row['measures_name'] ?? null,
             'measured_over' => $row['measured_over'] ?? null,
             'limit' => $row['amount'] ?? null,
+            'unit' => $row['unit'] ?? null,
             'currency' => $row['currency'] ?? null,
             'decimals' => $row['decimals'] ?? null,
             'already_crossed' => $row['crossed'] ?? null,
@@ -251,7 +249,7 @@ class LegalThresholdController extends Controller
             ];
         }
 
-        $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom);
+        $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom, ...(array) $row['measured_in']);
 
         if ($series['unavailable_reason'] !== null) {
             // What keeps the figure from being stated keeps its history from being drawn, and the
@@ -259,14 +257,16 @@ class LegalThresholdController extends Controller
             $apart = $row['reason'] !== null && in_array($series['unavailable_reason'], [
                 Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, Unavailable::NOT_SAID_BY_OWN_ENTRIES, Unavailable::MONTHS_WITHOUT_ENTRIES,
             ], true);
+            // A month in which some of the sales cannot be placed, which is said in its own words.
+            $why = isset($series['because']) ? 'legal.rule_gap_'.$series['because'] : 'legal.threshold_forecast_has_no_series';
 
             return $answer + [
                 'projection' => null,
                 'crossing' => null,
                 'series' => null,
                 'coverage' => $this->coverage($series),
-                'reason' => $apart ? $row['reason'] : __('legal.threshold_forecast_has_no_series'),
-                'reason_ar' => $apart ? $row['reason_ar'] : __('legal.threshold_forecast_has_no_series', [], 'ar'),
+                'reason' => $apart ? $row['reason'] : __($why),
+                'reason_ar' => $apart ? $row['reason_ar'] : __($why, [], 'ar'),
             ];
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\Derived\DealingFigure;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
@@ -599,7 +600,7 @@ final class RuleOutcome
             'rule_key' => is_string($value) && mb_strlen($value) <= 96 && preg_match(self::KEY_SHAPE, $value) === 1 ? [] : $wrong,
             // The catalogue is closed and pure, so this one is checked for real rather than for
             // shape: a figure nothing computes is a threshold nothing can test.
-            'derived_key' => is_string($value) && DerivedFigure::exists($value) ? [] : $wrong,
+            'derived_key' => is_string($value) && (DerivedFigure::exists($value) || DealingFigure::isALimit($value)) ? [] : $wrong,
             'product_subject' => in_array($value, ProductRequirement::SUBJECTS, true) ? [] : $wrong,
             'product_requirement' => in_array($value, ProductRequirement::REQUIREMENTS, true) ? [] : $wrong,
             'cross_border_question' => in_array($value, CrossBorderVocabulary::QUESTIONS, true) ? [] : $wrong,
@@ -631,6 +632,13 @@ final class RuleOutcome
             if ($has($figure) && ! $has('unit')) {
                 $problems[] = 'needs_a_unit:'.$figure;
             }
+        }
+
+        if ($kind === self::REGISTRATION_THRESHOLD && is_string($outcome['measures'] ?? null) && is_string($outcome['unit'] ?? null)
+            && ($outcome['unit'] === 'count' ? ! DealingFigure::isANumber($outcome['measures']) : DealingFigure::isANumber($outcome['measures']) || ! str_starts_with($outcome['unit'], 'currency:'))) {
+            // Two hundred sales and two hundred dollars are different limits, and no figure could be
+            // held against one written in the other's unit.
+            $problems[] = 'the_unit_is_not_what_is_measured:registration_threshold';
         }
 
         if ($kind === self::PENALTY && ! $has('amount') && ! $has('rate')) {

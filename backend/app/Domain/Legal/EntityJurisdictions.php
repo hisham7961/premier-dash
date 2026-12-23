@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -67,13 +68,7 @@ final class EntityJurisdictions
         $found = [];
 
         foreach (array_values(array_unique($direct)) as $id) {
-            $jurisdiction = Jurisdiction::query()->find($id);
-
-            if (! $jurisdiction instanceof Jurisdiction) {
-                continue;
-            }
-
-            foreach ($jurisdiction->lineage() as $node) {
+            foreach (LawOfAPlace::upFrom($id) as $node) {
                 $found[(int) $node->id] ??= $node;
             }
         }

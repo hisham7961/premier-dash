@@ -190,6 +190,7 @@ class _Position extends StatelessWidget {
               : RatesInForce(rates),
         ),
         _Kinds(classification: mapOf(data['classification']), dated: changed.isNotEmpty),
+        if (listOf(data['registered_abroad']).isNotEmpty) TaxesAbroad(desk),
         ExplainNotes([
           meta['recorded_note'],
           meta['base_note'],
