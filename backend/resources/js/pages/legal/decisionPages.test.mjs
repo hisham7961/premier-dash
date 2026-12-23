@@ -206,6 +206,18 @@ test('writing one down asks what its kind asks, and sends what it holds apart fr
     });
 });
 
+test('a decision is kept under its English title, and a draft without one is not sent', async () => {
+    await visit('/legal/governance', recordOf({ [`POST ${URL}`]: { data: act({ record_state: 'drafted', effect: 'draft' }) } }), {}, async (page) => {
+        await page.click('Write down a decision');
+        await page.fill('Kind of decision', 'shareholder_meeting');
+        await page.fill('Title (In Arabic)', 'الاجتماع السنوي');
+        await press(page, 'Save the draft');
+
+        assert.match(page.text(), /Still needed: [^\n]*Title \(In English\)/);
+        assert.deepEqual(written(page), []);
+    });
+});
+
 test('an authority is taken back by naming it, and nothing offers to where none runs', async () => {
     const one = (act_id, holder, state) => ({
         act_id, kind: 'signatory_authority', masked: false, state, state_name: { name: 'In force', name_ar: 'سارية' }, from: '2024-01-15', to: null, ended_because: null,

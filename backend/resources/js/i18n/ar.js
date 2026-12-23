@@ -347,6 +347,7 @@ export default {
             refusedUnknown: 'تعذّر تنفيذ هذا. حاول مرة أخرى بعد قليل.',
             inEnglish: 'بالإنجليزية',
             inArabic: 'بالعربية',
+            oneLanguage: 'تكفي لغة واحدة.',
             history: 'السجل الزمني',
             was: '{now} (كانت {before})',
             takenOut: 'لا يوجد',

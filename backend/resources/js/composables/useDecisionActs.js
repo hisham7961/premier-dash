@@ -52,17 +52,9 @@ export function useDecisionActs(given = null) {
 
     /* ── Writing one ───────────────────────────────────────────────────────────────────── */
 
-    /** What it is called, the reader's own language first. The register needs it in English. */
-    function titles() {
-        const box = (key, says) => ({ key, type: 'text', label: `${t('legal.decision.form.title')} (${t(`legal.frame.${says}`)})` });
-        const both = [{ ...box('title', 'inEnglish'), required: true }, box('title_ar', 'inArabic')];
-
-        return locale.value === 'ar' ? both.reverse() : both;
-    }
-
     /** @param {(values: object) => boolean} ends whether what is written ends an authority, which has no term */
     const common = (ends) => [
-        ...titles(),
+        { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: 'english' },
         { key: 'decided_by_body', type: 'choice', label: t('legal.governance.decidedBy'), required: true, options: choices('governance.body', catalogue.decisionLists.bodies) },
         { key: 'decision_mode', type: 'choice', label: t('legal.decision.form.mode'), required: true, options: choices('decision.mode', catalogue.decisionLists.decision_modes) },
         { key: 'decided_on', type: 'date', label: t('legal.governance.decidedOn'), required: true },

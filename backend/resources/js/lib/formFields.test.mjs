@@ -107,6 +107,21 @@ test('what must be filled in and is not is named by its label, and only while it
     assert.deepEqual(stillNeeded(asked, values), ['Standard'], 'one language is a title');
 });
 
+test('a name kept in English is asked for in English, and one that is enough in either language is not asked for twice', () => {
+    const lacks = (required, written) => {
+        const asked = [{ key: 'title', type: 'both', label: 'Title', required }];
+
+        return stillNeeded(asked, { ...openWith(asked), ...written }, 'In English');
+    };
+
+    assert.deepEqual(lacks('english', {}), ['Title']);
+    assert.deepEqual(lacks('english', { title_ar: 'عنوان' }), ['Title (In English)'], 'it is refused only after it was sent');
+    assert.deepEqual(lacks('english', { title: 'Name' }), []);
+    assert.deepEqual(lacks('either', { title_ar: 'عنوان' }), []);
+    assert.deepEqual(lacks('either', { title: 'Name' }), []);
+    assert.deepEqual(lacks('either', {}), ['Title']);
+});
+
 test('words are sent as they were chosen, a percentage as it is written, and a row nobody filled in not at all', () => {
     const asked = [
         { key: 'activities', type: 'words' },

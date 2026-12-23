@@ -113,8 +113,9 @@ final readonly class Arrangements
 
         $problems = array_keys(array_filter([
             'this_is_not_recorded_under_that_kind' => ! in_array($kind, self::entriesOf($row), true),
+            // What was lent may come back late. Nothing else happens under an agreement that has ended.
             'it_is_outside_the_dates_of_the_agreement' => $on < $row->effective_from->toDateString()
-                || ($row->effective_to !== null && $on > $row->effective_to->toDateString()),
+                || ($row->effective_to !== null && $on > $row->effective_to->toDateString() && $kind !== CrossBorderVocabulary::REPAYMENT),
             'more_is_repaid_than_was_owed' => $kind === CrossBorderVocabulary::REPAYMENT && self::isOverdrawn($row, $on, (string) $values['amount'], -1),
             'more_is_drawn_than_was_agreed' => $kind === CrossBorderVocabulary::DRAW && self::isOverdrawn($row, $on, (string) $values['amount'], 1),
             'say_who_shares_it_and_how_much' => $kind === CrossBorderVocabulary::POOLED_COST && (count($shares) < 2
@@ -238,7 +239,8 @@ final readonly class Arrangements
     {
         return $row->entries()->where(static fn ($q) => $q
             ->whereDate('entry_on', '<', $from)
-            ->when($to !== null, static fn ($q) => $q->orWhereDate('entry_on', '>', $to)))->exists();
+            ->when($to !== null, static fn ($q) => $q->orWhere(static fn ($q) => $q
+                ->whereDate('entry_on', '>', $to)->where('kind', '<>', CrossBorderVocabulary::REPAYMENT))))->exists();
     }
 
     /**

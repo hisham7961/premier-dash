@@ -191,7 +191,7 @@ List<FormAsk> sourceAsks(
       .firstOrNull;
   final names = [
     FormAsk.words('name', strings('legal.source.nameEn'), required: true),
-    FormAsk.words('name_ar', strings('legal.source.nameAr'), required: true),
+    FormAsk.words('name_ar', strings('legal.source.nameAr')),
   ];
 
   return [
