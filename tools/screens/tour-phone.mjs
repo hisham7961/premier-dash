@@ -240,6 +240,7 @@ process.on('exit', stopAll);
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.on(signal, () => {
         stopAll();
+        console.log('Stopped. What was seen until now is being read, which can take a minute.');
         for (const job of underWay) read(job);
         process.exit(finish(true));
     });
