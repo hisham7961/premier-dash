@@ -55,25 +55,50 @@ export function useFileActs(dialog, file) {
         fields: [
             { key: 'research_state', type: 'choice', label: said('research'), options: named(RESEARCH, 'file.researchState'), required: true, wide: true },
             { key: 'notes', type: 'bothLong', label: said('whereRead') },
-            { key: 'classification_scheme', type: 'text', label: said('scheme') },
-            { key: 'classification_code', type: 'text', label: said('code') },
-            choices.acceptedText({
-                key: 'classification_source_version_id',
-                label: said('source'),
-                when: (typed) => typed.classification_code !== '',
-                options: file.value.classification ? [{ value: file.value.classification.source_version_id, label: file.value.classification.source }] : [],
-            }),
         ],
-        held: {
-            research_state: file.value.research.state,
-            notes: file.value.research.note,
-            notes_ar: file.value.research.note_ar,
-            classification_scheme: file.value.classification?.scheme,
-            classification_code: file.value.classification?.code,
-            classification_source_version_id: file.value.classification?.source_version_id,
-        },
+        held: { research_state: file.value.research.state, notes: file.value.research.note, notes_ar: file.value.research.note_ar },
         send: (body) => api.update(id(), body),
     }));
+
+    /** What a class is made of. The schemes the rules here name are offered, or one letter off would leave a rule open. */
+    function classFields(held = null, when = () => true) {
+        const known = [...file.value.schemes_asked_for, ...file.value.classifications.map((row) => row.scheme)];
+        const schemes = known.filter((scheme, at) => known.findIndex((one) => one.toLowerCase() === scheme.toLowerCase()) === at);
+
+        return [
+            { key: 'scheme', type: 'text', label: said('scheme'), options: schemes.map((scheme) => ({ value: scheme, label: scheme })), required: true, when },
+            { key: 'code', type: 'text', label: said('code'), required: true, when },
+            choices.acceptedText({ key: 'source_version_id', label: said('source'), options: held ? [{ value: held.source_version_id, label: held.source }] : [], required: true, when }),
+            day('effective_from', t('legal.shared.from'), { hint: said('dayNotKnown'), when }),
+            day('effective_to', t('legal.shared.until'), { when }),
+        ];
+    }
+
+    const addClass = () => dialog.ask(() => ({ title: said('addClass'), body: said('addClassIntro'), fields: classFields(), send: add('classifications') }));
+
+    /** A class recorded by mistake: another took its place all along, or there never was one. */
+    const correctClass = (held) => dialog.ask(() => ({
+        title: said('correctClass'),
+        body: said('correctClassIntro'),
+        fields: [
+            {
+                key: 'right', type: 'choice', label: said('whatIsRight'), required: true, wide: true, start: 'another',
+                options: [{ value: 'another', label: said('anotherClass') }, { value: 'none', label: said('noClass') }],
+            },
+            ...classFields(held, ({ right }) => right === 'another'),
+            { key: 'taken_back_because', type: 'long', label: t('legal.shared.why'), required: true, when: ({ right }) => right === 'none' },
+        ],
+        held,
+        send: ({ right, ...body }) => (right === 'none' ? api.change(id(), 'classifications', held.id, body) : api.add(id(), 'classifications', { ...body, replaces: held.id })),
+    }));
+
+    const endClass = (held) => dialog.ask({
+        title: said('endClass'),
+        body: t('legal.shared.endIntro'),
+        action: t('legal.shared.end'),
+        fields: [day('effective_to', t('legal.shared.lastDay'), { start: today(), required: true, wide: true })],
+        send: (body) => api.change(id(), 'classifications', held.id, body),
+    });
 
     async function paperFields(more, held = null) {
         const versions = (await api.product(file.value.product_id)).data.formulations;
@@ -264,6 +289,9 @@ export function useFileActs(dialog, file) {
         importRules: rests('import'),
         claimRules: rests('claim'),
         research,
+        addClass,
+        correctClass,
+        endClass,
         addPaper,
         changePaper,
         addParty,

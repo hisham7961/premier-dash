@@ -10,6 +10,7 @@ import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MarketAsks from '../../components/legal/products/MarketAsks.vue';
 import MarketClaims from '../../components/legal/products/MarketClaims.vue';
+import MarketClasses from '../../components/legal/products/MarketClasses.vue';
 import MarketLabel from '../../components/legal/products/MarketLabel.vue';
 import MarketLimits from '../../components/legal/products/MarketLimits.vue';
 import MarketPapers from '../../components/legal/products/MarketPapers.vue';
@@ -56,6 +57,7 @@ const subtitle = computed(() => (file.value
     <RecordState :resource="resource" :title="t('legal.products.file.missing')" :body="t('legal.products.file.missingWhy')">
       <FileStanding :file="file" />
       <MarketAsks :file="file" />
+      <MarketClasses :file="file" :acts="acts" />
       <MarketPapers :file="file" :acts="acts" :opening="opening" />
       <MarketPeople :file="file" :acts="acts" :opening="opening" />
       <MarketLabel :file="file" :acts="acts" :opening="opening" />

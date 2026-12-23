@@ -8,6 +8,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate } from '../../../lib/format.js';
+import { holdsFor } from '../../../lib/legalProducts.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { isolateFigures } from '../../figureText.js';
@@ -35,13 +36,7 @@ const certificateColumns = computed(() => [
     { key: 'expires_on', label: t('legal.products.file.expiresOn'), nowrap: true },
     { key: 'note', label: t('legal.products.file.whatWasRead'), prose: true },
 ]);
-
-function held({ effective_from: from, effective_to: to }) {
-    if (from && to) return t('legal.products.file.between', { from: date(from), to: date(to) });
-    if (from) return t('legal.products.file.since', { on: date(from) });
-
-    return to ? t('legal.products.file.untilDay', { on: date(to) }) : t('legal.shared.notRecorded');
-}
+const held = (row) => holdsFor(row, { t, locale: locale.value });
 </script>
 
 <template>

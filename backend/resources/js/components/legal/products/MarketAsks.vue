@@ -25,9 +25,14 @@ const rows = computed(() => [...asks.value.rows].sort((a, b) => ORDER.indexOf(a.
     about: about(row),
     state: t(`legal.products.file.states.${row.state}`),
     tone: requirementTone(row.state),
-    says: inLocale(row, 'finding_text', locale.value),
+    says: [inLocale(row, 'finding_text', locale.value), ...whyOpen(row)].filter(Boolean).join(' '),
 })));
 const contested = computed(() => asks.value.ambiguous.map((row) => t('legal.products.file.contested', { rules: row.rule_key })));
+
+/** What more there is to say of a question left open than that nobody has answered it. */
+const whyOpen = ({ state, gaps }) => (state === 'unknown'
+    ? [...new Set(gaps.filter(({ reason }) => reason !== 'nobody_recorded_it').map((gap) => inLocale(gap, 'text', locale.value)))]
+    : []);
 
 /** What the rule names, in the reader's words: an element of a label, a language, an ingredient. */
 function about({ subject, names, limit, unit }) {
