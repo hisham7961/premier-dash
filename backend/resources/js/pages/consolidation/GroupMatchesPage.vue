@@ -2,13 +2,18 @@
 /*
  * What companies of the group sold to each other, both sides together. A pair is proposed from what is
  * recorded and says why; it is taken out of a report once somebody has verified it, and what the two
- * sides do not agree on stays in sight.
+ * sides do not agree on stays in sight. Beside the pairs stand the documents without one and the
+ * contacts nobody has settled.
+ *
+ * Verifying sends back what was on the screen. Where that has changed since, nothing is verified and
+ * the page shows what is there now.
  */
 import { computed, ref, useId, watch } from 'vue';
 import AmountCell from '../../components/consolidation/AmountCell.vue';
 import DataTable from '../../components/DataTable.vue';
 import DocumentCell from '../../components/consolidation/DocumentCell.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
+import GroupContacts from '../../components/consolidation/GroupContacts.vue';
 import GroupPage from '../../components/consolidation/GroupPage.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LoneDocuments from '../../components/consolidation/LoneDocuments.vue';
@@ -25,7 +30,7 @@ import UiSelect from '../../components/UiSelect.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { consolidation as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
-import { MATCH_TONES, monthsThatAreOver, said } from '../../lib/consolidation.js';
+import { isOpen, MATCH_TONES, monthsThatAreOver, said } from '../../lib/consolidation.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
@@ -44,6 +49,7 @@ const word = (key, params) => t(`consolidation.matches.${key}`, params);
 const number = (n) => formatNumber(n, { locale: locale.value });
 
 const ALONE = 'alone';
+const CONTACTS = 'contacts';
 const state = computed(() => filters.value.state || 'candidate');
 const decides = computed(() => may.value.prepare && !group.value.archived_at);
 /** The one a report led to, on its own. */
@@ -56,21 +62,28 @@ const listed = useResource(async (signal) => {
 
     return api.matches(id.value, { ...others, state: state.value }, signal);
 });
+const contacts = useResource((signal) => api.contacts(id.value, signal));
+if (may.value.see_figures) contacts.load();
+
 const ticked = ref([]);
 watch(asked, (now, before) => {
     ticked.value = [];
     forget();
-    if (state.value === ALONE && !one.value) return;
+    if ([ALONE, CONTACTS].includes(state.value) && !one.value) return;
     if (now.state !== before?.state || now.match !== before?.match) listed.clear();
     listed.load();
 }, { immediate: true });
 
 const counts = ref(null);
 watch(() => listed.data.value?.meta?.counts, (now) => { if (now) counts.value = now; });
-const states = computed(() => ['candidate', 'verified', 'refused', ALONE].map((value) => ({
-    value,
-    label: counts.value && value in counts.value ? word('counted', { what: word(`states.${value}`), n: number(counts.value[value]) }) : word(`states.${value}`),
-})));
+const states = computed(() => {
+    const known = { ...counts.value, [CONTACTS]: contacts.data.value?.meta.open };
+
+    return ['candidate', 'verified', 'refused', ALONE, CONTACTS].map((value) => ({
+        value,
+        label: known[value] === undefined ? word(`states.${value}`) : word('counted', { what: word(`states.${value}`), n: number(known[value]) }),
+    }));
+});
 const companies = computed(() => [{ value: '', label: word('everyCompany') }, ...group.value.companies.map((company) => ({ value: company.id, label: company.name }))]);
 const span = computed(() => ({ ...monthsThatAreOver(), ...(filters.value.from ? { from: filters.value.from } : {}), ...(filters.value.to ? { to: filters.value.to } : {}) }));
 
@@ -98,15 +111,37 @@ async function after(done) {
     await listed.load();
 }
 
-const decide = async (match, to, note = null) => {
-    if (await run(() => api.decideMatch(id.value, match.id, { state: to, ...(note ? { note } : {}) }))) {
+/** What the server would not take may have changed since it was shown, so the list is read again behind the reason. */
+const orShownAgain = (request) => request.catch(async (cause) => {
+    if (cause?.status === 422) await listed.load();
+    throw cause;
+});
+
+const decide = async (match, body) => {
+    if (await run(() => orShownAgain(api.decideMatch(id.value, match.id, body)))) {
         await after();
-        toast(word(`is.${to}`));
+        toast(word(`is.${body.state}`));
     }
 };
+const takeBack = (match) => decide(match, { state: 'candidate' });
 
-const refuseDialog = useDialog((answer) => after(() => { left.value = answer?.data.left ?? []; }));
-const refuse = (ids) => refuseDialog.ask({
+const deciding = useDialog((answer) => after(() => { left.value = answer?.data.left ?? []; }));
+
+/** Where a contact is not known for certain, whoever verifies the pair says why the two belong together. */
+function verify(match) {
+    const body = { state: 'verified', seen_digest: match.digest };
+
+    return match.needs_note ? deciding.ask({
+        title: word('verifyTitle'),
+        action: word('verify'),
+        body: match.remarks.filter((remark) => isOpen(remark, match)).map((remark) => said(remark, locale.value)).join(' '),
+        fields: [{ key: 'note', type: 'long', label: word('whyInside'), required: true }],
+        send: ({ note }) => orShownAgain(api.decideMatch(id.value, match.id, { ...body, note })),
+        said: word('is.verified'),
+    }) : decide(match, body);
+}
+
+const refuse = (ids) => deciding.ask({
     title: tn('consolidation.matches.refuseTitle', ids.length, { n: number(ids.length) }),
     action: word('refuse'),
     body: word('refuseBody'),
@@ -117,7 +152,9 @@ const refuse = (ids) => refuseDialog.ask({
 
 const verifyTicked = async () => {
     let answer = null;
-    if (await run(async () => { answer = await api.decideMatches(id.value, { ids: ticked.value, state: 'verified' }); })) {
+    const seen = Object.fromEntries(rows.value.filter((match) => ticked.value.includes(match.id)).map((match) => [match.id, match.digest]));
+
+    if (await run(async () => { answer = await api.decideMatches(id.value, { ids: ticked.value, state: 'verified', seen_digests: seen }); })) {
         await after(() => { left.value = answer.data.left; });
         if (answer.data.done.length > 0) toast(tn('consolidation.matches.verifiedMany', answer.data.done.length, { n: number(answer.data.done.length) }));
     }
@@ -128,8 +165,10 @@ const leftSaid = computed(() => left.value.map(({ id: which, reasons }) => {
     return `${match?.sold?.name ? asWritten(match.sold.name) : word('onePair')}: ${reasons.map((reason) => said(reason, locale.value)).join(' ')}`;
 }));
 
+/** A pair with a document that is not here any more cannot be verified, so it is decided on its own. */
+const whole = computed(() => rows.value.filter((match) => match.digest !== null));
 const tick = (match, on) => { ticked.value = on ? [...ticked.value, match.id] : ticked.value.filter((held) => held !== match.id); };
-const tickAll = (on) => { ticked.value = on ? rows.value.map((match) => match.id) : []; };
+const tickAll = (on) => { ticked.value = on ? whole.value.map((match) => match.id) : []; };
 
 /* ── Looking for them ── */
 const finding = useDialog(async ({ data }) => {
@@ -148,6 +187,10 @@ const paired = () => {
     reload();
     set({ state: null, page: null });
 };
+const settled = () => {
+    reload();
+    contacts.load();
+};
 </script>
 
 <template>
@@ -161,7 +204,7 @@ const paired = () => {
       <p v-if="one" class="only"><button type="button" class="link" @click="clear">{{ word('showAll') }}</button></p>
       <template v-else>
         <SegmentedTabs :model-value="state" :options="states" :aria-label="word('state')" class="states" @update:model-value="set({ state: $event === 'candidate' ? null : $event, page: null })" />
-        <FilterBar>
+        <FilterBar v-if="state !== CONTACTS">
           <UiField :label="word('company')" :for-id="`${field}-company`"><UiSelect :id="`${field}-company`" :model-value="filters.company_id" :options="companies" @update:model-value="set({ company_id: $event, page: null })" /></UiField>
           <UiField :label="word('from')" :for-id="`${field}-from`"><UiInput :id="`${field}-from`" type="date" :model-value="state === ALONE ? span.from : filters.from" @update:model-value="set({ from: $event, page: null })" /></UiField>
           <UiField :label="word('to')" :for-id="`${field}-to`"><UiInput :id="`${field}-to`" type="date" :model-value="state === ALONE ? span.to : filters.to" @update:model-value="set({ to: $event, page: null })" /></UiField>
@@ -169,20 +212,21 @@ const paired = () => {
       </template>
 
       <LoneDocuments v-if="state === ALONE && !one" :span="span" :company="filters.company_id" @paired="paired" />
+      <GroupContacts v-else-if="state === CONTACTS && !one" :contacts="contacts" @settled="settled" />
       <ResourceState v-else :resource="listed" :rows="7">
         <div v-if="rows.length > 0" class="matches">
-          <p v-if="columns[0].key === 'tick' && rows.length > 1" class="all">
-            <label><input type="checkbox" class="tick" :checked="ticked.length === rows.length" @change="tickAll($event.target.checked)" /> {{ word('chooseAll') }}</label>
+          <p v-if="columns[0].key === 'tick' && whole.length > 1" class="all">
+            <label><input type="checkbox" class="tick" :checked="ticked.length === whole.length" @change="tickAll($event.target.checked)" /> {{ word('chooseAll') }}</label>
           </p>
           <div class="framed">
             <DataTable :columns="columns" :rows="rows">
-              <template #cell-tick="{ row }"><input type="checkbox" class="tick" :checked="ticked.includes(row.id)" :aria-label="word('chooseOne', { name: row.sold?.name ?? '' })" @change="tick(row, $event.target.checked)" /></template>
+              <template #cell-tick="{ row }"><input v-if="row.digest" type="checkbox" class="tick" :checked="ticked.includes(row.id)" :aria-label="word('chooseOne', { name: row.sold?.name ?? '' })" @change="tick(row, $event.target.checked)" /></template>
               <template #cell-sold="{ value }"><DocumentCell :document="value" /></template>
               <template #cell-bought="{ value }"><DocumentCell :document="value" /></template>
               <template #cell-difference="{ value }"><AmountCell v-if="value" :metric="value" signed /><span v-else class="aside">{{ word('noDifference') }}</span></template>
               <template #cell-basis="{ row }">
                 <span>{{ said(row.basis, locale) }}</span>
-                <span v-for="remark in row.remarks" :key="remark.code" class="aside" :class="{ 'aside--open': remark.code === 'changed_since' }">{{ said(remark, locale) }}</span>
+                <span v-for="remark in row.remarks" :key="remark.code" class="aside" :class="{ 'aside--open': isOpen(remark, row) }">{{ said(remark, locale) }}</span>
                 <span v-if="row.decided_by" class="aside">{{ isolateFigures(word('decidedBy', { name: asWritten(row.decided_by), on: formatDate(row.decided_at, locale) })) }}</span>
                 <span v-if="row.decision_note" class="aside"><bdi>{{ row.decision_note }}</bdi></span>
               </template>
@@ -190,9 +234,9 @@ const paired = () => {
                 <span class="acts">
                   <StatusChip v-if="one" :tone="MATCH_TONES[row.state.code]" :label="said(row.state, locale)" />
                   <template v-if="decides">
-                    <UiButton v-if="row.state.code !== 'verified' || !row.counts" size="sm" :disabled="busy" @click="decide(row, 'verified')">{{ word('verify') }}</UiButton>
+                    <UiButton v-if="row.digest && !row.counts" size="sm" :disabled="busy" @click="verify(row)">{{ word('verify') }}</UiButton>
                     <UiButton v-if="row.state.code === 'candidate'" size="sm" variant="ghost" :disabled="busy" @click="refuse([row.id])">{{ word('refuse') }}</UiButton>
-                    <UiButton v-if="row.state.code !== 'candidate'" size="sm" variant="ghost" :disabled="busy" @click="decide(row, 'candidate')">{{ word('undo') }}</UiButton>
+                    <UiButton v-if="row.state.code !== 'candidate'" size="sm" variant="ghost" :disabled="busy" @click="takeBack(row)">{{ word('undo') }}</UiButton>
                   </template>
                 </span>
               </template>
@@ -211,7 +255,7 @@ const paired = () => {
       </div>
     </template>
     <LegalDialog :dialog="finding" />
-    <LegalDialog :dialog="refuseDialog" />
+    <LegalDialog :dialog="deciding" />
   </GroupPage>
 </template>
 
