@@ -1,4 +1,8 @@
-/// One box, every kind of record the reader may open. Opened from the legal center, its records alone.
+/// One box, every page and every kind of record the reader may open. Opened from the legal center,
+/// what it holds alone.
+///
+/// A page is found by its name in either language, before any record: at once where this app names
+/// the page, and with the answer where only the server does.
 ///
 /// A full screen rather than a bar on the dashboard: on a handset a results list that drops
 /// over the page it came from leaves nowhere to put the keyboard, and the reader loses the
@@ -34,8 +38,11 @@ import '../widgets/states.dart';
 import 'customers_screen.dart';
 import 'legal/legal_links.dart';
 import 'legal/legal_modules.dart';
+import 'legal/legal_pages.dart';
+import 'named_pages.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
+import 'shell_screen.dart';
 import 'suppliers_screen.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -44,10 +51,14 @@ class SearchScreen extends StatefulWidget {
     required this.auth,
     required this.filters,
     this.ofTheCenter = false,
+    this.pages = const [],
   });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The pages outside the legal center that this reader may open: the tabs and the menu.
+  final List<NamedPage> pages;
 
   /// Whether only what the Legal & Compliance Center holds is searched.
   final bool ofTheCenter;
@@ -216,6 +227,24 @@ class _SearchScreenState extends State<SearchScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => destination));
   }
 
+  /// More than this of one name is a word that everything is called by, and another word tells them
+  /// apart.
+  static const int _pagesShown = 6;
+
+  /// What of the pages is called by the words on the screen. Those the server named came with the
+  /// last answer, so they are left out while the next one is on its way.
+  List<NamedPage> _pages(BuildContext context) => [
+    ...pagesCalled([
+      ...widget.pages,
+      if (!widget.auth.fromOutside)
+        ...pagesOfTheCenter(context, widget.auth, widget.filters, inside: widget.ofTheCenter),
+    ], _term),
+    if (!_busy)
+      for (final (:to, :title, :within) in _answer?.pages ?? const <PageHit>[])
+        if (legalLink(context, to, auth: widget.auth, filters: widget.filters) case final open?)
+          NamedPage(title: title, within: within, names: const [], open: (_) => open()),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -234,7 +263,7 @@ class _SearchScreenState extends State<SearchScreen> {
             if (term.length >= SearchScreen.minimumTerm) _run(term);
           },
           decoration: InputDecoration(
-            hintText: strings(widget.ofTheCenter ? 'legal.search.label' : 'search.hint'),
+            hintText: strings(widget.ofTheCenter ? 'legal.search.hint' : 'search.hint'),
             border: InputBorder.none,
             isDense: true,
             suffixIcon: _field.text.isEmpty
@@ -269,38 +298,65 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
 
-    if (_busy && _answer == null) {
-      // The word plus the shape of what is coming, rather than a spinner over a blank page.
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-        children: [
-          Text(strings('search.searching'), style: muted),
-          const SizedBox(height: 16),
-          const PanelSkeleton(panel: false, rows: 5, scrollable: false),
-        ],
-      );
-    }
-
-    if (_failed) {
-      return Padding(
-        padding: const EdgeInsets.all(32),
-        child: StateBlock(
-          state: LoadState.error,
-          body: strings('search.failed'),
-          onRetry: () => _run(_term),
-        ),
-      );
-    }
-
-    final answer = _answer;
-    if (answer == null) return const SizedBox.shrink();
-
     final formats = Formats(Localizations.localeOf(context).languageCode);
+    final pages = _pages(context);
+    final answer = _failed ? null : _answer;
+
+    Widget heading(String type, int total) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              strings('search.groups.$type'),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colors.muted),
+            ),
+          ),
+          Text(formats.count(total), style: muted),
+        ],
+      ),
+    );
+    Widget row(String title, String? under, {String? on, required VoidCallback onTap}) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: under == null ? null : Text(under, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: on == null ? null : Text(on, style: muted),
+      onTap: onTap,
+    );
+    // "+4 more" rather than a page of results: the reader narrows the term, which is
+    // faster than scrolling, and the list screens already exist for browsing.
+    Widget more(int left) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+      child: Text(strings.plural('search.more', left), style: muted),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        if (answer.isEmpty)
+        if (pages.isNotEmpty) ...[
+          heading('page', pages.length),
+          for (final page in pages.take(_pagesShown))
+            row(page.title, page.within, onTap: () => page.open(context)),
+          if (pages.length > _pagesShown) more(pages.length - _pagesShown),
+        ],
+        if (_failed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 28, 4, 0),
+            child: StateBlock(
+              state: LoadState.error,
+              body: strings('search.failed'),
+              onRetry: () => _run(_term),
+            ),
+          ),
+        // The word plus the shape of what is coming, rather than a spinner over a blank page.
+        if (_busy && answer == null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 16),
+            child: Text(strings('search.searching'), style: muted),
+          ),
+          const PanelSkeleton(panel: false, rows: 5, scrollable: false),
+        ],
+        if (answer != null && answer.isEmpty && pages.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 48),
             child: Text(
@@ -309,43 +365,18 @@ class _SearchScreenState extends State<SearchScreen> {
               textAlign: TextAlign.center,
             ),
           ),
-        for (final group in answer.groups) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    strings('search.groups.${group.type}'),
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colors.muted),
-                  ),
-                ),
-                Text(formats.count(group.total), style: muted),
-              ],
-            ),
-          ),
+        for (final group in answer?.groups ?? const <SearchGroup>[]) ...[
+          heading(group.type, group.total),
           for (final hit in group.hits)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              title: Text(hit.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: hit.subtitle == null
-                  ? null
-                  : Text(hit.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: hit.date == null ? null : Text(formats.dateShort(hit.date), style: muted),
+            row(
+              hit.title,
+              hit.subtitle,
+              on: hit.date == null ? null : formats.dateShort(hit.date),
               onTap: () => _open(group.type, hit),
             ),
-          // "+4 more" rather than a page of results: the reader narrows the term, which is
-          // faster than scrolling, and the list screens already exist for browsing.
-          if (!group.isComplete)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-              child: Text(
-                strings.plural('search.more', group.total - group.hits.length),
-                style: muted,
-              ),
-            ),
+          if (!group.isComplete) more(group.total - group.hits.length),
         ],
-        if (answer.skipped.isNotEmpty)
+        if (answer != null && answer.skipped.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 28, 4, 0),
             child: Text(
@@ -379,11 +410,14 @@ class SearchButton extends StatelessWidget {
     return IconButton(
       icon: const Icon(Icons.search_rounded),
       tooltip: strings('search.title'),
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SearchScreen(auth: auth, filters: filters),
-        ),
-      ),
+      onPressed: () {
+        final pages = ShellScreen.pagesAt(context);
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SearchScreen(auth: auth, filters: filters, pages: pages),
+          ),
+        );
+      },
     );
   }
 }
