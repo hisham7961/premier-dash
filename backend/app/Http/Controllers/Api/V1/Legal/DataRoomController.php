@@ -71,8 +71,11 @@ final class DataRoomController extends Controller
                 'documents as papers' => static fn ($kept) => $kept->kept()->whereHas('document'),
                 'links as links_standing' => static fn ($link) => $link->whereNull('revoked_at')->where('expires_at', '>', now()),
             ])
+            // Those that are over come after every one that something can still be done about.
+            ->orderByRaw('(ended_at IS NOT NULL OR closes_at <= ?)', [now()])
             ->orderByDesc('id')
             ->paginate(min(100, max(1, $request->integer('per_page', 50))));
+        $waiting = RoomReleases::waitingAmong(array_map(static fn (LegalDataRoom $room): int => (int) $room->id, $rooms->items()));
 
         /** @var User $reader */
         $reader = $request->user();
@@ -81,6 +84,7 @@ final class DataRoomController extends Controller
             'data' => collect($rooms->items())->map(fn (LegalDataRoom $room): array => $this->view->row($room) + [
                 'papers' => (int) $room->getAttribute('papers'),
                 'links_standing' => $room->isOver() ? 0 : (int) $room->getAttribute('links_standing'),
+                'waits_for_approval' => in_array((int) $room->id, $waiting, true),
             ])->all(),
             'meta' => [
                 'total' => $rooms->total(),

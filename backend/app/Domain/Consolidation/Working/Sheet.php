@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Consolidation\Working;
+
+use App\Models\ConsolidationRunPart;
+
+/** The lines of a report while it is worked out, each with every part it is made of. */
+final class Sheet
+{
+    /** @var array<string, array{place: Place, parts: list<Part>}> */
+    private array $lines = [];
+
+    public function add(Place $place, Part $part): void
+    {
+        $this->lines[$place->line] ??= ['place' => $place, 'parts' => []];
+        $this->lines[$place->line]['parts'][] = $part;
+    }
+
+    /** @return list<array{place: Place, parts: list<Part>}> in the order they are read */
+    public function lines(): array
+    {
+        $lines = array_values($this->lines);
+        $order = array_flip(Sections::ALL);
+
+        usort($lines, static fn (array $a, array $b): int => [$order[$a['place']->section], $a['place']->rank, $a['place']->line]
+            <=> [$order[$b['place']->section], $b['place']->rank, $b['place']->line]);
+
+        return $lines;
+    }
+
+    public function has(string $key): bool
+    {
+        return isset($this->lines[$key]);
+    }
+
+    /** One line on all its sides. A line nobody wrote is nought. */
+    public function line(string $key): Total
+    {
+        return Total::of($this->lines[$key]['parts'] ?? []);
+    }
+
+    /** What one section comes to on one side of the report: the companies, what was taken out, or the group's own entries. */
+    public function total(string $section, string $side): Total
+    {
+        $total = Total::nought();
+
+        foreach ($this->lines as $line) {
+            if ($line['place']->section === $section) {
+                $total = $total->plus(self::side($line['parts'], $side));
+            }
+        }
+
+        return $total;
+    }
+
+    /** @param  list<Part>  $parts */
+    public static function side(array $parts, string $side): Total
+    {
+        return Total::of(array_filter($parts, static fn (Part $part): bool => $part->side === $side));
+    }
+
+    /**
+     * Everything the report states of itself: what is owned and owed, the net worth, and how the result
+     * of the period came about. Each on its three sides and altogether.
+     *
+     * @return array<string, array<string, Total>> what => side => total, with `all` for the three together
+     */
+    public function totals(): array
+    {
+        $totals = [];
+
+        foreach (ConsolidationRunPart::SIDES as $side) {
+            $of = fn (string $section): Total => $this->total($section, $side);
+            $gross = $of(Sections::INCOME)->minus($of(Sections::COST_OF_SALES));
+            $result = $gross->minus($of(Sections::EXPENSES))->plus($of(Sections::DIFFERENCES));
+
+            foreach ([
+                'assets' => $of(Sections::ASSETS),
+                'liabilities' => $of(Sections::LIABILITIES),
+                'equity' => $of(Sections::EQUITY),
+                'net_worth' => $of(Sections::EQUITY)->plus($result),
+                'income' => $of(Sections::INCOME),
+                'gross_profit' => $gross,
+                'expenses' => $of(Sections::EXPENSES),
+                'result' => $result,
+            ] as $what => $total) {
+                $totals[$what][$side] = $total;
+                $totals[$what]['all'] = ($totals[$what]['all'] ?? Total::nought())->plus($total);
+            }
+        }
+
+        return $totals;
+    }
+}

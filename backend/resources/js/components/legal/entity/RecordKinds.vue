@@ -11,6 +11,7 @@ import { nameOf } from '../../../lib/entityWords.js';
 import { partPath } from '../../../lib/entityParts.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useAuthStore } from '../../../stores/auth.js';
 
 const props = defineProps({
     /** `records` of the company's overview: the rows of each kind. */
@@ -37,7 +38,9 @@ const SAYS = {
     tax_registration: (row) => [wordFor('registration_kinds', row.kind), nameOf(row.where, locale.value) ?? countryName(row.where?.code, locale.value)],
     planned_scenario: (row) => [nameOf(row, locale.value)],
 };
-const kinds = computed(() => Object.entries(SAYS).map(([kind, says]) => ({
+/** An adviser is not told of the plans, so the page does not say that there are none. */
+const told = useAuthStore().isFromOutside ? (kind) => kind !== 'planned_scenario' : () => true;
+const kinds = computed(() => Object.entries(SAYS).filter(([kind]) => told(kind)).map(([kind, says]) => ({
     key: kind,
     label: t(`legal.twin.kind.${kind}`),
     rows: props.records[kind].map((row) => {

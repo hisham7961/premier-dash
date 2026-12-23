@@ -13,6 +13,7 @@ use App\Models\LegalDataRoomDocument;
 use App\Models\LegalDataRoomLink;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalObligation;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
@@ -70,13 +71,35 @@ trait EngagesAnAdviser
             'body' => 'Synthetic Institute of Accountants',
             'body_ar' => 'المعهد التجريبي للمحاسبين',
             'number' => 'SYN-'.$adviser->id,
-            'jurisdiction_id' => Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], [
-                'level' => 'country', 'country_code' => 'ZZ', 'name' => 'Synthetic Country', 'name_ar' => 'دولة تجريبية',
-                'timezone' => 'Asia/Kuwait', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
-            ])->id,
+            'jurisdiction_id' => self::aPlaceThatIsNowhere()->id,
             'valid_from' => '2020-01-01',
             'attested_at' => now(),
             'attested_on' => 'The certificate itself, shown at a meeting',
+        ]);
+    }
+
+    /**
+     * A duty of this entity, written down by hand in a country that exists nowhere.
+     *
+     * @param  array<string, mixed>  $given
+     */
+    private function dutyOf(LegalEntity $entity, array $given = []): LegalObligation
+    {
+        return LegalObligation::query()->withoutGlobalScopes()->create($given + [
+            'legal_entity_id' => $entity->id, 'jurisdiction_id' => self::aPlaceThatIsNowhere()->id,
+            'obligation_key' => 'fixture.return.'.Str::lower(Str::random(10)), 'topic' => 'value_added_tax',
+            'recurrence' => 'periodic', 'period_key' => '2026-11', 'period_start' => '2026-11-01', 'period_end' => '2026-11-30',
+            'origin' => LegalObligation::MANUAL, 'manual_provenance' => 'Written for this test.',
+            'applicability' => 'yes', 'compliance_status' => LegalObligation::UNKNOWN,
+            'lifecycle_state' => LegalObligation::DRAFT, 'determined_at' => now(),
+        ]);
+    }
+
+    private static function aPlaceThatIsNowhere(): Jurisdiction
+    {
+        return Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], [
+            'level' => 'country', 'country_code' => 'ZZ', 'name' => 'Synthetic Country', 'name_ar' => 'دولة تجريبية',
+            'timezone' => 'Asia/Kuwait', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
     }
 

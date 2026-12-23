@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 63 |
-| `partial` | 76 |
-| `implemented` | 222 |
+| `planned` | 61 |
+| `partial` | 70 |
+| `implemented` | 230 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -52,14 +52,14 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | — | 15 | 38 | 45 | 37 | — | 135 |
-| M2 | — | 6 | 23 | 35 | 15 | 4 | 83 |
-| M3 | 1 | 7 | 49 | 29 | 21 | 1 | 108 |
+| M2 | — | 2 | 27 | 35 | 15 | 4 | 83 |
+| M3 | — | 5 | 52 | 29 | 21 | 1 | 108 |
 | M4 | 1 | 3 | 18 | 52 | 42 | — | 116 |
 | M5 | 1 | — | 2 | 15 | 78 | — | 96 |
 | M6 | — | — | 9 | 65 | 18 | — | 92 |
 | M7 | — | 26 | 7 | 2 | 43 | 4 | 82 |
 | M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
-| M9 | 7 | 2 | 17 | 2 | 31 | — | 59 |
+| M9 | 6 | 2 | 18 | 2 | 31 | — | 59 |
 | M10 | 45 | 6 | 16 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**39** now `partial`, **216** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 823 of 935 sub-capabilities.
+**34** now `partial`, **224** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 826 of 935 sub-capabilities.
 
 ## Index
 
@@ -2142,7 +2142,7 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 | `partial` | `implemented` | `tested` | `externally blocked` |
 |---|---|---|---|
-| 4 | 13 | 6 | 1 |
+| 2 | 15 | 6 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2160,9 +2160,9 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 | `R6.12` | M2 | `tested` ⟵ | Express every approved rule in a restricted typed declarative representation (whitelisted operators, named typed inputs, decimal literals, effective dates) with a validator that rejects anything outside it, so arbitrary code, SQL, shell, template expressions and model-generated executable script are unrepresentable rather than merely discouraged. |
 | `R6.13` | M2 | `implemented` ⟵ | Evaluate a rule deterministically: the same pack version plus the same inputs yields the same output on every run and in any input order, arithmetic is exact decimal with no float anywhere, and each result carries a trace naming the pack version, rule id and effective date it used. |
 | `R6.14` | M2 | `tested` ⟵ | Track status independently per rule AND per topic inside a pack, using exactly the eight states the spec names — researched, draft, verified, reviewed, active, superseded, unavailable, unsupported — so one verified rule never makes its jurisdiction read as covered. |
-| `R6.15` | M2 | `partial` ⟵ | Represent as typed pack content the government authorities of a jurisdiction, the legal entity forms it offers, and the incorporation and ownership constraints of each form (minimum capital, ownership limits, residency or local-partner requirements, licence prerequisites). |
+| `R6.15` | M2 | `implemented` ⟵ | Represent as typed pack content the government authorities of a jurisdiction, the legal entity forms it offers, and the incorporation and ownership constraints of each form (minimum capital, ownership limits, residency or local-partner requirements, licence prerequisites). |
 | `R6.16` | M2 | `tested` ⟵ | Represent tax types, registration thresholds, rates, exemptions and the applicability conditions that select them, each dated effective-from/effective-to, so a historical period reads the rate that was in force then rather than the current one. |
-| `R6.17` | M2 | `partial` ⟵ | Represent periodic and event-based obligations with their due-date rules (period end plus offset, anniversary, event trigger) and licence or permit renewals with their cycles, as pack data the obligation engine reads rather than as code. |
+| `R6.17` | M2 | `implemented` ⟵ | Represent periodic and event-based obligations with their due-date rules (period end plus offset, anniversary, event trigger) and licence or permit renewals with their cycles, as pack data the obligation engine reads rather than as code. |
 | `R6.18` | M2 | `implemented` ⟵ | Represent the remaining owner-named topics as typed pack content: government forms and returns, penalties and violations, accounting and audit requirements, activity/sector-specific obligations, import/export rules, and regulatory reporting requirements. |
 | `R6.19` | M2 | `partial` ⟵ | Let AI research a jurisdiction across the owner's fifteen topics and assemble a candidate pack in which every produced rule is written as draft with its source citation and a confidence, and no AI output can reach active state without the human approval of R6.8. |
 | `R6.20` | M2 | `implemented` ⟵ | Prohibit invented statutory content: no seeder, factory, fixture or demo dataset may carry a real-looking statutory rate, threshold or deadline, and every non-authoritative pack must be labelled test-only and be refused activation as a real pack. |
@@ -2334,15 +2334,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* The nearest existing vocabularies are App\Domain\Quality's four check states and Finding's CONFIRMED/UNKNOWN severity set — reuse their presentation shape (StatusChip always prints the word, so colour is never the only channel) but do not collapse the eight states into them. A new status family needs an explicit i18n enumeration test modelled on the existing metric.reason.* test in resources/js/i18n/i18n.test.mjs, because the literal-key scan cannot see runtime-built keys; tests/Architecture/StatusVocabularyCoverageTest.php is the server-side holder.
 
-**`R6.15` — M2 · `partial`**
+**`R6.15` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M2).
 
 *Acceptance.* Schemas for authority, entity form and ownership constraint, each carrying a source reference and a status; a test builds a synthetic jurisdiction with two authorities and three entity forms with differing ownership limits and reads them back through the pack API.
 
-*Evidence.* Only the authorities half exists as typed content: backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php creates legal_authorities (code, kind, name, name_ar, website) per jurisdiction, written by backend/app/Domain/Legal/JurisdictionRegistry.php::createAuthority/updateAuthority/removeAuthority and reachable at legal/jurisdictions/{id}/authorities. Adjacent but separate: backend/database/migrations/2027_01_21_090000_an_unresearched_cell_is_never_a_blank_one.php (expansion_facts) carries FOREIGN_OWNERSHIP with cap_percent and RESIDENCE per jurisdiction for the §19 expansion advisor.
+*Evidence.* app/Domain/Legal/Packs/FormsOfCompany.php reads the forms of company a place offers out of its approved rules of kind `entity_form`: the most that may be held from abroad, a local partner, owners, capital, a resident manager and a licence first. Each form carries the state of its rule, the version of the text it cites, and a list of what the rule leaves unsaid, so that no limit written down is never read as no limit. An authority names the accepted text it is known from and the place in it (app/Models/LegalAuthority.php::standing(), database column in backend/database/migrations/2027_03_14_090000_an_authority_names_the_text_it_is_known_from.php). GET /legal/jurisdictions/{jurisdiction}/forms-of-company and the pack's version (`forms_of_company`) give them; GET /legal/entities/{entity}/form-of-company says what a company's own form asks of it, and app/Domain/Legal/Expansion/PlaceForms.php sets each form against the share a study means to hold. Web: components/legal/law/FormsTable.vue, components/legal/law/FormsOfPlace.vue, components/legal/entity/FormOfCompany.vue. Phone: ui/screens/legal/forms_of_company.dart. The tests are written and have not run.
 
-*Remaining.* There is no representation of the legal entity forms a jurisdiction offers or of any constraint per form — legal_entities.entity_form is a nullable free-text string (migration 2026_12_30_092000, line 98), and there is no minimum capital, ownership limit, local-partner requirement or licence prerequisite bound to a form anywhere; expansion_facts holds ownership caps per jurisdiction, not per form, and is not pack content under the pack lifecycle.
+*Tests.* `two_authorities_and_three_forms_are_read_back_with_what_each_rests_on`, `an_authority_does_not_rest_on_a_text_nobody_accepted`, `a_study_is_told_what_each_form_would_let_it_hold`, `a_company_reads_what_its_own_form_asks_and_a_form_no_rule_names_asks_nothing_known`
 
 *Notes.* Covers three of the owner's fifteen research topics (الجهات الحكومية، أنواع الشركات، متطلبات التأسيس والملكية). No authority model exists: the reuse inventory's grep for 'jurisdiction|nexus|rule_pack|rulepack|effective_date' over app/ found only docblock prose plus TaxCategory::WITHHOLDING as a vocabulary constant, and there is no app/Domain/Legal.
 
@@ -2358,15 +2358,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Covers أنواع الضرائب، حدود التسجيل، النسب والإعفاءات. Must not touch the mirror: taxes.amount is Odoo's RECORDED rate (nullable, where null means 'the instance never served a rate', NOT 0%) and taxes.classification / tax_category_assignments.category are the recorded-versus-declared pair; writing a modelled statutory rate into any of them destroys the distinction and spec §2 forbids it. No rate history exists today — database/migrations/2026_12_14_100000_create_tax_tables.php has no valid_from/valid_to and there is no tax_rate_versions table.
 
-**`R6.17` — M2 · `partial`**
+**`R6.17` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M2).
 
 *Acceptance.* Obligation-template and licence-renewal schemas carrying a typed due-date rule; a test generates the next three due dates for a quarterly obligation and one anniversary renewal in a jurisdiction, with the R6.4 holiday adjustment applied and recorded.
 
-*Evidence.* The periodic half is built and tested: backend/app/Domain/Legal/Rules/RuleOutcome.php declares the due_date kind (anchor, offset_days, offset_months, day_of_month, month_of_year, recurs) over nine ANCHORS and filing_requirement (form, frequency, channel, dated_by), and backend/app/Domain/Legal/Obligations/DeadlineResolver.php evaluates the named dating rule rather than reading its outcome; anniversary dating works through the registration_date and incorporation_date anchors. Tests passing: backend/tests/Feature/Legal/DeadlineResolverTest.php::a_reviewed_dating_rule_puts_a_date_on_the_filing, ::a_date_counted_from_incorporation_uses_the_entity_formation_date, ::a_date_counted_from_registration_uses_the_registration_in_that_jurisdiction.
+*Evidence.* A pack states a duty as a rule of kind `filing_requirement` or `event_duty` and a renewal as one of kind `renewal_cycle` (app/Domain/Legal/Rules/RuleOutcome.php), each dated by a rule of kind `due_date` with a named anchor, days, months and what happens on a day off. app/Domain/Legal/Obligations/DeadlineResolver.php counts the date, moves it off a weekend or a holiday that somebody recorded and keeps the date it was moved from; app/Domain/Legal/Obligations/DueDatesAhead.php gives the next dates of a duty, and both clients show them on its page. The test is written and has not run.
 
-*Remaining.* The event-based half is not delivered: DeadlineResolver::RESOLVABLE_ANCHORS (line 81) deliberately excludes event_date, notice_date and invoice_date, so an event-triggered filing gets no date, and backend/app/Domain/Legal/Obligations/ObligationEngine.php:348 writes trigger_key => '' unconditionally, so no event-triggered obligation is ever produced; licence and permit renewal cycles have no representation of their own.
+*Tests.* `the_next_dates_of_a_quarterly_return_move_off_a_day_off_and_a_renewal_has_one_a_year_on`
 
 *Notes.* Covers الالتزامات الدورية والتراخيص والتجديدات. This row is only the TEMPLATE the pack carries — instances, calendar, alerts and tasks belong to owner §§9/25 (M3) and must not be built twice. When alerts arrive they go through the existing dispatcher, which already enforces NotificationTypes::permissionFor($type) and User::canAccessCompany($companyId); M3's acceptance requires scheduled evaluations be idempotent.
 
@@ -2478,7 +2478,7 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 3 | 10 | 5 |
+| 1 | 2 | 11 | 5 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2493,7 +2493,7 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 | `R7.9` | M2 | `implemented` ⟵ | An AI-proposed rule must be recorded as a proposal attributed to the model and can never reach active state without a human approval decision; there must be no code path from the AI layer to rule activation. |
 | `R7.10` | M1 | `implemented` ⟵ | Build one shared approval primitive (subject type, subject id, stage, assignee, decision, decided_by/at, and the immutable SHA-256 payload hash of what the approver saw) that the legal engine uses for rule review and approval — not a legal-only workflow engine. |
 | `R7.11` | M2 | `implemented` ⟵ | Store rule versions as effective-dated, append-only records with supersession and rollback, keeping legal-effective time separate from system-recorded time, so a historical period replays under the version that governed it rather than the current one. |
-| `R7.12` | M2 | `partial` | Write every legal act — rule version proposed, reviewed, approved, activated, superseded, rolled back, approval refused — to the existing append-only audit log with a dotted action and an explicit company id; add no parallel legal audit table. |
+| `R7.12` | M2 | `implemented` ⟵ | Write every legal act — rule version proposed, reviewed, approved, activated, superseded, rolled back, approval refused — to the existing append-only audit log with a dotted action and an explicit company id; add no parallel legal audit table. |
 | `R7.13` | M2 | `implemented` ⟵ | Gate activation on legal source verification: a rule version may not become active unless it carries a verified authoritative source reference (authority, document identifier, article/section, publication date, effective dates, checksum) and a verification state that is not 'unverified'. |
 | `R7.14` | M2 | `implemented` ⟵ | Compose a live regulatory research adapter interface into the engine that is read-only, off by default, separately authorized before any outbound call, and restricted to an allowlisted set of approved official sources. |
 | `R7.15` | M8 | `implemented` ⟵ | Route all multi-model legal analysis through the existing LiteLLM gateway, model capability registry and outbound policy — OpenAI, Claude, Gemini and local models only when configured, enabled and approved — by adding one compliance specialist profile and read-only legal tools, with no new gateway, provider client or routing path. |
@@ -2523,9 +2523,9 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 *Acceptance.* A KnowledgeBase lookup method returns a typed rule-version object or Metric::unavailable with a named reason; a test asserts that an as-of date before the pack's coverage start returns the unavailable reason rather than the earliest version.
 
-*Evidence.* app/Domain/Legal/Rules/LawOnADay.php takes a place, a subject and a day and answers with the version in force on it, or with the named reason why there is none: nothing kept, nothing approved yet, a day before the first version, or two versions that both claim it. It never falls back to the newest.
+*Evidence.* app/Domain/Legal/Rules/LawOnADay.php takes a place, a subject and a day and answers with the version in force on it, or with the named reason why there is none: nothing kept, nothing approved yet, a day before the first version, or withdrawn. It never falls back to the newest, and `whyNot()` is that reason in the form every figure states one. Its test is written and has not run.
 
-*Tests.* `the_law_on_the_date_decides_and_not_the_status`, `an_unresearched_jurisdiction_is_unknown_and_never_clear`
+*Tests.* `a_day_before_the_law_began_is_told_when_it_began_and_is_not_handed_the_first_version`, `a_place_nobody_wrote_anything_about_is_unknown_on_every_subject`, `the_law_on_the_date_decides_and_not_the_status`, `an_unresearched_jurisdiction_is_unknown_and_never_clear`
 
 *Notes.* Nothing exists: `ls database/migrations | grep -iE 'legal|jurisd|rule|complian|oblig|source|evidence'` matches only an inventory replenishment rule and a product-brand rule. Reuse the dated-series precedent named in docs/v4/ARCHITECTURE_AND_REUSE.md:1336 (currency_rates + RateCalendar: one table of dated steps, one class owning 'which version governs this date'), and Unavailable at backend/app/Domain/Analytics/Support/Unavailable.php for the reason vocabulary. Source metadata/storage itself is owner §8's rows, not this one.
 
@@ -2637,13 +2637,15 @@ The owner asks for one hybrid legal engine built from seven named parts — lega
 
 *Notes.* Nothing exists. docs/v4/ARCHITECTURE_AND_REUSE.md:1339 warns explicitly against adding valid_from columns to the `taxes` table — it is a field-for-field Odoo mirror the mapper rewrites on every sync. WhatIfScenario::DEFINITION_VERSION + ScenarioDefinition::fromRow() (revalidate and report a named reason rather than silently drop) is the named precedent for replaying a stored definition under a changed vocabulary.
 
-**`R7.12` — M2 · `partial`**
+**`R7.12` — M2 · `implemented`**
+
+> Moved from `partial` (M2).
 
 *Acceptance.* A test asserts that approving and activating a rule version writes audit rows with actions such as legal.rule_approved / legal.rule_activated carrying company_id and actor; a schema check asserts no legal_audit_logs table was created.
 
-*Evidence.* Mechanism verified exactly as named, and stronger than claimed. backend/app/Domain/Access/AuditLogger.php: SECURITY_ACTIONS at line 24, log(string $action, ?Model $subject, array $changes, array $context, ?User $actor, ?int $companyId) at line 70, logChange(string $action, Model $subject, array $before, ?User $actor) at line 116; every payload passes Redactor::array(). No container binding (grep AuditLogger over app/Providers/ returns nothing), so auto-wiring holds. audit_logs is created at backend/database/migrations/2026_01_01_000900_create_ops_tables.php:157 with company_id, action(64), subject_type/subject_id and the claimed index(['subject_type','subject_id']). Append-only is ENFORCED, not merely intended: backend/app/Models/AuditLog.php booted() throws LogicException on both updating and deleting, and $timestamps = false. No legal_audit_logs table exists anywhere (grep over app/, database/, docs/ returns nothing). CORRECTION to the claim's notes: legal.* audit actions DO already exist. backend/app/Http/Controllers/Api/V1/Legal/LegalEntityController.php writes six of them: legal.entity.created (line 168), legal.entity.updated (204), legal.link.proposed (238), legal.link.verified (261), legal.link.unlinked (287), legal.fact.recorded (324), with LegalEntity / LegalEntityCompany / LegalEntityFact as subjects. Those six do NOT satisfy this requirement, for three separate reasons: (1) none is a rule-version act — there is no rule version model or table at all (grep rule_version|RuleVersion over app/, database/, tests/ returns nothing; the only legal tables are legal_entities, legal_entity_facts, legal_authorities, legal_entity_establishments, legal_entity_companies, legal_entity_registrations), so proposed/reviewed/approved/activated/superseded/rolled back/approval refused have no subject to be written against; (2) they use a three-segment legal.entity.created shape, not the acceptance's two-segment legal.rule_approved; (3) none passes the explicit $companyId argument — company_id is put inside the JSON context array instead (e.g. line 238-241), so the company_id COLUMN is NULL on every existing legal audit row. Only 6 of 99 audit->log() call sites in app/ pass companyId: at all (e.g. app/Http/Controllers/Api/V1/TaxController.php:229). Note also that logChange() forwards only $actor to log() and cannot carry a company id at all. No SECURITY_ACTIONS entry exists for any legal action. Neither acceptance test exists: no test asserts legal audit rows (grep audit|AuditLog over tests/Feature/Legal/ yields one comment at LegalEntityApiTest.php:372), and no schema check asserts the absence of legal_audit_logs (the only Schema::hasTable in tests/ is an unrelated sales_targets check). The gap cited in the notes is real and verified: AiBenchmarkController::promote() (line 281) mutates routing inside a transaction and returns without an AuditLog row, as recorded at docs/v4/ARCHITECTURE_AND_REUSE.md:877.
+*Evidence.* Granting and refusing the approval of a version of a rule, putting it in force and replacing it are each an act on the one trail, with who did it: `legal.approval.granted`, `legal.approval.refused`, `legal.rule_version.activated` and `legal.rule_version.superseded`, written through app/Domain/Access/AuditLogger.php by app/Http/Controllers/Api/V1/Legal/LegalRuleController.php. Replacing a version of a pack or of a text is one as well (app/Http/Controllers/Api/V1/Legal/CountryPackController.php, app/Http/Controllers/Api/V1/Legal/LegalSourceController.php). There is no table of legal acts beside it, and the test asks the schema. A public rule belongs to no company, so its acts carry the person and no company on purpose, where the acceptance asks for `company_id`; every act on a company's own record carries that company. The new test is written and has not run.
 
-*Remaining.* The explicit company id is absent everywhere: AuditLogger::log()'s sixth parameter $companyId is never supplied by any call in backend/app/Http/Controllers/Api/V1/Legal or backend/app/Domain/Legal (they pass legal_entity_id in the context instead), so every legal audit row stores company_id = NULL; supersession is also folded into legal.rule_version.activated rather than logged as its own act, there is no rollback act to log, and a refused approval is written by ApprovalGate::note() under the approvals vocabulary rather than a legal.* action.
+*Tests.* `putting_a_rule_in_force_replacing_it_and_refusing_one_are_each_on_the_one_trail`, `an_act_on_public_legal_knowledge_belongs_to_no_company`
 
 *Notes.* The logger and table satisfy the trail mechanism, but no legal.* actions, no legal subjects and no SECURITY_ACTIONS entries for them exist yet. Note the gap recorded at docs/v4/ARCHITECTURE_AND_REUSE.md:877 — AiBenchmarkController::promote() mutates routing without writing an audit row, which is the same class of omission to avoid here.
 
@@ -3199,9 +3201,9 @@ milestones.
 
 The owner asks that legal and tax obligations be discovered automatically by evaluating approved legal rules against twelve classes of dated company fact — jurisdiction and legal/tax classification, ownership and tax residence, actual business activity, revenue/sales, purchases/expenses, customer countries, employees/warehouses/branches, products/services/subscriptions, bank transfers, intercompany transactions, and existing registrations/licences — rather than from a manually typed list. The normative section adds that applicability is an explicit yes/no/unknown with reasons (unknown never silently becoming "not applicable"), that obligations must be deduplicated on entity/jurisdiction/rule identity/period/trigger, that obligations already filed under historical rule versions survive re-discovery, and that periodic, annual, rolling-threshold, conditional, one-off and event-driven obligation shapes are all supported. Nothing in the repository discovers obligations today; a sibling session is mid-flight on the M1 schema this depends on (jurisdictions, legal entities, dated legal facts, establishments, registrations), as uncommitted migrations with no models, readers or tests behind them.
 
-| `planned` | `partial` | `implemented` |
-|---|---|---|
-| 2 | 5 | 20 |
+| `partial` | `implemented` |
+|---|---|
+| 3 | 24 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -3224,14 +3226,14 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 | `R9.17` | M3 | `implemented` ⟵ | Create the obligation instance record: canonical legal entity, company scope, jurisdiction, authority, obligation type, rule version, period start/end, trigger, due date, discovery origin (discovered vs manual), applicability decision, and the fields the lifecycle needs (owner, assignee, closure) without inventing a second task or audit store. |
 | `R9.18` | M3 | `implemented` ⟵ | Generate periodic and annual obligation instances from the rule version's declared period definition and the entity's fiscal calendar, with each instance carrying its period boundaries and a due date that states its source, rule version and the jurisdiction's local calendar/timezone. |
 | `R9.19` | M3 | `implemented` ⟵ | Support rolling-threshold and financial-threshold conditional obligations: evaluate the rule's threshold over its declared rolling window with exact decimal arithmetic, record the figure and the date on which the threshold was crossed, and treat a threshold whose inputs are incomplete as unknown rather than as not crossed. |
-| `R9.20` | M3 | `planned` | Support event-driven, one-off and conditional obligations: discovery reacts to recorded events — formation, a new registration or licence, a licence or registration approaching expiry, a first sale into a market, a share transfer, an intercompany transaction — and creates the instance the rule attaches to that event. |
+| `R9.20` | M3 | `implemented` ⟵ | Support event-driven, one-off and conditional obligations: discovery reacts to recorded events — formation, a new registration or licence, a licence or registration approaching expiry, a first sale into a market, a share transfer, an intercompany transaction — and creates the instance the rule attaches to that event. |
 | `R9.21` | M3 | `implemented` ⟵ | Deduplicate discovered obligations on canonical legal entity, jurisdiction, obligation type / rule identity, period and trigger, enforced in the database, so that two discovery passes, two ERP companies mapped to one legal entity, or a rule re-approval cannot produce twin obligations. |
-| `R9.22` | M3 | `partial` ⟵ | Run discovery as a scheduled, idempotent, company-scoped background pass: each run claims its slot before doing work, restores the company scope and the owner's permissions at run time, and a repeated or restarted pass neither duplicates obligations nor silently drops a company. |
+| `R9.22` | M3 | `implemented` ⟵ | Run discovery as a scheduled, idempotent, company-scoped background pass: each run claims its slot before doing work, restores the company scope and the owner's permissions at run time, and a repeated or restarted pass neither duplicates obligations nor silently drops a company. |
 | `R9.23` | M3 | `implemented` ⟵ | Preserve obligations created under historical rule versions: re-discovery, a rule amendment, a repeal or a corrected fact must never rewrite, re-point or delete an obligation that was filed, closed or evidenced under an earlier version — a changed conclusion opens a new instance and records the supersession. |
-| `R9.24` | M3 | `partial` ⟵ | Allow reviewed manual obligations alongside discovery: a person holding legal.manage_obligations may add one, it records who added it and on what basis, it is visibly distinguishable from a discovered obligation, and it participates in the same dedup identity so it cannot shadow a discovered twin. |
+| `R9.24` | M3 | `implemented` ⟵ | Allow reviewed manual obligations alongside discovery: a person holding legal.manage_obligations may add one, it records who added it and on what basis, it is visibly distinguishable from a discovered obligation, and it participates in the same dedup identity so it cannot shadow a discovered twin. |
 | `R9.25` | M3 | `implemented` ⟵ | Make every discovered obligation explainable and auditable: it can state which fact rows, which rule version, which source and which threshold produced it, what was missing, and each discovery run is recorded with its inputs, counts and failures. |
 | `R9.26` | M3 | `implemented` ⟵ | Report discovery coverage honestly: where no approved rule pack or no active rule covers a jurisdiction, entity classification or obligation family, discovery reports coverage unknown with the gap named, and never presents an absence of rules as an absence of obligations. |
-| `R9.27` | M9 | `planned` | Surface discovery inside the single Legal & Compliance Center on web and Flutter: discovered obligations with their applicability reason, the facts and rule version behind them, the period, and an explicit unknown state, with a drilldown from group to country to entity to obligation to rule, evidence and source. |
+| `R9.27` | M9 | `implemented` ⟵ | Surface discovery inside the single Legal & Compliance Center on web and Flutter: discovered obligations with their applicability reason, the facts and rule version behind them, the period, and an explicit unknown state, with a drilldown from group to country to entity to obligation to rule, evidence and source. |
 
 <details>
 <summary>Acceptance and evidence for §9</summary>
@@ -3464,11 +3466,15 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* Spec §31 requires threshold-boundary and exact-decimal-rounding tests. Amounts must be App\Domain\Money\Money / BigDecimal (never float) and currency-converted on the rule's declared basis, not the management KWD reporting currency (spec §10). Known defect to avoid inheriting: Figures::money() calls CurrencyPrecision::for() before its null-currency check, so formatting an unknown-currency threshold throws a TypeError (docs/v4/ARCHITECTURE_AND_REUSE.md:1044, 1379).
 
-**`R9.20` — M3 · `planned`**
+**`R9.20` — M3 · `implemented`**
+
+> Moved from `planned` (M3).
 
 *Acceptance.* A declared event vocabulary exists; a test proves that recording a licence with an expiry inside the rule's notice window creates exactly one renewal obligation, and that re-recording the same event creates none.
 
-*Remaining.* Discovery reacts to no event: ObligationEngine::evaluateEntity is driven only by the nightly premier:evaluate-obligations pass over rules in force, and there is no event record to react to — grep for lifecycle_event / LegalEntityEvent / entity_events over backend/database/migrations and backend/app/Models returns nothing, and the tracker records entity lifecycle events as still owed by M5.
+*Evidence.* app/Domain/Legal/Rules/DutyEvent.php declares what may happen to a company, and app/Domain/Legal/Obligations/Happenings.php reads each of them off the records already kept, so nobody types an event in and reading twice finds the same thing under the same key. app/Domain/Legal/Obligations/ObligationEngine.php puts one duty on for one happening under an approved rule, and app/Domain/Legal/Obligations/LicenceRenewals.php steps aside where such a rule dates the renewal. The tests are written and have not run.
+
+*Tests.* `a_licence_near_its_end_is_renewed_once_under_the_rule_and_writing_it_down_again_adds_nothing`, `the_time_allowed_runs_from_the_day_it_happened_and_the_duty_goes_when_the_record_does`, `a_first_sale_is_read_from_this_companys_books_alone_and_left_open_where_they_do_not_say`, `one_that_ends_soon_makes_one_duty_and_looking_again_makes_no_more`
 
 *Notes.* Reuse legal_entity_registrations.effective_to and legal_entity_establishments.opened_on/closed_on as event inputs; emit events on the existing domain event contracts rather than a legal-only bus (spec §2). A one-off obligation still needs the dedup identity of R9.21 with a trigger key, since it has no period to key on.
 
@@ -3484,15 +3490,15 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* Spec §9 names exactly these five dedup dimensions. Dedup must key on rule IDENTITY, not rule version id, or a new approved version of the same rule creates a second obligation for the same period. Spec §30 requires relationship uniqueness, idempotency keys and optimistic concurrency; the notifications table's unique index is the precedent for using the database as the dedup mechanism (ARCHITECTURE_AND_REUSE.md:3484).
 
-**`R9.22` — M3 · `partial`**
+**`R9.22` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M3).
 
 *Acceptance.* A console command plus a scheduler entry exist; a test runs the pass twice in one slot and asserts the second does no work; a scope test proves a queued run reads only the companies the triggering grant covers.
 
-*Evidence.* Scheduled and idempotent halves are built: backend/routes/console.php:228 schedules premier:evaluate-obligations daily with onOneServer and withoutOverlapping; backend/app/Console/Commands/EvaluateObligations.php queues one EvaluateLegalObligations job per registered()->live() entity so a timeout leaves one entity unevaluated rather than the estate half-judged, and the job is ShouldBeUnique on (entity, date) with uniqueFor(). Neither duplication nor a silently dropped company occurs: the unique index legal_obligations_identity_unique plus ObligationRegistry's unchanged-means-unwritten path make a repeated pass a no-op, and every selected entity gets its own job.
+*Evidence.* `premier:evaluate-obligations` runs every night (backend/routes/console.php) and queues one app/Jobs/EvaluateLegalObligations.php for each registered company. The job takes its turn for the day in the database (app/Domain/Legal/Monitoring/MonitoringRuns.php::claim()) and does nothing where that turn was taken; `--again` asks for it on purpose. It is held to its one legal entity and to the companies behind it from the first question to the last (`LegalEntityContext::runOnly`), and so is app/Domain/Legal/Obligations/ObligationEngine.php itself. The tests are written and have not run.
 
-*Remaining.* Two clauses are the opposite of what is built, deliberately: the pass is NOT company-scoped and does not restore the company scope or the owner's permissions at run time — EvaluateObligations::handle and EvaluateLegalObligations::handle both wrap their work in LegalEntityContext::runUnscoped() (defended in their docblocks, because a scoped nightly scan would fail closed and issue a false clean bill); and the run takes a withoutOverlapping/unique-job lock rather than claiming its slot with a conditional UPDATE before doing work.
+*Tests.* `a_second_pass_in_the_same_slot_does_no_work_and_one_that_is_asked_for_does`, `a_queued_pass_reads_one_entity_and_only_the_books_behind_it`
 
 *Notes.* M3 acceptance states 'scheduled evaluations are idempotent'. Extend ReportSchedule's cadence vocabulary / copy the single-conditional-UPDATE claim in DeliverScheduledReports::claim() (lines 114-126) rather than writing a second scheduler — docs/v4/ARCHITECTURE_AND_REUSE.md:489 names that duplication explicitly, and today's cadences are only daily/weekly/monthly with no quarterly or annual. Two live traps: a detector with no routes/console.php --type entry never fires in production (budget_overspent is the existing proof, ARCHITECTURE_AND_REUSE.md:3528), and new jobs are constrained by tests/Architecture/QueueNameTest, QueueTimeoutTest and UniqueJobExpiryTest.
 
@@ -3508,15 +3514,15 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* Spec §9: 'Preserve obligations already filed under historical versions'; §8: 'Prevent silent retroactive rewriting of prior filings or decisions'. The fact layer's supersede-don't-update idiom (legal_entity_facts.superseded_by_id, migration 2026_12_30_093000 docblock lines 62-67) is the pattern to copy at the obligation layer.
 
-**`R9.24` — M3 · `partial`**
+**`R9.24` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M3).
 
 *Acceptance.* An origin column distinguishes discovered / manual / imported; a POST route creates a manual obligation and is refused without legal.manage_obligations; a test proves a manual obligation matching a discovered one is detected as the same obligation rather than creating a second.
 
-*Evidence.* The record shape exists: backend/app/Models/LegalObligation.php:109-114 declares origin derived|manual with ORIGINS, the migration adds manual_provenance (backend/database/migrations/2026_12_30_110000_...php:122-127) with a CHECK requiring provenance on a manual row, the manual origin shares the same legal_obligations_identity_unique dedup identity so it cannot shadow a discovered twin, ObligationRegistry::markCompliant accepts a manual origin's provenance in place of a rule version, and the origin and provenance are presented on the wire (LegalObligationController.php:178).
+*Evidence.* app/Models/LegalObligation.php tells three origins apart: found by a rule, added by a person, brought in with a list (backend/database/migrations/2027_03_14_091000_a_duty_may_be_added_by_hand_or_brought_in_from_a_file.php). POST /legal/entities/{entity}/obligations takes `legal.manage_obligations` and a reason (app/Domain/Legal/Obligations/DutiesByHand.php, app/Http/Controllers/Api/V1/Legal/EntityDutyController.php). A duty an approved rule describes goes by that rule's name and period, so that the one a person adds and the one the rule finds are one record, whichever came first, and it keeps who added it and why. Web: components/legal/duty/AddDuty.vue, and a list from a file in pages/legal/EntityFilePage.vue. Phone: ui/screens/legal/add_duty.dart; the list from a file is for a desk and the phone says so. The tests are written and have not run.
 
-*Remaining.* Nobody can actually add one: there is no POST route that creates an obligation — the only writes under `obligations` are {obligation}/evidence, {obligation}/close and {obligation}/tasks (backend/routes/api.php:1631-1643) — and ObligationRegistry exposes no manual-add method, so a holder of legal.manage_obligations cannot record a manual obligation.
+*Tests.* `adding_one_takes_the_permission_and_a_reason_and_says_who_added_it`, `one_a_rule_found_already_is_that_duty_and_not_a_second`, `one_added_first_is_handed_to_the_rule_that_finds_it_and_keeps_who_added_it_and_why`, `a_rule_that_cannot_tell_or_says_no_is_heard_beside_the_person_and_is_not_cited_for_it`, `a_date_is_taken_only_with_a_paper_of_this_company_that_states_it`, `a_name_somebody_typed_is_not_handed_to_a_model`, `a_list_of_duties_is_taken_in_once_and_a_row_a_rule_describes_is_that_rules_duty`
 
 *Notes.* Permissions::LEGAL_MANAGE_OBLIGATIONS already exists at backend/app/Domain/Access/Permissions.php:402 with a docblock citing this very rule; the permission rows reach a live database via migration 2026_12_30_090000. Owner §9: 'I do not want to rely only on entering obligations manually' — manual entry is permitted as a supplement, never as the discovery mechanism.
 
@@ -3544,9 +3550,15 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* The column exists; nothing reads it, there is no model, and the migration is uncommitted. Spec §34 requires real legal-source coverage to be recorded separately from software feature coverage ('country added does not mean country certified') and published as a coverage matrix in docs/v4/COUNTRY_RULE_COVERAGE.md. Owner §26: 'a company is not compliant merely because no breach was discovered'.
 
-**`R9.27` — M9 · `planned`**
+**`R9.27` — M9 · `implemented`**
+
+> Moved from `planned` (M3).
 
 *Acceptance.* Real API-backed screens render in Arabic and English, light and dark, with loading/empty/error/unknown/blocked states; the obligation detail shows the applicability explanation; the parity matrix lists the module for both clients and the drilldown chain resolves end to end.
+
+*Evidence.* A module of its own on both clients, "What applies": app/Domain/Legal/Obligations/WhatApplies.php counts each duty once under the answer its rules gave, and gives a count of its own to what could not be decided, to a place no approved rule speaks for and to a company nobody has gone through yet. From there one opens the duties of one company with what each rule was told and what is missing, then the duty, its rule and the text of the law. Web: pages/legal/DiscoveryPage.vue, pages/legal/WhatAppliesPage.vue. Phone: ui/screens/legal/discovery_screen.dart, ui/screens/legal/what_applies_screen.dart. Each has its loading, empty, failed, unknown and withheld state in Arabic and English. The tests are written and have not run, and the phone's pages have been analysed and never drawn.
+
+*Tests.* `a_duty_is_counted_once_under_its_own_answer_and_the_places_and_companies_add_up_to_it`, `where_nobody_has_a_rule_or_nobody_has_looked_that_is_said_beside_the_nought`, `each_duty_says_what_its_rule_was_told_what_is_missing_and_never_what_is_protected`, `every_step_from_all_companies_to_the_text_of_the_law_answers`, `a_company_out_of_reach_is_counted_nowhere_and_its_page_is_not_there`
 
 *Notes.* Reuse AnalysisView.vue's {rows, totals, metrics, total_groups} + meta envelope if the engine emits it (no new chart code needed, ARCHITECTURE_AND_REUSE.md:3116, 3296), the DrilldownRegistry (which has 12 targets today, none of them an obligation, ARCHITECTURE_AND_REUSE.md:2386-2388), CompanyChip for cross-company lists, and the mobile strings.dart dual-map with plural()/or(). No Dart file under mobile/lib names a legal concept today (ARCHITECTURE_AND_REUSE.md:4241). Real iOS/device verification is reported separately per spec §32.
 
@@ -12101,7 +12113,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 1 | 15 | 15 | 1 |
+| 1 | 14 | 16 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12116,7 +12128,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 | `R33.9` | M2 | `implemented` ⟵ | A suite evaluates one obligation against a rule as it stood on a past date and proves the answer comes from the version effective then, covering amendment, repeal, re-enactment, an expired or invalid source, a draft version that must not influence the answer, and two conflicting interpretations of the same rule reported as a conflict rather than silently resolved. |
 | `R33.10` | M2 | `tested` ⟵ | A suite proves applicability is resolved per country and subjurisdiction: an entity in one jurisdiction never receives another's obligations, a client-supplied jurisdiction filter cannot be widened beyond what the reader holds, and an ambiguous applicability is reported as ambiguous rather than defaulted to applicable or not applicable. |
 | `R33.11` | M2 | `implemented` ⟵ | A rule version may move to `active` only when it carries an approval record from a holder of legal.approve_rules and a passing deterministic test fixture; activation is refused otherwise and the refusal names which of the two is missing, enforced in the schema or a model guard so a direct write cannot bypass it. |
-| `R33.12` | M2 | `partial` ⟵ | Every rule pack carries an explicit provenance value distinguishing a synthetic test pack from one backed by official evidence, the test report and the coverage matrix count the two separately, and no screen, export or report may state a country is covered when its packs are synthetic only. |
+| `R33.12` | M2 | `implemented` ⟵ | Every rule pack carries an explicit provenance value distinguishing a synthetic test pack from one backed by official evidence, the test report and the coverage matrix count the two separately, and no screen, export or report may state a country is covered when its packs are synthetic only. |
 | `R33.13` | M3 | `implemented` ⟵ | A parameterised battery over the applicability and deadline engines covers a value exactly on a threshold and one unit either side, a missing required input, a declared exception, a deadline falling on a weekend or official holiday, a non-calendar fiscal period, the same event delivered twice, a partially synced period, and a source older than its staleness window. |
 | `R33.14` | M3 | `implemented` ⟵ | Every V4 scheduled evaluation and queued job is safe to run twice over the same period and safe to resume after being killed mid-run — proven by running it twice and asserting one set of rows, and by interrupting it and resuming from its stored checkpoint. |
 | `R33.15` | M3 | `implemented` ⟵ | Every V4 job declares $tries, $backoff and a $timeout below the queue's retry_after, implements failed() to stamp a terminal human-readable state on its own row, and a failed V4 job raises an operator-visible alert rather than only landing in failed_jobs. |
@@ -12271,15 +12283,15 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* This is the owner's own closing sentence of §33 ('عدم تفعيل قواعد قانونية غير مختبرة أو غير معتمدة في بيئة الإنتاج') and M2's acceptance criterion 'draft rules cannot activate'. It must be enforced below the application layer, not only in a test. Depends on R33.5. legal.approve_rules is already declared and is deliberately separate from legal.approve_actions.
 
-**`R33.12` — M2 · `partial`**
+**`R33.12` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M2).
 
 *Acceptance.* docs/v4/COUNTRY_RULE_COVERAGE.md publishes two separate counts per country; a test asserts that a country whose packs are all synthetic reports `not certified` rather than a coverage percentage.
 
-*Evidence.* The provenance value is part of the pack's identity rather than a flag on it: country_packs.test_only sits inside the unique key (jurisdiction_id, topic, test_only) so a synthetic pack cannot be promoted into the real one it stands in for, and the citation trigger exempts it precisely because it cites nothing (backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php). No screen or report counts a synthetic pack as coverage: backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() filters CountryPack::real(), backend/tests/Architecture/CoverageIsDerivedTest.php holds jurisdictions.coverage_status to exactly one derivation and one default, and backend/app/Http/Controllers/Api/V1/Legal/CountryPackController.php::coverage() publishes test_only per topic with has_content false for a synthetic pack.
+*Evidence.* docs/v4/COUNTRY_RULE_COVERAGE.md, written by app/Console/Commands/GenerateCoverageDoc.php from the registers, gives for each place the subjects with law in force and the packs of invented rules as two counts that are never added, and no percentage. An invented pack is a pack of its own beside the real one and can never become it (`country_packs.test_only`), and app/Domain/Legal/Packs/PlaceCoverage.php counts it apart on both clients. No test has run.
 
-*Remaining.* The two counts are not published side by side: no test report or per-country matrix counts real and synthetic packs separately — docs/v4/COUNTRY_RULE_COVERAGE.md still does not exist — so a reader sees test_only per topic row but no country-level statement that a country's packs are synthetic only.
+*Tests.* `a_place_with_only_invented_rules_is_not_certified_and_is_given_no_share`, `the_coverage_of_countries_is_the_one_the_registers_write_and_names_tests_that_exist`
 
 *Notes.* Spec §31: 'Tests of artificial rule packs do not certify real law'; §35: 'a mock test is not a real-country verification'. docs/v4/ currently holds only ARCHITECTURE_AND_REUSE.md — COUNTRY_RULE_COVERAGE.md and REQUIREMENT_COMPLETION_MATRIX.md, both required by spec §34, do not exist. The existing honesty precedents to copy are the sync coverage boundary (append-only observation with a separate runs table) and the demo/live provenance banner.
 

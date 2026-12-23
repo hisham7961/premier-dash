@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Support\RefusedInBoth;
 use App\Domain\Tax\EnabledTaxCategories;
 use App\Domain\Tax\TaxCategory;
@@ -14,9 +16,15 @@ use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Support\CompanyTaxView;
+use App\Http\Support\Refusal;
+use App\Http\Support\WaitingChanges;
+use App\Http\Support\Words;
+use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\Tax;
 use App\Models\TaxCategoryAssignment;
+use App\Models\User;
+use App\Providers\Legal\CompanyTaxChanges;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,7 +34,8 @@ use Illuminate\Validation\Rule;
  *
  * Nothing here writes to Odoo and nothing here changes a figure. A setting records the owner's
  * registration, whether the Reports Centre offers its tax section, and which return lines this
- * company files under; an assignment decides which line of a return a tax is grouped on. The
+ * company files under; an assignment decides which line of a return a tax is grouped on. A change
+ * of one is asked for and takes effect when somebody else agrees: {@see CompanyTaxChanges}. The
  * amounts stay exactly as Odoo posted them, including — especially — where the owner's settings
  * say they should not exist.
  *
@@ -40,21 +49,30 @@ final class TaxController extends Controller
 {
     public function __construct(
         private readonly CompanyContext $companies,
-        private readonly AuditLogger $audit,
+        private readonly CompanyTaxChanges $changes,
+        private readonly WaitingChanges $waiting,
     ) {}
 
     /**
      * Every company in context: what the owner has said about its tax, what Odoo holds, and
      * which reporting categories each tax could honestly be assigned.
+     *
+     * One whose registrations this reader may not see is not among them, and is named beside them.
      */
-    public function settings(): JsonResponse
+    public function settings(Request $request, int $status = 200): JsonResponse
     {
+        /** @var User $reader */
+        $reader = $request->user();
         $data = [];
 
         // `grantedCompanies()`, not the selected scope: this screen configures companies
         // rather than reporting on them, and the owner has to be able to record company B's
         // registration while looking at company A's dashboard. See `CompanyContext`.
-        foreach ($this->companies->grantedCompanies() as $company) {
+        $readable = CompanyAuthority::companyIdsHolding($reader, Permissions::TAX_VIEW_REGISTRATIONS);
+        [$shown, $kept] = $this->companies->grantedCompanies()->partition(static fn (Company $one): bool => in_array((int) $one->id, $readable, true));
+        $waiting = $this->changes->waitingAt($readable)->groupBy('company_id');
+
+        foreach ($shown as $company) {
             $settings = CompanyTaxSetting::forCompany((int) $company->id);
 
             // The company's own taxes. The global scope is stepped around because the loop
@@ -89,6 +107,12 @@ final class TaxController extends Controller
                     'configured' => $settings->exists,
                 ],
                 ...CompanyTaxView::beside($settings),
+                'may' => [
+                    'registrations' => CompanyAuthority::holds($reader, Permissions::TAX_MANAGE_REGISTRATIONS, (int) $company->id),
+                    'settings' => CompanyAuthority::holds($reader, Permissions::TAX_MANAGE_SETTINGS, (int) $company->id),
+                ],
+                // Asked for and not so yet, each beside what it would change.
+                'waiting' => $this->waiting->of($waiting->get($company->id) ?? [], $reader),
                 'taxes' => $taxes->map(fn (Tax $tax): array => [
                     'id' => (int) $tax->id,
                     'name' => $tax->name,
@@ -117,6 +141,9 @@ final class TaxController extends Controller
         return response()->json([
             'data' => $data,
             'meta' => [
+                'withheld' => $kept->map(static fn (Company $one): array => ['company_id' => (int) $one->id, 'company' => $one->displayName()])->values()->all(),
+                'withheld_because' => $kept->isEmpty() ? null : MissingPermission::field(Permissions::TAX_VIEW_REGISTRATIONS),
+                'waits' => $status === 202 ? Words::text('company_tax.waits') : null,
                 'states' => CompanyTaxSetting::STATES,
                 /*
                  * The whole vocabulary, NOT this company's enabled subset — correcting the
@@ -135,10 +162,16 @@ final class TaxController extends Controller
                 'note' => 'These settings record a registration and decide grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.',
                 'note_ar' => 'تسجِّل هذه الإعدادات التسجيل الضريبي وتحدِّد التجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف.',
             ],
-        ]);
+        ], $status);
     }
 
-    /** Record what the owner says about one company's tax. */
+    /**
+     * Ask for a change of what is recorded about one company's tax.
+     *
+     * The whole form may come back. Only what differs is asked for, and whoever sends it needs the
+     * permission for that: the registration is one, and how the tax is divided and shown is another. A
+     * note changes nothing anybody reads a figure by, and is written at once.
+     */
     public function updateSettings(Request $request, int $company): JsonResponse
     {
         // Configuration, so the question is whether this user may reach the company at all —
@@ -156,25 +189,32 @@ final class TaxController extends Controller
             'note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $settings = CompanyTaxSetting::query()->firstOrNew(['company_id' => $company]);
-        $before = $settings->getAttributes();
+        /** @var User $by */
+        $by = $request->user();
+        $settings = CompanyTaxSetting::forCompany($company);
+        $difference = CompanyTaxChanges::difference($settings, $validated);
+        $note = array_key_exists('note', $validated) && trim((string) $validated['note']) !== trim((string) $settings->note);
 
-        $settings->fill([
-            ...$validated,
-            'company_id' => $company,
-            'updated_by_user_id' => $request->user()?->id,
-        ])->save();
+        foreach (array_unique(array_intersect_key(CompanyTaxChanges::ASKED_WITH, $difference['to'])) as $permission) {
+            if (! CompanyAuthority::holds($by, $permission, $company)) {
+                throw MissingPermission::of($permission, $by);
+            }
+        }
 
-        $this->audit->log('tax.settings.updated', $settings, [
-            'before' => $before,
-            'after' => $settings->getAttributes(),
-        ], companyId: $company);
+        [$asked, $problems] = $difference['to'] === [] ? [null, []] : $this->changes->ask($company, $difference, $by);
 
-        return $this->settings();
+        if ($problems !== []) {
+            return Refusal::because($problems, 'company_tax');
+        }
+        if ($note) {
+            $this->changes->write($company, ['note' => $validated['note']], (int) $by->id, $by);
+        }
+
+        return $this->settings($request, $asked === null ? 200 : 202);
     }
 
     /**
-     * Declare which line of a return one tax is reported on, or withdraw the declaration.
+     * Ask for one tax to be reported on another line of a return, or on none.
      *
      * Only a category Odoo's own record leaves open is accepted. A tax recorded at 5% cannot
      * be filed as zero-rated here, because that would not be a reporting decision — it would
@@ -233,29 +273,11 @@ final class TaxController extends Controller
             );
         }
 
-        if ($category === null) {
-            TaxCategoryAssignment::query()->where('tax_id', $tax->id)->delete();
-            $this->audit->log('tax.category.cleared', $tax, companyId: (int) $tax->company_id);
+        /** @var User $by */
+        $by = $request->user();
+        [$asked, $problems] = $this->changes->askForTheLine($tax, $category, $validated['note'] ?? null, $by);
 
-            return $this->settings();
-        }
-
-        $assignment = TaxCategoryAssignment::query()->updateOrCreate(
-            ['tax_id' => $tax->id],
-            [
-                'company_id' => $tax->company_id,
-                'category' => $category,
-                'note' => $validated['note'] ?? null,
-                'assigned_by_user_id' => $request->user()?->id,
-            ],
-        );
-
-        $this->audit->log('tax.category.assigned', $assignment, [
-            'tax' => $tax->name,
-            'category' => $category,
-        ], companyId: (int) $tax->company_id);
-
-        return $this->settings();
+        return $problems === [] ? $this->settings($request, $asked === null ? 200 : 202) : Refusal::because($problems, 'company_tax');
     }
 
     /**

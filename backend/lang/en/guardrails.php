@@ -114,6 +114,7 @@ return [
         'tax_workpaper' => 'Tax workpaper',
         'evidence_package' => 'Evidence package',
         'advisor_pack' => 'Pack for an advisor',
+        'consolidation' => 'Report of a group of companies',
     ],
 
     'what' => [

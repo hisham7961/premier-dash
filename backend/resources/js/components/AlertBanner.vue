@@ -64,6 +64,16 @@ defineProps({
     color: var(--text-muted);
 }
 .banner__actions {
+    display: flex;
+    flex-wrap: wrap;
     flex-shrink: 0;
+    gap: 6px 8px;
+}
+/* Beside two buttons a phone leaves the sentence one word a line, so there they stand under it. */
+@media (max-width: 640px) {
+    .banner:has(.banner__actions:not(:empty)) { flex-wrap: wrap; }
+    .banner__text { flex-basis: calc(100% - 40px); }
+    .banner__actions { flex-shrink: 1; margin-inline-start: 40px; }
+    .banner__actions:empty { display: none; }
 }
 </style>

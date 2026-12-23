@@ -64,6 +64,7 @@ final class RoomView
             'today' => $terms->today(),
             'latest_end' => $terms->latestEnd(),
             'zone' => $terms->zone,
+            'zone_label' => Words::zone($terms->zone),
             // Whether asking for a room to be opened opens it, or leaves it waiting for somebody else.
             'agrees_alone' => $this->releases->mayAgreeAlone($reader),
         ];
@@ -85,6 +86,7 @@ final class RoomView
             'from' => RoomTerms::dayOf($room->opens_at, $zone),
             'until' => RoomTerms::dayOf($room->closes_at, $zone),
             'zone' => $zone,
+            'zone_label' => Words::zone($zone),
             'made_by' => $room->maker?->name,
             'made_at' => $room->created_at?->toIso8601String(),
             'released_at' => $room->released_at?->toIso8601String(),

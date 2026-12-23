@@ -87,8 +87,8 @@ class ClosingPackageController extends Controller
     {
         $user = $this->user($request);
 
-        if (! ReportPackages::permits((string) $package->kind, $user)) {
-            $lacks = ReportPackages::whatIsMissing((string) $package->kind, $user);
+        if (! ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package))) {
+            $lacks = ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package));
             $needs = MissingPermission::field($lacks, $user) ?? ['en' => '', 'ar' => ''];
 
             return response()->json([
@@ -121,7 +121,7 @@ class ClosingPackageController extends Controller
     {
         $overtaken = $this->packages->overtaken($package, $period, $stateNow);
         $export = $package->export;
-        $may = ReportPackages::permits((string) $package->kind, $user);
+        $may = ReportPackages::permits((string) $package->kind, $user, self::carriedBy($package));
 
         return [
             'id' => (int) $package->id,
@@ -144,7 +144,7 @@ class ClosingPackageController extends Controller
                 ? '/api/v1/legal/closing/packages/'.$package->id.'/download'
                 : null,
             'withheld' => ! $may,
-            'withheld_because' => $may ? null : MissingPermission::field(ReportPackages::whatIsMissing((string) $package->kind, $user), $user),
+            'withheld_because' => $may ? null : MissingPermission::field(ReportPackages::whatIsMissing((string) $package->kind, $user, self::carriedBy($package)), $user),
         ];
     }
 
@@ -159,6 +159,12 @@ class ClosingPackageController extends Controller
         $needs = $problems === ['not_permitted'] ? MissingPermission::field(ReportPackages::whatIsMissing($kind, $user), $user) : null;
 
         return $needs === null ? ClosingProblems::explain($problems) : [['code' => 'not_permitted', ...$needs]];
+    }
+
+    /** @return list<string> what this one holds and another of its kind need not */
+    private static function carriedBy(ClosingPackage $package): array
+    {
+        return array_values(array_filter((array) ($package->export?->filters['carries'] ?? []), is_string(...)));
     }
 
     /** @return array{label: string, label_ar: string} */

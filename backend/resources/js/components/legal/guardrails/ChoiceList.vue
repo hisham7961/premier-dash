@@ -33,6 +33,7 @@ const name = useId();
 .choice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     gap: 10px;
     padding: 10px 12px;
     border: 1px solid var(--border);

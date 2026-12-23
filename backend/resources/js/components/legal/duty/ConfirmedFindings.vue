@@ -11,6 +11,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { comma, placeAndPeriod, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 defineProps({
     /** The `confirmed_critical` block of an answer. */
@@ -20,6 +21,7 @@ defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 
 /** A risk's own words can name people, so it is called what it is and read where they may be. */
 const titleOf = (item) => (item.kind === 'risk' ? t('legal.duty.confirmedRisk') : said(item.title, locale.value));
@@ -41,7 +43,8 @@ const address = (item) => ({
     <ul class="found__list">
       <li v-for="item in findings.items" :key="`${item.kind}-${item.id}`" class="found__item">
         <div class="found__what">
-          <router-link :to="address(item)" class="found__name">{{ titleOf(item) }}</router-link>
+          <router-link v-if="opens(address(item))" :to="address(item)" class="found__name">{{ titleOf(item) }}</router-link>
+          <p v-else class="found__name">{{ titleOf(item) }}</p>
           <p class="found__line">
             <template v-if="named"><bdi>{{ inLocale(item.legal_entity, 'name', locale) }}</bdi>{{ comma(locale) }}</template>
             <span v-if="whereAndWhen(item)">{{ isolateFigures(whereAndWhen(item)) }}</span>
@@ -86,13 +89,14 @@ const address = (item) => ({
 }
 .found__what { flex: 1 1 20rem; min-width: 0; }
 .found__name {
+    margin: 0;
     font-weight: 600;
     line-height: 1.6;
     color: var(--text);
     text-decoration-color: var(--border-control);
     text-underline-offset: 4px;
 }
-.found__name:hover { color: var(--brand-ink); }
+a.found__name:hover { color: var(--brand-ink); }
 .found__line { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .found__due { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text); }
 .found__more { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--text-muted); border-block-start: 1px solid var(--border); }

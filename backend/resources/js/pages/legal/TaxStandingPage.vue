@@ -21,6 +21,7 @@ import UiButton from '../../components/UiButton.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useResting } from '../../composables/useResting.js';
 import { useStandingActs } from '../../components/legal/tax/useStandingActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
@@ -28,6 +29,7 @@ import { formatDate, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
+const presence = useOpenable()({ name: 'legal.presence' });
 const { entityId } = useLegalEntity();
 const register = useEntityResource((entity, signal) => api.all(entity, signal));
 const answers = computed(() => register.data.value.data.determinations);
@@ -84,7 +86,7 @@ const facts = computed(() => [
       <StandingLead :label="t('legal.taxRegister.standing.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 
       <PageSection v-for="place in places" :key="place.key" :title="place.name">
-        <template v-if="hasPresence(place)" #actions><router-link class="go" :to="{ name: 'legal.presence' }">{{ t('legal.taxRegister.standing.presence') }}</router-link></template>
+        <template v-if="presence && hasPresence(place)" #actions><router-link class="go" :to="presence">{{ t('legal.taxRegister.standing.presence') }}</router-link></template>
         <div class="answers">
           <AnswerBlock v-for="answer in place.answers" :key="answer.id" :question="answer.question" :answer="answer">
             <div v-if="!answer.conclusion" class="step">

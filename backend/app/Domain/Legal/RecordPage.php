@@ -13,6 +13,11 @@ use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
@@ -27,6 +32,7 @@ use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
@@ -77,6 +83,8 @@ final class RecordPage
     public const PAGES = [
         BooksAuditFinding::class => '/legal/audit/findings/',
         ClosingPeriod::class => '/legal/closing/',
+        // Not of this centre. What is asked for a group waits where every other decision waits.
+        ConsolidationGroup::class => '/finance/consolidation/',
         CountryPack::class => '/legal/rules/packs/',
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
@@ -106,6 +114,7 @@ final class RecordPage
 
     /** What is read on the page of something else: the column that names it, and what that is. */
     public const PART_OF = [
+        LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
@@ -127,6 +136,14 @@ final class RecordPage
         LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
         LegalTaxProvision::class => '/legal/tax-ledger/provisions',
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
+    ];
+
+    /** What a group of companies rests on, each read under the group. */
+    public const OF_A_GROUP = [
+        ConsolidationStructure::class => 'structures',
+        ConsolidationPolicy::class => 'policies',
+        ConsolidationChart::class => 'charts',
+        ConsolidationAdjustment::class => 'entries',
     ];
 
     public static function of(?string $path, ?int $legalEntityId): ?string
@@ -158,6 +175,7 @@ final class RecordPage
             isset(self::PAGES[$record::class]) => self::PAGES[$record::class].$record->getKey(),
             isset(self::PART_OF[$record::class]) => self::partOf($record),
             isset(self::LISTED_ON[$record::class]) => self::LISTED_ON[$record::class],
+            isset(self::OF_A_GROUP[$record::class]) => self::PAGES[ConsolidationGroup::class].$record->consolidation_group_id.'/'.self::OF_A_GROUP[$record::class].'/'.$record->getKey(),
             // What was asked for is read beside the finding it was asked about.
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id

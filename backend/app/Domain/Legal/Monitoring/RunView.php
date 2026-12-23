@@ -116,7 +116,8 @@ final readonly class RunView
     {
         return ! $this->isWithheld($finding->company_id)
             && EntityBooks::whyNotReadable($finding->needs_companies) === null
-            && array_filter($finding->needs, fn (string $needed): bool => ! $this->reader->hasPermission($needed)) === [];
+            // One found before amounts of tax had a permission of their own names only the one they were in.
+            && array_filter($finding->needs, fn (string $needed): bool => ! $this->reader->mayReadFiguresOf($needed)) === [];
     }
 
     /** @return array{id: int, name: string}|null */

@@ -1167,6 +1167,8 @@ export const legalPacks = {
     /** Versions somebody is preparing, and what each waits for. */
     inHand: (params, signal) => api.get('/legal/packs/in-hand', { params, signal }),
     one: (pack, signal) => api.get(`/legal/packs/${pack}`, { signal }),
+    /** Its rules, each with the version of it that applies today. */
+    rules: (pack, signal) => api.get(`/legal/packs/${pack}/rules`, { signal }),
     open: (body) => api.post('/legal/packs', body),
     correct: (pack, body) => api.patch(`/legal/packs/${pack}`, body),
     version: (pack, version, params, signal) => api.get(`/legal/packs/${pack}/versions/${version}`, { params, signal }),

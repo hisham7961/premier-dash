@@ -4,6 +4,7 @@
  * it, what an authority did.
  */
 import { computed } from 'vue';
+import ApprovalsLink from '../../components/legal/ApprovalsLink.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -83,7 +84,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
         <p class="stands__says">{{ textOf(act.effect, locale) }}</p>
         <p v-if="asked" class="stands__says">
           {{ isolateFigures(t(asked.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: asked.approval_id })) }}
-          <router-link v-if="asked.status === 'pending'" to="/legal/approvals" class="stands__go">{{ t('legal.shared.openApprovals') }}</router-link>
+          <ApprovalsLink v-if="asked.status === 'pending'" class="stands__go" />
         </p>
         <div v-if="may.write" class="stands__acts">
           <template v-if="isDraft">
@@ -106,7 +107,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
         <div class="card">
           <p v-if="request.reason" class="card__line"><bdi>{{ request.reason }}</bdi></p>
           <p class="card__line">{{ isolateFigures(t(request.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: request.approval_id })) }}
-            <router-link v-if="request.status === 'pending'" to="/legal/approvals" class="stands__go">{{ t('legal.shared.openApprovals') }}</router-link></p>
+            <ApprovalsLink v-if="request.status === 'pending'" class="stands__go" /></p>
           <UiButton v-if="may.write && request.status === 'approved'" size="sm" variant="danger" @click="acts.carryOut(act, request)">{{ t('legal.decision.request.withdraw') }}</UiButton>
         </div>
       </PageSection>

@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
+use Tests\Support\EngagesAnAdviser;
 use Tests\Support\WorksWithComplianceModules;
 use Tests\TestCase;
 
@@ -31,6 +32,7 @@ use Tests\TestCase;
 final class ModulePagesTest extends TestCase
 {
     use BuildsASale;
+    use EngagesAnAdviser;
     use RefreshDatabase;
     use WorksWithComplianceModules;
 
@@ -708,6 +710,24 @@ final class ModulePagesTest extends TestCase
         UserLegalEntityAccess::query()->where(['user_id' => $reporter->id, 'legal_entity_id' => $second->id])->delete();
         $this->app['auth']->forgetGuards();
         $this->actingAs($reporter->fresh())->postJson($this->url('compliance-reports/saved'), $question)->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+    }
+
+    /** Somebody from outside is engaged for one entity, and the name of a question about two may be that of the other. */
+    #[Test]
+    public function an_adviser_is_not_told_of_a_question_that_is_about_another_entity_too(): void
+    {
+        [$second] = $this->twoEntitiesWithPermits();
+        $question = ['dataset' => 'registers', 'columns' => ['label']];
+        $this->actingAs($this->groupReporter($second));
+        $this->postJson($this->url('compliance-reports/saved'), [...$question, 'name' => 'Permits of the two', 'entities' => [$this->entity()->id, $second->id]])->assertCreated();
+        $this->postJson($this->url('compliance-reports/saved'), [...$question, 'name' => 'Permits of this one'])->assertCreated();
+
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->entity(), ['areas' => ['reports']]);
+        $this->app['auth']->forgetGuards();
+        $seen = $this->actingAs($adviser)->getJson($this->url('compliance-reports'))->assertOk();
+
+        self::assertSame(['Permits of this one'], array_column($seen->json('data.saved'), 'name'));
     }
 
     #[Test]

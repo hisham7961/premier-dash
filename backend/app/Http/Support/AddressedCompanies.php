@@ -39,10 +39,14 @@ final class AddressedCompanies
         'legal/tax-adjustments' => 'legal_tax_adjustments',
         'legal/tax-book-entries' => 'legal_tax_book_entries',
         'legal/tax-credits' => 'legal_tax_credits',
+        'legal/tax-liability-events' => 'legal_tax_liability_events',
         'legal/tax-payments' => 'legal_tax_payments',
         'legal/tax-period-results' => 'legal_tax_period_results',
         'legal/tax-provisions' => 'legal_tax_provisions',
         'legal/tax-refund-claims' => 'legal_tax_refund_claims',
+        'legal/tax-workings' => 'calculation_artifacts',
+        'tax/changes' => 'approvals',
+        'tax/taxes' => 'taxes',
     ];
 
     /** @return list<int>|null null where the address names nothing that belongs to a company */

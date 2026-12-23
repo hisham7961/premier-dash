@@ -48,7 +48,7 @@ final class EngagementController extends Controller
 {
     private const WORDS = 'legal_advisers';
 
-    private const SHOWN_WITH = ['legalEntity', 'user.role', 'grantedBy:id,name,deleted_at', 'revokedBy:id,name,deleted_at'];
+    private const SHOWN_WITH = ['user.role', 'grantedBy:id,name,deleted_at', 'revokedBy:id,name,deleted_at'];
 
     public function __construct(
         private readonly EngagementDesk $desk,
@@ -66,7 +66,7 @@ final class EngagementController extends Controller
             ->get();
 
         return response()->json([
-            'data' => $rows->map(EngagementView::whole(...))->all(),
+            'data' => array_values(EngagementView::each($rows)),
             'meta' => [
                 'waiting' => $this->waiting($entity),
                 'choices' => EngagementView::choices(),

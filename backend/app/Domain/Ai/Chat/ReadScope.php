@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Chat;
 
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Models\AiMessage;
 use App\Models\Company;
 use App\Models\User;
@@ -25,7 +27,8 @@ use App\Models\User;
  *    legal entity can have no company at all, and can be reached by name and for a time, so the
  *    first two say nothing about it;
  * 4. **the permissions the answer rested on** — every permission the tools behind it required
- *    is still held.
+ *    is still held, for every company the answer covers. One given for a named company opens an
+ *    answer about that company and none about another.
  *
  * The last is the one that fails quietly. A reader who
  * keeps all their companies and loses `finance.view_profit` passes the company check on every
@@ -54,13 +57,15 @@ final readonly class ReadScope
      * @param  list<int>  $companyIds
      * @param  list<int>  $connectionIds
      * @param  list<int>  $legalEntityIds
-     * @param  list<string>  $permissions
+     * @param  list<string>  $permissions  what is held for every company
+     * @param  array<string, list<int>>  $byCompany  what is held for named companies alone
      */
     private function __construct(
         public array $companyIds,
         public array $connectionIds,
         public array $legalEntityIds,
         public array $permissions,
+        public array $byCompany,
         public bool $isOwner,
     ) {}
 
@@ -80,6 +85,7 @@ final readonly class ReadScope
             array_values($companies->connectionIds()),
             app(LegalEntityContext::class)->ids(),
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            $reader->companyPermissions(),
             (bool) $reader->is_owner,
         );
     }
@@ -99,6 +105,7 @@ final readonly class ReadScope
             Company::query()->whereKey($held)->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all(),
             app(LegalEntityContext::class)->grantedIds(),
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            $reader->companyPermissions(),
             (bool) $reader->is_owner,
         );
     }
@@ -118,16 +125,17 @@ final readonly class ReadScope
      */
     public function refusedFor(AiMessage $message): ?string
     {
+        $companies = $message->companyIds();
         $entities = $message->legalEntityIds();
 
         // Null means the turn predates the column: its companies are the evidence, and they
         // have just been checked. An empty array means a turn that touched no connection —
         // a refusal, or an answer that called no tool — and nothing to check.
-        return $this->refuses($message->companyIds(), $message->connectionIds() ?? [], $entities ?? [], [])
+        return $this->refuses($companies, $message->connectionIds() ?? [], $entities ?? [], [])
             // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
             // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
             ?? ($entities === null && $message->restsOnLegalRecords() ? self::LEGAL_ENTITY : null)
-            ?? $this->refuses([], [], [], $message->requiredPermissions());
+            ?? $this->refuses($companies, [], $entities ?? [], $message->requiredPermissions());
     }
 
     /**
@@ -144,14 +152,52 @@ final readonly class ReadScope
             array_diff($companyIds, $this->companyIds) !== [] => self::COMPANY,
             array_diff($connectionIds, $this->connectionIds) !== [] => self::CONNECTION,
             array_diff($legalEntityIds, $this->legalEntityIds) !== [] => self::LEGAL_ENTITY,
-            array_filter($permissions, fn (string $permission): bool => ! $this->holds($permission)) !== [] => self::PERMISSION,
+            array_filter(self::today($permissions), fn (string $permission): bool => ! $this->holds($permission, $companyIds, $legalEntityIds)) !== [] => self::PERMISSION,
             default => null,
         };
     }
 
-    /** Does the reader hold this permission right now? */
-    public function holds(string $permission): bool
+    /**
+     * Does the reader hold this permission right now, for everything the answer is about?
+     *
+     * A legal entity is every company behind it. With nothing named there is nothing one given for a
+     * named company could be about, and it opens nothing.
+     *
+     * @param  list<int>  $companyIds
+     * @param  list<int>  $legalEntityIds
+     */
+    public function holds(string $permission, array $companyIds = [], array $legalEntityIds = []): bool
     {
-        return $this->isOwner || in_array($permission, $this->permissions, true);
+        if ($this->isOwner || in_array($permission, $this->permissions, true)) {
+            return true;
+        }
+
+        $given = $this->byCompany[$permission] ?? [];
+
+        if ($given === [] || ($companyIds === [] && $legalEntityIds === []) || array_diff($companyIds, $given) !== []) {
+            return false;
+        }
+
+        foreach ($legalEntityIds as $entity) {
+            $behind = CompanyAuthority::companiesBehind($entity);
+
+            if ($behind === [] || array_diff($behind, $given) !== []) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * What was asked for when an answer was kept, and what the same figures ask for today. Amounts of tax
+     * have a permission of their own, which an earlier answer does not name.
+     *
+     * @param  list<string>  $permissions
+     * @return list<string>
+     */
+    private static function today(array $permissions): array
+    {
+        return array_values(array_unique(array_merge(...array_map(static fn (string $one): array => Permissions::figuresNeed($one), array_values($permissions)))));
     }
 }
