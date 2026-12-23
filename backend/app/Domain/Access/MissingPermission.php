@@ -19,9 +19,19 @@ final class MissingPermission extends AccessDeniedHttpException
         parent::__construct($english);
     }
 
-    public static function of(string $permission, ?User $reader = null): self
+    /** @param  string|null  $about  the key of a sentence to put before it, on what was asked for */
+    public static function of(string $permission, ?User $reader = null, ?string $about = null): self
     {
-        return new self(...[...self::said($permission, $reader), $permission]);
+        [$english, $arabic] = self::said($permission, $reader);
+        $before = static fn (string $locale): string => $about === null ? '' : __($about, [], $locale).' ';
+
+        return new self($before('en').$english, $before('ar').$arabic, $permission);
+    }
+
+    /** @return array{en: string, ar: string} */
+    public function inBoth(): array
+    {
+        return ['en' => $this->getMessage(), 'ar' => $this->arabic];
     }
 
     /**
@@ -38,6 +48,32 @@ final class MissingPermission extends AccessDeniedHttpException
         return [
             (string) __($sentence, ['name' => $name], 'en'),
             (string) __($sentence, ['name' => $nameAr], 'ar'),
+        ];
+    }
+
+    /**
+     * The same as a field of an answer, beside a button or a figure that is not there. Null where
+     * nothing is missing.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function field(?string $permission, ?User $reader = null): ?array
+    {
+        return $permission === null ? null : array_combine(['en', 'ar'], self::said($permission, $reader));
+    }
+
+    /**
+     * What a file says of the figures its reader may see and not take along.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function leftOut(string $permission): array
+    {
+        [, $name, $nameAr] = Permissions::catalogue()[$permission];
+
+        return [
+            (string) __('company_authority.left_out_of_the_file', ['name' => $name], 'en'),
+            (string) __('company_authority.left_out_of_the_file', ['name' => $nameAr], 'ar'),
         ];
     }
 }

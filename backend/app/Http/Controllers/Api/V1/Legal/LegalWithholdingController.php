@@ -91,7 +91,7 @@ final class LegalWithholdingController extends Controller
                 'current_page' => $page, 'last_page' => max(1, (int) ceil(count($lines) / self::PER_PAGE)),
                 'names_withheld' => ! $mayReadNames,
                 'documents_withheld' => ! $may->recorded,
-                'may_ask' => $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
+                'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
                 'note' => __('legal.withholding.note', locale: 'en'),
                 'note_ar' => __('legal.withholding.note', locale: 'ar'),
             ],

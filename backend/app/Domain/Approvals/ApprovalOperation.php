@@ -313,8 +313,8 @@ final class ApprovalOperation
      * that is `FILING_SUBMIT_EXTERNAL`, which is asked for separately and spent once.
      *
      * Whoever opened the return, wrote in it or made its document gives none of the three. The
-     * review is given by anybody else who may prepare a return or approve one, and the approval by
-     * whoever may approve one, who can be the person who reviewed it.
+     * review is given by somebody else who may prepare a return, and the approval by whoever may
+     * approve one, who can be the person who reviewed it.
      */
     public const FILING_REVIEW = 'legal.filing.review';
 

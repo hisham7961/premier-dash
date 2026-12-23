@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Access\Permissions;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
@@ -54,6 +55,13 @@ final class ExportController extends Controller
         // Centre does not list, or the other way round, is how the two drift apart.
         foreach (ReportCatalogue::permitted($user) as $report) {
             $check = $availability->check($report->requires);
+            // One that may be read here and not carried away stays in the list, and says what it needs.
+            $lacks = $report->whatAFileLacks($user);
+
+            if ($lacks !== null) {
+                [$reason, $reasonAr] = MissingPermission::said($lacks, $user);
+                $check = ['available' => false, 'reason' => $reason, 'reason_ar' => $reasonAr];
+            }
 
             $reports[] = [
                 'key' => $report->id,
@@ -123,12 +131,16 @@ final class ExportController extends Controller
         $report = ReportCatalogue::get($data['report']);
 
         // The route requires reports.export; this checks the caller may see the subject matter
-        // as well. Permission to export is not permission to export everything.
-        if (! $report->permits($request->user())) {
+        // as well, and take it away. Permission to export is not permission to export everything.
+        if (! $report->permitsFile($request->user())) {
+            $lacks = $report->whatIsMissing($request->user()) ?? $report->whatAFileLacks($request->user());
+            [$needs, $needsAr] = $lacks === null ? ['', ''] : MissingPermission::said($lacks, $request->user());
+
             return response()->json([
                 'error' => 'not_permitted',
-                'message' => 'Your role does not include the figures in this report.',
-                'message_ar' => 'صلاحياتك لا تشمل أرقام هذا التقرير.',
+                'message' => trim('Your role does not include this report as a file. '.$needs),
+                'message_ar' => trim('لا تشمل صلاحياتك هذا التقرير ملفاً. '.$needsAr),
+                'permission' => $lacks,
             ], 403);
         }
 
@@ -333,7 +345,7 @@ final class ExportController extends Controller
                     'This file covers several companies or legal entities at once, and your role no longer includes combined reporting.',
                     'يشمل هذا الملف عدة شركات أو كيانات قانونية معاً، ولم تعد صلاحياتك تتيح التقارير المجمّعة.',
                 ],
-                default => ['Your role no longer includes the figures in this report.', 'لم تعد صلاحياتك تشمل أرقام هذا التقرير.'],
+                default => self::figuresGone($export, $request->user()),
             };
 
             return response()->json(['error' => $reason, 'message' => $said, 'message_ar' => $saidAr], 403);
@@ -368,6 +380,18 @@ final class ExportController extends Controller
             // Named on the entry when the file is about one company, so its own trail shows it.
             companyId: count($companies) === 1 ? (int) $companies[0] : null,
         ));
+    }
+
+    /** @return array{0: string, 1: string} that what is in it is no longer theirs, and which permission it takes */
+    private static function figuresGone(ReportExport $export, User $user): array
+    {
+        $lacks = ExportContents::whatIsMissing($export, $user);
+        [$needs, $needsAr] = $lacks === null ? ['', ''] : MissingPermission::said($lacks, $user);
+
+        return [
+            trim('Your role no longer includes the figures in this report. '.$needs),
+            trim('لم تعد صلاحياتك تشمل أرقام هذا التقرير. '.$needsAr),
+        ];
     }
 
     /**

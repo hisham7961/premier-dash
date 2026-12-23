@@ -66,7 +66,7 @@ final class ReportPackages
      */
     public static function permits(string $key, User $user, array $carries = []): bool
     {
-        return self::has($key) && self::whatIsMissing($key, $user) === null && self::permitsReportsIn($key, $user, $carries);
+        return self::has($key) && self::whatIsMissing($key, $user, $carries) === null && self::permitsReportsIn($key, $user, $carries);
     }
 
     /**
@@ -77,15 +77,28 @@ final class ReportPackages
      */
     public static function mayBeRead(string $key, User $user, array $carries = []): bool
     {
-        return self::has($key)
-            && $user->firstMissing(array_merge(...array_map(Permissions::figuresNeed(...), self::permissions($key)))) === null
-            && self::permitsReportsIn($key, $user, $carries);
+        return self::has($key) && self::whatReadingLacks($key, $user, $carries) === null && self::permitsReportsIn($key, $user, $carries);
     }
 
-    /** The first permission somebody lacks for one, so that a refusal can name it. */
-    public static function whatIsMissing(string $key, User $user): ?string
+    /**
+     * The first permission somebody lacks for one, so that a refusal can name it.
+     *
+     * @param  list<string>  $carries
+     */
+    public static function whatIsMissing(string $key, User $user, array $carries = []): ?string
     {
-        return $user->firstMissing(Permissions::filesNeed(self::permissions($key)));
+        return $user->firstMissing(Permissions::filesNeed(self::permissions($key))) ?? self::whatItsReportsLack($key, $user, $carries);
+    }
+
+    /**
+     * And the first they lack to read on a page what it says.
+     *
+     * @param  list<string>  $carries
+     */
+    public static function whatReadingLacks(string $key, User $user, array $carries = []): ?string
+    {
+        return $user->firstMissing(array_merge(...array_map(Permissions::figuresNeed(...), self::permissions($key))))
+            ?? self::whatItsReportsLack($key, $user, $carries);
     }
 
     /** Whether everybody who may have it is known to hold a grant, so what the grant guards may be in it. */
@@ -108,6 +121,20 @@ final class ReportPackages
         }
 
         return true;
+    }
+
+    /** @param  list<string>  $carries */
+    private static function whatItsReportsLack(string $key, User $user, array $carries): ?string
+    {
+        foreach ([...self::reports($key), ...$carries] as $report) {
+            $lacks = ReportCatalogue::has($report) ? ReportCatalogue::get($report)->whatIsMissing($user) : null;
+
+            if ($lacks !== null) {
+                return $lacks;
+            }
+        }
+
+        return null;
     }
 
     /** @return list<string> what is in it, by the permissions it is declared behind */

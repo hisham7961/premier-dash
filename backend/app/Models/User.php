@@ -255,7 +255,22 @@ class User extends Authenticatable
      */
     public function mayReadFiguresOf(string $permission): bool
     {
-        return $this->firstMissing(Permissions::figuresNeed($permission, app(AuthorityInView::class)->isForAFile())) === null;
+        return $this->missingForFiguresOf($permission) === null;
+    }
+
+    /** Which permission it is they lack for them, so that whoever is refused learns what to ask for. */
+    public function missingForFiguresOf(string $permission): ?string
+    {
+        $authority = app(AuthorityInView::class);
+        $lacks = $this->firstMissing(Permissions::figuresNeed($permission, $authority->isForAFile()));
+
+        // The last one asked for. Whoever lacks nothing else has these figures on the page, and the
+        // file says of itself that they are not in it.
+        if ($lacks === Permissions::TAX_EXPORT) {
+            $authority->leaveOut($lacks);
+        }
+
+        return $lacks;
     }
 
     /**

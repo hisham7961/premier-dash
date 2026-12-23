@@ -88,7 +88,7 @@ final class GuardedExport
         if ($subject === 'report') {
             $definition = in_array($report, ReportCatalogue::ids(), true) ? ReportCatalogue::get($report) : null;
 
-            if ($definition === null || ! $definition->permits($user) || ! in_array($format, $definition->formats, true)) {
+            if ($definition === null || ! $definition->permitsFile($user) || ! in_array($format, $definition->formats, true)) {
                 return null;
             }
         } elseif (! in_array($format, ReportDefinition::TABLE_FORMATS, true)) {
@@ -203,7 +203,7 @@ final class GuardedExport
     {
         $found = app(TaxWorkingRecords::class)->open((int) $request->route('working'));
 
-        if ($found === null || ! TaxWorkpapers::mayMake((string) $found['artifact']->inputs['kind'], $user)) {
+        if ($found === null || TaxWorkpapers::whatIsMissing((string) $found['artifact']->inputs['kind'], $user) !== null) {
             return null;
         }
 

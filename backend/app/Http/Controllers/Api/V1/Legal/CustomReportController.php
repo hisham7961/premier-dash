@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\CustomReport;
@@ -281,6 +282,8 @@ class CustomReportController extends Controller
             'author' => $row->user?->name,
             ...$asked->describedTo($reader),
             'may_be_run' => $problems === [],
+            // Read here and not taken away, and by which permission that is.
+            'file_needs' => $problems === [] ? MissingPermission::field($asked->whatAFileLacks($reader), $reader) : null,
             'problems' => $problems,
             'last_run_at' => $row->last_run_at?->toIso8601String(),
             'updated_at' => $row->updated_at?->toIso8601String(),

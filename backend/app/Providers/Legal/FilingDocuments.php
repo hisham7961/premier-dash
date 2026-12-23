@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Filings\FilingChecks;
 use App\Domain\Legal\Filings\FilingContent;
@@ -70,10 +71,22 @@ final class FilingDocuments
         return [...ReportDefinition::DATA_FORMATS, ...ReportDefinition::TAXONOMY_FORMATS];
     }
 
-    /** Whether this reader may be shown what a filing says, or handed a file of it. */
+    /** Whether this reader may be shown what a filing says. */
     public function mayRead(FilingContent $content, User $reader): bool
     {
-        return ReportPackages::permits(ReportPackages::FILING, $reader, $this->figures->reportsBehind($content->figures()));
+        return ReportPackages::mayBeRead(ReportPackages::FILING, $reader, $this->figures->reportsBehind($content->figures()));
+    }
+
+    /** The first permission they lack for that, so that whatever is withheld can say what it needs. */
+    public function whatReadingLacks(FilingContent $content, User $reader): ?string
+    {
+        return ReportPackages::whatReadingLacks(ReportPackages::FILING, $reader, $this->figures->reportsBehind($content->figures()));
+    }
+
+    /** And the first they lack for a file of it, which takes more than being shown it. */
+    public function whatAFileLacks(LegalFiling $filing, User $reader): ?string
+    {
+        return ReportPackages::whatIsMissing(ReportPackages::FILING, $reader, $this->figures->reportsBehind(FilingContents::figuresNamed($filing)));
     }
 
     /**
@@ -105,7 +118,13 @@ final class FilingDocuments
         $problems = $this->problemsMaking($filing, $format, $taxonomy, $by);
 
         if ($problems !== []) {
-            return [null, FilingWords::say($problems)];
+            $lacks = $this->whatAFileLacks($filing, $by);
+
+            return [null, array_map(static function (array $one) use ($lacks, $by): array {
+                [$en, $ar] = $one['code'] === 'not_permitted' && $lacks !== null ? MissingPermission::said($lacks, $by) : [$one['message'], $one['message_ar']];
+
+                return ['code' => $one['code'], 'message' => $en, 'message_ar' => $ar];
+            }, FilingWords::say($problems))];
         }
 
         $tagged = in_array($format, ReportDefinition::TAXONOMY_FORMATS, true);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\Metric;
@@ -73,9 +74,10 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
         private CompanyContext $companies,
     ) {}
 
-    public static function mayMake(User $reader): bool
+    /** The permission somebody lacks for one, or null where they may have it. */
+    public static function whatIsMissing(User $reader): ?string
     {
-        return ReportPackages::permits(ReportPackages::ADVISOR, $reader);
+        return ReportPackages::whatIsMissing(ReportPackages::ADVISOR, $reader);
     }
 
     public function purposes(): array
@@ -105,10 +107,9 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
 
     public function whyNot(User $reader): ?array
     {
-        return self::mayMake($reader) ? null : [
-            'en' => (string) __('legal.advisor_pack_not_permitted', [], 'en'),
-            'ar' => (string) __('legal.advisor_pack_not_permitted', [], 'ar'),
-        ];
+        $lacks = self::whatIsMissing($reader);
+
+        return $lacks === null ? null : MissingPermission::of($lacks, $reader, 'legal.advisor_pack_not_permitted')->inBoth();
     }
 
     public function make(LegalEntity $entity, string $purpose, string $from, string $to, User $by, string $locale): ReportExport

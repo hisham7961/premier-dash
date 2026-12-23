@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Officer;
 
+use App\Domain\Access\AuthorityInView;
 use App\Domain\Access\CombinedScopeNotPermitted;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\ScopeSelection;
@@ -31,6 +33,7 @@ final class OnBehalfOf
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
         private readonly ScopeSelection $selection,
+        private readonly AuthorityInView $authority,
     ) {}
 
     /**
@@ -38,7 +41,7 @@ final class OnBehalfOf
      *
      * @template T
      *
-     * @param  list<string>  $permissions  each of which they must still hold
+     * @param  list<string>  $permissions  each of which they must still hold for that entity
      * @param  callable(User, LegalEntity): T  $work
      * @return array{0: T|null, 1: ?string} what came of it, or why nothing was done
      */
@@ -51,19 +54,31 @@ final class OnBehalfOf
         }
 
         foreach ($permissions as $permission) {
-            if (! $user->hasPermission($permission)) {
+            if (! CompanyAuthority::holdsSomewhere($user, $permission)) {
                 return [null, self::NOT_PERMITTED];
             }
         }
 
         // Held to the one entity from the outside too, so that whatever was in scope before comes back.
-        return $this->companies->preserving(fn (): array => $this->entities->runOnly($legalEntityId, function () use ($user, $legalEntityId, $work): array {
+        return $this->companies->preserving(fn (): array => $this->entities->runOnly($legalEntityId, function () use ($user, $legalEntityId, $permissions, $work): array {
             // The same two steps a request takes. One company where they may not see several at once.
             $this->companies->resolve($user, $this->selectionOf($user));
             $this->entities->resolve($user, [$legalEntityId]);
             $entity = $this->entities->isGranted($legalEntityId) ? LegalEntity::query()->find($legalEntityId) : null;
 
-            return $entity instanceof LegalEntity ? [$work($user, $entity), null] : [null, self::OUT_OF_REACH];
+            if (! $entity instanceof LegalEntity) {
+                return [null, self::OUT_OF_REACH];
+            }
+
+            foreach ($permissions as $permission) {
+                if (! CompanyAuthority::holdsForEntity($user, $permission, $legalEntityId)) {
+                    return [null, self::NOT_PERMITTED];
+                }
+            }
+
+            // Whatever else is asked of them in there is asked about this entity, whichever companies
+            // they have chosen on their screen.
+            return [$this->authority->about(CompanyAuthority::companiesBehind($legalEntityId), static fn (): mixed => $work($user, $entity)), null];
         }));
     }
 
