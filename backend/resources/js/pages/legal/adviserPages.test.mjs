@@ -1,6 +1,7 @@
 /*
  * What passes between a business and its advisers from outside: the questions on both sides of the
- * door, what is said of one that ended with its engagement, and whose word a signature rests on.
+ * door, what is said of one that ended with its engagement, and whose word a signature rests on. And a
+ * room of papers for somebody with no account here.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -292,5 +293,71 @@ test('an adviser whose account nobody confirmed reads why they cannot sign, and 
         assert.match(start.text(), new RegExp(`What you sign on\\n[^\\n]*\\n${NOT_YET.text}`));
     } finally {
         start.close();
+    }
+});
+
+/* ── A room of papers behind links ────────────────────────────────────────────────────── */
+
+const ROOM = `${DESK}/data-rooms/3`;
+const TOO_MUCH = { key: 'link_opens_too_much', text: 'Nothing more goes out until the link is taken back.', text_ar: 'لن يخرج شيء آخر حتى يُلغى الرابط.' };
+
+const kept = (id, over = {}) => ({
+    id, document_id: id, title: 'Trade licence', title_ar: 'الرخصة التجارية', masked: false, version: 1, sha256: 'ab'.repeat(32),
+    allows: 'view', allows_label: { name: 'Read on the screen', name_ar: 'القراءة على الشاشة' }, download_limit: null, downloads: 0,
+    added_by: 'Reem Example', added_at: '2026-12-19T09:10:00Z', released: true, is_redacted_copy: false, newer: null, in_the_way: [], ...over,
+});
+const link = (id, holder, over = {}) => ({
+    id, holder, state: 'standing', state_label: { name: 'Works', name_ar: 'يعمل' }, expires_at: '2027-01-20T20:59:59Z',
+    issued_by: 'Salem Example', issued_at: '2026-12-20T10:00:00Z', first_opened_at: null, last_opened_at: null, revoked_at: null, revoked_by: null, in_the_way: [], ...over,
+});
+
+/** `GET /legal/entities/1/data-rooms/3`: open, with one paper let out and one that waits. */
+const room = (...links) => ({
+    data: {
+        id: 3, name: 'Papers for a loan', recipient: 'Cobble Bank', purpose: 'To consider a loan', state: 'open', state_label: { name: 'Open', name_ar: 'مفتوحة' },
+        from: '2026-12-20', until: '2027-01-20', zone: 'Asia/Kuwait', zone_label: { name: 'Kuwait Time', name_ar: 'توقيت الكويت' },
+        made_by: 'Reem Example', made_at: '2026-12-19T09:00:00Z', released_at: '2026-12-20T09:00:00Z', ended_at: null, ended_by: null, ended_reason: null,
+        documents: [kept(11), kept(12, { title: 'Bank statement', title_ar: 'كشف الحساب', released: false })], links, waiting: null,
+    },
+    meta: {
+        limits: { text: 'Whoever opens a paper can photograph it.', text_ar: 'من يفتح مستنداً يستطيع تصويره.' }, today: '2026-12-22', latest_end: '2027-06-20',
+        zone: 'Asia/Kuwait', zone_label: { name: 'Kuwait Time', name_ar: 'توقيت الكويت' }, agrees_alone: true, most_downloads: 100, can_be_shared: ['pdf'],
+        choices: { allows: [{ key: 'view', name: 'Read on the screen', name_ar: 'القراءة على الشاشة' }] },
+    },
+});
+
+test('a link that holds back what waits in the room says so beside it, and is taken back there', async () => {
+    let answer = room(link(8, 'S. Marl', { in_the_way: [TOO_MUCH] }), link(7, 'R. Cobble'));
+    const answers = {
+        '/legal/entities': legalEntities(),
+        [ROOM]: () => answer,
+        [`POST ${ROOM}/links/8/revocation`]: () => {
+            answer = room(link(8, 'S. Marl', { state: 'revoked', state_label: { name: 'Taken back', name_ar: 'أُلغي' }, revoked_by: 'Huda Example', revoked_at: '2026-12-22T09:00:00Z' }), link(7, 'R. Cobble'));
+
+            return answer;
+        },
+    };
+
+    const page = await openPage('/legal/data-room/3', { answers });
+    try {
+        const [beside, below] = page.text().slice(page.text().indexOf('S. Marl')).split('R. Cobble');
+        assert.match(beside, new RegExp(TOO_MUCH.text));
+        assert.doesNotMatch(below, new RegExp(TOO_MUCH.text));
+
+        await page.click('Take the link back');
+        await page.click('Take the link back');
+        assert.deepEqual([sent(page).method, sent(page).path], ['POST', `${ROOM}/links/8/revocation`]);
+        assert.doesNotMatch(page.text(), new RegExp(TOO_MUCH.text));
+        assert.match(page.text(), /Taken back/);
+    } finally {
+        page.close();
+    }
+
+    answer = room(link(8, 'S. Marl', { in_the_way: [TOO_MUCH] }));
+    const read = await openPage('/legal/data-room/3', { answers, locale: 'ar' });
+    try {
+        assert.match(read.text(), new RegExp(TOO_MUCH.text_ar));
+    } finally {
+        read.close();
     }
 });

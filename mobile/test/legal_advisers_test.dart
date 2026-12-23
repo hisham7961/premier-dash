@@ -666,6 +666,48 @@ void main() {
     expect(page.lines, isNot(contains(en('legal.room.link.make'))));
   });
 
+  testWidgets('a link that holds back what waits in the room says so, and is taken back there', (
+    tester,
+  ) async {
+    const why = 'Nothing more goes out until the link is taken back.';
+    Json link(int id, String holder, [List<Json> inTheWay = const []]) => {
+      'id': id,
+      'holder': holder,
+      'state': 'standing',
+      'state_label': named('Works', 'يعمل'),
+      'expires_at': '2027-01-20T20:59:59Z',
+      'issued_by': 'Reem Example',
+      'issued_at': '2026-12-20T10:00:00Z',
+      'in_the_way': inTheWay,
+    };
+    var links = [
+      link(9, 'Salem Example'),
+      link(8, 'Noor Example', [worded(why, 'لن يخرج شيء آخر حتى يُلغى الرابط.')]),
+    ];
+    final page = await _room(
+      tester,
+      room(),
+      more: {
+        '$_rooms/3': (Asked _) => room({'links': links}),
+        'POST $_rooms/3/links/8/revocation': (Asked _) {
+          links = [link(9, 'Salem Example')];
+
+          return room({'links': links});
+        },
+      },
+    );
+
+    // Beside that link and no other.
+    expect(page.times(why), 1);
+    expect(page.lines.skipWhile((line) => !line.contains('Noor Example')), contains(why));
+
+    await page.tap(en('legal.room.link.takeBack'));
+    await page.tap(en('legal.room.link.takeBack'));
+    expect(page.didAsk('$_rooms/3/links/8/revocation'), isTrue);
+    expect(page.says(why), isFalse);
+    expect(page.says('Salem Example'), isTrue);
+  });
+
   testWidgets('a room that was ended says who ended it and why, and offers nothing', (
     tester,
   ) async {
