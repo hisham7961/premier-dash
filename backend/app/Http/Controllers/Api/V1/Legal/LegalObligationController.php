@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Calendar\DayOff;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
@@ -20,6 +21,7 @@ use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\OfficerTrace;
 use App\Models\Jurisdiction;
@@ -175,7 +177,7 @@ class LegalObligationController extends Controller
     }
 
     /** One obligation, with its evidence and the trace behind its applicability. */
-    public function show(int $obligation): JsonResponse
+    public function show(Request $request, int $obligation): JsonResponse
     {
         $row = LegalObligation::query()
             ->with([
@@ -247,7 +249,7 @@ class LegalObligationController extends Controller
                         'answered_by' => $asked->answerer?->name,
                     ])
                     ->all(),
-                'assignees' => $this->assignees($row),
+                'assignees' => $this->assignees($row, $request->user()),
                 'next_steps' => ObligationDesk::STEPS[$row->lifecycle_state] ?? [],
                 /*
                  * §15: a merged obligation keeps explicit provenance for every rule that
@@ -625,27 +627,30 @@ class LegalObligationController extends Controller
     }
 
     /**
-     * Whoever holds a piece of the work, from the task board.
+     * The work that is open on it, from the task board, and who has each piece. One may have nobody.
      *
      * @return list<array<string, mixed>>
      */
-    private function assignees(LegalObligation $obligation): array
+    private function assignees(LegalObligation $obligation, User $reader): array
     {
+        $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
         return Task::query()
             ->forSubject($obligation)
             ->live()
-            ->whereNotNull('assigned_to')
             ->with('assignee:id,name')
             ->orderBy('id')
             ->get()
             ->map(static fn (Task $task): array => [
                 'task_id' => (int) $task->id,
                 'kind' => (string) $task->kind,
-                'title' => (string) $task->title,
+                // Withheld here as on the board, where the work may say who somebody is.
+                'title' => ! $named && in_array((string) $task->kind, Task::NAMES_PARTIES, true) ? null : (string) $task->title,
                 'state' => (string) $task->state,
                 'target_on' => $task->target_on?->toDateString(),
-                'assigned_to' => (int) $task->assigned_to,
+                'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
                 'name' => $task->assignee?->name,
+                'may_hand_on' => WorkHolder::mayHandOn($reader, (string) $task->kind),
             ])
             ->all();
     }

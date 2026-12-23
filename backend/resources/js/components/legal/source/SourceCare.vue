@@ -7,17 +7,16 @@ import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
-import { legalSources as api } from '../../../api/endpoints.js';
+import { legalSources as api, legalWork } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, calledApart } from '../../../lib/bilingual.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useResource } from '../../../composables/useResource.js';
 
 const props = defineProps({
     source: { type: Object, required: true },
-    /** Whom its changes may go to: `[{ id, name }]`, only for somebody who may name one. */
-    people: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['changed']);
 
@@ -51,12 +50,20 @@ const rows = computed(() => {
             key: 'reader',
             label: t('legal.source.reader'),
             value: source.reader ? asWritten(source.reader.name) : t('legal.source.nobody'),
-            acts: auth.can('legal.manage_jurisdictions') && props.people.length > 0 ? [{ key: 'reader', label: t('legal.source.nameReader') }] : [],
+            acts: auth.can('legal.manage_jurisdictions') ? [{ key: 'reader', label: t('legal.source.nameReader') }] : [],
         },
     ].filter(Boolean);
 });
 
+/** Whoever is told of a change decides what becomes of it, so only they can be named. */
+const people = useResource((signal) => legalWork.holders({ kind: 'source_review' }, signal));
+
 const doing = ref(null);
+function start(act) {
+    if (act === 'reader') people.load();
+    doing.value = act;
+}
+
 const form = computed(() => {
     const { source } = props;
     const act = doing.value;
@@ -67,7 +74,7 @@ const form = computed(() => {
             title: t('legal.source.nameReader'),
             action: t('app.save'),
             body: t('legal.source.nameReaderBody'),
-            fields: [{ key: 'user_id', type: 'choice', wide: true, label: t('legal.source.person'), placeholder: t('legal.source.nobody'), options: props.people.map(({ id, name }) => ({ value: String(id), label: name })) }],
+            fields: [{ key: 'user_id', type: 'choice', wide: true, label: t('legal.source.person'), placeholder: t('legal.source.nobody'), options: (people.data.value?.data ?? []).map((person) => ({ value: String(person.id), label: calledApart(person) })) }],
             held: { user_id: source.reader ? String(source.reader.id) : '' },
             send: ({ user_id: person }) => api.nameReader(source.id, person ? Number(person) : null),
         };
@@ -101,7 +108,7 @@ const form = computed(() => {
           <span v-if="row.note" class="care__note"><bdi>{{ row.note }}</bdi></span>
         </dd>
         <dd v-if="row.acts.length > 0" class="care__acts">
-          <UiButton v-for="act in row.acts" :key="act.key" size="sm" @click="doing = act.key">{{ act.label }}</UiButton>
+          <UiButton v-for="act in row.acts" :key="act.key" size="sm" @click="start(act.key)">{{ act.label }}</UiButton>
         </dd>
       </div>
     </dl>

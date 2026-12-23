@@ -109,3 +109,14 @@ test('the main navigation has one way in, and no second place for tax or audit w
     // Inside the center there is one page for the books and one for each tax question.
     assert.deepEqual(LEGAL_MODULES.filter((m) => m.group === 'audit' && m.key === 'audit').map((m) => m.to), ['/legal/audit']);
 });
+
+test('the main navigation has one assistant, and the legal one is a page inside the center', () => {
+    const sideNav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
+    const entries = [...sideNav.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
+
+    assert.deepEqual(entries.filter((to) => /assist|workspace|\/ask|\/ai$|chat|review/.test(to)), ['/assistant', '/admin/ai']);
+    assert.match(router, /path: '\/assistant',\s*name: 'assistant',[^}]*AssistantPage\.vue/);
+
+    // Its reviews and its history are tabs of the one page, which the test above holds to the routes.
+    assert.deepEqual(LEGAL_MODULES.filter(({ to }) => /assist|workspace|ask|chat/.test(to)).map(({ to }) => to), ['/legal/workspace']);
+});

@@ -4675,6 +4675,12 @@ export default {
                 withheld: 'Name withheld',
                 chooseKind: 'Choose a kind',
             },
+            restsOn: {
+                title: 'What rests on it',
+                waiting: 'Waits to be accepted',
+                otherVersion: 'It rests on version {n}, not on this one.',
+                withheld: { one: 'One thing in an area your account does not open', other: '{n} things in areas your account does not open' },
+            },
             linkKind: {
                 obligation: 'Obligation',
                 correspondence: 'Letter',
@@ -5778,11 +5784,13 @@ export default {
             'not_authorised:mailbox': 'This mailbox is not authorised.',
             'not_connected:mailbox': 'No mail service is connected, so nothing was read. That does not mean no letter has arrived.',
             assignee_not_found: 'That person was not found.',
-            the_person_is_from_outside: 'That person is an outside adviser. The business’s own work stays with its own people.',
+            the_person_is_from_outside: 'That person is an outside adviser. The business’s own work stays with its own people; ask an adviser for a verdict instead.',
             the_person_has_no_active_account: 'That person has no active account.',
             the_person_may_not_read_legal_work: 'That person may not open the legal pages.',
             the_person_does_not_reach_this_entity: 'That person does not reach this legal entity.',
-            the_person_does_not_reach_this_company: 'That person does not reach the company of this letter.',
+            the_person_does_not_reach_this_company: 'That person does not reach the company this is about.',
+            the_person_may_not_decide_a_change: 'That person may not decide a change in an official text, so it cannot be left with them.',
+            this_stays_with_the_adviser: 'This was asked of one adviser. To ask another, ask them from their own engagement.',
             already_superseded: 'A newer version of this document is already here.',
             not_expirable: 'This kind of document has no end date. Choose another kind, or leave the date out.',
             scope_mismatch: 'That document belongs to another legal entity.',
@@ -6093,6 +6101,8 @@ export default {
             },
             work: {
                 title: 'Who has it',
+                unheld: 'Nobody has it yet',
+                by: 'to be done by {date}',
                 give: 'Give it to somebody',
                 to: 'To',
                 note: 'Note',
@@ -6841,6 +6851,16 @@ export default {
             moved: { one: '1 record moved', other: '{n} records moved' },
             nothingMoved: 'Nothing moved',
         },
+        // Work that goes to somebody else, from wherever it is listed.
+        handOver: {
+            act: 'Give to somebody else',
+            title: 'Who does this work?',
+            body: 'It goes on their list of work.',
+            to: 'Who does it',
+            nobody: 'There is nobody else to give it to. Whoever does this work needs an account that opens the legal pages and what the work is about.',
+            give: 'Give it to them',
+            done: 'It is with {name} now.',
+        },
         inbox: {
             title: 'My work',
             subtitle: 'What was given to you, what waits for your decision, and where you were asked to step in.',
@@ -6878,6 +6898,7 @@ export default {
                 resume: 'Take up again',
                 stop: 'Stop',
                 done: 'Finish',
+                handOn: 'Give to somebody else',
             },
             stepOn: '{step}: {what}',
             stopTitle: 'What stops it?',
@@ -7825,6 +7846,14 @@ export default {
         },
         // Words several of the center’s pages share.
         shared: {
+            // Why a piece of work shows no legal deadline, by the server's word for it.
+            noDeadline: {
+                this_task_names_no_subject: 'This work is tied to no record, so there is no legal deadline to show.',
+                this_kind_of_subject_does_not_fall_due: 'What this work is about has no legal deadline of its own.',
+                the_subject_states_no_date: 'No legal deadline is recorded for what this work is about. That does not mean there is none.',
+                the_date_was_read_and_nobody_confirmed_it: 'A deadline was read from the letter, and nobody has confirmed it yet.',
+                the_subject_is_out_of_this_callers_reach: 'What this work is about is not open to you, so its legal deadline is not shown.',
+            },
             notRecorded: 'Not recorded',
             record: 'Record',
             why: 'Why',

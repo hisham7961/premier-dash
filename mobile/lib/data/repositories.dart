@@ -33,6 +33,7 @@ import '../models/planning.dart';
 import '../models/records.dart';
 import '../models/stock_items.dart';
 import '../models/json.dart';
+import 'legal_choices.dart';
 
 class AuthRepository {
   AuthRepository(this._api);
@@ -1798,7 +1799,8 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> jurisdictions() => _api.get('/legal/jurisdictions');
 
-  Future<Map<String, dynamic>> people() => _api.get('$_entity/responsible-people');
+  Future<List<Map<String, dynamic>>> people() =>
+      LegalChoices(_api).holders('compliance_review', entity: entityId);
 
   Future<Map<String, dynamic>> documents() => _api.get('$_entity/documents');
 

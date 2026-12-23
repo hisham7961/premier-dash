@@ -543,7 +543,7 @@ Json dueItems([List<Json> items = const [], Json meta = const {}]) => {
 
 /// What a form of these pages chooses from.
 const choices = {
-  '/legal/entities/1/responsible-people': {
+  '/legal/tasks/people': {
     'data': [
       {'id': 1, 'name': 'Example Reviewer'},
     ],

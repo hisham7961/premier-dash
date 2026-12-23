@@ -482,6 +482,12 @@ final class Answerer implements Answers
                         // tool", "that metric does not exist" — and gets another turn to ask
                         // for something that does exist. A model told nothing invents instead.
                         $outcome = $refusal;
+
+                        if ($refusal->reason === ToolRefused::SEVERAL_ENTITIES) {
+                            // No other lookup settles this one. Which of them is meant, only the reader
+                            // can say, so they are told whatever the model makes of it.
+                            $caveats[$refusal->said['en']] = $refusal->said;
+                        }
                     }
 
                     [$payload, $record] = $this->readTool(

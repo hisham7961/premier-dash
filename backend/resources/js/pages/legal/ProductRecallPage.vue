@@ -20,13 +20,13 @@ import RecordState from '../../components/legal/RecordState.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import { legalChoices, productFiles as api } from '../../api/endpoints.js';
+import { legalWork, productFiles as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useChoices } from '../../composables/useChoices.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, calledApart, inLocale } from '../../lib/bilingual.js';
 import { languageName } from '../../lib/countries.js';
 import { recallTone } from '../../lib/legalProducts.js';
 import { useI18n } from '../../i18n/index.js';
@@ -109,7 +109,7 @@ const addTask = () => dialog.ask(async () => ({
         { key: 'detail', type: 'long', label: t('legal.products.recalls.detail') },
         {
             key: 'responsible_user_id', type: 'choice', label: t('legal.products.recalls.responsible'), hint: t('legal.products.recalls.responsibleHint'), required: true,
-            options: (await legalChoices.people(recall.value.company_id)).data.map((person) => ({ value: person.id, label: person.name })),
+            options: (await legalWork.holders({ kind: 'recall_action', entity: recall.value.legal_entity_id, company: recall.value.company_id })).data.map((person) => ({ value: person.id, label: calledApart(person) })),
         },
         { key: 'target_on', type: 'date', label: t('legal.products.recalls.dueOn') },
     ],

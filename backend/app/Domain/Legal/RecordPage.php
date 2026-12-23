@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingException;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\ComplianceControl;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
@@ -197,6 +199,7 @@ final class RecordPage
             // Kept at a desk, so the phone opens the filings that use them.
             $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
             $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,
+            $record instanceof ComplianceControl => DueItem::page(ComplianceModuleRegistry::INTERNAL_CONTROLS, DueItem::CONTROL_TEST, (int) $record->id),
             $record instanceof ComplianceNotice => self::about($record->record),
             $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)
                 ?? ($record->run?->workflow === null ? null : DueItem::page((string) $record->run->workflow->module_key, DueItem::WORKFLOW_STEP, (int) $record->id)),

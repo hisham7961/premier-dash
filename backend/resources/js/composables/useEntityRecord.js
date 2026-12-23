@@ -6,7 +6,7 @@
  * typed here is written to it.
  */
 import { computed, inject, provide, ref, watch } from 'vue';
-import { entityRecord as api, legal } from '../api/endpoints.js';
+import { entityRecord as api, legal, legalWork } from '../api/endpoints.js';
 import { formatDate } from '../lib/format.js';
 import { inLanguage, today } from '../lib/legalRisk.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -29,7 +29,7 @@ export function provideEntityRecord(entityId) {
 
     const facts = useResource((signal) => api.facts(entityId.value, { history: 1 }, signal));
     const decisions = useResource((signal) => legal.governanceActs(entityId.value, { record_state: 'recorded' }, signal));
-    const people = useResource((signal) => api.people(entityId.value, signal));
+    const people = useResource((signal) => legalWork.holders({ kind: 'lifecycle_stage', entity: entityId.value }, signal));
     const version = ref(0);
 
     const may = {

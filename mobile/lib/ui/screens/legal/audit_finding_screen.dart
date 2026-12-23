@@ -11,6 +11,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
+import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -375,7 +376,7 @@ class _CorrectionSheetState extends State<CorrectionSheet> with Acts {
             label: strings('legal.audit.finding.who'),
             choices: [
               (0, strings('legal.audit.finding.nobody')),
-              for (final person in people) (countOf(person['id']), '${person['name']}'),
+              for (final person in people) (countOf(person['id']), calledApart(person)),
             ],
             onChanged: (person) => setState(() => _who = person ?? 0),
           ),

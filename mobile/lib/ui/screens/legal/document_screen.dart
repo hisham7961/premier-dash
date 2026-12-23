@@ -19,7 +19,6 @@ import 'document_file.dart';
 import 'document_part.dart';
 import 'document_readings.dart';
 import 'legal_links.dart';
-import 'letter_screen.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
 
@@ -57,6 +56,8 @@ class _Paper extends PaperPart {
     final clauses = rowsOf(paper['clauses']);
     final readings = PaperReadings(this);
     final onFile = PaperFile(this);
+    final rests = mapOf(paper['relied_on_for']);
+    final (uses, withheld) = (rowsOf(rests['entries']), (rests['withheld'] as num?)?.toInt() ?? 0);
 
     return [
       _head(),
@@ -97,6 +98,7 @@ class _Paper extends PaperPart {
       if (clauses.isNotEmpty) readings.clauses(clauses),
       _details(),
       _links(),
+      if (uses.isNotEmpty || withheld > 0) _restsOn(uses, withheld),
       FoldedParts([
         if (listOf(paper['version_chain']).length > 1) onFile.versions(),
         if (listOf(paper['redacted_copies']).isNotEmpty) onFile.redactedCopies(),
@@ -338,17 +340,7 @@ class _Paper extends PaperPart {
           PanelRow(
             children: [
               Text(w('linkKind.${link['kind']}'), style: textTheme.labelLarge),
-              // Only a letter has a page of its own to open.
-              if (link['kind'] == 'correspondence')
-                LinkText(
-                  _named(link),
-                  onTap: () => openPage<void>(
-                    context,
-                    LetterScreen(desk: desk, id: idOf(link['record_id'])),
-                  ),
-                )
-              else
-                Text(_named(link), style: textTheme.bodyLarge),
+              _leadsTo(_named(link), link['page']),
               for (final more in [link['detail'], link['note']].nonNulls)
                 Text(isolated('$more'), style: textTheme.bodySmall),
               if (desk.mayFile)
@@ -374,6 +366,51 @@ class _Paper extends PaperPart {
           : null,
     );
   }
+
+  /// Replacing a paper leaves whatever was judged on it standing on the old text, so what rests on
+  /// any of its versions is here. A part this account may not open is counted and not named.
+  Widget _restsOn(List<Json> uses, int withheld) {
+    return Panel(
+      title: w('restsOn.title'),
+      rows: [
+        for (final use in uses)
+          PanelRow(
+            children: [
+              Text(
+                together(strings, [
+                  inLanguage(strings, use['sort'], use['sort_ar']),
+                  inLanguage(strings, use['area'], use['area_ar']),
+                ]),
+                style: textTheme.labelLarge,
+              ),
+              _leadsTo(
+                together(strings, [
+                  named(inLanguage(strings, use['title'], use['title_ar'])),
+                  named(use['period']),
+                ]),
+                use['page'],
+              ),
+              if (use['on'] case final String on)
+                line(strings('legal.compliance.evidence.addedOn', {'date': dayOf(on)})),
+              if (use['accepted'] == false) line(w('restsOn.waiting')),
+              if (use['document_id'] != id && use['version'] != null)
+                ProseText(
+                  w('restsOn.otherVersion', {'n': use['version']}),
+                  style: textTheme.bodyMedium?.copyWith(color: PremierColors.of(context).warning),
+                ),
+            ],
+          ),
+        if (withheld > 0)
+          PanelRow(children: [line(strings.plural('legal.document.restsOn.withheld', withheld))]),
+      ],
+    );
+  }
+
+  Widget _leadsTo(String name, Object? page) =>
+      switch (legalLink(context, page as String?, auth: desk.auth, filters: desk.filters)) {
+        final open? => LinkText(name, onTap: open),
+        null => Text(name, style: textTheme.bodyLarge),
+      };
 
   String _named(Json record) => switch (titleOf(strings, record)) {
     final name? => isolated(name),
