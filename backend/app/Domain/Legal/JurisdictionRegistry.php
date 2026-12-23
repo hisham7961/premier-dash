@@ -450,8 +450,11 @@ final class JurisdictionRegistry
      */
     private function calendarProblems(array $attributes, ?Jurisdiction $existing): array
     {
-        $month = $attributes['fiscal_year_start_month'] ?? $existing?->fiscal_year_start_month;
-        $day = $attributes['fiscal_year_start_day'] ?? $existing?->fiscal_year_start_day;
+        // One that was sent empty is being taken off, so the half that stays behind is refused too.
+        [$month, $day] = array_map(
+            static fn (string $half): mixed => array_key_exists($half, $attributes) ? $attributes[$half] : $existing?->{$half},
+            ['fiscal_year_start_month', 'fiscal_year_start_day'],
+        );
 
         if ($month === null && $day === null) {
             // Unresearched. §6 tracks what is not yet known as not yet known, and a null here is

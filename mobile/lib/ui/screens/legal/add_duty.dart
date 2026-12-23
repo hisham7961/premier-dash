@@ -88,7 +88,9 @@ class _AddDuty extends StatelessWidget {
 
     return FormSheet(
       title: strings('legal.duty.add.open'),
-      body: strings(_offered.isEmpty ? 'legal.duty.add.noRule' : 'legal.duty.add.body'),
+      body: _offered.isEmpty
+          ? [strings('legal.duty.add.noRule'), ?_notOffered(strings, asking)].join(' ')
+          : strings('legal.duty.add.body'),
       action: strings('legal.duty.add.do'),
       held: {if (_places case [final only]) 'jurisdiction_id': _placeChoice(strings, only)},
       asks: (answers) => _asks(strings, asking, answers),
@@ -191,7 +193,13 @@ class _AddDuty extends StatelessWidget {
         for (final rule in rowsOf(place['unsettled']))
           isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
     }.toList();
+    final off = [
+      for (final place in _places)
+        if (place['is_switched_off'] == true) named(nameOf(strings, place)),
+    ];
     final said = [
+      if (off.isNotEmpty)
+        strings('legal.duty.add.switchedOff', {'places': asking.formats.list(off)}),
       if (fromEvents > 0) strings.plural('legal.duty.add.fromEvents', fromEvents),
       if (unsettled.isNotEmpty)
         strings('legal.duty.add.unsettled', {'rules': asking.formats.list(unsettled)}),
