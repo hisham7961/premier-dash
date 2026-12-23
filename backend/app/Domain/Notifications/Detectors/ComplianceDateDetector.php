@@ -21,7 +21,7 @@ final class ComplianceDateDetector implements Detector
 {
     use ReadsVerifiedLinks;
 
-    /** @param  Closure(CarbonImmutable): iterable<array{key: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
+    /** @param  Closure(CarbonImmutable): iterable<array{key: string, matter: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
     public function __construct(private readonly Closure $due) {}
 
     public function type(): string
@@ -52,6 +52,7 @@ final class ComplianceDateDetector implements Detector
                 legalEntityId: $date['entity'],
                 // A register only some may open is announced to them and to nobody else.
                 alsoRequires: $date['requires'] === null ? [] : [$date['requires']],
+                matter: $date['matter'],
             );
         }
     }
