@@ -19,7 +19,6 @@ import { formatDate } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { said, STATUS_TONES } from '../../../lib/legalDuty.js';
 import { nameOf, subjectOf } from '../../../lib/legalWords.js';
-import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -33,8 +32,6 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const router = useRouter();
-const words = useLegalVocabulary();
-words.ensure('letters');
 const { busy, refusals, run } = useAct();
 
 const SETTLED = ['compliant', 'not_applicable'];
@@ -50,6 +47,7 @@ const duties = computed(() => props.record.duties.map((duty) => ({
         inLocale(duty, 'doubt', locale.value),
         t('legal.products.follows.to', { authority: inLocale(duty, 'authority', locale.value) ?? here('noAuthority'), place: inLocale(duty, 'place', locale.value) }),
         duty.form && t('legal.products.follows.form', { form: duty.form }),
+        duty.channel && t('legal.products.follows.channel', { channel: duty.channel }),
         duty.due_on ? t('legal.products.follows.due', { on: formatDate(duty.due_on, locale.value) }) : here('noDay'),
     ],
     state: t(`legal.status.${duty.compliance_status}`),
@@ -65,7 +63,7 @@ const letters = computed(() => props.record.letters.map((letter) => ({
         [t(`legal.letter.direction.${letter.direction}`), nameOf(letter.authority, locale.value) ?? here('namesNobody')].join(locale.value === 'ar' ? '، ' : ', '),
         t('legal.shared.since', { on: formatDate(letter.since, locale.value) }),
     ],
-    state: words.label('letters', 'state_labels', letter.state),
+    state: said(letter.state_label, locale.value),
     tone: TONES[letter.state] ?? 'neutral',
 })));
 

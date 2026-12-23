@@ -106,7 +106,7 @@ const steps = {
 };
 const revising = ref(false);
 /** An approved letter that still stands may be taken back to change its words. */
-const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
+const mayRevise = computed(() => mayFile.value && letter.value.may_be_written !== false && !letter.value.masked && letter.value.state === 'approved' && step.value !== 'revise');
 </script>
 
 <template>

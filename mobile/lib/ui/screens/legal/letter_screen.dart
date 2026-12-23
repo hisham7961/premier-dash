@@ -57,7 +57,7 @@ class LetterScreen extends StatelessWidget {
       }, primary: true),
       LetterStep.prepare => RecordAct(w('reply.prepare'), () => open.act('reply'), primary: true),
       LetterStep.write => RecordAct(
-        w('write.title'),
+        w(letter['replies_to_id'] == null ? 'write.titleOwn' : 'write.title'),
         () => writeAnswer(context, open),
         primary: true,
       ),
