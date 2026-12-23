@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Access\Book;
 use App\Domain\Legal\Tax\TaxesOnRecord;
 use App\Domain\Legal\Tax\TaxOnRecord;
 use App\Domain\Legal\Tax\TaxType;
@@ -43,11 +44,12 @@ final readonly class RecordOfATax
     ) {}
 
     /** @param  list<int>  $places  any of them may be the place the return was made to */
-    public static function of(TaxesOnRecord $known, LegalEntity $entity, int $companyId, array $places, string $tax, string $from, string $to): self
+    public static function of(TaxesOnRecord $known, LegalEntity $entity, Book|int $book, array $places, string $tax, string $from, string $to): self
     {
+        $companies = Book::of($book)->companyIds();
         // What a place calls its tax on value added is asked for a return that could be of either. None here is.
         $rows = array_values(array_filter(
-            $known->of($entity, $companyId, $from, $to, static fn (): string => TaxType::VAT),
+            $known->of($entity, $book, $from, $to, static fn (): string => TaxType::VAT),
             static fn (TaxOnRecord $row): bool => $row->tax === $tax && in_array($row->place, $places, true) && $row->isRecorded(),
         ));
 
@@ -61,14 +63,14 @@ final readonly class RecordOfATax
 
         foreach ($rows as $row) {
             if ($row->from !== $next || $row->to > $to) {
-                return new self(self::OF_OTHER_DAYS, records: count($rows), companies: [$companyId]);
+                return new self(self::OF_OTHER_DAYS, records: count($rows), companies: $companies);
             }
 
             $next = CarbonImmutable::parse($row->to)->addDay()->toDateString();
         }
 
         if ($next !== CarbonImmutable::parse($to)->addDay()->toDateString()) {
-            return new self(self::OF_OTHER_DAYS, records: count($rows), companies: [$companyId]);
+            return new self(self::OF_OTHER_DAYS, records: count($rows), companies: $companies);
         }
 
         foreach ($rows as $row) {
@@ -76,13 +78,13 @@ final readonly class RecordOfATax
             $amount = $amount instanceof Money || $amount === null ? $amount : $amount->money();
 
             if ($amount === null || ($total !== null && $total->currency !== $amount->currency)) {
-                return new self(self::WITHOUT_AN_AMOUNT, records: count($rows), companies: [$companyId]);
+                return new self(self::WITHOUT_AN_AMOUNT, records: count($rows), companies: $companies);
             }
 
             $total = $total?->plus($amount) ?? $amount;
         }
 
-        return new self(self::COMPLETE, $total, count($rows), [$companyId]);
+        return new self(self::COMPLETE, $total, count($rows), $companies);
     }
 
     /**
