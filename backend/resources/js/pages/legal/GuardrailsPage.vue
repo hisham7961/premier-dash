@@ -87,7 +87,9 @@ async function askMore(hold) {
 
 const facts = computed(() => standing.data.value?.data ?? null);
 const outcomes = computed(() => outcomesOf(facts.value?.operations ?? []));
-const covered = computed(() => (facts.value?.operations ?? []).some(({ answers }) => answers.some(({ policy }) => policy !== null)));
+/** Whether an answer has a ground worth reading: a policy, or what the platform says of its own accord. */
+const speaks = ({ policy, effect }) => policy !== null || effect !== 'proceeded';
+const spoken = computed(() => (facts.value?.operations ?? []).some(({ answers }) => answers.some(speaks)));
 const oldest = computed(() => here.value[0]?.decided_at ?? null);
 
 /** An operation has a line for each group of companies a policy treats differently. */
@@ -159,13 +161,13 @@ const any = (label) => ({ value: '', label });
           <p class="oldest">{{ isolateFigures(t('legal.guardrail.oldest', { at: formatDateTime(oldest, locale) })) }}</p>
         </template>
         <h3 class="now__title">{{ t('legal.guardrail.ifTried') }}</h3>
-        <dl v-if="covered" class="now">
+        <dl v-if="spoken" class="now">
           <div v-for="{ code, count } in outcomes" :key="code">
             <dt><OutcomeChip kind="would" :code="code" /></dt>
             <dd class="num">{{ formatNumber(count, { locale }) }}</dd>
           </div>
         </dl>
-        <p v-else class="now__none">{{ sentence('everything_starts_watching') }}</p>
+        <p v-else class="now__none">{{ sentence('without_a_policy') }}</p>
       </LeadFigure>
     </ResourceState>
 
@@ -188,7 +190,7 @@ const any = (label) => ({ value: '', label });
           <template #cell-would="{ row }">
             <span class="would">
               <OutcomeChip kind="would" :code="row.answer.effect" />
-              <UiButton v-if="row.answer.policy" size="sm" variant="ghost" @click="explained = row">{{ t('legal.guardrail.whyButton') }}</UiButton>
+              <UiButton v-if="speaks(row.answer)" size="sm" variant="ghost" @click="explained = row">{{ t('legal.guardrail.whyButton') }}</UiButton>
             </span>
           </template>
           <template #cell-policy="{ row }">
@@ -276,7 +278,7 @@ const any = (label) => ({ value: '', label });
       </ResourceState>
     </PageSection>
 
-    <ExplainNotes :title="t('legal.guardrail.howItWorks')" :notes="['reaches_only_this_platform', 'everything_starts_watching', 'overrides_end'].map(sentence)">
+    <ExplainNotes :title="t('legal.guardrail.howItWorks')" :notes="['reaches_only_this_platform', 'without_a_policy', 'overrides_end'].map(sentence)">
       <p v-if="nobodys.length > 0">{{ sentence('company_without_a_person') }} <bdi>{{ formatList(nobodys, locale) }}</bdi></p>
     </ExplainNotes>
 

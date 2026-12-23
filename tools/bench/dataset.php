@@ -737,6 +737,31 @@ $load('invoice_taxes', <<<SQL
     cross join generate_series(1, 2) as k
     SQL);
 
+// Which receipt settles which document: by customer, in the order of their dates.
+$pairs = <<<'SQL'
+    with settled as (
+        select
+            i.id, i.company_id, i.partner_id, i.odoo_id, i.invoice_date, i.move_type,
+            abs(i.amount_total_signed - i.amount_residual_signed) as applied,
+            row_number() over (partition by i.company_id, i.partner_id order by i.invoice_date, i.id) as rn
+        from invoices i
+        where i.state = 'posted'
+          and i.move_type in ('out_invoice', 'out_refund')
+          and i.payment_state in ('paid', 'partial')
+          and i.amount_total_signed <> i.amount_residual_signed
+    ),
+    received as (
+        select
+            p.id, p.company_id, p.partner_id, p.odoo_id, p.date, p.amount_company,
+            row_number() over (partition by p.company_id, p.partner_id order by p.date, p.id) as rn
+        from payments p
+        where p.state = 'paid'
+          and p.payment_type = 'inbound'
+          and p.partner_type = 'customer'
+          and not p.is_internal_transfer
+    )
+    SQL;
+
 $load('payments', <<<SQL
     insert into payments (
         id, odoo_connection_id, odoo_id, company_id, name,
@@ -773,6 +798,19 @@ $load('payments', <<<SQL
 
 $connection->statement('select setval(pg_get_serial_sequence(?, ?), ?)', ['payments', 'id', max(1, $payments * 2)]);
 
+if ($scale < 1) {
+    // Few receipts are exactly what an invoice asks for. Of a small load that leaves no customer with the
+    // three settled invoices that how customers pay is told from, so here each receipt pays what it settles.
+    $connection->statement(<<<SQL
+        {$pairs}
+        update payments p
+        set amount = round(s.applied / nullif(p.rate_to_company, 0), 3), amount_company = s.applied
+        from settled s
+        join received r on r.company_id = s.company_id and r.partner_id = s.partner_id and r.rn = s.rn
+        where p.id = r.id
+        SQL);
+}
+
 // ── The ledger ───────────────────────────────────────────────────────────────────────────────
 //
 // Every balance-sheet and P&L figure in the product reads `accounting_entry_lines`, and several
@@ -797,27 +835,7 @@ echo "\nLedger\n";
 // balance, with a correlated subquery per receivable line. On this dataset that is the most
 // expensive query in the product, which is the point of measuring it.
 $load('accounting_reconciliations', <<<SQL
-    with settled as (
-        select
-            i.id, i.company_id, i.partner_id, i.odoo_id, i.invoice_date, i.move_type,
-            abs(i.amount_total_signed - i.amount_residual_signed) as applied,
-            row_number() over (partition by i.company_id, i.partner_id order by i.invoice_date, i.id) as rn
-        from invoices i
-        where i.state = 'posted'
-          and i.move_type in ('out_invoice', 'out_refund')
-          and i.payment_state in ('paid', 'partial')
-          and i.amount_total_signed <> i.amount_residual_signed
-    ),
-    received as (
-        select
-            p.id, p.company_id, p.partner_id, p.odoo_id, p.date, p.amount_company,
-            row_number() over (partition by p.company_id, p.partner_id order by p.date, p.id) as rn
-        from payments p
-        where p.state = 'paid'
-          and p.payment_type = 'inbound'
-          and p.partner_type = 'customer'
-          and not p.is_internal_transfer
-    )
+    {$pairs}
     insert into accounting_reconciliations (
         odoo_connection_id, odoo_id, company_id,
         debit_move_line_odoo_id, credit_move_line_odoo_id,

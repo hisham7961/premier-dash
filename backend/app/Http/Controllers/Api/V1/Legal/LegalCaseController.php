@@ -12,9 +12,11 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
+use App\Http\Support\CorrectionInWords;
 use App\Http\Support\RecordTrail;
 use App\Models\Jurisdiction;
 use App\Models\LegalCase;
+use App\Models\LegalCaseChange;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\User;
@@ -63,6 +65,7 @@ final class LegalCaseController extends Controller
     public function __construct(
         private readonly CaseFile $cases,
         private readonly CaseChain $chain,
+        private readonly CorrectionInWords $corrections,
     ) {}
 
     /**
@@ -82,6 +85,7 @@ final class LegalCaseController extends Controller
                 'postures' => CaseVocabulary::POSTURES,
                 'stages' => CaseVocabulary::STAGES,
                 'closed_stages' => CaseVocabulary::CLOSED_STAGES,
+                'changes' => LegalCaseChange::KINDS,
                 'stages_by_type' => CaseVocabulary::STAGES_BY_TYPE,
                 'risk_links' => CaseVocabulary::RISK_LINKS,
             ],
@@ -215,17 +219,30 @@ final class LegalCaseController extends Controller
     /**
      * What has happened to one case, latest first.
      *
-     * The words of a case never enter the audit log, so nothing here is withheld and a reader of the
-     * register may open it.
+     * The words of a case never enter the audit log, so a reader of the register may open it. A
+     * correction and a day that moved say what was there before. Why, and who the other side is, go to
+     * whoever may read who a matter is about.
      */
     public function history(Request $request, LegalEntity $entity, LegalCase $case): JsonResponse
     {
         $this->belongsTo($case, $entity);
 
-        $entries = RecordTrail::of($case, CaseFile::ACTIONS);
+        $disclosure = $this->disclosure($request);
+        $reader = $this->user($request);
+        $entries = $this->corrections->told(
+            RecordTrail::of($case, CaseFile::ACTIONS),
+            LegalCaseChange::query()->where('legal_case_id', $case->id)->get(),
+            'legal_case_change_id',
+            $disclosure,
+            $reader,
+        );
 
         return response()->json([
-            'data' => $entries,
+            // A stage can bring a new day, and the one before it is told the same way.
+            'data' => array_map(fn (array $entry): array => isset($entry['said']) ? $entry : [
+                ...$entry,
+                'said' => $this->corrections->lines(array_intersect_key($entry['changes'], array_flip(CaseFile::DAYS)), $disclosure, $reader),
+            ], $entries),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'legal_case_id' => (int) $case->id,
@@ -265,6 +282,60 @@ final class LegalCaseController extends Controller
         }
 
         return response()->json(['data' => $this->presented($revised, $request)]);
+    }
+
+    /**
+     * Give a case that is under way its new days, or correct what is written about it, with why.
+     *
+     * What is not sent stays as it is. Who a matter is about is not written over by somebody it is not
+     * shown to, so sending that is refused and not dropped.
+     */
+    public function correct(Request $request, LegalEntity $entity, LegalCase $case): JsonResponse
+    {
+        $this->belongsTo($case, $entity);
+
+        $data = $request->validate([
+            'kind' => ['required', 'string', 'in:'.implode(',', LegalCaseChange::KINDS)],
+            'reason' => ['required', 'string', 'max:2000'],
+            'document_id' => ['sometimes', 'nullable', 'integer'],
+            'correspondence_id' => ['sometimes', 'nullable', 'integer'],
+            'paper' => ['sometimes', 'nullable', 'string', 'max:255'],
+            ...array_map(static fn (array $rules): array => ['sometimes', ...$rules], [
+                'title' => ['required', 'string', 'max:255'],
+                'title_ar' => ['required', 'string', 'max:255'],
+                'description' => ['required', 'string'],
+                'description_ar' => ['required', 'string'],
+                'counterparty' => ['nullable', 'string', 'max:255'],
+                'reference' => ['nullable', 'string', 'max:128'],
+                'filed_on' => ['nullable', 'date'],
+                'hearing_on' => ['nullable', 'date'],
+                'action_deadline' => ['nullable', 'date'],
+                'jurisdiction_id' => ['nullable', 'integer'],
+                'authority_id' => ['nullable', 'integer'],
+                'forum' => ['required', 'string', 'in:'.implode(',', CaseVocabulary::FORUMS)],
+                'forum_name' => ['nullable', 'string', 'max:255'],
+                'posture' => ['required', 'string', 'in:'.implode(',', CaseVocabulary::POSTURES)],
+                'responsible_user_id' => ['nullable', 'integer'],
+            ]),
+        ]);
+
+        if (! $this->disclosure($request)->parties
+            && array_intersect_key($data, array_flip([...CaseFile::SENTENCES, ...CaseFile::PARTIES])) !== []) {
+            return $this->refused(['not_shown_to_you']);
+        }
+
+        [$corrected, $problems] = $this->cases->correct(
+            $case,
+            (string) $data['kind'],
+            $data,
+            (string) $data['reason'],
+            array_intersect_key($data, ['document_id' => 0, 'correspondence_id' => 0, 'paper' => 0]),
+            $this->user($request),
+        );
+
+        return $corrected === null
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->presented($corrected, $request)]);
     }
 
     public function moveStage(Request $request, LegalEntity $entity, LegalCase $case): JsonResponse
@@ -380,6 +451,7 @@ final class LegalCaseController extends Controller
             'jurisdiction_id' => $case->jurisdiction_id === null ? null : (int) $case->jurisdiction_id,
             'jurisdiction' => $case->jurisdiction?->name,
             'jurisdiction_ar' => $case->jurisdiction?->name_ar,
+            'authority_id' => $case->authority_id === null ? null : (int) $case->authority_id,
             'authority' => $case->authority?->name,
             'authority_ar' => $case->authority?->name_ar,
             'forum_name' => $case->forum_name,

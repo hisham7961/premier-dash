@@ -199,6 +199,11 @@ const noBaseline = computed(() =>
         : meta.value?.anomalies_unavailable?.said?.en) ?? null,
 );
 
+/** What the history itself has to say: periods that are estimates, and why a period has no figure. */
+const notes = computed(() =>
+    (meta.value?.notes ?? []).map((note) => (locale.value === 'ar' ? note.ar : note.en)),
+);
+
 /** The methods that were scored, worst-to-best left as the server ordered them. */
 const consideredColumns = computed(() => [
     { key: 'label', label: t('outlook.method'), align: 'start' },
@@ -339,6 +344,9 @@ watch(
                     {{ tn('outlook.gaps', meta.buckets_not_measured) }}
                 </p>
 
+                <!-- Which of these periods nobody measured, and why. The points are hollow in the chart. -->
+                <p v-for="note in notes" :key="note" class="outlook__note">{{ note }}</p>
+
                 <p v-if="meta?.buckets_incomplete" class="outlook__note">
                     {{ tn('outlook.incomplete', meta.buckets_incomplete) }}
                 </p>
@@ -371,7 +379,11 @@ watch(
                     </div>
                     <div>
                         <dt>{{ t('outlook.measuredBuckets') }}</dt>
-                        <dd><bdi>{{ observations }}</bdi></dd>
+                        <dd><bdi>{{ observations - (meta?.buckets_estimated ?? 0) }}</bdi></dd>
+                    </div>
+                    <div v-if="meta?.buckets_estimated">
+                        <dt>{{ t('outlook.estimatedBuckets') }}</dt>
+                        <dd><bdi>{{ meta.buckets_estimated }}</bdi></dd>
                     </div>
                     <div>
                         <dt>{{ t('outlook.mae') }}</dt>

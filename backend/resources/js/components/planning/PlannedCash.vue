@@ -80,10 +80,9 @@ const over = computed(() => rows.value.filter((row) => !waits.value.includes(row
 
 /* ── What the reader does about it ──────────────────────────────────────────────────────── */
 
-const answerTo = (plan) => (how, note) => api.decidePlan(plan.id, {
+const answerTo = (plan) => (how, said) => api.decidePlan(plan.id, {
     status: { approved: 'approved', refused: 'rejected', withdrawn: 'withdrawn' }[how],
-    note,
-    seen_digest: how === 'withdrawn' ? undefined : plan.waiting.payload_digest,
+    ...said,
 });
 
 const takeOut = (plan) => dialog.ask({
@@ -147,7 +146,7 @@ function enter() {
       <RowList v-if="waits.length + counted.length > 0" bare :rows="[...waits, ...counted]">
         <template #within="{ row }">
           <CompanyChip v-if="showCompanyChips" :company-id="row.plan.company_id" size="sm" class="whose" />
-          <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" class="asked" @answered="changed" />
+          <WaitingRequest v-if="row.plan.waiting" :waiting="row.plan.waiting" :send="answerTo(row.plan)" :dialog="dialog" class="asked" @changed="changed" />
           <p v-if="row.plan.decision_note" class="said"><bdi>{{ row.plan.decision_note }}</bdi></p>
         </template>
         <template #aside="{ row }"><MoneyText class="amount" :value="row.plan.amount" :currency="row.plan.currency" :decimals="row.plan.currency_decimals" /></template>

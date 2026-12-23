@@ -14,6 +14,7 @@ use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Simulation\GoverningRules;
@@ -369,15 +370,18 @@ final class LegalSimulation
             $companies = EntityBooks::verifiedCompanies($entity);
             $currency = $financial->currency ?? EntityBooks::currencyFor($entity, $companies) ?? $context->reportingCurrency;
 
-            if ($companies === [] || array_diff($companies, $context->companyIds) !== []) {
+            if ($companies === []) {
+                // A scenario moves customers, stock and cash, and an entry of its own books names none of them.
+                $why = EntityBooks::whyNotOnOdoo($entity, OwnBooks::DEALINGS);
+
+                return SimulatedBasis::unavailable((string) $why->reason, (string) $why->detail, (string) $why->detailAr);
+            }
+
+            if (array_diff($companies, $context->companyIds) !== []) {
                 return SimulatedBasis::unavailable(
                     Unavailable::NO_COMPANY_IN_SCOPE,
-                    $companies === []
-                        ? 'No company is linked to this legal entity with a verified link, so it has no books here.'
-                        : 'Some of this entity\'s companies are not among the ones you are viewing, and part of its figures would not be its figures.',
-                    $companies === []
-                        ? 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق، فلا دفاتر له هنا.'
-                        : 'بعض شركات هذا الكيان ليست ضمن ما تعرضه الآن، وجزء من أرقامه ليس أرقامه.',
+                    'Some of this entity\'s companies are not among the ones you are viewing, and part of its figures would not be its figures.',
+                    'بعض شركات هذا الكيان ليست ضمن ما تعرضه الآن، وجزء من أرقامه ليس أرقامه.',
                 );
             }
         }

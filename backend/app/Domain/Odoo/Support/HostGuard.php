@@ -101,7 +101,7 @@ final class HostGuard
     private const V4_BEARING_V6_PREFIXES = ['::ffff:0:0/96', '64:ff9b::/96', '::/96'];
 
     /**
-     * @param  list<string>  $allowedHosts  exact hosts or '*.suffix' patterns
+     * @param  list<string>|\Closure(): list<string>  $allowedHosts  exact hosts or '*.suffix' patterns, or how to read them now
      * @param  (\Closure(string): list<string>)|null  $resolver  how a host name is looked up
      *
      * The resolver exists for the reason `HostResolver` gives for the Legal fetcher's: *a test
@@ -114,7 +114,7 @@ final class HostGuard
      * Null is the production path and `fromConfig()` never passes one.
      */
     public function __construct(
-        private readonly array $allowedHosts,
+        private readonly array|\Closure $allowedHosts,
         private readonly array $allowedPorts = [443],
         private readonly bool $resolveDns = true,
         private readonly ?\Closure $resolver = null,
@@ -134,14 +134,15 @@ final class HostGuard
      * *name* check only: every other clause of `assertSafe` — https, the port, no embedded
      * credentials, and above all the address check that refuses a private, loopback, link-local or
      * reserved range — applies to an authorised host exactly as it does to a configured one.
+     *
+     * Both lists are read before every request and not when the guard is made: a worker holds one
+     * guard for a whole dataset, and what is withdrawn or authorised meanwhile has to reach its
+     * next request.
      */
     public static function fromConfig(): self
     {
         return new self(
-            allowedHosts: [
-                ...(array) config('odoo.allowed_hosts', []),
-                ...AuthorizedHosts::all(),
-            ],
+            allowedHosts: static fn (): array => [...AuthorizedHosts::onTheServer(), ...AuthorizedHosts::all()],
             allowedPorts: (array) config('odoo.allowed_ports', [443]),
             resolveDns: (bool) config('odoo.resolve_dns', true),
         );
@@ -216,27 +217,7 @@ final class HostGuard
 
     private function hostIsAllowed(string $host): bool
     {
-        foreach ($this->allowedHosts as $pattern) {
-            $pattern = strtolower(trim($pattern));
-
-            if ($pattern === '') {
-                continue;
-            }
-
-            if ($pattern === $host) {
-                return true;
-            }
-
-            if (str_starts_with($pattern, '*.')) {
-                $suffix = substr($pattern, 1); // ".example.com"
-
-                if (str_ends_with($host, $suffix) && strlen($host) > strlen($suffix)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return AuthorizedHosts::names($this->allowedHosts instanceof \Closure ? ($this->allowedHosts)() : $this->allowedHosts, $host);
     }
 
     /**

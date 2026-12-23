@@ -234,6 +234,16 @@ class AiAttachment extends Model
         return Crypt::encryptString($plain);
     }
 
+    /** What was sealed, or null where no key of this application opens it. */
+    public static function unsealed(string $sealed): ?string
+    {
+        try {
+            return Crypt::decryptString($sealed);
+        } catch (DecryptException) {
+            return null;
+        }
+    }
+
     /**
      * The file exactly as it arrived, or why it cannot be had.
      *
@@ -257,16 +267,15 @@ class AiAttachment extends Model
         }
 
         if ($this->encryption === null) {
-            return [$stored, null];
+            // From before every file was sealed. It may have been sealed since this row was read.
+            return [hash_equals((string) $this->sha256, hash('sha256', $stored)) ? $stored : self::unsealed($stored) ?? $stored, null];
         }
 
-        try {
-            return [Crypt::decryptString($stored), null];
-        } catch (DecryptException) {
-            // Either the bytes were altered or the key they were sealed with is gone. Both mean the
-            // original cannot be produced, and neither is an empty file.
-            return [null, 'seal_broken'];
-        }
+        $plain = self::unsealed($stored);
+
+        // Either the bytes were altered or the key they were sealed with is gone. Both mean the
+        // original cannot be produced, and neither is an empty file.
+        return $plain === null ? [null, 'seal_broken'] : [$plain, null];
     }
 
     /**

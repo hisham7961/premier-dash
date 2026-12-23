@@ -4,18 +4,270 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\MoneySum;
 use App\Models\LegalAccountingEntry;
+use App\Models\LegalAccountingImport;
+use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * What the entries of a company's own books come to.
  *
- * One answer for each currency, because nobody recorded a rate between them. None of it is added to
- * what Odoo holds: one company's books are kept in one place, and two readings of one sale would be
- * two sales.
+ * They are the books of a company that has none on Odoo. Once a company on Odoo is confirmed as its,
+ * that one is read and these are left out: one company's books are kept in one place, and two
+ * readings of one sale would be two sales.
  */
 final class OwnBooks
 {
+    /** Which books an entity's figures come from. */
+    public const ON_ODOO = 'odoo';
+
+    public const OWN_ENTRIES = 'own_entries';
+
+    public const NONE = 'none';
+
+    /** What an entry has no place for, each with a sentence of its own. */
+    public const TAXES = 'taxes';
+
+    public const DEALINGS = 'dealings';
+
+    public const PURCHASES = 'purchases';
+
+    public const TAXABLE = 'taxable';
+
+    public const JOURNALS = 'journals';
+
+    /** Whether anything counts: an entry, or somebody's word that a month had none. */
+    public static function areKept(LegalEntity $entity): bool
+    {
+        return LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->counts()->exists();
+    }
+
+    /** Whether they are what every figure about this entity is read from. */
+    public static function areRead(LegalEntity $entity): bool
+    {
+        return EntityBooks::verifiedCompanies($entity) === [] && self::areKept($entity);
+    }
+
+    /** The currency they are added up in: the entity's own, or the one they are all in. */
+    public static function currencyOf(LegalEntity $entity): ?string
+    {
+        if (is_string($entity->functional_currency) && $entity->functional_currency !== '') {
+            return strtoupper($entity->functional_currency);
+        }
+
+        $found = self::counted($entity)->distinct()->limit(2)->pluck('currency');
+
+        return $found->count() === 1 ? strtoupper((string) $found->first()) : null;
+    }
+
+    /** What they say of the days between two, or null where nobody ever brought any in. */
+    public static function over(LegalEntity $entity, string $from, string $to): ?EntriesRead
+    {
+        if (! self::areKept($entity)) {
+            return null;
+        }
+
+        $currency = self::currencyOf($entity);
+        $rows = self::dayByDay($entity, $from, $to);
+        [$months, $without, $quiet] = self::monthsOf($entity, $from, $to);
+        $days = $rows->pluck('entry_date');
+
+        return new EntriesRead(
+            from: $from,
+            to: $to,
+            currency: $currency,
+            income: self::added($rows, 'income', $currency),
+            expenses: self::added($rows, 'expenses', $currency),
+            lines: (int) $rows->sum('lines'),
+            firstOn: $days->isEmpty() ? null : (string) $days->min(),
+            lastOn: $days->isEmpty() ? null : (string) $days->max(),
+            months: count($months),
+            without: $without,
+            quiet: $quiet,
+        );
+    }
+
+    /**
+     * Their income month by month, up to the last day asked about.
+     *
+     * Only the last unbroken run of months: what came before a month nobody said anything about cannot
+     * be read on from.
+     *
+     * @return array{buckets: array<string, string>, currency: ?string, months: int, quiet: int, complete: bool}
+     */
+    public static function incomeByMonth(LegalEntity $entity, string $from, string $to): array
+    {
+        $currency = self::currencyOf($entity);
+        [$months, $without, $quiet] = self::monthsOf($entity, $from, $to);
+        $run = [];
+
+        foreach (array_reverse($months) as $month) {
+            if (in_array($month, $without, true)) {
+                break;
+            }
+
+            array_unshift($run, $month);
+        }
+
+        $byMonth = $run === [] ? collect() : self::dayByDay($entity, max($from, $run[0].'-01'), $to)
+            ->groupBy(static fn (object $row): string => substr((string) $row->entry_date, 0, 7));
+        $buckets = [];
+
+        foreach ($run as $month) {
+            $money = self::added($byMonth->get($month, collect()), 'income', $currency)->money();
+
+            if ($money === null) {
+                return ['buckets' => [], 'currency' => $currency, 'months' => count($months), 'quiet' => 0, 'complete' => false];
+            }
+
+            $buckets[$month] = (string) $money->amount;
+        }
+
+        return [
+            'buckets' => $buckets, 'currency' => $currency, 'months' => count($months),
+            'quiet' => count(array_intersect($run, $quiet)), 'complete' => true,
+        ];
+    }
+
+    /**
+     * The answer to a question no entry can answer.
+     *
+     * @param  string  $what  one of the five above
+     */
+    public static function doNotSay(string $what): Metric
+    {
+        $say = static fn (string $locale): string => (string) __('legal_books.do_not_say.'.$what, [], $locale);
+
+        return Metric::missing(Unavailable::NOT_SAID_BY_OWN_ENTRIES, $say('en'), $say('ar'), ['read_from' => self::OWN_ENTRIES]);
+    }
+
+    /**
+     * Which books this entity's figures are read from, and what is left out of them.
+     *
+     * @param  bool  $mayRead  whether how much there is and from when may be said
+     * @return array{read_from: string, said: ?string, said_ar: ?string, entries_from: ?string, entries_to: ?string}
+     */
+    public static function standing(LegalEntity $entity, bool $mayRead = true): array
+    {
+        $onOdoo = EntityBooks::verifiedCompanies($entity) !== [];
+        $days = self::areKept($entity)
+            ? self::counted($entity)->toBase()->selectRaw('min(entry_date) as first_on, max(entry_date) as last_on')->first()
+            : null;
+        $kept = $days !== null;
+
+        $said = match (true) {
+            $onOdoo && $kept => 'odoo_and_not_own',
+            $onOdoo => null,
+            $kept => 'own_entries',
+            default => 'neither',
+        };
+
+        return [
+            'read_from' => match (true) {
+                $onOdoo => self::ON_ODOO,
+                $kept => self::OWN_ENTRIES,
+                default => self::NONE,
+            },
+            'said' => $said === null ? null : (string) __('legal_books.read_from.'.$said, [], 'en'),
+            'said_ar' => $said === null ? null : (string) __('legal_books.read_from.'.$said, [], 'ar'),
+            'entries_from' => $mayRead ? $days?->first_on : null,
+            'entries_to' => $mayRead ? $days?->last_on : null,
+        ];
+    }
+
+    /**
+     * The months of a span on which there was a company, those nobody said anything about, and those
+     * somebody said were quiet. A month is kept or not as a whole, wherever in it the span begins.
+     *
+     * @return array{0: list<string>, 1: list<string>, 2: list<string>}
+     */
+    public static function monthsOf(LegalEntity $entity, string $from, string $to): array
+    {
+        $formed = $entity->formation_date?->toDateString();
+        $first = CarbonImmutable::parse($formed !== null && $formed > $from ? $formed : $from)->startOfMonth();
+        $last = CarbonImmutable::parse($to)->endOfMonth();
+
+        $booked = self::counted($entity)
+            ->whereBetween('entry_date', [$first->toDateString(), $last->toDateString()])
+            ->toBase()->selectRaw("distinct to_char(entry_date, 'YYYY-MM') as month")->pluck('month')->flip();
+
+        $words = LegalAccountingImport::query()->where('legal_entity_id', $entity->id)->counts()
+            ->where('kind', LegalAccountingImport::NOTHING_BOOKED)
+            ->whereDate('covers_to', '>=', $first->toDateString())->whereDate('covers_from', '<=', $last->toDateString())
+            ->get(['covers_from', 'covers_to']);
+
+        [$months, $without, $quiet] = [[], [], []];
+
+        for ($month = $first; $month->lessThanOrEqualTo($last); $month = $month->addMonthNoOverflow()) {
+            $name = $month->format('Y-m');
+            $months[] = $name;
+
+            if ($booked->has($name)) {
+                continue;
+            }
+
+            $isQuiet = $words->contains(static fn (LegalAccountingImport $word): bool => $word->covers_from->toDateString() <= $month->toDateString()
+                && $word->covers_to->toDateString() >= $month->endOfMonth()->toDateString());
+
+            $isQuiet ? $quiet[] = $name : $without[] = $name;
+        }
+
+        return [$months, $without, $quiet];
+    }
+
+    /** @return Builder<LegalAccountingEntry> */
+    private static function counted(LegalEntity $entity): Builder
+    {
+        return LegalAccountingEntry::query()->accepted()->where('legal_accounting_entries.legal_entity_id', $entity->id);
+    }
+
+    /** @return Collection<int, \stdClass> */
+    private static function dayByDay(LegalEntity $entity, string $from, string $to): Collection
+    {
+        return self::counted($entity)
+            ->whereBetween('entry_date', [$from, $to])
+            ->groupBy('entry_date', 'currency')->orderBy('entry_date')
+            ->toBase()
+            ->selectRaw("entry_date, currency, count(*) as lines,
+                COALESCE(SUM(credit - debit) FILTER (WHERE account_type = 'income'), 0)::text as income,
+                COALESCE(SUM(debit - credit) FILTER (WHERE account_type = 'expense'), 0)::text as expenses")
+            ->get();
+    }
+
+    /**
+     * One side of them in one currency, each amount at the rate of its own day.
+     *
+     * @param  Collection<int, \stdClass>  $rows
+     */
+    private static function added(Collection $rows, string $side, ?string $currency): Metric
+    {
+        if ($currency === null) {
+            return Metric::missing(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                (string) __('legal_books.figures.several_currencies', [], 'en'),
+                (string) __('legal_books.figures.several_currencies', [], 'ar'),
+            );
+        }
+
+        $sum = new MoneySum($currency, CurrencyConverter::make());
+
+        foreach ($rows as $row) {
+            if (! BigDecimal::of((string) $row->{$side})->isZero()) {
+                $sum->add((string) $row->{$side}, (string) $row->currency, CarbonImmutable::parse((string) $row->entry_date));
+            }
+        }
+
+        return Metric::summed($sum);
+    }
+
     /**
      * Income and expenses of the files taken in, between two days.
      *

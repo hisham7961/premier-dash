@@ -61,8 +61,9 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
         about: [
             t(row.channel === 'connector' ? 'legal.filing.authorityPart.sentBy' : 'legal.filing.authorityPart.by', { name: asWritten(row.submitted_by) }),
             made && t('legal.filing.authorityPart.what', { format: formatName(made.format), language: t(`legal.filing.documents.in.${made.language}`) }),
-            row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : t('legal.filing.authorityPart.noReference'),
-            row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : t('legal.filing.authorityPart.noReceipt'),
+            row.nothing_to_show && t('legal.filing.authorityPart.hadNeither'),
+            row.reference ? t('legal.filing.authorityPart.under', { reference: asWritten(row.reference) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReference'),
+            row.receipt ? t('legal.filing.authorityPart.receipt', { paper: asWritten(said(row.receipt, 'title') ?? t('legal.filing.paper.withheld')) }) : !row.nothing_to_show && t('legal.filing.authorityPart.noReceipt'),
             row.note && asWritten(row.note),
             ...answer(row),
         ],

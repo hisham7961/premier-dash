@@ -1,8 +1,10 @@
 <script setup>
 /*
- * The texts recorded from one source, each with the days it applies and whether rules may quote it.
+ * The texts recorded from one source, each with the days it applies, who compared it with the
+ * original and whether rules may quote it.
  *
- * One that was accepted is never edited. A later text is recorded beside it and replaces it.
+ * One that was accepted is never edited. A later text is recorded beside it and replaces it. How it
+ * came out beside the original can be written down at any time: no rule enters into force before.
  */
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
@@ -16,7 +18,8 @@ import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
-import { choicesOf, daysCovered, TEXT_TONES, textFields } from '../../../lib/legalSources.js';
+import { sureness } from '../../../lib/legalLaw.js';
+import { besideTheWords, choicesOf, comparisonFields, daysCovered, howChecked, TEXT_TONES, textFields } from '../../../lib/legalSources.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -37,25 +40,41 @@ const columns = computed(() => [
     { key: 'acts', label: '', align: 'end' },
 ]);
 
-const WAITING = ['draft', 'pending_review'];
-function actsOn(version) {
-    if (!auth.can('legal.approve_rules')) return [];
-    if (WAITING.includes(version.status)) return ['accept', 'reject'];
+const words = computed(() => ({ t, locale: locale.value }));
+const mayKeep = computed(() => auth.can('legal.manage_jurisdictions'));
 
-    return version.status === 'accepted' ? ['withdraw'] : [];
+const WAITING = ['draft', 'pending_review'];
+/** A text that was refused or taken back is used for nothing, so nobody has to compare it. */
+const IN_USE = [...WAITING, 'accepted', 'superseded'];
+function actsOn(version) {
+    const compared = mayKeep.value && IN_USE.includes(version.status) ? ['compare'] : [];
+    if (!auth.can('legal.approve_rules')) return compared;
+    if (WAITING.includes(version.status)) return [...compared, 'accept', 'reject'];
+
+    return version.status === 'accepted' ? [...compared, 'withdraw'] : compared;
 }
+/** Comparing comes before accepting, and is the one thing left to do for a text nobody has compared. */
+const weight = (act, version) => ({ accept: 'primary', compare: version.is_verified ? 'ghost' : 'secondary' })[act] ?? 'ghost';
 
 /* ── Reading one ───────────────────────────────────────────────────────────────────────── */
 
 const reading = ref(null);
-const canBeRead = (version) => Boolean(version.original_text || version.interpretation);
+const canBeRead = (version) => Boolean(version.original_text) || besideTheWords(version, words.value).some(({ key }) => key !== 'found');
 const open = (version) => {
     reading.value = {
         title: version.version_label,
-        words: version.original_text ?? version.interpretation,
-        note: version.original_text ? null : t('legal.source.interpretationHint'),
+        words: version.original_text,
+        note: version.confidence ? t('legal.source.readBySoSure', { sure: sureness(version.confidence, locale.value) }) : null,
+        parts: besideTheWords(version, words.value),
     };
 };
+
+/** A link only for an address a browser opens as a page. */
+const opensAt = ({ comparison }) => (/^https?:\/\//i.test(comparison?.compared_with_url ?? '') ? comparison.compared_with_url : null);
+const days = (version) => [
+    daysCovered(version.effective_from, version.effective_to, words.value),
+    version.published_on && t('legal.source.publishedThen', { date: formatDate(version.published_on, locale.value) }),
+].filter(Boolean);
 
 /* ── Deciding on one, and recording another ────────────────────────────────────────────── */
 
@@ -78,11 +97,24 @@ const form = computed(() => {
             size: 'lg',
             fields: textFields({
                 mayCopy: props.source.text_is_permitted,
+                authoritative: props.source.is_authoritative,
                 states: choicesOf(props.meta.verification_states, locale.value),
                 kinds: choicesOf(props.meta.version_kinds, locale.value),
                 earlier: props.source.versions.filter(({ status }) => status === 'accepted').map(({ id, version_label: label }) => ({ value: String(id), label })),
-            }, t),
+            }, words.value),
             send: (body) => api.recordText(props.source.id, body),
+        };
+    }
+
+    if (act === 'compare') {
+        return {
+            title: t('legal.source.compareOf', { name: asWritten(version.version_label) }),
+            action: t('legal.source.keepComparison'),
+            body: t('legal.source.compareBody'),
+            said: t('legal.source.comparisonKept'),
+            size: 'lg',
+            fields: comparisonFields(props.source, words.value),
+            send: (body) => api.compare(props.source.id, version.id, body),
         };
     }
 
@@ -99,16 +131,23 @@ const form = computed(() => {
 
 <template>
   <PageSection :title="t('legal.source.texts')" :subtitle="source.versions.length === 0 ? t('legal.source.textsNone') : null" :framed="source.versions.length > 0">
-    <template v-if="auth.can('legal.manage_jurisdictions')" #actions>
+    <template v-if="mayKeep" #actions>
       <UiButton size="sm" @click="doing = { act: 'record' }">{{ t('legal.source.recordText') }}</UiButton>
     </template>
     <DataTable v-if="source.versions.length > 0" :columns="columns" :rows="source.versions">
       <template #cell-text="{ row }">
         <span class="name"><bdi>{{ row.version_label }}</bdi></span>
-        <span class="under">{{ inOneLine([row.article_section && asWritten(row.article_section), said(row.worded.verification_state, locale)], locale) }}</span>
+        <span class="under">{{ isolateFigures(inOneLine([row.article_section && asWritten(row.article_section), howChecked(row, words)], locale)) }}</span>
+        <span v-if="row.comparison?.note" class="under"><bdi>{{ row.comparison.note }}</bdi></span>
+        <a v-if="opensAt(row)" class="under" :href="opensAt(row)" target="_blank" rel="noopener noreferrer" dir="ltr">{{ opensAt(row) }}</a>
         <span v-if="!row.original_text && row.evidence_reference" class="under"><bdi>{{ row.evidence_reference }}</bdi></span>
       </template>
-      <template #cell-applies="{ row }">{{ isolateFigures(daysCovered(row.effective_from, row.effective_to, { t, locale })) }}</template>
+      <template #cell-applies="{ row }">
+        <span class="cell">
+          {{ isolateFigures(days(row)[0]) }}
+          <span v-for="line in days(row).slice(1)" :key="line" class="under">{{ isolateFigures(line) }}</span>
+        </span>
+      </template>
       <template #cell-status="{ row }">
         <span class="cell">
           <StatusChip :tone="TEXT_TONES[row.status] ?? 'neutral'" :label="said(row.worded.status, locale)" />
@@ -118,7 +157,7 @@ const form = computed(() => {
       <template #cell-acts="{ row }">
         <span class="acts">
           <UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="t('legal.source.readOf', { name: row.version_label })" @click="open(row)">{{ t('legal.source.read') }}</UiButton>
-          <UiButton v-for="act in actsOn(row)" :key="act" :variant="act === 'accept' ? 'primary' : 'ghost'" size="sm" :aria-label="t(`legal.source.${act}Of`, { name: row.version_label })" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
+          <UiButton v-for="act in actsOn(row)" :key="act" :variant="weight(act, row)" size="sm" :aria-label="t(`legal.source.${act}Of`, { name: row.version_label })" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
         </span>
       </template>
     </DataTable>
@@ -131,6 +170,7 @@ const form = computed(() => {
 .name { font-weight: 600; }
 .cell { display: inline-block; }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 450; line-height: 1.6; color: var(--text-muted); }
+a.under { color: var(--brand-ink); text-align: start; overflow-wrap: anywhere; }
 .acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
 @media (max-width: 640px) {
     .cell { text-align: end; }

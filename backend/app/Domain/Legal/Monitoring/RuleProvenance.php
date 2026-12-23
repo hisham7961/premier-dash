@@ -78,6 +78,11 @@ final class RuleProvenance
                 $text = $citation->sourceVersion;
                 $source = $text->source;
                 $health = SourceHealth::of($source);
+                $checked = match (true) {
+                    ! self::stillStands($text, $version) => self::NO_LONGER_STANDS,
+                    isset($verified[(int) $text->id]) => (string) $text->verification_state,
+                    default => UncomparedTexts::saidOf($text),
+                };
 
                 return [
                     'id' => (int) $source->id,
@@ -87,11 +92,8 @@ final class RuleProvenance
                     'version_label' => $text->version_label,
                     'article' => $citation->article(),
                     'trust_tier' => $source->trust_tier,
-                    'verification_state' => match (true) {
-                        ! self::stillStands($text, $version) => self::NO_LONGER_STANDS,
-                        isset($verified[(int) $text->id]) => $text->verification_state,
-                        default => UncomparedTexts::saidOf($text),
-                    },
+                    'verification_state' => $checked,
+                    'verification' => Worded::of('verification', $checked),
                     // The day somebody last held it beside the original, and which official text that was.
                     'compared_on' => $text->lastComparison?->compared_on->toDateString(),
                     'compared_with' => $text->lastComparison?->compared_with,

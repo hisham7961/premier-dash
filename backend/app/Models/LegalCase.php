@@ -51,6 +51,7 @@ class LegalCase extends Model
             'decision_on' => 'date',
             'action_deadline' => 'date',
             'recorded_at' => 'datetime',
+            'responsible_named_at' => 'datetime',
         ];
     }
 
@@ -84,6 +85,12 @@ class LegalCase extends Model
     public function contestingCases(): HasMany
     {
         return $this->hasMany(self::class, 'contests_case_id');
+    }
+
+    /** Every day that was moved and everything that was corrected on it, each with why. */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(LegalCaseChange::class, 'legal_case_id');
     }
 
     public function riskLinks(): HasMany

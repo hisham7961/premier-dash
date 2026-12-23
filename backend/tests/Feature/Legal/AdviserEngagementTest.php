@@ -513,6 +513,20 @@ final class AdviserEngagementTest extends TestCase
         $this->callAs($trusted, 'GET', $this->copyOf((int) $advice['id']))->assertForbidden()->assertJsonPath('error', 'no_copies');
     }
 
+    /** The law of a place is theirs to read. What this business files on there, and whether that was ever taken, is not said with it. */
+    #[Test]
+    public function the_law_of_a_place_comes_without_what_this_business_files_on(): void
+    {
+        $adviser = $this->adviserFromOutside();
+        $this->engage($adviser, $this->cedar);
+        $url = '/api/v1/legal/jurisdictions/'.self::aPlaceThatIsNowhere()->id.'/coverage';
+
+        self::assertSame('none', $this->callAs($this->clerk(), 'GET', $url)->assertOk()->json('data.published.forms.code'));
+        $theirs = $this->callAs($adviser, 'GET', $url)->assertOk();
+        self::assertArrayHasKey('published', $theirs->json('data'));
+        self::assertNull($theirs->json('data.published'));
+    }
+
     // ── What is written down ──────────────────────────────────────────────────────────
 
     #[Test]

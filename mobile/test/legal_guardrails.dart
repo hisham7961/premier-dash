@@ -107,9 +107,9 @@ final vocabulary = {
   },
   'meta': {
     'sentences': {
-      'everything_starts_watching': both(
-        'An operation no policy covers is watched and never stopped.',
-        'العملية التي لا تشملها سياسة تبقى تحت المتابعة ولا تُوقَف أبداً.',
+      'without_a_policy': both(
+        'Where no policy is written the platform only advises.',
+        'حيث لا توجد سياسة مكتوبة تكتفي المنصة بالتنبيه.',
       ),
       'reaches_only_this_platform': both(
         'Guardrails act on this platform’s own operations.',

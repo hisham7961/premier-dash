@@ -57,6 +57,19 @@ final class RuleCasesTest extends TestCase
         self::assertSame([$isSo], $this->passed(self::inventedRule(RuleOutcome::RATE, $outcome, $cases)));
     }
 
+    /** A rate on a band is tried out on what of the sum falls inside the band. */
+    #[Test]
+    public function a_band_of_the_profit_is_charged_on_its_own_part_of_it(): void
+    {
+        $outcome = ['rate' => '9', 'unit' => 'percent', 'tax' => 'corporate_income', 'basis' => 'taxable_profit:10000-20000:KWD'];
+
+        foreach (['25000' => '900', '15000' => '450', '10000' => '0'] as $of => $comesTo) {
+            self::assertSame([true], $this->passed(self::inventedRule(RuleOutcome::RATE, $outcome, [self::itApplies(['of' => (string) $of, 'comes_to' => $comesTo])])), (string) $of);
+        }
+
+        self::assertSame([false], $this->passed(self::inventedRule(RuleOutcome::RATE, $outcome, [self::itApplies(['of' => '25000', 'comes_to' => '2250'])])));
+    }
+
     /** @return iterable<string, array{0: string, 1: string|null, 2: string}> */
     public static function roundALimit(): iterable
     {

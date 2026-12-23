@@ -58,7 +58,7 @@ class LegalGuardrailPolicyVersion extends Model
     protected $attributes = [
         'state' => self::PROPOSED,
         'mode' => self::ADVISORY,
-        'advice' => 'observe',
+        'advice' => 'warn',
         'trigger' => self::ON_FINDING,
         'ends_policy' => false,
     ];

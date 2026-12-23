@@ -212,7 +212,7 @@ return static function (LegalDemoWorld $world): void {
         'code' => $code, 'kind' => $kind, 'name' => $name, 'name_ar' => $nameAr,
     ])['id'];
     $form = static fn (int $of, string $code, string $year, string $title, string $titleAr, array $fields): int => $post($world->owner, '/legal/filing-forms', [
-        'authority_id' => $of, 'code' => $code, 'version' => $year.'.1', 'title' => $title, 'title_ar' => $titleAr,
+        'authority_id' => $of, 'code' => $code, 'version' => $year.'.1', 'test_only' => true, 'title' => $title, 'title_ar' => $titleAr,
         'published_at' => 'https://example.gov/forms/'.$year, 'effective_from' => $year.'-01-01', 'fields' => $fields,
     ])['id'];
 
@@ -239,7 +239,7 @@ return static function (LegalDemoWorld $world): void {
     $taxonomy = static function (string $year, array $figures) use ($world, $post, $put, $sure, $paper, $concept, $returns): int {
         $names = 'http://taxonomy.example.gov/'.$year;
         $id = $post($world->owner, '/legal/taxonomies', [
-            'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => $year,
+            'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => $year, 'test_only' => true,
             'title' => 'Example returns taxonomy', 'title_ar' => 'تصنيف الإقرارات المثال',
             'published_at' => 'https://example.gov/taxonomy/'.$year, 'entry_point' => $names.'/return.xsd', 'effective_from' => $year.'-01-01',
         ])['id'];

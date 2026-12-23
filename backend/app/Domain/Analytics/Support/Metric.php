@@ -267,6 +267,33 @@ final class Metric implements JsonSerializable
     }
 
     /**
+     * Why there is no figure, as a sentence in each language.
+     *
+     * One place for a screen and a file. A file that asked for the sentence itself passed the English
+     * detail alone, and an Arabic file ended its reasons in English.
+     *
+     * @return array{en: ?string, ar: ?string}
+     */
+    public function explained(): array
+    {
+        return $this->saidInFull
+            ? ['en' => $this->detail, 'ar' => $this->detailAr]
+            : Unavailable::describe((string) $this->reason, $this->detail, $this->detailAr);
+    }
+
+    /**
+     * What an estimate was worked out from, as a sentence.
+     *
+     * Null where the basis is a code: the clients have a sentence for it, and a file would print the code.
+     */
+    public function basisIn(string $locale): ?string
+    {
+        $said = $locale === 'ar' ? ($this->basisAr ?? $this->basis) : $this->basis;
+
+        return $said !== null && str_contains($said, ' ') ? $said : null;
+    }
+
+    /**
      * The same figure carrying more meta, and nothing else changed.
      *
      * Named arguments past the meta, which is not a style preference. Positionally,
@@ -366,9 +393,7 @@ final class Metric implements JsonSerializable
 
         if ($this->state === self::UNAVAILABLE) {
             $payload['reason'] = $this->reason;
-            $described = $this->saidInFull
-                ? ['en' => $this->detail, 'ar' => $this->detailAr]
-                : Unavailable::describe((string) $this->reason, $this->detail, $this->detailAr);
+            $described = $this->explained();
             $payload['detail'] = $described['en'];
             $payload['detail_ar'] = $described['ar'];
         }

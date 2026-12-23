@@ -6,6 +6,7 @@ declare(strict_types=1);
 return [
     'not_saved' => 'لم يتغيّر شيء.',
     'not_found' => 'لم يُعثر عليه.',
+    'plan_not_open' => 'لم يُعثر على هذا المبلغ المخطَّط، أو سبق البتّ فيه.',
 
     // A plan is in no statement before it is approved.
     'plan_waits' => 'لا يُحتسب بعد. يُحتسب في توقّع النقد عند اعتماده.',

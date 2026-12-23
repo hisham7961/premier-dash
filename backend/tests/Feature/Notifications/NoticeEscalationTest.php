@@ -91,6 +91,24 @@ final class NoticeEscalationTest extends TestCase
         self::assertSame(2, Notification::query()->where('level', 2)->count());
     }
 
+    /** What was settled is not marked, so a list cut short would hold the same settled ones every hour. */
+    #[Test]
+    public function every_unanswered_notice_is_looked_at_however_many_there_are(): void
+    {
+        config(['premier.notifications.detector_row_limit' => 1]);
+        $this->raise('legal_event:7:30');
+        $this->raise('legal_event:8:30');
+        $this->raise('legal_event:9:30');
+
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+
+        self::assertEqualsCanonicalizing(
+            array_map(static fn (int $n): string => "legal_event:{$n}:30".NoticeEscalation::SUFFIX, [7, 8, 9]),
+            Notification::query()->where('level', 2)->pluck('dedupe_key')->unique()->values()->all(),
+        );
+    }
+
     #[Test]
     public function answering_it_stops_the_escalation_for_everybody_who_was_told(): void
     {
@@ -199,12 +217,12 @@ final class NoticeEscalationTest extends TestCase
         self::assertNull($clerks->refresh()->acknowledged_at);
     }
 
-    private function raise(): void
+    private function raise(string $key = 'legal_event:7:30'): void
     {
         app(NotificationDispatcher::class)->dispatch(new Candidate(
             type: NotificationTypes::LEGAL_DEADLINE_APPROACHING,
             companyId: $this->company->id,
-            dedupeKey: 'legal_event:7:30',
+            dedupeKey: $key,
             severity: 'warning',
             title: 'A filing falls due in 30 days',
             titleAr: 'يحل موعد تقديم خلال 30 يومًا',

@@ -437,13 +437,19 @@ final class SourceRegistry
             $problems[] = 'text_not_permitted_for_this_source';
         }
 
+        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
+
+        // The whole of it in other words is a copy as well.
+        if ($translation !== '' && $text === '' && ! $source->text_is_permitted) {
+            $problems[] = 'text_not_permitted_for_this_source';
+        }
+
         $language = (string) ($attributes['original_language'] ?? $source->original_language);
 
         if (preg_match('/^[A-Za-z]{2}$/', trim($language)) !== 1) {
             $problems[] = 'not_a_language_code:original_language';
         }
 
-        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
         $translationLanguage = isset($attributes['translation_language'])
             ? trim((string) $attributes['translation_language'])
             : '';

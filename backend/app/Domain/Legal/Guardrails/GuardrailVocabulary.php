@@ -141,7 +141,7 @@ final class GuardrailVocabulary
         $said = [];
 
         foreach ([
-            'everything_starts_watching', 'reaches_only_this_platform', 'overrides_end', 'policy_waits',
+            'without_a_policy', 'reaches_only_this_platform', 'overrides_end', 'policy_waits',
             'enforcement_waits', 'dry_run_changes_nothing', 'dry_run_reads_today', 'dry_run_ignores_arrivals',
             'dry_run_counts_the_assistant', 'company_without_a_person',
         ] as $key) {
