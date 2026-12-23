@@ -1,6 +1,7 @@
 <script setup>
 /* One kind of fact about a company: the shareholders, the licences, the financial year. */
 import { computed } from 'vue';
+import ListedMark from '../compliance/ListedMark.vue';
 import RecordRows from './RecordRows.vue';
 import UiButton from '../../UiButton.vue';
 import { factRow, nameOf } from '../../../lib/entityWords.js';
@@ -15,7 +16,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
-const { facts, may, words, catalogue } = useEntityRecord();
+const { entityId, facts, may, words, catalogue } = useEntityRecord();
 const { dialog, addFact, changeFact, endFact, withdrawFact, checkFact } = useRecordActs();
 
 const kind = computed(() => catalogue.factKinds[props.kind] ?? null);
@@ -52,6 +53,7 @@ const canCheck = (fact) => !fact.verified_at && fact.state !== 'not_yet';
         @click="addFact(kind)"
       >{{ t('legal.record.add') }}</UiButton>
     </template>
+    <template #said="{ row }"><ListedMark v-if="row.record.listed" :mark="row.record.listed" :entity="entityId" /></template>
     <template v-if="may.write" #acts="{ row }">
       <template v-if="!row.record.masked">
         <UiButton v-if="canCheck(row.record)" size="sm" variant="primary" @click="checkFact(kind, row.record)">{{ t('legal.record.check.action') }}</UiButton>

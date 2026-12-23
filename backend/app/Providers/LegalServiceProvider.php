@@ -51,6 +51,7 @@ use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\Industries\UsualSubjects;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Modules\Sanctions\SanctionsNews;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
@@ -105,6 +106,7 @@ use App\Providers\Legal\ProductCaseNotices;
 use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\RuleWorkings;
+use App\Providers\Legal\SanctionsNotices;
 use App\Providers\Legal\SubjectsOfActivities;
 use App\Providers\Legal\TaxBalances;
 use App\Providers\Legal\TaxDueInCash;
@@ -274,6 +276,7 @@ class LegalServiceProvider extends ServiceProvider
 
         // Serious harm and a recall are told at once, and what follows from them is worked out again.
         $this->app->bind(ProductCaseNews::class, ProductCaseNotices::class);
+        $this->app->bind(SanctionsNews::class, SanctionsNotices::class);
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);

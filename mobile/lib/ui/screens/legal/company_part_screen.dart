@@ -22,6 +22,7 @@ import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
 import 'forms_of_company.dart';
+import 'listed_mark.dart';
 import 'paper_pieces.dart';
 import 'share_transfer.dart';
 import 'waiting_changes.dart';
@@ -196,6 +197,10 @@ class PartRecords {
       ],
       empty: strings('legal.record.none'),
       onWritten: onWritten,
+      said: (row) => switch (mapOrNull(row.record['listed'])) {
+        final mark? => ListedMark(mark, entity: desk.id, auth: desk.auth, filters: desk.filters),
+        null => null,
+      },
       acts: (row) => _mayWrite && row.record['masked'] != true ? _factActs(kind, row.record) : [],
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))

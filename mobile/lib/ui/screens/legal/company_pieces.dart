@@ -175,6 +175,7 @@ class RecordPanel extends StatelessWidget {
     required this.empty,
     this.earlier = const [],
     this.note,
+    this.said,
     this.acts,
     this.foot,
     this.more = const [],
@@ -188,6 +189,9 @@ class RecordPanel extends StatelessWidget {
 
   /// What to say where nothing is on record.
   final String empty;
+
+  /// What stands over the facts of a record that stands, where it has to be read before them.
+  final Widget? Function(RecordRow row)? said;
 
   /// What this reader may do about a record that stands.
   final List<RecordAct?> Function(RecordRow row)? acts;
@@ -234,6 +238,7 @@ class RecordPanel extends StatelessWidget {
         for (final row in rows)
           RecordFold(
             row,
+            said: said?.call(row),
             acts: acts?.call(row).nonNulls.toList() ?? const [],
             onWritten: onWritten,
           ),
@@ -267,9 +272,12 @@ class _Earlier extends StatelessWidget {
 
 /// One record behind the line that names it: what it says, who says so, and what may be done.
 class RecordFold extends StatelessWidget {
-  const RecordFold(this.row, {super.key, this.acts = const [], this.onWritten});
+  const RecordFold(this.row, {super.key, this.said, this.acts = const [], this.onWritten});
 
   final RecordRow row;
+
+  /// What has to be read before the rest. A record with any opens by itself.
+  final Widget? said;
   final List<RecordAct> acts;
   final Future<void> Function()? onWritten;
 
@@ -289,9 +297,10 @@ class RecordFold extends StatelessWidget {
     );
 
     // There is no more to it for this reader, so it offers nothing to open.
-    if (row.lines.isEmpty && acts.isEmpty) return PanelRow(children: [name, about]);
+    if (row.lines.isEmpty && acts.isEmpty && said == null) return PanelRow(children: [name, about]);
 
     return ExpansionTile(
+      initiallyExpanded: said != null,
       shape: const Border(),
       collapsedShape: const Border(),
       tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
@@ -300,6 +309,7 @@ class RecordFold extends StatelessWidget {
       title: name,
       subtitle: Padding(padding: const EdgeInsets.only(top: 3), child: about),
       children: [
+        ?said,
         for (final line in row.lines)
           if (line.value case final value? when value.isNotEmpty) Fact(line.label, isolated(value)),
         if (acts.isNotEmpty)

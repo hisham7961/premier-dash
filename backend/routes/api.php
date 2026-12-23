@@ -3090,6 +3090,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::patch('sanctions-matches/{match}', [SanctionsController::class, 'adjudicate'])
                             ->whereNumber('match')
                             ->middleware(['permission:legal.approve_actions', 'reauth'])->name('sanctions-matches.decide');
+                        Route::post('sanctions-matches/{match}/risk', [SanctionsController::class, 'openRisk'])
+                            ->whereNumber('match')
+                            ->middleware('permission:legal.manage_obligations')->name('sanctions-matches.risk');
+                        Route::post('sanctions-matches/{match}/lifting', [SanctionsController::class, 'lift'])
+                            ->whereNumber('match')
+                            ->middleware(['permission:legal.approve_actions', 'reauth'])->name('sanctions-matches.lift');
                     });
 
                 /*

@@ -154,6 +154,10 @@ export function behind(record, { t, locale }) {
     ];
 }
 
+/** On an earlier day it is said only where it was known by then. */
+const knownToBeListed = (fact, { day = null }) => Boolean(fact.listed)
+    && (day ? Boolean(fact.listed.confirmed_at) && fact.listed.confirmed_at.slice(0, 10) <= day : fact.state === 'in_force');
+
 /**
  * One fact as a row that opens.
  *
@@ -170,7 +174,11 @@ export function factRow(fact, kind, words) {
         return field ? valueText(field, value[key], { value, names: fact.names, locale, t: words.t }) : null;
     };
     const [first] = kind.fields;
-    const { label, tone } = standingOf(fact, words);
+    // Somebody confirmed the party to be on a sanctions list: said before anything else about it.
+    const isListed = knownToBeListed(fact, words);
+    const { label, tone } = isListed
+        ? { label: words.t('legal.compliance.listed.is'), tone: 'danger' }
+        : standingOf(fact, words);
     const name = fact.masked && isWithheld(value[first.key])
         ? words.t(first.type === 'text' ? 'legal.record.nameWithheld' : 'legal.shared.withheld')
         : nameOfFact(kind, value, said, words) ?? '';
@@ -188,6 +196,7 @@ export function factRow(fact, kind, words) {
         aside: fact.masked && isWithheld(beside) ? null : beside,
         state: label,
         tone,
+        open: isListed,
         record: fact,
         facts: [
             // The row is already called by its first field, or says that it is withheld.

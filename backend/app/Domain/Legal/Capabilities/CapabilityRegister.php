@@ -294,6 +294,7 @@ final class CapabilityRegister
                 addresses: self::COMPLIANCE_ADDRESSES,
                 ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
                 work: ['compliance-register-upkeep'],
+                notices: ['legal_sanctions_match'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
                 betterWith: [
                     Prerequisite::SANCTIONS_LISTS, Prerequisite::CORPORATE_REGISTER, Prerequisite::INSURER_RECORDS,

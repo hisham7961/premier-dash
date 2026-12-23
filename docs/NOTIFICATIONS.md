@@ -58,6 +58,7 @@ a figure that person's own dashboard would refuse to show them.
 | `legal_source_unreachable` | An official source could not be read several times in a row | `legal.manage_jurisdictions` | yes |
 | `legal_work_given` | Somebody was given a duty, a task, a risk or a case, or was asked to step in on a duty. Told to that person alone | `legal.view` | yes |
 | `legal_product_case` | A report that a product seriously harmed somebody was recorded, or a recall was opened. Told at once, at any hour, to whoever holds the company | `legal.manage_obligations` | yes |
+| `legal_sanctions_match` | Somebody confirmed that a party an entity deals with is on a sanctions list. It names nobody and goes once for a party, whichever lists name it | `legal.manage_obligations` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |

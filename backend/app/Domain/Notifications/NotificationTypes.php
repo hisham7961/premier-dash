@@ -81,6 +81,9 @@ final class NotificationTypes
     /** A product seriously harmed somebody, or product is being taken back from the market. */
     public const LEGAL_PRODUCT_CASE = 'legal_product_case';
 
+    /** Somebody confirmed that a party a company deals with is on a sanctions list. */
+    public const LEGAL_SANCTIONS_MATCH = 'legal_sanctions_match';
+
     /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
     public const LEGAL_WORK_HEALTH = 'legal_work_health';
 
@@ -469,6 +472,22 @@ final class NotificationTypes
                 // Which product, how serious and who was hurt are read on the page.
                 'push_body' => 'Something about a product needs you now.',
                 'push_body_ar' => 'أمر يتعلق بأحد المنتجات يحتاج إليك الآن.',
+                'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_SANCTIONS_MATCH => [
+                'name' => 'A party on a sanctions list',
+                'name_ar' => 'طرف وارد في قائمة عقوبات',
+                // Whoever answers for the duties of the company and can take up the risk it opened.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'Somebody confirmed that a party the company deals with is on a sanctions list. The notice does not say who.',
+                'description_ar' => 'أكد أحدهم أن طرفاً تتعامل معه الشركة وارد في قائمة عقوبات. ولا يذكر الإشعار من هو.',
+
+                // Who it is, on which list and who confirmed it are read on the page.
+                'push_body' => 'A confirmed party waits for somebody to take it up.',
+                'push_body_ar' => 'طرف مؤكَّد ينتظر من يتولى أمره.',
                 'escalates_to' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'about' => 'legal_entity',
             ],
