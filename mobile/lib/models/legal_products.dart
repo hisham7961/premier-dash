@@ -9,6 +9,7 @@ import '../core/money.dart';
 import '../l10n/countries.dart';
 import '../l10n/strings.dart';
 import 'compliance.dart' show Signal;
+import 'duties.dart' show saidOf;
 import 'json.dart';
 import 'papers.dart';
 
@@ -229,8 +230,8 @@ List<String> whatItRestsOn(Strings strings, Formats formats, Json account) {
       strings('legal.products.first.period', {'from': day('from'), 'to': day('to')}),
     if (sales['read_from'] != null)
       strings('legal.products.first.readFrom', {'on': day('read_from')}),
-    ?wordsIn(strings, sales['withheld']),
-    ?wordsIn(strings, mapOf(account['purchases'])['withheld']),
+    ?saidOf(strings, sales['withheld']),
+    ?saidOf(strings, mapOf(account['purchases'])['withheld']),
     if (account['without_a_file'] == null) strings('legal.products.first.unopenedWithheld'),
   }.toList();
 }

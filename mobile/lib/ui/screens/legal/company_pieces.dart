@@ -54,10 +54,11 @@ class CompanyDesk {
   bool may(String permission) => auth.user?.can(permission) ?? false;
   bool get mayWrite => may('legal.manage_entities');
 
-  /// The number a tax authority gave it, and its registrations for a tax.
-  bool get mayWriteTaxNumber => auth.user?.can('tax.manage_registrations') ?? false;
-
   String name(Strings strings) => legalEntityName(strings, company);
+
+  /// Its standing with a tax authority is kept by whoever manages tax registrations: those for a
+  /// tax, and the tax number the company itself carries.
+  bool get keepsTaxes => may('tax.manage_registrations');
 
   /// What another company on this platform is called, or that it is not among this reader's.
   String nameOfCompany(Strings strings, Object? id) =>

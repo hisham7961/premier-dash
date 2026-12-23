@@ -12,6 +12,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import 'approval_sheet.dart';
+import 'legal_links.dart';
 import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 import 'request_words.dart';
@@ -57,18 +58,28 @@ class WaitingChanges extends StatelessWidget {
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        ActRow([
-          RecordAct.asking(
-            strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
-            () => ApprovalSheet(
-              auth: desk.auth,
-              filters: desk.filters,
-              id: idOf(one['id']),
-              desk: desk,
-            ),
-            primary: mayDecide,
+        // An engagement opens what waits to be read, and never the request itself.
+        if (!desk.auth.fromOutside)
+          ActRow(
+            [
+              RecordAct.asking(
+                strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
+                () => ApprovalSheet(
+                  auth: desk.auth,
+                  filters: desk.filters,
+                  id: idOf(one['id']),
+                  desk: desk,
+                ),
+                primary: mayDecide,
+              ),
+            ],
+            done: (answer) async {
+              if (answer is String && context.mounted) {
+                await legalLink(context, answer, auth: desk.auth, filters: desk.filters)?.call();
+              }
+              await onDecided();
+            },
           ),
-        ], done: (_) => onDecided()),
       ],
     );
   }

@@ -35,7 +35,8 @@ class CompanyRepository {
   /// Its places of work, closed ones included, and the warehouses one can stand for.
   Future<Json> places() => _api.get('$_company/establishments', query: {'history': '1'});
 
-  /// What it is registered for, what this reader may keep of it, and what was asked for and waits.
+  /// Whom it is registered with, those that ended included. `meta` says which of them this reader
+  /// keeps, and which changes wait for somebody else to agree.
   Future<Json> registrations() => _api.get('$_company/registrations', query: {'history': '1'});
 
   /// Who owns it, how much of it is accounted for, and who is behind the owners.
@@ -80,12 +81,29 @@ class CompanyRepository {
     (await _api.get('$_company/documents', query: {if (words.isNotEmpty) 'q': words}))['data'],
   );
 
+  // ─── Entering it ───
+
+  /// How far its record has been gone through, part by part, and what each part still lacks.
+  Future<Json> entering() => _data(_api.get('$_company/onboarding'));
+
+  /// Says of one part that it was gone through, or that it waits for something.
+  Future<Json> sayOfPart(String part, String state, {String? note}) =>
+      _data(_api.patch('$_company/onboarding', body: {'step': part, 'state': state, 'note': note}));
+
+  Future<Json> finishEntering() => _data(_api.post('$_company/onboarding/finish'));
+
   // ─── What is written ───
 
   Future<Json> changeParticulars(Json said) => _api.patch(_company, body: said);
 
+  /// Names an Odoo company as this one. Nothing is read from it before somebody confirms that.
+  Future<Json> linkCompany(int id) => _api.post('$_company/companies', body: {'company_id': id});
+
   /// Says that an Odoo company is this one.
   Future<Json> confirmCompany(int link) => _api.post('$_company/companies/$link/verify');
+
+  Future<Json> unlinkCompany(int link, String reason) =>
+      _api.delete('$_company/companies/$link', body: {'reason': reason});
 
   Future<Json> writeFact(Json said) => _api.post('$_company/facts', body: said);
   Future<Json> endFact(int id, Json said) => _api.post('$_company/facts/$id/end', body: said);

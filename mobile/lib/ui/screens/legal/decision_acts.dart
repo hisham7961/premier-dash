@@ -293,7 +293,10 @@ extension DecisionActs on RecordForms {
   Future<Object?> nameWhatItLedTo(BuildContext context, Json act) async {
     final (places, registrations) = (desk.record.places(), desk.record.registrations());
     await Future.wait([places, registrations]);
-    final (kept, registered) = (rowsOf((await places)['data']), await registrations);
+    final (kept, registered) = (
+      rowsOf((await places)['data']),
+      rowsOf((await registrations)['data']),
+    );
     if (!context.mounted) return null;
 
     final strings = Strings.of(context);

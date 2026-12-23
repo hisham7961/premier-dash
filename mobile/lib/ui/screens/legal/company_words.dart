@@ -358,7 +358,7 @@ RecordRow registrationRow(Strings strings, Json registration) {
   if (registration['masked'] == true) {
     return RecordRow(
       record: registration,
-      name: nameOf(strings, registration['kind_name']) ?? '',
+      name: nameOf(strings, registration['kind_name']) ?? strings('legal.shared.withheld'),
       standing: (label: strings('legal.shared.withheld'), mark: Mark.none),
       about: saidOf(strings, registration['withheld_because']),
     );

@@ -125,7 +125,7 @@ extension StepForms on RecordForms {
   Future<Object?> endStep(BuildContext context, Json stage, List<Json> requests) async {
     final needs = mapOf(stage['needs']);
     final registrations = needs['key'] == 'registration'
-        ? await desk.record.registrations()
+        ? rowsOf((await desk.record.registrations())['data'])
         : const <Json>[];
     if (!context.mounted) return null;
 
