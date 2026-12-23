@@ -92,6 +92,8 @@ class _AgreementScreenState extends State<AgreementScreen> {
     final small = Theme.of(context).textTheme.bodySmall;
     final acts = AgreementActs(context, widget.auth, widget.entity);
     final mayWrite = widget.auth.may('legal.manage_obligations');
+    // What to hold back from a payment is a tax calculation, and kept as one.
+    final mayWorkOut = widget.auth.may('tax.prepare_calculations');
     final meta = mapOf(one['meta']);
     final entries = rowsOf(one['entries']);
     final withholding = mapOrNull(one['withholding']);
@@ -155,7 +157,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
             else
               _Withheld(withholding),
           ],
-          foot: mayWrite ? ActRow([acts.withhold(one, _period)]) : null,
+          foot: mayWorkOut ? ActRow([acts.withhold(one, _period)]) : null,
         ),
       if (one['kind'] != 'dividend')
         Panel(

@@ -242,6 +242,7 @@ const Map<String, String> _en = {
   'nav.waitingOne': '1 waits for you',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'Saved',
+  'app.noFile': 'You cannot take this in a file. {why}',
   'legal.calendar.ahead': '{n} dates from {from} to {to}',
   'legal.calendar.aheadOne': 'One date from {from} to {to}',
   'legal.calendar.because': 'Why {n} dates are not certain: {why}',
@@ -2495,6 +2496,7 @@ const Map<String, String> _en = {
   'legal.approval.needsSomebodyElse':
       'This one needs a second person. You asked for it, so somebody else decides it.',
   'legal.approval.notYours': 'Deciding this needs an authority you do not hold.',
+  'legal.approval.youPreparedIt': 'You prepared this, so somebody else has to decide it.',
   'legal.approval.forYou': 'For you to decide: {n}',
   'legal.approval.forOthers': 'For somebody else to decide: {n}',
   'legal.approval.forOthersWhy':
@@ -11487,6 +11489,7 @@ const Map<String, String> _en = {
   'legal.filing.documents.writtenIn': 'Written in {taxonomy}',
   'legal.filing.documents.checked': 'Checks by {by}: {outcome}',
   'legal.filing.documents.withheld': 'It holds figures your role does not open',
+  'legal.filing.documents.needs': 'You cannot make a document here. {why}',
   'legal.filing.documents.gone': 'The file is no longer kept',
   'legal.filing.documents.standing.approved': 'Approved',
   'legal.filing.documents.standing.current': 'The current one',
@@ -11754,6 +11757,7 @@ const Map<String, String> _ar = {
   'nav.waitingTwo': 'اثنان بانتظارك',
   // ─── Duties, dates, sources and the work they make ───
   'app.saved': 'تم الحفظ',
+  'app.noFile': 'لا يمكنك أخذه في ملف. {why}',
   'legal.calendar.ahead': '{n} موعدًا من {from} إلى {to}',
   'legal.calendar.aheadFew': '{n} مواعيد من {from} إلى {to}',
   'legal.calendar.aheadOne': 'موعد واحد من {from} إلى {to}',
@@ -14175,6 +14179,7 @@ const Map<String, String> _ar = {
   'legal.approval.refused': 'لم يُسجَّل هذا القرار:',
   'legal.approval.needsSomebodyElse': 'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
   'legal.approval.notYours': 'يتطلب البتّ في هذا صلاحية لا تملكها.',
+  'legal.approval.youPreparedIt': 'أنت من أعدّ هذا، فيبتّ فيه شخص غيرك.',
   'legal.approval.forYou': 'بانتظار قرارك: {n}',
   'legal.approval.forOthers': 'بانتظار قرار غيرك: {n}',
   'legal.approval.forOthersWhy':
@@ -23513,6 +23518,7 @@ const Map<String, String> _ar = {
   'legal.filing.documents.writtenIn': 'مكتوب وفق {taxonomy}',
   'legal.filing.documents.checked': 'فحصه {by}: {outcome}',
   'legal.filing.documents.withheld': 'فيه أرقام لا يفتحها دورك',
+  'legal.filing.documents.needs': 'لا يمكنك إعداد مستند من هنا. {why}',
   'legal.filing.documents.gone': 'لم يعد الملف محفوظاً',
   'legal.filing.documents.standing.approved': 'معتمد',
   'legal.filing.documents.standing.current': 'المستند الحالي',
