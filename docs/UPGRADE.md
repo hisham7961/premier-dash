@@ -170,6 +170,10 @@ then the old containers may already have been replaced. That is why section 2 ru
   recorded comes on its list as "nothing is recorded", which says neither that it was done nor that it was
   missed. The people of a company are told once, not once for each duty. It begins with the first
   evaluation after the upgrade.
+- **Texts nobody has compared.** A rule that is in force stays in force. Where nobody has said that a text
+  it rests on is the same as the official original, that text is listed on the page of the sources, and
+  comparing it becomes somebody's task the next morning at 04:20. A new rule comes into force only once its
+  texts have been compared.
 - **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
   no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
   [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
@@ -362,14 +366,18 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_04_03_091000` | A file a scanner found something in and whoever brought it had let go of. Its record is deleted, because the older release knows no file that belongs to nobody | Nothing. The file stays on the disk with nothing naming it |
 | `2027_04_07_090000` | Nothing: an address the settings of the server allow is no longer named on the page. The settings go on allowing it | Nothing |
 | `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
-| `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet, or was taken back before it began, is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_03_20_092000` | All that it made, where a company that is not on Odoo has a return, a payment, a closing or a calculation of its own. It goes with those tables when they are taken back as well, up to one function nothing calls any more | Nothing |
 | `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
 | `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
 | `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000`, `2027_03_27_090000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
 
-Four lists of allowed words in the older legal tables may also stay as long as this release made them: the
-kinds of task, the kinds of rule, what a look at a source came to, and what happens to an approval. The
-older release uses the words it knows and works with each of them.
+After going back to `main` the schema is the older one but for this. The extension `btree_gist` and the
+function `premier_a_part_is_of_the_same_books` may stay, and do nothing. Three lists of allowed words stay as
+long as this release made them, because records with the new words may stand there: the kinds of task, the
+kinds of rule, and what happens to an approval. Three more are asked of new records and not of those that
+are there: the topic of a pack, the kind of a source and what a look at it came to. The older release uses
+the words it knows and works with each of them.
 
 ## 7. What was rehearsed, and what was not
 
