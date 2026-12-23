@@ -912,6 +912,7 @@ export const crossBorder = {
     // Whom it sold to, was paid by and paid, country by country, and the records behind a line of it.
     dealings: (entity, params, signal) => api.get(under(entity, 'dealings'), { params, signal }),
     dealingRecords: (entity, params, signal) => api.get(under(entity, 'dealings/records'), { params, signal }),
+    traded: (entity, params, signal) => api.get(under(entity, 'dealings/traded'), { params, signal }),
 
     parties: (entity, params, signal) => api.get(under(entity, 'related-parties'), { params, signal }),
     counterparties: (entity, params, signal) => api.get(under(entity, 'related-parties/counterparties'), { params, signal }),

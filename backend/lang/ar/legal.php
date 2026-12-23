@@ -219,7 +219,7 @@ return [
     'rule_gap_some_purchases_from_abroad_carry_no_tax_in_the_books' => 'بعض المشتريات من الخارج لا تحمل ضريبة في الدفاتر، ولم يبيّن أحد هل يستحق على المشتري ضريبة عنها.',
     'rule_gap_some_documents_are_missing_their_tax_lines' => 'حُمِّلت ضريبة على بعض المستندات ولم تصل سطورها من أودو، فلا يُعرف ما خضع للضريبة.',
     'rule_gap_only_subscriptions_kept_in_odoo_are_counted' => 'لا تُحتسب إلا الاشتراكات المحفوظة في أودو، فقد يوجد أكثر منها.',
-    'rule_gap_this_odoo_account_keeps_no_subscriptions' => 'لم توجد اشتراكات في حساب أودو هذا، ولم يقل أحد إن الشركة لا تبيع أيًّا منها.',
+    'rule_gap_this_odoo_account_keeps_no_subscriptions' => 'لم توجد اشتراكات في حساب أودو هذا، ولا يعني ذلك أن الشركة لا تبيع أيًّا منها.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'لم يُسجَّل تاريخ تأسيس لهذا الكيان القانوني.',
     'rule_gap_nothing_on_record_answers_this_of_a_company' => 'هذا ليس مما يجيب عنه سجل الشركة.',
     'rule_gap_no_legal_form_is_recorded' => 'لم يُسجَّل شكل قانوني لهذا الكيان.',

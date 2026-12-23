@@ -296,7 +296,7 @@ return [
         'some_purchases_from_abroad_carry_no_tax_in_the_books' => 'Some purchases from abroad carry no tax in the books, and nobody has said whether the buyer owes any on them.',
         'some_documents_are_missing_their_tax_lines' => 'Some of the documents charged a tax and its lines have not arrived from Odoo, so what was taxed is not known.',
         'only_subscriptions_kept_in_odoo_are_counted' => 'Only subscriptions kept in Odoo are counted, so there may be more.',
-        'this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and nobody has said that the company sells none.',
+        'this_odoo_account_keeps_no_subscriptions' => 'No subscriptions were found in this Odoo account, and that does not mean that the company sells none.',
     ],
 
     // Why a duty that applies has no due date.
@@ -354,6 +354,7 @@ return [
         'describe_the_documents' => 'Describe these documents: what they were for, and where the goods were sent from and arrived. A line without a product can also be given one in Odoo.',
         'file_the_products_in_odoo' => 'Give these lines a product in Odoo, and each product its category.',
         'complete_the_suppliers_in_odoo' => 'Complete the address of these suppliers in Odoo.',
+        'ask_who_owes_the_tax' => 'Check the taxes on these documents in Odoo, or ask a tax adviser whether the buyer owes any.',
     ],
 
     // How far a source can still be relied on.
