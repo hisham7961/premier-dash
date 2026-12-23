@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tower;
 
 use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\BusinessScope;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Legal\Status\UncoveredRegister;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
@@ -54,7 +55,7 @@ final class CoverageByKind
 
         return [
             self::PLACES => $this->places($scope, $places),
-            self::COMPANY_KINDS => $this->companyKinds($scope, $rules),
+            self::COMPANY_KINDS => $this->companyKinds($scope, array_keys($places)),
             self::ACTIVITIES => $this->activities($scope, $activities, $rules),
             self::SUBJECTS => $this->subjects($scope),
         ];
@@ -66,8 +67,9 @@ final class CoverageByKind
      */
     private function places(TowerScope $scope, array $places): array
     {
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $found = array_map(static fn (Jurisdiction $place): array => [
-            'state' => $place->hasCoverage() ? self::COVERED : self::UNCOVERED,
+            'state' => $place->hasCoverage() && ! isset($switchedOff[(int) $place->id]) ? self::COVERED : self::UNCOVERED,
             'place' => TowerScope::placed($place),
         ], array_values($places));
 
@@ -81,14 +83,15 @@ final class CoverageByKind
     }
 
     /**
-     * A kind of company is covered where rules that ask every company something are in force. No
-     * rule can read the kind itself off a record, so nothing narrower than that can be said.
+     * A kind of company is covered where a rule in force names it, as an activity is. A rule that
+     * asks every company something says nothing of its kind.
      *
-     * @param  array<int, array{rules_for_everybody: int}>  $rules
+     * @param  list<int>  $placeIds
      * @return array{covered: int, uncovered: int, unknown: int, missing: list<array<string, mixed>>}
      */
-    private function companyKinds(TowerScope $scope, array $rules): array
+    private function companyKinds(TowerScope $scope, array $placeIds): array
     {
+        ['named' => $named, 'settled' => $settled] = FormsOfCompany::namedIn($placeIds, $scope->now->toDateString());
         $found = [];
 
         foreach ($scope->entities as $entity) {
@@ -101,9 +104,16 @@ final class CoverageByKind
                 continue;
             }
 
-            $covered = array_filter($here, static fn (Jurisdiction $place): bool => ($rules[(int) $place->id]['rules_for_everybody'] ?? 0) > 0) !== [];
+            $there = array_merge(...array_map(static fn (Jurisdiction $place): array => $named[(int) $place->id] ?? [], $here));
             $found[mb_strtolower($form).'@'.$here[0]->id] ??= [
-                'state' => $covered ? self::COVERED : self::UNCOVERED, 'form' => $form, 'place' => TowerScope::placed($here[0]),
+                'state' => match (true) {
+                    FormsOfCompany::meantBy($form, $there) !== [] => self::COVERED,
+                    $settled => self::UNCOVERED,
+                    // Two versions claim the day, and it may be the one they speak of.
+                    default => self::UNKNOWN,
+                },
+                'form' => $form,
+                'place' => TowerScope::placed($here[0]),
             ];
         }
 

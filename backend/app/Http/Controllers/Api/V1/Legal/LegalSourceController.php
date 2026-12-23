@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Monitoring\TextComparisons;
+use App\Domain\Legal\Monitoring\UncomparedTexts;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\SourceDigest;
 use App\Domain\Legal\SourceRegistry;
@@ -118,6 +120,7 @@ class LegalSourceController extends Controller
                 'jurisdiction:id,code,level,name,name_ar,country_code',
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
+                'versions.lastComparison.comparer:id,name',
             ])
             ->whereKey($source)
             ->first();
@@ -127,11 +130,12 @@ class LegalSourceController extends Controller
         }
 
         $waiting = $this->registry->requestsOpenOn($row->versions);
+        $verified = $row->versions()->verified()->pluck('id')->flip();
 
         return response()->json([
             'data' => $this->present($row) + [
                 'versions' => $row->versions
-                    ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v) + [
+                    ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v, $verified->has($v->id)) + [
                         // Asked for and not yet decided, or decided and not yet used.
                         'request' => ($open = $waiting->get($v->id)) === null ? null : [
                             'id' => (int) $open->id,
@@ -354,6 +358,10 @@ class LegalSourceController extends Controller
             'applicability_note' => ['nullable', 'string', 'max:20000'],
             'exceptions_note' => ['nullable', 'string', 'max:20000'],
             'verification_state' => ['nullable', 'string', 'max:24'],
+            // With what, where and when, for a text somebody has already held beside the original.
+            'compared_with' => ['nullable', 'string', 'max:500'],
+            'compared_with_url' => ['nullable', 'string', 'max:2048'],
+            'compared_on' => ['nullable', 'string', 'max:10'],
             'confidence' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'supersedes_id' => ['nullable', 'integer'],
             'change_kind' => ['nullable', 'string', 'max:24'],
@@ -706,6 +714,8 @@ class LegalSourceController extends Controller
             'document_identifier' => $source->document_identifier,
             'original_language' => $source->original_language,
             'trust_tier' => $source->trust_tier,
+            // Where it is not the authority itself, a comparison names the official text it was made with.
+            'is_authoritative' => $source->isAuthoritative(),
             'text_is_permitted' => (bool) $source->text_is_permitted,
             'terms_note' => $source->terms_note,
             'monitoring_state' => $source->monitoring_state,
@@ -750,8 +760,11 @@ class LegalSourceController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function presentVersion(LegalSourceVersion $version): array
+    private function presentVersion(LegalSourceVersion $version, ?bool $isVerified = null): array
     {
+        $version->loadMissing('lastComparison.comparer:id,name');
+        $isVerified ??= LegalSourceVersion::query()->whereKey($version->id)->verified()->exists();
+
         return [
             'id' => (int) $version->id,
             'legal_source_id' => (int) $version->legal_source_id,
@@ -778,6 +791,9 @@ class LegalSourceController extends Controller
             'applicability_note' => $version->applicability_note,
             'exceptions_note' => $version->exceptions_note,
             'verification_state' => $version->verification_state,
+            // Whether a rule may enter into force on it, and who held it beside the original.
+            'is_verified' => $isVerified,
+            'comparison' => TextComparisons::told($version->lastComparison),
             'confidence' => $version->confidence === null ? null : (string) $version->confidence,
             'reviewed_at' => $version->reviewed_at?->toIso8601String(),
             'supersedes_id' => $version->supersedes_id === null ? null : (int) $version->supersedes_id,
@@ -793,7 +809,7 @@ class LegalSourceController extends Controller
             'source_note' => $version->source_note,
             'worded' => [
                 'status' => Worded::of('version_state', $version->status),
-                'verification_state' => Worded::of('verification', $version->verification_state),
+                'verification_state' => Worded::of('verification', $isVerified ? $version->verification_state : UncomparedTexts::saidOf($version)),
                 'text_came_from' => $version->text_came_from === null ? null : Worded::of('text_from', $version->text_came_from),
             ],
         ];

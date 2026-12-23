@@ -280,6 +280,28 @@ test('what an authority changes is described beside the version it changed', asy
     });
 });
 
+test('a form that was made up is said to be one when it is described, and says so from then on', async () => {
+    const answers = { '/legal/filing-forms': { data: [published(1, 'approved', { test_only: true }), published(2, 'approved')], meta: {} }, 'POST /legal/filing-forms': { data: { id: 1 } }, ...form(1, 'approved', { test_only: true }) };
+
+    await visit('/legal/filings/forms', answers, {}, (page) => {
+        inOrder(page.text(), 'Version 2026.1', 'Invented, for trying the software', 'Version 2026.1', 'Not proven yet');
+        assert.equal(page.text().split('Not proven yet').length, 2, 'what was invented is not waiting to be proven');
+    });
+    await visit('/legal/filings/forms/1', answers, {}, async (page) => {
+        inOrder(page.text(), 'It is made up and is not its authority’s own.', 'no country counts as supported because of it');
+        assert.ok(!page.text().includes('It is not proven yet.'));
+
+        // Whatever follows an invented version is invented as well, and nobody is asked again.
+        await page.click('Describe another version');
+        assert.ok(!openForm(page).text().includes('It is invented, for trying the software'));
+        await page.fill('Version', '2027.1');
+        await page.fill('Where it is published', 'Nowhere');
+        await page.fill('In force from', '2027-01-01');
+        await press(page, 'Describe another version');
+        assert.equal(written(page).at(-1)[1].test_only, true);
+    });
+});
+
 /* ── Taxonomies ───────────────────────────────────────────────────────────────────────── */
 
 const mapping = (id, figure, name, over = {}) => ({ id, figure, concept_namespace: 'http://example.invalid/2026', concept_name: name, period_type: 'duration', unit: 'currency', decimals: '3', sign: 1, entity_scheme: 'http://example.invalid/ids', entity_identifier: 'tax_identification_number', ...over });

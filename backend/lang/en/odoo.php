@@ -44,7 +44,19 @@ return [
         'unfinished' => 'What should have been read after the last test has not arrived. Check that the background work of this platform is running, then test the connection again.',
     ],
 
+    // Who says yes to an address for the whole installation, for whoever looks at one account.
+    'installation_allows' => [
+        'person' => ':name has authorised this address for the installation.',
+        'person_unnamed' => 'This address was authorised for the installation by somebody whose account is gone.',
+        'server' => 'The settings of the server itself allow this address (ODOO_ALLOWED_HOSTS). Nobody has authorised it here by name.',
+        'nobody' => 'Nobody has authorised this address for the installation. Until somebody does, nothing is sent to it.',
+        'still_the_server' => 'Withdrawn here. The settings of the server still allow this address (ODOO_ALLOWED_HOSTS), so it goes on being read until it is taken out there as well.',
+    ],
+
     'setup' => [
+        // Said over the steps of an account that was being read before the last upgrade.
+        'carried_over' => 'This account was read before the last upgrade and goes on being read. What is still open below does not stop it: the platform asks for it by itself with the next readings. It stops only if Odoo refuses the account.',
+
         'state' => [
             'done' => 'Done',
             'waiting' => 'Next',
@@ -70,6 +82,8 @@ return [
             // Each of these is the *answer* to "why is this step not done". A reason a reader
             // cannot act on is a reason worth rewriting.
             'the_base_url_names_no_host' => 'This account has no server address yet.',
+            'somebody_authorised_this_host_here' => 'Somebody has authorised this address for the installation by name.',
+            'the_server_itself_allows_this_host' => 'The settings of the server itself allow this address. Nobody has authorised it here by name.',
             'the_host_is_not_on_this_installations_list' => 'This installation has not been told it may reach that address. Authorise it here — no server file needs editing.',
             'nobody_has_approved_this_host_for_this_account' => 'The address is allowed on this installation, and nobody has approved it for this particular account. Both have to say yes before anything is read.',
             'no_api_key_is_installed' => 'No API key has been installed for this account.',

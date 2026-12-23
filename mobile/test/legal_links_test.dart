@@ -197,8 +197,11 @@ void main() {
     expect(LegalModule.at('/legal/entities/41'), LegalModule.entities);
     for (final address in const [
       '/legal/entities/7/lifecycle',
+      '/legal/entities/7/from-file',
+      '/legal/entities/7/from-file/duties',
       '/legal/onboarding/7',
       '/legal/onboarding/7/ownership',
+      '/legal/documents/41/redacted-copy?entity=7',
     ]) {
       expect(
         legalRecord(Uri.parse(address), auth, FiltersController()),

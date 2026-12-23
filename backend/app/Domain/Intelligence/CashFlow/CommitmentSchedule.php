@@ -72,6 +72,7 @@ final class CommitmentSchedule
             $withheld = Metric::unavailable(
                 Unavailable::NOT_PERMITTED,
                 'Committed purchase orders need the purchases permission, so they are not in this statement.',
+                detailAr: 'تحتاج أوامر الشراء المؤكدة إلى صلاحية «عرض المشتريات»، فليست في هذا البيان.',
             );
 
             return [

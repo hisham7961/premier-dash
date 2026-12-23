@@ -376,7 +376,7 @@ final class TransferPricingWorkpaperTest extends TestCase
     {
         $this->ask($by, 'POST', $this->papers("{$paper}/export"), ['format' => 'csv'])->assertCreated()->assertJsonPath('data.status', 'completed');
 
-        return (string) Storage::disk('local')->get((string) ReportExport::query()->latest('id')->firstOrFail()->file_path);
+        return (string) ReportExport::query()->latest('id')->firstOrFail()->file()?->contents();
     }
 
     /** A second company of the first entity, in another currency. */

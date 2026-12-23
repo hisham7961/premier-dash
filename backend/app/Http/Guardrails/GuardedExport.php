@@ -15,6 +15,7 @@ use App\Domain\Reporting\CustomReport;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
+use App\Domain\Reporting\Definition\ReportSubjects;
 use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
 use App\Models\ClosingPeriod;
@@ -62,7 +63,10 @@ final class GuardedExport
 
     public const CONSOLIDATION = RunFile::VIEW;
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly ReportSubjects $subjects,
+    ) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
     public function attempt(Request $request, User $user, string $subject): ?GuardrailAttempt
@@ -86,7 +90,7 @@ final class GuardedExport
         $report = $subject === 'report' ? (string) $request->string('report') : $subject;
         $format = (string) $request->string('format', 'csv');
 
-        if ($this->companies->isEmpty()) {
+        if (! $this->subjects->isAboutAnybody($report)) {
             return null;
         }
 
@@ -100,7 +104,7 @@ final class GuardedExport
             return null;
         }
 
-        return self::file($user, $report, $format, self::days($request), $this->companies->ids(), [], self::asked($request));
+        return self::file($user, $report, $format, self::days($request), $this->companies->ids(), $this->subjects->entities($report), self::asked($request));
     }
 
     /** A file about one legal person. The one that is about its books names the company they are of. */

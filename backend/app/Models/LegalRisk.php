@@ -59,6 +59,7 @@ class LegalRisk extends Model
             'attested_at' => 'datetime',
             'closed_at' => 'datetime',
             'recorded_at' => 'datetime',
+            'responsible_named_at' => 'datetime',
         ];
     }
 
@@ -120,6 +121,12 @@ class LegalRisk extends Model
     public function responsible(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsible_user_id');
+    }
+
+    /** What was corrected on it since, each with why. */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(LegalRiskChange::class, 'legal_risk_id');
     }
 
     public function closer(): BelongsTo

@@ -27,6 +27,7 @@ final class PlaceCoverageController extends Controller
         $held = PlaceCoverage::ofEveryPlace($on);
         $signed = $sources->certifications();
         $levels = $support->ofAll();
+        $switchedOff = array_fill_keys(Jurisdiction::idsSwitchedOff(), true);
         $rows = Jurisdiction::query()
             ->withCount('authorities')
             ->orderBy('name')
@@ -36,6 +37,7 @@ final class PlaceCoverageController extends Controller
             'data' => $rows->map(static fn (Jurisdiction $place): array => [
                 ...$place->only(['id', 'parent_id', 'code', 'level', 'name', 'name_ar', 'country_code']),
                 'level_name' => RuleWords::say('level.'.$place->level),
+                'is_switched_off' => isset($switchedOff[(int) $place->id]),
                 'authorities' => (int) $place->authorities_count,
                 'held' => $held[(int) $place->id],
                 'support' => PlaceSupport::worded($levels[(int) $place->id]['level']),

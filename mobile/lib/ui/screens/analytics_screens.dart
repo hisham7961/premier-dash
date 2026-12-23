@@ -137,7 +137,7 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
                   label: strings('kpi.${entry.key}'),
                   metricKey: entry.key,
                   metric: series.current,
-                  change: series.percent,
+                  change: series,
                   previous: series.previous,
                   dense: true,
                 );
@@ -206,7 +206,9 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
     'salesperson',
     'sales_team',
     'country',
+    'customer_state',
     'city',
+    'customer_kind',
     'company',
     'warehouse',
     'currency',

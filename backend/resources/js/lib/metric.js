@@ -118,6 +118,16 @@ export function basisText(metric, t, locale) {
 }
 
 /**
+ * True for a quantity some of whose invoice lines may be the cost of a sale and not the sale.
+ *
+ * The server counts them beside the figure. Such a figure can move because its lines were read again
+ * and nothing was sold, so the way it moved is no news of either kind and takes no colour.
+ */
+export function mayHoldCosts(metric) {
+    return Number(metric?.meta?.unclassified_rows ?? 0) > 0;
+}
+
+/**
  * Which of a delta's two change channels to render, and in what unit.
  *
  * The server fills exactly one of `percent` and `points`, decided from the metric registry: a
@@ -137,6 +147,8 @@ export function changeChannel(delta) {
 
 /** Tone for a change: positive/negative/neutral, independent of which colour that is. */
 export function changeTone(percentMetric, { inverted = false, direction = null, favourable = null } = {}) {
+    if (mayHoldCosts(percentMetric)) return 'neutral';
+
     /*
      * Where the server says whether the movement is welcome, that settles it. The registry
      * declares `higher_is_better` per metric and the comparison payload now carries the verdict,

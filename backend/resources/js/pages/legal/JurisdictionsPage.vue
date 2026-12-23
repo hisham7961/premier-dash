@@ -103,7 +103,10 @@ const addFirst = () => run(async () => {
                   <span v-if="row.within.length > 0" class="under place__within">{{ t('legal.place.partOf', { place: asWritten(row.within[row.within.length - 1]) }) }}</span>
                 </span>
               </template>
-              <template #cell-support="{ row }"><StatusChip :tone="SUPPORT_TONES[row.support.code] ?? 'neutral'" :label="said(row.support, locale)" /></template>
+              <template #cell-support="{ row }">
+                <StatusChip v-if="row.is_switched_off" tone="warning" :label="t('legal.place.off.is')" />
+                <StatusChip v-else :tone="SUPPORT_TONES[row.support.code] ?? 'neutral'" :label="said(row.support, locale)" />
+              </template>
               <template #cell-law="{ row }">
                 <span v-if="lawOf(row)">{{ isolateFigures(lawOf(row)) }}</span>
                 <span v-else class="quiet">{{ t('legal.place.nothingHeld') }}</span>

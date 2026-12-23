@@ -71,11 +71,16 @@ final readonly class PathToForce
         $versions = (new Collection($versions))->loadMissing(self::RULE_LOADS);
         $ids = $versions->modelKeys();
         $approvals = self::standing(ApprovalOperation::RULE_ACTIVATE, 'legal_rule_version', $ids);
-        $cited = LegalRuleVersionSource::query()
+        // By rule: whether every accepted text it quotes has been compared with the original. A rule
+        // that quotes none is not among them.
+        $texts = LegalRuleVersionSource::query()
+            ->join('legal_source_versions as text', 'text.id', '=', 'legal_rule_version_sources.legal_source_version_id')
             ->whereIn('legal_rule_version_id', $ids)
-            ->whereHas('sourceVersion', static fn ($text) => $text->whereIn('status', LegalSourceVersion::CITABLE))
-            ->pluck('legal_rule_version_id')
-            ->flip();
+            ->whereIn('text.status', LegalSourceVersion::CITABLE)
+            ->groupBy('legal_rule_version_id')
+            ->selectRaw('legal_rule_version_id, bool_and(premier_text_is_verified(text.id)) as compared')
+            ->toBase()
+            ->pluck('compared', 'legal_rule_version_id');
         $paths = [];
 
         foreach ($versions as $version) {
@@ -83,7 +88,8 @@ final readonly class PathToForce
             $paths[(int) $version->id] = $this->pathOf(
                 $version,
                 $asked !== null && self::isAbout($asked, $this->rules->activationPayload($version)) ? $asked : null,
-                $cited->has($version->id),
+                $texts->has($version->id),
+                $texts->get($version->id) === true,
             );
         }
 
@@ -91,7 +97,7 @@ final readonly class PathToForce
     }
 
     /** @return array{steps: list<array<string, mixed>>, next: ?array<string, mixed>, approval: ?array<string, mixed>} */
-    private function pathOf(LegalRuleVersion $version, ?Approval $approval, bool $cites): array
+    private function pathOf(LegalRuleVersion $version, ?Approval $approval, bool $cites, bool $compared): array
     {
         $pack = $version->rule?->pack;
         $place = $pack?->jurisdiction;
@@ -104,10 +110,13 @@ final readonly class PathToForce
         return self::told([
             self::step('written', true, self::KEEPER, $version->recorder, $version->recorded_at),
             ...($version->isProposal() ? [self::step('claimed', false, self::SIGNER)] : []),
-            ...($pack?->isSynthetic() === true ? [] : [self::step('cited', $readable || $cites, self::KEEPER)]),
+            ...($pack?->isSynthetic() === true ? [] : [
+                self::step('cited', $readable || $cites, self::KEEPER),
+                $readable && ! $compared ? self::notAskedThen('compared') : self::step('compared', $compared, self::KEEPER),
+            ]),
             self::step('dated', $version->effective_from !== null, self::KEEPER),
             $cases === [] && $readable
-                ? ['step' => 'tested', 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null]
+                ? self::notAskedThen('tested')
                 : self::step('tested', $cases !== [] && ($tried['failed'] ?? 0) === 0, self::KEEPER),
             self::step(
                 'reviewed',
@@ -209,6 +218,16 @@ final readonly class PathToForce
             'by' => $done ? $by?->name : null,
             'at' => $done ? $at?->toIso8601String() : null,
         ];
+    }
+
+    /**
+     * What is asked of a rule today and was not when this one was put in force. It stays in force.
+     *
+     * @return array<string, mixed>
+     */
+    private static function notAskedThen(string $step): array
+    {
+        return ['step' => $step, 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null];
     }
 
     /**

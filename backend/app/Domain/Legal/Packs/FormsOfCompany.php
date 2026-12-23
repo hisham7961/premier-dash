@@ -8,6 +8,7 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
@@ -72,6 +73,25 @@ final readonly class FormsOfCompany
                 $found['ambiguous'],
             ),
         ];
+    }
+
+    /**
+     * What the rules in force in each of these places call the forms they describe, for asking
+     * whether any of them speaks of a form on record.
+     *
+     * @param  list<int>  $jurisdictionIds
+     * @return array{named: array<int, list<array{code: string, name: string, name_ar: string}>>, settled: bool} by place, and whether no two versions claim the day
+     */
+    public static function namedIn(array $jurisdictionIds, string $on): array
+    {
+        $found = (new RulesInForce)->governingOn($jurisdictionIds, $on, [RuleOutcome::ENTITY_FORM]);
+        $named = [];
+
+        foreach ($found['governing'] as [$rule, $version]) {
+            $named[(int) $version->packVersion?->pack?->jurisdiction_id][] = self::called($rule, $version);
+        }
+
+        return ['named' => $named, 'settled' => $found['ambiguous'] === []];
     }
 
     /**
@@ -151,6 +171,18 @@ final readonly class FormsOfCompany
         };
     }
 
+    /** @return array{code: string, name: string, name_ar: string} */
+    private static function called(?LegalRule $rule, LegalRuleVersion $version): array
+    {
+        $says = (array) ($version->outcome ?? []);
+
+        return [
+            'code' => (string) ($says['form'] ?? ''),
+            'name' => (string) ($says['called'] ?? $rule?->title ?? ''),
+            'name_ar' => (string) ($says['called_ar'] ?? $rule?->title_ar ?? ''),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private static function described(?LegalRule $rule, LegalRuleVersion $version, int $jurisdictionId): array
     {
@@ -162,9 +194,7 @@ final readonly class FormsOfCompany
 
         return [
             'jurisdiction_id' => $jurisdictionId,
-            'code' => (string) ($says['form'] ?? ''),
-            'name' => (string) ($says['called'] ?? $rule?->title ?? ''),
-            'name_ar' => (string) ($says['called_ar'] ?? $rule?->title_ar ?? ''),
+            ...self::called($rule, $version),
             'standing' => ['code' => $standing, ...RuleWords::say('status.'.$standing)],
             'limits' => array_values(array_filter(array_map(
                 static fn (string $field): ?array => $told[$field] ?? null,

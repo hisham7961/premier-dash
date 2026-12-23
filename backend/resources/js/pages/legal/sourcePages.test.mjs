@@ -40,7 +40,7 @@ const sent = (page, method = 'POST') => page.asked.filter((request) => request.m
 
 const list = (answers = {}, options = {}, look = undefined, path = '/legal/sources') => visit(path, {
     '/legal/sources': sourceList(source({ undecided_changes: 1, reader: { id: 1, name: 'Example owner' } }), source({ id: 22, name: 'Example Gazette', name_ar: 'الجريدة التجريبية', kind: 'official_gazette', health: 'overdue', last_checked_at: '2026-11-11T08:00:00+00:00' })),
-    '/legal/changes': { data: [change()], meta: {} }, '/legal/changes/forthcoming': none, '/legal/sources/requests': none,
+    '/legal/changes': { data: [change()], meta: {} }, '/legal/changes/forthcoming': none, '/legal/sources/requests': none, '/legal/sources/uncompared': none,
     '/legal/rules/conflicts': none, '/legal/restatements': none, '/legal/sources/coverage': { data: [placeOnRecord()] },
     ...answers,
 }, options, look);

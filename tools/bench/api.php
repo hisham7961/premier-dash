@@ -4,7 +4,8 @@
 declare(strict_types=1);
 
 /**
- * Measure the API against the targets in §50 of the V2 brief.
+ * Measure the API: the business pages against the targets in §50 of the V2 brief, and the legal
+ * centre against those `legal-cases.php` states beside each case.
  *
  * HOW IT MEASURES
  * ---------------
@@ -33,13 +34,20 @@ declare(strict_types=1);
  * USAGE
  * -----
  *   php tools/bench/api.php --database=premier_bench
+ *   php tools/bench/api.php --database=premier_bench --part=legal
  *   php tools/bench/api.php --database=premier_bench --cold
  *   php tools/bench/api.php --database=premier_bench --runs=50 --filter=report
  *   php tools/bench/api.php --database=premier_bench --filter='cash flow,report: sales by product'
  *   php tools/bench/api.php --database=premier_bench --json=/tmp/warm.json
  *
+ * `--part=business` asks what V2 and V3 asked, `--part=legal` the legal centre, and without it both
+ * are asked, so that a slower business page stands beside the new figures and is not lost in them.
  * `--cold` flushes the whole cache before every single run, so each cold figure is a complete
- * rebuild rather than a first request that happened to find a partly warm cache.
+ * rebuild rather than a first request that happened to find a partly warm cache. It empties the store
+ * it is given: name one that nothing else uses.
+ *
+ * A case that makes a file sends what a person would, is timed to the answer, and is taken back: the
+ * records it wrote are rolled back and the file goes with the folder this script made for it.
  *
  * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
  * `--reverse` runs the kept cases back to front.
@@ -93,8 +101,11 @@ use Illuminate\Support\Facades\RateLimiter;
 
 $options = [
     'database' => 'premier_bench',
-    'runs' => 25,
+    // A few by default, so that a pass over a small database is over in a minute. A published one asks for 15.
+    'runs' => 5,
     'user' => 1,
+    // `business` is what V2 and V3 measured, `legal` what `legal-cases.php` asks, `all` both.
+    'part' => 'all',
     'filter' => '',
     'json' => '',
     'cold' => false,
@@ -136,8 +147,19 @@ foreach (array_slice($argv, 1) as $argument) {
     $options[$name] = is_int($options[$name]) ? (int) $value : $value;
 }
 
+if (! in_array($options['part'], ['all', 'business', 'legal'], true)) {
+    fwrite(STDERR, "--part is business, legal or all.\n");
+    exit(1);
+}
+
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
+
+// A case that makes a file writes it here and nowhere else, and nothing of it is left behind.
+$files = sys_get_temp_dir().'/premier-bench-'.bin2hex(random_bytes(4));
+mkdir($files, 0700);
+config(['filesystems.disks.bench' => ['driver' => 'local', 'root' => $files, 'throw' => true], 'premier.exports.disk' => 'bench']);
+register_shutdown_function(static fn () => Illuminate\Support\Facades\File::deleteDirectory($files));
 
 // Every limiter this script's cases pass through, made unlimited. Named explicitly rather than
 // reached for by reflection, so adding a limiter to a route shows up here as a 429 and not as a
@@ -318,7 +340,8 @@ $cases = [
     'dashboard (all)' => ['GET', '/api/v1/dashboard?'.$range('all'), 500, ['ok' => 6]],
     'sales (year)' => ['GET', '/api/v1/sales?'.$range('year'), 500, ['ok' => 6]],
     'finance (year)' => ['GET', '/api/v1/finance?'.$range('year'), 500, ['ok' => 6]],
-    'inventory' => ['GET', '/api/v1/inventory?'.$range('month'), 500, ['ok' => 3]],
+    // Two of three: this data holds pieces, kilograms and hours, which are not added into one quantity.
+    'inventory' => ['GET', '/api/v1/inventory?'.$range('month'), 500, ['ok' => 2]],
 
     // §50: "Common analytical query: p95 under 1 second."
     'query: revenue by month' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=order_count&grain=month&totals=1', 1000, ['rows' => 12]],
@@ -523,6 +546,19 @@ $cases['scope: every company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&c
 $cases['scope: every company (query)'] = ['GET', '/api/v1/analytics/query?'.$range('year').'&companies=all&metrics[]=revenue&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]];
 $cases['scope: every company (ledger)'] = ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&companies=all&per_page=50', 1500, ['rows' => 50]];
 
+// ── The legal centre ─────────────────────────────────────────────────────────────────────────
+
+$nothingThere = [];
+
+if ($options['part'] === 'legal') {
+    $cases = [];
+}
+
+if ($options['part'] !== 'business') {
+    ['cases' => $legal, 'missing' => $nothingThere] = (require __DIR__.'/legal-cases.php')($period);
+    $cases += $legal;
+}
+
 /*
  * Every case states its scope.
  *
@@ -545,6 +581,12 @@ $scopeAsked = [];
 
 foreach ($cases as $label => $case) {
     $url = $case[1];
+
+    if (isset($case[4])) {
+        $scopeAsked[$label] = $case[4]['companies'];
+
+        continue;
+    }
 
     if (preg_match('/[?&]companies=([^&]*)/', $url, $named) === 1) {
         $scopeAsked[$label] = urldecode($named[1]);
@@ -578,6 +620,8 @@ if ($options['filter'] !== '') {
         fwrite(STDERR, "No case matches --filter={$options['filter']}.\n");
         exit(1);
     }
+
+    $nothingThere = [];
 }
 
 if ($options['reverse']) {
@@ -626,6 +670,13 @@ $rowCount = static function (array $payload): int {
     return 0;
 };
 
+/** How many there are at one named place in a payload: of a list its length, of a number the number. */
+$countAt = static function (array $payload, string $path): int {
+    $found = Illuminate\Support\Arr::get($payload, $path);
+
+    return is_array($found) ? count($found) : (int) $found;
+};
+
 /**
  * Forget whatever company selection the benchmark user has stored.
  *
@@ -654,7 +705,7 @@ $resolvedScope = static function (array $payload): ?array {
     return $ids;
 };
 
-$send = static function (string $method, string $url) use ($app, $kernel, $token): array {
+$send = static function (string $method, string $url, ?array $body = null) use ($app, $kernel, $token): array {
     // What a worker does between requests. Without it the next request inherits this one's
     // resolved company context and reads faster than it ever would behind a web server.
     $app->forgetScopedInstances();
@@ -662,12 +713,22 @@ $send = static function (string $method, string $url) use ($app, $kernel, $token
 
     $request = Request::create($url, $method, server: [
         'HTTP_ACCEPT' => 'application/json',
+        'CONTENT_TYPE' => 'application/json',
         'HTTP_AUTHORIZATION' => 'Bearer '.$token,
-    ]);
+    ], content: $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR));
+
+    // What a request writes is taken back, so that every run of a case finds the same database.
+    if ($body !== null) {
+        DB::beginTransaction();
+    }
 
     $started = hrtime(true);
     $response = $kernel->handle($request);
     $elapsed = (hrtime(true) - $started) / 1e6;
+
+    if ($body !== null) {
+        DB::rollBack(0);
+    }
 
     return [
         'ms' => $elapsed,
@@ -687,8 +748,8 @@ printf(
     $cold ? 'cold (flushed before every run)' : 'warm',
 );
 printf("period: %s … %s\n\n", $period['all'][0], $period['all'][1]);
-printf("%-30s %8s %8s %8s %8s %7s %6s  %s\n", 'case', 'p50', 'p95', 'max', 'target', 'queries', 'rows', '');
-echo str_repeat('─', 100), "\n";
+printf("%-46s %8s %8s %8s %8s %7s %6s  %s\n", 'case', 'p50', 'p95', 'max', 'target', 'queries', 'rows', '');
+echo str_repeat('─', 110), "\n";
 
 $results = [];
 $over = [];
@@ -700,7 +761,10 @@ $failed = [];
 // measured over a scope nobody chose.
 $forgetStoredScope();
 
-foreach ($cases as $label => [$method, $url, $target, $expect]) {
+foreach ($cases as $label => $case) {
+    [$method, $url, $target, $expect] = $case;
+    $body = $case[4] ?? null;
+
     if ($cold) {
         Cache::flush();
     }
@@ -711,7 +775,7 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
     // endpoint — so this clears what a person or an earlier branch left, not what the run made.
     $forgetStoredScope();
 
-    $warm = $send($method, $url);
+    $warm = $send($method, $url, $body);
 
     /*
      * A non-200 is a failure of the run, not a case that is merely empty. A 404 in particular
@@ -720,8 +784,8 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
      * cases spent a cycle in that state because the harness was passing a local primary key
      * where the route takes an identity.
      */
-    if ($warm['status'] !== 200) {
-        printf("%-30s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
+    if (! in_array($warm['status'], [200, 201], true)) {
+        printf("%-46s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
         $failed[$label] = 'HTTP '.$warm['status'];
 
         continue;
@@ -729,19 +793,20 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
 
     $payload = json_decode($warm['body'], true) ?: [];
     $figures = $availableFigures($payload);
-    $rows = $rowCount($payload);
+    $rows = isset($expect['at']) ? $countAt($payload, $expect['at'][0]) : $rowCount($payload);
+    $expect['rows'] = $expect['at'][1] ?? $expect['rows'] ?? null;
     $scope = $resolvedScope($payload);
 
     // The guard. A case that cannot show the product doing real work is not reported as a time.
     if (array_key_exists('ok', $expect) && $figures < $expect['ok']) {
-        printf("%-30s %s\n", $label, "EMPTY — {$figures} figures available, expected at least {$expect['ok']}");
+        printf("%-46s %s\n", $label, "EMPTY — {$figures} figures available, expected at least {$expect['ok']}");
         $empty[$label] = "{$figures}/{$expect['ok']} figures";
 
         continue;
     }
 
-    if (array_key_exists('rows', $expect) && $expect['rows'] > 0 && $rows < $expect['rows']) {
-        printf("%-30s %s\n", $label, "EMPTY — {$rows} rows, expected at least {$expect['rows']}");
+    if ($expect['rows'] > 0 && $rows < $expect['rows']) {
+        printf("%-46s %s\n", $label, "EMPTY — {$rows} rows, expected at least {$expect['rows']}");
         $empty[$label] = "{$rows}/{$expect['rows']} rows";
 
         continue;
@@ -757,11 +822,11 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
 
         DB::flushQueryLog();
         DB::enableQueryLog();
-        $result = $send($method, $url);
+        $result = $send($method, $url, $body);
         DB::disableQueryLog();
 
-        if ($result['status'] !== 200) {
-            printf("%-30s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
+        if ($result['status'] !== $warm['status']) {
+            printf("%-46s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
             $failed[$label] = 'HTTP '.$result['status'].' on run '.($i + 1);
 
             continue 2;
@@ -800,7 +865,7 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
     }
 
     printf(
-        "%-30s %8.1f %8.1f %8.1f %8d %7d %6d  %s\n",
+        "%-46s %8.1f %8.1f %8.1f %8d %7d %6d  %s\n",
         $label,
         $results[$label]['p50'],
         $p95,
@@ -812,7 +877,12 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
     );
 }
 
-echo str_repeat('─', 100), "\n";
+foreach ($nothingThere as $label => $why) {
+    printf("%-46s EMPTY — %s\n", $label, $why);
+    $empty[$label] = $why;
+}
+
+echo str_repeat('─', 110), "\n";
 printf(
     "%d measured, %d over target, %d withheld or empty, %d failed\n",
     count($results),
@@ -834,7 +904,29 @@ foreach ($failed as $label => $why) {
 }
 
 if ($options['json'] !== '') {
+    // Which code gave these figures, and over how much. A figure without them can be compared with nothing.
+    $root = dirname(__DIR__, 2);
+    $git = static fn (string $what): string => trim((string) shell_exec('git -C '.escapeshellarg($root).' '.$what.' 2>/dev/null'));
+    $held = static fn (string $table): int => (int) DB::table($table)->count();
+    $memory = preg_match('/^MemTotal:\s+(\d+)/', (string) @file_get_contents('/proc/meminfo'), $said) === 1 ? intdiv((int) $said[1], 1024) : null;
+
     file_put_contents((string) $options['json'], json_encode([
+        'commit' => $git('rev-parse HEAD'),
+        'changed_since' => $git('status --porcelain -- backend tools') !== '',
+        'measured_on' => date('Y-m-d'),
+        'machine' => [
+            'processors' => (int) trim((string) shell_exec('nproc 2>/dev/null')),
+            'memory_mb' => $memory,
+            'postgresql' => (string) DB::selectOne("select current_setting('server_version') as x")->x,
+            'shared_buffers' => (string) DB::selectOne("select current_setting('shared_buffers') as x")->x,
+            'cache_store' => (string) config('cache.default'),
+        ],
+        'holds' => [
+            'odoo_accounts' => count($connectionIds), 'companies' => count($companyIds), ...array_combine(
+                $tables = ['invoices', 'invoice_items', 'sales_orders', 'accounting_entry_lines', 'legal_entities', 'legal_obligations', 'legal_documents', 'compliance_records', 'compliance_evidence'],
+                array_map($held, $tables),
+            ),
+        ],
         'database' => $options['database'],
         'runs' => $runs,
         'cache' => $cold ? 'cold' : 'warm',

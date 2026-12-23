@@ -324,6 +324,18 @@ final class Unavailable
     public const BOOKS_IN_SEVERAL_ACCOUNTS = 'books_in_several_accounts';
 
     /**
+     * The figure would come out of entries a company brought in for itself, and an entry has no place
+     * for it: what tax was charged on a sale, or which country a customer is in.
+     */
+    public const NOT_SAID_BY_OWN_ENTRIES = 'not_said_by_own_entries';
+
+    /**
+     * Some months of the span have no entry in the company's own books, and nobody said that there was
+     * nothing to book. What they would add is not known, and it is not nought.
+     */
+    public const MONTHS_WITHOUT_ENTRIES = 'months_without_entries';
+
+    /**
      * Why a figure is not there, said once.
      *
      * {@see self::describe()} puts the general sentence before the particular one. In a cell that is
@@ -337,7 +349,7 @@ final class Unavailable
         $saidByItsDetail = in_array($figure->reason, [
             self::DATA_NOT_AVAILABLE, self::NO_RATE_RULE_IN_FORCE, self::RATE_NOT_SETTLED,
             self::RULES_DO_NOT_SETTLE_IT, self::WORKED_OUT_FROM_AN_UNKNOWN, self::NOBODY_RECORDED_IT,
-            self::BOOKS_IN_SEVERAL_ACCOUNTS,
+            self::BOOKS_IN_SEVERAL_ACCOUNTS, self::NOT_SAID_BY_OWN_ENTRIES, self::MONTHS_WITHOUT_ENTRIES,
         ], true);
 
         return $saidByItsDetail && $figure->detail !== null && $figure->detailAr !== null
@@ -533,6 +545,14 @@ final class Unavailable
             self::BOOKS_IN_SEVERAL_ACCOUNTS => [
                 'en' => 'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
                 'ar' => 'هذه الدفاتر في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
+            ],
+            self::NOT_SAID_BY_OWN_ENTRIES => [
+                'en' => 'These figures would come out of the entries of the company\'s own books, and an entry does not say this.',
+                'ar' => 'كان هذا الرقم سيُستخرج من قيود دفاتر الشركة نفسها، والقيد لا يذكر هذا.',
+            ],
+            self::MONTHS_WITHOUT_ENTRIES => [
+                'en' => 'The entries of the company\'s own books say nothing of some of these months, so what the whole comes to is not known.',
+                'ar' => 'لا تذكر قيود دفاتر الشركة نفسها شيئاً عن بعض هذه الأشهر، فلا يُعرف كم يبلغ المجموع.',
             ],
             default => [
                 'en' => 'This figure is not available.',

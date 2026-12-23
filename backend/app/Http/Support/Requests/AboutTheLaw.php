@@ -73,6 +73,7 @@ final class AboutTheLaw implements SaysWhatIsAsked
         $untried = $asked['rules_without_cases'] ?? null;
 
         $said->words('pack', self::titled($pack), Said::pageOf($pack))
+            ->words('made_for', $pack?->isSynthetic() === true ? Said::word('made_for', 'trying') : null)
             ->words('place', self::named($pack?->jurisdiction))
             ->typed('version', $asked['version_label'] ?? null)
             ->days('in_force', $asked['effective_from'] ?? null, $asked['effective_to'] ?? null)
@@ -142,10 +143,11 @@ final class AboutTheLaw implements SaysWhatIsAsked
         $title = (string) ($asked['title'] ?? $asked['code'] ?? '');
 
         $said->words($label, ['en' => $title, 'ar' => (string) ($asked['title_ar'] ?? $title)])
+            ->words('made_for', ($asked['test_only'] ?? false) === true ? Said::word('made_for', 'trying') : null)
             ->words('authority', self::named(LegalAuthority::query()->find($asked['authority_id'] ?? null)))
             ->typed('reference', $asked['code'] ?? null)
             ->typed('version', $asked['version'] ?? null)
-            ->day('published_on', $asked['published_at'] ?? null)
+            ->typed('published_at', $asked['published_at'] ?? null)
             ->days('in_force', $asked['effective_from'] ?? null, $asked['effective_to'] ?? null);
     }
 

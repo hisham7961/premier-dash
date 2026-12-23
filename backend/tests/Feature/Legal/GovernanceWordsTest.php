@@ -12,6 +12,8 @@ use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\Governance\Meeting;
 use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\IdentityRegister;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Http\Support\Refusal;
 use App\Models\LegalBankOpening;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalLifecycleCase;
@@ -60,8 +62,11 @@ final class GovernanceWordsTest extends TestCase
 
         // Who may be given a step is answered as a word on its own.
         preg_match_all("/= '(the_person_[a-z_]+)'/", (string) file_get_contents(app_path('Domain/Legal/Work/WorkHolder.php')), $people);
-        // A step belongs to a company and to none of the ERP's.
-        $codes = array_diff(array_unique([...$codes, ...$people[1], 'blocked_states_no_reason', 'nobody_has_approved_it', 'the_proof_has_no_paper']), ['the_person_does_not_reach_this_company']);
+        // A step belongs to a company and to none of the ERP's, and it is no change in an official text.
+        $codes = array_diff(
+            array_unique([...$codes, ...$people[1], 'blocked_states_no_reason', 'nobody_has_approved_it', 'the_proof_has_no_paper']),
+            [WorkHolder::NOT_THIS_COMPANY, WorkHolder::MAY_NOT_DECIDE],
+        );
 
         $this->assertGreaterThan(35, count($codes));
 
@@ -107,9 +112,13 @@ final class GovernanceWordsTest extends TestCase
 
         $this->assertGreaterThan(55, count($codes));
 
-        foreach (['en', 'ar'] as $locale) {
-            $words = trans('legal_governance.problems', [], $locale);
-            $this->assertSame([], array_values(array_diff($codes, array_keys($words))), 'no words in '.$locale);
+        // Asked of whoever words them for the reader: the gate's own refusals have their words with the gate.
+        $said = Refusal::sentences(array_values($codes), 'legal_governance');
+        $this->assertSame([], array_values(array_diff($codes, array_column($said, 'code'))), 'no words');
+
+        foreach ($said as $one) {
+            $this->assertMatchesRegularExpression('/^[A-Z][^_]+[.!]$/u', $one['en'], $one['code']);
+            $this->assertMatchesRegularExpression('/\p{Arabic}/u', $one['ar'], $one['code']);
         }
     }
 

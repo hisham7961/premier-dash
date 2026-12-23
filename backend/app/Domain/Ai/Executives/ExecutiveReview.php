@@ -251,10 +251,11 @@ final class ExecutiveReview implements ReviewsTogether
             'company_ids' => $companies,
             'connection_ids' => Company::query()->whereKey($companies)->distinct()->pluck('odoo_connection_id')->map(static fn ($id): int => (int) $id)->values()->all(),
             // What it was read under. A reader without one of these is not shown the step at all, since
-            // nobody can say which of its words rest on which of them.
+            // nobody can say which of its words rest on which of them. One that opened nothing is not
+            // among them: half of what an amount of tax takes would close the step to whoever asked.
             'permissions' => array_values(array_unique([
                 Permissions::LEGAL_VIEW, ...$step->needs(),
-                ...array_filter($step->opens(), static fn (string $permission): bool => $by->hasPermission($permission)),
+                ...array_filter($step->opens(), $by->mayReadFiguresOf(...)),
             ])),
             'finished_at' => now(),
         ])->save();

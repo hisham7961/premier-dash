@@ -126,7 +126,8 @@ return [
         'copies' => 'النسخ',
         'form' => 'النموذج',
         'taxonomy' => 'تصنيف التقارير',
-        'published_on' => 'تاريخ النشر',
+        'published_at' => 'مكان النشر',
+        'made_for' => 'الغرض منه',
         'filing' => 'الإقرار',
         'format' => 'الملف',
         'sent_through' => 'يُرسل عبر',
@@ -167,7 +168,9 @@ return [
         'authority_id' => 'الجهة',
         'effective_from' => 'يسري من',
         'effective_to' => 'يسري حتى',
+        'filing_frequency' => 'كم مرة يُقدَّم الإقرار',
         'filing_period_days' => 'عدد أيام فترة الإقرار',
+        'filing_periods_from' => 'يوم تبدأ فيه إحدى فتراته',
         'group_registration' => 'مسجَّلة ضمن مجموعة ضريبية',
         'notes' => 'ملاحظات',
         'correction' => 'طبيعة التغيير',
@@ -263,6 +266,9 @@ return [
     ],
 
     'word' => [
+        'made_for' => [
+            'trying' => 'مخترع لتجربة البرنامج، ولا يُعدّ قانوناً ولا صادراً عن جهة.',
+        ],
         'registration_state' => [
             'registered' => 'مسجَّلة',
             'not_registered' => 'غير مسجَّلة',

@@ -80,6 +80,10 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
         <router-link v-if="opens(duty.came_from.link)" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
         <template v-else>{{ isolateFigures(said(duty.came_from, locale)) }}</template>
       </p>
+      <p v-if="duty.period_given" class="answer__quiet">
+        {{ said(duty.period_given, locale) }}
+        <router-link v-if="opens(duty.period_given.link)" class="answer__source" :to="duty.period_given.link">{{ t('legal.duty.openEntity') }}</router-link>
+      </p>
     </div>
     <ul class="rules">
       <li v-for="line in duty.contributions" :key="line.id" class="rule">

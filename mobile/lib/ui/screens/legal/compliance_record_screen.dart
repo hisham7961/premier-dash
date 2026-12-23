@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
+import '../../../models/papers.dart' show placeOf;
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -18,7 +19,9 @@ import 'compliance_area_screen.dart';
 import 'compliance_evidence.dart';
 import 'compliance_lists.dart';
 import 'compliance_notices.dart';
+import 'compliance_paper.dart';
 import 'compliance_pieces.dart';
+import 'paper_pieces.dart' show QuoteText;
 
 class ComplianceEntryScreen extends StatelessWidget {
   const ComplianceEntryScreen({super.key, required this.desk, required this.id, this.area});
@@ -55,6 +58,12 @@ class ComplianceEntryScreen extends StatelessWidget {
           if (mapOrNull(record['decided']) case final decided?) _Decision(desk, decided),
           if (mapOrNull(meta['notices']) case final words?) NoticesCard(desk, record, words),
           _Says(desk, record, kind),
+          if (record['from_its_paper'] != null)
+            ReadInItsPaper(
+              desk,
+              record,
+              replace: (context, taken) => _newVersion(context, desk, record, taken),
+            ),
           for (final child in rowsOf(record['registers_under'])) _Under(desk, record, child),
           if (requirements.isNotEmpty)
             RequirementsCard(desk, requirements, words: mapOf(meta['words']), open: true),
@@ -70,6 +79,42 @@ class ComplianceEntryScreen extends StatelessWidget {
     );
   }
 }
+
+/// Records the next version, begun with what this one says and with [taken] over it, and opens it.
+Future<void> _newVersion(
+  BuildContext context,
+  ComplianceDesk desk,
+  Json record, [
+  Json taken = const {},
+]) async {
+  final strings = Strings.of(context);
+  final made = await desk.ask(
+    context,
+    title: strings('legal.compliance.entry.newVersion'),
+    note: strings('legal.compliance.entry.newVersionNote'),
+    questions: entryQuestions(strings, mapOf(record['definition'])),
+    held: [...entryHeld(record), ...starting(taken)],
+    save: (sent) => desk.repository.addVersion(idOf(record['id']), entryPayload(sent)),
+  );
+  if (made == null || !context.mounted) return;
+
+  await openEntry(
+    context,
+    desk,
+    mapOf(made['data'])['id'],
+    area: said(strings, record, 'module_label'),
+  );
+}
+
+/// The words of the document an entry was read from and where they stand, or that they are kept from
+/// this reader. Null where nobody recorded any.
+Widget? _passage(Strings strings, Json record) => switch (record) {
+  {'citation': final String words} => QuoteText(words, place: placeOf(strings, record)),
+  _ => switch (placeOf(strings, record)) {
+    final place? => ProseText(place),
+    null => null,
+  },
+};
 
 /// Where the entry stands, what is wrong with it, and what may be done.
 class _Stands extends StatelessWidget {
@@ -169,23 +214,10 @@ class _Stands extends StatelessWidget {
             ),
           ),
         if (may['supersede'] == true)
-          PageAct.asking(strings('legal.compliance.entry.newVersion'), (context) async {
-            final made = await desk.ask(
-              context,
-              title: strings('legal.compliance.entry.newVersion'),
-              note: strings('legal.compliance.entry.newVersionNote'),
-              questions: entryQuestions(strings, kind),
-              held: entryHeld(record),
-              save: (sent) => desk.repository.addVersion(_id, entryPayload(sent)),
-            );
-            if (made == null || !context.mounted) return;
-            await openEntry(
-              context,
-              desk,
-              mapOf(made['data'])['id'],
-              area: said(strings, record, 'module_label'),
-            );
-          }),
+          PageAct.asking(
+            strings('legal.compliance.entry.newVersion'),
+            (context) => _newVersion(context, desk, record),
+          ),
         reviewAct(desk, strings, 'compliance-records/$_id'),
         for (final status in listOf(may['move_to']))
           PageAct(
@@ -328,7 +360,10 @@ class _Says extends StatelessWidget {
                   ? strings('legal.compliance.nobody')
                   : isolated('${mapOf(record['owner'])['name']}'),
             ),
-            ('form.citation', record['citation'] == null ? '' : isolated('${record['citation']}')),
+            (
+              'form.citation',
+              record['citation_withheld'] == true ? strings('legal.compliance.withheld') : '',
+            ),
             (
               'entry.confirmedBy',
               record['confirmed_at'] == null
@@ -348,6 +383,15 @@ class _Says extends StatelessWidget {
             ('entry.recordedBy', byOn(record['recorded_by'], record['recorded_at'])),
           ])
             if (words.isNotEmpty) FactRow(strings('legal.compliance.$label'), value: words),
+          if (_passage(strings, record) case final passage?) ...[
+            const SizedBox(height: 8),
+            if (record['citation_withheld'] != true)
+              Text(
+                strings('legal.compliance.form.citation'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            passage,
+          ],
         ],
       ),
     );
@@ -428,6 +472,16 @@ class _Under extends StatelessWidget {
   /// The register they are kept in.
   final Json child;
 
+  /// What the document says of a duty, once: where the entry repeats its passage word for word, the
+  /// passage says it.
+  static String? _wording(Json one) =>
+      rowsOf(one['fields'])
+          .where((line) => line['key'] == 'wording' && line['withheld'] != true)
+          .map((line) => '${line['value'] ?? ''}')
+          .where((words) => words.isNotEmpty && words != one['citation'])
+          .map(isolated)
+          .firstOrNull;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -448,8 +502,8 @@ class _Under extends StatelessWidget {
               title: entryName(strings, child, one),
               quiet: one['standing'] == 'ended',
               chips: [StateChip(said(strings, one, 'standing_label'), signalOf(one['standing']))],
-              lines: wrongWith(strings, child, one),
-              children: [if (EntryDates.any(one)) EntryDates(one, child)],
+              lines: [_wording(one), ...wrongWith(strings, child, one)],
+              children: [?_passage(strings, one), if (EntryDates.any(one)) EntryDates(one, child)],
               onTap: () =>
                   openEntry(context, desk, one['id'], area: said(strings, record, 'module_label')),
             ),

@@ -9,8 +9,8 @@ use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\FilingCycles;
 use App\Domain\Legal\Obligations\ObligationEngine;
-use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -122,6 +122,7 @@ final readonly class PackImpact
         CarbonImmutable $today,
         DraftEvidence $draft,
     ): array {
+        $cycles = new FilingCycles($entity);
         $moved = [];
 
         foreach ($was->keys()->merge($now->keys())->unique() as $rule) {
@@ -133,15 +134,15 @@ final readonly class PackImpact
                 continue;
             }
 
-            $old = $before === null ? null : self::answer($before, self::record($entity, $today));
+            $old = $before === null ? null : self::answer($before, self::record($entity, $today, $before));
             [$new, $kept] = $after === null ? [null, []] : self::underTheDraft($after, $before, $entity, $today, $draft);
             [$dueWas, $dueNow] = [null, null];
 
             if ($new?->isYes() === true && $old?->isYes() === true) {
                 [$datedWas, $datedNow] = [self::datedBy($before, $was), self::datedBy($after, $now)];
                 $kept = $datedNow === null ? [] : self::underTheDraft($datedNow, $datedWas, $entity, $today, $draft)[1];
-                $dueWas = $this->due($before, $datedWas, $entity, $version, $today);
-                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $today) : null;
+                $dueWas = $this->due($before, $datedWas, $entity, $version, $cycles, $today);
+                $dueNow = $kept === [] ? $this->due($after, $datedNow, $entity, $version, $cycles, $today) : null;
             }
 
             $move = $kept === [] ? self::move($old, $new, $before, $after, $dueWas !== $dueNow) : self::WITHHELD;
@@ -177,12 +178,12 @@ final readonly class PackImpact
     private static function underTheDraft(LegalRuleVersion $version, ?LegalRuleVersion $inForce, LegalEntity $entity, CarbonImmutable $today, DraftEvidence $draft): array
     {
         if ($inForce?->asking() === $version->asking()) {
-            return [self::answer($version, self::record($entity, $today)), []];
+            return [self::answer($version, self::record($entity, $today, $version)), []];
         }
 
         $kept = [];
-        $verdict = self::answer($version, static function (array $declared) use ($draft, $entity, $today, &$kept): array {
-            [$told, $kept] = $draft->for($entity, $declared, $today);
+        $verdict = self::answer($version, static function (array $declared) use ($draft, $entity, $today, $version, &$kept): array {
+            [$told, $kept] = $draft->for($entity, $declared, $today, $version);
 
             return $told;
         });
@@ -191,9 +192,9 @@ final readonly class PackImpact
     }
 
     /** @return Closure(array<string, mixed>): array<string, mixed> everything on record that a rule asks */
-    private static function record(LegalEntity $entity, CarbonImmutable $today): Closure
+    private static function record(LegalEntity $entity, CarbonImmutable $today, LegalRuleVersion $asking): Closure
     {
-        return static fn (array $declared): array => FactEvidence::gather($entity, $declared, $today)[0];
+        return static fn (array $declared): array => FactEvidence::gather($entity, $declared, $today, place: $asking)[0];
     }
 
     /** @param  Closure(array<string, mixed>): array<string, mixed>  $told  what it is told of what it asks */
@@ -249,13 +250,18 @@ final readonly class PackImpact
     }
 
     /** The last day of the return for the period today falls in. */
-    private function due(LegalRuleVersion $filing, ?LegalRuleVersion $dating, LegalEntity $entity, CountryPackVersion $version, CarbonImmutable $today): ?string
-    {
-        $often = $filing->outcome['frequency'] ?? null;
-        $period = $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT && is_string($often)
-            ? ObligationPeriod::containing($often, $today, $entity)
-            : null;
+    private function due(
+        LegalRuleVersion $filing,
+        ?LegalRuleVersion $dating,
+        LegalEntity $entity,
+        CountryPackVersion $version,
+        FilingCycles $cycles,
+        CarbonImmutable $today,
+    ): ?string {
         $place = $version->pack?->jurisdiction;
+        $period = $place !== null && $filing->rule?->kind === RuleOutcome::FILING_REQUIREMENT
+            ? $cycles->periodOf($filing->rule, (array) $filing->outcome, (int) $place->id, $today)[0]
+            : null;
 
         if ($dating === null || $period === null || $place === null) {
             return null;

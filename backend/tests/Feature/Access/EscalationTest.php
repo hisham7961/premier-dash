@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Access;
 
+use App\Domain\Access\EffectivePermissions;
 use App\Domain\Access\Permissions;
 use App\Models\Permission;
 use App\Models\Role;
@@ -149,6 +150,64 @@ final class EscalationTest extends TestCase
             ->patchJson("/api/v1/admin/users/{$colleague->id}", ['role_id' => $big->id])
             ->assertStatus(422)
             ->assertJson(['error' => 'role_beyond_your_own']);
+    }
+
+    /** @param  list<string>  $permissions */
+    private function colleagueInARoleWith(array $permissions): User
+    {
+        $role = Role::query()->create(['key' => 'books', 'name' => 'Books', 'name_ar' => 'الدفاتر', 'is_system' => false, 'sort_order' => 940]);
+        $role->permissions()->sync(Permission::query()->whereIn('key', $permissions)->pluck('id')->all());
+        $colleague = $this->userWith([], [$this->companyId]);
+        $colleague->forceFill(['role_id' => $role->id])->save();
+
+        return $colleague->fresh();
+    }
+
+    /** A person and a role are saved whole. What somebody else gave them is not given again by saving the rest. */
+    #[Test]
+    public function what_somebody_else_gave_stays_where_it_is_while_the_rest_is_changed(): void
+    {
+        $admin = $this->withSecondFactor($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS, Permissions::ADMIN_MANAGE_ROLES, Permissions::SALES_VIEW], [$this->companyId]));
+        $colleague = $this->colleagueInARoleWith([Permissions::FINANCE_VIEW, Permissions::SALES_VIEW]);
+        EffectivePermissions::write($colleague, [Permissions::FINANCE_VIEW_PROFIT => true]);
+
+        $this->actingAs($admin)
+            ->patchJson("/api/v1/admin/users/{$colleague->id}", [
+                'name' => 'A new name',
+                'role_id' => $colleague->role_id,
+                'permission_overrides' => [['key' => Permissions::FINANCE_VIEW_PROFIT, 'granted' => true], ['key' => Permissions::SALES_VIEW, 'granted' => false]],
+            ])
+            ->assertOk();
+
+        $now = $colleague->fresh();
+        self::assertSame(['A new name', true, false], [$now->name, $now->hasPermission(Permissions::FINANCE_VIEW_PROFIT), $now->hasPermission(Permissions::SALES_VIEW)]);
+
+        $this->actingAs($admin->fresh())
+            ->patchJson("/api/v1/admin/roles/{$colleague->role_id}", ['name' => 'Ledgers', 'permissions' => [Permissions::FINANCE_VIEW]])
+            ->assertOk();
+        self::assertSame(['Ledgers', [Permissions::FINANCE_VIEW]], [$now->role->fresh()->name, $now->role->permissions()->pluck('key')->all()]);
+
+        // What the role gives them today would outlast the role, given to them by name.
+        $this->actingAs($admin->fresh())
+            ->patchJson("/api/v1/admin/users/{$colleague->id}", ['permission_overrides' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT]])
+            ->assertStatus(422)
+            ->assertJson(['error' => 'permission_not_held', 'permission' => Permissions::FINANCE_VIEW]);
+    }
+
+    /** The owner said no to one person whose role says yes. Leaving the no out of the list would be a yes. */
+    #[Test]
+    public function nobody_gives_back_what_they_do_not_hold_by_leaving_a_refusal_out(): void
+    {
+        $admin = $this->withSecondFactor($this->userWith([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_USERS], [$this->companyId]));
+        $colleague = $this->colleagueInARoleWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT]);
+        EffectivePermissions::write($colleague, [Permissions::FINANCE_VIEW_PROFIT => false]);
+
+        $this->actingAs($admin)
+            ->patchJson("/api/v1/admin/users/{$colleague->id}", ['permission_overrides' => []])
+            ->assertStatus(422)
+            ->assertJson(['error' => 'permission_not_held', 'permission' => Permissions::FINANCE_VIEW_PROFIT]);
+
+        self::assertFalse($colleague->fresh()->hasPermission(Permissions::FINANCE_VIEW_PROFIT));
     }
 
     #[Test]

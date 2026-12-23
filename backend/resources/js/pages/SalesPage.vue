@@ -44,7 +44,7 @@ const CalendarHeatmap = defineAsyncComponent(() => import('../components/Calenda
  */
 const GROUPINGS = [
     'customer', 'product', 'brand', 'category', 'salesperson',
-    'sales_team', 'country', 'city', 'company', 'warehouse', 'currency',
+    'sales_team', 'country', 'customer_state', 'city', 'customer_kind', 'company', 'warehouse', 'currency',
 ];
 
 const RANKABLE = [

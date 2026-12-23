@@ -718,6 +718,10 @@ export const compliance = {
     addVersion: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/versions`, payload),
     moveRecord: (entity, record, status) => api.patch(`${entityAt(entity)}/compliance-records/${record}/status`, { status }),
     confirmRecord: (entity, record) => api.post(`${entityAt(entity)}/compliance-records/${record}/confirmation`, {}),
+    /** One thing read in its document: `{ about, reading, outcome: 'taken' | 'left', …what a clause's entry says }`. */
+    compareWithPaper: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/readings`, payload),
+    /** What an entry of the register of contracts would begin with, from the paper of one. */
+    contractFrom: (entity, document) => api.get(`${entityAt(entity)}/documents/${document}/contract-entry`),
     askForDecision: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/decision-request`, payload),
     draftNotice: (entity, record, payload) => api.post(`${entityAt(entity)}/compliance-records/${record}/notices`, payload),
 
@@ -1111,6 +1115,8 @@ export const legalSources = {
     askedFor: (params, signal) => api.get('/legal/sources/requests', { params, signal }),
     /** How far each place is supported, and who signed for it. */
     places: (params, signal) => api.get('/legal/sources/coverage', { params, signal }),
+    /** Texts behind rules in force that nobody has compared with the original, each with those rules. */
+    uncompared: (params, signal) => api.get('/legal/sources/uncompared', { params, signal }),
     add: (body) => api.post('/legal/sources', body),
     correct: (source, body) => api.patch(`/legal/sources/${source}`, body),
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
@@ -1127,6 +1133,8 @@ export const legalSources = {
     recordText: (source, body) => api.post(`/legal/sources/${source}/versions`, body),
     /** `act` is accept, reject or withdraw. */
     decideText: (source, version, act, body) => api.post(`/legal/sources/${source}/versions/${version}/${act}`, body),
+    /** How a text came out beside the original. */
+    compare: (source, version, body) => api.post(`/legal/sources/${source}/versions/${version}/comparisons`, body),
     askToSign: (place, body) => api.post(`/legal/sources/coverage/${place}/certification`, body),
     sign: (place, body) => api.post(`/legal/sources/coverage/${place}/certify`, body),
 };

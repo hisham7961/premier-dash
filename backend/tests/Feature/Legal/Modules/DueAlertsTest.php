@@ -96,9 +96,9 @@ final class DueAlertsTest extends TestCase
             $this->morning($day);
         }
 
-        // 15 days off, then at 14, 7, 3, 1 and nought. After that once a week for four weeks.
+        // 15 days off, then at 14, 7, 3, 1 and nought. After that once a week for four weeks, and every thirty days from then on.
         self::assertSame([
-            '15 days left', '14 days left', '7 days left', '3 days left', 'tomorrow', 'today', '1 day late', '8 days late', '15 days late', '22 days late',
+            '15 days left', '14 days left', '7 days left', '3 days left', 'tomorrow', 'today', '1 day late', '8 days late', '15 days late', '22 days late', '29 days late',
         ], array_map(static fn (string $title): string => explode(': ', $title)[1], $this->heard()));
     }
 
@@ -147,17 +147,74 @@ final class DueAlertsTest extends TestCase
         self::assertSame(0, Notification::query()->whereIn('user_id', [$elsewhere->id, $sales->id])->count());
     }
 
+    /** A notice about a register shows “Take it on” like every other deadline, so its silence is heard like every other's. */
     #[Test]
-    public function a_renewed_permit_and_a_link_nobody_verified_raise_nothing(): void
+    public function a_date_nobody_answers_climbs_to_those_who_can_act_and_one_that_was_settled_does_not(): void
+    {
+        $open = $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-29']);
+        $renewed = $this->record('permit', 'Fixture second', ['permit_type' => 'signage', 'ends_on' => '2026-06-29']);
+        $this->record('permit', 'Fixture third', ['permit_type' => 'signage', 'ends_on' => '2026-08-01']);
+        $this->morning();
+        $this->patchJson($this->url("compliance-records/{$renewed}"), ['fields' => ['ends_on' => '2027-06-20']])->assertOk();
+
+        $this->travel(49)->hours();
+        $this->artisan('notifications:escalate')->assertSuccessful();
+
+        // Not the officer, who may read it and do nothing about it. And nobody has failed to act on August yet.
+        $second = Notification::query()->where('level', 2)->sole();
+        self::assertSame([$this->manager()->id, $open], [(int) $second->user_id, (int) $second->data['subject_id']]);
+    }
+
+    #[Test]
+    public function whoever_takes_a_register_date_on_has_answered_its_reminders_and_not_the_day_passing(): void
+    {
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-29']);
+        $this->morning();
+        $mine = Notification::query()->where('user_id', $this->manager()->id)->sole();
+        $this->actingAs($this->manager())->postJson("/api/v1/notifications/{$mine->id}/acknowledge")->assertOk();
+
+        $this->morning(7);
+        $this->morning(9);
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertSame(0, Notification::query()->where('level', 2)->count());
+
+        $this->morning(15);
+        $this->morning(17);
+        $this->artisan('notifications:escalate')->assertSuccessful();
+        self::assertSame(1, Notification::query()->where('level', 2)->count());
+
+        // Taken on once more. A week later it is asked about again, and only of whoever has it.
+        $this->postJson("/api/v1/notifications/{$mine->newQuery()->where('user_id', $this->manager()->id)->where('level', 1)->latest('id')->value('id')}/acknowledge")->assertOk();
+        $this->morning(22);
+        $again = Notification::query()->where('data->asked_again', true)->sole();
+        self::assertSame([$this->manager()->id, true, null], [(int) $again->user_id, $again->data['asked_first'], $again->acknowledged_at]);
+    }
+
+    #[Test]
+    public function a_renewed_permit_raises_nothing(): void
     {
         $id = $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'ends_on' => '2026-06-20']);
         $this->patchJson($this->url("compliance-records/{$id}"), ['fields' => ['ends_on' => '2027-06-20']])->assertOk();
         $this->morning();
-        self::assertSame([], $this->heard());
+        self::assertSame(0, Notification::query()->count());
+    }
 
+    /**
+     * A business need not be on Odoo to have a permit that runs out. A link nobody confirmed still gives
+     * nobody anything, so whoever reached the entity through that company alone is not told.
+     */
+    #[Test]
+    public function the_dates_of_an_entity_without_a_confirmed_company_reach_whoever_was_let_into_it(): void
+    {
         $this->record('permit', 'Fixture other', ['permit_type' => 'signage', 'ends_on' => '2026-06-20']);
         LegalEntityCompany::query()->withoutLegalEntityScope()->update(['link_state' => LegalEntityCompany::PROPOSED]);
         $this->morning();
-        self::assertSame(0, Notification::query()->count());
+
+        self::assertSame([], $this->heard());
+        $told = Notification::query()->sole();
+        self::assertSame(
+            [$this->manager()->id, (int) $this->entity()->id, null],
+            [(int) $told->user_id, (int) $told->legal_entity_id, $told->company_id],
+        );
     }
 }

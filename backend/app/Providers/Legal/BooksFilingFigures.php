@@ -10,11 +10,13 @@ use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\PositionAbroad;
 use App\Domain\Legal\Tax\ProfitTaxPlaces;
+use App\Domain\Legal\Tax\RegisteredPlace;
+use App\Domain\Legal\Tax\RegisteredPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxDisclosure;
-use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Money\Money;
@@ -88,7 +90,7 @@ final class BooksFilingFigures implements FilingFigures
     public function __construct(
         private readonly RuleWorkings $workings,
         private readonly FinancialStatements $statements,
-        private readonly TaxPosition $position,
+        private readonly PositionAbroad $position,
     ) {}
 
     public function catalogue(): array
@@ -115,7 +117,7 @@ final class BooksFilingFigures implements FilingFigures
 
         foreach (self::byKind($names) as $kind => $asked) {
             [$found, $behind] = match (true) {
-                $kind === self::POSITION => $this->positions($asked, $book, $from, $to),
+                $kind === self::POSITION => $this->positions($asked, $book, $from, $to, $place),
                 in_array($kind, RuleWorkings::KINDS, true) => $this->worked($kind, $asked, $book, $from, $to, $place),
                 default => $this->stated($kind, $asked, $book, $from, $to),
             };
@@ -174,12 +176,20 @@ final class BooksFilingFigures implements FilingFigures
      */
     private function worked(string $kind, array $asked, Company $book, string $from, string $to, ?Jurisdiction $place): array
     {
-        $working = $this->workings->of($kind, $book, $from, $to);
+        $abroad = $place === null ? null : self::registeredIn($place, $kind, $book, $from, $to);
+
+        // Another country's form is given that country's own working, or why there is none, and never
+        // a figure of the country the entity is in.
+        if ($abroad instanceof Metric) {
+            return [array_fill_keys(array_map(static fn (string $name): string => $kind.'.'.$name, $asked), $abroad), []];
+        }
+
+        $working = $abroad === null ? $this->workings->of($kind, $book, $from, $to) : $this->workings->in($abroad, $kind, $book, $from, $to);
         $figures = [];
 
         foreach ($asked as $name) {
             $figures[$kind.'.'.$name] = match (true) {
-                $place !== null => $this->inPlace($kind, $name, $working, $place, $book, $to),
+                $place !== null && $abroad === null => $this->inPlace($kind, $name, $working, $place, $book, $to),
                 $kind === VatReturn::KIND && $name === 'sales' => $working->base(VatReturn::OUTPUT_TAX),
                 default => $working->figure($name),
             };
@@ -189,11 +199,24 @@ final class BooksFilingFigures implements FilingFigures
     }
 
     /**
-     * The figure of the place whose form it is.
+     * The registration a form of this place is about where that is another country, why there is none, or
+     * null where the entity's own working answers: at home, and for a tax on profit, whose places
+     * {@see ProfitTaxPlaces} settles.
+     */
+    private static function registeredIn(Jurisdiction $place, string $kind, Company $book, string $from, string $to): RegisteredPlace|Metric|null
+    {
+        $entity = $kind === CorporateTaxComputation::KIND ? null : EntityBooks::entityOf($book);
+        $home = $entity instanceof LegalEntity ? RegisteredPlaces::homeOf($entity) : '';
+
+        return $home === '' || strtoupper((string) $place->country_code) === $home
+            ? null
+            : RegisteredPlaces::holding(RuleWorkings::placesAbroad($kind, $entity, $from, $to), $place) ?? RegisteredPlaces::whyNone($place);
+    }
+
+    /**
+     * The figure of the place whose form it is, of the places the entity's own working speaks for.
      *
-     * A state's form states that state's tax and never what its neighbours charge beside it. A tax
-     * on value added, and what is withheld from suppliers, are worked out for the entity's own
-     * country, so another country's form is told that rather than given a figure of this one's.
+     * A state's form states that state's tax and never what its neighbours charge beside it.
      */
     private function inPlace(string $kind, string $name, TaxComputation $working, Jurisdiction $place, Company $book, string $to): Metric
     {
@@ -215,10 +238,6 @@ final class BooksFilingFigures implements FilingFigures
             return $key === null ? self::notWorkedOutThere($place) : $working->figure($key);
         }
 
-        if ($place->country_code !== $home->country_code) {
-            return self::notWorkedOutThere($place);
-        }
-
         return $name === 'sales' ? $working->base(VatReturn::OUTPUT_TAX) : $working->figure($name);
     }
 
@@ -236,7 +255,7 @@ final class BooksFilingFigures implements FilingFigures
      * @param  list<string>  $asked
      * @return array{0: array<string, Metric>, 1: list<int>}
      */
-    private function positions(array $asked, Company $book, string $from, string $to): array
+    private function positions(array $asked, Company $book, string $from, string $to, ?Jurisdiction $place): array
     {
         $entity = EntityBooks::entityOf($book);
         $lines = FilingDraft::lines();
@@ -250,7 +269,7 @@ final class BooksFilingFigures implements FilingFigures
             return [$figures, []];
         }
 
-        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book);
+        $position = $this->position->statedTo($place, $entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book);
 
         foreach ($asked as $name) {
             $figures[self::POSITION.'.'.$name] = $position['figures'][$lines[$name]['figure']];

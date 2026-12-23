@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart' show UserAdminRepository;
 import '../../../l10n/strings.dart';
-import '../../../models/closing.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -203,9 +202,7 @@ class _People extends StatelessWidget {
           final where = _companiesFor(answers);
 
           return [
-            FormAsk.choice('person', said('person'), [
-              for (final one in offers) personChoice(one),
-            ], required: true),
+            FormAsk.choice('person', said('person'), peopleChoices(offers), required: true),
             FormAsk.choice('permission', said('part'), [
               for (final part in _partsFor(answers))
                 (

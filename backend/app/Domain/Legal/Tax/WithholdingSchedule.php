@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
@@ -69,12 +70,15 @@ final readonly class WithholdingSchedule
         private string $home,
     ) {}
 
-    /** @param  list<int>  $companies */
-    public static function of(RulesInForce $rules, LegalEntity $entity, array $companies, string $from, string $to, ?string $currency): self
+    /**
+     * @param  list<int>  $companies
+     * @param  ?DocumentsThere  $there  for a place abroad: its documents and no other
+     */
+    public static function of(RulesInForce $rules, LegalEntity $entity, array $companies, string $from, string $to, ?string $currency, ?DocumentsThere $there = null): self
     {
         $asked = WithholdingRates::over($rules, $entity, $from, $to);
         $home = strtoupper(trim((string) $entity->country_code));
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from) ?? ($home !== '' ? null : Metric::unavailable(
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from, of: $entity, unsaid: OwnBooks::DEALINGS) ?? ($home !== '' ? null : Metric::unavailable(
             Unavailable::DATA_NOT_AVAILABLE,
             'This legal entity records no country, so there is nothing to measure a supplier against.',
             [],
@@ -87,14 +91,14 @@ final readonly class WithholdingSchedule
 
         $readsHome = $asked->readTheCountry();
         $documents = app(SupplierDocuments::class);
-        $rows = $documents->of($companies, $from, $to, $readsHome ? null : $home)->all();
-        $in = TaxCurrency::statedBy($asked->rates->governing(), (string) $currency, $to);
+        $rows = $documents->of($companies, $from, $to, $readsHome ? null : $home, $there?->purchases)->all();
+        $in = TaxCurrency::statedBy($asked->rates->governing(), $there?->place->currency ?? (string) $currency, $to);
         $treaties = TreatyClaims::of($entity, array_values(array_unique(array_map(intval(...), array_filter(array_column($rows, 'supplier_id'))))));
 
         return new self(
             $asked,
             array_map(static fn (stdClass $row): array => self::line($row, $asked, $in, $treaties), $rows),
-            $readsHome ? 0 : $documents->howManyFrom($home, $companies, $from, $to),
+            $readsHome ? 0 : $documents->howManyFrom($home, $companies, $from, $to, $there?->purchases),
             null, $in, (string) $currency, $home,
         );
     }

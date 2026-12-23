@@ -16,9 +16,11 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\CashFlowStatement;
+use App\Domain\Intelligence\CashFlow\DatedPayments;
 use App\Domain\Intelligence\CashFlow\Horizon;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Intelligence\CashFlow\TaxLiability;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Officer\OnBehalfOf;
 use App\Models\LegalExecutiveStep;
@@ -26,8 +28,10 @@ use App\Models\LegalExecutiveStep;
 /**
  * The finance chief: whether there is cash for what falls due, by the statement the cash page shows.
  *
- * The taxes of the entity are in that statement already. It is asked for each set of books by itself,
- * in the money that book is kept in, so nothing here is converted and nothing is added across.
+ * The taxes of the entity are in that statement already, but for those nobody can put an amount or a
+ * day to: with one of those left out it is not said that the cash holds. The statement is asked for each
+ * set of books by itself, in the money that book is kept in, so nothing here is converted and nothing
+ * is added across.
  */
 final readonly class Liquidity implements ExecutiveStep
 {
@@ -83,17 +87,38 @@ final readonly class Liquidity implements ExecutiveStep
                 continue;
             }
 
-            $this->told($told, $statement, $id);
+            $this->told($told, $statement, $id, self::leavesATaxOut($statement) || self::saidNotKnown($at, $id));
         }
 
-        if ($at->books->isEmpty()) {
-            $told->doubt('no_books');
-        }
-
-        return $told;
+        return $at->books->isEmpty() ? $told->withoutBooks($at) : $told;
     }
 
-    private function told(StepTold $told, CashFlowStatement $statement, int $book): void
+    /** Whether the statement names a tax and has it in no balance, for want of its amount, its day or word that it was paid. */
+    private static function leavesATaxOut(CashFlowStatement $statement): bool
+    {
+        foreach ($statement->inputs['taxes']['items'] ?? [] as $tax) {
+            if (match ($tax['standing']) {
+                TaxLiability::NO_SOURCE, TaxLiability::PAYMENT_NOT_RECORDED => true,
+                TaxLiability::OWED => $tax['placement'] === DatedPayments::UNDATED && $tax['counted'] === null,
+                default => false,
+            }) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether the tax adviser, who went before, found a tax of these books that nobody can put a figure on. */
+    private static function saidNotKnown(StepAt $at, int $book): bool
+    {
+        return array_filter(
+            $at->before->get('taxes')?->findings ?? [],
+            static fn (array $found): bool => $found['code'] === 'tax_not_known' && (int) $found['company_id'] === $book,
+        ) !== [];
+    }
+
+    private function told(StepTold $told, CashFlowStatement $statement, int $book, bool $lacksATax): void
     {
         $told->figure('opening_cash', $statement->opening, LegalExecutiveStep::MEASURED, $book);
 
@@ -122,8 +147,12 @@ final readonly class Liquidity implements ExecutiveStep
             $told->found('cash_short', ['on' => $statement->firstShortfall()], StepTold::OPEN, null, $book);
         } elseif ($statement->shortfallOnlyWithAssumptions()) {
             $told->found('cash_short_with_assumptions', ['on' => $statement->shortfallsWithAssumptions[0]['bucket'] ?? null], StepTold::OPEN, null, $book);
-        } elseif ($statement->closing->isAvailable()) {
+        } elseif ($statement->closing->isAvailable() && ! $lacksATax) {
             $told->found('cash_holds', [], StepTold::PLAIN, null, $book);
+        }
+
+        if ($lacksATax) {
+            $told->found('tax_not_in_cash', [], StepTold::UNKNOWN, null, $book)->doubt('tax_not_in_cash');
         }
     }
 }

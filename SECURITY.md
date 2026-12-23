@@ -61,7 +61,7 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 | `APP_KEY` | `.env` on the server, outside the document root, and one copy with the owner | The server's operating system |
 | Keys of other services | `platform_integrations.secret_encrypted`, encrypted with the app key | The backend process only |
 | Personal details in compliance records, notices and product reports | Encrypted with the app key | A reader who holds the permission for names |
-| The original files of legal documents | On the private disk, encrypted with the app key | A reader of the entity, through the download and nowhere else |
+| Every stored file: papers that arrived, files attached to a question, and the reports, returns, packages and exports made here | On the private disk, encrypted with the app key | Whoever may open the record it belongs to, through the download and nowhere else |
 | Database password | `.env` | Same |
 | User passwords | `users.password`, bcrypt | Nobody; they are hashes |
 | 2FA secrets | Encrypted at rest | The backend process only |

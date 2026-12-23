@@ -743,7 +743,7 @@ void main() {
             locale: locale,
             textScale: 1.5,
             then: [?part],
-            permissions: writer,
+            permissions: taxWriter,
           );
           for (final row in find.byType(ExpansionTile).evaluate().toList()) {
             await tester.tap(find.byWidget(row.widget));

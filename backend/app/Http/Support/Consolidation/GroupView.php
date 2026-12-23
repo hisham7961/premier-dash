@@ -132,8 +132,8 @@ final readonly class GroupView
 
             return [
                 'company' => $companies[$pair['company']], 'other' => $companies[$pair['other']],
-                'signs' => Worded::all('sign', $pair['signs']),
-                'verdict' => Worded::one('verdict', $ruling?->verdict),
+                'signs' => GroupWords::all('sign', $pair['signs']),
+                'verdict' => GroupWords::one('verdict', $ruling?->verdict),
                 'counts' => $ruling?->counts_company_id === null ? null : $companies[(int) $ruling->counts_company_id] ?? null,
             ];
         }, $pairs);
@@ -142,7 +142,7 @@ final readonly class GroupView
     /** @return list<array<string, mixed>> */
     private function reports(ConsolidationGroup $group): array
     {
-        return ConsolidationRun::query()->where('consolidation_group_id', $group->id)->with(RunView::WITH)->latest('id')->limit(self::LATEST_REPORTS)->get()
-            ->map(static fn (ConsolidationRun $run): array => RunView::short($run))->values()->all();
+        return ConsolidationRun::query()->where('consolidation_group_id', $group->id)->with(GroupReportView::WITH)->latest('id')->limit(self::LATEST_REPORTS)->get()
+            ->map(static fn (ConsolidationRun $run): array => GroupReportView::short($run))->values()->all();
     }
 }
