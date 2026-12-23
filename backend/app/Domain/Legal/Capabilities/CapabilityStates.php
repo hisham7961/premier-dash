@@ -63,17 +63,45 @@ final class CapabilityStates
         }
 
         $decided = $this->decided();
-        $own = $decided['entities'][$key] ?? [];
-        $places = $decided['places'][$key] ?? [];
-        $otherwise = $decided['everywhere'][$key] ?? true;
 
-        if ($places !== []) {
-            $this->learnPlacesOf(array_values(array_filter($entityIds, static fn (int $id): bool => ! isset($own[$id]))));
+        return $this->awakeUnder($decided['entities'][$key] ?? [], $decided['places'][$key] ?? [], $decided['everywhere'][$key] ?? true, $entityIds);
+    }
+
+    /**
+     * Those of the entities a part is on for now and would be off for, were it turned off for one of
+     * them, for a place, or for everybody. Where something nearer was decided, that goes on holding.
+     *
+     * @param  list<int>  $entityIds
+     * @return list<int>
+     */
+    public function wouldBeOffFor(string $key, array $entityIds, ?int $entityId, ?int $place): array
+    {
+        $decided = $this->decided();
+        [$own, $places, $otherwise] = [$decided['entities'][$key] ?? [], $decided['places'][$key] ?? [], $decided['everywhere'][$key] ?? true];
+
+        if ($entityId !== null) {
+            $own[$entityId] = false;
+        } elseif ($place !== null) {
+            $places[$place] = false;
+        } else {
+            $otherwise = false;
         }
 
-        return array_values(array_filter($entityIds, fn (int $id): bool => $own[$id]
-            ?? ($places === [] ? null : self::inItsPlaces($this->placesOf[$id] ?? [], $places))
-            ?? $otherwise));
+        $on = $this->awake($key, $entityIds);
+
+        return array_values(array_diff($on, $this->awakeUnder($own, $places, $otherwise, $on)));
+    }
+
+    /**
+     * Those of the entities whose records of a part are read: where it is on, and everywhere for a
+     * register whose records stay open while it is off.
+     *
+     * @param  list<int>  $entityIds
+     * @return list<int>
+     */
+    public function readable(string $key, array $entityIds): array
+    {
+        return $this->staysOpen($key) ? $entityIds : $this->awake($key, $entityIds);
     }
 
     /**
@@ -207,9 +235,26 @@ final class CapabilityStates
     }
 
     /** Whether what is on record in it is still read while it is off. */
-    private function staysOpen(string $key): bool
+    public function staysOpen(string $key): bool
     {
         return CapabilityRegister::find($key)?->keepsRecords === true;
+    }
+
+    /**
+     * @param  array<int, bool>  $own
+     * @param  array<int, bool>  $places
+     * @param  list<int>  $entityIds
+     * @return list<int>
+     */
+    private function awakeUnder(array $own, array $places, bool $otherwise, array $entityIds): array
+    {
+        if ($places !== []) {
+            $this->learnPlacesOf(array_values(array_filter($entityIds, static fn (int $id): bool => ! isset($own[$id]))));
+        }
+
+        return array_values(array_filter($entityIds, fn (int $id): bool => $own[$id]
+            ?? ($places === [] ? null : self::inItsPlaces($this->placesOf[$id] ?? [], $places))
+            ?? $otherwise));
     }
 
     /**
