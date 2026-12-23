@@ -183,6 +183,25 @@ final class TaxWorkingPaperTest extends TestCase
         self::assertTrue($average->isGreaterThan('3'));
     }
 
+    /** Every part of one tax names the whole of what it was charged on, in the lines and in the totals. */
+    #[Test]
+    public function a_tax_posted_in_two_parts_is_charged_on_its_base_once(): void
+    {
+        $purchase = InvoiceTax::query()->where('move_type', 'in_invoice')->sole();
+        $purchase->update(['tax_part_odoo_id' => 71, 'tax_amount_company' => '9.000', 'tax_amount' => '9.000']);
+        $purchase->replicate()->forceFill([
+            'odoo_id' => 990071, 'tax_part_odoo_id' => 72, 'tax_amount_company' => '6.000', 'tax_amount' => '6.000',
+        ])->save();
+
+        $paper = $this->paper();
+        $bought = array_values(array_filter($paper['lines'], static fn (array $line): bool => $line['direction'] === 'paid'));
+
+        self::assertCount(1, $bought);
+        self::assertSame(['300.000', '15.000'], [$bought[0]['base']->jsonSerialize()['value'], $bought[0]['amount']->jsonSerialize()['value']]);
+        self::assertSame('300.000', $paper['totals']['taxable_base_paid']->jsonSerialize()['value']);
+        self::assertTrue($paper['lines_agree_with_totals']);
+    }
+
     /** The register: a row to an entry, its ids, and the totals under the last page only. */
     #[Test]
     public function every_row_of_the_register_leads_to_its_entry(): void

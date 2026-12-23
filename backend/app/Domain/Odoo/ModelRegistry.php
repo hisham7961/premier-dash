@@ -319,6 +319,10 @@ final class ModelRegistry
                     // `tax_line_id` marks a line that *is* a tax, and carries the base and
                     // amount Odoo actually posted for it.
                     'tax_ids', 'tax_line_id', 'tax_group_id', 'tax_base_amount',
+                    // Which part of a tax the line is, where the tax is shared out between accounts or
+                    // the buyer owes it, because every part names the whole base. The second is there up
+                    // to Odoo 18, and says that a base is written the way the document reads.
+                    'tax_repartition_line_id', 'tax_tag_invert',
                     // The invoice line's own unit, for the same reason as sale.order.line.
                     // Both spellings: Odoo 18 renamed `product_uom` to `product_uom_id`, and
                     // `InvoiceLineMapper::uom()` reads whichever came back — a fallback that

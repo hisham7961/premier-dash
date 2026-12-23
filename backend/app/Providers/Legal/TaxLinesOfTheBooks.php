@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\TaxBase;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Legal\Tax\PostedTaxLines;
 use App\Domain\Money\CurrencyPrecision;
@@ -101,7 +102,10 @@ final readonly class TaxLinesOfTheBooks implements PostedTaxLines
 
         $lines = $this->lines(false, $companies, $from, $to, $documents)
             ->leftJoin('tax_category_assignments as declared', 'declared.tax_id', '=', 'f.tax_id')
-            ->selectRaw('f.id, f.invoice_id, f.tax_odoo_id, f.company_id, f.invoice_date, f.move_type, f.sign, f.tax_amount_company, f.base_amount_company')
+            ->selectRaw('f.id, f.invoice_id, f.tax_odoo_id, f.company_id, f.invoice_date, f.move_type, f.sign, f.tax_amount_company')
+            // The registered sum takes the base of a tax from one of its parts. Both sides are asked for
+            // here, so each has it once already and no line says any more which part it was.
+            ->selectRaw(TaxBase::onceOnItsSide().' as base_amount_company, null::bigint as tax_part_odoo_id')
             ->selectRaw(self::CODE.' as code, declared.category, f.tax_amount_company < 0 as is_the_opposite_sign')
             ->selectRaw("bool_or(f.tax_amount_company < 0) over {$oneTax} and bool_or(f.tax_amount_company > 0) over {$oneTax} as has_both_signs");
 

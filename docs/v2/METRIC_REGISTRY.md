@@ -492,7 +492,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 
 **`tax_net`** · Tax collected less tax paid on purchases, over the period. It is an arithmetic position from the posted lines, not a filed return, and it does not know which input tax a jurisdiction allows to be recovered.
 
-**`taxable_base`** · The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.
+**`taxable_base`** · The amount each tax was charged on, as Odoo recorded it on the tax line. It is not the document total: a document can carry several taxes on different bases, and one base can be taxed twice. A tax posted in parts, as one that the buyer owes and recovers is, names its base on every part, and the base counts once. Only meaningful where the report has fixed which side of the ledger it is about, because a customer base and a supplier base do not add.
 
 **`taxable_base_collected`** · The amount output tax was charged on, from posted customer documents only, net of credit notes. The companion of "Tax collected": divide one by the other and the result is a rate that was actually charged.
 
