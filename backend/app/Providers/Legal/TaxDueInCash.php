@@ -15,6 +15,7 @@ use App\Domain\Intelligence\CashFlow\TaxLiability;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxCountedOnce;
+use App\Domain\Legal\Tax\TaxEntriesOffered;
 use App\Domain\Legal\Tax\TaxEntryToday;
 use App\Domain\Legal\Tax\TaxRecordKind;
 use App\Domain\Money\Money;
@@ -50,11 +51,13 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
                     continue;
                 }
 
+                $offered = TaxEntriesOffered::in((int) $book->id);
+
                 foreach ($this->balances->fallingDue(
                     $entity, $book, $horizon->from->toDateString(), $horizon->to()->toDateString(), $context->user,
                 ) as $row) {
                     foreach (self::parts($row) as $part) {
-                        $found[] = self::liability($row, $part, (int) $book->id, count($found), $context->can(Permissions::LEGAL_VIEW));
+                        $found[] = self::liability($row, $part, (int) $book->id, count($found), $context->can(Permissions::LEGAL_VIEW), $offered->for($row) !== []);
                     }
                 }
             }
@@ -73,7 +76,6 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
     private static function parts(array $row): array
     {
         $isStated = in_array($row['basis'], [TaxBalances::ASSESSED, TaxBalances::FILED], true);
-        $isOpen = ($row['in_books']['stands'] ?? null) === TaxEntryToday::OPEN;
         $whole = [
             'standing' => self::standing($row, $isStated),
             // Where what is due is not known, its own reason is the one to give.
@@ -93,13 +95,7 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
             return [[...$whole, 'counts' => null]];
         }
 
-        $charged = match (true) {
-            $isStated => null,
-            // What was paid for these days came off the longer period, and the charge is in neither.
-            $row['counted_how'] === TaxCountedOnce::IN_A_LONGER_PERIOD => $row['counted'],
-            $isOpen => $row['beyond_books'],
-            default => self::chargeStillOwed($row),
-        };
+        $charged = $row['charge'];
 
         if ($charged === null) {
             return [$whole];
@@ -129,32 +125,6 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
         return Metric::estimated(
             $left, 'The tax worked out for the period, less what is recorded as paid.', [], 'الضريبة المحتسبة عن الفترة ناقص ما هو مسجَّل كمدفوع.',
         );
-    }
-
-    /**
-     * How much of what was charged on an estimated tax is certainly still owed.
-     *
-     * @param  array<string, mixed>  $row
-     */
-    private static function chargeStillOwed(array $row): ?Metric
-    {
-        $charged = $row['charged']->money();
-        $left = $row['outstanding']->money();
-
-        if ($charged === null) {
-            return null;
-        }
-
-        if ($left === null) {
-            // What the tax comes to is not known. Unless something was paid, the charge itself is.
-            return $row['paid']->isAvailable() || $row['removed']->isAvailable() ? null : Metric::ok($charged);
-        }
-
-        return match (true) {
-            $left->currency !== $charged->currency || ! $left->isPositive() => null,
-            $left->compareTo($charged) < 0 => Metric::ok($left),
-            default => Metric::ok($charged),
-        };
     }
 
     /**
@@ -188,7 +158,7 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
      * @param  array<string, mixed>  $row
      * @param  array{standing: string, amount: Metric, counts: ?Metric, on: ?string, isRecorded: bool, isTheCharge: bool}  $part
      */
-    private static function liability(array $row, array $part, int $company, int $position, bool $mayName): TaxLiability
+    private static function liability(array $row, array $part, int $company, int $position, bool $mayName, bool $isBesideAnEntry): TaxLiability
     {
         $ref = implode(':', [$company, $row['place']['id'], $row['tax'], $row['period']['from'], $row['period']['to'], ...($part['isTheCharge'] ? ['charged'] : [])]);
 
@@ -213,6 +183,7 @@ final readonly class TaxDueInCash implements TaxLiabilitySource
             why: self::why($row, $part),
             overlaps: $row['overlaps'],
             isEntry: $row['followed'] ? $row['entry'] : null,
+            isBesideAnEntry: $isBesideAnEntry && ! $part['isTheCharge'],
         );
     }
 

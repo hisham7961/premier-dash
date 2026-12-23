@@ -13,6 +13,7 @@ use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\ScenarioInput;
 use App\Domain\Legal\Tax\TaxDomain;
+use App\Domain\Legal\Tax\TaxEntryTies;
 use App\Domain\Legal\Tax\TaxLiabilityEvents;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
@@ -95,11 +96,16 @@ final class AboutFigures implements SaysWhatIsAsked
     {
         [$en, $ar] = LegalTaxLiabilityEvent::describe((string) ($asked['kind'] ?? ''));
         $takesBack = ($asked['act'] ?? null) === TaxLiabilityEvents::TAKE_BACK;
+        $isATie = ($asked['act'] ?? null) === TaxEntryTies::ACT;
         // By the name it has on the register, which is where the reader looks it up.
         $tax = (string) ($asked['tax_type'] ?? '');
 
-        $said->words('kind', ['en' => $en, 'ar' => $ar])
-            ->words('what_is_done', Said::both($takesBack ? 'liability_event_taken_back' : 'liability_event_counted'))
+        $said->words('kind', $isATie ? Said::both('tax_is_an_entry') : ['en' => $en, 'ar' => $ar])
+            ->words('what_is_done', Said::both(match (true) {
+                $isATie => 'tax_counted_from_its_entry',
+                $takesBack => 'liability_event_taken_back',
+                default => 'liability_event_counted',
+            }))
             ->words('tax', TaxDomain::valid($tax) ? ['en' => TaxDomain::label($tax), 'ar' => TaxDomain::labelAr($tax)] : null)
             ->words('place', AboutTheLaw::named(Jurisdiction::query()->find($asked['jurisdiction_id'] ?? null)))
             ->days('period', $asked['period_from'] ?? null, $asked['period_to'] ?? null)

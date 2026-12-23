@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\CashFlow\Stratum;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Tax\TaxType;
@@ -78,6 +79,11 @@ final class FineOfARiskTest extends TestCase
         self::assertSame('50.000', $paid->json('data.left.value'));
         self::assertSame(['0.000', '50.000'], $this->lowerThan($before));
         self::assertSame([null, '80.000'], $this->exposed());
+
+        // Turning the part of the center off ends no fine. What is owed leaves the cash all the same.
+        $this->callAs($this->owner, 'PUT', '/api/v1/legal/modules/'.CapabilityRegister::RISKS, ['on' => false, 'legal_entity_id' => $this->entity->id])->assertOk();
+        self::assertSame(['0.000', '50.000'], $this->lowerThan($before));
+        self::assertStringNotContainsString('/legal/risks', (string) json_encode($this->statement()));
     }
 
     #[Test]

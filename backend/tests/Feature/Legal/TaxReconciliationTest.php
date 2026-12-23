@@ -20,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\HoldsReceipts;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -31,6 +32,7 @@ use Tests\TestCase;
  */
 final class TaxReconciliationTest extends TestCase
 {
+    use HoldsReceipts;
     use PreparesFilings;
     use RefreshDatabase;
 
@@ -384,7 +386,7 @@ final class TaxReconciliationTest extends TestCase
     /** @param  array<string, mixed>  $with */
     private function paid(string $amount, array $with = []): void
     {
-        $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', $this->payment($amount, $with))->assertCreated();
+        $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', $this->payment($amount, ['document_id' => $this->receiptOf($this->entity), ...$with]))->assertCreated();
     }
 
     /**

@@ -66,6 +66,12 @@ class LegalTaxPayment extends Model
         return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
+    /** Whether something but the word of whoever recorded it shows that it was made. */
+    public function hasAPaper(): bool
+    {
+        return $this->document_id !== null;
+    }
+
     /** @param  Builder<self>  $query */
     public function scopeStanding(Builder $query): void
     {

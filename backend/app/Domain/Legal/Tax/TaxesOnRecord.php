@@ -95,10 +95,11 @@ final readonly class TaxesOnRecord
                 $row->duty ??= ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability, 'untold' => false];
             }
 
-            if ($filed['stands']) {
+            // What a return declared stays owed when the authority turns the return down, until another one,
+            // an assessment or a documented event takes its place.
+            if ($filed['stands'] || $row->filed === null) {
                 $row->filed = ['filing' => $filing, 'taxes' => $filed['taxes'], 'due' => $filed['due'], 'submission' => $filed['submission']];
-            } else {
-                $row->turnedDown = true;
+                $row->turnedDown = ! $filed['stands'];
             }
         }
 

@@ -92,7 +92,7 @@ final class TaxDoorsTest extends TestCase
             'legal.entities.tax-book-entries.store', 'legal.entities.tax-credits.store', 'legal.entities.tax-liability-events.store', 'legal.entities.tax-payments.store',
             'legal.entities.tax-period-results.store', 'legal.entities.tax-place-figures.store', 'legal.entities.tax-provisions.store', 'legal.entities.tax-refund-claims.store', 'legal.entities.tax-standing.ask',
             'legal.entities.tax-withheld-abroad.store', 'legal.entities.tax-workings.store', 'legal.entities.transfer-pricing.approval.request', 'legal.entities.transfer-pricing.store', 'legal.entities.transfer-pricing.update',
-            'legal.tax-adjustments.destroy', 'legal.tax-book-entries.destroy', 'legal.tax-credits.approval', 'legal.tax-credits.release-approval', 'legal.tax-credits.supersede',
+            'legal.tax-adjustments.destroy', 'legal.tax-book-entries.destroy', 'legal.tax-book-entries.document', 'legal.tax-credits.approval', 'legal.tax-credits.release-approval', 'legal.tax-credits.supersede',
             'legal.tax-credits.withdraw', 'legal.tax-liability-events.destroy', 'legal.tax-payments.destroy', 'legal.tax-payments.document', 'legal.tax-period-results.approval',
             'legal.tax-period-results.release-approval', 'legal.tax-period-results.supersede', 'legal.tax-period-results.withdraw', 'legal.tax-place-figures.destroy', 'legal.tax-provisions.approval',
             'legal.tax-provisions.release-approval', 'legal.tax-provisions.supersede', 'legal.tax-provisions.withdraw', 'legal.tax-refund-claims.steps.store',

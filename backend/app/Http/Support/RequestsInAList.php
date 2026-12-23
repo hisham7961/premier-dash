@@ -23,6 +23,7 @@ use App\Models\LegalObligationOverride;
 use App\Models\LegalRiskFine;
 use App\Models\LegalRuleMergeReview;
 use App\Models\LegalSourceVersion;
+use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPeriodResult;
@@ -58,6 +59,7 @@ final readonly class RequestsInAList
         LegalTaxCredit::class => ['jurisdiction', 'jurisdiction_id'],
         LegalTaxPeriodResult::class => ['jurisdiction', 'jurisdiction_id'],
         LegalTaxLiabilityEvent::class => ['jurisdiction', 'jurisdiction_id'],
+        LegalTaxBookEntry::class => ['jurisdiction', 'jurisdiction_id'],
         CrossBorderDetermination::class => ['jurisdiction', 'jurisdiction_id'],
         ClosingException::class => ['closing', 'closing_period_id'],
     ];
