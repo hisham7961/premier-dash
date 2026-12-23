@@ -160,7 +160,7 @@ if (! in_array($options['part'], ['all', 'business', 'legal'], true)) {
 config(['database.connections.pgsql.database' => $options['database']]);
 DB::purge('pgsql');
 
-require __DIR__.'/quiet.php';
+$patience = require __DIR__.'/quiet.php';
 
 // A case that makes a file writes it here and nowhere else, and nothing of it is left behind.
 $files = sys_get_temp_dir().'/premier-bench-'.bin2hex(random_bytes(4));
