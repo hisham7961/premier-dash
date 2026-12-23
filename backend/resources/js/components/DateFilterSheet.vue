@@ -57,7 +57,7 @@ const error = ref(null);
 
 /** The center's own choices, taken up only by Apply like the rest of the sheet. */
 const legal = computed(() => props.section === 'jurisdiction');
-const NOTHING = { jurisdiction: null, activity: null, asOf: null };
+const NOTHING = { jurisdiction: null, activity: null, asOf: null, legalForm: null };
 const view = ref(NOTHING);
 const isNarrowed = computed(() => Object.values(view.value).some((value) => value !== null));
 
@@ -75,7 +75,7 @@ watch(
         currency.value = filters.currency ?? '';
         taxBasis.value = filters.taxBasis;
         error.value = null;
-        view.value = { jurisdiction: filters.jurisdiction, activity: filters.activity, asOf: filters.asOf };
+        view.value = { jurisdiction: filters.jurisdiction, activity: filters.activity, asOf: filters.asOf, legalForm: filters.legalForm };
 
         if (props.section === 'companies') revealCompanies();
     },

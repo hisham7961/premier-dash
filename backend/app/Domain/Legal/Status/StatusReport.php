@@ -100,7 +100,11 @@ final readonly class StatusReport
 
         foreach ($entities as $entity) {
             $today[(int) $entity->id] = $this->clock->today($entity)->toDateString();
-            $counted[(int) $entity->id] = ['confirmed' => $confirmed[(int) $entity->id] ?? 0, 'planned' => $entity->isPlanned()] + $this->rollUp($entity, $about);
+            $counted[(int) $entity->id] = [
+                'confirmed' => $confirmed[(int) $entity->id] ?? 0,
+                'planned' => $entity->isPlanned(),
+                'today' => $today[(int) $entity->id],
+            ] + $this->rollUp($entity, $about);
         }
 
         return [
