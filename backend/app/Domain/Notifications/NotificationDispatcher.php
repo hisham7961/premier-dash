@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
@@ -240,7 +242,7 @@ final class NotificationDispatcher
     private function mayHear(Candidate $candidate, User $user, array $needed): bool
     {
         foreach ($needed as $permission) {
-            if (! $user->hasPermission($permission)) {
+            if (! self::holds($user, $permission, $candidate)) {
                 return false;
             }
         }
@@ -264,6 +266,19 @@ final class NotificationDispatcher
         // A company-less alert (an expiring API key, say) is about the platform and
         // goes to anyone holding the permission. A company-bound one does not.
         return $candidate->companyId === null || $user->canAccessCompany($candidate->companyId);
+    }
+
+    /**
+     * Whether they hold it for what the notice is about. One given for a named company counts for a
+     * notice about that company, or about a legal entity all of whose companies it was given for.
+     */
+    private static function holds(User $user, string $permission, Candidate $candidate): bool
+    {
+        return array_filter(Permissions::figuresNeed($permission), static fn (string $one): bool => ! $user->hasPermission($one) && ! match (true) {
+            $candidate->legalEntityId !== null => CompanyAuthority::coversEntity($user, $one, $candidate->legalEntityId),
+            $candidate->companyId !== null => CompanyAuthority::holds($user, $one, $candidate->companyId),
+            default => false,
+        }) === [];
     }
 
     /** @return list<int> */

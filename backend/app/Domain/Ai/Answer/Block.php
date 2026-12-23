@@ -117,6 +117,8 @@ final class Block
             'href' => (string) ($report['href'] ?? ''),
             'formats' => $formats,
             'can_export' => (bool) ($report['can_export'] ?? false) && $formats !== [],
+            // The permission a file of it takes and this reader lacks, said where the buttons would be.
+            'file_needs' => is_array($report['file_needs'] ?? null) ? $report['file_needs'] : null,
             'can_save' => (bool) ($report['can_save'] ?? false),
             'methodology' => (string) ($report['methodology'] ?? ''),
             'methodology_ar' => (string) ($report['methodology_ar'] ?? ''),

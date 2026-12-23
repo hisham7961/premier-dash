@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Tools;
 
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
+use App\Models\User;
+
 /**
  * A tool invocation that was not carried out, and why — in words the model can act on.
  *
@@ -53,12 +57,15 @@ final class ToolRefused extends \RuntimeException
         ]);
     }
 
-    public static function notPermitted(string $permission): self
+    /** One about tax is named the way it is where permissions are given, so that its reader knows what to ask for. */
+    public static function notPermitted(string $permission, ?User $reader = null): self
     {
-        return new self(self::NOT_PERMITTED, 'The signed-in user does not hold '.$permission.'.', [
-            'en' => 'You do not have permission for that.',
-            'ar' => 'لا تملك صلاحية لذلك.',
-        ]);
+        return new self(self::NOT_PERMITTED, 'The signed-in user does not hold '.$permission.'.', Permissions::isAboutTax($permission)
+            ? array_combine(['en', 'ar'], MissingPermission::said($permission, $reader))
+            : [
+                'en' => 'You do not have permission for that.',
+                'ar' => 'لا تملك صلاحية لذلك.',
+            ]);
     }
 
     public static function badArguments(string $detail): self

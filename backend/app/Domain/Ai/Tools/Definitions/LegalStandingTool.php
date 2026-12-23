@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -51,7 +52,7 @@ use Illuminate\Support\Collection;
  * permission decides what a reader may see on their own screen, and this payload's destination is
  * a model prompt and a stored tool result.
  */
-final class LegalStandingTool implements AiTool
+final class LegalStandingTool implements AiTool, OpensMore
 {
     public function __construct(
         private readonly StandingReading $standing,
@@ -108,6 +109,12 @@ final class LegalStandingTool implements AiTool
         // required here because this tool returns neither: asking for a permission a payload does
         // not need would narrow who can ask the question without protecting anything.
         return Permissions::LEGAL_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        // Which tax a registration is for. Without it the answer says only that there is one.
+        return [Permissions::TAX_VIEW_REGISTRATIONS];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

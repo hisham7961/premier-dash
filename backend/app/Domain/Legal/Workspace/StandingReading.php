@@ -78,6 +78,9 @@ final class StandingReading
     /** @var list<string> */
     public const VERDICTS = [self::NO_OPEN_ITEMS, self::OPEN_ITEMS, self::UNKNOWN];
 
+    /** What a gap says in place of the kind of registration, where which tax it is for is kept back. */
+    public const SOME_TAX = 'tax';
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly RulesInForce $rules,
@@ -204,7 +207,7 @@ final class StandingReading
                     'legal_entity_id' => (int) $entity->id,
                     'topic' => null,
                     'jurisdiction' => $registration->jurisdiction?->code,
-                    'detail' => $opens || $taxes === null ? (string) $registration->kind : 'tax',
+                    'detail' => $opens || $taxes === null ? (string) $registration->kind : self::SOME_TAX,
                 ];
             }
         }
