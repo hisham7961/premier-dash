@@ -3,6 +3,7 @@
  *
  * `say` is `{ t, tn, locale }` with the locale as a string.
  */
+import { inLocale } from './bilingual.js';
 import { countryName } from './countries.js';
 import { formatNumber } from './format.js';
 import { plainDecimal } from './legalProducts.js';
@@ -78,6 +79,19 @@ export function routeText({ dispatch_country: from, destination_country: to, sup
 export const missingText = (fields, { t, locale }) => (fields.length === 0
     ? null
     : t('legal.crossBorder.supply.missing', { names: fields.map((field) => t(`legal.crossBorder.field.${field}`)).join(locale === 'ar' ? '، ' : ', ') }));
+
+/** Why a list out of an entity's books is not all there is, as the server says it, or null where it is. */
+export const ofItsBooks = (meta, { t, locale }) => (meta?.books_are_whole === false
+    ? inLocale(meta.books, 'said', locale) ?? t('legal.crossBorder.supply.booksPartial')
+    : null);
+
+/**
+ * What stands for a count where an entity has no books to count in: the reason, as a figure that is not
+ * there. Null where it has some. Nothing found in books that do not exist is not nought.
+ */
+export const withoutBooks = (meta) => (meta?.books?.are_there === false
+    ? { state: 'unavailable', value: null, detail: meta.books.said, detail_ar: meta.books.said_ar }
+    : null);
 
 /** `{ amount, currency, decimals }` as `MoneyText` and `FigureValue` take it. */
 export const asFigure = (money) => (money ? { state: 'ok', value: money.amount, currency: money.currency, decimals: money.decimals } : null);
