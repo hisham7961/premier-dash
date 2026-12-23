@@ -54,6 +54,8 @@ use Illuminate\Support\Collection;
  */
 final class LegalStandingTool implements AiTool, OpensMore
 {
+    private const SHORTEST_NUMBER = 5;
+
     public function __construct(
         private readonly StandingReading $standing,
         private readonly RulesInForce $rules,
@@ -132,8 +134,11 @@ final class LegalStandingTool implements AiTool, OpensMore
         $grounding = $reading['coverage_unknown'] === []
             ? LegalGround::decide($versions, $reading['as_of'], (bool) $reading['evidence_complete'], $this->rules)
             : GroundingGate::decide(null, [], false);
+        $reading['entities'] = array_map(self::withoutShortNumbers(...), $reading['entities']);
+        $named = $this->named($reading['entities']);
         $citations = [
             ...$entities->map(static fn (LegalEntity $entity): array => LegalGround::citeEntity($entity, $arabic))->values()->all(),
+            ...$named,
             ...LegalGround::citeRules($versions, $arabic),
         ];
 
@@ -172,7 +177,11 @@ final class LegalStandingTool implements AiTool, OpensMore
                 'disclosure' => $disclosure->toArray(),
             ],
             classification: Classification::CONFIDENTIAL,
-            entities: LegalGround::identities($entities, $arabic),
+            entities: [
+                ...array_map(static fn (array $one): array => ['kind' => $one['kind'], 'id' => $one['id'], 'name' => $one['label']], $named),
+                // Last, so that a branch called as its company is told as the company.
+                ...LegalGround::identities($entities, $arabic),
+            ],
             sources: $citations,
             note: LegalDisclosure::statement(),
             direction: 'Carry the disclosure fields and the standing statement into your answer. '
@@ -180,6 +189,55 @@ final class LegalStandingTool implements AiTool, OpensMore
                 .'grounding.state is "grounded"; where it is not, say what is missing in the words '
                 .'the payload gives you.',
         );
+    }
+
+    /**
+     * The registrations with their numbers and the branches, each as a record that can be cited.
+     *
+     * Cited, because a later turn of the conversation takes from the citations what it may not send in
+     * plain text, and a number the answer repeated would leave with it.
+     *
+     * @param  list<array<string, mixed>>  $entities
+     * @return list<array{kind: string, id: int, label: string, href: ?string, legal_entity_id: ?int}>
+     */
+    private function named(array $entities): array
+    {
+        $out = [];
+
+        foreach ($entities as $entity) {
+            $of = (int) $entity['legal_entity_id'];
+            $page = ['href' => LegalGround::cite('legal_entity', $of, '', $of)['href']];
+
+            foreach ($entity['registrations'] as $one) {
+                if (($one['number'] ?? null) !== null) {
+                    $out[] = [...LegalGround::cite('registration', $one['registration_id'], $one['number'], $of), ...$page];
+                }
+            }
+
+            foreach ($entity['establishments'] as $one) {
+                $out[] = [...LegalGround::cite('establishment', $one['establishment_id'], $one['name'], $of), ...$page];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * A number of a few digits is also in dates and counts, so no reference can safely take its place.
+     * It is said to be on record and is read on the page of the company.
+     *
+     * @param  array<string, mixed>  $entity
+     * @return array<string, mixed>
+     */
+    private static function withoutShortNumbers(array $entity): array
+    {
+        foreach ($entity['registrations'] as $i => $one) {
+            if (($one['number'] ?? null) !== null && mb_strlen($one['number']) < self::SHORTEST_NUMBER) {
+                $entity['registrations'][$i] = ['number' => null, 'number_is' => 'On record, and too short to be given here. It is on the page of the company.'] + $one;
+            }
+        }
+
+        return $entity;
     }
 
     /** @return list<array<string, mixed>> */

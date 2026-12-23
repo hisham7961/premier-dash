@@ -18,6 +18,7 @@ import '../widgets/primitives.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'cash_flow_screen.dart';
+import 'consolidation/groups_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
@@ -269,6 +270,13 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.subscriptions',
             'sales.view',
             () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Beside the finances of one company, as on the web, where finance itself is a tab here.
+          (
+            Icons.account_tree_outlined,
+            'nav.consolidation',
+            'finance.view_consolidation',
+            () => GroupsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.flag_outlined,
