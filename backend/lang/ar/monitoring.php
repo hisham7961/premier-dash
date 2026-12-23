@@ -35,6 +35,7 @@ return [
         'the_rule_names_everybody' => 'لا تضع القاعدة شرطًا، فهي تنطبق على كل كيان في هذا المكان.',
         'its_conditions_are_met' => 'ما هو مسجّل عن هذا الكيان يستوفي شروط القاعدة.',
         'its_conditions_are_not_met' => 'ما هو مسجّل عن هذا الكيان لا يستوفي شروط القاعدة.',
+        'it_is_asked_for_only_from_the_first_period_after_registration' => 'يُطلب هذا الإقرار من أول فترة بعد التسجيل في ضريبته، وهذه الفترة ليست منها بحسب التسجيلات المدوَّنة.',
         'something_it_reads_is_missing' => 'ينقص شيء تحتاج القاعدة إلى معرفته، فلا أحد يستطيع الجزم بعد.',
         'an_exemption_lets_it_go' => 'استثناء معتمد يعفي هذا الكيان من الالتزام.',
         'recorded_by_hand' => 'أُدرج في السجل، ولم تُسأل أي قاعدة.',
@@ -263,6 +264,7 @@ return [
         'its_registration_is_suspended' => 'تسجيله موقوف، ولم يذكر أحد ما الذي ما زال مطلوبًا منه.',
         'the_register_and_the_tax_settings_disagree' => 'يقول سجله إن التسجيل انتهى أو لم يبدأ بعد، وتقول إعداداته الضريبية إنه مسجَّل.',
         'it_is_recorded_only_for_a_wider_place' => 'المعلومة مسجَّلة لمكان أوسع من المكان المسؤول عنه، فلا يمكن القول بها عن هذا المكان.',
+        'it_is_recorded_only_for_a_part_of_the_period' => 'المعلومة مسجَّلة لجزء من هذه الفترة فقط، ولا شيء مسجَّلًا عن بقية أيامها.',
         'this_entity_records_no_country' => 'لا توجد دولة مسجَّلة لهذا الكيان، فلا يُعرف ما هو خارجها.',
         'nobody_has_recorded_who_owns_it' => 'لم يسجّل أحد مَن يملك هذا الكيان.',
         'the_holdings_are_in_several_classes' => 'الحصص موزعة على فئات أسهم متعددة، وكل نسبة تخص فئتها وحدها.',
@@ -345,6 +347,7 @@ return [
         'file_the_products_in_odoo' => 'اذكر لهذه البنود منتجًا في أودو، ولكل منتج فئته.',
         'complete_the_suppliers_in_odoo' => 'أكمل عناوين هؤلاء الموردين في أودو.',
         'ask_who_owes_the_tax' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشارًا ضريبيًا هل على المشتري ضريبة عنها.',
+        'complete_the_case' => 'افتح الحالة التي نشأ عنها هذا الالتزام وأكملها.',
     ],
 
     // How far a source can still be relied on.

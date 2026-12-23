@@ -14,6 +14,7 @@ use App\Domain\Legal\Rules\AskedPlace;
 use App\Domain\Legal\Rules\EntityAttribute;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RulePlace;
+use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Company;
@@ -63,9 +64,42 @@ final class CompanyEvidence
             // A day before it was formed is in no month of its life, and not in a negative one.
             $key === EntityAttribute::MONTHS_SINCE_FORMATION => self::formed($entity, static fn (CarbonImmutable $on): int => max(0, (int) floor($on->diffInMonths($asOf->startOfDay())))),
             $key === EntityAttribute::COUNTRY_OF_FORMATION => self::country($entity, $asOf->toDateString()),
-            $key === EntityAttribute::IS_REGISTERED => self::registered($entity, $input, $asOf, AskedPlace::of($input, $entity, $asking)),
+            $key === EntityAttribute::IS_REGISTERED => self::registered($entity, self::meantBy((string) ($input['registration'] ?? '')), $asOf, AskedPlace::of($input, $entity, $asking)),
             EntityAttribute::counts($key) => self::places($entity, $key, $asOf->toDateString(), AskedPlace::of($input, $entity, $asking)),
             default => [null, 'nothing_on_record_answers_this_of_a_company'],
+        };
+    }
+
+    /**
+     * Whether it was registered for a tax in a place on some day of a period.
+     *
+     * Asked of the days on which the answer can be another one: the last, the first, and each between
+     * them on which a registration began. One yes is a yes, and it takes a no on all of them to say no.
+     *
+     * @return array{0: bool|null, 1: string|null}
+     */
+    public static function registeredWithin(LegalEntity $entity, string $tax, Jurisdiction $place, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $kinds = in_array($tax, TaxType::VALUE_ADDED, true) ? TaxType::VALUE_ADDED : TaxDomain::kindsFor($tax);
+        $where = AskedPlace::of(['where' => EntityAttribute::HERE], $entity, $place);
+        $asked = static fn (string $day): array => self::registered($entity, $kinds, CarbonImmutable::parse($day), $where);
+        [$first, $last] = [$from->toDateString(), $to->toDateString()];
+        $answers = [$asked($last)];
+
+        if ($answers[0][0] !== true) {
+            $between = array_filter(self::beganOn($entity, $kinds, $last), static fn (string $day): bool => $day > $first && $day < $last);
+            $answers = [...$answers, ...array_map($asked, array_values(array_diff(array_unique([$first, ...$between]), [$last])))];
+        }
+
+        $is = array_column($answers, 0);
+        $why = array_values(array_filter(array_column($answers, 1)));
+
+        return match (true) {
+            in_array(true, $is, true) => [true, null],
+            ! in_array(null, $is, true) => [false, null],
+            // Said of some days of the period, and nothing is on record about the others.
+            in_array(false, $is, true) && array_unique($why) === ['nobody_recorded_it'] => [null, 'it_is_recorded_only_for_a_part_of_the_period'],
+            default => [null, $why[0]],
         };
     }
 
@@ -187,13 +221,12 @@ final class CompanyEvidence
     /**
      * Whether it is registered, by the register first and by what else was said after it.
      *
-     * @param  array<string, mixed>  $input
+     * @param  list<string>  $kinds
      * @return array{0: bool|null, 1: string|null}
      */
-    private static function registered(LegalEntity $entity, array $input, CarbonImmutable $asOf, AskedPlace $where): array
+    private static function registered(LegalEntity $entity, array $kinds, CarbonImmutable $asOf, AskedPlace $where): array
     {
         $on = $asOf->toDateString();
-        $kinds = self::meantBy((string) ($input['registration'] ?? ''));
         $why = [];
 
         foreach (self::registrations($entity, $kinds, $on) as $row) {
@@ -261,6 +294,27 @@ final class CompanyEvidence
         }
 
         return $said !== [] && ! in_array(false, $said, true) ? false : null;
+    }
+
+    /**
+     * The days on which a registration of these kinds began, by the register and by the tax settings.
+     *
+     * @param  list<string>  $kinds
+     * @return list<string>
+     */
+    private static function beganOn(LegalEntity $entity, array $kinds, string $on): array
+    {
+        $days = array_map(
+            static fn (LegalEntityRegistration $row): ?string => ($row->effective_from ?? $row->registered_on)?->toDateString(),
+            self::registrations($entity, $kinds, $on),
+        );
+
+        foreach (array_intersect($kinds, TaxType::VALUE_ADDED) === [] ? [] : EntityBooks::verifiedCompanies($entity) as $company) {
+            $settings = CompanyTaxSetting::forCompany((int) $company);
+            array_push($days, $settings->registered_from?->toDateString(), ...array_column(CompanyTaxSettingVersion::registrationsBefore((int) $company, $settings), 'from'));
+        }
+
+        return array_values(array_unique(array_filter($days)));
     }
 
     /**

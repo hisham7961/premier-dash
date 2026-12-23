@@ -431,6 +431,7 @@ return [
         'unread' => 'The platform does not know these words, so it takes the rate as one on what the tax is charged on. The next version of the rule can choose from the list.',
         'taken_as_the_base' => 'what its rule calls ":words", which is taken as what the tax is charged on',
     ],
+    'first_period_follows_none' => 'The rule names no tax, so nobody can tell which registration this follows, and the return is asked for whenever its conditions are met. The next version of the rule can name the tax.',
 
     'yes' => 'Yes',
     'no' => 'No',

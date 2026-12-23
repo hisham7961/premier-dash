@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\EntityVerdict;
+use App\Domain\Legal\Obligations\FilingCycles;
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Rules\RecordQuestion;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -38,6 +40,7 @@ final readonly class FormsAskedFor
     {
         $forms = [];
         $ambiguous = [];
+        $cycles = new FilingCycles($entity);
 
         foreach (EntityJurisdictions::idsOn($entity, $on->toDateString()) as $id) {
             $place = Jurisdiction::query()->find($id);
@@ -46,6 +49,8 @@ final readonly class FormsAskedFor
 
             foreach ($found['governing'] as [$rule, $version]) {
                 [$verdict, $gaps] = EntityVerdict::explained($entity, $version, $on->toDateString());
+                $begun = $place === null ? null : FirstPeriod::of($rule, $version)?->besideOn($verdict, $entity, $place, $on, $cycles);
+                $verdict = $begun['verdict'] ?? $verdict;
 
                 $forms[] = [
                     'form' => (string) ($version->outcome['form'] ?? ''),
@@ -53,7 +58,7 @@ final readonly class FormsAskedFor
                     'applies' => $verdict->answer,
                     // Not only what is missing: a sum may be there and leave the rule open all the same,
                     // where a sale nobody could place would take it over the line.
-                    'needs' => $verdict->isUnknown() ? self::needed($version, array_intersect_key($gaps, array_flip(RuleExpression::inputsRead($version->expression)))) : [],
+                    'needs' => $verdict->isUnknown() ? self::needed($version, array_intersect_key($gaps, array_flip(RuleExpression::inputsRead($version->expression))) + ($begun['gaps'] ?? [])) : [],
                     'rule_key' => (string) $rule->key,
                     'rule_version_id' => (int) $version->id,
                     'title' => (string) $rule->title,

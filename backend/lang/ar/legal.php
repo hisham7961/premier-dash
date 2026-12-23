@@ -231,6 +231,7 @@ return [
     'rule_gap_its_registration_is_suspended' => 'تسجيله موقوف، ولم يذكر أحد ما الذي ما زال مطلوبًا منه.',
     'rule_gap_the_register_and_the_tax_settings_disagree' => 'يقول سجله إن التسجيل انتهى أو لم يبدأ بعد، وتقول إعداداته الضريبية إنه مسجَّل.',
     'rule_gap_it_is_recorded_only_for_a_wider_place' => 'المعلومة مسجَّلة لمكان أوسع من المكان المسؤول عنه، فلا يمكن القول بها عن هذا المكان.',
+    'rule_gap_it_is_recorded_only_for_a_part_of_the_period' => 'المعلومة مسجَّلة لجزء من هذه الفترة فقط، ولا شيء مسجَّلًا عن بقية أيامها.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'لم تُسجَّل سنة مالية لهذا الكيان القانوني.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'تطلب القاعدة معلومة لا مكان لها في هذا السجل.',
     'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'تخص القاعدة نوعاً آخر من السجلات.',

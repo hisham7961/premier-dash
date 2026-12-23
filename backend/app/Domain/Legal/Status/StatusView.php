@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\Rules\FirstPeriod;
 use App\Domain\Legal\Worded;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
@@ -35,7 +36,7 @@ final class StatusView
 
     /** Why a rule's answer is what it is, in one sentence. The trace beside it holds every step. */
     public const APPLIES_BECAUSE = [
-        'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met',
+        'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met', FirstPeriod::OUTSIDE,
         'something_it_reads_is_missing', 'an_exemption_lets_it_go', 'recorded_by_hand', 'added_against_the_rule', 'added_where_the_rule_cannot_tell',
     ];
 
@@ -53,7 +54,7 @@ final class StatusView
                 default => 'recorded_by_hand',
             },
             $applicability === 'yes' => ($trace['trace']['reason'] ?? null) === 'always' ? 'the_rule_names_everybody' : 'its_conditions_are_met',
-            $applicability === 'no' => 'its_conditions_are_not_met',
+            $applicability === 'no' => ($trace[LegalObligation::NOT_ASKED] ?? null) === FirstPeriod::OUTSIDE ? FirstPeriod::OUTSIDE : 'its_conditions_are_not_met',
             $applicability === 'exempt' => 'an_exemption_lets_it_go',
             default => 'something_it_reads_is_missing',
         });
