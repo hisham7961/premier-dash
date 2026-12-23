@@ -30,7 +30,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | Piece | Rows | State |
 |---|---|---|
 | `d1` consolidation across Odoo accounts, server and web | §36 | **joined** |
-| `d1p` the same on the phone | R36.18 | being built (`briefs/d1p.md`, `left/d1.md`) |
+| `d1p` the same on the phone | §36 | **joined** |
 | `d2` account recovery | §37 | **joined** |
 | `d3` tax permissions company by company | §38 | being built |
 | `d4` liabilities kept, closing delegated | §39, §40 | being built |
@@ -48,7 +48,36 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `pages` corrections on screens that stand | `briefs/wave5.md` | not begun |
 | `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |
 | `mend` defects named in reports that nobody owns | none of its own | being built |
-| `w1` the documents | R34.4 to .6, .8, .10, .13, R33.28 | last |
+| `w1` the documents | R34.4 to .6, .8, .10, .13, R33.28 | last, after the gaps |
+
+### The gaps found by reading
+
+On 23 December eight readers held the owner's text against the code and found 133 things it lacks. They are in `handoff/gaps.json`; `python3 tools/v4/gaps.py` counts them by piece,
+`--list PIECE` prints a piece, `handoff/briefs/GAPS.md` says how these pieces work and who has which area. A row such a gap contradicts is `partial` with the gap's number until its piece is joined
+(after recording a hand-in: `gaps.py --rows FILE`, then `record.py FILE`, puts back what another piece still owes).
+
+| Piece | Gaps | State |
+|---|---|---|
+| `p1` quantities from invoices wherever they are shown | 15 | not begun |
+| `accounts` several Odoo accounts side by side | 13 | not begun |
+| `versions` Odoo releases and protocols | 7 | not begun |
+| `own` companies outside Odoo | 4 | not begun |
+| `taxes` the arithmetic of taxes | 7 | not begun |
+| `ask` what a rule may ask | 6 | not begun |
+| `when` the day a duty falls | 6 | not begun |
+| `law` sources, research, what may put a rule in force | 6 | not begun |
+| `lawphone` writing the law on the phone | 3 | not begun |
+| `run` settings, guardrails and tax settings on both clients | 7 | not begun |
+| `product` products, harm and recalls | 6 | not begun |
+| `company` the life of a company | 7 | not begun |
+| `risk` risks and cases | 5 | not begun |
+| `sim` simulator and expansion | 5 | not begun |
+| `papers` contracts, letters, registers | 9 | not begun |
+| `work` notices, tasks, closing | 7 | not begun |
+| `file` what goes to an authority | 4 | not begun |
+| `engines` recognition, scanning, sealing | 3 | not begun |
+| `center` search and navigation | 8 | not begun |
+| `wide` all companies at once | 5 | not begun |
 
 ## Seen on the pages and not corrected yet
 
