@@ -49,6 +49,7 @@ const { tn } = useI18n();
     color: var(--text-muted);
 }
 .records__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.records__acts:empty { display: none; }
 .records__earlier { margin-block-start: 8px; font-size: 13.5px; }
 .records__earlier summary { padding-block: 6px; color: var(--text-muted); cursor: pointer; }
 .records__earlier summary:hover { color: var(--text); }

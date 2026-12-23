@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Tax\PlaceFigures;
 use App\Domain\Legal\Tax\PlaceMeasure;
 use App\Http\Controllers\Controller;
@@ -28,7 +29,10 @@ class LegalTaxPlaceFigureController extends Controller
     /** The widest figure `numeric(20,6)` holds. */
     private const WIDEST = '99999999999999.999999';
 
-    public function __construct(private readonly PlaceFigures $figures) {}
+    public function __construct(
+        private readonly PlaceFigures $figures,
+        private readonly ReadableBooks $books,
+    ) {}
 
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -46,7 +50,9 @@ class LegalTaxPlaceFigureController extends Controller
             'reason' => ['required_with:instead_of', 'nullable', 'string', 'min:12', 'max:2000'],
         ]);
 
-        [$row, $problems] = $this->figures->record($entity, $input, $request->user());
+        [$row, $problems] = $this->books->chosen($entity, $input['company_id'] ?? null) === null
+            ? [null, ['not_these_books']]
+            : $this->figures->record($entity, $input, $request->user());
 
         return $row instanceof LegalTaxPlaceFigure
             ? response()->json(['data' => ['id' => (int) $row->id]], 201)

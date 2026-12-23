@@ -6,6 +6,7 @@ namespace App\Models\Concerns;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -16,6 +17,9 @@ use Illuminate\Database\Eloquent\Builder;
  * not be taken off it. A company the reader does not hold is still no address at all.
  *
  * A record of the books an entity keeps itself names no company, and is found by whoever holds the entity.
+ *
+ * Where a record carries the scope of its entity alone, this is what asks for its company: whoever holds one
+ * of an entity's two companies reaches the entity, and nothing that was recorded about the books of the other.
  */
 trait FoundByGrant
 {
@@ -29,7 +33,7 @@ trait FoundByGrant
         $company = $this->qualifyColumn('company_id');
 
         return parent::resolveRouteBindingQuery($query, $value, $field)
-            ->withoutCompanyScope()
+            ->withoutGlobalScope(CompanyScope::class)
             ->where(fn (Builder $theirs): Builder => $theirs
                 ->whereIn($company, app(CompanyContext::class)->grantedIds())
                 ->when(method_exists($this, 'ownBooksColumn'), fn (Builder $either): Builder => $either->orWhere(

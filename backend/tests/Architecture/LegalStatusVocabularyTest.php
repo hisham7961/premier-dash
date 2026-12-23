@@ -167,7 +167,7 @@ final class LegalStatusVocabularyTest extends TestCase
         $codes = [
             ...$codes,
             'already_'.Task::DONE, 'already_'.Task::CANCELLED, 'blocked_states_no_reason', 'title_is_blank', 'it_did_not_finish',
-            StandingTasks::NAMES_ANOTHER_COMPANY, StandingTasks::OWNER_MAY_NOT, StandingTasks::ENTITY_IS_GONE,
+            StandingTasks::NAMES_ANOTHER_COMPANY, StandingTasks::NO_SUCH_COMPANY, StandingTasks::OWNER_MAY_NOT, StandingTasks::ENTITY_IS_GONE,
             ...array_values((new ReflectionClass(LegalSettings::class))->getConstants()),
         ];
 
