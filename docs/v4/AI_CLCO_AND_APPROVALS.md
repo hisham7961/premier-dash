@@ -225,8 +225,9 @@ and other words under the same name are refused.
 3. Is it still what they were shown?
 4. Did they ask for it themselves, where it takes a second person? The owner is not excepted.
 5. Did they prepare it, or take another step of the same thing that has to be somebody else's?
-6. Have they said in what standing they decide, where that is asked for?
-7. Has the part of the platform it belongs to an objection of its own?
+6. Where it takes a second person, is theirs the account of one? See below.
+7. Have they said in what standing they decide, where that is asked for?
+8. Has the part of the platform it belongs to an objection of its own?
 
 A yes and the taking back of one ask for the password again. An attempt that is turned away is written
 on the history of the request, with the reason.
@@ -319,6 +320,12 @@ for their own permission as well.
 
 - **A second person** is the least that is asked. A business can name more operations for itself with
   the setting `legal.second_person_operations`. Nothing it can set asks for less.
+- **Two accounts are not always two people.** Somebody who set the password an account signs in with
+  can sign in there and agree with themselves. So an account that one of the two made for the other
+  gives no second yes, and neither does one whose password the other set last, until its holder has
+  chosen a new one. Of an owner only the password counts, because an owner makes most of the accounts.
+  The request says beforehand why it is not theirs to approve, and they can still turn it down. The
+  rule is `backend/app/Domain/Access/TwoPeople.php`.
 - **For how long** counts from the yes. "No end of its own" means that it holds until what it was given
   for changes, or until it is used.
 - **Standing** is what somebody says about themselves, such as that they are a licensed accountant. It
@@ -452,7 +459,7 @@ An attempt at something outside asks for the password itself, once nothing else 
 | Which paper's words are given to a model | `DocumentAssistantTest::a_paper_that_exists_to_name_somebody_is_never_given_to_a_model`, `DocumentAssistantTest::what_nobody_has_named_and_what_a_reader_may_not_see_is_not_read_out`, `DocumentAssistantTest::a_privileged_paper_is_not_read_out_to_a_model_even_for_somebody_who_may_read_it` |
 | An order inside a file | `ObeyingAFileTest::doing_what_a_file_says_reaches_nothing_the_reader_does_not`, `ObeyingAFileTest::an_official_act_is_refused_by_name_and_keeps_a_permission_of_its_own` |
 | An old answer closes with the permission it rested on | `AiMemoryIsolationTest::a_turn_whose_permission_the_reader_has_lost_is_withheld`, `AiMemoryIsolationTest::the_next_question_takes_along_no_answer_the_reader_has_lost_and_is_answered_in_the_same_shape` |
-| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status` |
+| The gate | `ApprovalGateTest::a_changed_payload_invalidates_the_approval`, `ApprovalGateTest::dual_control_does_not_exempt_the_owner`, `TwoPeopleTest::an_account_somebody_made_is_no_second_person_beside_them`, `TwoPeopleTest::somebody_who_signs_in_with_a_password_they_were_given_is_no_second_person_for_who_gave_it`, `TwoPeopleTest::the_request_says_beforehand_why_it_is_not_theirs_and_can_still_be_turned_down`, `ApprovalGateTest::approval_replay_is_refused_the_second_time`, `ApprovalGateTest::an_approval_is_spent_on_the_act_it_was_given_for_and_on_no_other`, `LegalApprovalApiTest::a_decision_against_a_payload_the_decider_never_saw_is_refused`, `LegalApprovalApiTest::every_decision_and_every_attempt_that_was_turned_away_is_on_the_audit_trail`, `ApprovalContractTest::only_the_gate_decides_a_status` |
 | The way out | `OutwardDoorTest::as_shipped_nothing_goes_out_and_every_attempt_is_on_record`, `OutwardDoorTest::nothing_goes_out_but_exactly_what_somebody_approved_and_that_once`, `OutwardDoorTest::where_no_answer_comes_somebody_finds_out_before_anybody_tries_again`, `OutwardDoorTest::neither_a_schedule_nor_the_assistant_is_ever_let_through`, `OutwardDoorTest::something_done_outside_counts_with_the_paper_that_shows_it_and_the_approval_it_was_done_on` |
 | Guardrails | `GuardrailBoundaryTest::every_operation_a_guardrail_covers_happens_inside_this_platform`, `GuardrailPolicyTest::a_new_installation_refuses_nothing`, `GuardrailPolicyTest::the_owner_has_to_be_one_of_the_people_who_turn_a_refusal_on`, `GuardrailGateTest::a_breach_with_no_policy_is_said_and_stops_and_changes_nothing`, `GuardrailGateTest::what_one_person_released_happens_exactly_once`, `GuardrailGateTest::an_emergency_is_not_a_way_round_a_check_that_was_made` |
 | Work that gave up | `LegalWorkHealthTest::work_that_gave_up_is_counted_and_told_once_a_day_without_a_word_of_what_it_was_about` |
