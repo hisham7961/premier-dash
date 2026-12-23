@@ -118,13 +118,22 @@ class AuthRepository {
   /// was — a mistyped password costs a retry, not a sign-out. The window the confirmation
   /// opens is recorded against this device's token alone, so confirming on a laptop does not
   /// quietly unlock the phone.
+  ///
+  /// [strong] is for letting somebody into an account: the password and a code of the authenticator,
+  /// good for one act.
   Future<Map<String, dynamic>> reauthenticate({
     required String password,
     String? code,
     String? recoveryCode,
+    bool strong = false,
   }) => _api.post(
     '/auth/reauthenticate',
-    body: {'password': password, 'code': ?code, 'recovery_code': ?recoveryCode},
+    body: {
+      'password': password,
+      'code': ?code,
+      'recovery_code': ?recoveryCode,
+      if (strong) 'strong': true,
+    },
   );
 
   Future<void> signOut() => _api.post('/auth/logout');

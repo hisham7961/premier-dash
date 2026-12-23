@@ -23,6 +23,7 @@ class SecureStore {
 
   static const _tokenKey = 'premier.api_token';
   static const _deviceKey = 'premier.device_id';
+  static const _recoveryKey = 'premier.recovery';
 
   Future<String?> readToken() => _storage.read(key: _tokenKey);
 
@@ -33,6 +34,14 @@ class SecureStore {
   Future<String?> readDeviceId() => _storage.read(key: _deviceKey);
 
   Future<void> writeDeviceId(String id) => _storage.write(key: _deviceKey, value: id);
+
+  /// What goes on in place of a recovery link once it is used up, for the few minutes it lasts. The
+  /// phone may put this app away while its reader is in the authenticator app.
+  Future<String?> readRecovery() => _storage.read(key: _recoveryKey);
+
+  Future<void> writeRecovery(String word) => _storage.write(key: _recoveryKey, value: word);
+
+  Future<void> clearRecovery() => _storage.delete(key: _recoveryKey);
 
   /// Signing out removes the token and the device identity together, so the next sign-in
   /// registers as a fresh device rather than inheriting the last person's.

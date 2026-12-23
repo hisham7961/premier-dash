@@ -61,7 +61,6 @@ const fields = computed(() => {
             required: true,
             wide: true,
             label: t('recovery.form.channel'),
-            hint: t('recovery.form.channelHint'),
             // Nobody sees a paper over the telephone.
             options: ({ identity_method: method }) => offered(options.channels.filter(({ code }) => !(method === 'identity_document' && code === 'known_number'))),
         },

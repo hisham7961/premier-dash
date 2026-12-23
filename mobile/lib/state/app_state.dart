@@ -17,6 +17,7 @@ import '../core/secure_store.dart';
 import '../platform/fault_reporter.dart';
 import '../data/downloads.dart';
 import '../data/repositories.dart';
+import '../l10n/strings.dart';
 import '../models/records.dart';
 import '../ui/screens/reauth_sheet.dart';
 import 'legal_scope.dart';
@@ -494,6 +495,8 @@ class AuthController extends ChangeNotifier {
   /// extending the lockout. 401 on a deactivated account is `account_disabled`.
   String _signInErrorFor(ApiException error) {
     if (error.code == 'account_disabled') return 'disabled';
+    // Somebody is letting this person back in, or says so. The screen offers what each of them needs.
+    if (error.code == 'account_in_recovery') return 'inRecovery';
 
     // An answer this build could not read is not a judgement on what was typed either. The
     // button used to clear `busy` and notify without setting anything at all, so a tap did
@@ -571,26 +574,81 @@ class AuthController extends ChangeNotifier {
   /// would otherwise throw out of the API layer as a `client` failure and the screen would
   /// report "something went wrong" for a password that was never asked for.
   Future<bool> confirmIdentity(ApiException refusal, [AuthRepository? through]) {
+    final strong = refusal.payload['strong'] == true;
+
     // One prompt at a time. The second caller waits on the first's answer rather than
     // stacking a sheet behind it; both then retry, which is correct — the window the first
-    // confirmation opened covers the second request too.
+    // confirmation opened covers the second request too. It does not cover an act that lets
+    // somebody into an account, which is asked about after it.
     final pending = _pendingReauth;
-    if (pending != null) return pending;
+    if (pending != null) {
+      return strong ? pending.then((_) => confirmIdentity(refusal, through)) : pending;
+    }
 
-    final prompt = reauthPrompt ?? _showReauthSheet;
+    final prompt = reauthPrompt ?? (strong ? _showStrongReauthSheet : _showReauthSheet);
+    // The client that was refused, where the caller named one. `auth` only as a fallback,
+    // for a direct call from a test or a screen.
+    final repository = through ?? auth;
 
     final future = prompt(
-      twoFactorEnabled: user?.twoFactorEnabled ?? false,
+      twoFactorEnabled: strong || (user?.twoFactorEnabled ?? false),
       windowMinutes: refusal.reauthWindowMinutes,
-      // The client that was refused, where the caller named one. `auth` only as a fallback,
-      // for a direct call from a test or a screen.
-      confirm: (through ?? auth).reauthenticate,
+      confirm: strong
+          ? ({required password, code, recoveryCode}) =>
+                repository.reauthenticate(password: password, code: code, strong: true)
+          : repository.reauthenticate,
     ).whenComplete(() => _pendingReauth = null);
 
     _pendingReauth = future;
 
     return future;
   }
+
+  /// Until when a password and a code given for one act are still good. A little less than the server
+  /// gives them, so that they do not run out on the way there.
+  DateTime? _confirmedUntil;
+
+  /// Does something that takes the password and a code from the authenticator for each time it is
+  /// done, which is letting somebody else into an account.
+  ///
+  /// They are asked for before it is sent, because an attempt without them is turned away and stands
+  /// on the audit trail as one. A confirmation that no act has used is good for the next try, so a
+  /// form with something missing in it does not cost a second code.
+  Future<T> strongly<T>(Future<T> Function() act) async {
+    if (!(_confirmedUntil?.isAfter(DateTime.now()) ?? false)) {
+      final asked = ApiException(
+        status: 403,
+        code: 'reauth_required',
+        message: '',
+        payload: const {'strong': true},
+      );
+      if (!await confirmIdentity(asked)) {
+        throw ApiException(
+          status: 403,
+          code: 'not_confirmed',
+          message: '',
+          details: [
+            (
+              en: const Strings(Locale('en'))('reauth.notConfirmed'),
+              ar: const Strings(Locale('ar'))('reauth.notConfirmed'),
+            ),
+          ],
+        );
+      }
+      _confirmedUntil = DateTime.now().add(const Duration(minutes: 4, seconds: 30));
+    }
+
+    final answer = await act();
+    _confirmedUntil = null;
+
+    return answer;
+  }
+
+  /// The word a recovery goes on with on this phone after its link is used up. See [SecureStore].
+  Future<String?> keptRecovery() => _store.readRecovery();
+
+  Future<void> keepRecovery(String? word) =>
+      word == null ? _store.clearRecovery() : _store.writeRecovery(word);
 
   Future<bool> _showReauthSheet({
     required bool twoFactorEnabled,
@@ -601,6 +659,7 @@ class AuthController extends ChangeNotifier {
       String? recoveryCode,
     })
     confirm,
+    bool strong = false,
   }) async {
     final context = navigatorKey.currentContext;
     if (context == null || !context.mounted) return false;
@@ -610,8 +669,20 @@ class AuthController extends ChangeNotifier {
       confirm: confirm,
       twoFactorEnabled: twoFactorEnabled,
       windowMinutes: windowMinutes,
+      strong: strong,
     );
   }
+
+  Future<bool> _showStrongReauthSheet({
+    required bool twoFactorEnabled,
+    int? windowMinutes,
+    required Future<Map<String, dynamic>> Function({
+      required String password,
+      String? code,
+      String? recoveryCode,
+    })
+    confirm,
+  }) => _showReauthSheet(twoFactorEnabled: twoFactorEnabled, confirm: confirm, strong: true);
 
   /// One method, because this was written out three times — here, in `refreshSession`'s 401
   /// branch and in the client's `onUnauthenticated` hook — and the three had drifted apart.
@@ -631,6 +702,7 @@ class AuthController extends ChangeNotifier {
     // place.
     terminology.reset();
     user = null;
+    _confirmedUntil = null;
     legalWaiting.value = null;
     onSessionEnded?.call();
 
@@ -715,6 +787,7 @@ String authErrorText(String Function(String) strings, String? lastError) {
   const sentences = <String, String>{
     'locked': 'auth.locked',
     'disabled': 'auth.disabled',
+    'inRecovery': 'auth.inRecovery',
     'offline': 'auth.offline',
     'expired': 'auth.expired',
     'unavailable': 'auth.unavailable',
