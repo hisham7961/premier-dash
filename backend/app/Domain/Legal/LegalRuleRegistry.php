@@ -578,7 +578,7 @@ final class LegalRuleRegistry
      *
      * @return array{0: ?LegalRuleVersion, 1: list<string>}
      */
-    public function markVersion(LegalRuleVersion $version, string $status, User $by): array
+    public function markVersion(LegalRuleVersion $version, string $status, User $by, ?string $note = null): array
     {
         $reachable = [
             LegalRuleVersion::RESEARCHED,
@@ -605,6 +605,7 @@ final class LegalRuleRegistry
 
         $version->forceFill([
             'status' => $status,
+            'status_note' => $note,
             'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
                 ? $by->id
                 : $version->reviewed_by,

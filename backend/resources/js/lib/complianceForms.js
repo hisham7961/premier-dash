@@ -30,7 +30,8 @@ export function entryFields(kind, t, { under = null } = {}) {
         ...kind.fields,
         { key: 'owner_user_id', type: 'person', label: word('owner') },
         { key: 'legal_document_id', type: 'document', label: word('document') },
-        ...(kind.extractable ? [{ key: 'citation', type: 'note', rows: 2, label: word('citation') }] : []),
+        // The words of a paper are for whoever may read the names in them, and so is writing them down.
+        ...(kind.extractable ? [{ key: 'citation', type: 'note', rows: 2, label: word('citation'), permission: 'legal.view_sensitive_parties' }] : []),
         ...(kind.holds_personal_data ? [{ key: 'retain_until', type: 'date', label: word('retainUntil'), help: word('retainUntilHelp'), required: true }] : []),
     ];
 }
@@ -45,7 +46,7 @@ export function entryHeld(record) {
         { key: 'jurisdiction_id', value: record.jurisdiction?.id },
         { key: 'owner_user_id', value: record.owner?.id },
         { key: 'legal_document_id', value: record.document?.id },
-        { key: 'citation', value: record.citation },
+        { key: 'citation', value: record.citation, withheld: record.citation_withheld },
         { key: 'retain_until', value: record.retain_until },
         ...record.fields,
     ];
@@ -61,8 +62,8 @@ export function entryPayload(values) {
     };
 }
 
-/** A value that only starts a form, in the shape `held` takes. */
-const starting = (values) => Object.entries(values).map(([key, value]) => ({ key, value }));
+/** Values that only start a form, in the shape `held` takes. */
+export const starting = (values) => Object.entries(values).map(([key, value]) => ({ key, value }));
 
 /* ── Requirements ─────────────────────────────────────────────────────────────────────── */
 
@@ -363,5 +364,3 @@ export const costHeld = (entry) => starting({
 
 /** The amount and its currency are two columns there and one thing to a person. */
 export const costPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency: written?.currency ?? null });
-
-export { starting };

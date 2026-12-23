@@ -256,6 +256,7 @@ final readonly class RequirementDerivation
             ->where('jurisdiction_id', $answer->jurisdictionId)
             ->where('legal_rule_id', $answer->rule->id)
             ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES)
+            ->exceptUntold()
             ->orderByRaw('due_on ASC NULLS LAST')
             ->orderBy('id')
             ->first();

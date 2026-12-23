@@ -69,6 +69,12 @@ export function formatDateRange(from, to, locale = 'en') {
         .formatRange(new Date(from), new Date(to));
 }
 
+/** Two months as one range, for a period of whole months that is no quarter: "Feb – Apr 2026". */
+export function formatMonthRange(from, to, locale = 'en') {
+    return dtf(locale, { month: 'short', year: 'numeric' }, 'UTC')
+        .formatRange(new Date(`${from}-01`), new Date(`${to}-01`));
+}
+
 /**
  * A time bucket, named at the grain it was aggregated to.
  *
@@ -157,6 +163,18 @@ export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
     }).format(Number(asString));
+}
+
+/**
+ * How many decimals a quantity is written with: those that carry a digit, and never more than three.
+ *
+ * The server names the decimals of an amount and not those of a quantity, which Odoo keeps at six
+ * places. Written with none, two and a half kilograms read as two and half a kilogram as nothing.
+ */
+export function quantityDecimals(value) {
+    const [, fraction = ''] = String(value ?? '').split('.');
+
+    return Math.min(fraction.replace(/0+$/, '').length, 3);
 }
 
 /**

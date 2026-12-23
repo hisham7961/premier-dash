@@ -634,7 +634,8 @@
     "search tax/changes in backend/resources/js and mobile/lib: nothing"
    ],
    "where": "backend/resources/js/pages/legal/TaxPage.vue",
-   "state": "open"
+   "state": "closed",
+   "how": "Web: `d3` had built it, and it stands: backend/resources/js/pages/legal/TaxPage.vue shows the change that waits with who has to agree, says that nothing has changed yet, and lets it be agreed to, refused or taken back through backend/resources/js/components/legal/WaitingChanges.vue; it is decided at tax/changes/{id}, without the page of approvals. Phone: the same on mobile/lib/ui/screens/legal/tax_settings_screen.dart with mobile/lib/ui/screens/legal/waiting_changes.dart. The notice opens this page on both."
   },
   "S6.13": {
    "piece": "law",
@@ -978,7 +979,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md 'Only on the web': not there (docs/v3/FEATURE_PARITY_MATRIX.md:177 keeps account classification on the web as administration)"
    ],
    "where": "mobile/lib/ui/screens/legal/ (a sheet opened from audit_pieces.dart) and mobile/lib/data/audit_repository.dart, or a named entry in the V4 parity document",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/account_roles_screen.dart says which account is which, over the addresses the web uses. The checks of the audit that wait for it open it, and so do the settings of the center, for whoever may change it. An account is offered only the roles of its part of the chart, nothing is suggested from its name, and a role can be taken back."
   },
   "S11.8": {
    "piece": "taxes",
@@ -1729,7 +1731,8 @@
     "R29.5's evidence was seen only with a policy set to warn"
    ],
    "where": "backend/app/Domain/Legal/Guardrails/GuardrailMode.php and EffectiveMode.php, with backend/app/Providers/Legal/GuardrailDetector.php",
-   "state": "open"
+   "state": "closed",
+   "how": "Where nobody wrote a policy the platform advises (backend/app/Domain/Legal/Guardrails/GuardrailMode.php and GuardrailEvaluator.php): over a confirmed breach whoever acts reads what is on record and what to do, those who keep the registers of the entity get one notice for a breach (backend/app/Providers/Legal/GuardrailDetector.php), and nothing is stopped or changed. A rule that is not approved, not in force or in doubt, a suspicion and a suggestion of a model announce nothing. Watching in silence is a policy somebody writes. Both clients say so on their page of guardrails."
   },
   "S22.11": {
    "piece": "run",
@@ -1748,7 +1751,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'writing a policy'"
    ],
    "where": "mobile/lib/data/guardrail_repository.dart and mobile/lib/ui/screens/legal/guardrail_policy_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/guardrail_policy_form.dart writes and changes a policy, guardrail_trial.dart beside it tries the words on past days before they are proposed, and guardrail_policy_screen.dart puts them in force with the password, goes back to an earlier version and ends one for a reason. The words, the refusals and what has to be named first are those of the web."
   },
   "S22.12": {
    "piece": "run",
@@ -1767,7 +1771,8 @@
     "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md, 'how the center is run', which is neither a source nor a credential"
    ],
    "where": "mobile/lib/ui/screens/legal (there is no settings screen)",
-   "state": "open"
+   "state": "closed",
+   "how": "mobile/lib/ui/screens/legal/center_settings_screen.dart changes how often each subject is looked at, how many people a decision needs and whether paid research may run, and center_parts.dart beside it which parts are on. The page of monitoring leads there whoever may change it."
   },
   "S22.13": {
    "piece": "work",
@@ -2022,7 +2027,8 @@
     "grep legal/settings|admin/tax|tax/settings over mobile/lib: nothing; /legal/modules is only read"
    ],
    "where": "mobile/lib/ui/screens/legal",
-   "state": "open"
+   "state": "closed",
+   "how": "The settings of the center stand in mobile/lib/ui/screens/legal/center_settings_screen.dart and those of the taxes in mobile/lib/ui/screens/legal/tax_settings_screen.dart: the registration as declared, which taxes of Odoo count and how each is read, and where the books disagree. Both left `legalWebOnly`, which keeps only what somebody opens from a link before or without an account: an adviser's invitation and a room of documents."
   },
   "S31.7": {
    "piece": "lawphone",
@@ -2059,7 +2065,8 @@
     "backend/resources/js/pages/legal/GuardrailPolicyForm.vue"
    ],
    "where": "mobile/lib/ui/screens/legal/guardrails_screen.dart",
-   "state": "open"
+   "state": "closed",
+   "how": "The same work as S22.11: a policy is written, put in force, taken back to an earlier version and ended on the phone."
   },
   "S31.9": {
    "piece": "wide",

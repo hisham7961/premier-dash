@@ -1,7 +1,7 @@
 /// What is looked at for one entity without anybody asking: how often, and what the last look found.
 ///
 /// It is read here and never set. How often each subject is looked at is one decision for
-/// everybody, taken with the rest of the administration on the web.
+/// everybody, taken with the other settings of the center.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +22,7 @@ import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
 
 class MonitoringScreen extends StatelessWidget {
@@ -126,6 +127,13 @@ class _Watched extends StatelessWidget {
                 ],
               ),
           ],
+          foot: meta['may_change'] == true
+              ? LinkText(
+                  strings('legal.monitoring.howOften'),
+                  onTap: () =>
+                      openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
+                )
+              : null,
         ),
         Panel(
           title: strings('legal.monitoring.alsoOnRecord'),
@@ -141,7 +149,6 @@ class _Watched extends StatelessWidget {
           strings('legal.monitoring.howRead'),
           strings('legal.monitoring.howNew'),
           strings('legal.monitoring.howTold'),
-          if (meta['may_change'] == true) strings('legal.monitoring.oftenOnWeb'),
         ], title: strings('legal.monitoring.howItWorks')),
       ],
     );
@@ -150,6 +157,7 @@ class _Watched extends StatelessWidget {
 
 String _passName(Strings strings, String pass) => switch (pass) {
   're_evaluation' => strings('legal.monitoring.passes.re_evaluation'),
+  'look_back' => strings('legal.monitoring.passes.look_back'),
   _ => strings('legal.monitoring.passes.standing_task'),
 };
 
@@ -212,8 +220,7 @@ class _LookResult extends StatelessWidget {
         if (!brief)
           for (final finding in rowsOf(seen['findings']))
             ProseText(findingLine(strings, finding), style: plain),
-        if (lookState(seen) == 'finished' && foundBy(seen) == 0)
-          ProseText(emptyHanded(strings, seen), style: quiet),
+        if (isOneSentence(seen)) ProseText(emptyHanded(strings, seen), style: quiet),
         if (withheld > 0)
           ProseText(strings.plural('legal.monitoring.withheld', withheld), style: quiet),
         if (!brief && gaps > 0)
@@ -329,7 +336,7 @@ List<Widget> _partsOf(BuildContext context, Desk desk, Json look) {
                 Text(named(company), style: text.bodySmall),
             ],
           ),
-        if (!isUnfinished(look) && (foundBy(look) == 0 || withheld > 0))
+        if (!isUnfinished(look) && (foundBy(look) == 0 || isOneSentence(look) || withheld > 0))
           PanelRow(children: [_LookResult(look, brief: true)]),
       ],
     ),

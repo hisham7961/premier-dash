@@ -52,12 +52,14 @@ class ChoiceMenu<T> extends StatelessWidget {
 }
 
 /// One of several things, chosen from a sheet: each with its name and, where a name does not tell
-/// it from the others, a line that does.
+/// it from the others, a line that does. [note] is what the list itself has to say, such as what
+/// cannot be chosen here.
 Future<T?> showChoiceSheet<T>(
   BuildContext context, {
   required String title,
   required T? value,
   required List<(T, String, String?)> choices,
+  String? note,
 }) => showModalBottomSheet<T>(
   context: context,
   showDragHandle: true,
@@ -76,6 +78,14 @@ Future<T?> showChoiceSheet<T>(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
             child: Text(title, style: Theme.of(context).textTheme.titleLarge),
           ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Text(
+                note,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.muted),
+              ),
+            ),
           for (final (key, name, detail) in choices)
             ListTile(
               title: Text(name),

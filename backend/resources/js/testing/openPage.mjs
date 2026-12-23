@@ -103,6 +103,7 @@ class Piece {
     }
 
     get parentNode() { return this.parent; }
+    get isConnected() { let at = this; while (at.parent) at = at.parent; return at.tag === '#root'; }
     get ownerDocument() { return globalThis.document; }
     get options() { return this.all('option'); }
     get offsetHeight() { return 0; }

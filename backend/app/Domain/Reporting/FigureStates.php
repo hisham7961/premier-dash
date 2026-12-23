@@ -20,6 +20,8 @@ use App\Domain\Intelligence\ResultRow;
  *
  * The column is there for a figure that may be an estimate somewhere in the file and for no other. A
  * file in which everything was measured has the columns it always had.
+ *
+ * The sentences are also what the assistant and a report on the screen say of the same figures.
  */
 final class FigureStates
 {
@@ -33,10 +35,12 @@ final class FigureStates
     /**
      * @param  array<string, bool>  $told  by figure, whether its state has a column
      * @param  list<string>  $notes
+     * @param  list<string>  $doubted  the figures a note is about
      */
     private function __construct(
         private readonly array $told,
         private readonly array $notes,
+        private readonly array $doubted,
         private readonly bool $arabic,
     ) {}
 
@@ -56,10 +60,12 @@ final class FigureStates
             $total = $first->totals[$id] ?? null;
             $marked = self::estimateAmong(array_map(static fn (ResultRow $row): ?Metric => $row->metrics[$id] ?? null, $first->rows));
             $told[$id] = $marked !== null || $total?->isEstimated() === true || ($moreRows && $total?->isAvailable() !== true);
-            $notes[] = self::note($id, $total, $marked, $arabic, 'for this period', 'عن هذه الفترة');
+            $notes[$id] = self::note($id, $total, $marked, $arabic, 'for this period', 'عن هذه الفترة');
         }
 
-        return new self($told, array_values(array_filter($notes)), $arabic);
+        $notes = array_filter($notes);
+
+        return new self($told, array_values($notes), array_keys($notes), $arabic);
     }
 
     /**
@@ -73,6 +79,7 @@ final class FigureStates
     {
         $told = [];
         $notes = [];
+        $doubted = [];
 
         foreach ($metrics as $id) {
             $sides = ['current' => null, 'comparison' => null];
@@ -83,8 +90,15 @@ final class FigureStates
 
             $total = $totals[$id] ?? null;
             $told[$id] = array_filter($sides) !== [] || self::estimateAmong([$total?->current, $total?->comparison]) !== null;
-            $notes[] = self::note($id, $total?->current, $sides['current'], $arabic, 'for this period', 'عن هذه الفترة');
-            $notes[] = self::note($id, $total?->comparison, $sides['comparison'], $arabic, 'for the period it is compared with', 'عن فترة المقارنة');
+            $said = array_filter([
+                self::note($id, $total?->current, $sides['current'], $arabic, 'for this period', 'عن هذه الفترة'),
+                self::note($id, $total?->comparison, $sides['comparison'], $arabic, 'for the period it is compared with', 'عن فترة المقارنة'),
+            ]);
+            $notes = [...$notes, ...$said];
+
+            if ($said !== []) {
+                $doubted[] = $id;
+            }
         }
 
         if (in_array(true, $told, true)) {
@@ -93,13 +107,13 @@ final class FigureStates
                 : 'A change worked out from an estimate is an estimate too.';
         }
 
-        return new self($told, array_values(array_filter($notes)), $arabic);
+        return new self($told, array_values($notes), $doubted, $arabic);
     }
 
     /** The same figures where each brings its state with it and no column is needed. */
     public function withoutColumns(): self
     {
-        return new self([], $this->notes, $this->arabic);
+        return new self([], $this->notes, $this->doubted, $this->arabic);
     }
 
     public function told(string $metric): bool
@@ -136,6 +150,16 @@ final class FigureStates
     public function notes(): array
     {
         return $this->notes;
+    }
+
+    /**
+     * The figures those sentences are about, by their id.
+     *
+     * @return list<string>
+     */
+    public function doubted(): array
+    {
+        return $this->doubted;
     }
 
     /**

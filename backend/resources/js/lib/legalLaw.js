@@ -23,6 +23,9 @@ export const VERSION_TONES = { active: 'positive', reviewed: 'warning', verified
 /** How a model's reading of a place's texts ended. */
 export const DRAFTING_TONES = { stopped: 'warning', waiting: 'info', running: 'info' };
 
+/** What became of a page or a body a search brought up. */
+export const FOUND_TONES = { proposed: 'info', taken_up: 'positive' };
+
 export const ANSWER_TONES = { yes: 'positive', no: 'neutral', unknown: 'warning' };
 export const CHANGE_TONES = { added: 'info', changed: 'warning', removed: 'danger' };
 export const TRIAL_TONES = { passed: 'positive', failed: 'danger' };
@@ -84,6 +87,23 @@ export const versionLine = (version, { t, locale }) => inOneLine([
     version.effective_from ? daysCovered(version.effective_from, version.effective_to, { t, locale }) : t('legal.law.noDay'),
 ], locale);
 
+/**
+ * The form that says how far a version has come where no step of its way does. One whose law could not
+ * be had, or cannot be held here, says what was looked for.
+ *
+ * @param {{status: string}} version
+ * @param {Array<{code: string}>} marks the states the server offers for it
+ */
+export const markForm = (version, marks, { t, locale }) => ({
+    title: t('legal.law.mark'),
+    action: t('app.save'),
+    body: t('legal.law.markBody'),
+    fields: [
+        { key: 'status', type: 'choice', label: t('legal.place.standing'), required: true, options: marks.filter(({ code }) => code !== version.status).map((mark) => ({ value: mark.code, label: said(mark, locale) })) },
+        { key: 'note', type: 'long', label: t('legal.law.markNote'), required: true, when: ({ status }) => ['unavailable', 'unsupported'].includes(status) },
+    ],
+});
+
 /** How sure a model said it was of its own proposal, out of a hundred. */
 export const sureness = (confidence, locale) => formatPercent(Number(confidence) * 100, { locale, decimals: 0 });
 
@@ -106,6 +126,39 @@ export function lastRead(subject, { t, tn, locale }) {
     return t('legal.place.readOn', { date: formatDate(subject.last_verified_on, locale) });
 }
 
+/* ── A place that is switched off, and its tax year ────────────────────────────────────── */
+
+/**
+ * Who switched a place off and when, why, and which place it was where this one only lies in it. One
+ * that was off before anybody had to say why has neither.
+ *
+ * @param {?object} off a place's `switched_off`
+ * @returns {string[]} nothing for a place that is in use
+ */
+export function howSwitchedOff(off, { t, locale }) {
+    if (!off) return [];
+
+    const date = off.at && formatDate(off.at, locale);
+
+    return [
+        off.with && t('legal.place.off.with', { place: asWritten(inLocale(off.with, 'name', locale)) }),
+        date ? (off.by ? t('legal.place.off.by', { name: asWritten(off.by), date }) : t('legal.place.off.on', { date })) : t('legal.place.off.unsaid'),
+        off.because && asWritten(off.because),
+        t('legal.place.off.means'),
+    ].filter(Boolean);
+}
+
+/** The months of a year as the choices of a menu, by their numbers. */
+export const months = (locale) => Array.from({ length: 12 }, (_, at) => ({
+    value: String(at + 1),
+    label: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, at, 1))),
+}));
+
+/** The day a place's tax year opens, as "6 April", or null where nobody has recorded it. */
+export const yearOpens = ({ fiscal_year_start_month: month, fiscal_year_start_day: day }, locale) => (month && day
+    ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2001, month - 1, day)))
+    : null);
+
 /* ── Forms ─────────────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -122,6 +175,8 @@ export const placeFields = (levels, places, { t, locale }) => [
     { key: 'country_code', type: 'text', label: t('legal.place.countryCode'), hint: t('legal.place.countryCodeHint'), required: true, when: ({ parent_id: above }) => !above },
     { key: 'currency_code', type: 'text', label: t('legal.place.currency'), hint: t('legal.place.currencyHint') },
     { key: 'timezone', type: 'text', label: t('legal.place.timezone'), hint: t('legal.place.timezoneHint'), options: zones() },
+    { key: 'fiscal_year_start_month', type: 'choice', label: t('legal.place.yearMonth'), hint: t('legal.place.yearHint'), options: months(locale) },
+    { key: 'fiscal_year_start_day', type: 'number', label: t('legal.place.yearDay') },
     { key: 'notes', type: 'long', label: t('legal.place.notes') },
 ];
 

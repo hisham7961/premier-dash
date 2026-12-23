@@ -41,7 +41,7 @@ final class ClosingExceptions
      */
     public const NEVER = ['period_not_over', LedgerReview::NEVER_READ];
 
-    /** What was found in the ledger is read by whoever may see financial figures. */
+    /** What was found in the ledger is read by whoever may see the figures it is about. */
     private const FROM_THE_LEDGER = 'reconciliation_';
 
     private readonly ClosingGuard $guard;
@@ -68,7 +68,7 @@ final class ClosingExceptions
     {
         $problems = $this->guard->problemsWriting($period);
 
-        if (! self::mayAsk($by, (int) $period->company_id)) {
+        if (! self::mayAsk($by, $period)) {
             $problems[] = 'not_permitted';
         }
 
@@ -95,7 +95,7 @@ final class ClosingExceptions
             return [null, ['cannot_be_accepted']];
         }
 
-        if (! self::mayRead((string) $hold['reason'], $by)) {
+        if (! self::mayRead((string) $hold['reason'], (string) $hold['subject'], $by)) {
             return [null, ['cannot_read_what_is_missing']];
         }
 
@@ -116,7 +116,7 @@ final class ClosingExceptions
             $before?->forceFill(['ended_at' => now(), 'ended_because' => ClosingException::RAN_OUT])->save();
 
             $row = ClosingException::query()->create([
-                'company_id' => $period->company_id,
+                ...$period->book()->columns(),
                 'closing_period_id' => $period->id,
                 'hold_reason' => $hold['reason'],
                 'hold_subject' => $hold['subject'],
@@ -133,7 +133,8 @@ final class ClosingExceptions
                 operation: ClosingApproval::EXCEPTION,
                 by: $by,
                 payload: $this->payloadFor($period, $row),
-                companyId: (int) $period->company_id,
+                companyId: $period->book()->companyId,
+                legalEntityId: $period->book()->entityId,
                 subjectType: ClosingException::class,
                 subjectId: (int) $row->id,
                 subjectVersion: (string) $row->hold_digest,
@@ -152,17 +153,17 @@ final class ClosingExceptions
                 'subject' => (string) $row->hold_subject,
                 'until' => $row->until->toDateString(),
                 'approval_id' => (int) $approval->id,
-            ], actor: $by, companyId: (int) $period->company_id);
+            ], actor: $by, companyId: $period->book()->companyId);
 
             return [$row, []];
         });
     }
 
     /** Whoever may prepare the books of this company or approve their close may ask. */
-    public static function mayAsk(User $person, int $companyId): bool
+    public static function mayAsk(User $person, ClosingPeriod $period): bool
     {
-        return CompanyAuthority::holds($person, Permissions::LEGAL_PREPARE_CLOSING, $companyId)
-            || CompanyAuthority::holds($person, Permissions::LEGAL_APPROVE_CLOSING, $companyId);
+        return CompanyAuthority::holdsAt($person, Permissions::LEGAL_PREPARE_CLOSING, $period->book())
+            || CompanyAuthority::holdsAt($person, Permissions::LEGAL_APPROVE_CLOSING, $period->book());
     }
 
     /**
@@ -236,26 +237,31 @@ final class ClosingExceptions
     }
 
     /**
-     * The same for a reader who may not see what the ledger checks found: that there is one, who
-     * accepted it and until when, and not what it says.
+     * The same as far as this reader may see it. Of what the ledger checks found they are told that
+     * there is something, who accepted it and until when, and what it says only where they may read it.
      *
      * @param  array<string, mixed>  $exception  one as it is described, or what was asked about it
      * @return array<string, mixed>
      */
-    public static function withheld(array $exception): array
+    public static function shownTo(User $reader, array $exception): array
     {
-        return self::isFromTheLedger((string) $exception['about']) ? array_replace($exception, array_intersect_key([
-            'missing' => 'Something the ledger checks found. Reading it needs permission to see financial figures.',
-            'missing_ar' => 'أمر وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.',
+        return self::mayRead((string) $exception['about'], $exception['subject'] ?? null, $reader) ? $exception : array_replace($exception, array_intersect_key([
+            'missing' => 'Something the ledger checks found. Reading it needs permission to see the figures it is about.',
+            'missing_ar' => 'أمر وجدته فحوص دفتر الأستاذ، والاطلاع عليه يحتاج صلاحية رؤية الأرقام التي يتعلق بها.',
             'because' => null,
             'refused_because' => null,
-        ], $exception)) : $exception;
+        ], $exception));
     }
 
-    /** Nobody asks for, or agrees to, what they may not read. */
-    public static function mayRead(string $about, User $person): bool
+    /**
+     * Nobody asks for, or agrees to, what they may not read.
+     *
+     * @param  ?string  $subject  the check that found it. One asked about before that was kept with the
+     *                            request is about the books themselves
+     */
+    public static function mayRead(string $about, ?string $subject, User $person): bool
     {
-        return ! self::isFromTheLedger($about) || $person->hasPermission(Permissions::FINANCE_VIEW);
+        return ! self::isFromTheLedger($about) || ChecklistRegistry::mayReadCheck($person, (string) $subject);
     }
 
     /** Whether what holds the close is something the ledger checks found. */
@@ -300,12 +306,13 @@ final class ClosingExceptions
         return [
             'closing_exception_id' => (int) $row->id,
             'closing_period_id' => (int) $period->id,
-            'company_id' => (int) $period->company_id,
+            ...$period->book()->named(),
             'scope' => (string) $period->scope,
             'label' => (string) $period->label,
             'period_start' => $period->period_start?->toDateString(),
             'period_end' => $period->period_end?->toDateString(),
             'about' => (string) $row->hold_reason,
+            'subject' => (string) $row->hold_subject,
             'missing' => (string) $row->missing,
             'missing_ar' => (string) $row->missing_ar,
             'because' => (string) $row->because,

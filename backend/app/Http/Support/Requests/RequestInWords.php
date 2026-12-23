@@ -30,11 +30,13 @@ final readonly class RequestInWords
         ApprovalOperation::TREATY_ACTIVATE => AboutTheLaw::class,
         ApprovalOperation::FILING_FORM_ADOPT => AboutTheLaw::class,
         ApprovalOperation::TAXONOMY_ADOPT => AboutTheLaw::class,
+        ApprovalOperation::FILING_LAYOUT_ADOPT => AboutTheLaw::class,
 
         ApprovalOperation::OBLIGATION_CLOSE => AboutARecord::class,
         ApprovalOperation::EVIDENCE_ACCEPT => AboutARecord::class,
         ApprovalOperation::STATUS_OVERRIDE => AboutARecord::class,
         ApprovalOperation::RISK_CLOSE => AboutARecord::class,
+        ApprovalOperation::RISK_FINE_LOWER => AboutARecord::class,
         ApprovalOperation::COMPLIANCE_RECORD_DECIDE => AboutARecord::class,
         ApprovalOperation::COMPLIANCE_NOTICE_RELEASE => AboutARecord::class,
         ApprovalOperation::WORKFLOW_STEP_APPROVE => AboutARecord::class,

@@ -87,7 +87,8 @@ final class SubmissionGate
             operation: ApprovalOperation::FILING_SUBMIT_EXTERNAL,
             by: $by,
             payload: $payload,
-            companyId: (int) $filing->company_id,
+            companyId: $filing->book()->companyId,
+            legalEntityId: $filing->book()->entityId,
             subjectType: LegalFiling::class,
             subjectId: (int) $filing->id,
             subjectVersion: $document->content_sha256,
@@ -139,7 +140,7 @@ final class SubmissionGate
 
         if ($answer->reasons === ['no_answer']) {
             // Nobody knows whether it arrived, and the filing is not said to have been submitted.
-            $this->audit->log(self::FAILED, $filing, ['document_id' => (int) $document->id], actor: $by, companyId: (int) $filing->company_id);
+            $this->audit->log(self::FAILED, $filing, ['document_id' => (int) $document->id], actor: $by, companyId: $filing->book()->companyId);
         }
 
         if (! $answer->wentOut() || $answer->answered === null) {
@@ -222,7 +223,8 @@ final class SubmissionGate
     /** Nothing written on what was invented for trying the software goes to an authority. @return list<string> */
     private static function whyNotTheAuthoritysOwn(LegalFiling $filing): array
     {
-        $invented = $filing->form?->isInvented() === true || FilingApproval::documentOf($filing)?->taxonomy?->isInvented() === true;
+        $document = FilingApproval::documentOf($filing);
+        $invented = $filing->form?->isInvented() === true || $document?->taxonomy?->isInvented() === true || $document?->layout?->isInvented() === true;
 
         return $invented ? ['invented_is_not_sent'] : [];
     }
@@ -244,7 +246,7 @@ final class SubmissionGate
         return new OutwardAct(
             operation: AutonomyCatalogue::SUBMIT_A_FILING,
             legalEntityId: (int) $filing->legal_entity_id,
-            companyId: (int) $filing->company_id,
+            companyId: $filing->book()->companyId,
             subjectKind: 'filing',
             subjectType: LegalFiling::class,
             subjectId: (int) $filing->id,

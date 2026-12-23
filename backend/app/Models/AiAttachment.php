@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,8 @@ use RuntimeException;
  *  - `unsupported` — the format has no safe reader here;
  *  - `too_large` — past the limit;
  *  - `failed` — the reader threw;
+ *  - `waiting` — nothing has read it yet, because the malware scan has not looked at it or because its
+ *    turn has not come. `failure` says which;
  *  - `quarantined` — a malware scan found something, so it was not read and cannot be opened.
  *
  * Only `extracted` has text. The brief's line is *"do not claim scanned documents were
@@ -51,8 +54,25 @@ class AiAttachment extends Model
 
     public const FAILED = 'failed';
 
+    /** Nothing has read it yet. {@see self::SCAN_AWAITED} and {@see self::READING_QUEUED} say why. */
+    public const WAITING = 'waiting';
+
+    /** A scanner is connected and has not looked at it, so it opens for nobody. */
+    public const SCAN_AWAITED = 'scan_awaited';
+
+    /** It is read in the background, and what is in it appears when that is done. */
+    public const READING_QUEUED = 'reading_queued';
+
     /** A scanner found something in it. Kept, shut, and read by nothing. */
     public const QUARANTINED = 'quarantined';
+
+    /** What a person decided about a file the scanner found something in. Neither opens it. */
+    public const KEPT = 'kept';
+
+    public const DESTROYED = 'destroyed';
+
+    /** Where a file belongs. One of these is filled, and none only on a file set aside. */
+    private const PLACES = ['ai_conversation_id', 'legal_entity_id', 'closing_period_id', 'legal_source_id'];
 
     /** The bytes on the disk are encrypted with the application's own key. */
     public const SEALED_WITH_APP_KEY = 'app_key';
@@ -79,6 +99,8 @@ class AiAttachment extends Model
             'bytes' => 'integer',
             'created_at' => 'datetime',
             'scanned_at' => 'datetime',
+            'scan_tried_at' => 'datetime',
+            'set_aside_decided_at' => 'datetime',
         ];
     }
 
@@ -217,15 +239,68 @@ class AiAttachment extends Model
         );
     }
 
-    /** Text actually came out of it, so there is something to quote. */
+    /** Who decided what becomes of it, where the scan found something. */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'set_aside_decided_by')->withTrashed();
+    }
+
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** Text came out of it and may be quoted. Not from a file that is held, whenever it was read. */
     public function hasText(): bool
     {
-        return $this->state === self::EXTRACTED && ($this->text ?? '') !== '';
+        return $this->standing() === self::EXTRACTED && ($this->text ?? '') !== '';
     }
 
     public function isQuarantined(): bool
     {
         return $this->state === self::QUARANTINED || $this->scan_state === 'quarantined';
+    }
+
+    /** Something tried to read it, however that ended. Not while it waits, and never where a scan found something. */
+    public function hasBeenRead(): bool
+    {
+        return ! in_array($this->state, [self::WAITING, self::QUARANTINED], true);
+    }
+
+    /**
+     * Held, because a scanner is connected and has not looked at it.
+     *
+     * Asked of the scanner and not of the row, so that switching one on holds what came before it as
+     * well, and switching it off lets go of what it never got to.
+     */
+    public function awaitsAScan(): bool
+    {
+        return $this->scan_state === 'not_scanned' && $this->path !== null && ! NoFileScanner::standsIn();
+    }
+
+    /** What there is to say of it now: that it is held, before how reading it once ended. */
+    public function standing(): string
+    {
+        return $this->awaitsAScan() ? self::WAITING : (string) $this->state;
+    }
+
+    /** Why it waits, or why nothing could be read. */
+    public function whyUnread(): ?string
+    {
+        return $this->awaitsAScan() ? self::SCAN_AWAITED : $this->failure;
+    }
+
+    /**
+     * Who read its words out of a picture, and how sure of each page. Null where the words are the
+     * file's own, and where there are none.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function recognised(): ?array
+    {
+        $said = $this->state === self::EXTRACTED ? $this->summary['recognition'] ?? null : null;
+
+        return ($said['available'] ?? false) === true ? $said : null;
     }
 
     /** Bytes as they are written to the disk: encrypted, so that reading the disk reads nothing. */
@@ -279,12 +354,10 @@ class AiAttachment extends Model
     }
 
     /**
-     * The file as it may be handed to a person: not set aside, and still the one that arrived.
+     * The file as it may be handed to a person: not set aside, not waiting for its scan, and still the
+     * one that arrived.
      *
-     * One read serves both the check and the copy, so what is handed over is what was checked and
-     * not what was on the disk a moment later.
-     *
-     * @return array{0: ?string, 1: ?string} the bytes, or null and `quarantined:file` or
+     * @return array{0: ?string, 1: ?string} the bytes, or null and `quarantined:file`, `waiting:scan` or
      *                                       `integrity:` with the reason
      */
     public function toHandOver(): array
@@ -293,6 +366,22 @@ class AiAttachment extends Model
             return [null, 'quarantined:file'];
         }
 
+        [$bytes, $why] = $this->intact();
+
+        // What is gone or altered is said to be, and not that it waits for a scan that never comes.
+        return $bytes !== null && $this->awaitsAScan() ? [null, 'waiting:scan'] : [$bytes, $why];
+    }
+
+    /**
+     * The file where it is still the one that arrived, whether or not anybody may open it.
+     *
+     * For what compares it with a hash and for what scans it. One read serves both the check and the
+     * copy, so what is handed on is what was checked and not what was on the disk a moment later.
+     *
+     * @return array{0: ?string, 1: ?string} the bytes, or null and `integrity:` with the reason
+     */
+    public function intact(): array
+    {
         [$bytes, $why] = $this->originalBytes();
 
         return match (true) {
@@ -303,6 +392,24 @@ class AiAttachment extends Model
             ! hash_equals((string) $this->sha256, hash('sha256', $bytes)) => [null, 'integrity:hash_mismatch'],
             default => [$bytes, null],
         };
+    }
+
+    /**
+     * Take it away from where it was, for somebody who brought it and wants it gone.
+     *
+     * One the scan found something in stays, without a place of its own: what becomes of it is decided
+     * by whoever runs the platform, and taking away a conversation is no way round that.
+     */
+    public function letGo(): void
+    {
+        if ($this->isQuarantined() && $this->path !== null) {
+            $this->messages()->detach();
+            $this->forceFill(array_fill_keys(self::PLACES, null))->save();
+
+            return;
+        }
+
+        $this->delete();
     }
 
     /**

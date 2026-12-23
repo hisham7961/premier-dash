@@ -17,7 +17,7 @@ import { nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ columns, rows, total?, notes? }`. `named` on a row says which one it is where `what` alone would not. */
+    /** `{ columns, rows, total?, notes?, said? }`. `named` on a row says which one it is where `what` alone would not. */
     table: { type: Object, required: true },
 });
 
@@ -39,7 +39,7 @@ const notes = computed(() => {
     });
 
     return [
-        ...figureNotes(missing, { t, locale: locale.value }).filter(({ text }) => text !== saidAbove.value).map(({ text, labels }) => (
+        ...figureNotes(missing, { t, locale: locale.value }).filter(({ text }) => text !== saidAbove.value && !props.table.said?.includes(text)).map(({ text, labels }) => (
             labels.length === lines.length ? text : `${formatList(labels.map(nameIn), locale.value)}: ${text}`
         )),
         ...(props.table.notes ?? []).filter(Boolean),

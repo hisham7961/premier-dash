@@ -1,5 +1,5 @@
 /// What went wrong with a product: the cases of taking one back, and the reports that one hurt
-/// somebody.
+/// somebody, each with what follows from it.
 ///
 /// Nothing here leaves the platform. A text for the outside is a draft until somebody approves its
 /// words, and an approved one is one a person may use. What identifies a person is drawn only for a
@@ -12,6 +12,7 @@ import '../../../data/product_files_repository.dart';
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
 import '../../../models/papers.dart';
@@ -23,6 +24,8 @@ import 'common_asks.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'product_case_parts.dart';
+import 'record_trail.dart';
 import 'searched_list.dart' show bothOf;
 
 const _sources = ['consumer', 'healthcare_professional', 'distributor', 'authority', 'other'];
@@ -318,7 +321,28 @@ class ProductRecallScreen extends StatelessWidget {
           ],
         ),
         _Case(recall, auth: auth, filters: filters, mayWrite: mayWrite(recall), asking: asking),
-        _Work(recall, api: api, asking: asking, mayWrite: mayWrite(recall)),
+        CaseFollows(
+          recall,
+          auth: auth,
+          filters: filters,
+          prepare: auth.may('legal.manage_documents')
+              ? (body) => api.addToRecall(id, 'letters', body)
+              : null,
+        ),
+        CaseWork(
+          said('work'),
+          rowsOf(recall['tasks']),
+          auth: auth,
+          add: mayWrite(recall)
+              ? () => workSheet(
+                  context,
+                  auth,
+                  kind: 'recall_action',
+                  record: recall,
+                  send: (body) => api.addToRecall(id, 'tasks', body),
+                )
+              : null,
+        ),
         _Texts(
           recall,
           auth: auth,
@@ -421,76 +445,6 @@ class _Case extends StatelessWidget {
         Fact(said('opened'), formats.date('${recall['opened_at']}')),
         ActRow([if (mayWrite) RecordAct.asking(said('widen'), () => _widen(context))]),
       ],
-    );
-  }
-}
-
-/// Who has what to do about it.
-class _Work extends StatelessWidget {
-  const _Work(this.recall, {required this.api, required this.asking, required this.mayWrite});
-
-  final Json recall;
-  final ProductFilesRepository api;
-  final Asking asking;
-  final bool mayWrite;
-
-  static const _done = {'done': Signal.positive, 'blocked': Signal.warning};
-
-  Widget _add(BuildContext context) {
-    final strings = Strings.of(context);
-    String said(String key) => strings('legal.products.recalls.$key');
-
-    return ReadySheet<List<Json>>(
-      load: () => asking.choices.holders(
-        'recall_action',
-        entity: recall['legal_entity_id'],
-        company: recall['company_id'],
-      ),
-      builder: (context, people) => AskSheet(
-        title: said('addTask'),
-        action: strings('app.save'),
-        asks: (_) => [
-          FormAsk.words('title', said('task'), required: true),
-          FormAsk.words('detail', said('detail'), lines: 2),
-          pickAsk(
-            'responsible_user_id',
-            said('responsible'),
-            hint: said('responsibleHint'),
-            choices: peopleChoices(people),
-            required: true,
-          ),
-          FormAsk.day('target_on', said('dueOn')),
-        ],
-        send: (body) => api.addToRecall(idOf(recall['id']), 'tasks', body),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final tasks = rowsOf(recall['tasks']);
-    String said(String key) => strings('legal.products.recalls.$key');
-
-    return Panel(
-      title: said('work'),
-      rows: [
-        if (tasks.isEmpty) NothingYet(said('workNone')),
-        for (final task in tasks)
-          RecordRow(
-            title: isolated('${task['title']}'),
-            end: StateChip(said('taskState.${task['state']}'), _done[task['state']] ?? Signal.info),
-            lines: [
-              if (task['detail'] != null) named(task['detail']),
-              inTurn([
-                named(task['responsible']),
-                if (task['target_on'] case final String on) '${said('dueOn')} ${formats.date(on)}',
-              ]),
-            ],
-          ),
-      ],
-      foot: mayWrite ? ActRow([RecordAct.asking(said('addTask'), () => _add(context))]) : null,
     );
   }
 }
@@ -706,7 +660,10 @@ class ProductReportScreen extends StatelessWidget {
     final asking = Asking(context, auth);
     final api = ProductFilesRepository(auth.api);
     final mayOpen = auth.may('legal.manage_obligations');
+    // Whoever may read about the person, because nobody else can judge a report or what is said of it.
+    final mayRead = auth.may('legal.view_adverse_events');
     String said(String key) => strings('legal.products.reports.$key');
+    bool mayWork(Json report) => mayOpen && mayRead && report['is_closed'] != true;
 
     Widget move(Json report) => AskSheet(
       title: said('move'),
@@ -727,24 +684,80 @@ class ProductReportScreen extends StatelessWidget {
       send: (body) => api.moveReport(id, body),
     );
 
+    // What was written about the person is not among these, and is not changed here.
+    Widget correct(Json report) => ReadySheet<List<Choice>>(
+      load: asking.places,
+      builder: (context, places) {
+        final severities = asking.named(_severities, 'legal.products.reports.howSerious');
+        final sources = asking.named(_sources, 'legal.products.reports.kindOfSource');
+        Choice? held(List<Choice> choices, String name) =>
+            choices.where((one) => one.$1 == '${report[name]}').firstOrNull;
+
+        return AskSheet(
+          title: said('correct'),
+          body: said('correctIntro'),
+          action: strings('app.save'),
+          held: {
+            'severity': held(severities, 'severity'),
+            'jurisdiction_id': held(places, 'jurisdiction_id'),
+            'reported_on': report['reported_on'],
+            'occurred_on': report['occurred_on'],
+            'source': held(sources, 'source'),
+            'batch': report['batch'],
+          },
+          asks: (_) => [
+            pickAsk('severity', said('severity'), choices: severities, required: true),
+            pickAsk('jurisdiction_id', strings('legal.products.market'), choices: places),
+            FormAsk.day('reported_on', said('reported'), required: true),
+            FormAsk.day('occurred_on', said('occurred')),
+            pickAsk('source', said('source'), choices: sources, required: true),
+            FormAsk.words('batch', strings('legal.products.one.batch')),
+            FormAsk.words('reason', strings('legal.shared.why'), lines: 2, required: true),
+          ],
+          send: (body) => api.addToReport(id, 'corrections', body),
+        );
+      },
+    );
+
     return RecordPage<bool>(
       title: strings('legal.products.tabs.reports'),
       load: () => api.report(id),
       words: () async => true,
       notFound: (title: said('missing'), body: said('missingWhy')),
       open: (id) => ProductReportScreen(auth: auth, filters: filters, id: id),
-      next: (context, report, _) =>
-          mayOpen &&
-              auth.may('legal.view_adverse_events') &&
-              listOf(report['may_move_to']).isNotEmpty
+      next: (context, report, _) => mayOpen && mayRead && listOf(report['may_move_to']).isNotEmpty
           ? RecordAct.asking(said('move'), () => move(report), primary: true)
           : null,
       regions: (context, report, _) => [
         RecordHead(
           title: strings('legal.products.reports.one', {'reference': named(report['reference'])}),
         ),
-        _Report(report, auth: auth),
+        _Report(report, auth: auth, correct: mayWork(report) ? () => correct(report) : null),
         _Person(report),
+        CaseFollows(
+          report,
+          auth: auth,
+          filters: filters,
+          prepare: mayRead && auth.may('legal.manage_documents')
+              ? (body) => api.addToReport(id, 'letters', body)
+              : null,
+        ),
+        CaseWork(
+          said('work'),
+          rowsOf(report['tasks']),
+          auth: auth,
+          add: mayWork(report)
+              ? () => workSheet(
+                  context,
+                  auth,
+                  kind: 'report_action',
+                  record: report,
+                  send: (body) => api.addToReport(id, 'tasks', body),
+                )
+              : null,
+        ),
+        if (rowsOf(report['corrections']) case final corrected when corrected.isNotEmpty)
+          _Corrected(corrected),
         if (mayOpen || rowsOf(report['recalls']).isNotEmpty)
           _RecallsFrom(report, auth: auth, filters: filters, mayOpen: mayOpen),
       ],
@@ -753,10 +766,13 @@ class ProductReportScreen extends StatelessWidget {
 }
 
 class _Report extends StatelessWidget {
-  const _Report(this.report, {required this.auth});
+  const _Report(this.report, {required this.auth, required this.correct});
 
   final Json report;
   final AuthController auth;
+
+  /// The sheet that puts a particular right. Null where this reader changes nothing.
+  final Widget Function()? correct;
 
   @override
   Widget build(BuildContext context) {
@@ -778,20 +794,66 @@ class _Report extends StatelessWidget {
           ),
         ),
       ],
-      facts: onRecord(strings, [
-        (_productWord(auth, strings), isolated('${report['product']}')),
-        (
-          strings('legal.products.market'),
-          inLanguage(strings, report['market'], report['market_ar']),
+      facts:
+          onRecord(strings, [
+            (_productWord(auth, strings), isolated('${report['product']}')),
+            (
+              strings('legal.products.market'),
+              inLanguage(strings, report['market'], report['market_ar']),
+            ),
+            (
+              strings('legal.products.one.batch'),
+              report['batch'] == null ? null : isolated('${report['batch']}'),
+            ),
+            (said('source'), said('kindOfSource.${report['source']}')),
+            (said('reported'), day('reported_on')),
+            (said('occurred'), day('occurred_on')),
+          ]).followedBy([
+            if (correct case final sheet?)
+              ActRow([RecordAct.asking(strings('legal.shared.correct'), sheet, quiet: true)]),
+          ]).toList(),
+    );
+  }
+}
+
+/// What was put right about it since it was recorded: what it says now, what it said, who changed it
+/// and why. The reason can speak of the person, so only those who may read about them are given it.
+class _Corrected extends StatelessWidget {
+  const _Corrected(this.rows);
+
+  final List<Json> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.products.reports.$key');
+    String particular(Object? value) => switch (mapOrNull(value)) {
+      null => strings('legal.shared.notRecorded'),
+      final on when on['kind'] == 'day' => formatsOf(context).date('${on['on']}'),
+      final words => isolated(saidOf(strings, words['text']) ?? ''),
+    };
+
+    return Panel(
+      title: said('corrected'),
+      rows: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: RecordTrail([
+            for (final row in rows)
+              {
+                'action': 'legal.product_adverse_event_corrected',
+                'actor_name': row['by'],
+                'at': row['at'],
+                'why': row['why_withheld'] == true ? said('whyWithheld') : row['why'],
+                'about': [
+                  for (final one in rowsOf(row['said']))
+                    '${saidOf(strings, one['label']) ?? ''}: '
+                        '${strings('legal.frame.was', {'now': particular(one['now']), 'before': particular(one['was'])})}',
+                ],
+              },
+          ]),
         ),
-        (
-          strings('legal.products.one.batch'),
-          report['batch'] == null ? null : isolated('${report['batch']}'),
-        ),
-        (said('source'), said('kindOfSource.${report['source']}')),
-        (said('reported'), day('reported_on')),
-        (said('occurred'), day('occurred_on')),
-      ]),
+      ],
     );
   }
 }

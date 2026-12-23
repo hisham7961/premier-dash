@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace\Memory;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
@@ -21,8 +20,6 @@ use App\Models\User;
  */
 final readonly class FilingsInMemory implements MemoryStore
 {
-    public function __construct(private CompanyContext $companies) {}
-
     public function kind(): string
     {
         return self::FILING;
@@ -62,7 +59,7 @@ final readonly class FilingsInMemory implements MemoryStore
         $out = [];
 
         foreach (LegalFiling::query()->withoutCompanyScope()->with(['obligation.rule', 'creator:id,name'])->whereKey($ids)->get() as $filing) {
-            if ($this->companies->isGranted((int) $filing->company_id)) {
+            if ($filing->book()->isHeld()) {
                 $out[(int) $filing->id] = MemoryEntry::of(
                     title: $filing->obligation?->called(),
                     detail: self::period($filing),
@@ -89,7 +86,7 @@ final readonly class FilingsInMemory implements MemoryStore
         $out = [];
 
         foreach ($rows as $row) {
-            if ($row->filing === null || ! $this->companies->isGranted((int) $row->company_id)) {
+            if ($row->filing === null || ! $row->book()->isHeld()) {
                 continue;
             }
 

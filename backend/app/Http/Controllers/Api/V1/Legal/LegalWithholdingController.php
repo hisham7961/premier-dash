@@ -10,6 +10,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Legal\Tax\TaxWorking;
 use App\Domain\Legal\Tax\WithholdingSchedule;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -134,7 +135,7 @@ final class LegalWithholdingController extends Controller
                 ! $may->modelled => $may->withheldFromTheEstimate(),
                 $line['working'] instanceof Metric => $line['working'],
                 $line['working'] === null => null,
-                default => Metric::estimated($line['working']->tax, ...self::worked($line['working']->inWords())),
+                default => self::estimated($line['working']),
             },
             'withheld_on_document' => $line['withheld'],
             // The steps hold the tax itself.
@@ -150,13 +151,11 @@ final class LegalWithholdingController extends Controller
         )]);
     }
 
-    /**
-     * @param  array{0: string, 1: string}  $words
-     * @return array{basis: string, basisAr: string}
-     */
-    private static function worked(array $words): array
+    private static function estimated(TaxWorking $working): Metric
     {
-        return ['basis' => $words[0], 'basisAr' => $words[1]];
+        [$en, $ar] = $working->inWords();
+
+        return Metric::estimated($working->tax, $en, basisAr: $ar);
     }
 
     /** @return array{label: string, label_ar: string} */

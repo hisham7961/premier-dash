@@ -9,11 +9,13 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\OrderLineBasis;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Models\InvoiceItem;
+use App\Models\SalesOrderItem;
 use App\Models\User;
 
 /**
@@ -194,6 +196,18 @@ final class MetricRegistry
         return array_values(array_unique($needed));
     }
 
+    /** Whether a figure counts goods off invoice lines, itself or through a figure it is built from. */
+    public static function countsInvoicedGoods(string $id): bool
+    {
+        foreach (self::has($id) ? [$id, ...self::componentsOf($id)] : [] as $metric) {
+            if (isset(self::get($metric)->companions[CommercialBasis::CLASSIFIED])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Every metric a derived figure is built from, including the components of its components.
      *
@@ -293,6 +307,7 @@ final class MetricRegistry
                     Unavailable::NO_COST_BASIS,
                     $without === 0 ? null : "None of the {$without} lines in scope carries a recorded cost.",
                     ['lines_without_cost' => $without],
+                    $without === 0 ? null : 'لا تكلفة مسجّلة على أي من البنود الداخلة في النطاق، وعددها '.$without.'.',
                 );
             }
 
@@ -340,13 +355,17 @@ final class MetricRegistry
      */
     private static function unitJoins(string $via = 'line'): array
     {
-        $product = ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'];
-
         $unit = $via === 'product'
             ? ['alias' => 'dim_uom', 'sql' => 'left join units_of_measure as dim_uom on dim_uom.id = dim_product.uom_id']
             : ['alias' => 'dim_uom', 'sql' => 'left join units_of_measure as dim_uom on dim_uom.id = f.uom_id'];
 
-        return [$product, $unit];
+        return [self::productJoin(), $unit];
+    }
+
+    /** @return array{alias: string, sql: string} */
+    private static function productJoin(): array
+    {
+        return ['alias' => 'dim_product', 'sql' => 'left join products as dim_product on dim_product.id = f.product_id'];
     }
 
     /**
@@ -389,6 +408,31 @@ final class MetricRegistry
         ];
     }
 
+    /** An aggregate over the lines of an order that are goods: a down payment is not. */
+    private static function orderedGoods(string $aggregate): string
+    {
+        return $aggregate.' FILTER (WHERE '.SalesOrderItem::physicalQuantityPredicate().')';
+    }
+
+    /**
+     * The companions a quantity off order lines needs, over the lines it counts itself.
+     *
+     * @return array<string, string>
+     */
+    private static function orderQuantityCompanions(string $quantity): array
+    {
+        return [
+            ...self::unitCompanions($quantity, rows: SalesOrderItem::physicalQuantityPredicate()),
+            ...OrderLineBasis::columns(),
+        ];
+    }
+
+    /** Units, and whether a line that was counted may be a down payment. */
+    private static function orderQuantityState(): \Closure
+    {
+        return static fn (Metric $metric, array $companions): Metric => OrderLineBasis::decide(UnitBasis::decide($metric, $companions), $companions);
+    }
+
     /**
      * Valuation honesty for the stock-value figure.
      *
@@ -418,6 +462,7 @@ final class MetricRegistry
                     Unavailable::VALUATION_NOT_AVAILABLE,
                     "None of the {$unvalued} stock record".($unvalued === 1 ? '' : 's').' in scope carries a value.',
                     ['valued_rows' => 0, 'unvalued_rows' => $unvalued],
+                    'لا قيمة مسجّلة على أي من سجلات المخزون الداخلة في النطاق، وعددها '.$unvalued.'.',
                 );
             }
 
@@ -513,6 +558,7 @@ final class MetricRegistry
                     'None of the '.$unmeasured.' running subscription'.($unmeasured === 1 ? '' : 's')
                         .' in scope carries a monthly amount in Odoo.',
                     ['measured_subscriptions' => 0, 'unmeasured_subscriptions' => $unmeasured],
+                    'لا يسجّل أودو مبلغاً شهرياً لأي من الاشتراكات الجارية الداخلة في النطاق، وعددها '.$unmeasured.'.',
                 );
             }
 
@@ -576,8 +622,8 @@ final class MetricRegistry
                 id: 'revenue',
                 label: 'Revenue (orders)',
                 labelAr: 'الإيراد (حسب أوامر البيع)',
-                description: 'The value of confirmed order lines, net of tax, converted to the reporting currency at each order\'s own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.',
-                descriptionAr: 'قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. ومؤشر invoiced_total هو الرقم المفوتر، ولا يجوز جمع الاثنين أبداً — انظر docs/KPI_DEFINITIONS.md و docs/v2/PROFIT.md.',
+                description: 'The value of confirmed order lines, net of tax, converted to the reporting currency at each order\'s own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. “Invoiced total” is the invoiced figure, and the two must never be added.',
+                descriptionAr: 'قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. والرقم المفوتر هو «إجمالي الفواتير»، ولا يجوز جمع الاثنين أبداً.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -622,17 +668,17 @@ final class MetricRegistry
                 id: 'qty_ordered',
                 label: 'Ordered quantity',
                 labelAr: 'الكمية المطلوبة',
-                description: 'Quantity ordered on confirmed order lines. The unit named is the product\'s default unit of measure; a line recorded in a different unit is added in as it stands and is not distinguished.',
-                descriptionAr: 'الكمية المطلوبة في بنود الطلبات المؤكدة. الوحدة المذكورة هي وحدة القياس الافتراضية للمنتج؛ والبند المسجَّل بوحدة أخرى يُجمع كما هو دون تمييز.',
+                description: 'Quantity ordered on confirmed order lines, without down payments. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.',
+                descriptionAr: 'الكمية المطلوبة في بنود الطلبات المؤكدة، دون الدفعات المقدَّمة. والبنود المسجَّلة بوحدات مختلفة تُحوَّل بالنسبة التي يعطيها أودو، ويُحجب الرقم حيث لا تتحوّل الوحدات بعضها إلى بعض.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
-                expression: 'SUM(f.product_uom_qty)',
-                companions: self::unitCompanions('f.product_uom_qty'),
+                expression: self::orderedGoods('SUM(f.product_uom_qty)'),
+                companions: self::orderQuantityCompanions('f.product_uom_qty'),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::orderQuantityState(),
                 drilldown: 'orders',
                 unit: 'uom',
             ),
@@ -640,17 +686,17 @@ final class MetricRegistry
                 id: 'qty_delivered',
                 label: 'Delivered quantity',
                 labelAr: 'الكمية المسلَّمة',
-                description: 'Quantity actually delivered against confirmed order lines, as Odoo records it.',
-                descriptionAr: 'الكمية المسلَّمة فعلياً مقابل بنود الطلبات المؤكدة، كما يسجلها أودو.',
+                description: 'Quantity actually delivered against confirmed order lines, as Odoo records it, without down payments.',
+                descriptionAr: 'الكمية المسلَّمة فعلياً مقابل بنود الطلبات المؤكدة، كما يسجلها أودو، دون الدفعات المقدَّمة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
-                expression: 'SUM(f.qty_delivered)',
-                companions: self::unitCompanions('f.qty_delivered'),
+                expression: self::orderedGoods('SUM(f.qty_delivered)'),
+                companions: self::orderQuantityCompanions('f.qty_delivered'),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::orderQuantityState(),
                 drilldown: 'orders',
                 unit: 'uom',
             ),
@@ -658,17 +704,17 @@ final class MetricRegistry
                 id: 'qty_invoiced',
                 label: 'Invoiced quantity',
                 labelAr: 'الكمية المفوترة',
-                description: 'Quantity invoiced against confirmed order lines, as Odoo records it on the order.',
-                descriptionAr: 'الكمية المفوترة مقابل بنود الطلبات المؤكدة، كما يسجلها أودو على الطلب.',
+                description: 'Quantity invoiced against confirmed order lines, as Odoo records it on the order, without down payments.',
+                descriptionAr: 'الكمية المفوترة مقابل بنود الطلبات المؤكدة، كما يسجلها أودو على الطلب، دون الدفعات المقدَّمة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
-                expression: 'SUM(f.qty_invoiced)',
-                companions: self::unitCompanions('f.qty_invoiced'),
+                expression: self::orderedGoods('SUM(f.qty_invoiced)'),
+                companions: self::orderQuantityCompanions('f.qty_invoiced'),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::orderQuantityState(),
                 drilldown: 'orders',
                 unit: 'uom',
             ),
@@ -676,17 +722,17 @@ final class MetricRegistry
                 id: 'qty_undelivered',
                 label: 'Undelivered quantity',
                 labelAr: 'الكمية غير المسلَّمة',
-                description: 'Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another.',
-                descriptionAr: 'الكمية المطلوبة التي لم تُسلَّم بعد: المطلوب ناقص المسلَّم، بحد أدنى صفر لكل بند حتى لا يخفي فائض التسليم في بند نقصاً في بند آخر.',
+                description: 'Ordered quantity still to be delivered: ordered less delivered, floored at zero per line so an over-delivery on one line does not mask a shortfall on another. Down payments are left out.',
+                descriptionAr: 'الكمية المطلوبة التي لم تُسلَّم بعد: المطلوب ناقص المسلَّم، بحد أدنى صفر لكل بند حتى لا يخفي فائض التسليم في بند نقصاً في بند آخر. ولا تُحسب الدفعات المقدَّمة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::SALES_VIEW,
                 group: 'quantity',
-                expression: 'SUM(GREATEST(f.product_uom_qty - f.qty_delivered, 0))',
-                companions: self::unitCompanions('GREATEST(f.product_uom_qty - f.qty_delivered, 0)'),
+                expression: self::orderedGoods('SUM(GREATEST(f.product_uom_qty - f.qty_delivered, 0))'),
+                companions: self::orderQuantityCompanions('GREATEST(f.product_uom_qty - f.qty_delivered, 0)'),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::orderQuantityState(),
                 drilldown: 'orders',
                 unit: 'uom',
             ),
@@ -694,14 +740,17 @@ final class MetricRegistry
                 id: 'line_count',
                 label: 'Order lines',
                 labelAr: 'بنود الطلبات',
-                description: 'The number of sellable order lines, excluding Odoo\'s section and note rows.',
-                descriptionAr: 'عدد بنود الطلبات القابلة للبيع، باستثناء صفوف الأقسام والملاحظات في أودو.',
+                description: 'The number of sellable order lines, excluding Odoo\'s section and note rows and the lines Odoo calls a down payment.',
+                descriptionAr: 'عدد بنود الطلبات القابلة للبيع، باستثناء صفوف الأقسام والملاحظات في أودو والبنود التي يسمّيها أودو دفعةً مقدَّمة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::COUNT,
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::SALES_VIEW,
                 group: 'sales',
-                expression: 'COUNT(*)',
+                expression: self::orderedGoods('COUNT(*)'),
+                companions: OrderLineBasis::columns(),
+                joins: [self::productJoin()],
+                stateResolver: OrderLineBasis::decide(...),
                 drilldown: 'orders',
             ),
             new MetricDefinition(
@@ -799,8 +848,8 @@ final class MetricRegistry
                 id: 'gross_profit',
                 label: 'Gross profit (orders)',
                 labelAr: 'إجمالي الربح (حسب أوامر البيع)',
-                description: 'Net revenue less the cost carried on the sales line itself — Odoo\'s `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.',
-                descriptionAr: 'صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه — حقل purchase_price الذي يكتبه أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. انظر docs/v2/PROFIT.md.',
+                description: 'Net revenue less the cost carried on the sales line itself, which Odoo writes when the line is created. Measured on the quantity ordered on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. The gross profit by the books is another figure, read from the posted entries.',
+                descriptionAr: 'صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه، ويكتبها أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. وإجمالي الربح حسب الدفاتر رقم آخر، يُقرأ من القيود المرحّلة.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -816,8 +865,8 @@ final class MetricRegistry
                 id: 'cost_of_sales',
                 label: 'Cost of sales (orders)',
                 labelAr: 'تكلفة المبيعات (حسب أوامر البيع)',
-                description: 'The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is — see docs/v2/PROFIT.md.',
-                descriptionAr: 'التكلفة المحمولة على البنود المباعة، على البنود التي تحمل تكلفة. وينطبق على مدى تاريخية هذه التكلفة التحفُّظ نفسه المذكور في إجمالي الربح — انظر docs/v2/PROFIT.md.',
+                description: 'The cost carried on the sold lines, over the lines that carry one. The same caveat as gross profit applies to how historical that cost is.',
+                descriptionAr: 'التكلفة المحمولة على البنود المباعة، على البنود التي تحمل تكلفة. وينطبق على مدى تاريخية هذه التكلفة التحفُّظ نفسه المذكور في إجمالي الربح.',
                 source: FactSource::SALES_LINES,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::ADDITIVE,
@@ -985,8 +1034,8 @@ final class MetricRegistry
                 id: 'invoiced_qty',
                 label: 'Invoiced quantity (net of returns)',
                 labelAr: 'الكمية المفوترة (صافي المرتجعات)',
-                description: 'Quantity on posted customer documents, with credit-note quantities subtracted.',
-                descriptionAr: 'الكمية على مستندات العملاء المرحَّلة، مع طرح كميات إشعارات الدائن.',
+                description: 'Quantity on posted customer documents, with credit-note quantities subtracted and down payments left out.',
+                descriptionAr: 'الكمية على مستندات العملاء المرحَّلة، مع طرح كميات إشعارات الدائن ودون الدفعات المقدَّمة.',
                 source: FactSource::INVOICE_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
@@ -1010,8 +1059,8 @@ final class MetricRegistry
                 id: 'returned_qty',
                 label: 'Credit-noted quantity',
                 labelAr: 'الكمية على إشعارات الدائن',
-                description: 'Quantity on posted credit notes alone. The money side of a return — for the goods that physically came back, see returned goods quantity.',
-                descriptionAr: 'الكمية على إشعارات الدائن المرحَّلة وحدها. وهي الجانب المالي للارتجاع؛ أما البضاعة التي عادت فعلياً فانظر كمية البضاعة المرتجعة.',
+                description: 'Quantity on posted credit notes alone, without down payments. The money side of a return — for the goods that physically came back, see returned goods quantity.',
+                descriptionAr: 'الكمية على إشعارات الدائن المرحَّلة وحدها، دون الدفعات المقدَّمة. وهي الجانب المالي للارتجاع؛ أما البضاعة التي عادت فعلياً فانظر كمية البضاعة المرتجعة.',
                 source: FactSource::INVOICE_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
@@ -1918,8 +1967,8 @@ final class MetricRegistry
                 id: 'purchase_qty_ordered',
                 label: 'Quantity ordered from suppliers',
                 labelAr: 'الكمية المطلوبة من الموردين',
-                description: 'Quantity on confirmed purchase order lines. The unit named is the product\'s default unit of measure; a line ordered in a different unit is added in as it stands and is not distinguished.',
-                descriptionAr: 'الكمية في بنود أوامر الشراء المؤكدة. الوحدة المذكورة هي وحدة القياس الافتراضية للمنتج؛ والبند المطلوب بوحدة أخرى يُجمع كما هو دون تمييز.',
+                description: 'Quantity on confirmed purchase order lines. Lines in different units are converted with the ratio Odoo gives, and the figure is withheld where the units do not convert into one another.',
+                descriptionAr: 'الكمية في بنود أوامر الشراء المؤكدة. والبنود المسجَّلة بوحدات مختلفة تُحوَّل بالنسبة التي يعطيها أودو، ويُحجب الرقم حيث لا تتحوّل الوحدات بعضها إلى بعض.',
                 source: FactSource::PURCHASE_LINES,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::ADDITIVE,
@@ -2165,8 +2214,8 @@ final class MetricRegistry
                 id: 'delivery_on_time_rate',
                 label: 'On-time delivery rate',
                 labelAr: 'نسبة التسليم في الموعد',
-                description: 'Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all — `delivery_completion_rate` is where that shows.',
-                descriptionAr: 'من بين عمليات التسليم المنفَّذة، نسبة ما التزم باليوم الموعود. أما التسليم الذي لم يتم بعد فلا يدخل في هذا الرقم إطلاقاً — ومكانه مؤشر نسبة التنفيذ.',
+                description: 'Of the deliveries completed, the share that met the day they were promised for. A delivery still outstanding is not in this figure at all: “Completed share of deliveries promised” is where that shows.',
+                descriptionAr: 'من بين عمليات التسليم المنفَّذة، نسبة ما التزم باليوم الموعود. أما التسليم الذي لم يتم بعد فلا يدخل في هذا الرقم إطلاقاً، ومكانه «نسبة المنفَّذ من عمليات التسليم الموعودة».',
                 source: FactSource::DELIVERIES,
                 valueType: ValueType::PERCENT,
                 aggregation: Aggregation::RATIO,

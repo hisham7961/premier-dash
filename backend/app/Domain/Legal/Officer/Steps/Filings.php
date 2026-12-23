@@ -59,6 +59,9 @@ final class Filings implements OfficerStep
             ->whereIn('lifecycle_state', [LegalObligation::DRAFT, LegalObligation::ASSIGNED, LegalObligation::IN_PROGRESS])
             ->whereNotNull('period_start')
             ->whereNotNull('period_end')
+            // Most of these were filed before the platform was asked. No return is drawn up for one
+            // until somebody takes it up.
+            ->exceptUntold()
             ->whereDate('due_on', '<=', $turn->today->addDays(self::DAYS_AHEAD))
             ->whereNotIn('id', LegalFiling::query()->where('legal_entity_id', '=', $turn->entity->id)->select('legal_obligation_id'))
             ->orderBy('due_on')
@@ -72,8 +75,10 @@ final class Filings implements OfficerStep
         }
 
         $books = EntityBooks::verifiedCompanies($turn->entity);
+        // Not on Odoo: its returns are of the books it keeps itself, which no company has to be opened for.
+        $own = EntityBooks::named($turn->entity, null) !== null;
 
-        if (count($books) !== 1) {
+        if (! $own && count($books) !== 1) {
             $turn->couldNot($books === [] ? 'entity_has_no_books' : 'name_the_books', $duties->count());
 
             return;
@@ -90,7 +95,9 @@ final class Filings implements OfficerStep
                 continue;
             }
 
-            $opened = $this->behalf->company($turn->by, $books[0], fn (): bool => $this->open($turn, $duty, $form, $books[0]));
+            $opened = $own
+                ? $this->open($turn, $duty, $form, null)
+                : $this->behalf->company($turn->by, $books[0], fn (): bool => $this->open($turn, $duty, $form, $books[0]));
 
             if ($opened === null) {
                 $turn->couldNot('company_out_of_their_reach');
@@ -98,7 +105,8 @@ final class Filings implements OfficerStep
         }
     }
 
-    private function open(OfficerTurn $turn, LegalObligation $duty, LegalFormDefinition $form, int $book): bool
+    /** @param  ?int  $book  the company, or null for the entity's own books */
+    private function open(OfficerTurn $turn, LegalObligation $duty, LegalFormDefinition $form, ?int $book): bool
     {
         $turn->make('filing', LegalOfficerItem::AS_A_DRAFT, function () use ($turn, $duty, $form, $book): ?int {
             [$filing, $problems] = $this->register->open([

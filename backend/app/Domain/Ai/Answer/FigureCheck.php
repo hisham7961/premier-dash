@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Answer;
 
+use App\Domain\Analytics\Support\Metric;
+
 /**
  * Every number in the answer, checked against every number the application measured.
  *
@@ -22,6 +24,9 @@ namespace App\Domain\Ai\Answer;
  * Matching is by value, not by spelling. `412556.23`, `412,556.230` and `412 556.23` are one
  * number; so are `12%` and `12`. A figure is matched if any measurement equals it once both
  * are normalised, or if it is a plain rounding of one to fewer decimals.
+ *
+ * A figure can also be right and be given as more than it is. What the application calls an estimate
+ * is remembered as one, and a sentence that gives it without saying so is named as well.
  */
 final class FigureCheck
 {
@@ -113,36 +118,83 @@ final class FigureCheck
         "\u{062A}\u{0631}\u{064A}\u{0644}\u{064A}\u{0648}\u{0646}" => 1000000000000,
     ];
 
+    /**
+     * Words with which a sentence says that its figure was not measured. Folded as {@see LegalClaims::fold()} does.
+     *
+     * "About" and "roughly" are not among them: they say that a measured figure was rounded.
+     */
+    private const SAYS_ESTIMATE = '/(?<![a-z])(?:estimat|not measured|unmeasured|unverified|uncertain|forecast|project(?:ed|ion)|predict|expected)'
+        .'|تقدير|مقدر|غير مقاس|لم يقس|غير مؤكد|متوقع|توقع|اسقاط|تنب[وؤ]/u';
+
+    /** Words of a sentence that speaks of how many there were. */
+    private const SPEAKS_OF_QUANTITY = '/(?<![a-z])(?:quantit|qty|units?(?![a-z])|pieces?(?![a-z])|invoiced|returned|credited|credit-noted|sold(?![a-z]))|كميه|كميات|وحده|وحدات|قطعه|قطع|مفوتر|مرتجع|بيع|بعنا/u';
+
+    /** What a number is written against when it is a quantity. */
+    private const UNIT_OF_QUANTITY = '(?:units?|pcs|pieces?|dozens?|boxes|cartons?|kg|kilograms?|grams?|litres?|liters?|metres?|meters?'
+        .'|وحدة|وحدات|قطعة|قطع|حبة|حبات|علبة|علب|كرتون|كيلوغرام|كيلو|لتر|متر)';
+
     /** @var array<string, true> normalised measurements */
     private array $measured = [];
+
+    /** @var array<string, true> values of figures that are estimates */
+    private array $estimated = [];
+
+    /** @var array<string, true> values that some figure here was measured at */
+    private array $exact = [];
 
     /** Record a figure the application itself produced. */
     public function measured(int|float|string|null $value): void
     {
-        if ($value === null) {
-            return;
+        foreach (self::written($value) as $key) {
+            $this->measured[$key] = true;
         }
+    }
 
-        $key = self::normalise((string) $value);
+    /**
+     * The ways one value may be written and still be that value.
+     *
+     * @return list<string>
+     */
+    private static function written(int|float|string|null $value): array
+    {
+        $key = $value === null ? null : self::normalise((string) $value);
 
         if ($key === null) {
-            return;
+            return [];
         }
 
-        $this->measured[$key] = true;
+        $forms = [$key];
 
         // A figure quoted to fewer decimals is the same figure. Recorded up front so the
         // check does not have to guess at read time how a model chose to round.
         foreach ([0, 1, 2, 3] as $places) {
-            if (! self::keepsItsMagnitude((float) $key, $places)) {
-                continue;
+            if (self::keepsItsMagnitude((float) $key, $places)) {
+                $forms[] = self::normalise(number_format((float) $key, $places, '.', ''));
             }
+        }
 
-            $rounded = self::normalise(number_format((float) $key, $places, '.', ''));
+        return array_values(array_filter($forms, is_string(...)));
+    }
 
-            if ($rounded !== null) {
-                $this->measured[$rounded] = true;
-            }
+    /**
+     * Keep apart the values of figures that were measured and of figures that are estimates.
+     *
+     * @param  array<array-key, mixed>  $figure
+     */
+    private function rememberState(array $figure): void
+    {
+        $value = $figure['value'] ?? null;
+
+        if (! is_int($value) && ! is_float($value) && ! is_string($value)) {
+            return;
+        }
+
+        foreach (self::written($value) as $key) {
+            match ($figure['state'] ?? null) {
+                Metric::ESTIMATED => $this->estimated[$key] = true,
+                Metric::OK => $this->exact[$key] = true,
+                default => null,
+            };
         }
     }
 
@@ -181,6 +233,7 @@ final class FigureCheck
     {
         foreach ($values as $value) {
             if (is_array($value)) {
+                $this->rememberState($value);
                 $this->measuredMany($value);
             } elseif (is_int($value) || is_float($value) || is_string($value)) {
                 $this->measured($value);
@@ -230,19 +283,10 @@ final class FigureCheck
             // A scale word counts for the same reason even with no currency behind it: a
             // magnitude is not a count, a quarter or a list position, so "450 thousand" does
             // not take the small-whole-number exemption that bare `450` does.
-            if (! self::carriesUnit($text, $start, $end) && $scale === null) {
-                // Small whole numbers are counts, quarters, list positions and the "top 5" in
-                // "the top 5 customers". Naming those as suspicious would bury the real cases.
-                if (abs((float) $key) < self::SMALL && (float) $key === floor((float) $key)) {
-                    continue;
-                }
-
-                // A year. Written bare, with no thousands separator and no decimals — a figure
-                // of two thousand and twenty-six is written `2,026`, and is still checked.
-                if (preg_match('/^\d{4}$/', str_replace(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], $written)) === 1
-                    && (float) $key >= 1900 && (float) $key <= 2100) {
-                    continue;
-                }
+            // Small whole numbers are counts, quarters, list positions and the "top 5" in
+            // "the top 5 customers". Naming those as suspicious would bury the real cases.
+            if (! self::carriesUnit($text, $start, $end) && $scale === null && (self::isSmall($key) || self::isAYear($written, $key))) {
+                continue;
             }
 
             $unmatched[$written] = true;
@@ -251,6 +295,106 @@ final class FigureCheck
         // Keyed to drop repeats, and back to strings on the way out: PHP turns a key like
         // "42" into an integer, and a figure the reader is shown is text, not arithmetic.
         return array_map(strval(...), array_keys($unmatched));
+    }
+
+    /**
+     * Which estimates this text gives without saying that they are estimates.
+     *
+     * Decided a sentence at a time, because that is how one is read and quoted. The lines of a list
+     * are covered by the line above it. A number that another figure here was measured at is left
+     * alone, since nobody can tell which of the two was meant.
+     *
+     * @return list<string> as they were written, in the order they appear, without repeats
+     */
+    public function estimatesGivenAsMeasured(string $text): array
+    {
+        $given = [];
+        $announced = false;
+
+        foreach ($this->estimated === [] ? [] : (preg_split('/\R+/u', $text) ?: []) as $line) {
+            $inAList = preg_match('/^\s*(?:[-*\x{2022}]|'.self::DIGIT.'{1,2}[.)])\s/u', $line) === 1;
+
+            foreach (LegalClaims::sentences($line) as $sentence) {
+                $folded = LegalClaims::fold($sentence);
+                $said = preg_match(self::SAYS_ESTIMATE, $folded) === 1;
+
+                if (! $inAList) {
+                    $announced = $said;
+                }
+
+                if ($said || ($inAList && $announced)) {
+                    continue;
+                }
+
+                $ofQuantity = preg_match(self::SPEAKS_OF_QUANTITY, $folded) === 1;
+
+                foreach (self::placed($sentence) as [$written, $start, $end]) {
+                    if ($this->isAnEstimate($sentence, $written, $end) && self::claims($sentence, $written, $start, $end, $ofQuantity)) {
+                        $given[$written] = true;
+                    }
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($given));
+    }
+
+    /** Is this number the value of an estimate here, and of nothing that was measured? */
+    private function isAnEstimate(string $text, string $written, int $end): bool
+    {
+        $key = self::normalise($written);
+
+        if ($key === null) {
+            return false;
+        }
+
+        $scale = self::scaleAfter($text, $end);
+        $scaled = $scale === null ? $key : (string) self::normalise(number_format((float) $key * $scale, 6, '.', ''));
+
+        // A fall is written without its sign: "down 12.5%".
+        foreach (array_unique([$key, $scaled, '-'.ltrim($scaled, '-')]) as $value) {
+            if (isset($this->estimated[$value]) && ! isset($this->exact[$value])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a number that equals an estimate is that figure, and not a count, a day or a year.
+     *
+     * A quantity is often a small whole number, so size alone does not settle it as it does above. One
+     * counts where a unit stands behind it, or where nothing does and the sentence speaks of a quantity:
+     * "120 units" and "the quantity was 120", and neither "120 customers" nor "120 days".
+     */
+    private static function claims(string $text, string $written, int $start, int $end, bool $ofQuantity): bool
+    {
+        $key = (string) self::normalise($written);
+        $after = substr($text, $end);
+
+        return match (true) {
+            self::carriesUnit($text, $start, $end), self::scaleAfter($text, $end) !== null => true,
+            preg_match('/^'.self::GAP.self::UNIT_OF_QUANTITY.'(?![\p{L}])/ui', $after) === 1 => true,
+            self::isAYear($written, $key) => false,
+            self::isSmall($key) => $ofQuantity && preg_match('/^'.self::GAP.'(?:$|[.,;:!?)\x{060C}\x{061B}])/u', $after) === 1,
+            default => true,
+        };
+    }
+
+    private static function isSmall(string $key): bool
+    {
+        return abs((float) $key) < self::SMALL && (float) $key === floor((float) $key);
+    }
+
+    /**
+     * A year. Written bare, with no thousands separator and no decimals — a figure of two thousand and
+     * twenty-six is written `2,026`, and is still checked.
+     */
+    private static function isAYear(string $written, string $key): bool
+    {
+        return preg_match('/^\d{4}$/', str_replace(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], $written)) === 1
+            && (float) $key >= 1900 && (float) $key <= 2100;
     }
 
     /**

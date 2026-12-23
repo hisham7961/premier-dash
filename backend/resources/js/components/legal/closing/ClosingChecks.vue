@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import CheckEvidence from './CheckEvidence.vue';
+import OpenableLink from '../OpenableLink.vue';
 import OpeningRows from '../OpeningRows.vue';
 import PageSection from '../../PageSection.vue';
 import RowList from '../RowList.vue';
@@ -58,9 +59,10 @@ const found = computed(() => ledger.value.findings.filter(({ status }) => status
 const notMade = computed(() => ledger.value.not_checked.map((row) => ({
     key: row.key,
     name: words(row, 'label'),
-    about: [words(row, 'reason')],
+    // One that needs what the business may not keep is said, and nobody has to wait for it.
+    about: [words(row, 'reason'), row.required === false && !row.nothing_to_check && t('legal.closing.checks.holdsNothing')],
     state: t(row.nothing_to_check ? 'legal.closing.checks.nothing' : 'legal.closing.checks.notChecked'),
-    tone: row.nothing_to_check ? 'neutral' : 'warning',
+    tone: row.nothing_to_check || row.required === false ? 'neutral' : 'warning',
 })));
 
 const clean = computed(() => ledger.value.findings.filter(({ status }) => status === 'clean'));
@@ -74,6 +76,13 @@ const rows = computed(() => [
         tone: 'positive',
     }]),
 ]);
+
+/** The same check in the audit of these books, which keeps what was found before and what came of it. */
+const inTheAudit = (finding) => ({
+    name: 'legal.audit.check',
+    params: { check: finding.key },
+    query: { company: props.one.company_id, year: props.one.period_end.slice(0, 4) },
+});
 
 /* ── Answering for a finding ───────────────────────────────────────────────────────────── */
 
@@ -111,6 +120,7 @@ const withdraw = (finding) => ({
               <UiButton v-if="finding.explanation" variant="ghost" size="sm" @click="dialog.ask(withdraw(finding))">{{ t('legal.closing.checks.withdraw') }}</UiButton>
             </div>
             <p class="quiet">{{ isolateFigures(words(finding, 'method')) }}</p>
+            <OpenableLink v-if="one.company_id" :to="inTheAudit(finding)" class="more">{{ t('legal.closing.checks.inTheAudit') }}</OpenableLink>
           </template>
           <dl v-else class="clean">
             <div v-for="check in clean" :key="check.key">
@@ -129,6 +139,7 @@ const withdraw = (finding) => ({
 .quiet { margin: 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 .said { margin: 0 0 12px; max-width: 46rem; padding-inline-start: 12px; font-size: 14px; line-height: 1.7; border-inline-start: 2px solid var(--border-strong); overflow-wrap: anywhere; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.more { display: inline-block; margin-block-start: 8px; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .clean { display: grid; gap: 12px; margin: 0; max-width: 46rem; }
 .clean dt { font-size: 14px; font-weight: 600; color: var(--text); }
 .clean dt span { margin-inline-start: 8px; font-size: 13px; font-weight: 450; color: var(--text-muted); }

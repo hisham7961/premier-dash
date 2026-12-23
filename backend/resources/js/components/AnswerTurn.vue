@@ -32,7 +32,7 @@ import UiIcon from './UiIcon.vue';
 import { canSpeak, spokenText } from '../lib/voice.js';
 import { exportsApi } from '../api/endpoints.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { formatDateRange } from '../lib/format.js';
+import { formatDateRange, formatDateTime } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
@@ -333,7 +333,7 @@ function internal(href) {
                 </li>
             </ul>
 
-            <p v-if="answeredBy || message.model || message.tool_calls || sayable" class="turn__foot">
+            <p v-if="answeredBy || message.model || message.tool_calls || message.created_at || sayable" class="turn__foot">
                 <StatusChip
                     v-if="message.state === 'refused'"
                     tone="warning"
@@ -344,6 +344,10 @@ function internal(href) {
                     {{ tn('assistant.lookups', message.tool_calls, { n: message.tool_calls }) }}
                 </span>
                 <span v-if="message.model">{{ message.model }}</span>
+                <!-- An answer is kept as it was given, and its figures are those of that moment. -->
+                <time v-if="message.created_at" :datetime="message.created_at">{{
+                    isolateFigures(t('assistant.givenAt', { when: formatDateTime(message.created_at, locale) }))
+                }}</time>
 
                 <!--
                     Read aloud, on this device. No model, no network, no approval:

@@ -1,8 +1,8 @@
 <script setup>
 /*
  * The legal costs a cash-flow statement knows of: an adviser's fee, a renewal, a court fee somebody
- * agreed to and has not paid. They are on no bill, so they are counted with the assumptions, and one
- * that is listed and not counted says why.
+ * agreed to and has not paid, and what is left of a fine an authority set. They are on no bill, so they
+ * are counted with the assumptions, and one that is listed and not counted says why.
  */
 import { computed } from 'vue';
 import FigureStrip from '../FigureStrip.vue';
@@ -24,6 +24,7 @@ const { t, locale } = useI18n();
 const word = (key, params) => t(`cashFlow.legal.${key}`, params);
 
 function whenOf({ on, placement }) {
+    if (on === null) return t('legal.risk.noDeadline');
     const date = formatDate(on, locale.value);
 
     return placement === 'before_the_statement_begins' ? t('cashFlow.supposed.before', { date }) : date;

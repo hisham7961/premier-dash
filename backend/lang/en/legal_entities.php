@@ -24,6 +24,7 @@ return [
         'not_on_the_list' => 'Choose one from the list.',
         'not_yes_or_no' => 'Answer yes or no.',
         'out_of_range' => 'This is outside what is possible.',
+        'said_twice' => 'Choose how often it files from the list, or give a number of days. Not both.',
         'too_precise' => 'This has more decimal places than are kept.',
         'not_an_amount' => 'This is not an amount.',
         'not_a_number' => 'This is not a number.',
@@ -204,6 +205,7 @@ return [
         'formed_during_it' => 'The company was formed during it.',
         'year_end_moved' => 'The company moved its year end.',
         'not_recorded' => 'Nobody has recorded when the financial year opens.',
+        'of_a_place' => 'The tax year in :place starts on :day.',
     ],
 
     /** The company's own particulars, as they are called where one of them changed. */
@@ -222,6 +224,77 @@ return [
         'formation_date' => 'Formed on',
         'dissolution_date' => 'Dissolved on',
     ],
+
+    /** What a field of a place, a registration, a step or a request to a bank is called where it changed. */
+    'record_fields' => [
+        'establishment' => [
+            'kind' => 'Kind of place',
+            'name' => 'Name',
+            'name_ar' => 'Name in Arabic',
+            'jurisdiction_id' => 'Emirate, free zone or registry',
+            'country_code' => 'Country',
+            'licence_number' => 'Licence number',
+            'address' => 'Address',
+            'warehouse_id' => 'Warehouse in Odoo',
+            'opened_on' => 'Opened on',
+            'closed_on' => 'Closed on',
+        ],
+        'registration' => [
+            'kind' => 'What it is for',
+            'number' => 'Number',
+            'status' => 'State',
+            'jurisdiction_id' => 'Place',
+            'authority_id' => 'Authority',
+            'registered_on' => 'Registered on',
+            'effective_from' => 'Holds from',
+            'effective_to' => 'Last day',
+            'filing_frequency' => 'How often it files',
+            'filing_period_days' => 'Days in a filing period',
+            'filing_periods_from' => 'First day of one of its periods',
+            'group_registration' => 'Registered as a group',
+            'fiscal_position_id' => 'Fiscal position in Odoo',
+            'notes' => 'Note',
+        ],
+        'lifecycle_stage' => ['outcome' => 'How the step ended', 'settled_on' => 'Ended on'],
+        'bank_opening' => ['status' => 'Where the request stands'],
+    ],
+
+    'entity_kinds' => ['planned' => 'Planned', 'registered' => 'Registered'],
+
+    /** What a change is about, where the record itself has no name to give. */
+    'change_subjects' => [
+        'identity' => 'The company itself',
+        'ownership' => 'Shares passed to another owner',
+        'link' => 'The company it is in Odoo',
+        'bank_opening' => 'A request to a bank',
+    ],
+
+    /** The parts of a record a reader can narrow its changes to. */
+    'change_parts' => [
+        'identity' => 'The company itself',
+        'fact' => 'Facts about it',
+        'establishment' => 'Places',
+        'registration' => 'Registrations',
+        'ownership' => 'Transfers of shares',
+        'capital' => 'Capital',
+        'link' => 'Companies in Odoo',
+        'lifecycle_stage' => 'Forming and closing',
+        'bank_opening' => 'Requests to banks',
+    ],
+
+    'change_actions' => [
+        'recorded' => 'Written down',
+        'replaced' => 'Replaced',
+        'corrected' => 'Corrected',
+        'ended' => 'Ended',
+        'withdrawn' => 'Taken back',
+        'verified' => 'Checked',
+        'changed' => 'Changed',
+    ],
+
+    'last_day' => 'Last day',
+
+    'not_shown' => 'Not shown to you',
 
     // What a field is called in one kind of record, where its own word would say something else.
     'fields_of' => [
@@ -375,5 +448,15 @@ return [
         'suspended' => 'Suspended',
         'deregistered' => 'Cancelled',
         'expired' => 'Expired',
+    ],
+
+    // How often an authority asks a registration for a return.
+    'filing_frequencies' => [
+        'month' => 'Every month',
+        'two_months' => 'Every two months',
+        'quarter' => 'Every three months',
+        'four_months' => 'Every four months',
+        'half_year' => 'Every six months',
+        'year' => 'Every year',
     ],
 ];

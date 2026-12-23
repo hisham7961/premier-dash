@@ -7,6 +7,7 @@
  */
 import { computed, ref, watch } from 'vue';
 import ActForm from '../ActForm.vue';
+import HandOn from '../work/HandOn.vue';
 import UiButton from '../../UiButton.vue';
 import { legalWork, risks as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -77,6 +78,7 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
         <div class="work__state">
           <p>{{ isolateFigures(standing(one)) }}</p>
           <button v-if="mayWrite && one.is_live" type="button" class="work__move" @click="moving = one">{{ t('legal.risk.work.change') }}</button>
+          <HandOn :work="one.hand_on" :title="one.title" @done="emit('changed')" />
         </div>
       </li>
     </ul>

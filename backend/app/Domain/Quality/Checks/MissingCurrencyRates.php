@@ -418,16 +418,15 @@ final class MissingCurrencyRates extends MirrorCheck
                     'en' => 'This company keeps its books in '.$row['book'].' and is read in '
                         .$row['reporting'].'. Every figure on its finance screens makes that '
                         .'conversion, whatever currency the documents behind them were written in, '
-                        .'and the mirror holds no '.$row['book'].' → '.$row['reporting'].' rate '
-                        .'within '.$tolerance.' days of '.$span.'. Those figures are reported '
-                        .'unavailable with missing_exchange_rate, which is why a finance screen can '
-                        .'be blank while every document on it is in the company\'s own currency.',
+                        .'and no rate from '.$row['book'].' to '.$row['reporting'].' is held '
+                        .'within '.$tolerance.' days of '.$span.'. Those figures are not shown '
+                        .'for want of a rate, which is why a finance screen can be blank while '
+                        .'every document on it is in the company\'s own currency.',
                     'ar' => 'تمسك هذه الشركة دفاترها بـ'.$row['book'].' وتُقرأ بـ'.$row['reporting']
                         .'. وكل رقم في شاشاتها المالية يجري هذا التحويل مهما كانت عملة المستندات '
                         .'خلفه، ولا تحوي المرآة سعراً من '.$row['book'].' إلى '.$row['reporting']
-                        .' ضمن '.$tolerance.' يوماً من '.$spanAr.'. فتُعرض تلك الأرقام غير متاحة '
-                        .'بسبب missing_exchange_rate، ولهذا قد تكون شاشة مالية فارغة وكل مستند '
-                        .'عليها بعملة الشركة نفسها.',
+                        .' ضمن '.$tolerance.' يوماً من '.$spanAr.'. فلا تُعرض تلك الأرقام لغياب '
+                        .'السعر، ولهذا قد تكون شاشة مالية فارغة وكل مستند عليها بعملة الشركة نفسها.',
                 ],
                 [
                     'leg' => 'book_to_reporting',

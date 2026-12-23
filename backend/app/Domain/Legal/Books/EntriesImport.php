@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class EntriesImport
 {
+    use WritesToOneEntity;
+
     public function __construct(private readonly LegalEntityContext $entities) {}
 
     /**
@@ -111,6 +113,7 @@ final class EntriesImport
                 (int) $import->rows_new === count($repeated) => 'nothing_new_in_it:import',
                 LegalAccountingImport::query()->where('legal_entity_id', $entityId)->where('state', LegalAccountingImport::ACCEPTED)->where('file_sha256', $import->file_sha256)->exists() => 'this_file_is_already_in:import',
                 self::sourceOf($entityId) === null => 'say_where_the_books_are_first:import',
+                SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
                 default => null,
             };
 
@@ -132,7 +135,8 @@ final class EntriesImport
     }
 
     /**
-     * Not this file: before it is accepted that needs no reason, and afterwards it does.
+     * Not this file: before it is accepted that needs no reason, and afterwards it does. Somebody's word
+     * that nothing was booked is taken back the same way, and an entry somebody typed never is.
      *
      * @return array{0: ?LegalAccountingImport, 1: list<string>}
      */
@@ -143,8 +147,10 @@ final class EntriesImport
             $counted = $import->state === LegalAccountingImport::ACCEPTED;
 
             $problem = match (true) {
+                $import->kind === LegalAccountingImport::TYPED => 'a_typed_entry_is_reversed:import',
                 ! $counted && $import->state !== LegalAccountingImport::READ => 'not_the_next_state:import',
                 $counted && $reason === null => 'missing:reason',
+                $counted && SignedDays::hold($import) => 'some_of_it_is_in_a_closed_period:import',
                 default => null,
             };
 
@@ -196,23 +202,6 @@ final class EntriesImport
         }
 
         return $here;
-    }
-
-    /**
-     * @param  Closure(LegalEntity): array{0: ?LegalAccountingImport, 1: list<string>}  $work
-     * @return array{0: ?LegalAccountingImport, 1: list<string>}
-     */
-    private function onEntity(int $entityId, Closure $work): array
-    {
-        if (! $this->entities->allows($entityId)) {
-            return [null, ['unknown:legal_entity']];
-        }
-
-        return DB::transaction(static function () use ($entityId, $work): array {
-            $entity = LegalEntity::query()->whereKey($entityId)->lockForUpdate()->first();
-
-            return $entity instanceof LegalEntity ? $work($entity) : [null, ['unknown:legal_entity']];
-        });
     }
 
     /**

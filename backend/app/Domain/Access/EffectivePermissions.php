@@ -6,6 +6,7 @@ namespace App\Domain\Access;
 
 use App\Models\Company;
 use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 
 /**
@@ -297,18 +298,35 @@ final class EffectivePermissions
     }
 
     /**
-     * The keys a change would hand out, which is what an escalation check must look at.
+     * What saving this list would give somebody that they do not hold already, which is what an
+     * escalation check must look at.
      *
-     * A revoke is not an escalation: taking a permission away from somebody needs no authority
-     * over that permission, and refusing it would stop an administrator from narrowing access
-     * they can already see. Only the grants are returned.
+     * The list is saved whole. What stands in it and stood there before was given by whoever gave it,
+     * and saving something else beside it hands nothing out. A "no" left out of it does: their role may
+     * say yes. Taking something away needs no authority over it.
      *
+     * @param  Role|null  $role  the role they hold once it is saved
      * @param  array<string, bool>  $overrides
      * @return list<string>
      */
-    public static function granted(array $overrides): array
+    public static function newlyGiven(?User $person, ?Role $role, array $overrides): array
     {
-        return array_keys(array_filter($overrides));
+        $kept = [];
+
+        foreach ($person?->permissionOverrides()->get() ?? [] as $permission) {
+            $kept[$permission->key] = (bool) $permission->pivot->granted;
+        }
+
+        $holds = static fn (?Role $as, array $said): array => array_keys(array_filter([
+            ...array_fill_keys($as?->permissions()->pluck('key')->all() ?? [], true),
+            ...$said,
+        ]));
+
+        return array_values(array_unique([
+            ...array_diff($holds($role, $overrides), $holds($person?->role, $kept)),
+            // Held through their role today, and given to them by name it would stay when the role goes.
+            ...array_diff(array_keys(array_filter($overrides)), array_keys(array_filter($kept))),
+        ]));
     }
 
     /**

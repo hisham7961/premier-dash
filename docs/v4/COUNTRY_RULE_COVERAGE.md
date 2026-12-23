@@ -171,7 +171,7 @@ this repository.
 
 By what people do, one step after another, and by nothing the software does:
 
-- a rule: written, rests on an accepted text, has the day it starts, passes its own cases, checked by somebody, approval asked for, approved, put in force, its pack is published;
+- a rule: written, rests on an accepted text, its texts were compared with the original, has the day it starts, passes its own cases, checked by somebody, approval asked for, approved, put in force, its pack is published;
 - a rule a model proposed: the same, and before anything else somebody answers for it;
 - a pack: written, has rules in it, has the day it starts, tried out, checked by somebody, approval asked for, approved, published.
 

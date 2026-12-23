@@ -24,10 +24,11 @@ use App\Models\LegalObligationEscalation;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What waits for one person: the work given to them, the decisions they may take, and the duties
- * they were asked to step in on.
+ * they were asked to step in on. And everybody's work, for whoever gives it out.
  *
  * It lists what is already on record elsewhere and keeps nothing. Finishing a task, deciding a
  * request and answering an escalation each happen where they always did. What belongs to a part of
@@ -65,6 +66,12 @@ final class Inbox
 
     public const LIMIT = 500;
 
+    /** @var list<string> what everybody's work can be narrowed to: what is still to do, and what was finished */
+    public const WORK_STATES = [...Task::LIVE, ...Task::SETTLED];
+
+    /** How many rows of everybody's work are one page, unless somebody asks for more or fewer. */
+    public const PAGE = 50;
+
     /** @var array<int, ?LegalEntity> */
     private array $entities = [];
 
@@ -85,21 +92,10 @@ final class Inbox
      */
     public function of(User $reader, array $only = []): array
     {
-        $this->entities = LegalEntity::query()->whereKey($this->context->ids())->with('jurisdiction')->get()->keyBy('id')->all();
+        $this->look();
 
-        $company = $only['company'] ?? null;
-        $entity = $only['entity'] ?? null;
-        $ofTheCompany = $company === null ? [] : $this->holding($company);
-        $within = ($only['jurisdiction'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction']);
         $inView = $this->all($reader);
-
-        $all = array_values(array_filter(
-            array_map(fn (array $item): array => [...$item, 'due' => $this->dueState($item['on'], $item['entity_id'])], $inView),
-            fn (array $item): bool => ($entity === null || $item['entity_id'] === $entity)
-                && ($within === null || in_array($this->placeOf($item), $within, true))
-                && ($company === null || $item['company_id'] === $company
-                    || ($item['company_id'] === null && in_array($item['entity_id'], $ofTheCompany, true))),
-        ));
+        $all = $this->belongingTo($inView, $only);
 
         // Counted before the kind, the state and the date narrow the list, so that a reader who has
         // narrowed it still sees what they are not looking at.
@@ -115,9 +111,7 @@ final class Inbox
             && (($only['due'] ?? null) === null || $item['due'] === $only['due'])
             && (($only['state'] ?? null) === null || $item['state'] === $only['state'])));
 
-        // By the date that matters, and what has none by how long it has waited.
-        usort($items, static fn (array $a, array $b): int => [$a['on'] === null, $a['on'], $a['since'], $a['id']]
-            <=> [$b['on'] === null, $b['on'], $b['since'], $b['id']]);
+        usort($items, self::byDay(...));
 
         return [
             'items' => $this->worded(array_slice($items, 0, self::LIMIT)),
@@ -125,6 +119,99 @@ final class Inbox
             // Before anything narrowed it. What waits beyond that is in companies nobody chose.
             'in_view' => count($inView),
         ];
+    }
+
+    /**
+     * Everybody's work: who has each piece and by when, and what nobody has.
+     *
+     * Only work. A decision is taken by whoever may, and a request to step in is one person's to answer.
+     * The counts, the people and the kinds are of all that is still to do for the entity, the company and
+     * the place asked about, so that they stand still while the list is narrowed further.
+     *
+     * @param  array{assigned_to?: ?int, unassigned?: bool, work?: ?string, state?: ?string, due?: ?string, entity?: ?int, company?: ?int, jurisdiction?: ?int}  $only
+     * @return array{items: list<array<string, mixed>>, total: int, counts: array<string, int>, people: list<int>, works: list<string>}
+     */
+    public function everybodys(User $reader, array $only = [], int $page = 1, int $perPage = self::PAGE): array
+    {
+        $this->look();
+
+        $toDo = $this->belongingTo($this->open($this->tasks($reader, Task::query()->live())), $only);
+        $of = static fn (string $by, mixed $value): int => count(array_filter($toDo, static fn (array $item): bool => $item[$by] === $value));
+        $counts = ['total' => count($toDo), 'unassigned' => $of('holder', null)];
+
+        foreach (['state' => Task::LIVE, 'due' => self::DUE] as $by => $values) {
+            foreach ($values as $value) {
+                $counts[$value] = $of($by, $value);
+            }
+        }
+
+        $settled = in_array($only['state'] ?? null, Task::SETTLED, true);
+        // The latest of what is over. All of it since the first day is on the pages of what it was about.
+        $rows = $settled
+            ? $this->belongingTo($this->open($this->tasks($reader, Task::query()->where('state', $only['state'])
+                ->when($only['assigned_to'] ?? null, static fn (Builder $query, int $who): Builder => $query->where('assigned_to', $who))
+                ->when($only['work'] ?? null, static fn (Builder $query, string $kind): Builder => $query->where('kind', $kind))
+                ->when($only['entity'] ?? null, static fn (Builder $query, int $id): Builder => $query->where('legal_entity_id', $id))
+                ->orderByDesc('updated_at')->limit(self::LIMIT))), $only)
+            : $toDo;
+
+        $items = array_values(array_filter($rows, static fn (array $item): bool => (($only['assigned_to'] ?? null) === null || ($item['holder']['id'] ?? null) === $only['assigned_to'])
+            && (! ($only['unassigned'] ?? false) || $item['holder'] === null)
+            && (($only['work'] ?? null) === null || $item['work'] === $only['work'])
+            && (($only['due'] ?? null) === null || $item['due'] === $only['due'])
+            && (($only['state'] ?? null) === null || $item['state'] === $only['state'])));
+
+        if (! $settled) {
+            usort($items, self::byDay(...));
+        }
+
+        return [
+            'items' => $this->worded(array_slice($items, (max(1, $page) - 1) * $perPage, $perPage)),
+            'total' => count($items),
+            'counts' => $counts,
+            'people' => array_values(array_unique(array_filter(array_map(static fn (array $item): ?int => $item['holder']['id'] ?? null, $toDo)))),
+            'works' => array_values(array_intersect(Task::KINDS, array_column($toDo, 'work'))),
+        ];
+    }
+
+    /** The entities in view, each with the place whose clock says what is late. */
+    private function look(): void
+    {
+        $this->entities = LegalEntity::query()->whereKey($this->context->ids())->with('jurisdiction')->get()->keyBy('id')->all();
+    }
+
+    /**
+     * How near each is, and only those of the entity, the company and the place asked about.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @param  array<string, mixed>  $only
+     * @return list<array<string, mixed>>
+     */
+    private function belongingTo(array $items, array $only): array
+    {
+        $company = $only['company'] ?? null;
+        $entity = $only['entity'] ?? null;
+        $ofTheCompany = $company === null ? [] : $this->holding($company);
+        $within = ($only['jurisdiction'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction']);
+
+        return array_values(array_filter(
+            array_map(fn (array $item): array => [...$item, 'due' => $this->dueState($item['on'], $item['entity_id'])], $items),
+            fn (array $item): bool => ($entity === null || $item['entity_id'] === $entity)
+                && ($within === null || in_array($this->placeOf($item), $within, true))
+                && ($company === null || $item['company_id'] === $company
+                    || ($item['company_id'] === null && in_array($item['entity_id'], $ofTheCompany, true))),
+        ));
+    }
+
+    /**
+     * By the date that matters, and what has none by how long it has waited.
+     *
+     * @param  array<string, mixed>  $a
+     * @param  array<string, mixed>  $b
+     */
+    private static function byDay(array $a, array $b): int
+    {
+        return [$a['on'] === null, $a['on'], $a['since'], $a['id']] <=> [$b['on'] === null, $b['on'], $b['since'], $b['id']];
     }
 
     /**
@@ -143,21 +230,37 @@ final class Inbox
     /** @return list<array<string, mixed>> what waits in the entities in view, before anything narrows it */
     private function all(User $reader): array
     {
+        return $this->open([
+            ...$this->tasks($reader, Task::query()->live()->assignedTo((int) $reader->id)),
+            ...$this->decisions($reader),
+            ...$this->escalations($reader),
+        ]);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>> without what belongs to a part of the centre that is turned off
+     */
+    private function open(array $items): array
+    {
         return array_values(array_filter(
-            [...$this->tasks($reader), ...$this->decisions($reader), ...$this->escalations($reader)],
+            $items,
             fn (array $item): bool => $this->pages->isOpen($item['record'] ?? $item['link'], $item['entity_id'], $item['company_id']),
         ));
     }
 
-    /** @return list<array<string, mixed>> */
-    private function tasks(User $reader): array
+    /**
+     * @param  Builder<Task>  $which
+     * @return list<array<string, mixed>>
+     */
+    private function tasks(User $reader, Builder $which): array
     {
         $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
         $items = [];
 
-        foreach (Task::query()->live()->assignedTo((int) $reader->id)->withSubjectNamed()->with('assigner:id,name')->get() as $task) {
-            // Some work says who a dispute is with, or whose bill it is about. It is still theirs to
-            // do, so it is listed with its words withheld and not left out.
+        foreach ($which->withSubjectNamed()->with(['assigner:id,name', 'assignee:id,name,is_active,deleted_at', 'completer:id,name'])->get() as $task) {
+            // Some work says who a dispute is with, or whose bill it is about. It still has to be
+            // done, so it is listed with its words withheld and not left out.
             $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $named;
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
@@ -176,6 +279,19 @@ final class Inbox
                 'may_hand_on' => WorkHolder::mayHandOn($reader, (string) $task->kind),
                 'detail' => $withheld ? null : $task->detail,
                 'what' => Worded::of('task_kind', (string) $task->kind),
+                'work' => (string) $task->kind,
+                'holder' => $task->assignee === null ? null : [
+                    'id' => (int) $task->assignee->id,
+                    'name' => (string) $task->assignee->name,
+                    // Work on the list of somebody who no longer signs in is nobody's.
+                    'has_left' => ! $task->assignee->is_active || $task->assignee->trashed(),
+                ],
+                'hand_on' => WorkHolder::handOn($task, $reader),
+                'finished' => $task->completed_at === null ? null : [
+                    'at' => $task->completed_at->toIso8601String(),
+                    'by' => $task->completer?->name,
+                    'note' => $withheld ? null : $task->completion_note,
+                ],
                 'state' => (string) $task->state,
                 'blocked_reason' => $withheld ? null : $task->blocked_reason,
                 'on' => self::earlier($target, $statutory),
@@ -315,6 +431,10 @@ final class Inbox
                 'closes_here' => $item['closes_here'],
                 // Whether they may give it to somebody else.
                 'may_hand_on' => $item['may_hand_on'],
+                // Of work alone: who has it, what giving it to somebody else takes, and what came of it.
+                'holder' => $item['holder'] ?? null,
+                'hand_on' => $item['hand_on'] ?? null,
+                'finished' => $item['finished'] ?? null,
                 'detail' => $item['detail'],
                 // What a request for a decision is about, beside the request itself.
                 'record' => $item['record'] ?? null,

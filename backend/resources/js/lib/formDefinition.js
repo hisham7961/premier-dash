@@ -7,7 +7,7 @@
 import { inLocale } from './bilingual.js';
 
 /** What is known about an entity or a period and is a day. The rest of it is text. */
-const DAYS = ['period.from', 'period.to', 'entity.formation_date'];
+export const FACTS_THAT_ARE_DAYS = ['period.from', 'period.to', 'entity.formation_date'];
 const REGISTRATION = 'registration.';
 
 /** What the boxes open with: the field at `at`, or a new one after the last. */
@@ -24,7 +24,7 @@ export function boxesOf(fields, at = null) {
 }
 
 /** Only an amount can be worked out from the books, and what is on record is of a kind already. */
-const typeOf = (source, from, chosen) => ({ figure: 'money', fact: DAYS.includes(from) ? 'date' : 'text' }[source] ?? chosen);
+const typeOf = (source, from, chosen) => ({ figure: 'money', fact: FACTS_THAT_ARE_DAYS.includes(from) ? 'date' : 'text' }[source] ?? chosen);
 
 /** The whole list, with the field that was at `at`, or a new one, where it was asked to stand. */
 export function withField(fields, at, { after, figure, fact, ...said }) {
@@ -61,6 +61,16 @@ export function namesOf(vocabulary, { t, locale }) {
         answers: named(vocabulary.answers, t('legal.filing.forms.answers')),
     };
 }
+
+/**
+ * Two boxes for one choice out of a hundred names: what it is a part of, and then which. Whoever sends
+ * them sends only the second.
+ */
+export const twoStepChoice = (names, { key, group, label, when }) => [
+    { key: `${key}_of`, type: 'choice', label: group, required: true, options: [...new Set(names.map((one) => one.group))].map((one) => ({ value: one, label: one })), when },
+    { key, type: 'choice', label, required: true, options: (values) => names.filter((one) => one.group === values[`${key}_of`]), when },
+];
+export const groupOf = (names, key) => [...names.figures, ...names.facts, ...names.answers].find(({ value }) => value === key)?.group ?? null;
 
 /** The name of one of them. What nobody lists any more is called by its key. */
 export const nameOf = (names, key) => [...names.figures, ...names.facts, ...names.answers].find(({ value }) => value === key)?.label ?? key;

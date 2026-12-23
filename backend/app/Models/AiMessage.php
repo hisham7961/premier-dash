@@ -43,6 +43,14 @@ class AiMessage extends Model
      */
     public bool $scopeChanged = false;
 
+    /**
+     * What is to be said before this answer today, as a block, and nothing where it can stand as it was
+     * given. A declared property for the same reason: it is worked out on every reading and never stored.
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $remark = null;
+
     public $timestamps = false;
 
     protected $guarded = ['id'];

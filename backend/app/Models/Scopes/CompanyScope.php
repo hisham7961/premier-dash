@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Scopes;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -24,6 +25,10 @@ use Illuminate\Database\Eloquent\Scope;
  * every shared row in every Odoo account the installation has ever connected to, because
  * nothing in a null says which database produced it. Pairing it with the connection set
  * keeps sharing working inside an account and stops it between accounts.
+ *
+ * And a third, of a record kept over one set of books that may be an entity's own: a row of those
+ * names no company and names the entity, and is matched on the entity. It is asked about before the
+ * empty company set refuses everything, because whoever holds only such an entity has no company.
  */
 final class CompanyScope implements Scope
 {
@@ -37,6 +42,23 @@ final class CompanyScope implements Scope
 
         $ids = $context->ids();
         $column = $model->getTable().'.company_id';
+
+        if (method_exists($model, 'ownBooksColumn')) {
+            $entities = app(LegalEntityContext::class);
+
+            $builder->where(static function (Builder $theirs) use ($column, $ids, $model, $entities): void {
+                $ids === [] ? $theirs->whereRaw('1 = 0') : $theirs->whereIn($column, $ids);
+                $theirs->orWhere(static function (Builder $own) use ($column, $model, $entities): void {
+                    $own->whereNull($column);
+
+                    if (! $entities->isUnscoped()) {
+                        $own->whereIntegerInRaw($model->getTable().'.'.$model->ownBooksColumn(), $entities->ids());
+                    }
+                });
+            });
+
+            return;
+        }
 
         if ($ids === []) {
             $builder->whereRaw('1 = 0');

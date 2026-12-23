@@ -181,6 +181,25 @@ Json filledIn(Iterable<String> names, Json answers, [Json held = const {}]) => {
       name: null,
 };
 
+/// The authorities that can publish the law of a place: those of its country, and those of a union
+/// it belongs to.
+List<Json> authoritiesFor(Json? place, List<Json> authorities) => [
+  if (place != null)
+    for (final one in authorities)
+      if (mapOf(one['jurisdiction']) case final of
+          when of['level'] == 'economic_bloc' || of['country_code'] == place['country_code'])
+        one,
+];
+
+/// A name to begin with for what a search brought up: the one a model gave it, or the title of the
+/// page in whichever of the two languages it is written.
+Json heldFromFind(Json find) => switch (find) {
+  {'name': null, 'name_ar': null, 'title': final String title} => {
+    RegExp('[\u0600-\u06ff]').hasMatch(title) ? 'name_ar' : 'name': title,
+  },
+  _ => {'name': find['name'], 'name_ar': find['name_ar']},
+};
+
 /// What the form about a source sends: a place brings its country with it.
 Json sourceBody(Json answers, List<Json> places) {
   final place = places
@@ -191,6 +210,7 @@ Json sourceBody(Json answers, List<Json> places) {
   return {
     ...answers,
     if (place != null) ...{'jurisdiction_id': place['id'], 'country_code': place['country_code']},
+    if (answers['authority_id'] case final String authority) 'authority_id': int.parse(authority),
     'staleness_days': ?(int.tryParse(plainNumber(days)) ?? days),
   };
 }

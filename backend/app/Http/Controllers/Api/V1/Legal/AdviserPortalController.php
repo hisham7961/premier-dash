@@ -33,7 +33,9 @@ use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
+use App\Jobs\ReadAttachment;
 use App\Jobs\ReadLegalDocument;
+use App\Models\AiAttachment;
 use App\Models\LegalAdviceNote;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
@@ -370,15 +372,17 @@ final class AdviserPortalController extends Controller
             ], static fn (mixed $value): bool => $value !== null),
             $adviser,
             $attachment,
-            $attachment->isQuarantined() ? null : ReadLegalDocument::readingOf($attachment),
+            $attachment->hasBeenRead() ? ReadLegalDocument::readingOf($attachment) : null,
         );
 
         if ($paper === null) {
             // The bytes arrived and the record did not, so the orphan goes.
-            $attachment->delete();
+            $attachment->letGo();
 
             return Refusal::because($problems, self::WORDS);
         }
+
+        ReadAttachment::soon($attachment, $adviser);
 
         $this->audit->log('advisor.document_uploaded', $paper, [], [
             'legal_entity_id' => (int) $entity->id,
@@ -511,7 +515,14 @@ final class AdviserPortalController extends Controller
             'brought_by_you' => $brought,
             'at' => $paper->created_at?->toIso8601String(),
             'has_file' => $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null,
-            'may_download' => $engagement->may_take_copies && $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null,
+            'may_download' => $engagement->may_take_copies && $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null
+                && $paper->attachment?->isQuarantined() !== true && $paper->attachment?->awaitsAScan() !== true,
+            // Why a file that is there does not open: the malware scan has not looked at it, or found something.
+            'held' => match (true) {
+                $paper->attachment?->isQuarantined() === true => AiAttachment::QUARANTINED,
+                $paper->attachment?->awaitsAScan() === true => AiAttachment::WAITING,
+                default => null,
+            },
         ];
     }
 

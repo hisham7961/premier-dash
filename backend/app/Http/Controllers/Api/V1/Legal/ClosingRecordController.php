@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Book;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingAuthority;
 use App\Domain\Legal\Closing\ClosingExceptions;
@@ -19,6 +21,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\CompanyGrantView;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserCompanyPermission;
 use Illuminate\Database\Eloquent\Collection;
@@ -58,7 +61,7 @@ class ClosingRecordController extends Controller
         return response()->json(['data' => [
             ...$version,
             // Null where it was signed before the figures were kept with a signature.
-            'signed_on' => $kept === null ? null : self::signedOn($kept, $this->user($request)->hasPermission(Permissions::FINANCE_VIEW)),
+            'signed_on' => $kept === null ? null : self::signedOn($kept, $this->user($request)),
         ]]);
     }
 
@@ -75,9 +78,17 @@ class ClosingRecordController extends Controller
             'data' => [
                 'companies' => $companies->companies()
                     ->map(static function (Company $company) use ($authority): array {
-                        $holders = $authority->holders((int) $company->id);
+                        $holders = $authority->holders(Book::ofCompany($company));
 
                         return ['id' => (int) $company->id, 'name' => $company->displayName(), 'holders' => $holders, 'approvers' => count($holders['approve'])];
+                    })->values()->all(),
+                // The companies that are not on Odoo. Nothing is given for one of them alone, because a grant
+                // names an Odoo company, so each part is held with a role, by an owner or by an engagement.
+                'own_books' => $authority->ownBooks()
+                    ->map(static function (LegalEntity $entity) use ($authority): array {
+                        $holders = $authority->holders(Book::ofEntity($entity));
+
+                        return ['id' => (int) $entity->id, 'name' => $entity->displayName(), 'name_ar' => $entity->displayName('ar'), 'holders' => $holders, 'approvers' => count($holders['approve'])];
                     })->values()->all(),
                 'delegations' => $authority->delegations()->map(static fn (UserCompanyPermission $grant): array => self::delegation($grant, $reader))->values()->all(),
                 'may_give' => self::offers($authority->mayGive($reader)),
@@ -134,24 +145,23 @@ class ClosingRecordController extends Controller
      * @param  array<string, mixed>  $kept
      * @return array<string, mixed>
      */
-    private static function signedOn(array $kept, bool $seesLedger): array
+    private static function signedOn(array $kept, User $reader): array
     {
-        $accepted = $kept['accepted_as_missing'] ?? [];
-
         return [
             'books_read_at' => $kept['books_read_at'],
             'checklist' => $kept['checklist']['items'],
             'missing_data' => $kept['missing_data'],
-            'accepted_as_missing' => $seesLedger ? $accepted : array_map(ClosingExceptions::withheld(...), $accepted),
+            'accepted_as_missing' => array_map(static fn (array $one): array => ClosingExceptions::shownTo($reader, $one), $kept['accepted_as_missing'] ?? []),
             // What somebody said about a finding says what was found.
-            'explained' => $seesLedger ? array_values(array_map(
+            'explained' => $reader->hasPermission(Permissions::FINANCE_VIEW) ? array_values(array_map(
                 static fn (array $finding): array => [
                     'key' => $finding['key'],
                     'label' => $finding['label'] ?? null,
                     'label_ar' => $finding['label_ar'] ?? null,
                     ...array_intersect_key($finding['explanation'], array_flip(['explanation', 'explained_by', 'explained_at'])),
                 ],
-                array_filter($kept['reconciliation']['findings'], static fn (array $finding): bool => ($finding['explanation'] ?? null) !== null),
+                array_filter($kept['reconciliation']['findings'], static fn (array $finding): bool => ($finding['explanation'] ?? null) !== null
+                    && ChecklistRegistry::mayReadCheck($reader, (string) $finding['key'])),
             )) : null,
         ];
     }

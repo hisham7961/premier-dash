@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\ActivityComparison;
 use App\Domain\Legal\Profile\Completeness;
@@ -119,6 +120,7 @@ final readonly class EntityTwin
             'formation_date' => $entity->formation_date?->toDateString(),
             'dissolution_date' => $entity->dissolution_date?->toDateString(),
             'functional_currency' => $entity->functional_currency,
+            'tax_residency_country' => $entity->tax_residency_country,
         ];
     }
 
@@ -130,6 +132,28 @@ final readonly class EntityTwin
         return $year === null ? null : $year->toArray() + (
             $year->because === null ? ['text' => null, 'text_ar' => null] : Words::text('legal_entities.period.'.$year->because)
         );
+    }
+
+    /**
+     * When the tax year of each place it answers to opens, where that is on record about the place.
+     *
+     * It stands beside the company's own year and never in place of it: a company may keep another,
+     * and when a return is due is for a rule to say.
+     *
+     * @return list<array{id: int, text: string, text_ar: string}>
+     */
+    public static function yearsOfPlaces(LegalEntity $entity, string $on): array
+    {
+        $said = static fn (Jurisdiction $place, string $language, ?string $name): string => (string) __('legal_entities.period.of_a_place', [
+            'place' => $name,
+            'day' => CarbonImmutable::create(2001, (int) $place->fiscal_year_start_month, (int) $place->fiscal_year_start_day)->locale($language)->isoFormat('D MMMM'),
+        ], $language);
+
+        return array_values(array_map(static fn (Jurisdiction $place): array => [
+            'id' => (int) $place->id,
+            'text' => $said($place, 'en', $place->name),
+            'text_ar' => $said($place, 'ar', $place->name_ar ?? $place->name),
+        ], array_filter(EntityJurisdictions::on($entity, $on), static fn (Jurisdiction $place): bool => $place->fiscal_year_start_month !== null)));
     }
 
     /**
@@ -153,7 +177,7 @@ final readonly class EntityTwin
                 MinimumEvidence::PRESENCE => ['places' => $records->places($day->places)],
                 MinimumEvidence::REGISTRATIONS => ['registrations' => $records->registrations($day->registrations)],
                 MinimumEvidence::ACTIVITIES => ['compared' => self::activities($day)],
-                MinimumEvidence::TAX => ['year' => self::year($day->entity, $day->date)],
+                MinimumEvidence::TAX => ['year' => self::year($day->entity, $day->date), 'years_of_places' => self::yearsOfPlaces($day->entity, $day->date)],
                 MinimumEvidence::MONEY => ['books' => ['linked' => $day->linkedCompanies, 'to_confirm' => $day->companiesToConfirm]],
                 default => [],
             },

@@ -9,15 +9,20 @@ import StatusChip from '../StatusChip.vue';
 import { isolateFigures } from '../figureText.js';
 
 defineProps({
-    /** `{ key, name, about?, state?, tone?, aside?, open? }`: `state` is the word on the chip. */
+    /**
+     * `{ key, id?, name, about?, state?, tone?, aside?, open? }`: `state` is the word on the chip, and
+     * `id` lets a link name the row (`useNamedRow`).
+     */
     rows: { type: Array, required: true },
 });
+/** The row, each time it is opened: for one whose content is worth asking for only then. */
+defineEmits(['opened']);
 </script>
 
 <template>
   <ul class="opening">
-    <li v-for="row in rows" :key="row.key">
-      <details :open="row.open || undefined">
+    <li v-for="row in rows" :id="row.id" :key="row.key">
+      <details :open="row.open || undefined" @toggle="$event.target.open && $emit('opened', row)">
         <summary>
           <span class="opening__what">
             <span class="opening__name"><bdi>{{ row.name }}</bdi></span>
@@ -43,6 +48,7 @@ defineProps({
     border-radius: var(--radius-lg);
 }
 .opening > li + li { border-block-start: 1px solid var(--border); }
+.opening > li[id] { scroll-margin-block: 80px; }
 .opening summary {
     position: relative;
     display: grid;

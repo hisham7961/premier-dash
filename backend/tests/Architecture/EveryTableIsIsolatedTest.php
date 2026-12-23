@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Models\Concerns\CompanyScoped;
+use App\Models\Concerns\KeptOverOneBook;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -49,8 +50,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What a model was asked about a place\'s law, over which official texts, and the words its drafts stand on' => [
             'legal_rule_research_runs', 'legal_rule_research_texts', 'legal_rule_research_proposals',
         ],
-        'What an authority published to file with: its forms, its taxonomies and its address' => [
-            'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
+        'What the web was searched for about a place\'s law, and the public pages that turned up' => ['legal_source_searches', 'legal_source_finds'],
+        'What an authority published to file with: its forms, how their files are laid out, its taxonomies and its address' => [
+            'legal_form_definitions', 'legal_form_layouts', 'legal_form_layout_files', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],
         'That a published text has changed, and what was made of it. Whom it touches is on rows of their own' => [
             'legal_source_changes', 'legal_change_recommendations', 'legal_change_suggestions', 'legal_evidence_requests',
@@ -259,6 +261,21 @@ final class EveryTableIsIsolatedTest extends TestCase
                 /** @var Model $instance */
                 $instance = new $model;
                 $shared = method_exists($instance, 'companyColumnIsNullable') && $instance->companyColumnIsNullable();
+
+                // Of an Odoo company or of the own books of a legal entity that has none. Such a row is not
+                // shared: it always names the one or the other, and is read by whoever holds that one.
+                if (in_array(KeptOverOneBook::class, class_uses_recursive($model), true)) {
+                    self::assertFalse($shared, $table.' is kept over one set of books and shared with nobody');
+                    self::assertTrue($has['company_id'] ?? null, $table.' may be of a company that is not on Odoo and has no room for it');
+                    self::assertTrue(
+                        ($has['legal_entity_id'] ?? true) === false
+                        || str_contains(implode(' ', $this->checksOf($table)), 'num_nonnulls(company_id, legal_entity_id) = 1'),
+                        $table.' takes a row that names neither a company nor an entity',
+                    );
+
+                    continue;
+                }
+
                 self::assertSame($shared, $has['company_id'] ?? null, $table.' and its model disagree about whether a row may have no company');
                 self::assertTrue(! $shared || ($has['odoo_connection_id'] ?? true) === false, $table.' shares rows and cannot say between whom');
 
@@ -355,6 +372,9 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Restore/EntityRestore.php::user_legal_entity_access' => 'A command run on the server, ending an engagement that comes back out of a copy. Only the day the same adviser was next engaged for the same business is read.',
         'app/Console/Commands/UpgradeInstallation.php::legal_entity_module_switches' => 'A command run on the server, asking which parts of the centre were ever turned on or off. Only the names of parts come out, and of no business.',
         'app/Console/Commands/UpgradeInstallation.php::legal_monitoring_runs' => 'The same command, counting the businesses nothing was ever worked out for. Only a number comes out.',
+        'app/Domain/Legal/Workspace/LegalSearch.php::legal_obligations' => 'What a filing is called, by the duty it answers, asked of filings the search already found through their model. It puts the nearest name first.',
+        'app/Domain/Legal/Workspace/Search/GroupKinds.php::intercompany_arrangements' => 'The same for a pricing file, by the agreement it is about.',
+        'app/Domain/Legal/Workspace/Search/LawKinds.php::legal_guardrail_policy_versions' => 'The same for a guardrail policy, by the title of its latest version.',
         'app/Domain/Ai/Tools/Definitions/LegalContractReviewTool.php::legal_documents' => 'Not a statement. It tells the model the name of another tool, which reads through the model.',
     ];
 
@@ -468,10 +488,12 @@ final class EveryTableIsIsolatedTest extends TestCase
                 continue;
             }
 
-            $sql = $class::query()->toBase()->toRawSql();
+            $table = (new $class)->getTable();
+            // Kept over one set of books: no company is held, and of the rows without one no entity is.
+            $sql = str_replace(sprintf('(1 = 0 or ("%s"."company_id" is null and 0 = 1))', $table), '1 = 0', $class::query()->toBase()->toRawSql());
 
             if (preg_match('/\bwhere 1 = 0\b|"scope_kind" = \'global\'\)+$/', $sql) === 1) {
-                $held[(new $class)->getTable()] = $class;
+                $held[$table] = $class;
             }
         }
 

@@ -15,6 +15,14 @@ use App\Models\LegalRuleVersion;
  */
 final readonly class PackSheet
 {
+    /** What may be said by hand of a version that is not in force, a pack's and a rule's alike. */
+    public const MARKS = [
+        CountryPackVersion::RESEARCHED,
+        CountryPackVersion::DRAFT,
+        CountryPackVersion::VERIFIED,
+        ...CountryPackVersion::WITHOUT_LAW,
+    ];
+
     public function __construct(private PathToForce $path) {}
 
     /**
@@ -30,7 +38,7 @@ final readonly class PackSheet
 
         return [
             'version' => [
-                ...$version->only(['id', 'version_label', 'status', 'summary', 'summary_ar']),
+                ...$version->only(['id', 'version_label', 'status', 'status_note', 'summary', 'summary_ar']),
                 'worded' => RuleWords::say('status.'.$version->status),
                 'published_on' => $version->published_on?->toDateString(),
                 'effective_from' => $version->effective_from?->toDateString(),
@@ -47,6 +55,8 @@ final readonly class PackSheet
             ],
             // Whose forms of company a rule in it may name.
             'country_code' => Jurisdiction::query()->whereKey($version->pack?->jurisdiction_id)->value('country_code'),
+            // What a person may say of it by hand. That it was checked is a step of its way to force.
+            'marks' => RuleWords::offered('mark', self::MARKS),
             'path' => $version->isActive() || self::isOnItsWay($version) ? $this->path->ofPack($version) : null,
             'rules' => $rules->map(static fn (LegalRuleVersion $rule): array => self::rule($rule, $paths[(int) $rule->id]))
                 ->sortBy('key')->values()->all(),

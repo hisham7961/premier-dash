@@ -297,7 +297,7 @@ final class LegalStatusVocabularyTest extends TestCase
         );
         self::assertEqualsCanonicalizing(WatchedCompanies::REASONS, array_keys($en['left_out']));
         self::assertEqualsCanonicalizing([
-            LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::STANDING_TASK, ...MonitoringSubjects::all(),
+            LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::LOOK_BACK, LegalMonitoringRun::STANDING_TASK, ...MonitoringSubjects::all(),
         ], array_keys($en['subject']));
 
         foreach (['finding', 'not_looked', 'left_out', 'subject'] as $group) {

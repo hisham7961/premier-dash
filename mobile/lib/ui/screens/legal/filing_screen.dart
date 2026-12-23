@@ -435,6 +435,8 @@ class _Line extends StatelessWidget {
         if (!settled && line['state'] != 'unanswered')
           if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
             ProseText(why, style: small),
+        if (inLanguage(strings, line['days'], line['days_ar']) case final days?)
+          ProseText(strings('legal.filing.lines.of', {'days': days}), style: small),
         if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
           ProseText(basis, style: small),
         if (differs != null)
@@ -504,10 +506,30 @@ class _Documents extends StatelessWidget {
                 ? Urgency.danger
                 : null,
           )),
+          // Whether a file in the authority's own layout was held against the authority's schema.
+          if (inLanguage(strings, validation['schema_label'], validation['schema_label_ar'])
+              case final held?)
+            ProseText(held, style: Theme.of(context).textTheme.bodySmall),
           for (final finding in rowsOf(validation['findings']))
             ProseText(
               inLanguage(strings, finding['message'], finding['message_ar']) ?? '',
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+          // The lines a document in a taxonomy or a layout does not report, each with why.
+          if (rowsOf(validation['left_out']) case final leftOut when leftOut.isNotEmpty)
+            FoldedPart(
+              title: strings.plural('legal.filing.documents.leftOut', leftOut.length),
+              inset: 0,
+              children: [
+                for (final line in leftOut)
+                  ProseText(
+                    [
+                      inLanguage(strings, line['label'], line['label_ar']),
+                      inLanguage(strings, line['why'], line['why_ar']),
+                    ].nonNulls.join(': '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
           if (document['withheld'] == true)
             ProseText(
@@ -628,11 +650,7 @@ class _Authority extends StatelessWidget {
           said(row['channel'] == 'connector' ? 'sentBy' : 'by', {
             'name': named(row['submitted_by']),
           }),
-          if (made != null)
-            said('what', {
-              'format': isolated(formatName(made['format'])),
-              'language': strings('legal.filing.documents.in.${made['language']}'),
-            }),
+          if (made != null) said('what', {'document': documentName(strings, made)}),
           if (row['nothing_to_show'] == true) said('hadNeither'),
           if (row['reference'] case final reference?)
             said('under', {'reference': named(reference)})

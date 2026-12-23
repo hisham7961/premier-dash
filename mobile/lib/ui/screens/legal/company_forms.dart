@@ -67,7 +67,7 @@ class Box {
       notAs = null,
       ask = null;
 
-  const Box.figure(this.key, this.label, {this.hint, this.required = false})
+  const Box.figure(this.key, this.label, {this.hint, this.required = false, this.when})
     : _asks = _Asks.figure,
       offers = const [],
       sentAs = null,
@@ -75,13 +75,11 @@ class Box {
       find = null,
       follows = null,
       notAs = null,
-      ask = null,
-      when = null;
+      ask = null;
 
-  const Box.day(this.key, this.label, {this.required = false, this.when, this.sentAs})
+  const Box.day(this.key, this.label, {this.hint, this.required = false, this.when, this.sentAs})
     : _asks = _Asks.day,
       offers = const [],
-      hint = null,
       choices = null,
       find = null,
       follows = null,
@@ -1107,7 +1105,7 @@ extension RegistrationForms on RecordForms {
   /// The kinds this reader may add one of.
   List<Json> get registrationKinds => rowsOf(_offers['registration_kinds']).where(keeps).toList();
 
-  List<Box> _registrationBoxes(Strings strings, Offered offered) => [
+  List<Box> _registrationBoxes(Strings strings, Offered offered, [Json held = const {}]) => [
     Box.words('number', strings('legal.record.registration.number')),
     Box.choice(
       'status',
@@ -1141,10 +1139,26 @@ extension RegistrationForms on RecordForms {
       required: true,
       when: answered('status', const {'deregistered', 'expired'}),
     ),
+    Box.choice(
+      'filing_frequency',
+      strings('legal.record.registration.cycleEvery'),
+      hint: strings('legal.record.registration.cycleHint'),
+      choices: namedChoices(strings, _offers['filing_frequencies']),
+    ),
     Box.figure(
       'filing_period_days',
       strings('legal.record.registration.cycleDays'),
-      hint: strings('legal.record.registration.cycleHint'),
+      hint: strings('legal.record.registration.cycleDaysHint'),
+      when: (answers) => answers['filing_frequency'] == null,
+    ),
+    Box.day(
+      'filing_periods_from',
+      strings('legal.record.registration.cycleFrom'),
+      hint: strings('legal.record.registration.cycleFromHint'),
+      when: (answers) =>
+          answers['filing_frequency'] != null ||
+          '${answers['filing_period_days'] ?? ''}'.trim().isNotEmpty ||
+          held['filing_periods_from'] != null,
     ),
     Box.choice(
       'group_registration',
@@ -1181,7 +1195,7 @@ extension RegistrationForms on RecordForms {
       action: strings('app.save'),
       boxes: [
         ..._howItDiffers(strings, 'effective_on'),
-        ..._registrationBoxes(strings, offered),
+        ..._registrationBoxes(strings, offered, registration),
         ..._behind(strings, offered, decided('registration')),
       ],
       held: {

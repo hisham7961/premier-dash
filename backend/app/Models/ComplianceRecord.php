@@ -41,6 +41,8 @@ class ComplianceRecord extends Model
             'review_on' => 'date',
             'occurred_at' => 'datetime',
             'known_at' => 'datetime',
+            'cited_page' => 'integer',
+            'cited_line' => 'integer',
             'confidence' => 'decimal:4',
             'confirmed_at' => 'datetime',
             'version' => 'integer',

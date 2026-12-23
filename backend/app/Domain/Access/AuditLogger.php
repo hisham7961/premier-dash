@@ -86,6 +86,13 @@ class AuditLogger
         'export.downloaded',
         'export.integrity_failed',
         'audit.integrity_failed',
+        // A file with something harmful in it, what was decided about it, and whether anything still looks.
+        'files.set_aside',
+        'files.refused_at_the_door',
+        'files.set_aside_kept',
+        'files.set_aside_destroyed',
+        'files.scanner_silent',
+        'files.scanner_answers',
         'platform_encryption.renewed',
         'platform_installation.settled_after_restore',
         'platform_installation.upgraded',

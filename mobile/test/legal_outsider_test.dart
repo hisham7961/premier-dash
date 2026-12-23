@@ -417,11 +417,12 @@ void main() {
       },
     );
 
-    // Its law is there to read. What a company may be formed as there, and what a model drafted
-    // from its texts, are neither asked for nor named.
+    // Its law is there to read. What a company may be formed as there, what a model drafted from its
+    // texts and what a search of the web brought up are neither asked for nor named.
     expect(law.says(en('legal.place.rulesInForce')), isTrue);
     expect(law.didAsk('/legal/jurisdictions/1/forms-of-company'), isFalse);
     expect(law.didAsk('/legal/jurisdictions/1/rule-research'), isFalse);
+    expect(law.didAsk('/legal/jurisdictions/1/source-searches'), isFalse);
 
     const formed = {'entity_form': 'Example form'};
     final entity = await openLegalScreen(
@@ -473,6 +474,8 @@ void main() {
     for (final address in const [
       '/legal/cases/5?entity=1',
       '/legal/documents/5?entity=2',
+      // Reading a paper is not being given its words to make another of.
+      '/legal/documents/5/redacted-copy?entity=1',
       '/legal/advisors/1/engagements/4',
       '/legal/data-room/3?entity=1',
       '/legal/entities/1/access',

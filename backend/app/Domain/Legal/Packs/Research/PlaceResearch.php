@@ -29,9 +29,10 @@ use RuntimeException;
 /**
  * Has a model read the official texts held for one place and draft the rules they state on one subject.
  *
- * Somebody asks for it, and it is their money and their permission. It reads those texts and nothing
- * else: no search, no company, no record of the business. What it writes are drafts beside anybody's,
- * and none of them decides anything until a person answers for it and another approves it.
+ * Somebody asks for it, or the legal officer begins it where nobody did, and either way it is one
+ * person's money and that person's permission. It reads those texts and nothing else: no search, no
+ * company, no record of the business. What it writes are drafts beside anybody's, and none of them
+ * decides anything until a person answers for it and another approves it.
  */
 final readonly class PlaceResearch
 {
@@ -110,10 +111,12 @@ final readonly class PlaceResearch
     }
 
     /**
+     * @param  User  $by  who asked, or who pays where the legal officer began it
      * @param  list<int>|null  $only  the texts to read, or null for all of them
+     * @param  User|null  $officerOf  on whose authority the legal officer began it, or null where a person asked
      * @return array{0: ?LegalRuleResearchRun, 1: list<string>}
      */
-    public function ask(Jurisdiction $place, string $subject, User $by, ?array $only = null): array
+    public function ask(Jurisdiction $place, string $subject, User $by, ?array $only = null, ?User $officerOf = null): array
     {
         if ($this->model->whyNot() !== null) {
             return [null, ['no_model_to_ask']];
@@ -134,10 +137,10 @@ final readonly class PlaceResearch
         self::giveUpOnTheLost($place, $subject);
 
         try {
-            $run = DB::transaction(static function () use ($place, $subject, $by, $texts): LegalRuleResearchRun {
+            $run = DB::transaction(static function () use ($place, $subject, $by, $officerOf, $texts): LegalRuleResearchRun {
                 $run = LegalRuleResearchRun::query()->create([
                     'jurisdiction_id' => $place->id, 'topic' => $subject, 'state' => LegalRuleResearchRun::WAITING,
-                    'asked_by' => $by->id, 'asked_at' => now(),
+                    'asked_by' => $by->id, 'asked_at' => now(), 'begun_by_officer' => $officerOf !== null,
                 ]);
                 $run->texts()->createMany($texts->map(static fn (LegalSourceVersion $text): array => [
                     'legal_source_version_id' => $text->id, 'letters' => (int) $text->getAttribute('letters'),
@@ -150,7 +153,10 @@ final readonly class PlaceResearch
             return [null, ['already_asked']];
         }
 
-        $this->audit->log(self::ASKED, $run, [], ['jurisdiction_id' => (int) $place->id, 'topic' => $subject, 'texts' => $texts->count()], $by);
+        $this->audit->log(self::ASKED, $run, [], [
+            'jurisdiction_id' => (int) $place->id, 'topic' => $subject, 'texts' => $texts->count(),
+            ...($officerOf === null ? [] : ['paid_for_by' => (int) $by->id]),
+        ], $officerOf ?? $by);
         ResearchPlaceRules::dispatch((int) $run->id);
 
         return [$run, []];

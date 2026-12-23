@@ -180,6 +180,27 @@ test('a working is kept as it stands, and what was kept before is listed', async
 
 /* ── As it was kept ───────────────────────────────────────────────────────────────────── */
 
+test('a registration abroad has a working of its own, chosen beside the tax and kept with its place', async () => {
+    const OTHERLAND = { id: 9, name: 'Otherland', name_ar: 'بلاد أخرى', country_code: 'YY', registered: { from: '2026-10-01', to: '2026-12-31' } };
+    const answers = {
+        ...workings(working(), [keptRow({ place: OTHERLAND })]),
+        '/legal/entities/1/tax-working': ({ query }) => ({ data: working({ places: [OTHERLAND], place: query.get('place') === '9' ? OTHERLAND : null }) }),
+        'POST /legal/entities/1/tax-workings': { data: keptRow({ id: 83, place: OTHERLAND }) },
+    };
+
+    const text = await read(`${WORKINGS}?kind=vat_return&place=9`, answers, {}, async (page) => {
+        assert.equal(page.asked.find((request) => request.path.endsWith('/tax-working')).query.get('place'), '9');
+        await page.click('Keep this working');
+        await page.click('Keep this working');
+        assert.equal(sent(page).body.place, 9);
+        await page.fill('Which tax', 'corporate_tax');
+        assert.equal(page.asked.findLast((request) => request.path.endsWith('/tax-working')).query.get('place'), null, 'another tax begins at home');
+    });
+
+    assert.match(text, /Value added tax in Otherland, /);
+    assert.match(text, /This entity’s own country/);
+});
+
 const opened = (over = {}) => ({ '/legal/tax-workings/81': { data: {
     ...keptRow(), legal_entity: { id: 1, name: 'First Trading Company W.L.L.', name_ar: 'شركة الأولى للتجارة ذ.م.م' }, working: working(),
     again: { 'sales:0': { kept: '45.000', again: '45.000', agrees: true }, net: { kept: '38.500', again: '38.500', agrees: true } }, agrees: true, rules: RULES, may_export: true, ...over,

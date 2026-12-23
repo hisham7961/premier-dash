@@ -2,10 +2,12 @@
 ///
 /// The rules are the web's (`scenarioTables.js` in `resources/js/lib`). What is a table there is
 /// rows here: what a row is read for stands beside its name, and whatever explains it underneath.
-/// Every figure is the server's, and none is worked out on the phone.
+/// Every figure is the server's, and none is worked out on the phone. What a scenario does to the
+/// profit is in `scenario_effect.dart`.
 library;
 
 import '../../../core/formats.dart';
+import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
@@ -16,7 +18,6 @@ import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show namesOf, wordsOf;
 import 'legal_rates.dart' show percentOf;
 import 'period_words.dart';
-import 'risk_words.dart' show amountIn;
 import 'scenario_words.dart';
 
 /// An answer with everything its figures are read by.
@@ -142,7 +143,14 @@ class ScenarioRow {
 }
 
 class ScenarioTable {
-  const ScenarioTable(this.title, this.rows, {this.heading, this.total, this.notes = const []});
+  const ScenarioTable(
+    this.title,
+    this.rows, {
+    this.heading,
+    this.total,
+    this.notes = const [],
+    this.said = const {},
+  });
 
   final String title;
 
@@ -151,16 +159,22 @@ class ScenarioTable {
   final List<ScenarioRow> rows;
   final ScenarioRow? total;
   final List<String?> notes;
+
+  /// Reasons the page gives elsewhere, which are not given again beneath.
+  final Set<String> said;
 }
 
+/// A figure, or the two ends it lies between.
+bool isKnown(Metric metric) => metric.isAvailable || metric.isRange;
+
 /// Why figures of these rows are missing: each reason once, naming the rows it is given for unless
-/// it holds for all of them. [said] is the one the page has given already.
-List<String> whyMissing(Reading reading, List<ScenarioRow> rows, {String? said}) => [
+/// it holds for all of them. [said] are those the page gives elsewhere.
+List<String> whyMissing(Reading reading, List<ScenarioRow> rows, {Set<String> said = const {}}) => [
   for (final note in figureNotes([
     for (final row in rows)
       if (row.missing case final metric?) (row.what, metric),
   ], reading.strings))
-    if (note.text != said)
+    if (!said.contains(note.text))
       note.labels.length == rows.length
           ? note.text
           : '${reading.formats.list([for (final label in note.labels) named(label)])}: ${note.text}',
@@ -168,23 +182,12 @@ List<String> whyMissing(Reading reading, List<ScenarioRow> rows, {String? said})
 
 // ─── The tables ───
 
-const _periodLines = [
-  'revenue',
-  'cost_of_sales',
-  'gross_profit',
-  'gross_margin_percent',
-  'operating_expenses',
-  'net_profit',
-];
-
 FigureCell _money(Object? metric) => FigureCell(Metric.from(metric));
 
 String? _share(Object? rate) => rate == null ? null : percentOf(rate);
 
 List<ScenarioTable> scenarioTables(Reading reading) => [
   for (final table in [
-    ..._sales(reading),
-    ..._moved(reading),
     ..._employment(reading),
     _destinations(reading),
     if (borderCharges(reading).isNotEmpty) _border(reading),
@@ -204,109 +207,6 @@ bool areSaidIn(List<ScenarioTable> tables, Iterable<Metric> figures) {
   };
 
   return figures.every((figure) => said.contains((figure.currency, '${figure.raw}')));
-}
-
-ScenarioRow _beforeAndAfter(
-  Strings strings,
-  String what, {
-  required Object? before,
-  required Object? after,
-  required Object? change,
-  MetricKind kind = MetricKind.money,
-}) => ScenarioRow(
-  what,
-  beside: FigureCell(Metric.from(change), kind: kind, signed: true),
-  lines: [
-    (strings('legal.scenario.now'), FigureCell(Metric.from(before), kind: kind)),
-    (strings('legal.scenario.then'), FigureCell(Metric.from(after), kind: kind)),
-  ],
-);
-
-List<ScenarioRow> _periodOf(Strings strings, Json financial) {
-  final [before, after, impact] = [
-    for (final key in ['baseline', 'scenario', 'impact']) mapOf(financial[key]),
-  ];
-
-  return [
-    for (final line in _periodLines)
-      if (before[line] != null)
-        _beforeAndAfter(
-          strings,
-          strings('whatIf.line.$line'),
-          before: before[line],
-          after: after[line],
-          change: mapOf(impact[line])['change'],
-          kind: line == 'gross_margin_percent' ? MetricKind.percent : MetricKind.money,
-        ),
-  ];
-}
-
-/// Higher sales or another price: the period's own figures, then what the tax leaves of them.
-List<ScenarioTable> _sales(Reading reading) {
-  final Reading(:strings, :answer) = reading;
-  final financial = mapOf(answer['financial']);
-  if (financial['baseline'] == null) return const [];
-
-  final tax = mapOf(answer['tax']);
-  final left = mapOrNull(tax['net_profit_after_tax']);
-  final even = Metric.from(mapOf(financial['break_even'])['revenue']);
-
-  return [
-    ScenarioTable(
-      strings('legal.scenario.table.sales'),
-      heading: strings('whatIf.column.change'),
-      [
-        ..._periodOf(strings, financial),
-        if (tax['baseline'] != null)
-          _beforeAndAfter(
-            strings,
-            strings('legal.scenario.table.tax'),
-            before: tax['baseline'],
-            after: tax['scenario'],
-            change: tax['change'],
-          ),
-      ],
-      total: left == null
-          ? null
-          : _beforeAndAfter(
-              strings,
-              strings('legal.scenario.table.left'),
-              before: left['baseline'],
-              after: left['scenario'],
-              change: left['change'],
-            ),
-      notes: [
-        reading.words(tax, 'note'),
-        if (even.isAvailable)
-          strings('legal.scenario.table.breakEven', {
-            'amount': amountIn(strings, mapOf(financial['break_even'])['revenue']),
-          }),
-      ],
-    ),
-  ];
-}
-
-/// Both companies of a move, each in its own currency and never added together.
-List<ScenarioTable> _moved(Reading reading) {
-  final financial = mapOf(reading.answer['financial']);
-  if (reading.answer['scenario_type'] != 'relocation') return const [];
-
-  return [
-    for (final side in ['from', 'to'])
-      if (financial[side] != null)
-        ScenarioTable(
-          written(
-            reading.words(
-                  reading.rows('legs').firstWhere((leg) => leg['side'] == side, orElse: () => {}),
-                  'name',
-                ) ??
-                '',
-          ),
-          heading: reading.strings('whatIf.column.change'),
-          _periodOf(reading.strings, mapOf(financial[side])),
-          notes: [if (side == 'from') reading.words(financial, 'note')],
-        ),
-  ];
 }
 
 /// What each contribution adds to a salary or takes from it, and each place's total where there are
@@ -508,11 +408,32 @@ ScenarioTable _limits(Reading reading) {
   ]);
 }
 
-/// The rates a business of the supposed shape would fall under, where nothing says how much they
-/// come to.
+/// The rules a tax was worked out by, but for those that found nothing to charge.
+List<Json> rulesUsed(Json part) => [
+  for (final rule in rowsOf(part['rules']))
+    if (Decimal.tryParse(rule['base'])?.isZero != true) rule,
+];
+
+/// The rates a business of the supposed shape would fall under, with what each comes to where the
+/// scenario states what it is charged on. One a tax on the profit was worked out by stands there, with
+/// the part of the profit it is charged on.
 ScenarioTable _rates(Reading reading) {
-  final Reading(:strings) = reading;
-  final rates = rowsOf(mapOf(reading.answer['tax'])['rates']);
+  final Reading(:strings, :answer) = reading;
+  final effect = mapOrNull(answer['effect']);
+  (Object?, Object?) idOf(Json rule) => (rule['jurisdiction_id'], rule['rule_version_id']);
+  final used = {
+    for (final part in rowsOf(effect?['parts']))
+      for (final rule in rulesUsed(part))
+        if (rule['base'] != null) idOf(rule),
+  };
+  final rates = [
+    for (final one in rowsOf(mapOf(answer['tax'])['rates']))
+      if (!used.contains(idOf(one))) one,
+  ];
+  final amounts = [
+    for (final one in rates)
+      if (Metric.from(one['comes_to']) case final amount when isKnown(amount)) amount,
+  ];
   final whereIs = reading.whereOf(rates);
   final stated = rates.any((one) => one['charged_on'] != null);
   final settled = rates.every((one) => one['applies'] == 'yes');
@@ -553,11 +474,19 @@ ScenarioTable _rates(Reading reading) {
                 strings('legal.scenario.table.chargedOn'),
                 WordsCell(reading.charged(one) ?? strings('legal.scenario.table.notStated')),
               ),
+            if (Metric.from(one['comes_to']) case final amount when isKnown(amount))
+              (strings('legal.scenario.table.comesTo'), FigureCell(amount)),
             if (!settled) (strings('legal.scenario.stands'), appliesCell(strings, one['applies'])),
           ],
         ),
     ],
-    notes: [strings('legal.scenario.table.ratesNote')],
+    // Where everything is stated, why there is still no amount is said of the tax on the profit.
+    notes: amounts.isNotEmpty
+        ? {for (final amount in amounts) reading.words(amount.meta, 'reading')}.toList()
+        : [
+            if (effect == null || listOf(effect['unknown']).isNotEmpty)
+              strings('legal.scenario.table.ratesNote'),
+          ],
   );
 }
 
@@ -735,27 +664,58 @@ AnswerCell _owed(Strings strings, Object? answer) =>
 
 // ─── If the figures were different ───
 
-/// What the amount a scenario comes to is, where it is not a tax.
-const _charged = ['hiring', 'dividends', 'import'];
+/// What the amount a scenario comes to is, where it is not all the tax there would be.
+const _charged = {
+  'hiring': 'hiring',
+  'dividends': 'dividends',
+  'import': 'import',
+  'new_market': 'customers',
+  'cross_border_saas': 'customers',
+  'new_branch': 'change',
+  'new_activity': 'change',
+  'structure_change': 'change',
+  'relocation': 'together',
+};
+
+/// What the profit of each of these is: all of it, or what changes in it.
+const _profitOf = {'new_entity': 'planned', 'relocation': 'together'};
+
+/// What an amount does to the profit where no column shows it: nothing, or something the page cannot
+/// say.
+enum _Silence { withheld, unsaid, several, steady }
+
+_Silence? _silenceOf(List<Json> points, Set<String> columns) {
+  if (columns.contains('profit') || columns.contains('left')) return null;
+  Iterable<Object?> said(Json point) => [point['profit'], point['left']].nonNulls;
+
+  if (points.any(
+    (point) => [
+      point['liability'],
+      ...said(point),
+    ].any((metric) => mapOf(metric)['reason'] == 'not_permitted'),
+  )) {
+    return _Silence.withheld;
+  }
+  if (points.every((point) => said(point).any((metric) => !isKnown(Metric.from(metric))))) {
+    return _Silence.unsaid;
+  }
+  if (points.every((point) => point.containsKey('profit') && point['profit'] == null)) {
+    return _Silence.several;
+  }
+
+  return columns.isEmpty ? _Silence.steady : null;
+}
 
 /// What moves with one figure, a row for each step either side of it, and what does not move.
 ///
 /// A column that is the same on every row says nothing a sentence does not, so it is left out. Where
-/// none is left the page says that nothing changes, unless the amounts are withheld from this
-/// reader: they may well change, and that is what the page says.
+/// none is left the page says that nothing changes, unless the amounts are withheld from this reader
+/// or not known: they may well change, and that is what the page says.
 ({List<ScenarioTable> tables, List<String> notes}) ifDifferent(Reading reading) {
   final Reading(:strings, :formats, :answer) = reading;
-  final kind = '${answer['scenario_type']}';
-  final charge = strings(
-    'legal.scenario.different.charge.${_charged.contains(kind) ? kind : 'tax'}',
-  );
+  final kind = answer['scenario_type'];
+  final profitOf = _profitOf[kind] ?? 'change';
   final moved = reading.rows('sensitivity');
-  final stepped = [
-    for (final one in moved)
-      if (listOf(one['points']).isNotEmpty) one,
-  ];
-  bool isWithheld(Json one) =>
-      rowsOf(one['points']).any((point) => mapOf(point['liability'])['reason'] == 'not_permitted');
   String label(Json one) => reading.words(one, 'label') ?? '';
   String count(Object? value) => isolated(formats.count(num.tryParse('$value')));
   String without(Object? change) => '$change'.replaceFirst('-', '');
@@ -780,28 +740,42 @@ const _charged = ['hiring', 'dividends', 'import'];
     );
   }
 
-  ScenarioTable? tableOf(Json one) {
-    final points = rowsOf(one['points']);
+  /// The columns that are not the same on every row, by what each is.
+  Map<String, (String, Cell Function(Json point))> columnsOf(List<Json> points) {
     bool varies(Object? Function(Json point) read) =>
         {for (final point in points) read(point)}.length > 1;
-    Object? amount(Json point) {
-      final figure = Metric.from(point['liability']);
+    Object? amount(Object? metric) => switch (Metric.from(metric)) {
+      Metric(isRange: true, :final low, :final high) => ('$low', '$high'),
+      Metric(isAvailable: true, :final raw) => '$raw',
+      _ => null,
+    };
 
-      return figure.isAvailable ? '${figure.raw}' : null;
-    }
-
-    final columns = <(String, Cell Function(Json point))>[
-      if (varies(amount)) (charge, (point) => _money(point['liability'])),
+    return {
+      for (final (key, words) in [
+        ('liability', 'charge.${_charged[kind] ?? 'tax'}'),
+        ('profit', 'profit.$profitOf'),
+        ('left', 'left.$profitOf'),
+      ])
+        if (varies((point) => amount(point[key])))
+          key: (strings('legal.scenario.different.$words'), (point) => _money(point[key])),
       for (final key in ['limits_crossed', 'would_apply'])
         if (varies((point) => point[key]))
-          (
+          key: (
             strings('legal.scenario.different.$key'),
             (point) => FigureCell(counted(point[key]), kind: MetricKind.count),
           ),
-    ];
-
-    return columns.isEmpty ? null : _steps(label(one), points, stepOf, columns);
+    };
   }
+
+  final stepped = [
+    for (final one in moved)
+      if (rowsOf(one['points']) case final points when points.isNotEmpty)
+        (one: one, points: points, columns: columnsOf(points)),
+  ];
+  List<String> silent(_Silence why) => [
+    for (final (:one, :points, :columns) in stepped)
+      if (_silenceOf(points, columns.keys.toSet()) == why) label(one),
+  ];
 
   final levers = [
     for (final one in rowsOf(mapOf(answer['financial'])['sensitivity']))
@@ -824,18 +798,20 @@ const _charged = ['hiring', 'dividends', 'import'];
         ],
       ),
   ];
-  final hidden = [
-    for (final one in moved)
-      if (isWithheld(one)) label(one),
-  ];
 
   return (
-    tables: [...levers, for (final one in stepped) ?tableOf(one)],
+    tables: [
+      ...levers,
+      for (final (:one, :points, :columns) in stepped)
+        if (columns.isNotEmpty) _steps(label(one), points, stepOf, [...columns.values]),
+    ],
     notes: [
-      for (final one in stepped)
-        if (tableOf(one) == null && !isWithheld(one)) _steady(strings, one, label(one), count),
-      if (hidden.isNotEmpty)
-        strings('legal.scenario.different.withheld', {'what': formats.list(hidden)}),
+      for (final (:one, :points, :columns) in stepped)
+        if (_silenceOf(points, columns.keys.toSet()) == _Silence.steady)
+          _steady(strings, one, label(one), count),
+      for (final why in const [_Silence.withheld, _Silence.unsaid, _Silence.several])
+        if (silent(why) case final what when what.isNotEmpty)
+          strings('legal.scenario.different.${why.name}', {'what': formats.list(what)}),
       ...sayOnce(strings, [
         for (final one in moved)
           if (listOf(one['points']).isEmpty) (label(one), reading.words(one, 'reason')),

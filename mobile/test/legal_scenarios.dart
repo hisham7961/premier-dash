@@ -61,6 +61,7 @@ final kinds = <String, Json>{
   'sales_growth': _kind('Selling more', 'زيادة المبيعات', 'trading'),
   'new_market': _kind('A new market', 'سوق جديدة', 'cross_border'),
   'new_branch': _kind('A new branch', 'فرع جديد', 'structure'),
+  'new_activity': _kind('A new activity', 'نشاط جديد', 'structure'),
   'structure_change': _kind('Another legal form', 'شكل قانوني آخر', 'structure'),
   'relocation': _kind('Moving sales between companies', 'نقل المبيعات بين شركتين', 'intercompany'),
   'hiring': _kind('Hiring people', 'توظيف أشخاص', 'employment'),
@@ -75,6 +76,7 @@ final catalogue = {
       'sales_growth': <Object>[],
       'new_market': {
         'sales_by_jurisdiction': ['amounts_by_jurisdiction', false],
+        'costs_by_jurisdiction': ['amounts_by_jurisdiction', false],
         'currency': ['currency', false],
         'product_kind': ['product_kind', false],
       },
@@ -83,6 +85,12 @@ final catalogue = {
         'supposed_turnover': ['decimal', false],
         'currency': ['currency', false],
         'headcount': ['integer', false],
+      },
+      'new_activity': {
+        'activity_codes': ['codes', true],
+        'licence_fee': ['decimal', false],
+        'currency': ['currency', false],
+        'exchange_rate': ['rate', false],
       },
       'structure_change': {
         'from_form': ['code', true],
@@ -109,6 +117,9 @@ final catalogue = {
     },
     'field_labels': {
       'sales_by_jurisdiction': _words('Sales in each place', 'المبيعات في كل مكان'),
+      'costs_by_jurisdiction': _words('Costs there in a year', 'التكاليف هناك في السنة'),
+      'licence_fee': _words('Cost of the licence', 'تكلفة الرخصة'),
+      'exchange_rate': _words('Exchange rate', 'سعر الصرف'),
       'currency': _words('Currency', 'العملة'),
       'product_kind': _words('What is sold', 'ما الذي يُباع'),
       'activity_codes': _words('Activities', 'الأنشطة'),
@@ -440,6 +451,77 @@ Json answer([Json over = const {}]) => {
       step('10', '94116.00'),
     ]),
   ],
+  ...over,
+};
+
+// ─── What it does to profit ───
+
+Json kwd(String value) => supposed(value, {'currency': 'KWD', 'decimals': 3});
+
+/// What a scenario does to one company in Kuwait: a line for each of what is sold, the profit, the tax
+/// and what is left, each as it is today, as it would be, and the change.
+Json effectOn(List<List<Object?>> lines, [Json over = const {}]) => {
+  'whose': 'company',
+  'legal_entity_id': 1,
+  'name': 'First Trading Company W.L.L.',
+  'name_ar': 'شركة الأولى للتجارة ذ.م.م',
+  'jurisdiction_id': kuwait,
+  'companies': null,
+  'currency': 'KWD',
+  'why': null,
+  'lines': [
+    for (final (at, (key, en, ar)) in const [
+      ('sales', 'Sales', 'المبيعات'),
+      ('profit', 'Profit before tax', 'الربح قبل الضريبة'),
+      ('tax', 'Tax on the profit', 'الضريبة على الربح'),
+      ('left', 'Left after tax', 'ما يبقى بعد الضريبة'),
+    ].indexed)
+      {
+        'key': key,
+        'label': en,
+        'label_ar': ar,
+        'before': lines[at][0],
+        'after': lines[at][1],
+        'change': lines[at][2],
+      },
+  ],
+  'made_of': <Object>[],
+  'later': null,
+  'taxed_in': kuwait,
+  'rates': <Object>[],
+  'rules': <Object>[],
+  'notes': <Object>[],
+  ...over,
+};
+
+Json madeOf(String key, String en, String ar, Object amount, String paid, {bool adds = false}) => {
+  'key': key,
+  'label': en,
+  'label_ar': ar,
+  'amount': amount,
+  'paid': paid,
+  'adds': adds,
+  'stated_by': 'author',
+};
+
+/// A new activity and nothing else, with what it does to the profit.
+Json activityWith(Json effect, [Json over = const {}]) => {
+  'scenario_type': 'new_activity',
+  'headline': {
+    'label': 'What would be asked for',
+    'label_ar': 'ما الذي يُطلب',
+    'figure': null,
+    'statement': 'Two duties would follow.',
+    'statement_ar': 'يترتب واجبان.',
+    'also': <Object>[],
+    'beside': <Object>[],
+  },
+  'employment': <Object>[],
+  'risks': <Object>[],
+  'sensitivity': <Object>[],
+  'outflows': <Object>[],
+  'open_questions': <Object>[],
+  'effect': {'why': null, 'period': null, 'unknown': <Object>[], 'notes': <Object>[], ...effect},
   ...over,
 };
 

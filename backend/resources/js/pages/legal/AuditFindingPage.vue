@@ -183,7 +183,7 @@ function finished() {
       </PageSection>
 
       <PageSection v-if="finding.requests.length > 0" :title="t('legal.audit.finding.requests')">
-        <RequestList :requests="finding.requests" :entity="entityId" @finish="finishing = $event" />
+        <RequestList :requests="finding.requests" :entity="entityId" @finish="finishing = $event" @changed="resource.load()" />
       </PageSection>
 
       <ExplainNotes

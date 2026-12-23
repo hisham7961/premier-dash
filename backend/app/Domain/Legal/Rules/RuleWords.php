@@ -33,7 +33,7 @@ final class RuleWords
     private const VALUES_SHOWN = 12;
 
     /** Fields that are the other half of the one before them, and are shown with it. */
-    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar'];
+    private const SHOWN_WITH_ANOTHER = ['unit', 'evidence_ar', 'restriction_ar', 'called_ar', 'licence_first_ar', 'authority_ar'];
 
     /** The figures a rule's `unit` belongs to. */
     private const COUNTED_IN_THE_UNIT = ['amount', 'rate', 'cap', 'limit', 'share', 'least_capital'];

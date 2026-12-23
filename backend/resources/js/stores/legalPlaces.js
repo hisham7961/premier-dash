@@ -21,6 +21,8 @@ export const useLegalPlaceStore = defineStore('legalPlaces', () => {
 
     const places = computed(() => list.data.value?.data.places ?? []);
     const activities = computed(() => list.data.value?.data.activities ?? []);
+    /** The legal forms of the companies the reader may open, as they were written down. */
+    const forms = computed(() => list.data.value?.data.forms ?? []);
     const byId = computed(() => new Map(places.value.map((place) => [place.id, place])));
 
     const scope = () => [...filters.companies].sort((a, b) => a - b).join(',');
@@ -33,10 +35,11 @@ export const useLegalPlaceStore = defineStore('legalPlaces', () => {
         coming = list.load();
         await coming;
 
-        // A place taken off the register, or an activity off the list, is no longer a choice.
+        // A place taken off the register, an activity off the list or a form no company has is no longer a choice.
         if (list.state.value !== 'ready') return;
         if (filters.jurisdiction !== null && !byId.value.has(filters.jurisdiction)) filters.setLegalView({ jurisdiction: null });
         if (filters.activity !== null && !activities.value.some(({ code }) => code === filters.activity)) filters.setLegalView({ activity: null });
+        if (filters.legalForm !== null && !forms.value.includes(filters.legalForm)) filters.setLegalView({ legalForm: null });
     }
 
     /** Asks once per selection of companies. The names on hand stay while the next ones come. */
@@ -71,5 +74,5 @@ export const useLegalPlaceStore = defineStore('legalPlaces', () => {
         list.clear();
     }
 
-    return { places, activities, state: list.state, load, ensure, place, countryOf, within, reset };
+    return { places, activities, forms, state: list.state, load, ensure, place, countryOf, within, reset };
 });

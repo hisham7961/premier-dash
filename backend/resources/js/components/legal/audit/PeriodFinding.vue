@@ -15,7 +15,7 @@ const props = defineProps({
     entity: { type: Number, default: null },
     mayAsk: { type: Boolean, default: false },
 });
-defineEmits(['close', 'ask', 'finish']);
+defineEmits(['close', 'ask', 'finish', 'changed']);
 
 const { t, locale } = useI18n();
 const words = (of, key) => inLanguage(locale.value, of?.[key], of?.[`${key}_ar`]);
@@ -74,7 +74,7 @@ const title = computed(() => (props.finding === null ? '' : formatList(
 
       <template v-if="finding.requests.length > 0">
         <h3>{{ t('legal.audit.finding.requests') }}</h3>
-        <RequestList :requests="finding.requests" :entity="entity" @finish="$emit('finish', $event)" />
+        <RequestList :requests="finding.requests" :entity="entity" @finish="$emit('finish', $event)" @changed="$emit('changed')" />
       </template>
     </div>
     <template #footer>

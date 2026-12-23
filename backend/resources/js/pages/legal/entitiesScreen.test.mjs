@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, registrations, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
-import { money, unavailable } from '../../testing/legal.mjs';
+import { fromOutside, money, unavailable } from '../../testing/legal.mjs';
 
 const READER = ['legal.view'];
 const lines = (text) => text.split('\n');
@@ -180,6 +180,10 @@ test('how often a return is due is never guessed', async () => {
     assert.match(unknown, /Nobody has said how often/);
     assert.doesNotMatch(unknown, /annual|yearly/i);
     assert.match(await read(registration({ filing_period_days: 90, filing_cycle: 'known' })), /Every 90 days/);
+
+    const given = await read(registration({ filing_frequency: 'quarter', filing_frequency_name: { name: 'Every three months', name_ar: 'كل ثلاثة أشهر' }, filing_periods_from: '2026-02-01', filing_cycle: 'known' }));
+    assert.match(given, /Every three months/);
+    assert.match(given, /Feb 01, 2026/);
 });
 
 test('a registration nobody compared with its document is not drawn as settled', async () => {
@@ -365,6 +369,13 @@ test('books kept outside Odoo keep their own currency and what could not be read
         assert.ok(!page.asked.some(({ path }) => path.endsWith('/books')), 'the books of a company are financial figures');
     });
     assert.doesNotMatch(reader, /Books kept outside Odoo/);
+
+    // An adviser reads its files. No engagement opens its months, and asking for them would go on the
+    // log of what somebody from outside tried to reach.
+    const adviser = await visit('/legal/entities/1/money?entity=1', { ...answers, '/auth/me': fromOutside(['corporate'], 'finance.view') }, {}, (page) => {
+        assert.deepEqual(page.asked.map(({ path }) => path).filter((path) => path.includes('/books')), ['/legal/entities/1/books']);
+    });
+    assert.match(adviser, /Books kept outside Odoo/);
 });
 
 /* ── Writing ─────────────────────────────────────────────────────────────────────────── */

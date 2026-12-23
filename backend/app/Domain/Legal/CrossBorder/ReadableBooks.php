@@ -37,6 +37,25 @@ final readonly class ReadableBooks
         return Company::query()->whereKey($this->of($entity))->orderBy('id')->get();
     }
 
+    /**
+     * The books somebody asked about: one of those companies', or where none is named the entity's own.
+     * Null where there are none such or the reader does not hold them.
+     *
+     * @param  int|string|null  $companyId  as a request gave it
+     */
+    public function chosen(LegalEntity $entity, int|string|null $companyId): Company|LegalEntity|null
+    {
+        return $companyId === null ? EntityBooks::named($entity, null) : $this->one($entity, (int) $companyId);
+    }
+
+    /** @return list<Company|LegalEntity> every set of its books this reader may open: those companies', or the entity's own */
+    public function sets(LegalEntity $entity): array
+    {
+        $own = EntityBooks::named($entity, null);
+
+        return $own === null ? array_values($this->companies($entity)->all()) : [$own];
+    }
+
     /** @return list<int> the other companies of this one's Odoo account that the reader holds */
     public function beside(Company $company): array
     {

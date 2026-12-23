@@ -32,6 +32,7 @@ use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * V4 §7's rules: the declarative statements a statutory figure is computed from.
@@ -291,10 +292,13 @@ class LegalRuleController extends Controller
 
         $data = $request->validate([
             'status' => ['required', 'string', 'max:32'],
-            'note' => ['nullable', 'string', 'max:4000'],
+            'note' => [
+                Rule::requiredIf(in_array($request->input('status'), LegalRuleVersion::WITHOUT_LAW, true)),
+                'nullable', 'string', 'max:2000',
+            ],
         ]);
 
-        [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user());
+        [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user(), $data['note'] ?? null);
 
         if ($marked === null) {
             return Refusal::because($problems, 'legal_rules');
@@ -302,6 +306,7 @@ class LegalRuleController extends Controller
 
         $this->audit->log('legal.rule_version.marked', $marked, ['status'], [
             'status' => $marked->status,
+            'note' => $marked->status_note,
         ], $request->user());
 
         return response()->json(['data' => $this->presentVersion($marked)]);

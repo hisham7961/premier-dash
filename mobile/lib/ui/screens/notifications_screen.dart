@@ -39,6 +39,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final _since = <int, Json>{};
   int _unread = 0;
 
+  /// Which alerts wait for the first reading of an account, as the server says with every page.
+  List<Json> _waiting = const [];
+
   /// One page at a time, with the server's own total above them. A feed that stops at its first
   /// page without a word is the one list here that must not.
   Future<api.Page<Json>> _fetch(int page) async {
@@ -47,6 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       setState(() {
         if (page == 1) _since.clear();
         _unread = (answer.meta['unread'] as num?)?.toInt() ?? 0;
+        _waiting = rowsOf(answer.meta['waiting']);
       });
     }
 
@@ -110,6 +114,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         key: _view,
         fetch: _fetch,
         emptyText: strings('notifications.empty'),
+        above: _waiting.isEmpty ? null : WaitingAlerts(_waiting, auth: widget.auth),
         metaHeader: (context, _) => _unread > 0
             ? Text(
                 strings.plural('notifications.unread', _unread, {

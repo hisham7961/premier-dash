@@ -37,6 +37,7 @@ final class CachedAnswersNameTheirReaderTest extends TestCase
         'Domain/Access/LoginChallenge.php' => 'half of a sign-in, under the hash of a token only that browser has',
         'Domain/Access/StrongReauthentication.php' => 'that a code of a second factor was used, for as long as the code lives, and no answer',
         'Domain/Access/TimingDigest.php' => 'a made-up password hash, so that an unknown name takes as long as a known one',
+        'Domain/Ai/Attachments/Scanning/ScannerStanding.php' => 'when the malware scanner was first missed, which is the same for everybody',
         'Domain/Ai/Gateway/AiSettings.php' => 'forgets a platform setting it has changed',
         'Domain/Ai/Gateway/Breaker.php' => 'how often the assistant has failed lately',
         'Domain/Analytics/KpiCacheVersion.php' => 'a number that moves when new figures arrive',

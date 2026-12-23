@@ -12,6 +12,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Approval;
 use App\Models\LegalOutwardAttempt;
 use App\Models\Task;
@@ -139,14 +140,18 @@ final class OutwardDoor
     /**
      * A piece of work for whoever asked: find out whether it arrived, before anybody tries again.
      *
-     * Also called for one whose process was stopped in the middle.
+     * Also called for one whose process was stopped in the middle. Where whoever asked can no longer open
+     * it, it stands on the list for whoever can.
      */
     public function askWhatBecameOfIt(LegalOutwardAttempt $attempt, ?User $by): ?Task
     {
+        $companyId = $attempt->company_id === null ? null : (int) $attempt->company_id;
+        $theirs = $by !== null && WorkHolder::problems($by, (int) $attempt->legal_entity_id, $companyId, Task::OUTWARD_ANSWER) === [] ? $by : null;
+
         [$task] = $this->tasks->openFor($attempt, Task::OUTWARD_ANSWER, [
-            'title' => (string) __('officer.task.find_out_what_became_of_it', [], $by === null ? 'ar' : ($by->locale === 'en' ? 'en' : 'ar')),
+            'title' => (string) __('officer.task.find_out_what_became_of_it', [], $by?->locale === 'en' ? 'en' : 'ar'),
             'origin' => Task::BY_A_SCHEDULE,
-        ], null, $by);
+        ], $theirs, $theirs);
 
         return $task;
     }
