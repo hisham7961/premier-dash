@@ -35,7 +35,7 @@ declared specialist serves each: the compliance officer and the risk analyst are
 | `find_duties_and_risks` | Find duties and risks | by itself | none | none |
 | `open_work` | Put work on the task list | by itself | none | none |
 | `prepare_filings` | Prepare filings as drafts | by itself | none | `draft.finalise` |
-| `draft_texts` | Draft letters and replies | by itself | none | `draft.finalise` |
+| `draft_texts` | Draft contracts, letters and replies | by itself | none | `draft.finalise` |
 | `propose_remedies` | Suggest how to close a gap | by itself | none | none |
 | `follow_duties` | Follow a duty as work on it moves | by itself | none | none |
 | `send_a_letter` | Send a letter | a person, each time | `legal.correspondence.send` | `approval.grant` |
@@ -81,10 +81,11 @@ The officer does nothing until somebody gives it leave, and a new installation h
 | 5 | Which gaps are risks | `find_duties_and_risks` | `risks` | `legal.view` |
 | 6 | Filings to prepare | `prepare_filings` | `filings` | `legal.view`, `tax.prepare_returns` |
 | 7 | Letters to answer | `draft_texts` | `correspondence` | `legal.view`, `legal.manage_documents` |
-| 8 | What would close each gap | `propose_remedies` | none | `legal.view` |
-| 9 | Work to put on the list | `open_work` | none | `legal.view`, `legal.manage_obligations` |
-| 10 | How far each duty has got | `follow_duties` | none | `legal.view`, `legal.manage_obligations` |
-| 11 | The month's review by the executives | `propose_remedies` | `workspace` | `legal.view` |
+| 8 | Contracts to draft | `draft_texts` | none | `legal.view`, `legal.manage_documents` |
+| 9 | What would close each gap | `propose_remedies` | none | `legal.view` |
+| 10 | Work to put on the list | `open_work` | none | `legal.view`, `legal.manage_obligations` |
+| 11 | How far each duty has got | `follow_duties` | none | `legal.view`, `legal.manage_obligations` |
+| 12 | The month's review by the executives | `propose_remedies` | `workspace` | `legal.view` |
 
 Each step asks again before it begins: whether the operation is on the list, whether leave still
 stands, whether its part of the legal centre is on, and whether whoever gave leave is still there,
@@ -116,6 +117,8 @@ the reason.
 Nothing is guessed on the way. A place without approved law is said to have none. A filing is opened
 only on a form somebody approved, of one authority, for one set of books. A risk is suggested and not
 written on the register, because how bad it is and how likely is for a person to say.
+A contract is begun only from a template somebody approved, and only where exactly one fits. What is not
+on record stays open in it under its name.
 
 What the officer suggests waits. Somebody with `legal.manage_obligations`, who also holds what the
 suggestion itself names, takes it up, which makes a task or a risk, or says no. A gap somebody said no
@@ -150,6 +153,7 @@ them. The steps and their order are in `backend/app/Domain/Ai/Executives/Executi
 | `legal_missing_documents` | `legal.view` |
 | `legal_law` | `legal.view` |
 | `legal_contract_review` | `legal.view` |
+| `legal_contract_draft` | `legal.view` |
 | `legal_expansion` | `legal.view` |
 | `legal_risks` | `legal.view` |
 | `legal_remediation_proposals` | `legal.view` |
@@ -185,6 +189,15 @@ said what the paper is, it is not privileged and it was not set aside by the sca
 papers, shareholders' papers, legal opinions and the papers of a company's foundation never go. What
 goes is marked as quoted, with contact details and long numbers struck out, and only to a provider
 approved for confidential data. `backend/app/Domain/Legal/Workspace/DocumentReading.php` decides it.
+
+A model can be asked to word one clause of a contract, by whoever may write contracts and holds `ai.use`
+as well. Out go the kind of contract, what the clause is called and one sentence that person typed, to a
+provider approved for internal data. The contract itself stays here. The sentence is refused when it
+holds a figure or an e-mail address, or repeats the name of either side or a value from the draft or the
+register; any other name typed into it goes out as typed. An answer that holds a figure or names a law is
+thrown away. What is kept is marked as a model's words, and nobody can put the contract up for approval
+until a person has taken them over or written them anew.
+`backend/app/Domain/Legal/Documents/Contracts/ContractTexts.php` decides what may be asked.
 
 When a new text of the law is read with a model's help, only the passage of that official text goes out
 and nothing about the business, the cost is held first, and what comes back is a draft that a person
@@ -258,6 +271,7 @@ for their own permission as well.
 | `legal.obligation_status.override` | Replace a worked-out compliance status with a judgement | `legal.approve_actions` | no | once | 7 days | no |
 | `legal.filing.submit_external` | Submit a filing to an authority | `tax.approve_returns` | yes | once | 1 day | yes |
 | `legal.correspondence.send` | Send correspondence to an authority | `legal.approve_actions` | no | once | 1 day | no |
+| `legal.contract_text.approve` | Approve the words of a contract | `legal.approve_actions` | no | as long as it stands | no end of its own | no |
 | `legal.document.share_external` | Share a document outside this installation | `legal.approve_actions` | no | once | 8 hours | no |
 | `legal.advisor.engage` | Engage an outside adviser for one legal entity | `legal.manage_advisors` | no | once | 14 days | no |
 | `legal.advisor.rule_sign_off` | An adviser's sign-off on a rule version | `legal.approve_rules` | yes, the one it names | as long as it stands | no end of its own | yes |
