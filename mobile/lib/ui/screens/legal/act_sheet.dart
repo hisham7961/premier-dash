@@ -16,6 +16,14 @@ import '../../widgets/primitives.dart';
 
 Formats formatsOf(BuildContext context) => Formats(Localizations.localeOf(context).languageCode);
 
+/// What tells one linked record from another: its number, or the day it falls on.
+String? besides(BuildContext context, Object? detail) => switch (detail) {
+  final String day when RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(day) => formatsOf(
+    context,
+  ).date(day),
+  _ => detail as String?,
+};
+
 /// Opens a record as a page of its own, over the one it was opened from.
 Future<T?> openPage<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));

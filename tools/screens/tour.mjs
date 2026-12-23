@@ -104,7 +104,7 @@ async function visit(lane, view, options) {
     const isNotTheirs = !owners.has(reader) && from !== null && !/^\/|^the router$|^an address/.test(from) && found.some(isRefused);
     const mine = isNotTheirs ? found.filter((fault) => !isRefused(fault)) : found;
     for (const fault of mine) faults.push({ ...fault, address, page, name, reader, language, width, state });
-    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, faults: mine.length, ...(isNotTheirs ? { refused: true } : {}) });
+    views.push({ address, page, name, reader, language, width, themes, state, from, opened: result.opened, led: result.led, heading: result.heading, window: result.window, tall: result.tall, faults: mine.length, ...(isNotTheirs ? { refused: true } : {}) });
     if (state === 'ordinary' && result.opened) asked.push({ reader, name, paths: result.asked });
 
     return isNotTheirs ? { ...result, links: [] } : result;
@@ -306,9 +306,9 @@ let ended = null;
 /** Writes what was found, once, and says with a number whether anything was. */
 function finish(cut = false) {
     if (ended !== null) return ended; // What fails after a stop by hand fails because of it.
-    ended = cut ? 2 : Number(faults.length > 0);
     const groups = write(OUT, { faults, views, cut, corners: CORNERS, minutes: minutes(), command: `node tools/screens/tour.mjs ${process.argv.slice(2).join(' ')}`.trim() });
-    console.log(`${views.length} openings of ${new Set(views.filter(({ opened }) => opened).map(({ page }) => page)).size} pages in ${minutes()} minutes. ${groups.length} different faults, seen ${faults.length} times: ${join(OUT, 'faults.md')}`);
+    console.log(`${views.length} openings of ${new Set(views.filter(({ opened }) => opened).map(({ page }) => page)).size} pages in ${minutes()} minutes. ${groups.length} different faults, seen ${groups.reduce((sum, { found }) => sum + found.length, 0)} times: ${join(OUT, 'faults.md')}`);
+    ended = cut ? 2 : Number(groups.length > 0);
 
     return ended;
 }

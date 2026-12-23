@@ -51,8 +51,13 @@ node tools/screens/tour.mjs --serve=8099 --again                          # only
 The head of `demo/legal.php` says how the world and its file of tokens are made, and the head of
 `tour.mjs` says what every option does. `SHOT_DIR/faults.md` is for whoever mends the pages: each
 fault once, under the file it is thought to be in, with where it was seen. `SHOT_DIR/faults.json`
-has every opening and every fault for a machine. It ends with 0 where nothing was found, with 1
-where something was, and with 2 where the tour could not be made or was stopped.
+has every opening and every fault for a machine. Both say which pages are the longest, which is no
+fault by itself. It ends with 0 where nothing was found, with 1 where something was, and with 2
+where the tour could not be made or was stopped.
+
+Some of what a machine faults is right as it is. A technical name that is shown on purpose is marked
+where it stands, with `<code>`, `class="mono"` or `data-code`. What cannot be marked is in
+`tour/known.json`, each with why: `faults.md` tells it at the end, and it counts for nothing.
 
 **Nothing is listed by hand.** The pages come from the client's router and the server's own list of
 routes, and the records from what the world holds and from the links of the pages themselves, so a
@@ -95,7 +100,8 @@ are cut off, at the ordinary size of text and at one and a half. A page that bre
 down, and the walk goes on behind it. A page nothing led to is a fault of its own, as in the browser.
 An address of the web for which the app has no page is listed at the end, for a person to judge.
 Each phone takes a processor and more than a gigabyte: three at once are enough for a machine of four
-processors. `live_shots.dart` still takes a picture of a page somebody names.
+processors, and walk the app in both languages in about an hour and a half. `live_shots.dart` still
+takes a picture of a page somebody names.
 
 ## The fixtures
 

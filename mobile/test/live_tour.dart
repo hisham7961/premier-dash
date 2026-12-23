@@ -45,6 +45,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/list_screens.dart' show PagedListState;
 import 'package:premier_dashboard/ui/screens/notice_pieces.dart';
 import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -382,6 +383,7 @@ class _Tour {
     }
 
     final called = (name: stop.name, address: stop.address, pressed: const <String>[], by: null);
+    final isTab = _layers.open.length == 1;
     final page = await _look(called);
     if (_env['TOUR_PRESS'] != '0') await _pressAll(stop, called, _layers.open.length, 0);
 
@@ -393,15 +395,28 @@ class _Tour {
         ..held = 0
         ..hold = state;
       try {
+        if (isTab) await _anew();
         if (await stop.open()) await _look(called, state: state);
       } finally {
         _client.hold = null;
       }
     }
+    if (isTab) await _anew();
+  }
+
+  /// A tab keeps its last answer for as long as the app is open, so the app is begun anew.
+  Future<void> _anew() async {
+    _shown.value = AuthStage.starting;
+    await _settle();
+    _shown.value = null;
+    await _settle();
   }
 
   /// Presses what has not been pressed yet on the page that is open, and looks at what comes of it.
-  Future<void> _pressAll(_Stop stop, _Called called, int depth, int far) async {
+  /// Hands back whether there was anything.
+  Future<bool> _pressAll(_Stop stop, _Called called, int depth, int far) async {
+    // A guest is at one of the pages before the app, and is there still after most presses.
+    final stage = _auth.stage;
     var seen = const <String>{};
 
     for (var count = 0; count < _mostPresses; count++) {
@@ -412,7 +427,10 @@ class _Tour {
         seen = _words();
       }
       final place = _places().where(_isNew).firstOrNull;
-      if (place == null) return _dress(height: _high);
+      if (place == null) {
+        await _dress(height: _high);
+        return count > 0;
+      }
       _client.wrote.clear();
       final now = (
         name: called.name,
@@ -428,22 +446,27 @@ class _Tour {
         final page = await _look(now);
         if (page.isNotEmpty && _isFirst('page $page')) _notYet(place.way);
         if (far < _deepest && _layers.open.length > depth) {
-          await _pressAll(stop, now, _layers.open.length, far + 1);
+          // The menu of the next row can hold what this one's did not.
+          if (await _pressAll(stop, now, _layers.open.length, far + 1)) _notYet(place.way);
         }
       } else if (!setEquals(_words(), seen)) {
         await _look(now);
       }
 
-      if (_auth.stage != AuthStage.ready || _layers.open.length < depth) {
+      if (_auth.stage != stage || _layers.open.length < depth) {
         // It led out of the page, or out of the app.
-        if (far > 0) return _dress(height: _high);
+        if (far > 0) {
+          await _dress(height: _high);
+          return true;
+        }
         await _home();
-        if (!await stop.open()) return;
+        if (!await stop.open()) return true;
       }
       await _back(depth);
       _auth.setApiLocale(_language);
     }
     await _dress(height: _high);
+    return true;
   }
 
   /// Whether this is neither a row like one that was pressed, nor something that stands on every page.
@@ -572,6 +595,8 @@ class _Tour {
     return found ?? (file: null, at: null);
   }
 
+  static final _ownCode = '${Directory.current.path}/lib/';
+
   /// The line of the app's own code a part was made at. A part of the framework has none.
   ({String file, String at})? _lineOf(Element one) {
     final widget = one.widget;
@@ -584,13 +609,11 @@ class _Tour {
               ),
             )['creationLocation']
             as Map<String, Object?>?;
-    final path = '${place?['file'] ?? ''}';
-    final start = path.lastIndexOf('/lib/');
-    final isElsewhere = start < 0 || path.contains('/packages/') || path.contains('.pub-cache');
-    final line = isElsewhere
+    final path = Uri.tryParse('${place?['file'] ?? ''}')?.path ?? '';
+    final line = !path.startsWith(_ownCode)
         ? null
         : (
-            file: 'mobile${path.substring(start)}',
+            file: 'mobile/lib/${path.substring(_ownCode.length)}',
             at: '${widget.runtimeType}:${place!['line']}:${place['column']}',
           );
     _madeAt[widget] = (line: line);
@@ -720,7 +743,7 @@ class _Tour {
         .where((name) => RegExp(r'(Screen|Sheet|Dialog)$').hasMatch(name))
         .toSet()
         .toList();
-    await _stretch();
+    final tall = await _stretch();
     _wrong.clear(); // A window as tall as this one is nobody's.
 
     // The theme it was opened in comes first and the next page is opened in the last, so that a page
@@ -771,6 +794,7 @@ class _Tour {
       faults: faults,
       said: _saidOfItself(),
       waits: _parts.any(_isWaiting),
+      tall: tall,
     );
     await _dress(height: _high, scale: 1);
     _wrong.clear();
@@ -787,6 +811,7 @@ class _Tour {
     List<Json> texts = const [],
     List<Json> said = const [],
     bool waits = false,
+    double? tall,
   }) {
     File('$_directory/look-${_share.first}-${_looks++}.json').writeAsStringSync(
       jsonEncode({
@@ -806,6 +831,7 @@ class _Tour {
         'faults': faults,
         'said': said,
         'waits': waits,
+        'tall': tall?.round(),
         // Those that came since the look before, which begins anew where a page is opened.
         'answers': {..._client.answers},
         'anew': _isAnew,
@@ -821,8 +847,10 @@ class _Tour {
   static bool _isLaidOut(RenderBox box) => box.attached && box.hasSize && !box.debugNeedsLayout;
 
   static bool _isWaiting(Element element) => switch (element.widget) {
-    PanelSkeleton() => true,
-    ProgressIndicator(:final value) => value == null,
+    PanelSkeleton() || Skeleton() => true,
+    // More of a long list is asked for as somebody scrolls, and nobody does here.
+    ProgressIndicator(:final value) =>
+      value == null && element.findAncestorStateOfType<PagedListState<dynamic>>() == null,
     _ => false,
   };
 
@@ -830,8 +858,10 @@ class _Tour {
     (:final file, :final at) => {'file': file, 'at': at},
   };
 
-  /// Makes the window as tall as what is in it, so that all of it is drawn.
-  Future<void> _stretch() async {
+  /// Makes the window as tall as what is in it, so that all of it is drawn. Hands back how tall
+  /// that is, whatever the window came to.
+  Future<double> _stretch() async {
+    var tall = _height;
     for (var round = 0; round < 3; round++) {
       var more = 0.0;
       for (final element in _parts) {
@@ -841,9 +871,12 @@ class _Tour {
           more = math.max(more, position.maxScrollExtent);
         }
       }
-      if (more < 1 || _height >= _longest) return;
-      await _dress(height: math.min(_longest, _height + more + 24));
+      tall = _height + more;
+      if (more < 1 || _height >= _longest) break;
+      await _dress(height: math.min(_longest, tall + 24));
     }
+
+    return tall;
   }
 
   /// The page as it is painted, one pixel for each point.
@@ -1174,8 +1207,9 @@ class _Tour {
     final told = details.toString();
     final line = details.exceptionAsString().split('\n').first.trim();
     final over = RegExp(r'overflowed by ([\d.]+|Infinity) pixels on the (\w+)').firstMatch(line);
-    final place = RegExp(r'(\w+(?:<[^>]*>)?):?\s*file://\S*(/lib/\S+?\.dart):(\d+):(\d+)')
-        .firstMatch(told);
+    final place = RegExp(
+      '(\\w+(?:<[^>]*>)?):?\\s*file://${RegExp.escape(_ownCode)}(\\S+?\\.dart):(\\d+):(\\d+)',
+    ).firstMatch(told);
     _wrong.add({
       'kind': over == null
           ? 'broken'
@@ -1185,7 +1219,7 @@ class _Tour {
       'what': over == null
           ? _short(line, 300)
           : 'runs ${over[1]} points out of its box, ${over[2] == 'bottom' ? 'below' : 'to the ${over[2]}'}',
-      'file': place == null ? null : 'mobile${place[2]}',
+      'file': place == null ? null : 'mobile/lib/${place[2]}',
       'at': place == null ? null : '${place[1]}:${place[3]}:${place[4]}',
     });
   }

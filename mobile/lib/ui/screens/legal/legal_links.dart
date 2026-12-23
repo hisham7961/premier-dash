@@ -126,8 +126,11 @@ const _ofOneCompany = [
 /// address, or this reader may not open it.
 Widget? _businessPageAt(Uri address, AuthController auth, FiltersController filters) =>
     switch (address.path) {
-      '/cash-flow' when auth.may('finance.view') => CashFlowScreen(auth: auth, filters: filters),
-      '/reorder' when auth.may('inventory.view') => ReorderScreen(
+      '/cash-flow' when auth.mayBeside('finance.view') => CashFlowScreen(
+        auth: auth,
+        filters: filters,
+      ),
+      '/reorder' when auth.mayBeside('inventory.view') => ReorderScreen(
         auth: auth,
         filters: filters,
         product: int.tryParse(address.queryParameters['product'] ?? ''),

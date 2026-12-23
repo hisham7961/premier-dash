@@ -118,10 +118,15 @@ const metricOptions = computed(() =>
         .map((id) => ({ value: id, label: metricLabel(definitions.value.get(id), locale.value) })),
 );
 
+/* Not every figure is recorded by every grouping. What is chosen stays, and the server says why not. */
+const goesWithTheFigure = (id) =>
+    id === dimension.value || definitions.value.get(metric.value)?.dimensions?.includes(id) !== false;
+
 const dimensionOptions = computed(() =>
     props.dimensions
         .filter((id) => dimensionDefinitions.value.get(id)?.available !== false)
         .filter((id) => dimensionDefinitions.value.has(id))
+        .filter(goesWithTheFigure)
         .map((id) => ({ value: id, label: dimensionLabel(id) })),
 );
 

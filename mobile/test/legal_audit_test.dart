@@ -584,10 +584,12 @@ void main() {
     Size size = const Size(390, 6000),
     double textScale = 1,
     Brightness brightness = Brightness.light,
+    List<String> permissions = const ['legal.view'],
   }) => openLegalScreen(
     tester,
     LegalModule.audit,
     answers: answers,
+    permissions: permissions,
     entities: entities,
     locale: locale,
     size: size,
@@ -1315,16 +1317,30 @@ void main() {
     });
 
     testWidgets('its record opens on the company it belongs to', (tester) async {
-      final screen = await open(tester, {
-        at: _finding(over: {'company': _second}),
-        '/invoices/901': 404,
-      }, page: page);
+      final screen = await open(
+        tester,
+        {
+          at: _finding(over: {'company': _second}),
+          '/invoices/901': 404,
+        },
+        page: page,
+        permissions: ['legal.view', 'finance.view'],
+      );
       filters.setCompanies({1});
       await screen.settle();
 
       await screen.tap('INV/2026/1');
       expect(filters.companyIds, {7});
       expect(screen.asked.last.path, '/invoices/901');
+    });
+
+    testWidgets('its record is named, and no link, where the reader may not open it', (
+      tester,
+    ) async {
+      final screen = await open(tester, {at: _finding()}, page: page);
+
+      await screen.tap('INV/2026/1');
+      expect(screen.asked.where((one) => one.path.startsWith('/invoices/')), isEmpty);
     });
 
     testWidgets('a reader who may do nothing is offered nothing', (tester) async {

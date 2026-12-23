@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import 'access_pieces.dart';
 import 'legal/act_sheet.dart' show openPage;
 import 'way_back_screens.dart';
 
@@ -158,10 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           textDirection: TextDirection.ltr,
                           decoration: InputDecoration(
                             labelText: strings('auth.signInName'),
-                            // Large text is longer than the field, and on its edge there is more room.
-                            floatingLabelBehavior: MediaQuery.textScalerOf(context).scale(16) < 18
-                                ? null
-                                : FloatingLabelBehavior.always,
+                            floatingLabelBehavior: nameGoes(context),
                           ),
                         ),
                         const SizedBox(height: 12),

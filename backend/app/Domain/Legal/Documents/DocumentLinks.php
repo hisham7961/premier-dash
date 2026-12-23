@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Documents;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Models\ComplianceControl;
@@ -286,6 +287,12 @@ final class DocumentLinks
             ->all();
     }
 
+    /** What a number is for. An authority may register a company for something nobody here has a word for. */
+    private static function registeredFor(string $kind, string $in): string
+    {
+        return LegalRegistrationKind::isKnown($kind) ? (string) __('legal_entities.registration_kinds.'.$kind, [], $in) : $kind;
+    }
+
     /**
      * One record in a line: its kind, what it is called, and one thing that tells it apart.
      *
@@ -314,7 +321,10 @@ final class DocumentLinks
                 $row->title, $row->title_ar ?? $row->title, $row->decided_on?->toDateString(),
             ],
             $row instanceof ComplianceControl => ['control', false, $row->title, $row->title_ar, $row->control_key],
-            $row instanceof LegalEntityRegistration => ['registration', ! $disclosure->names($row), $row->kind, $row->kind, $row->number],
+            $row instanceof LegalEntityRegistration => [
+                'registration', ! $disclosure->names($row),
+                self::registeredFor((string) $row->kind, 'en'), self::registeredFor((string) $row->kind, 'ar'), $row->number,
+            ],
             $row instanceof LegalEntityEstablishment => ['establishment', false, $row->name, $row->name_ar ?? $row->name, $row->licence_number],
             default => ['unknown', true, null, null, null],
         };

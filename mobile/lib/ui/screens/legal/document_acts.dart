@@ -552,7 +552,7 @@ class _LinkSheetState extends State<LinkSheet> {
               (
                 '${record['record_id']}',
                 titleOf(strings, record) ?? strings('legal.document.links.withheld'),
-                record['detail'] as String?,
+                besides(context, record['detail']),
               ),
           ], required: true),
         if (_kind == 'obligation')

@@ -296,7 +296,7 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         <PageSection :title="t('legal.fromFile.subjects')"><p class="file__more">{{ namesOf(asks.subjects) }}</p></PageSection>
         <PageSection :title="t('legal.fromFile.ruled')" :subtitle="t('legal.fromFile.ruledBody')">
           <DataTable v-if="ruled.length > 0" :columns="ruledColumns" :rows="ruled">
-            <template #cell-period="{ value }"><bdi>{{ value }}</bdi></template>
+            <template #cell-period="{ value }"><bdi data-code>{{ value }}</bdi></template>
           </DataTable>
           <p v-else class="file__more">{{ t('legal.fromFile.noneRuled') }}</p>
         </PageSection>

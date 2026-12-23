@@ -334,6 +334,8 @@ class _RankingPanelState extends State<RankingPanel> {
   }
 
   void _choose({String? dimension, String? metric, String? order, int? size}) {
+    // The sheet stays open while the page under it is read again.
+    if (!mounted) return;
     setState(() {
       if (dimension != null && dimension != _dimension) {
         _dimension = dimension;
@@ -476,10 +478,14 @@ class _RankingPanelState extends State<RankingPanel> {
     final colors = PremierColors.of(context);
     final result = _result;
 
+    // Not every figure is recorded by every grouping. What is chosen stays, and the server says why not.
+    final recorded =
+        _metricInfo.where((info) => info.id == _metric).firstOrNull?.dimensions ?? const <String>[];
     final dimensionOptions = [
       for (final id in widget.dimensions)
         if (_dimensionInfo.isEmpty || _dimensionInfo.any((info) => info.id == id && info.available))
-          (id: id, label: _dimensionName(id, arabic)),
+          if (id == _dimension || recorded.isEmpty || recorded.contains(id))
+            (id: id, label: _dimensionName(id, arabic)),
     ];
     final metricOptions = [
       for (final id in widget.metrics)

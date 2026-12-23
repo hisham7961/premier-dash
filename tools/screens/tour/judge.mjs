@@ -325,6 +325,7 @@ export function judge({ locale, theme, phone, signs, aName, letters }) {
         heading: clean(headings[0]?.textContent ?? ''),
         window: clean(document.title),
         length: document.body.innerText.trim().length,
+        tall: root.scrollHeight,
         links: [...new Set([...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/')))],
         rows: document.querySelectorAll('tr.tr--link').length,
     };

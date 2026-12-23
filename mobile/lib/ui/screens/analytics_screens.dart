@@ -338,23 +338,14 @@ class _SlowPayers extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
-    return AsyncView<SlowPayers>(
-      load: () => auth.records.paymentBehaviour({
-        if (filters.query['company_id'] != null) 'company_id': filters.query['company_id'],
-      }),
-      skeleton: SectionCard(
-        title: strings('payment.slowest'),
-        child: Column(
-          children: [
-            for (var i = 0; i < 3; i++)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Skeleton(height: 18),
-              ),
-          ],
-        ),
-      ),
-      builder: (context, payers, state) {
+    final company = filters.query['company_id'];
+
+    // A part of a page that scrolls, asked for anew where another company was chosen.
+    return AsyncSection<SlowPayers>(
+      key: ValueKey(company),
+      title: strings('payment.slowest'),
+      load: () => auth.records.paymentBehaviour({'company_id': ?company}),
+      builder: (context, payers) {
         if (!payers.isAvailable) {
           return SectionCard(
             title: strings('payment.slowest'),

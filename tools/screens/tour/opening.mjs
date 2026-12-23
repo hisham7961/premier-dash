@@ -191,7 +191,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             return first;
         };
 
-        const result = { opened: false, judged: false, led: null, links, heading: null, window: null, asked, faults };
+        const result = { opened: false, judged: false, led: null, links, heading: null, window: null, tall: null, asked, faults };
         try {
             const came = await arrive();
             const at = await page.evaluate(() => location.pathname + location.search);
@@ -201,7 +201,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
 
             if (result.opened && (state === 'ordinary' || held > 0)) {
                 const seen = await look();
-                [result.judged, result.heading, result.window] = [true, seen.heading, seen.window];
+                [result.judged, result.heading, result.window, result.tall] = [true, seen.heading, seen.window, seen.tall];
                 links.push(...seen.links);
                 if (state !== 'ordinary') heldBack(state, seen, note);
                 if (press && state === 'ordinary') await pressAll();

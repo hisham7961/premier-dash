@@ -517,7 +517,10 @@ class _StopRecoveryScreenState extends State<StopRecoveryScreen> with Acts {
           autocorrect: false,
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: t('name')),
+          decoration: InputDecoration(
+            labelText: t('name'),
+            floatingLabelBehavior: nameGoes(context),
+          ),
         ),
         SecretField(controller: _password, label: t('password'), onChanged: (_) => setState(() {})),
         if (_byRecoveryCode)
@@ -526,7 +529,10 @@ class _StopRecoveryScreenState extends State<StopRecoveryScreen> with Acts {
             autocorrect: false,
             textDirection: TextDirection.ltr,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: t('recoveryCode')),
+            decoration: InputDecoration(
+              labelText: t('recoveryCode'),
+              floatingLabelBehavior: nameGoes(context),
+            ),
           )
         else
           CodeField(controller: _code, label: t('code'), onChanged: (_) => setState(() {})),

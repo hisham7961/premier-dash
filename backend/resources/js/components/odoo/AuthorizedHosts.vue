@@ -247,14 +247,14 @@ async function takeOver(row) {
             <div v-if="fromEnvironment.length" class="env">
                 <p class="env__label">{{ t('admin.odoo.hosts.fromServer') }}</p>
                 <p class="env__hosts" dir="ltr">{{ fromEnvironment.join(', ') }}</p>
-                <p class="env__note">
+                <p class="env__note" data-code>
                     {{ locale === 'ar' ? data?.meta?.from_environment_note_ar : data?.meta?.from_environment_note }}
                 </p>
             </div>
             <div v-if="openForAll" class="env">
                 <p class="env__label">{{ t('admin.odoo.hosts.portsForAll') }}</p>
                 <p class="env__hosts" dir="ltr">{{ openForAll }}</p>
-                <p class="env__note">{{ t('admin.odoo.hosts.portsForAllNote') }}</p>
+                <p class="env__note" data-code>{{ t('admin.odoo.hosts.portsForAllNote') }}</p>
             </div>
         </template>
     </UiCard>

@@ -130,6 +130,9 @@ const clean = (text) => text.replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2
 /** The name of a field that asks for the words of one language. */
 const IN_A_LANGUAGE = /\b(?:Arabic|English)\b|العربي|بالعربي|الإنجليزي|بالإنجليزي/i;
 
+/** Whoever may open every record there is. */
+const owners = new Set();
+
 /** Takes down what one look found, with whose the words are that it read. */
 function judged(look, { answers, page, known, themes, book, fileOf }) {
     const { name, address, pressed, by, reader, language, state } = look;
@@ -144,6 +147,8 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
     for (const fault of look.faults) add({ ...fault, file: fault.file ?? file });
     for (const one of look.refused.filter(() => state === 'ordinary')) {
         const [, status, asked] = /^(\d+) (.*)$/.exec(one);
+        // An address out of the list of records, which no page of this reader's led to: it is theirs or not.
+        if (/^40[34]$/.test(status) && !owners.has(reader) && address?.startsWith('/') && pressed.length === 0) continue;
         const why = failure(answers.get(asked) ?? {});
         const path = asked.split('?')[0];
         note('answer', `${status} GET ${decodeURIComponent(asked).slice(0, 150)}: ${why?.what ?? String(answers.get(asked)?.message ?? '').slice(0, 160)}`, { file: why?.file ?? (Number(status) >= 500 ? fileOf(path) : null) ?? file, at: null });
@@ -181,7 +186,7 @@ function judged(look, { answers, page, known, themes, book, fileOf }) {
     const fresh = faults.splice(mark).filter((fault) => pressed.length === 0 || !known.has(alike(fault)));
     for (const fault of fresh) known.add(alike(fault));
     faults.push(...fresh);
-    views.push({ address: address ?? name, page: page ?? name, name, reader, language, width: null, themes, state, from: pressed.at(-1) ?? null, opened: true, classes: look.classes, faults: faults.length - mark });
+    views.push({ address: address ?? name, page: page ?? name, name, reader, language, width: null, themes, state, from: pressed.at(-1) ?? null, opened: true, classes: look.classes, tall: look.tall, faults: faults.length - mark });
 }
 
 /** Reads what one share wrote, look by look: an answer is told once, and holds for every look at that page. */
@@ -220,9 +225,9 @@ const me = async (reader) => {
 /** Writes what was found, and says with a number whether anything was. */
 function finish(cut = false) {
     const groups = write(out, { faults, views, pageless: [...pageless], cut, corners, minutes: minutes(), command: `node tools/screens/tour-phone.mjs ${process.argv.slice(2).join(' ')}`.trim() });
-    console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${faults.length} times: ${join(out, 'faults.md')}`);
+    console.log(`${views.length} looks at ${new Set(views.map(({ page }) => page)).size} pages and forms in ${minutes()} minutes. ${groups.length} different faults, seen ${groups.reduce((sum, { found }) => sum + found.length, 0)} times: ${join(out, 'faults.md')}`);
 
-    return cut ? 2 : Number(faults.length > 0);
+    return cut ? 2 : Number(groups.length > 0);
 }
 
 /** What a sentence is judged by, and the shares that are being walked. */
@@ -255,7 +260,12 @@ async function tour() {
     const add = async (reader) => {
         const addresses = join(LOOKS, `${reader}.json`);
         const lost = (fault) => faults.push({ ...fault, language: corners[0].language, width: null, state: 'ordinary' });
-        writeFileSync(addresses, JSON.stringify((await firstAddresses(router, order, reader, lost)).all().map(({ address }) => address)));
+        const who = reader === 'guest' ? null : await me(reader);
+        if (who?.is_owner === true) owners.add(reader);
+        const theirs = [];
+        // No link and no notice sends somebody to a page that is closed to them.
+        for (const { address } of (await firstAddresses(router, order, reader, lost)).all()) if (who === null || (await router.leadsTo(address, who)) !== 'forbidden') theirs.push(address);
+        writeFileSync(addresses, JSON.stringify(theirs));
         for (const [at, [language, mine]] of [...Map.groupBy(corners, (corner) => corner.language)].entries()) {
             const names = again === null ? null : [...new Set(again.filter((view) => view.reader === reader && view.language === language).map(({ address }) => address))];
             if (names?.length === 0) continue;

@@ -148,7 +148,8 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   void _onTerminology() {
-    if (mounted) setState(() {});
+    // Signing out forgets the words as well. Nobody's pages are drawn, and asked for, after that.
+    if (mounted && widget.auth.user != null) setState(() {});
   }
 
   /// The filter sheet moved. Re-ask for the profile if the companies in it changed.

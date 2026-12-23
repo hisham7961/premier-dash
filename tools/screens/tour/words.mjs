@@ -116,7 +116,7 @@ export function textsOf(answers) {
 export const isSaid = (text, texts) => texts.has(clean(text)) || [...texts.keys()].some((one) => one.includes(clean(text)));
 
 /** Addresses, names of files and of machines, and lists of the kinds of files, are in no language. */
-const NO_LANGUAGE = /^[a-z]+:\/\/\S+$|^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g|gif|webp|tiff?|bmp)\b)+$/i;
+const NO_LANGUAGE = /^[a-z]+:\/\/\S+$|^\S+@\S+$|^(?:[\w-]+\.)+[\w-]+\.?$|^(?:[\s,.]*\b(?:csv|tsv|txt|md|json|xml|xlsx?|ods|docx?|pdf|png|jpe?g|gif|webp|tiff?|bmp)\b)+$/i;
 
 /** What is pressed to read a letter or a contract in one of its languages. What is read then is in it. */
 export const READ_IN = /^(?:Arabic|English|العربية|الإنجليزية)$/;
@@ -134,7 +134,7 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
     const quoted = `"${text.length > 110 ? `${text.slice(0, 110)}…` : text}"`;
 
     // The page's own dictionary writes it so: a currency, the name of a product, the way a file is called.
-    if (NO_LANGUAGE.test(text) || OWN_NAMES.has(text) || book.values[locale].has(text) || (few && [...book.values[locale].keys()].some((value) => value.includes(text)))) return null;
+    if (NO_LANGUAGE.test(text) || NO_LANGUAGE.test(clean(within)) || OWN_NAMES.has(text) || book.values[locale].has(text) || (few && [...book.values[locale].keys()].some((value) => value.includes(text)))) return null;
 
     // On record in both languages wherever the answers have it, so that somebody who typed it once in one is not meant.
     const places = [...new Set([...(texts.get(text) ?? []), ...(texts.get(clean(within)) ?? [])])];
@@ -158,8 +158,11 @@ export function faultOf({ text: words, within, alone }, locale, texts, book) {
 
     const said = given[0] ?? clean(within);
     if (book.ofPeople(said) !== null) return null;
-    const server = book.ofServer(said);
-    if (server) return { kind: 'language', what: `${called[foreign]} written by the server: ${quoted}`, file: server.replace(/:\d+$/, ''), at: server };
+    const [whole, isMine] = [book.ofServer(said), (where) => where?.includes(`/lang/${locale}/`)];
+    // What stands in a sentence that the server has in the page's language is a name, unless it is a sentence of the server too.
+    const server = isMine(whole) ? book.ofServer(text) : whole;
+    if (server && !isMine(server)) return { kind: 'language', what: `${called[foreign]} written by the server: ${quoted}`, file: server.replace(/:\d+$/, ''), at: server };
+    if (whole) return null;
     if (given.length > 0) return null;
     const key = book.ofDictionary[foreign](said) ?? book.ofDictionary[foreign](text);
     if (key) return { kind: 'language', what: `${called[foreign]} of the dictionary, ${key}: ${quoted}` };
