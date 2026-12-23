@@ -19034,7 +19034,7 @@
         "/api/v1/legal/calendar": {
             "get": {
                 "operationId": "legalCalendar",
-                "summary": "Every date that stands on a legal record, by day: duties, risks, cases, letters, registrations, documents, evidence, company decisions, rules that start or stop, announced changes, accounting periods, tasks and approvals nobody has used. Read from the records themselves, never from a copy. Each says how far its date can be trusted and why, how many days are left where it falls, and whether that is a working day there. Dates that passed unmet, and records that should have a date and have none, are listed apart. A year at most.",
+                "summary": "Every date that stands on a legal record, by day: duties, risks, cases, letters, registrations, documents, evidence, company decisions, rules that start or stop, announced changes, accounting periods, tasks and approvals nobody has used. Read from the records themselves, never from a copy. Each says how far its date can be trusted and why, how many days are left where it falls, and whether that is a working day there. Dates that passed unmet, and records that should have a date and have none, are listed apart. Which tax a registration is for is said to whoever holds tax.view_registrations; to anybody else its title says only that it is a tax registration, and withheld_because says why. A year at most.",
                 "tags": [
                     "Analytics"
                 ],
