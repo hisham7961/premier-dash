@@ -77,6 +77,7 @@ const BESIDE = {
     related_party: ['relationship'],
     share_capital: ['class'],
     shareholder: ['percentage'],
+    tax_classification: ['jurisdiction_code'],
     ultimate_beneficial_owner: ['percentage'],
 };
 
