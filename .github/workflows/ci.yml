@@ -1089,3 +1089,13 @@ jobs:
           echo "    application: $a"
           echo "    nginx:       $b"
           test "$a" = "$b"
+
+      - name: The release starts, and a backup of it comes back
+        # The images and the compose file were each looked at by themselves until here. This is the
+        # first installation of DEPLOYMENT.md §2 as an operator carries it out: the settings, the
+        # certificate, `up`, the owner's account, a sign-in from outside, then a backup through the
+        # containers and what is left of it.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          scripts/tests/deployment.test.sh
