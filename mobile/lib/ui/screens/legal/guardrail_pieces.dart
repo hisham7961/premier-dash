@@ -139,8 +139,8 @@ class PolicyAbout extends StatelessWidget {
           children: [
             Fact(t('whose'), policyIsOf(strings, words, about)),
             Fact(t('operation'), policyCovers(strings, words, about)),
-            if (mapOrNull(about['rule_version'])?['label'] case final label?)
-              Fact(t('rule'), named(label)),
+            if (mapOrNull(about['rule_version']) case final rule?)
+              Fact(t('rule'), _ruleOf(strings, rule['called'], rule['label'])),
             if (words.maybe(strings, 'violation_type', about['violation_type']) case final kind?)
               Fact(t('breachKind'), kind),
             if (words.maybe(strings, 'severity_threshold', about['severity']) case final how?)
@@ -213,7 +213,10 @@ class HowReached extends StatelessWidget {
       final asked = one['state'] != 'not_asked';
       final own = switch (one['key']) {
         'scope' => _whose(context, strings, policy?['scope_kind']),
-        'rule_version' => (named(answer['rule_version']), named(answer['rule_version'])),
+        'rule_version' => (
+          _ruleOf(strings, answer['rule_called'], answer['rule_version']),
+          _ruleOf(strings, answer['rule_called'], answer['rule_version']),
+        ),
         _ => null,
       };
 
@@ -351,7 +354,7 @@ class HowReached extends StatelessWidget {
         together(strings, [
           word('source', one['source']),
           named(nameOf(strings, one['jurisdiction'])),
-          named(one['rule_version_label']),
+          _ruleOf(strings, one['rule_called'], one['rule_version_label']),
         ]),
         if (one['since'] case final since?)
           '${strings('legal.guardrail.onRecordSince')} ${isolated(formatsOf(context).date('$since'))}',
@@ -628,3 +631,7 @@ Widget takeBackSheet(BuildContext page, GuardrailDesk desk, Json release) {
     },
   );
 }
+
+/// A rule by its title. What was kept before a title could be found with it has its key.
+String _ruleOf(Strings strings, Object? called, Object? label) =>
+    labelOf(strings, called, named(label));
