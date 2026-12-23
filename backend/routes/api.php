@@ -3686,7 +3686,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                 item what tax costs, so a close cannot be a
                  *                                 cheaper address for either.
                  *   `legal.prepare_closing`       open a period, ask for missing data and settle
-                 *                                 it, answer for a finding, attach a document,
+                 *                                 it, tie an adviser's question to the close that
+                 *                                 waits for it, answer for a finding, attach a document,
                  *                                 name the reviewer, move the lifecycle, ask for a
                  *                                 review and for the approval. Opening one names
                  *                                 its company in the body, so there it is checked
@@ -3739,6 +3740,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('period')->name('missing-data.people');
                         Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
                             ->whereNumber('period')->name('missing-data.store');
+                        // What an adviser from outside asked for, and whether this close waits for it. The
+                        // answer is given under their engagement.
+                        Route::put('periods/{period}/adviser-requests/{adviceRequest}', [ClosingController::class, 'awaitRequest'])
+                            ->whereNumber(['period', 'adviceRequest'])->name('adviser-requests.tie');
+                        Route::delete('periods/{period}/adviser-requests/{adviceRequest}', [ClosingController::class, 'awaitNoLonger'])
+                            ->whereNumber(['period', 'adviceRequest'])->name('adviser-requests.untie');
                         Route::post('periods/{period}/review', [ClosingController::class, 'requestReview'])
                             ->whereNumber('period')->name('review.request');
                     });

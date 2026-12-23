@@ -86,6 +86,7 @@ return [
         'no_books' => 'No company\'s books are linked to this legal entity.',
         'no_close_opened' => 'No close has been opened for a period that has ended.',
         'period_not_approved' => 'The close of :period has not been approved.',
+        'asked_by_an_adviser' => 'What :name, an adviser from outside, asked for',
     ],
 
     'coverage' => [

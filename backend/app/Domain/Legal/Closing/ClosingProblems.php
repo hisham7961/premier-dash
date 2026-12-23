@@ -63,6 +63,11 @@ final class ClosingProblems
         'not_open' => ['This was already settled.', 'حُسم هذا الأمر من قبل.'],
         'missing:answer' => ['Write down the answer that was given.', 'اكتب الجواب الذي ورد.'],
 
+        // What an adviser from outside asked for, and which closing waits for it.
+        'request_not_open' => ['The adviser has an answer to this, or no longer needs it, so no closing waits for it.', 'وصل المستشار الرد على هذا أو لم يعد يحتاج إليه، فلا ينتظره إقفال.'],
+        'request_of_another_closing' => ['Another closing waits for this already.', 'ينتظر هذا إقفالٌ آخر.'],
+        'named_by_the_adviser' => ['The adviser said themselves that they need this for this closing. Answer it, or ask for the closing to go on without it.', 'المستشار نفسه هو من ذكر أنه يحتاج إلى هذا لهذا الإقفال. ردّ عليه، أو اطلب إتمام الإقفال من دونه.'],
+
         // Findings, and their explanations.
         'unknown:finding' => ['There is no such finding on this period.', 'لا توجد ملاحظة كهذه في هذه الفترة.'],
         'unknown:explanation' => ['This finding has no explanation to take back.', 'لا يوجد تفسير لهذه الملاحظة ليُسحب.'],

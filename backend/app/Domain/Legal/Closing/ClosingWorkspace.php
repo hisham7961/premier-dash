@@ -19,6 +19,7 @@ use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\Task;
 use App\Models\User;
@@ -379,6 +380,65 @@ final class ClosingWorkspace
         });
 
         return [$row, []];
+    }
+
+    /**
+     * Say that the close waits for something an adviser from outside asked for. Nobody asks for it a
+     * second time: it stays a question of theirs, and is answered where it was asked.
+     *
+     * @return list<string>
+     */
+    public function awaitRequest(ClosingPeriod $period, LegalAdviceRequest $request, User $by): array
+    {
+        $tied = $request->closing_period_id === null ? null : (int) $request->closing_period_id;
+        $problems = array_keys(array_filter([
+            'request_not_open' => ! $request->isOpen(),
+            'request_of_another_closing' => $tied !== null && $tied !== (int) $period->id,
+        ]));
+        $problems = [...$this->guard->problemsWriting($period, $by), ...$problems];
+
+        if ($problems !== [] || $tied !== null) {
+            return $problems;
+        }
+
+        $this->tie($period, $request, $by, AdviceAwaited::TIED);
+
+        return [];
+    }
+
+    /**
+     * Say that it does not wait for it after all. That is for whoever in the business said so. What an
+     * adviser needs for a closing by their own word is answered, or two approvers go on without it.
+     *
+     * @return list<string>
+     */
+    public function awaitNoLonger(ClosingPeriod $period, LegalAdviceRequest $request, User $by): array
+    {
+        $problems = [...$this->guard->problemsWriting($period, $by), ...array_keys(array_filter([
+            'request_not_open' => ! $request->isOpen(),
+            'named_by_the_adviser' => AdviceAwaited::namedByTheAdviser($request),
+        ]))];
+
+        if ($problems === []) {
+            $this->tie($period, $request, $by, AdviceAwaited::UNTIED);
+        }
+
+        return $problems;
+    }
+
+    private function tie(ClosingPeriod $period, LegalAdviceRequest $request, User $by, string $act): void
+    {
+        DB::transaction(function () use ($period, $request, $by, $act): void {
+            $tied = $act === AdviceAwaited::TIED;
+            $request->forceFill(['closing_period_id' => $tied ? $period->id : null, 'closing_tied_by' => $tied ? $by->id : null])->save();
+
+            $this->audit->log($act, $request, [
+                'closing_period_id' => (int) $period->id,
+                // Whose question it is, for the history of the period. What it says stays with the question.
+                'asked_by' => (int) $request->asked_by,
+                ...$this->guard->worked($period, $by),
+            ], actor: $by, companyId: $period->book()->companyId);
+        });
     }
 
     /**

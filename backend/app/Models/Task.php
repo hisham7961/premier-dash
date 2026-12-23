@@ -432,7 +432,10 @@ class Task extends Model
             // A list asks each of them for its day.
             ComplianceRecord::class => ['deadlines'],
             LegalAdviceReview::class => ['engagement'],
-            LegalAdviceRequest::class => ['engagement'],
+            LegalAdviceRequest::class => [
+                'engagement',
+                'closing' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity']),
+            ],
         ])->constrain([
             ClosingBlocker::class => static fn (Builder $asked): Builder => $asked->withoutCompanyScope()
                 ->with(['period' => static fn (BelongsTo $period): BelongsTo => $period->withoutCompanyScope()->with(['company', 'legalEntity'])]),

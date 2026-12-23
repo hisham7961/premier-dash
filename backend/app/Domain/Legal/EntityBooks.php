@@ -455,14 +455,22 @@ final class EntityBooks
      */
     public static function ownerOf(int $companyId): ?int
     {
-        $ids = DB::table('legal_entity_companies')
+        $owners = self::ownersOf($companyId);
+
+        return count($owners) === 1 ? $owners[0] : null;
+    }
+
+    /** @return list<int> every entity these are on record as the books of. More than one is not settled yet. */
+    public static function ownersOf(int $companyId): array
+    {
+        return DB::table('legal_entity_companies')
             ->where('company_id', $companyId)
             ->where('link_state', 'verified')
             ->distinct()
-            ->limit(2)
-            ->pluck('legal_entity_id');
-
-        return $ids->count() === 1 ? (int) $ids->first() : null;
+            ->orderBy('legal_entity_id')
+            ->pluck('legal_entity_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**

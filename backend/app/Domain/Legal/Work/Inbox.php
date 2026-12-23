@@ -20,6 +20,7 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\Company;
 use App\Models\Jurisdiction;
+use App\Models\LegalAdviceRequest;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
@@ -313,10 +314,20 @@ final class Inbox
         return $items;
     }
 
-    /** @return array{en: string, ar: string}|null the period that waits for this piece of work */
+    /**
+     * The period that waits for this piece of work. What the closing itself asks for is given to
+     * somebody who opens those books. An adviser's question is given under an engagement, so there the
+     * books are asked about.
+     *
+     * @return array{en: string, ar: string}|null
+     */
     private static function closingBehind(Task $task): ?array
     {
-        $period = $task->subject instanceof ClosingBlocker ? $task->subject->period : null;
+        $period = match (true) {
+            $task->subject instanceof ClosingBlocker => $task->subject->period,
+            $task->subject instanceof LegalAdviceRequest && $task->subject->closing?->book()->isHeld() === true => $task->subject->closing,
+            default => null,
+        };
 
         return $period === null ? null : [
             'en' => implode(', ', array_filter([PeriodName::of($period, 'en'), $period->books('en')])),

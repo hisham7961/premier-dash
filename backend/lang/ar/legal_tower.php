@@ -82,6 +82,7 @@ return [
         'no_books' => 'لا توجد دفاتر شركة مرتبطة بهذا الكيان القانوني.',
         'no_close_opened' => 'لم يُفتح إقفال لأي فترة انتهت.',
         'period_not_approved' => 'لم يُعتمد إقفال :period.',
+        'asked_by_an_adviser' => 'ما طلبه المستشار الخارجي :name',
     ],
 
     'coverage' => [

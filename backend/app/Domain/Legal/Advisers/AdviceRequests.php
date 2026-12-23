@@ -6,9 +6,12 @@ namespace App\Domain\Legal\Advisers;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Legal\Closing\ClosingDuties;
+use App\Domain\Legal\Closing\ClosingGuard;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Models\ClosingPeriod;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
 use App\Models\LegalDocument;
@@ -24,6 +27,8 @@ use LogicException;
  *
  * It becomes a task on the one board, on the list of somebody the adviser already works with. They
  * cannot name anybody else, because a list of the business's people is not something they were given.
+ *
+ * It can be for a closing, which then waits for the answer (`AdviceAwaited`).
  */
 final class AdviceRequests
 {
@@ -39,15 +44,17 @@ final class AdviceRequests
         private readonly TaskBoard $board,
         private readonly TaskTrail $tasks,
         private readonly AuditLogger $audit,
+        private readonly ClosingGuard $closings,
     ) {}
 
     /**
      * Ask, or find the same question where it was asked already and not finished with.
      *
      * @param  array{kind: string, title: string, detail?: ?string, needed_on?: ?string, asked_of?: ?int}  $given
+     * @param  ClosingPeriod|null  $closing  the one that waits for the answer, among those they were offered
      * @return array{0: LegalAdviceRequest|null, 1: list<string>}
      */
-    public function raise(User $adviser, UserLegalEntityAccess $engagement, ?AdviceSubject $about, array $given): array
+    public function raise(User $adviser, UserLegalEntityAccess $engagement, ?AdviceSubject $about, array $given, ?ClosingPeriod $closing = null): array
     {
         $contacts = $this->contacts($engagement);
         $asked = isset($given['asked_of']) ? $contacts->firstWhere('id', (int) $given['asked_of']) : $contacts->first();
@@ -64,9 +71,9 @@ final class AdviceRequests
             return [null, $problems];
         }
 
-        $key = self::keyOf($given['kind'], $given['title'], $about);
+        $key = self::keyOf($given['kind'], $given['title'], $about, $closing);
 
-        return DB::transaction(function () use ($adviser, $engagement, $about, $given, $asked, $neededOn, $key): array {
+        return DB::transaction(function () use ($adviser, $engagement, $about, $closing, $given, $asked, $neededOn, $key): array {
             // Two presses of the same button meet here, and the second finds what the first wrote.
             OutsideAdvisers::engagementsFor((int) $engagement->legal_entity_id)->whereKey($engagement->id)->lockForUpdate()->first();
 
@@ -90,6 +97,8 @@ final class AdviceRequests
                 'detail' => filled($given['detail'] ?? null) ? trim((string) $given['detail']) : null,
                 'subject_kind' => $about?->kind,
                 'subject_id' => $about?->record->getKey(),
+                'closing_period_id' => $closing?->id,
+                'closing_tied_by' => $closing === null ? null : $adviser->id,
                 'needed_on' => $neededOn,
                 'asked_of' => $asked?->id,
                 'dedupe_key' => $key,
@@ -114,15 +123,23 @@ final class AdviceRequests
     /**
      * Answer it, in words or with a paper that is in the register already.
      *
+     * Where a closing waits for it, whoever answers has worked on that period: it is not for its
+     * reviewer or its approver, and from then on they are among those who prepared it. Once the period
+     * is approved the answer is nothing but an answer.
+     *
      * @return list<string>
      */
     public function answer(User $by, LegalAdviceRequest $request, ?string $answer, ?LegalDocument $paper): array
     {
         $answer = filled($answer) ? trim((string) $answer) : null;
         $engagement = $request->engagement;
+        // The engagement is what they answer under, whichever companies they are looking at.
+        $closing = $request->closing_period_id === null ? null
+            : ClosingPeriod::query()->withoutCompanyScope()->unapproved()->find($request->closing_period_id);
 
         $problems = array_keys(array_filter([
             'request_is_settled' => ! $request->isOpen(),
+            'closing_is_theirs_to_sign' => $closing !== null && ClosingDuties::whyNotPrepare($closing, $by) !== null,
             'answer_says_nothing' => $answer === null && $paper === null,
             'needs_copies' => $paper !== null && $engagement?->may_take_copies !== true,
             // It would be an address that answers nobody: the paper does not exist for them.
@@ -134,13 +151,17 @@ final class AdviceRequests
             return $problems;
         }
 
-        $this->settle($by, $request, [
-            'state' => LegalAdviceRequest::ANSWERED,
-            'answer' => $answer,
-            'answer_document_id' => $paper?->id,
-            'answered_by' => $by->id,
-            'answered_at' => now(),
-        ], Task::DONE, self::ANSWERED);
+        DB::transaction(function () use ($by, $request, $answer, $paper, $closing): void {
+            $moved = $closing === null ? [] : $this->closings->worked($closing, $by);
+
+            $this->settle($by, $request, [
+                'state' => LegalAdviceRequest::ANSWERED,
+                'answer' => $answer,
+                'answer_document_id' => $paper?->id,
+                'answered_by' => $by->id,
+                'answered_at' => now(),
+            ], Task::DONE, self::ANSWERED, $moved);
+        });
 
         return [];
     }
@@ -203,10 +224,13 @@ final class AdviceRequests
             ->values();
     }
 
-    /** @param  array<string, mixed>  $columns */
-    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act): void
+    /**
+     * @param  array<string, mixed>  $columns
+     * @param  array<string, mixed>  $moved  what it did to the closing that waited for it
+     */
+    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act, array $moved = []): void
     {
-        DB::transaction(function () use ($by, $request, $columns, $taskState, $act): void {
+        DB::transaction(function () use ($by, $request, $columns, $taskState, $act, $moved): void {
             $request->update($columns);
             $task = $taskState === null ? null : Task::query()->forSubject($request)->where('kind', Task::ADVISER_REQUEST)->whereIn('state', Task::LIVE)->first();
 
@@ -219,17 +243,21 @@ final class AdviceRequests
                 }
             }
 
-            $this->audit->log($act, $request, [], self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
+            $this->audit->log($act, $request, $moved, self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
         });
     }
 
-    /** The same question in other capitals or with another space is the same question. */
-    private static function keyOf(string $kind, string $title, ?AdviceSubject $about): string
+    /**
+     * The same question in other capitals or with another space is the same question. Asked for another
+     * closing it is another one: a bank statement is asked for every month.
+     */
+    private static function keyOf(string $kind, string $title, ?AdviceSubject $about, ?ClosingPeriod $closing): string
     {
         return hash('sha256', implode('|', [
             $kind,
             $about === null ? '-' : $about->kind.':'.$about->record->getKey(),
             mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($title))),
+            ...($closing === null ? [] : ['closing:'.$closing->id]),
         ]));
     }
 
@@ -242,6 +270,7 @@ final class AdviceRequests
             'kind' => (string) $request->kind,
             'subject_kind' => $request->subject_kind,
             'subject_id' => $request->subject_id,
+            'closing_period_id' => $request->closing_period_id === null ? null : (int) $request->closing_period_id,
         ], static fn (mixed $value): bool => $value !== null);
     }
 }
