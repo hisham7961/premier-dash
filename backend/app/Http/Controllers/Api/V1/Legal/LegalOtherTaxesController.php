@@ -37,7 +37,8 @@ use Illuminate\Validation\ValidationException;
  * ## The same two grants, for the same reasons
  *
  * `legal.view` reaches the route; the base costs `finance.view_tax` and the estimate
- * `legal.view_financial_exposure`, exactly as the sales-tax position charges for them. A reader
+ * `legal.view_financial_exposure`, and either costs `tax.view_exposure` besides, exactly as the
+ * sales-tax position charges for them. A reader
  * holding neither is refused rather than served a body of refusals.
  */
 class LegalOtherTaxesController extends Controller
@@ -49,14 +50,7 @@ class LegalOtherTaxesController extends Controller
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
-        $disclosure = TaxDisclosure::visibleTo($request->user());
-
-        if (! $disclosure->allowsAnything()) {
-            return response()->json([
-                'message' => __('legal.tax_position_needs_a_figure_permission'),
-            ], 403);
-        }
-
+        $disclosure = TaxDisclosure::demandedOf($request->user());
         $period = $this->period($request);
         $data = $this->position->for($entity, $period['from'], $period['to'], $disclosure);
         $data['taxes'][TaxType::CORPORATE_INCOME] = $this->onProfit->fill(

@@ -40,39 +40,70 @@ final class FiledTax
     /**
      * The last version of each return that was handed in and not turned down.
      *
+     * @param  ?string  $asOf  as things stood on this day: what was handed in later is not there yet, and what was turned down later still stands
      * @return list<array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission}>
      */
-    public static function of(LegalEntity $entity, int $companyId, string $from, string $to): array
+    public static function of(LegalEntity $entity, int $companyId, string $from, string $to, ?string $asOf = null): array
     {
-        $filed = app(ReadableBooks::class)->opened([$companyId], static fn (): Collection => LegalFiling::query()
-            ->with(['submissions.artifact.figures', 'obligation.determinedByVersion'])
-            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
-            ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED])
-            ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
-            // An amendment that was handed in stands in the place of what it amends.
-            ->whereNotExists(static fn ($later) => $later
-                ->from('legal_filings as later')
-                ->whereColumn('later.legal_obligation_id', 'legal_filings.legal_obligation_id')
-                ->whereColumn('later.company_id', 'legal_filings.company_id')
-                ->whereColumn('later.period_from', 'legal_filings.period_from')
-                ->whereColumn('later.period_to', 'legal_filings.period_to')
-                ->whereColumn('later.version', '>', 'legal_filings.version')
-                ->whereIn('later.status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED]))
-            ->orderBy('period_from')->orderBy('id')
-            ->get());
-
         $found = [];
 
-        foreach ($filed as $filing) {
-            $submission = $filing->submissions->first();
-
-            if ($submission instanceof LegalFilingSubmission) {
-                [$taxes, $due] = self::read($submission);
-                $found[] = ['filing' => $filing, 'taxes' => $taxes, 'due' => $due, 'submission' => $submission];
+        foreach (self::declared($entity, $companyId, $from, $to, $asOf) as $one) {
+            if ($one['stands']) {
+                $found[] = ['filing' => $one['filing'], 'taxes' => $one['taxes'], 'due' => $one['due'], 'submission' => $one['submission']];
             }
         }
 
         return $found;
+    }
+
+    /**
+     * The same, with every return that was turned down and has nothing in its place yet.
+     *
+     * Refusing a return ends what it states. It does not end the tax, which the entity said it owes.
+     *
+     * @return list<array{filing: LegalFiling, taxes: list<string>, due: Metric, submission: LegalFilingSubmission, stands: bool}>
+     */
+    public static function declared(LegalEntity $entity, int $companyId, string $from, string $to, ?string $asOf = null): array
+    {
+        $filed = app(ReadableBooks::class)->opened([$companyId], static fn (): Collection => LegalFiling::query()
+            ->with(['submissions.artifact.figures', 'obligation.determinedByVersion'])
+            ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
+            ->whereIn('status', LegalFiling::FILED)
+            ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
+            ->orderBy('period_from')->orderBy('id')
+            ->get());
+
+        /** @var array<string, array{filing: LegalFiling, submission: LegalFilingSubmission, stands: bool}> $last */
+        $last = [];
+
+        foreach ($filed as $filing) {
+            $submission = $filing->submissions->first();
+
+            if (! $submission instanceof LegalFilingSubmission || ($asOf !== null && self::dayOf($submission, $filing) > $asOf)) {
+                continue;
+            }
+
+            $stands = $filing->status !== LegalFiling::REJECTED || ($asOf !== null && self::answeredOn($submission) > $asOf);
+            $period = implode('|', [$filing->legal_obligation_id, $filing->period_from->toDateString(), $filing->period_to->toDateString()]);
+            $held = $last[$period] ?? null;
+
+            // An amendment that was handed in stands in the place of what it amends, and one that was turned down does not.
+            if ($held === null || [$stands, (int) $filing->version] > [$held['stands'], (int) $held['filing']->version]) {
+                $last[$period] = ['filing' => $filing, 'submission' => $submission, 'stands' => $stands];
+            }
+        }
+
+        return array_values(array_map(static function (array $one): array {
+            [$taxes, $due] = self::read($one['submission']);
+
+            return ['filing' => $one['filing'], 'taxes' => $taxes, 'due' => $due, 'submission' => $one['submission'], 'stands' => $one['stands']];
+        }, $last));
+    }
+
+    /** The day the authority answered, or the day somebody wrote its answer down. */
+    private static function answeredOn(LegalFilingSubmission $submission): string
+    {
+        return ($submission->outcome_on ?? $submission->outcome_recorded_at)?->toDateString() ?? '';
     }
 
     /**

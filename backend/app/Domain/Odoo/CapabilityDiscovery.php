@@ -74,9 +74,7 @@ final class CapabilityDiscovery
 
             return $this->store($model, true, false, [], $spec['required'], Redactor::string($e->getMessage()));
         } catch (OdooException $e) {
-            // Over XML-RPC and JSON-RPC a model that is not there is an ordinary error in these words,
-            // the same in Odoo 17, 18 and 19. For a model the account needs, it stays an error.
-            if (! ModelRegistry::mayBeLeftOut($model) || preg_match('/\bObject \S+ doesn.t exist/', $e->getMessage()) !== 1) {
+            if (! self::saysThereIsNone($model, $e)) {
                 throw $e;
             }
 
@@ -110,6 +108,19 @@ final class CapabilityDiscovery
         }
 
         return $this->store($model, true, $readable, $fields, [...$missingRequired, ...$missingOptional], $note);
+    }
+
+    /**
+     * Whether an ordinary error says what a 404 says over JSON-2: this Odoo has no such model.
+     *
+     * XML-RPC and JSON-RPC have nothing but the sentence. Odoo 18 and 19 write it in English, and 16 and
+     * 17 may write it in the language of the integration user.
+     */
+    private static function saysThereIsNone(string $model, OdooException $e): bool
+    {
+        $name = preg_quote($model, '/');
+
+        return preg_match("/\bObject {$name} doesn.t exist|الكائن {$name} غير موجود/u", $e->getMessage()) === 1;
     }
 
     /**

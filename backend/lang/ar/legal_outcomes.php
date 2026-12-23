@@ -21,6 +21,9 @@ return [
         'cross_border_treatment' => 'المعاملة عبر الحدود',
         'loss_relief' => 'ترحيل الخسائر',
         'meeting_quorum' => 'نصاب الاجتماع',
+        'entity_form' => 'شكل قانوني للشركة',
+        'event_duty' => 'التزام ينشأ عن حدث',
+        'renewal_cycle' => 'تجديد',
     ],
 
     'over' => [

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @property string $status
  * @property array<string, string> $answers
+ * @property list<int> $prepared_by
  */
 class LegalFiling extends Model
 {
@@ -66,12 +67,25 @@ class LegalFiling extends Model
 
     protected $guarded = ['id'];
 
+    protected $attributes = ['prepared_by' => '[]'];
+
     protected function casts(): array
     {
         return [
             'period_from' => 'date', 'period_to' => 'date',
-            'answers' => 'array', 'version' => 'integer',
+            'answers' => 'array', 'version' => 'integer', 'prepared_by' => 'array',
         ];
+    }
+
+    /**
+     * Everybody who had a hand in this version: whoever opened it, wrote in it or made a document of
+     * it. An amendment starts again, because what it takes over was approved by somebody else.
+     *
+     * @return list<int> user ids, this one's among them where it is given
+     */
+    public function preparers(?User $with = null): array
+    {
+        return array_values(array_unique(array_map(intval(...), array_filter([$this->created_by, ...$this->prepared_by, $with?->id]))));
     }
 
     /**

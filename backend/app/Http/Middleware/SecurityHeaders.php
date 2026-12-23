@@ -56,7 +56,7 @@ final class SecurityHeaders
         }
 
         if (! $request->is('api/*')) {
-            $headers['Content-Security-Policy'] = $this->contentSecurityPolicy();
+            $headers['Content-Security-Policy'] = self::contentSecurityPolicy();
         }
 
         foreach ($headers as $name => $value) {
@@ -77,8 +77,12 @@ final class SecurityHeaders
      * manager, so a policy that admits a third-party script would admit it for nothing.
      * Styles allow inline because Vue writes `style` attributes for the few values that are
      * computed — a progress bar's width — and an inline style attribute cannot carry script.
+     *
+     * A page that shows a paper in place holds it as a `blob:` it fetched itself, and a browser
+     * draws a PDF with a viewer that both the frame and the object rule can stop. Only that page
+     * asks for the two to be opened, and only to its own.
      */
-    private function contentSecurityPolicy(): string
+    public static function contentSecurityPolicy(bool $showsPapers = false): string
     {
         $fontHosts = 'https://fonts.googleapis.com https://fonts.gstatic.com';
 
@@ -96,7 +100,7 @@ final class SecurityHeaders
             "font-src 'self' data: {$fontHosts}",
             "img-src 'self' data: blob:",
             "connect-src 'self'",
-            "object-src 'none'",
+            ...($showsPapers ? ["frame-src 'self' blob:", "object-src 'self' blob:"] : ["object-src 'none'"]),
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",

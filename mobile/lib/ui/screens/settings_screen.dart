@@ -17,6 +17,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'errors_screen.dart';
 import 'odoo_accounts_screen.dart';
+import 'recoveries_screen.dart';
 import 'users_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -210,7 +211,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // same question one level out, about which Odoo accounts this server reads. The
             // navigation sheet in `shell_screen.dart` should carry it too; that file belongs to
             // another cluster and the exact entry is in F4's handoffs.
-            if (_canAdministerOdoo(user) || canAdministerUsers(user)) ...[
+            if (_canAdministerOdoo(user) ||
+                canAdministerUsers(user) ||
+                mayRecoverAccounts(user)) ...[
               SectionCard(
                 title: strings('settings.administration'),
                 child: Column(
@@ -228,6 +231,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         trailing: const Icon(Icons.group_outlined, size: 18),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)),
+                        ),
+                      ),
+                    if (mayRecoverAccounts(user))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings('recovery.title')),
+                        subtitle: Text(strings('recovery.settingsBody')),
+                        trailing: const Icon(Icons.lock_reset_rounded, size: 18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => RecoveriesScreen(auth: widget.auth),
+                          ),
                         ),
                       ),
                     if ((user?.can('admin.view') ?? false) &&

@@ -1,7 +1,8 @@
 /// `GET /legal/entities/{id}/tax-settlements`: what each authority is owed for a period, and what
 /// was paid.
 ///
-/// Two authorities are never owed one sum, so nothing here is added up.
+/// Two authorities are never owed one sum, so nothing here is added up. A liability goes when it is
+/// paid or by a recorded event, and by nothing else.
 library;
 
 import 'json.dart';
@@ -24,7 +25,18 @@ class TaxBalance {
   Metric get givenBack => Metric.from(row['given_back']);
   Metric get awaited => Metric.from(row['awaited']);
 
-  String? get dueOn => row['due_on'] as String?;
+  /// Penalties and interest on it, and what was reversed, cancelled or settled another way.
+  Metric get charged => Metric.from(row['charged']);
+  Metric get removed => Metric.from(row['removed']);
+
+  /// What it comes to beyond the entry the books hold open for it, where that is something.
+  Metric? get beyondBooks => row['beyond_books'] == null ? null : Metric.from(row['beyond_books']);
+
+  /// The day what is left has to be paid: an assessment or a penalty can move it.
+  String? get dueOn => (row['owed_on'] ?? row['due_on']) as String?;
+
+  /// On record, estimated, or settled: `{key, label, label_ar}`.
+  Json? get kind => mapOrNull(row['kind']);
   Json? get filing => mapOrNull(row['filing']);
 
   /// The entry of the books that carries it, where somebody named one.
@@ -44,7 +56,7 @@ class TaxBalance {
 enum Owing { none, owed, unknown, settled }
 
 class TaxStandings {
-  const TaxStandings._(this.standing, this.owed, this.late, this.unknown);
+  const TaxStandings._(this.standing, this.owed, this.late, this.unknown, this.someEnded);
 
   factory TaxStandings.of(List<TaxBalance> balances, {required String today}) {
     final owed = balances.where((one) => one.owes).length;
@@ -61,6 +73,7 @@ class TaxStandings {
       owed,
       balances.where((one) => one.lateOn(today)).length,
       unknown,
+      balances.any((one) => one.removed.isAvailable),
     );
   }
 
@@ -72,6 +85,9 @@ class TaxStandings {
 
   /// How many are not known, which are said beside whatever is.
   final int unknown;
+
+  /// Some of what is no longer owed was ended by a document and not by a payment.
+  final bool someEnded;
 }
 
 /// Where an entry of a register stands. Only one that is [carried] counts.

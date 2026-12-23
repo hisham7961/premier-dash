@@ -109,7 +109,8 @@ final readonly class ControlTower
      * Every figure, each with its state, what it was read from and the reason where there is none.
      *
      * `$maySeeFinancialExposure` is `legal.view_financial_exposure`. The amounts are withheld by
-     * name from a reader without it, and in the same words whether there is an amount or not.
+     * name from a reader without it, and in the same words whether there is an amount or not. The
+     * two on tax need `tax.view_exposure` as well.
      *
      * `$legalCostForecast` comes from outside: this module may not reach the forecast engine, so
      * whoever may hands the projection in. No object holds both it and the costs on record, and so
@@ -204,8 +205,9 @@ final readonly class ControlTower
             'approvals_pending' => $this->pendingApprovals($scope, $today['counts']),
 
             // Seven amounts, each of one kind, and no key that adds two of them.
-            'estimated_tax_liability' => $maySeeFinancialExposure
-                ? $tax['estimated'] : GroupMoney::withheld(AmountState::ESTIMATED, $asOf->toDateString()),
+            'estimated_tax_liability' => $scope->tax()->modelled
+                ? $tax['estimated']
+                : GroupMoney::withheld(AmountState::ESTIMATED, $asOf->toDateString(), $scope->tax()->withheldFromTheEstimate()),
             'tax_recorded' => $tax['recorded'],
             'potential_penalty_exposure' => $maySeeFinancialExposure
                 ? $penalties['possible'] : GroupMoney::withheld(AmountState::POSSIBLE_PENALTY, $asOf->toDateString()),

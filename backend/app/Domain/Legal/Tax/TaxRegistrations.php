@@ -9,6 +9,7 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\RecordHistory;
 use App\Models\CompanyTaxSetting;
+use App\Models\CompanyTaxSettingVersion;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
 use App\Models\LegalEntityRegistration;
@@ -71,6 +72,7 @@ final readonly class TaxRegistrations
             ->each(static fn (LegalEntityRegistration $row) => $row->forceFill($then[(int) $row->id] ?? []))
             ->map(static fn (LegalEntityRegistration $row): array => [
                 'id' => (int) $row->id,
+                'kind' => TaxRecordKind::named(TaxRecordKind::ofRegistration(self::standsOn($row, $on))),
                 'domain' => $row->tax_domain,
                 'label' => TaxDomain::label((string) $row->tax_domain),
                 'label_ar' => TaxDomain::labelAr((string) $row->tax_domain),
@@ -97,9 +99,10 @@ final readonly class TaxRegistrations
     }
 
     /**
-     * What the owner recorded about each company's own registration, as of the day.
+     * What the owner recorded about each company's own registration, as of the day, and the
+     * registrations they had recorded before and wrote over.
      *
-     * @return list<array{company_id: int, company: string, country_code: string|null, state: string, registered: bool|null, from: string|null, until: string|null}>
+     * @return list<array{company_id: int, company: string, country_code: string|null, state: string, registered: bool|null, kind: array<string, string>|null, from: string|null, until: string|null, before: list<array<string, mixed>>}>
      */
     public function statedByTheOwner(LegalEntity $entity, CarbonImmutable $on): array
     {
@@ -107,6 +110,7 @@ final readonly class TaxRegistrations
 
         return $companies->map(static function (\stdClass $company) use ($on): array {
             $settings = CompanyTaxSetting::forCompany((int) $company->id);
+            $registered = $settings->registeredOn($on->toDateString());
 
             return [
                 'company_id' => (int) $company->id,
@@ -114,9 +118,14 @@ final readonly class TaxRegistrations
                 'country_code' => $company->country_code,
                 'state' => (string) $settings->registration_state,
                 // Nobody has said is not a no.
-                'registered' => $settings->registration_state === CompanyTaxSetting::UNKNOWN ? null : $settings->registeredOn($on->toDateString()),
+                'registered' => $settings->registration_state === CompanyTaxSetting::UNKNOWN ? null : $registered,
+                'kind' => $settings->registration_state !== CompanyTaxSetting::REGISTERED ? null
+                    : TaxRecordKind::named($registered ? TaxRecordKind::ACTIVE_REGISTRATION : TaxRecordKind::INACTIVE_REGISTRATION),
                 'from' => $settings->registered_from?->toDateString(),
                 'until' => $settings->registered_until?->toDateString(),
+                'before' => array_map(static fn (array $one): array => [
+                    'kind' => TaxRecordKind::named(TaxRecordKind::INACTIVE_REGISTRATION), ...$one,
+                ], CompanyTaxSettingVersion::registrationsBefore((int) $company->id, $settings)),
             ];
         })->values()->all();
     }

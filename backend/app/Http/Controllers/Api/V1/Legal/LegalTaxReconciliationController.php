@@ -31,10 +31,7 @@ final class LegalTaxReconciliationController extends Controller
     {
         /** @var User $reader */
         $reader = $request->user();
-
-        if (! TaxDisclosure::visibleTo($reader)->allowsAnything()) {
-            return response()->json(['message' => __('legal.tax_position_needs_a_figure_permission')], 403);
-        }
+        TaxDisclosure::demandedOf($reader);
 
         $asked = $request->validate([
             'from' => ['required', 'date_format:Y-m-d'],

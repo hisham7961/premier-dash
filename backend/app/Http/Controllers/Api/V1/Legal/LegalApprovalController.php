@@ -13,6 +13,7 @@ use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Filings\FilingWords;
+use App\Domain\Legal\Tax\TaxSettlementWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
@@ -78,6 +79,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::CONTRACT_SIGN => [null, 'document_id'],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
         ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
+        ApprovalOperation::TAX_LIABILITY_RESOLVE => [null, 'document_id'],
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
@@ -144,7 +146,8 @@ class LegalApprovalController extends Controller
                 'statuses' => Approval::STATUSES,
                 'operations' => array_map(
                     static fn (string $key): array => ['key' => $key] + (ApprovalOperation::describe($key) ?? []),
-                    ApprovalOperation::keys(),
+                    // One that is answered on a page of its own never stands in this list.
+                    array_values(array_diff(ApprovalOperation::keys(), ApprovalOperation::ON_THEIR_OWN_PAGE)),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
                 // There are more than one answer holds, so a client can say that this is not all of them.
@@ -336,6 +339,7 @@ class LegalApprovalController extends Controller
             in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
+            $operation === ApprovalOperation::TAX_LIABILITY_RESOLVE => TaxSettlementWords::explain($problems),
             default => FilingWords::explain($problems),
         };
     }
@@ -404,6 +408,8 @@ class LegalApprovalController extends Controller
             'consumed_at' => $row->consumed_at?->toIso8601String(),
             'needs_a_second_person' => $second,
             'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
+            // Said beside the button that is not there: their permission is not what stops them.
+            'you_prepared_it' => $row->status === Approval::PENDING && $user !== null && $this->gate->prepared($user, $row),
             'may_decide' => $this->mayDecideNow($row, $user),
             'is_mine' => $mine,
             // Whatever it is about. The route asks, so there is no weaker way in.
@@ -432,7 +438,7 @@ class LegalApprovalController extends Controller
     {
         return $user !== null
             && ! in_array((int) $row->id, $this->withheld, true)
-            && ($this->gate->mayDecide($user, (string) $row->operation)
+            && ($this->gate->holdsItsPermission($user, $row)
                 || $this->gate->mayDecideThis($user, $row)
                 || (int) $row->requested_by === (int) $user->id);
     }
@@ -455,11 +461,9 @@ class LegalApprovalController extends Controller
     /** Whether this reader could answer this one now, with everything the gate asks that can be told beforehand. */
     private function mayDecideNow(Approval $row, ?User $user): bool
     {
-        return $row->status === Approval::PENDING
-            && $user !== null
-            && $this->gate->mayDecideThis($user, $row)
+        return $user !== null
             && ! in_array((int) $row->id, $this->withheld, true)
-            && ! (ApprovalOperation::needsASecondPerson($row->operation) && (int) $row->requested_by === (int) $user->id);
+            && $this->gate->mayAnswer($user, $row);
     }
 
     /**

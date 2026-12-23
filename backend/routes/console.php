@@ -222,6 +222,16 @@ Schedule::command('premier:deliver-scheduled-reports')
     ->onOneServer()
     ->description('Produce the reports people have scheduled, once each per slot');
 
+// While a recovery is open nobody can sign in to the account, so one nobody finished is ended soon
+// after its time.
+Schedule::command('premier:expire-account-recoveries')
+    ->everyFiveMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('expire-account-recoveries')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('End the account recoveries nobody finished in time');
+
 // Often, because an entry removed before it is sealed leaves nothing but a number nobody used.
 Schedule::command('premier:seal-audit-trail')
     ->everyFiveMinutes()

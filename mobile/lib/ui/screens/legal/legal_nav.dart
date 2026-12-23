@@ -42,7 +42,11 @@ class LegalNav extends StatelessWidget {
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => _Directory(groups: groups, current: current),
+      builder: (context) => _Directory(
+        groups: groups,
+        current: current,
+        resting: auth.user?.partsResting ?? const [],
+      ),
     );
 
     if (chosen != null && context.mounted) _open(context, chosen);
@@ -191,10 +195,13 @@ class _BesideState extends State<_Beside> {
 
 /// Every page this reader may open, under the name of its group.
 class _Directory extends StatelessWidget {
-  const _Directory({required this.groups, required this.current});
+  const _Directory({required this.groups, required this.current, required this.resting});
 
   final Map<LegalGroup, List<LegalModule>> groups;
   final LegalModule current;
+
+  /// The registers that are turned off and still read.
+  final List<String> resting;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +230,12 @@ class _Directory extends StatelessWidget {
             for (final module in pages)
               ListTile(
                 title: Text(strings('legal.modules.${module.name}')),
+                trailing: resting.contains(module.name)
+                    ? Text(
+                        strings('legal.atRest.off'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                      )
+                    : null,
                 dense: true,
                 visualDensity: VisualDensity.compact,
                 minTileHeight: 44,

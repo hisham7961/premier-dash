@@ -106,7 +106,7 @@ final class ProfitTax
         }
 
         return [
-            'tax' => $run->disclosure->modelled(SimulatedBasis::estimated(
+            'tax' => $run->disclosure->tax(SimulatedBasis::estimated(
                 // One division, at the end. Rounding each band would lose a fraction per band.
                 Money::of($sum->dividedBy(100, 6, RoundingMode::HalfUp), $money->currency),
                 [

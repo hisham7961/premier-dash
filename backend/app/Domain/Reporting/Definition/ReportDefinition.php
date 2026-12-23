@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\DimensionPermissions;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Business\LedgerDisclosure;
@@ -292,12 +294,9 @@ final class ReportDefinition implements JsonSerializable
      */
     public function columnsFor(User $user): array
     {
-        $permissions = $user->grantedPermissionKeys();
-        $isOwner = (bool) $user->is_owner;
-
         return array_values(array_filter(
             $this->columns,
-            static fn (ReportColumn $column): bool => $column->visibleTo($permissions, $isOwner),
+            static fn (ReportColumn $column): bool => $column->visibleTo($user),
         ));
     }
 
@@ -317,6 +316,57 @@ final class ReportDefinition implements JsonSerializable
             : MetricRegistry::readableBy($user, $this->metrics);
     }
 
+    /** @return non-empty-list<string> the permissions it is declared behind: its own, and the second one some reports name */
+    public function declaredBehind(): array
+    {
+        return array_values(array_filter([$this->permission, $this->alsoRequires]));
+    }
+
+    /**
+     * Each permission that opens something of it, for whatever is kept of what somebody read in it.
+     *
+     * @return list<string>
+     */
+    public function opensWith(): array
+    {
+        $behind = [...$this->declaredBehind(), ...array_filter(array_map(static fn (ReportColumn $column): ?string => $column->permission, $this->columns))];
+
+        return array_values(array_unique([
+            ...array_merge(...array_map(Permissions::figuresNeed(...), $behind)),
+            ...MetricRegistry::permissionsBehind($this->metrics),
+        ]));
+    }
+
+    /** The first permission this reader lacks for running it, so that whatever is read off it can name what it needs. */
+    public function whatIsMissing(User $user): ?string
+    {
+        foreach ($this->declaredBehind() as $permission) {
+            if (($lacks = $user->missingForFiguresOf($permission)) !== null) {
+                return $lacks;
+            }
+        }
+
+        $segments = array_intersect_key(LedgerDisclosure::segments(), array_flip($this->ledgerSegments));
+        $lacks = $user->firstMissing(array_values(array_column($segments, 'permission')));
+
+        // One whose every figure is closed to somebody is closed to them itself.
+        return $lacks !== null || $this->permits($user)
+            ? $lacks
+            : $user->firstMissing(MetricRegistry::permissionsBehind($this->metrics)) ?? $this->permission;
+    }
+
+    /** The permission this reader lacks for a file of it, or null where they may have one. */
+    public function whatAFileLacks(User $user): ?string
+    {
+        return $user->firstMissing(Permissions::filesNeed($this->declaredBehind()));
+    }
+
+    /** Whether this reader may have it as a file, which takes more than running it. */
+    public function permitsFile(User $user): bool
+    {
+        return $this->permits($user) && $this->whatAFileLacks($user) === null;
+    }
+
     /**
      * Whether this reader may run the report at all.
      *
@@ -327,11 +377,11 @@ final class ReportDefinition implements JsonSerializable
      */
     public function permits(User $user): bool
     {
-        if (! $user->hasPermission($this->permission)) {
+        if (! $user->mayReadFiguresOf($this->permission)) {
             return false;
         }
 
-        if ($this->alsoRequires !== null && ! $user->hasPermission($this->alsoRequires)) {
+        if ($this->alsoRequires !== null && ! $user->mayReadFiguresOf($this->alsoRequires)) {
             return false;
         }
 
@@ -480,6 +530,9 @@ final class ReportDefinition implements JsonSerializable
             'dimensions' => $this->dimensionsFor($user),
             'optional_dimensions' => $this->optionalDimensionsFor($user),
             'withheld_dimensions' => $this->withheldDimensionsFor($user),
+            // Offered as a file or not, and if not by which permission, in the words an administrator
+            // would look for.
+            'file_needs' => MissingPermission::field($this->whatAFileLacks($user), $user),
         ];
     }
 

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * A company's records, or the evidence that its duties were met, brought in from a file.
+ * A company's records, a list of its duties, or the evidence that they were met, brought in from a file.
  *
  * The file is looked at first and nothing of it is kept: each row is shown as the record it would
  * become, beside everything that is wrong with it. It is taken in whole or not at all.
@@ -23,6 +23,7 @@ import UiButton from '../../components/UiButton.vue';
 import { entityRecord as api } from '../../api/endpoints.js';
 import { factRow, nameOf, textOf } from '../../lib/entityWords.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
+import { periodName } from '../../lib/legalDuty.js';
 import { partPath } from '../../lib/entityParts.js';
 import { provideEntityRecord, useAbout } from '../../composables/useEntityRecord.js';
 import { useAct } from '../../composables/useAct.js';
@@ -32,7 +33,7 @@ import { useI18n } from '../../i18n/index.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 
 /** What a file can hold, and what writing it takes besides filing the file itself. */
-const HELD = { facts: 'legal.manage_entities', evidence: 'legal.manage_obligations' };
+const HELD = { facts: 'legal.manage_entities', evidence: 'legal.manage_obligations', duties: 'legal.manage_obligations' };
 /** How many records are drawn. The counts are of all of them, and so is every problem. */
 const SHOWN = 100;
 const TONES = { new: 'positive', already_here: 'neutral' };
@@ -51,7 +52,7 @@ watch(entityId, (id) => filters.setEntity(id), { immediate: true });
 const offered = Object.keys(HELD).filter((kind) => auth.can(HELD[kind]));
 const holds = computed(() => (offered.includes(route.params.holds) ? route.params.holds : offered[0] ?? null));
 const pathOf = (kind) => `/legal/entities/${entityId.value}/from-file${kind === offered[0] ? '' : `/${kind}`}`;
-const tabs = computed(() => offered.map((kind) => ({ to: pathOf(kind), label: t(`legal.fromFile.${kind}`) })));
+const tabs = computed(() => offered.map((kind) => ({ to: pathOf(kind), label: t(`legal.fromFile.holds.${kind}`) })));
 const title = computed(() => (company.value ? nameOf(company.value, locale.value) : t('legal.fromFile.title')));
 
 const needs = useAbout((entity, signal) => (holds.value === null ? Promise.resolve(null) : api.fileNeeds(entity, holds.value, signal)), () => holds.value, record);
@@ -137,9 +138,8 @@ function factOf({ line, state, shown }) {
         facts: facts.filter(({ key }) => !['recorded', 'checked', 'paper', 'closing'].includes(key)),
     };
 }
+const on = (date) => (date ? formatDate(date, locale.value) : null);
 function proofOf({ line, state, shown }) {
-    const on = (date) => (date ? formatDate(date, locale.value) : null);
-
     return {
         key: line, name: nameOf(shown.duty, locale.value), aside: nameOf(shown.proof, locale.value),
         about: joined([shown.duty.due_on ? t('legal.fromFile.dueOn', { on: on(shown.duty.due_on) }) : null, shown.reference]),
@@ -152,8 +152,21 @@ function proofOf({ line, state, shown }) {
         ],
     };
 }
+/** One a rule here describes goes by that rule's name and period, whatever else the row said. */
+function dutyOf({ line, state, shown }) {
+    return {
+        key: line, name: nameOf(shown, locale.value), aside: shown.by_rule ? t('legal.fromFile.byRule') : null,
+        about: joined([nameOf(shown.place, locale.value), shown.by_rule ? periodName(shown.period_key, { t, locale: locale.value }) : null]),
+        state: t(`legal.fromFile.state.${state}`), tone: TONES[state],
+        facts: [
+            { key: 'subject', label: t('legal.duty.subject'), value: nameOf(shown.subject, locale.value) },
+            { key: 'due', label: t('legal.fromFile.due'), value: on(shown.due_on) },
+            { key: 'basis', label: t('legal.duty.add.basis'), value: shown.basis },
+        ],
+    };
+}
 const recorded = computed(() => looked.value.rows.filter(({ shown }) => shown !== null));
-const drawn = computed(() => recorded.value.slice(0, SHOWN).map(holds.value === 'facts' ? factOf : proofOf).filter(Boolean));
+const drawn = computed(() => recorded.value.slice(0, SHOWN).map({ facts: factOf, evidence: proofOf, duties: dutyOf }[holds.value]).filter(Boolean));
 
 /* ── What a file has to say ───────────────────────────────────────────────────────────── */
 
@@ -180,8 +193,16 @@ const dutyColumns = computed(() => [
     { key: 'due', label: t('legal.fromFile.due'), nowrap: true },
 ]);
 const duties = computed(() => asks.value.duties.map((duty) => ({
-    id: duty.number, number: String(duty.number), name: nameOf(duty, locale.value), due: duty.due_on ? formatDate(duty.due_on, locale.value) : '',
+    id: duty.number, number: String(duty.number), name: nameOf(duty, locale.value), due: on(duty.due_on) ?? '',
 })));
+const ruledColumns = computed(() => [
+    { key: 'name', label: t('legal.fromFile.duty'), primary: true, prose: true },
+    { key: 'place', label: t('legal.applies.place') },
+    { key: 'period', label: t('legal.fromFile.asWritten'), nowrap: true },
+]);
+const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.map((duty) => ({
+    id: `${place.id}-${duty.name}`, name: nameOf(duty, locale.value), place: nameOf(place, locale.value), period: duty.period_key ?? '',
+}))));
 </script>
 
 <template>
@@ -195,7 +216,8 @@ const duties = computed(() => asks.value.duties.map((duty) => ({
           <p class="file__body">{{ t(`legal.fromFile.takenBody.${holds}`) }}</p>
           <p class="file__links">
             <router-link v-if="taken.document" :to="{ name: 'legal.document', params: { document: taken.document.id } }">{{ t('legal.fromFile.openPaper') }}</router-link>
-            <router-link :to="partPath(entityId, 'standing')">{{ t('legal.fromFile.openCompany') }}</router-link>
+            <router-link v-if="holds === 'facts'" :to="partPath(entityId, 'standing')">{{ t('legal.fromFile.openCompany') }}</router-link>
+            <router-link v-else :to="{ name: 'legal.status', query: { entity: entityId } }">{{ t('legal.fromFile.openDuties') }}</router-link>
           </p>
         </template>
       </LeadFigure>
@@ -248,6 +270,15 @@ const duties = computed(() => asks.value.duties.map((duty) => ({
           <DataTable v-if="duties.length > 0" :columns="dutyColumns" :rows="duties" />
           <p v-else class="file__more">{{ t('legal.fromFile.noDuties') }}</p>
           <p v-if="asks.duties_in_all > duties.length" class="file__more">{{ t('legal.fromFile.first', { n: formatNumber(duties.length, { locale }), all: formatNumber(asks.duties_in_all, { locale }) }) }}</p>
+        </PageSection>
+      </template>
+      <template v-if="asks && holds === 'duties'">
+        <PageSection :title="t('legal.fromFile.subjects')"><p class="file__more">{{ namesOf(asks.subjects) }}</p></PageSection>
+        <PageSection :title="t('legal.fromFile.ruled')" :subtitle="t('legal.fromFile.ruledBody')">
+          <DataTable v-if="ruled.length > 0" :columns="ruledColumns" :rows="ruled">
+            <template #cell-period="{ value }"><bdi>{{ value }}</bdi></template>
+          </DataTable>
+          <p v-else class="file__more">{{ t('legal.fromFile.noneRuled') }}</p>
         </PageSection>
       </template>
     </CompanyHere>

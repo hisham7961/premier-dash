@@ -1,13 +1,14 @@
 # Resume here
 
-State of 22 December 2026, 23:30 UTC. The owner stopped the work to go on with it from another account. Read this file, then `handoff/RULES_FOR_ENGINEERS.md`, then begin.
-The scope is `docs/specifications/MASTER_V4.md`; every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATRIX.md`.
+State of 23 December 2026. Read this file, then `handoff/RULES_FOR_ENGINEERS.md`, then begin. The scope is `docs/specifications/MASTER_V4.md` and `OWNER_DECISIONS.md`;
+every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATRIX.md` (its first page counts them, `python3 tools/v4/rows.py 6 7 9 --open` lists the open ones of the sections you name).
 
 ## Where it stands
 
-- Branch `claude/intelligent-wright-6fygyy`, pushed, holds everything: also what was unfinished when the work stopped. No other branch, worktree or file is needed. `main` (`d61d8c7`) is far behind and untouched.
-- Of 878 requirements 774 are built (303 verified, 261 tested, 210 written and never tested), 10 wait for an outside service, **94 are open** (18 not begun, 76 in part). `python3 tools/v4/rows.py 6 7 9 --open` lists the open rows of the sections you name.
-- What was checked at the end, in seconds and not by tests: every migration in order on an empty database, every PHP and Vue file compiles, pint, `dart analyze`, the web build, and 127 pages opened in Arabic against the demonstration world: one failed, the page of a duty, and was corrected. **No test suite has been run on this tree**, neither server, web nor phone, and the isolation gate has not either.
+- Branch `claude/intelligent-wright-6fygyy`, pushed, holds everything that was joined. `main` (`d61d8c7`) is far behind and untouched; its last CI run failed on formatting alone (`routes/api.php` and one Dart file), which this branch has right.
+- 935 requirements: the 878 of the specification and 57 from the owner's five decisions (§36 to §40).
+- Checked at every joining, in seconds and not by tests (`tools/v4/lead/quick.sh`): every migration in order on an empty database, every PHP and Vue file compiles, both dictionaries agree, pint, `dart analyze`, the web build. **No test suite has been run on this tree yet**, neither server, web nor phone, and the isolation gate has not either.
+- A piece that is being built and was not joined yet lives only on the machine of the session that builds it (`$S/wt/NAME`). The table below says which pieces are in.
 
 ## What the owner has said, and still holds
 
@@ -22,34 +23,29 @@ The scope is `docs/specifications/MASTER_V4.md`; every requirement with its stat
 9. Several engineers at once, each in a worktree of its own, who write code and not reports; the lead merges, keeps the contracts and the documents.
 10. Never divide a quantity to make it fit, never call a connection healthy before an authenticated read has worked.
 
-## What is open, piece by piece
+## The pieces
 
-Each piece has a brief in `handoff/briefs/`, and what its last engineer left behind in `handoff/left/`. A piece is worth one engineer.
+Each piece has a brief in `handoff/briefs/`, and what its engineer left behind in `handoff/left/` and `handoff/reports/`. A piece is worth one engineer. A piece that is not joined and whose engineer is gone is begun again from its brief.
 
-| Piece | Rows | Where it stands | Read |
-|---|---|---|---|
-| Advisers and rooms of papers, web pages | R28.28 | server finished, no page yet | `briefs/j2.md`, `left/j1-screens.md` |
-| The same on the phone, and the notice of an adviser's request | R28.28, R28.15 | not begun | `briefs/j3.md`, `left/j1-screens.md` |
-| Tests of every door an adviser uses; demonstration records | R28.1 to R28.27, R22.19 | the code is in, which is why these 27 rows are `partial`; `AdviserDoorsBoundaryTest` and `tools/screens/demo/sections/j1.php` are written and never tried | `left/j1.md` |
-| The assistant's legal workspace | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | on the web `/legal/workspace`, its reviews and its history stand and open; the page of one review was never opened with a real review; nothing on the phone | `left/m1.md`, `briefs/v1.md` |
-| Evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | not begun | `briefs/t1.md` |
-| Figures for rules out of the books, research that writes drafts | R9.8, R9.11, R9.12, R6.19 | not begun | `briefs/u1.md` |
-| Handing a duty's task on, why a task has no deadline, what rests on a paper | no row of its own | not begun | `briefs/v1.md` points 2 to 5 |
-| Discovery of duties | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | events and renewals are in; the night's pass takes its turn once (`EvaluateLegalObligations::$takesItsTurn`, `Obligations/NotWorkedOut`), written and without its test | `left/n1.md` |
-| Approvals | R33.5, R2.17, R31.8, R31.18, R33.16 | the web's list is new (`RequestsInAList`, `RequestList.vue`), the phone still has the old one; two decisions of before V4 are not on the one gate yet | `left/o1.md`, `briefs/k2.md` |
-| Books in two Odoo accounts inside one entity | R2.8, R31.15 | one reason in one place (`EntityBooks::whyKeptApart()`), derived figures and the simulator ask it; the other readers named in the brief do not yet | `briefs/wave5.md` part x1, `left/p1.md` |
-| Forms and taxonomies | R33.22 | a second person adopts them, an invented one is marked; points 2 and 5 of the brief are open | `briefs/wave5.md` part a1 |
-| Rules by their title, inputs by their name | none | half of the places changed (`Rules/RuleName`), the rest listed in the brief | `briefs/wave5.md` part i1 |
-| Who can be given work; long pages | none | one answer on the server; points 2 to 6 are open | `briefs/wave5.md` part e1 |
-| Proof of access and architecture | R2.19, R2.23, R31.1, R33.4, .6, .17, .24, .26, .29 | places and the boundary tests are settled; the matrix of attacks, the inventory of reuse and the walk of each permission are open | `left/q2.md` |
-| Proof of figures | R33.2, R33.12 | the invented world and its tests are written, never run | `left/q1.md` |
-| Every page opened by a machine; each part by its real address | R33.27, R33.8, R35.19 | not begun as a tool of the repository; `tools/v4/lead/tour.mjs` does most of it | `briefs/q3.md` |
-| Operations and measurements | R33.30, R33.32, R34.14 | scripts in `tools/bench/`; `every-address.php` and `legal-records.php` were still being written when the work stopped | `left/r1.md` |
-| One center | R35.21 | the document and its tests are in; the phone's missing pages above keep the row open | `left/s1.md` |
-| Documents | R34.4 to .6, .8, .10, .13, R33.28 | `DATA_MODEL_AND_MIGRATION.md` is rewritten, its last check against the code was not finished; the others are open | `briefs/w1.md` |
-
-Documents the owner names that do not exist yet: `COUNTRY_RULE_COVERAGE.md`, `AI_CLCO_AND_APPROVALS.md`, `SECURITY_TEST_MATRIX.md`, `DEPLOYMENT_AND_ROLLBACK.md`, `FINAL_OWNER_REPORT_AR.md`.
-To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALIDATION_MATRIX.md`, `ISOLATION_AND_PERMISSIONS.md`, `RULE_ENGINE_AND_SOURCE_VERSIONING.md`, `ARCHITECTURE_AND_REUSE.md`, both `IMPLEMENTATION_TRACKER.md`, `PARALLEL_EXECUTION.md`.
+| Piece | Rows | State |
+|---|---|---|
+| `d1` consolidation across Odoo accounts, server and web | §36 | being built |
+| `d1p` the same on the phone | R36.18 | after `d1` |
+| `d2` account recovery | §37 | **joined** |
+| `d3` tax permissions company by company | §38 | being built |
+| `d4` liabilities kept, closing delegated | §39, §40 | being built |
+| `j2` advisers and rooms of papers on the web | R28.28 | being built |
+| `j3` the same on the phone, the notice, tests of the adviser's doors | R28.1 to R28.28, R22.19 | being built |
+| `u1` figures for rules out of the books, research that writes drafts, books in two accounts | R9.8, R9.11, R9.12, R6.19, R2.8, R31.15 | being built |
+| `n2` discovery of duties, country coverage | R9.20, .22, .24, .27, R7.12, R6.15, R6.17 | being built |
+| `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | being built |
+| `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | after `j3` |
+| `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | not begun |
+| `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | not begun |
+| `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | not begun |
+| `pages` corrections on screens that stand | R35.21, `briefs/wave5.md` | after `j2` |
+| `q3` every page opened by a machine, each part by its real address | R33.27, R33.8, R35.19 | not begun |
+| `w1` the documents | R34.4 to .6, .8, .10, .13, R33.28 | last |
 
 ## Seen on the pages and not corrected yet
 
@@ -64,7 +60,7 @@ To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALID
 
 ## The owner's decisions
 
-The five open ones were taken on 22 December: `OWNER_DECISIONS.md`, rows §36 to §40 (57 rows, so 935 in all), briefs `handoff/briefs/d1.md` to `d4.md`. They are to be built and not to be asked again.
+The five open ones were taken on 22 December: `OWNER_DECISIONS.md`, rows §36 to §40, briefs `handoff/briefs/d1.md` to `d4.md`. They are built and not asked again.
 
 ## How to work here
 

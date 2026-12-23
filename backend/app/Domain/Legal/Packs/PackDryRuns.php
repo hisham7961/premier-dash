@@ -111,7 +111,6 @@ final class PackDryRuns
         return hash_equals((string) $run->reading_digest, self::reading($version));
     }
 
-    /** The version a reader is answered from today, which this one would take the place of. */
     /**
      * What came of trying it out, as a client shows it. The rules one by one only where asked for.
      *
@@ -141,6 +140,7 @@ final class PackDryRuns
         ];
     }
 
+    /** The version a reader is answered from today, which this one would take the place of. */
     public static function inForceBeside(CountryPackVersion $version): ?CountryPackVersion
     {
         return CountryPackVersion::query()

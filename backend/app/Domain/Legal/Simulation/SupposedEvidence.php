@@ -233,14 +233,14 @@ final class SupposedEvidence
 
         [$found, $gap] = ($this->record ?? ScenarioRecord::live())->evidence($this->entity, $spec, $this->asOf);
 
-        if ($gap === null) {
+        if ($found !== null || $gap === null) {
             $evidence[$name] = $found;
             $basis[$name] = self::RECORDED;
-
-            return;
         }
 
-        $gaps[$name] = $gap;
+        if ($gap !== null) {
+            $gaps[$name] = $gap;
+        }
     }
 
     /**

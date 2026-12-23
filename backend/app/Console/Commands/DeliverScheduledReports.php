@@ -155,7 +155,7 @@ class DeliverScheduledReports extends Command
         $definition = SavedReport::fromInput(is_array($schedule->definition) ? $schedule->definition : []);
         $report = ReportCatalogue::has($definition->report) ? ReportCatalogue::get($definition->report) : null;
 
-        if ($report === null || ! $report->permits($user)) {
+        if ($report === null) {
             $this->record($schedule, 'skipped', 'This account no longer has access to the figures in this report.');
 
             return;
@@ -191,6 +191,13 @@ class DeliverScheduledReports extends Command
 
         // And the legal entities behind them, for a report that needs to know whose books they are.
         $entities->resolve($user);
+
+        // Asked once the companies are settled: a permission can be theirs for some of them only.
+        if (! $report->permitsFile($user)) {
+            $this->record($schedule, 'skipped', 'This account no longer has access to the figures in this report.');
+
+            return;
+        }
 
         // The preset is asked for only where there is one: `custom` is not a preset and asking for it
         // failed every delivery of a schedule with dates of its own.

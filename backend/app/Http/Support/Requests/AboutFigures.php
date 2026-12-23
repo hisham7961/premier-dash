@@ -10,11 +10,14 @@ use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\ScenarioInput;
+use App\Domain\Legal\Tax\TaxDomain;
+use App\Domain\Legal\Tax\TaxLiabilityEvents;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxLiabilityEvent;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use Illuminate\Support\Collection;
@@ -36,6 +39,7 @@ final class AboutFigures implements SaysWhatIsAsked
             ApprovalOperation::TAX_CREDIT_APPROVE => $this->tax('tax_credit', $asked, $said),
             ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => $this->tax('tax_period_result', $asked, $said),
             ApprovalOperation::TAX_LEDGER_RELEASE => $this->takenOff($asked, $said),
+            ApprovalOperation::TAX_LIABILITY_RESOLVE => $this->liability($asked, $said),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => $this->close($asked, $said),
             ApprovalOperation::TRANSFER_PRICING_APPROVE => $this->pricing($asked, $said),
             ApprovalOperation::ESTABLISHMENT_CONCLUDE, ApprovalOperation::TAX_STANDING_CONCLUDE => $this->conclusion($asked, $said),
@@ -70,6 +74,32 @@ final class AboutFigures implements SaysWhatIsAsked
         }
 
         $said->code('register', 'register', $register)->typed('why', $asked['reason'] ?? null);
+    }
+
+    /**
+     * What happened to a tax that is owed, and what the paper behind it is.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function liability(array $asked, Said $said): void
+    {
+        [$en, $ar] = LegalTaxLiabilityEvent::describe((string) ($asked['kind'] ?? ''));
+        $takesBack = ($asked['act'] ?? null) === TaxLiabilityEvents::TAKE_BACK;
+        // By the name it has on the register, which is where the reader looks it up.
+        $tax = (string) ($asked['tax_type'] ?? '');
+
+        $said->words('kind', ['en' => $en, 'ar' => $ar])
+            ->words('what_is_done', Said::both($takesBack ? 'liability_event_taken_back' : 'liability_event_counted'))
+            ->words('tax', TaxDomain::valid($tax) ? ['en' => TaxDomain::label($tax), 'ar' => TaxDomain::labelAr($tax)] : null)
+            ->words('place', AboutTheLaw::named(Jurisdiction::query()->find($asked['jurisdiction_id'] ?? null)))
+            ->days('period', $asked['period_from'] ?? null, $asked['period_to'] ?? null)
+            ->money('amount', $asked['amount'] ?? null, $asked['currency'] ?? null)
+            ->day('happened_on', $asked['happened_on'] ?? null)
+            ->day('due_on', $asked['due_on'] ?? null)
+            ->typed('reference', $asked['reference'] ?? null)
+            ->record('paper', 'document', $asked['document_id'] ?? null)
+            ->record('letter', 'letter', $asked['correspondence_id'] ?? null)
+            ->typed('why', $asked['reason'] ?? null);
     }
 
     /** @param array<string, mixed> $asked */

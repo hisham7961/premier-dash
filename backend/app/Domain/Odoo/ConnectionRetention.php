@@ -152,7 +152,7 @@ final class ConnectionRetention
      */
     public const LOCAL_CONFIGURATION_TABLES = [
         'sales_targets', 'inventory_thresholds', 'notification_rules',
-        'company_tax_settings', 'tax_category_assignments', 'user_company_access',
+        'company_tax_settings', 'company_tax_setting_versions', 'tax_category_assignments', 'user_company_access',
         'company_business_activities',
     ];
 
@@ -186,6 +186,7 @@ final class ConnectionRetention
         ['legal_tax_payments', 'company_id', 'companies', 'tax payments'],
         ['legal_tax_book_entries', 'company_id', 'companies', 'taxes tied to an entry in the books'],
         ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],
+        ['legal_tax_liability_events', 'company_id', 'companies', 'assessments and other changes to a tax'],
         ['legal_standing_tasks', 'company_id', 'companies', 'repeating tasks'],
     ];
 

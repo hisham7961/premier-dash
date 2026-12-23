@@ -12,7 +12,6 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\Jurisdiction;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
-use App\Models\LegalSourceVersion;
 
 /**
  * What the approved rules say in one place on one day.
@@ -54,16 +53,7 @@ final readonly class LawReading
                 'topic' => $of?->topic,
                 'kind' => OutcomeWords::kind((string) $rule->kind),
                 'states' => OutcomeWords::of((string) $rule->kind, $version->outcome),
-                'sources' => $version->sourceVersions->map(static fn (LegalSourceVersion $source): array => [
-                    'source_version_id' => (int) $source->id,
-                    'name' => (string) $source->source?->name,
-                    'name_ar' => (string) ($source->source?->name_ar ?: $source->source?->name),
-                    'version' => (string) $source->version_label,
-                    'document' => $source->document_identifier,
-                    'article' => $source->article_section,
-                    'published_on' => $source->published_on?->toDateString(),
-                    'read_on' => $source->retrieved_at?->toDateString(),
-                ])->values()->all(),
+                'sources' => RuleCitation::texts($version),
             ];
         }
 

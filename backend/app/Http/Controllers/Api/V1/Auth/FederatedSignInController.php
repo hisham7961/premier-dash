@@ -21,7 +21,7 @@ use Illuminate\Validation\Rule;
  *
  * ## One answer for every refusal
  *
- * `FederatedSignIn` returns a named reason — `no_link`, `deactivated`, `locked`,
+ * `FederatedSignIn` returns a named reason — `no_link`, `deactivated`, `locked`, `recovering`,
  * `not_configured` — and this controller collapses all of them into one 422 with one message.
  * The reasons exist for the audit log and for the operator reading it, not for the client. Told
  * apart, they are an oracle: `no_link` says a Google subject has no account here, which means

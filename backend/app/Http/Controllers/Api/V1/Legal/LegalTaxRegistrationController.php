@@ -14,6 +14,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\FormsAskedFor;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Domain\Legal\Tax\UsClassification;
@@ -59,7 +60,8 @@ final class LegalTaxRegistrationController extends Controller
             $rows, static fn (array $row): bool => $among === null || in_array($placeOf($row), $among, true),
         ));
         $reader = $request->user();
-        $mayReadTax = $reader->hasPermission(Permissions::FINANCE_VIEW) && $reader->hasPermission(Permissions::FINANCE_VIEW_TAX);
+        // What Odoo posted costs what every amount in the books costs, on this page as on the others.
+        $may = TaxDisclosure::visibleTo($reader);
         $forms = $this->forms->of($entity, $on);
 
         return response()->json([
@@ -71,14 +73,15 @@ final class LegalTaxRegistrationController extends Controller
                 'us_classification' => UsClassification::of($entity, $on),
                 'forms' => $forms['forms'],
                 'determinations' => $this->answers($entity, $reader),
-                'findings' => $mayReadTax ? $only($this->findings($entity, $consistency, $on), $countries, static fn (array $row): ?string => $row['evidence']['country'] ?? null) : null,
+                'findings' => $may->recorded ? $only($this->findings($entity, $consistency, $on), $countries, static fn (array $row): ?string => $row['evidence']['country'] ?? null) : null,
             ],
             'meta' => [
                 'as_of' => $on->toDateString(),
                 'reads_every_book' => $this->registrations->readsEveryBook($entity),
-                'may_read_recorded' => $mayReadTax,
-                'may_ask' => $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
-                'may_conclude' => $reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS),
+                'may_read_recorded' => $may->recorded,
+                'recorded_withheld_because' => $may->whyNotTheRecord(),
+                'may_ask' => $reader->hasPermission(Permissions::TAX_PREPARE_CALCULATIONS),
+                'may_conclude' => $reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS),
                 'rules_contested' => $forms['ambiguous'],
                 'us_classifications' => array_map(static fn (string $one): array => [
                     'key' => $one, 'label' => UsClassification::label($one), 'label_ar' => UsClassification::labelAr($one),
@@ -141,7 +144,7 @@ final class LegalTaxRegistrationController extends Controller
         $open = OpenApprovals::of(CrossBorderDetermination::class, $rows->modelKeys());
 
         // Whoever records a conclusion records the words that were approved, so they are given those.
-        if ($reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS)) {
+        if ($reader->hasPermission(Permissions::TAX_REVIEW_CALCULATIONS)) {
             $open = EstablishmentConclusions::withTheirWords($open);
         }
 

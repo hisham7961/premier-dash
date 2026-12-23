@@ -27,7 +27,7 @@ class MissingData extends StatelessWidget {
 
   final TaxDesk desk;
 
-  /// `{what, company?, detail, detail_ar}`, as the server lists them.
+  /// `{what, company, detail, detail_ar}`, as the server lists them; the company by its name, or null.
   final List<Json> missing;
 
   @override
@@ -50,7 +50,7 @@ class MissingData extends StatelessWidget {
           RecordRow(
             title: strings('legal.tax.missing.${one['what']}'),
             lines: [
-              if (nameOf(strings, one['company']) case final whose?) isolated(whose),
+              if (one['company'] case final String whose) isolated(whose),
               inLanguage(strings, one['detail'], one['detail_ar']),
             ],
             onTap: switch (putRight(one['what'])) {

@@ -123,7 +123,7 @@ final class QualityCenter
 
             $permission = $check->permission();
 
-            if ($permission !== null && ! $scope->user->hasPermission($permission)) {
+            if ($permission !== null && ! $scope->user->mayReadFiguresOf($permission)) {
                 $notPermitted++;
 
                 continue;

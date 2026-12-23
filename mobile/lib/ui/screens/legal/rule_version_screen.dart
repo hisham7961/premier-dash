@@ -164,6 +164,12 @@ class _Rule {
     ],
   );
 
+  /// The words a model said it took the rule from, where they stand in [source].
+  Json? _taken(Json source) => switch (mapOrNull(sheet['stands_on'])) {
+    final stands? when stands['source_version_id'] == source['version_id'] => stands,
+    _ => null,
+  };
+
   Widget _texts() {
     final sources = rowsOf(mapOf(sheet['trust'])['sources']);
     final invented = mapOf(sheet['pack'])['test_only'] == true;
@@ -190,6 +196,10 @@ class _Rule {
                       'date': isolated(formatsOf(context).date(source['last_read_at'] as String?)),
                     }),
               if (source['undecided_change_id'] != null) _w('textChanged'),
+              if (_taken(source) case final taken?) ...[
+                toCompare(strings, taken),
+                strings('legal.drafting.took'),
+              ],
             ],
             onTap: () => openPage<void>(
               context,
@@ -197,6 +207,7 @@ class _Rule {
                   ? SourceScreen(desk: desk, id: idOf(source['id']))
                   : ChangeScreen(desk: desk, id: idOf(source['undecided_change_id'])),
             ),
+            children: [if (_taken(source) case final taken?) QuoteText('${taken['passage']}')],
           ),
       ],
     );

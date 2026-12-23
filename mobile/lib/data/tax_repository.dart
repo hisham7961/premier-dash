@@ -49,6 +49,15 @@ class TaxRepository {
   Future<Json> forgetEntry(int entry, Json body) =>
       _api.delete('/legal/tax-book-entries/$entry', body: body);
 
+  /// What changed a liability without being a payment: assessed, a penalty, reversed, cancelled or
+  /// settled another way.
+  Future<Json> recordChange(Json body) => _post('tax-liability-events', body);
+  Future<Json> takeBackChange(int event, Json body) =>
+      _api.delete('/legal/tax-liability-events/$event', body: body);
+
+  /// Whether each tax register is turned on here, and since when, by whom and why it is not.
+  Future<Json> registers() => _get('tax-registers');
+
   // ─── The registers ───
 
   Future<Json> register(TaxRegister register) => _get(register.path);

@@ -12,7 +12,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ what, detail, detail_ar, company? }`, as the server lists them. */
+    /** `{ what, detail, detail_ar, company }`, as the server lists them; the company by its name, or null. */
     missing: { type: Array, required: true },
 });
 
@@ -31,7 +31,7 @@ const rows = computed(() => props.missing.map((one, at) => ({
     key: `${one.what} ${at}`,
     name: t(`legal.tax.missing.${one.what}`),
     to: PUT_RIGHT[one.what]?.(),
-    about: [one.company && asWritten(one.company.name), inLocale(one, 'detail', locale.value)],
+    about: [one.company && asWritten(one.company), inLocale(one, 'detail', locale.value)],
 })));
 </script>
 

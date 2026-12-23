@@ -13,6 +13,7 @@ use App\Domain\Tax\TaxClassification;
 use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Http\Support\CompanyTaxView;
 use App\Models\CompanyTaxSetting;
 use App\Models\Tax;
 use App\Models\TaxCategoryAssignment;
@@ -87,6 +88,7 @@ final class TaxController extends Controller
                     'note' => $settings->note,
                     'configured' => $settings->exists,
                 ],
+                ...CompanyTaxView::beside($settings),
                 'taxes' => $taxes->map(fn (Tax $tax): array => [
                     'id' => (int) $tax->id,
                     'name' => $tax->name,

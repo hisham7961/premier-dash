@@ -12,6 +12,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\ReportExecutor;
+use App\Domain\Tax\TaxReportVisibility;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ReportRunRequest;
@@ -45,6 +46,7 @@ class ReportController extends Controller
     {
         $reports = ReportCatalogue::permitted($request->user());
         $categories = [];
+        $kept = TaxReportVisibility::keptBecauseTaxIsOnRecord();
 
         foreach (ReportCatalogue::categories() as $id => $category) {
             $inCategory = [];
@@ -66,7 +68,13 @@ class ReportController extends Controller
 
             // A category with nothing in it for this reader is not shown as an empty shelf.
             if ($inCategory !== []) {
-                $categories[] = ['id' => $id, ...$category, 'reports' => $inCategory];
+                $categories[] = [
+                    'id' => $id, ...$category,
+                    // Said on the shelf itself, or it looks as if turning it off had done nothing.
+                    'note' => $kept && in_array($id, TaxReportVisibility::CATEGORIES, true) ? (string) __('company_tax.reports_stay', locale: 'en') : null,
+                    'note_ar' => $kept && in_array($id, TaxReportVisibility::CATEGORIES, true) ? (string) __('company_tax.reports_stay', locale: 'ar') : null,
+                    'reports' => $inCategory,
+                ];
             }
         }
 

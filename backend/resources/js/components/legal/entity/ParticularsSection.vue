@@ -2,6 +2,7 @@
 /* Who a company is: its names, its form, where it is registered and under which numbers. */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
+import FormOfCompany from './FormOfCompany.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
 import { countryName } from '../../../lib/countries.js';
@@ -51,6 +52,7 @@ const facts = computed(() => {
     <div class="who">
       <FactList :facts="facts" />
       <p v-if="unsaid.length > 0" class="who__blank">{{ t('legal.record.particulars.blank', { fields: formatList(unsaid, locale) }) }}</p>
+      <FormOfCompany v-if="company.entity_form" />
     </div>
   </PageSection>
 </template>

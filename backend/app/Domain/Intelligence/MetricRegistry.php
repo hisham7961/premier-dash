@@ -165,13 +165,33 @@ final class MetricRegistry
             }
 
             foreach ([$id, ...self::componentsOf($id)] as $needed) {
-                if (! $user->hasPermission(self::get($needed)->permission)) {
+                if (! $user->mayReadFiguresOf(self::get($needed)->permission)) {
                     return false;
                 }
             }
 
             return true;
         }));
+    }
+
+    /**
+     * What it takes to see these figures and whatever they are built from. A name that is no figure
+     * takes nothing: these may be a model's own words.
+     *
+     * @param  array<mixed>  $ids
+     * @return list<string>
+     */
+    public static function permissionsBehind(array $ids): array
+    {
+        $needed = [];
+
+        foreach ($ids as $id) {
+            foreach (is_string($id) && self::has($id) ? [$id, ...self::componentsOf($id)] : [] as $metric) {
+                $needed = [...$needed, ...Permissions::figuresNeed(self::get($metric)->permission)];
+            }
+        }
+
+        return array_values(array_unique($needed));
     }
 
     /**

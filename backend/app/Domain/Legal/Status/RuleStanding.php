@@ -43,7 +43,7 @@ final class RuleStanding
     public static function of(LegalObligation $obligation, ?LegalRuleVersion $version, ?string $today = null): string
     {
         if ($version === null) {
-            return $obligation->origin === LegalObligation::MANUAL ? self::STATED_BY_HAND : self::NAMES_NO_RULE;
+            return $obligation->wasFoundByARule() ? self::NAMES_NO_RULE : self::STATED_BY_HAND;
         }
 
         if (! $version->isReadable()) {

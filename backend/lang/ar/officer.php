@@ -305,6 +305,7 @@ return [
         'CarryOutwardAct' => 'تنفيذ إجراء خارجي معتمد',
         'RunLegalOfficer' => 'جولة عمل المسؤول القانوني',
         'RunExecutiveReview' => 'مراجعة مشتركة من المديرين',
+        'ResearchPlaceRules' => 'صياغة نموذج لمسودات قواعد من نصوص رسمية',
         'something' => 'عمل قانوني',
     ],
 

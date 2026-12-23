@@ -129,7 +129,7 @@ final class TradeScenario implements ScenarioBlocks
             );
         } else {
             $amount = ScenarioRates::percentOf($sales, (string) $decision['rate']);
-            $tax = $run->disclosure->modelled(SimulatedBasis::estimated(Money::of($amount, $currency), [
+            $tax = $run->disclosure->tax(SimulatedBasis::estimated(Money::of($amount, $currency), [
                 'base' => $sales,
                 'rate_percent' => $decision['rate'],
                 'rule_version_id' => (int) $decision['reading']->version->id,
@@ -218,7 +218,7 @@ final class TradeScenario implements ScenarioBlocks
                         'Part of what would be charged at the border is not known, so no total is given.',
                         'جزء مما يُحصَّل عند الحدود غير معروف، فلا يُعطى إجمالي.',
                     ),
-                    default => $run->disclosure->modelled(SimulatedBasis::estimated(Money::of($total, $currency), [
+                    default => $run->disclosure->tax(SimulatedBasis::estimated(Money::of($total, $currency), [
                         'base' => $value,
                         'components' => 2,
                     ])),
@@ -358,7 +358,7 @@ final class TradeScenario implements ScenarioBlocks
         string $rate,
     ): array {
         return [
-            ...$this->component($place, $component, $label, $run->disclosure->modelled(SimulatedBasis::estimated(
+            ...$this->component($place, $component, $label, $run->disclosure->tax(SimulatedBasis::estimated(
                 Money::of($amount, $currency),
                 ['base' => $run->disclosure->text($base), 'rate_percent' => $rate, 'rule_version_id' => (int) $reading->version->id],
             ))),

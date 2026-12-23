@@ -7,15 +7,17 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LoginChallenge;
 use App\Domain\Access\Reauthentication;
+use App\Domain\Access\Recovery\Recoveries;
+use App\Domain\Access\TimingDigest;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Http\Support\RecoveryView;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -49,6 +51,7 @@ class LoginController extends Controller
     public function __construct(
         private readonly LoginChallenge $challenge,
         private readonly AuditLogger $audit,
+        private readonly Recoveries $recoveries,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -96,7 +99,7 @@ class LoginController extends Controller
             // and a known one with a wrong password in 256ms, a 79-fold difference. The
             // bodies were already identical — one request per address still told an attacker
             // which of them have accounts here (SEC-06). Now both paths run one hash.
-            Hash::check($data['password'], $this->timingDigest());
+            TimingDigest::burn($data['password'], 1);
         }
 
         if ($user === null || ! Hash::check($data['password'], $user->password)) {
@@ -131,6 +134,12 @@ class LoginController extends Controller
             ]);
         }
 
+        // After the password too, and for the same reason. It is also where the person learns of a
+        // recovery they never asked for, and how to stop it.
+        if ($this->recoveries->shutsOut($user)) {
+            return $this->isBeingRecovered($user);
+        }
+
         if ($user->isLocked()) {
             $this->audit->log('auth.locked_out', $user, actor: $user, context: [
                 'locked_until' => $user->locked_until?->toIso8601String(),
@@ -158,29 +167,6 @@ class LoginController extends Controller
     }
 
     /**
-     * A real digest to hash against when no account matches, at this installation's own
-     * work factor.
-     *
-     * It must cost what a stored password costs, or the dummy becomes its own signal — a
-     * constant pinned to one cost reads as 250ms in production and 55 times a real check in
-     * the test suite, where the factor is deliberately lowered. So it is derived from the
-     * configured factor and kept, keyed by that factor so changing it regenerates the digest
-     * rather than silently keeping the old cost.
-     *
-     * The plaintext is 64 random bytes that are discarded immediately. Nothing can sign in
-     * with this; it exists to burn exactly one bcrypt.
-     */
-    private function timingDigest(): string
-    {
-        $rounds = (int) config('hashing.bcrypt.rounds', 12);
-
-        return Cache::rememberForever(
-            "auth.timing_digest.{$rounds}",
-            static fn (): string => Hash::make(Str::random(64)),
-        );
-    }
-
-    /**
      * Mint the API token and return the signed-in user.
      *
      * Abilities are the user's own permission keys, so a stolen token cannot be used for
@@ -189,30 +175,47 @@ class LoginController extends Controller
      */
     public function issueToken(User $user, string $deviceName, Request $request): JsonResponse
     {
-        $user->registerSuccessfulLogin($request->ip());
+        return DB::transaction(function () use ($user, $deviceName, $request): JsonResponse {
+            // Asked again with the account held: a recovery opened while this request was on its way
+            // ends every session there is, and one that began a moment later would outlive it.
+            if (User::query()->whereKey($user->id)->lockForUpdate()->value('recovering_since') !== null) {
+                return $this->isBeingRecovered($user);
+            }
 
-        $expiresAt = CarbonImmutable::now()->addMinutes((int) config('premier.token_ttl_minutes', 10080));
+            $user->registerSuccessfulLogin($request->ip());
 
-        $token = $user->createToken(
-            mb_substr($deviceName, 0, 120),
-            $user->grantedPermissionKeys() ?: ['*'],
-            $expiresAt,
-        );
+            $expiresAt = CarbonImmutable::now()->addMinutes((int) config('premier.token_ttl_minutes', 10080));
 
-        // Signing in is itself a confirmation, so the administrative window opens here rather
-        // than making someone type the password twice in a row (SEC-03).
-        Reauthentication::stamp($token->accessToken);
+            $token = $user->createToken(
+                mb_substr($deviceName, 0, 120),
+                $user->grantedPermissionKeys() ?: ['*'],
+                $expiresAt,
+            );
 
-        $this->audit->log('auth.login', $user, actor: $user, context: [
-            'device_name' => $deviceName,
-            'token_id' => $token->accessToken->getKey(),
+            // Signing in is itself a confirmation, so the administrative window opens here rather
+            // than making someone type the password twice in a row (SEC-03).
+            Reauthentication::stamp($token->accessToken);
+
+            $this->audit->log('auth.login', $user, actor: $user, context: [
+                'device_name' => $deviceName,
+                'token_id' => $token->accessToken->getKey(),
+            ]);
+
+            return response()->json([
+                'token' => $token->plainTextToken,
+                'token_type' => 'Bearer',
+                'expires_at' => $expiresAt->toIso8601String(),
+                'user' => new UserResource($user->load(UserResource::relations())),
+            ]);
+        });
+    }
+
+    private function isBeingRecovered(User $user): JsonResponse
+    {
+        $this->audit->log('auth.login_refused', $user, actor: $user, context: [
+            'reason' => 'account_recovery',
         ]);
 
-        return response()->json([
-            'token' => $token->plainTextToken,
-            'token_type' => 'Bearer',
-            'expires_at' => $expiresAt->toIso8601String(),
-            'user' => new UserResource($user->load(UserResource::relations())),
-        ]);
+        return RecoveryView::accountIsShut(403);
     }
 }

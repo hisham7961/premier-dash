@@ -310,6 +310,7 @@ return [
         'CarryOutwardAct' => 'Doing something outside that was approved',
         'RunLegalOfficer' => 'The legal officer\'s run',
         'RunExecutiveReview' => 'A review by the executives together',
+        'ResearchPlaceRules' => 'A model drafting rules from official texts',
         'something' => 'A piece of legal work',
     ],
 
