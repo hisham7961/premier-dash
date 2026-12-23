@@ -10,7 +10,6 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Capabilities\PagesOfParts;
-use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\RecordPage;
@@ -86,7 +85,7 @@ final class Inbox
     public function __construct(
         private readonly LegalEntityContext $context,
         private readonly ApprovalGate $gate,
-        private readonly CorrespondenceThread $letters,
+        private readonly RequestsOutOfReach $elsewhere,
         private readonly PagesOfParts $pages,
         private readonly EntityClock $clock = new EntityClock,
     ) {}
@@ -405,7 +404,7 @@ final class Inbox
     {
         $items = [];
         $pending = Approval::query()->pending()->with('requester:id,name')->orderBy('id')->get();
-        $withheld = $this->letters->withheldAmong($pending);
+        $withheld = $this->elsewhere->among($pending);
         $mine = $pending->filter(fn (Approval $request): bool => ! in_array((int) $request->id, $withheld, true)
             && $this->gate->mayAnswer($reader, $request));
         $pages = RequestedRecords::pagesOf($mine);

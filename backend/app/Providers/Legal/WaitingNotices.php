@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Products\ProductRequests;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
@@ -26,17 +27,25 @@ final class WaitingNotices
 {
     use BidiText;
 
+    public function __construct(private readonly ProductRequests $products) {}
+
     /** @return list<Candidate> the requests about this entity, or about none and no company either */
     public function decisions(?LegalEntity $entity): array
     {
-        return self::pending()
+        $requests = self::pending()
             ->when(
                 $entity === null,
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_GLOBAL),
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_LEGAL_ENTITY)->where('legal_entity_id', $entity?->id),
             )
-            ->orderBy('id')->get()
-            ->map(fn (Approval $request): Candidate => $this->decision($request, $entity?->displayName('en'), $entity?->displayName('ar')))
+            ->orderBy('id')->get();
+        // One about a product is for whoever reaches the company that keeps it, and not for the whole entity.
+        $companies = $this->products->companiesOf($requests);
+
+        return $requests
+            ->map(fn (Approval $request): Candidate => $this->decision(
+                $request, $entity?->displayName('en'), $entity?->displayName('ar'), $companies[(int) $request->id] ?? null,
+            ))
             ->all();
     }
 
@@ -101,9 +110,11 @@ final class WaitingNotices
             ->values()->all();
     }
 
-    private function decision(Approval $request, ?string $whose, ?string $whoseAr): Candidate
+    /** @param  int|null  $company  the company that keeps what it is about, where the request itself names only the entity */
+    private function decision(Approval $request, ?string $whose, ?string $whoseAr, ?int $company = null): Candidate
     {
         $operation = (string) $request->operation;
+        $company ??= $request->company_id === null ? null : (int) $request->company_id;
         $called = ApprovalDates::called($operation);
         $said = static fn (string $what, ?string $name, string $locale): string => (string) __(
             'monitoring.notice_decision.'.($name === null ? 'law' : 'whose'),
@@ -113,7 +124,7 @@ final class WaitingNotices
 
         return new Candidate(
             type: NotificationTypes::LEGAL_APPROVAL_PENDING,
-            companyId: $request->company_id === null ? null : (int) $request->company_id,
+            companyId: $company,
             dedupeKey: 'legal_approval:'.$request->id,
             severity: 'info',
             title: (string) __('monitoring.notice_decision.title', [], 'en'),
@@ -126,7 +137,7 @@ final class WaitingNotices
             announceOnFirstRun: true,
             legalEntityId: $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
             alsoRequires: array_values(array_filter([ApprovalOperation::permissionFor($operation)])),
-            companyDecides: $request->company_id !== null,
+            companyDecides: $company !== null,
             // Whoever asked cannot be the second person, and it is not waiting for them.
             notForUserId: ApprovalOperation::needsASecondPerson($operation) && $request->requested_by !== null
                 ? (int) $request->requested_by
