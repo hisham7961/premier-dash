@@ -209,7 +209,7 @@ final class ClosingPackageTest extends TestCase
 
     /** It is what was handed over, so it stays as it was. What it can no longer do is speak for the period. */
     #[Test]
-    public function a_package_is_marked_once_the_books_say_something_else(): void
+    public function a_package_is_marked_once_the_period_says_something_else(): void
     {
         $id = $this->november();
         $package = $this->make($id, 'audit_package');
