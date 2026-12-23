@@ -10,6 +10,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ReportRunner;
 use App\Http\Controllers\Api\V1\ExportController;
+use App\Http\Support\Consolidation\GroupAccess;
 use App\Models\ReportExport;
 use App\Models\User;
 
@@ -40,6 +41,9 @@ final class ExportContents
         'compliance_report' => [Permissions::LEGAL_VIEW],
     ];
 
+    /** The two reports of a group. Beside their own key they take every figure a balance sheet takes. */
+    private const OF_A_GROUP = ['combined_view', 'formal_consolidation'];
+
     public static function readableBy(ReportExport $export, User $user): bool
     {
         if ($export->report_key === ReportRunner::AD_HOC) {
@@ -57,6 +61,15 @@ final class ExportContents
         return ReportCatalogue::has($export->report_key)
             && ReportCatalogue::get($export->report_key)->permits($user)
             && self::holdsWhatItReliesOn($export, $user);
+    }
+
+    /**
+     * A report of a group is over several companies by a key of its own, which {@see self::viewOf()} asks
+     * for. The one for adding companies up elsewhere neither opens it nor is asked for.
+     */
+    public static function isOfAGroup(ReportExport $export): bool
+    {
+        return $export->report_key === ReportRunner::AD_HOC && in_array($export->filters['view'] ?? null, self::OF_A_GROUP, true);
     }
 
     /** What some of a file's cells needed beyond its own report or route, as it was recorded when the file was written. */
@@ -129,12 +142,13 @@ final class ExportContents
     private static function viewOf(ReportExport $export, User $user): bool
     {
         $view = $export->filters['view'] ?? null;
+        $asks = self::isOfAGroup($export) ? [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()] : null;
 
-        if (! is_string($view) || ! array_key_exists($view, self::AD_HOC_VIEW_PERMISSIONS)) {
+        if ($asks === null && (! is_string($view) || ! array_key_exists($view, self::AD_HOC_VIEW_PERMISSIONS))) {
             return false;
         }
 
-        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
+        foreach ($asks ?? self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }

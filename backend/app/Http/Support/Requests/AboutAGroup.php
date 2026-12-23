@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support\Requests;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\RecordPage;
 use App\Models\Approval;
 use App\Models\ConsolidationGroup;
 
@@ -22,7 +23,7 @@ final class AboutAGroup implements SaysWhatIsAsked
     {
         $group = ConsolidationGroup::query()->find($request->consolidation_group_id);
 
-        $said->words('group', $group === null ? null : ['en' => $group->name('en'), 'ar' => $group->name('ar')], $group === null ? null : '/finance/consolidation/'.$group->id);
+        $said->words('group', $group === null ? null : ['en' => $group->name('en'), 'ar' => $group->name('ar')], RecordPage::about($group));
 
         match ((string) $request->operation) {
             ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE => $this->structure($asked, $said),

@@ -16,6 +16,7 @@ use App\Domain\Legal\Filings\FilingWords;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Consolidation\DecisionWords;
 use App\Http\Support\Refusal;
 use App\Http\Support\Requests\RequestInWords;
 use App\Http\Support\RequestsInAList;
@@ -336,6 +337,7 @@ class LegalApprovalController extends Controller
             in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
             $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
             $operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => Refusal::sentences($problems, RoomView::WORDS),
+            in_array($operation, ApprovalOperation::FOR_A_GROUP, true) => DecisionWords::of($problems),
             default => FilingWords::explain($problems),
         };
     }
@@ -391,6 +393,7 @@ class LegalApprovalController extends Controller
             'scope_kind' => $row->scope_kind,
             'company_id' => $row->company_id === null ? null : (int) $row->company_id,
             'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
+            'consolidation_group_id' => $row->consolidation_group_id === null ? null : (int) $row->consolidation_group_id,
             'status' => $row->status,
             'payload_digest' => $row->payload_digest,
             'requested_by' => $row->requester?->name,

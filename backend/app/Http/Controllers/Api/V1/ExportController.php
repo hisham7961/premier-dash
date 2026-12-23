@@ -427,7 +427,7 @@ final class ExportController extends Controller
          * says a company left their access, the second says the companies are still theirs and
          * putting them in one figure is not.
          */
-        if (max(count($covered), count($about)) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+        if (max(count($covered), count($about)) > 1 && ! ExportContents::isOfAGroup($export) && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
             return 'combined_not_permitted';
         }
 

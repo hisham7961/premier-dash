@@ -29,6 +29,18 @@ final readonly class Papers
         throw new InvalidArgumentException('That is no paper of a group.');
     }
 
+    /** By its name in the addresses. */
+    public function called(string $name): Paper
+    {
+        foreach ($this->kinds as $kind) {
+            if ($kind->called() === $name) {
+                return $kind;
+            }
+        }
+
+        throw new InvalidArgumentException('A group has no paper called '.$name.'.');
+    }
+
     public function for(string $operation): ?Paper
     {
         foreach ($this->kinds as $kind) {

@@ -12013,6 +12013,23 @@ export default {
                     cancelled: 'إيقاف تقرير',
                     held: 'إبقاء تقرير بعد انتهائه',
                 },
+                finance: {
+                    consolidation: {
+                        group_opened: 'فُتحت مجموعة شركات',
+                        group_renamed: 'أُعيدت تسمية مجموعة شركات',
+                        group_archived: 'حُفظت مجموعة شركات جانباً',
+                        company_added: 'أُضيفت شركة إلى مجموعة',
+                        company_removed: 'أُخرجت شركة من مجموعة',
+                        paper_drafted: 'بدأت مسودة لمجموعة',
+                        paper_changed: 'عُدّلت مسودة لمجموعة',
+                        paper_dropped: 'أُسقطت مسودة لمجموعة',
+                        matches_proposed: 'اقتُرحت معاملات بين شركات',
+                        match_chosen: 'قُرن مستندان يدوياً',
+                        match_decided: 'صدر قرار في مستندين',
+                        matches_decided: 'صدر قرار في عدة أزواج من المستندات',
+                        report_asked: 'طُلب تقرير مجموعة',
+                    },
+                },
                 legal: {
                     case_opened: 'فُتحت قضية',
                     case_stage_moved: 'نُقلت مرحلة قضية',

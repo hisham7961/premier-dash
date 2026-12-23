@@ -197,6 +197,7 @@ final readonly class Consolidator
                     'company_id' => $part->company, 'account_odoo_id' => $part->account?->accountOdooId,
                     'account_code' => ($part->account?->code ?? '') === '' ? null : $part->account->code,
                     'account_name' => ($part->account?->name ?? '') === '' ? null : mb_substr($part->account->name, 0, 255),
+                    'account_type' => $part->account?->type,
                     'local_currency' => $part->currency, 'local_amount' => $written($part->local), 'basis' => $part->basis, 'rate' => $written($part->rate),
                     'share' => $written($part->share), 'amount' => $written($part->amount),
                     'missing' => json_encode($part->missing, JSON_THROW_ON_ERROR), 'steps' => json_encode($part->steps, JSON_THROW_ON_ERROR),
@@ -256,7 +257,7 @@ final readonly class Consolidator
                 $of = $dealings['companies'][$id] ?? ['verified' => 0, 'waiting' => 0, 'changed' => 0, 'left_in' => 0];
                 $member = $members->get($id);
                 $kept += [
-                    'books' => $about[$id]['books'], 'accounts' => $one->accounts, 'dealings' => $of,
+                    'counted_from' => $one->taken->from, 'books' => $about[$id]['books'], 'accounts' => $one->accounts, 'dealings' => $of,
                     'reasons' => [...$about[$id]['reasons'], ...Coverage::figures($one, $of), ...$run->isFormal() && $member !== null ? Coverage::investment($member, $entries) : []],
                 ];
                 $count += $one->accounts['count'];

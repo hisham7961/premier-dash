@@ -21,6 +21,10 @@ return [
         'account_holds_none_of_the_group' => 'None of the companies of this group are kept in that Odoo account.',
         'formal_is_of_the_whole_group' => 'A formal consolidation is of the whole group. For part of it, ask for a combined view.',
         'ends_after_today' => 'The last day has not come yet.',
+        'ends_before_it_begins' => 'The last day is before the first.',
+        'longer_than_a_year' => 'Look at no more than a year at a time.',
+        'report_has_no_figures' => 'This report has no figures to put in a file.',
+        'part_has_no_entries' => 'Nothing is recorded behind this amount. It was worked out by the report.',
         'unknown:connection' => 'There is no such Odoo account, or none of its companies is yours to see.',
 
         // The group and its companies.
@@ -38,6 +42,7 @@ return [
         'unknown:version' => 'Choose which earlier version to start from.',
         'one_is_in_hand' => 'A version is already being prepared. Finish it or drop it first.',
         'it_is_waiting' => 'This is waiting for a decision. Take the request back to change it.',
+        'nothing_to_take_back' => 'Nobody has put this up for approval.',
         'it_is_decided' => 'This has been decided, so it is not changed any more.',
         'you_prepared_it' => 'You wrote this yourself. Somebody else has to approve it.',
         'state_moved' => 'This changed after it was put up for approval. Put it up again.',
@@ -239,6 +244,7 @@ return [
             'entry' => 'Group entry',
             'outside_owners' => 'Share of other owners',
         ],
+        'step' => ['equity' => 'Capital and other equity', 'earlier' => 'Results of earlier periods', 'result' => 'Result of this period'],
         'basis' => ['closing' => 'Rate of the last day', 'monthly_average' => 'Average of the month', 'transaction_date' => 'Rate of the day'],
         'match_state' => ['candidate' => 'To check', 'verified' => 'Verified', 'refused' => 'Not one dealing'],
         'match_basis' => [
@@ -271,6 +277,10 @@ return [
             'adjustments' => 'Group entries', 'total' => 'Total', 'currency' => 'Currency', 'note' => 'Note',
         ],
         'total_of' => 'Total: :what',
+        'what_combined' => 'The books of these companies added up for management. It is not a formal consolidation.',
+        'what_formal' => 'A formal consolidation under the approved structure, policy and accounts of the group.',
+        'of_the_group' => ['net_worth' => 'Net worth of the group\'s own owners', 'result' => 'Result of the group\'s own owners'],
+        'rounded' => 'Worked out to the last place and shown to the places of :currency, so a total can differ from its lines in the last place.',
         'incomplete' => 'This report is incomplete.',
         'complete' => 'Nothing is missing from this report.',
         'reconciled' => 'The parts of this report agree with its totals.',

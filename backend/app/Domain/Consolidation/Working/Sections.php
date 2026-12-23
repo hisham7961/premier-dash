@@ -35,6 +35,9 @@ final class Sections
         self::UNPLACED, self::OWNERS,
     ];
 
+    /** What is of the period, from its first day. The rest is a balance, of everything up to its last. */
+    public const OF_THE_PERIOD = [self::INCOME, self::COST_OF_SALES, self::EXPENSES];
+
     private const OF_CLASS = [
         ConsolidationAccount::ASSET => self::ASSETS,
         ConsolidationAccount::LIABILITY => self::LIABILITIES,

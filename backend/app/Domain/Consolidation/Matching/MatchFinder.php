@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class MatchFinder
 {
+    /** A year and a few days: more documents than that are found a year at a time. */
+    public const LONGEST_DAYS = 370;
+
     /** How far outside the period the other side is looked for: a bill is often entered a month late. */
     private const DAYS_AROUND = 45;
 

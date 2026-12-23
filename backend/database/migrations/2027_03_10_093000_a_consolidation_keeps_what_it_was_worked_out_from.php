@@ -129,6 +129,8 @@ return new class extends Migration
             $table->unsignedBigInteger('account_odoo_id')->nullable();
             $table->string('account_code', 32)->nullable();
             $table->string('account_name', 255)->nullable();
+            // As it was when it was read. An account whose type changed in Odoo is two parts.
+            $table->string('account_type', 64)->nullable();
             $table->char('local_currency', 3)->nullable();
             $table->decimal('local_amount', 30, 6)->nullable();
             $table->string('basis', 20)->nullable();
