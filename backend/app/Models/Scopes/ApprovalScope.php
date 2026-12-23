@@ -6,6 +6,7 @@ namespace App\Models\Scopes;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Approvals\OnItsOwnPage;
 use App\Models\Approval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -47,18 +48,28 @@ use Illuminate\Database\Eloquent\Scope;
  * would answer a question nobody asked, and §3's "cancel or segregate stale requests after scope
  * switches" only means something if the scope switch changes the answer. A reader who wants every
  * company's pending approvals asks for `?companies=all`, which is what that parameter is for.
+ *
+ * ## What no list shows
+ *
+ * A request that belongs to a page of its own is left out first, for a reader without a scope as well:
+ * {@see OnItsOwnPage}. It is global by its kind, and would otherwise be everybody's.
  */
 final class ApprovalScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
         $companies = app(CompanyContext::class);
+        $table = $model->getTable();
+        $elsewhere = app(OnItsOwnPage::class)->hidden();
+
+        if ($elsewhere !== []) {
+            $builder->whereNotIn($table.'.operation', $elsewhere);
+        }
 
         if ($companies->isUnscoped()) {
             return;
         }
 
-        $table = $model->getTable();
         $companyIds = $companies->ids();
         $entityIds = app(LegalEntityContext::class)->ids();
 

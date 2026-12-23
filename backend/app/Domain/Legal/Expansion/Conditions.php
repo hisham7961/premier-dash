@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Expansion;
 
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Packs\FormsOfCompany;
 use App\Domain\Support\Figures;
 use App\Models\ExpansionFact;
 
@@ -35,16 +36,19 @@ final class Conditions
 
     /**
      * @param  array<string, array{en: string, ar: string}>  $activities  what the activities are called
+     * @param  list<array<string, mixed>>  $forms  the forms of company the rules of the place describe
      * @return list<array{key: string, label: string, label_ar: string, says: string, says_ar: string}>
      */
-    public static function inWords(?ExpansionFact $fact, array $activities = []): array
+    public static function inWords(?ExpansionFact $fact, array $activities = [], array $forms = []): array
     {
         $said = [];
 
         foreach (array_diff_key($fact?->conditions() ?? [], array_flip(self::ELSEWHERE)) as $key => $value) {
-            [$says, $saysAr] = $key === 'activities'
-                ? array_values(ActivityNames::listed(ActivityNames::among($activities, self::strings($value))))
-                : self::value((string) $key, $value, $fact?->currency);
+            [$says, $saysAr] = match ($key) {
+                'activities' => array_values(ActivityNames::listed(ActivityNames::among($activities, self::strings($value)))),
+                'entity_form' => self::form($value, $forms),
+                default => self::value((string) $key, $value, $fact?->currency),
+            };
 
             if ($says === '') {
                 continue;
@@ -55,6 +59,19 @@ final class Conditions
         }
 
         return $said;
+    }
+
+    /**
+     * The form a finding holds for, by the name the rules give it where they describe it.
+     *
+     * @param  list<array<string, mixed>>  $forms
+     * @return array{0: string, 1: string}
+     */
+    private static function form(mixed $value, array $forms): array
+    {
+        $meant = is_scalar($value) ? (FormsOfCompany::meantBy((string) $value, $forms)[0] ?? null) : null;
+
+        return $meant === null ? self::value('entity_form', $value, null) : [(string) $meant['name'], (string) $meant['name_ar']];
     }
 
     /** @return array{0: string, 1: string} */

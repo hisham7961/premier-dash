@@ -302,6 +302,19 @@ class AppServiceProvider extends ServiceProvider
         // from what it may then ask for.
         RateLimiter::for('outside-page', fn (Request $request) => Limit::perMinute(60)->by('ip:'.$request->ip()));
 
+        // Opening the way back into somebody's account. What may be opened in a day is counted where it
+        // is opened; this is about attempts, the refused ones among them.
+        RateLimiter::for('recovery-open', fn (Request $request) => Limit::perHour(20)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // The other side of it, with a link and no session. By address as above, and by the link as
+        // well, so that one link is not worked at from many places. Its digest and not the link itself,
+        // because what a limit is counted by is written down.
+        RateLimiter::for('recovery-use', fn (Request $request) => [
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+            Limit::perMinute(10)->by('link:'.hash('sha256', self::spoken($request, 'token').'|'.self::spoken($request, 'session'))),
+        ]);
+
         RateLimiter::for('api', fn (Request $request) => $request->user()
             ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())
             : Limit::perMinute(30)->by('ip:'.$request->ip()));
@@ -331,5 +344,13 @@ class AppServiceProvider extends ServiceProvider
         // A manual sync hits the owner's Odoo instance, which has its own rate budget.
         RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(4)
             ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+    }
+
+    /** What was sent under a name, where it is a word. A list or nothing at all is no word. */
+    private static function spoken(Request $request, string $name): string
+    {
+        $sent = $request->input($name);
+
+        return is_string($sent) ? $sent : '';
     }
 }

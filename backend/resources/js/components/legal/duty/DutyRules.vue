@@ -12,7 +12,7 @@ import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { said } from '../../../lib/legalDuty.js';
+import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 
@@ -36,6 +36,23 @@ const texts = (line) => formatList([...new Set(line.sources.map(({ article_note:
     return article && text ? t('legal.duty.textAt', { text, article: asWritten(article) }) : text ?? asWritten(article);
 }).filter(Boolean))], locale.value);
 
+/**
+ * Who put it there, for one that a rule did not find by itself. Nobody recorded a duty that was read
+ * off the company's own record.
+ */
+const addedBy = computed(() => {
+    const { how_it_came: how, origin, recorded_at: on, recorded_by: by } = props.duty;
+
+    if (['came_with_a_list', 'added_and_found_by_a_rule_since'].includes(how?.code)) {
+        return inOneLine([said(how, locale.value), asWritten(by), on && formatDate(on, locale.value)], locale.value);
+    }
+
+    return by && origin === 'manual' ? t('legal.duty.byHand', { name: asWritten(by) }) : null;
+});
+
+/** What somebody wrote about why it applies. A note that only repeats what it came from is not said twice. */
+const reason = computed(() => props.duty.basis_given ?? (props.duty.came_from ? null : props.duty.manual_provenance));
+
 /** How the texts behind it were checked, and what has happened to them since. */
 const standing = computed(() => [
     said(props.duty.status.rule_approval_state, locale.value),
@@ -57,12 +74,11 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
     <div class="answer">
       <p class="answer__word"><StatusChip :tone="TONES[duty.applicability]" :label="t(`legal.duty.applicability.${duty.applicability}`)" /></p>
       <p class="answer__why">{{ said(duty.applies_because, locale) }}</p>
-      <!-- Nobody recorded a duty that was read off the company's own record. -->
-      <p v-if="duty.origin === 'manual' || duty.came_from" class="answer__quiet">
-        {{ duty.recorded_by ? t('legal.duty.byHand', { name: asWritten(duty.recorded_by) }) : '' }}
-        <router-link v-if="opens(duty.came_from?.link)" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
-        <template v-else-if="duty.came_from">{{ isolateFigures(said(duty.came_from, locale)) }}</template>
-        <bdi v-else-if="duty.manual_provenance">{{ duty.manual_provenance }}</bdi>
+      <p v-if="addedBy" class="answer__quiet">{{ isolateFigures(addedBy) }}</p>
+      <p v-if="reason" class="answer__quiet"><bdi>{{ reason }}</bdi></p>
+      <p v-if="duty.came_from" class="answer__quiet">
+        <router-link v-if="opens(duty.came_from.link)" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
+        <template v-else>{{ isolateFigures(said(duty.came_from, locale)) }}</template>
       </p>
     </div>
     <ul class="rules">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Support\RecoveryView;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  * client's existing handling for 401 — clear the token, return to sign-in — is exactly the
  * right behaviour. The distinct `error` code lets a client say why rather than implying the
  * password was wrong.
+ *
+ * An account that is being recovered is the same case: opening the recovery ended every session, and
+ * none answers until it is over.
  */
 final class EnsureAccountActive
 {
@@ -38,6 +42,12 @@ final class EnsureAccountActive
                 'message' => 'This account has been deactivated.',
                 'message_ar' => 'أُوقف هذا الحساب.',
             ], 401);
+        }
+
+        if ($user !== null && $user->recovering_since !== null) {
+            $user->currentAccessToken()?->delete();
+
+            return RecoveryView::accountIsShut(401);
         }
 
         return $next($request);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Intelligence\ValueType;
+use App\Models\User;
 use JsonSerializable;
 
 /**
@@ -129,10 +130,9 @@ final class ReportColumn implements JsonSerializable
         return $this->sortable ? ($this->sortKey ?? $this->id) : null;
     }
 
-    /** @param  list<string>  $permissions */
-    public function visibleTo(array $permissions, bool $isOwner): bool
+    public function visibleTo(User $user): bool
     {
-        return $this->permission === null || $isOwner || in_array($this->permission, $permissions, true);
+        return $this->permission === null || $user->mayReadFiguresOf($this->permission);
     }
 
     /** @return array<string, mixed> */

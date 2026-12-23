@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
-use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -55,18 +55,30 @@ final class MissingFacts
 
     public const ANSWER = 'answer_it';
 
+    public const ADD_AGAIN = 'add_it_with_its_date';
+
+    public const COMPLETE_IN_ODOO = 'complete_it_in_odoo';
+
+    public const CHECK_THE_BANK = 'check_the_bank';
+
+    public const NAME_THE_PARTY = 'name_the_party';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK, self::NAME_THE_PARTY,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
     private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
-    private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER];
+    private const ELSEWHERE = [
+        self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
+        self::ADD_AGAIN, self::COMPLETE_IN_ODOO, self::CHECK_THE_BANK,
+    ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
     public const GAPS = [
@@ -100,6 +112,21 @@ final class MissingFacts
         'no_document_of_this_side_carries_a_tax' => self::CHECK_TAXES,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
         'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
+        // Who owns the entity, and from where.
+        'this_entity_records_no_country' => self::RECORD,
+        'nobody_has_recorded_who_owns_it' => self::RECORD,
+        'a_holder_has_no_country_on_record' => self::COMPLETE,
+        'the_recorded_holdings_do_not_come_to_a_hundred' => self::COMPLETE,
+        'the_holdings_are_in_several_classes' => self::CORRECT_RULE,
+        // Whom it dealt with. Some of these stand beside a figure that may be more than what is certain.
+        'the_reader_may_not_see_this_part_of_the_books' => self::ASK_FOR_ACCESS,
+        'the_rule_does_not_say_which_country' => self::CORRECT_RULE,
+        'some_customers_have_no_country_on_record' => self::COMPLETE_IN_ODOO,
+        'only_payments_recorded_in_odoo_are_counted' => self::CHECK_THE_BANK,
+        'odoo_does_not_say_which_payments_are_transfers' => self::CHECK_THE_BANK,
+        'the_statement_lines_do_not_say_where_a_transfer_came_from' => self::CHECK_THE_BANK,
+        'no_other_entity_is_named_among_the_related_parties' => self::NAME_THE_PARTY,
+        'only_entities_named_among_the_related_parties_are_counted' => self::NAME_THE_PARTY,
     ];
 
     /** Why an obligation that applies has no date, and whose move that is. */
@@ -116,7 +143,11 @@ final class MissingFacts
         'the_entity_has_no_recorded_fiscal_period' => self::RECORD,
         'no_registration_in_this_jurisdiction_states_a_date' => self::RECORD,
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
+        self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
     ];
+
+    /** No rule describes the duty, and whoever added it named no day. */
+    public const NOBODY_GAVE_ONE = 'nobody_gave_its_date';
 
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';
@@ -206,7 +237,7 @@ final class MissingFacts
 
             foreach ($missing as $piece) {
                 // One missing headcount can hold up nine filings. It is one thing to go and find.
-                $key = $piece['stops'].'|'.($piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '').'|'.$piece['why']['code'];
+                $key = implode('|', [$piece['stops'], $piece['fact_key'] ?? $piece['derived_key'] ?? $piece['input'] ?? '', $piece['country'] ?? '', $piece['why']['code']]);
                 $items[$key] ??= [...$piece, 'obligations' => []];
                 $items[$key]['obligations'][] = [
                     'id' => (int) $row->id,
@@ -249,6 +280,8 @@ final class MissingFacts
             'input' => $input,
             'fact_key' => $source === RuleInputs::FROM_FACT ? ($declared['fact_key'] ?? null) : null,
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
+            // Sales to one country and sales to another are two figures, and two things to find.
+            'country' => $source === RuleInputs::FROM_DERIVED ? ($declared['country'] ?? null) : null,
             'called' => self::called($declared)
                 // What a person is asked has no page of its own whose words could be used instead.
                 ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),
@@ -258,6 +291,7 @@ final class MissingFacts
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
                     in_array($remedy, self::ELSEWHERE, true) => null,
                     $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
+                    $remedy === self::NAME_THE_PARTY => '/legal/cross-border/related-parties',
                     default => '/legal/rules',
                 },
             ],
@@ -275,11 +309,11 @@ final class MissingFacts
             return null;
         }
 
-        $figure = DerivedFigure::catalogue()[$declared['derived_key'] ?? ''] ?? [];
-        $label = $declared['label'] ?? $figure['label'] ?? null;
+        $figure = FigureName::read($declared);
+        $label = $declared['label'] ?? $figure['en'] ?? null;
 
         return is_string($label) && $label !== ''
-            ? ['en' => $label, 'ar' => $declared['label_ar'] ?? (isset($declared['label']) ? null : $figure['label_ar'] ?? null)]
+            ? ['en' => $label, 'ar' => $declared['label_ar'] ?? (isset($declared['label']) ? null : $figure['ar'] ?? null)]
             : null;
     }
 

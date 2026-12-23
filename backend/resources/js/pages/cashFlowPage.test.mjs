@@ -144,7 +144,7 @@ test('the tax a statement counts is listed by period, with what a return says ap
     const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
     try {
         const text = page.text();
-        assert.match(text, /Counted from returns handed in\n?75\.000\s*KWD\n?Counted from what the approved rules work out\n?120\.000\s*KWD/);
+        assert.match(text, /Counted from returns and assessments on record\n?75\.000\s*KWD\n?Counted from what the approved rules work out\n?120\.000\s*KWD/);
         assert.match(text, /Value added tax, Kuwait\n?Jul 1 – Sep 30, 2026\n?Dec 30, 2026\n?75\.000\s*KWD\n?75\.000\s*KWD/);
         assert.match(text, /Jan 1 – Mar 31, 2026\n?Apr 30, 2026, before this statement begins\n?[^\d]*Not counted/);
         assert.match(text, /Withholding tax, Kuwait\n?Oct 1 – Dec 31, 2026\n?Already an entry in the books, and counted from there\.\n?Jan 15, 2027\n?30\.000\s*KWD\n?Not counted/);

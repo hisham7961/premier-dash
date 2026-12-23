@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
@@ -45,11 +44,12 @@ use Illuminate\Http\Request;
  * module that reads approved rules; this asks it, records what the answer rested on, and nothing
  * else.
  *
- * ## Three permissions, and a withheld figure rather than a closed door
+ * ## A withheld figure rather than a closed door
  *
  * What a jurisdiction requires is public and costs `legal.view`. What this business sold is a
- * finance figure. What a plan would cost, withhold or expose it to is the modelled exposure. A reader
- * without one of the last two gets the rest of the answer with that figure withheld by name.
+ * finance figure. What a plan would cost or expose it to is the modelled exposure, and what it would
+ * come to in tax takes the permission to see amounts of tax as well. A reader without one of them
+ * gets the rest of the answer with that figure withheld by name.
  *
  * ## What running one writes
  *

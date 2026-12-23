@@ -2236,7 +2236,7 @@
         "/api/v1/admin/odoo/{connection}/capabilities": {
             "get": {
                 "operationId": "adminOdooCapabilities",
-                "summary": "What this Odoo server was found to expose, model by model.",
+                "summary": "What this Odoo server was found to expose, model by model. `needed` is false where the account is as healthy without the model, and `left_out` is true where it would be copied if Odoo offered it. `meta.incomplete` counts only what is needed.",
                 "tags": [
                     "Odoo connection"
                 ],
@@ -3210,6 +3210,523 @@
                 ],
                 "description": "Requires: admin.view, admin.run_sync. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, sync",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries": {
+            "get": {
+                "operationId": "adminRecoveriesIndex",
+                "summary": "Recoveries of accounts whose holder lost the authenticator and the recovery codes, the open ones first, with the waiting times and what the forms offer.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminRecoveriesStore",
+                "summary": "Open a recovery. It takes how the person was checked, over what, what was checked and a reason. From then on nobody is signed in to the account and nobody can sign in to it. Where nobody else has to agree the link is in this answer and nowhere else.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api, recovery-open",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/people": {
+            "get": {
+                "operationId": "adminRecoveriesPeople",
+                "summary": "Whom a recovery could be opened for, by name or by what they sign in with, with what stands against it and why a second person would have to agree.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/recoveries/terms": {
+            "put": {
+                "operationId": "adminRecoveriesTerms",
+                "summary": "How many minutes pass before a link works. The owner sets it, and never below what is built in.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}": {
+            "get": {
+                "operationId": "adminRecoveriesShow",
+                "summary": "One recovery: how the person was checked, why, how far it has come and every step of it. No link and no secret is in it.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/approval": {
+            "post": {
+                "operationId": "adminRecoveriesApprove",
+                "summary": "Agree as the second person to exactly what was shown, which `seen_digest` says. Never whoever opened it and never whose account it is.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/link": {
+            "post": {
+                "operationId": "adminRecoveriesLink",
+                "summary": "Make a link, after somebody else agreed or in place of one that ran out. Only for whoever opened the recovery. The link is in this answer and nowhere else, and the one before it stops working.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password and a code from the authenticator must both have been confirmed within the last five minutes, for this request alone. Otherwise the answer is 403 `reauth_required` with `strong` true; confirm at POST /auth/reauthenticate with `strong` and send the request again. An account without a second factor gets 403 `two_factor_required`.",
+                "x-requires-two-factor": true,
+                "x-requires-strong-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/refusal": {
+            "post": {
+                "operationId": "adminRecoveriesRefuse",
+                "summary": "Say no as the second person, which ends the recovery.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/recoveries/{recovery}/withdrawal": {
+            "post": {
+                "operationId": "adminRecoveriesWithdraw",
+                "summary": "End a recovery. The password and the second factor stay as they were.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "recovery",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.recover_accounts"
+                ],
+                "description": "Requires: admin.view, admin.recover_accounts. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4332,6 +4849,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -4469,6 +4989,200 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/users/{user}/company-permissions": {
+            "get": {
+                "operationId": "adminUsersCompanyPermissionsIndex",
+                "summary": "What one person may do for named companies only, beside what their role gives for every company they reach: every grant with who gave it, what for, from when and until when, what became of it, and the permission it needs beside it where it opens nothing alone. `meta.can_give` is what this reader may give them, and for which of their companies.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminUsersCompanyPermissionsStore",
+                "summary": "Give one permission for each of the named companies, or for none of them. It counts for those companies and no other, from the first day until the last, and only while the person has the company at all. Nobody gives a permission to themselves, one they do not hold for that company, or one that outlasts their own; one that decides is given by an owner alone. A grant that stands for the same company is replaced and kept. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users/{user}/company-permissions/{grant}/revocation": {
+            "post": {
+                "operationId": "adminUsersCompanyPermissionsRevoke",
+                "summary": "End one grant now, with the reason. It stops counting at once: the next thing that asks finds it gone. Kept on record. Needs a recent re-authentication.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "grant",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/users/{user}/password": {
             "put": {
                 "operationId": "adminUsersPasswordSet",
@@ -4508,6 +5222,9 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -6267,7 +6984,7 @@
         "/api/v1/analytics/cash-flow": {
             "get": {
                 "operationId": "analyticsCashFlow",
-                "summary": "Money in, money out, and what is left, day by day, week by week or month by month, over the next thirty, sixty or ninety days and up to a year. Opening cash is the posted bank and cash balance recorded in Odoo, which is not a bank statement balance, and everything after it is a projection from documents that already exist: open customer invoices on the dates each instalment falls due, supplier bills on theirs, and the unbilled part of every confirmed purchase order. No sale is forecast and no revenue is projected. That is the whole design, not an omission: a cash forecast built on projected revenue double counts the moment a forecast month overlaps an invoice already raised, and the duplicate is invisible because the invoice and the same sale both look perfectly reasonable on their own dates. The amount on each open line is its residual as at today rather than its raw balance, so a paid invoice is in no bucket and a part-paid one is in the forecast for exactly what is still owed; only the unbilled fraction of a purchase order is counted, line by line, so an order and the bill it became are never both in the figures. Two bases answer the same question two ways and are never added: confirmed puts every amount on the date its own document gives, expected moves each company's receivables by how late that company's customers have actually paid, measured from its own settled invoices. The three scenarios are the quartiles of that measured distribution rather than a number somebody moved up or down a tenth, and where a company has fewer than three settled invoices to measure, nothing is shifted and the statement says which companies those are. Outflows never move in any scenario, because this platform measures when customers pay and not when the business pays its own bills, which is also the prudent direction. Money already overdue lands in the first bucket, because the business is still owed it, and is reported separately so the first bucket is not read as this period's billing. Comes back with opening cash, inflows, outflows and closing cash per bucket, the minimum expected cash and the bucket it falls in, every bucket that closes below nothing, the records behind each component, and the weakest claim the figures rest on, carried on every bucket rather than in a legend. Needs finance.view; the opening balance, the inflows, the bills and the purchase commitments each need their own grant on top, and a part this reader may not see is refused by name with the balance chain stopped there rather than carried on as though the missing part were nought. Costs that have repeated often enough and regularly enough to be expected again are inferred from the ledger's own history, because nothing in Odoo records that a cost recurs, and they are kept in a balance chain of their own: closing cash counts only what is on a document, and closing_cash_with_assumptions adds the rent beside it rather than into it, bucket by bucket. Four occurrences at a steady interval are needed before anything is called recurring, every interval has to fall in one band rather than average out to one, a series that has gone quiet for longer than half a period is treated as finished, and the figure used is the typical charge with the latest published beside it. A projection steps forward from the most recent record, so it can never land on a date a bill already covers. A cost whose next date has passed with no record is reported and put in no bucket, because an overdue invoice is a recorded debt and a missing occurrence is not a record of anything. A planning assumption somebody entered by hand and approved locally rides in that same second chain, published as its own figure beside the inferred one: an inference rests on a history and a plan rests on a person's word, and a reader weighing a closing balance needs to see which is which. Only approved plans are counted, the proposals waiting on a decision are counted out loud so nobody wonders where their entry went, and a plan whose day has passed with no document is reported in no bucket for the same reason a missing recurring occurrence is. Amounts planned in another currency are converted at the as-of date's rate, because no rate exists for a day that has not happened, and the response says so.",
+                "summary": "Money in, money out, and what is left, day by day, week by week or month by month, over the next thirty, sixty or ninety days and up to a year. Opening cash is the posted bank and cash balance recorded in Odoo, which is not a bank statement balance, and everything after it is a projection from documents that already exist: open customer invoices on the dates each instalment falls due, supplier bills on theirs, and the unbilled part of every confirmed purchase order. No sale is forecast and no revenue is projected. That is the whole design, not an omission: a cash forecast built on projected revenue double counts the moment a forecast month overlaps an invoice already raised, and the duplicate is invisible because the invoice and the same sale both look perfectly reasonable on their own dates. The amount on each open line is its residual as at today rather than its raw balance, so a paid invoice is in no bucket and a part-paid one is in the forecast for exactly what is still owed; only the unbilled fraction of a purchase order is counted, line by line, so an order and the bill it became are never both in the figures. Two bases answer the same question two ways and are never added: confirmed puts every amount on the date its own document gives, expected moves each company's receivables by how late that company's customers have actually paid, measured from its own settled invoices. The three scenarios are the quartiles of that measured distribution rather than a number somebody moved up or down a tenth, and where a company has fewer than three settled invoices to measure, nothing is shifted and the statement says which companies those are. Outflows never move in any scenario, because this platform measures when customers pay and not when the business pays its own bills, which is also the prudent direction. Money already overdue lands in the first bucket, because the business is still owed it, and is reported separately so the first bucket is not read as this period's billing. Comes back with opening cash, inflows, outflows and closing cash per bucket, the minimum expected cash and the bucket it falls in, every bucket that closes below nothing, the records behind each component, and the weakest claim the figures rest on, carried on every bucket rather than in a legend. Needs finance.view; the opening balance, the inflows, the bills and the purchase commitments each need their own grant on top, and a part this reader may not see is refused by name with the balance chain stopped there rather than carried on as though the missing part were nought. Costs that have repeated often enough and regularly enough to be expected again are inferred from the ledger's own history, because nothing in Odoo records that a cost recurs, and they are kept in a balance chain of their own: closing cash counts only what is on a document, and closing_cash_with_assumptions adds the rent beside it rather than into it, bucket by bucket. Four occurrences at a steady interval are needed before anything is called recurring, every interval has to fall in one band rather than average out to one, a series that has gone quiet for longer than half a period is treated as finished, and the figure used is the typical charge with the latest published beside it. A projection steps forward from the most recent record, so it can never land on a date a bill already covers. A cost whose next date has passed with no record is reported and put in no bucket, because an overdue invoice is a recorded debt and a missing occurrence is not a record of anything. A planning assumption somebody entered by hand and approved locally rides in that same second chain, published as its own figure beside the inferred one: an inference rests on a history and a plan rests on a person's word, and a reader weighing a closing balance needs to see which is which. Only approved plans are counted, the proposals waiting on a decision are counted out loud so nobody wonders where their entry went, and a plan whose day has passed with no document is reported in no bucket for the same reason a missing recurring occurrence is. Amounts planned in another currency are converted at the as-of date's rate, because no rate exists for a day that has not happened, and the response says so. `inputs.taxes` lists the tax this statement knows of, each with its `kind`: a recorded liability, from a return or an assessment, is in the confirmed chain however old it is and at the front where it is overdue, and an estimate is with the assumptions. Each tax of one period is counted once, in the books, in the return, in a longer period that holds it or in a plan that names it, and `why` says which and why. Turning a tax register off removes no recorded liability from the statement.",
                 "tags": [
                     "Analytics"
                 ],
@@ -6313,7 +7030,7 @@
             },
             "post": {
                 "operationId": "analyticsCashFlow",
-                "summary": "Money in, money out, and what is left, day by day, week by week or month by month, over the next thirty, sixty or ninety days and up to a year. Opening cash is the posted bank and cash balance recorded in Odoo, which is not a bank statement balance, and everything after it is a projection from documents that already exist: open customer invoices on the dates each instalment falls due, supplier bills on theirs, and the unbilled part of every confirmed purchase order. No sale is forecast and no revenue is projected. That is the whole design, not an omission: a cash forecast built on projected revenue double counts the moment a forecast month overlaps an invoice already raised, and the duplicate is invisible because the invoice and the same sale both look perfectly reasonable on their own dates. The amount on each open line is its residual as at today rather than its raw balance, so a paid invoice is in no bucket and a part-paid one is in the forecast for exactly what is still owed; only the unbilled fraction of a purchase order is counted, line by line, so an order and the bill it became are never both in the figures. Two bases answer the same question two ways and are never added: confirmed puts every amount on the date its own document gives, expected moves each company's receivables by how late that company's customers have actually paid, measured from its own settled invoices. The three scenarios are the quartiles of that measured distribution rather than a number somebody moved up or down a tenth, and where a company has fewer than three settled invoices to measure, nothing is shifted and the statement says which companies those are. Outflows never move in any scenario, because this platform measures when customers pay and not when the business pays its own bills, which is also the prudent direction. Money already overdue lands in the first bucket, because the business is still owed it, and is reported separately so the first bucket is not read as this period's billing. Comes back with opening cash, inflows, outflows and closing cash per bucket, the minimum expected cash and the bucket it falls in, every bucket that closes below nothing, the records behind each component, and the weakest claim the figures rest on, carried on every bucket rather than in a legend. Needs finance.view; the opening balance, the inflows, the bills and the purchase commitments each need their own grant on top, and a part this reader may not see is refused by name with the balance chain stopped there rather than carried on as though the missing part were nought. Costs that have repeated often enough and regularly enough to be expected again are inferred from the ledger's own history, because nothing in Odoo records that a cost recurs, and they are kept in a balance chain of their own: closing cash counts only what is on a document, and closing_cash_with_assumptions adds the rent beside it rather than into it, bucket by bucket. Four occurrences at a steady interval are needed before anything is called recurring, every interval has to fall in one band rather than average out to one, a series that has gone quiet for longer than half a period is treated as finished, and the figure used is the typical charge with the latest published beside it. A projection steps forward from the most recent record, so it can never land on a date a bill already covers. A cost whose next date has passed with no record is reported and put in no bucket, because an overdue invoice is a recorded debt and a missing occurrence is not a record of anything. A planning assumption somebody entered by hand and approved locally rides in that same second chain, published as its own figure beside the inferred one: an inference rests on a history and a plan rests on a person's word, and a reader weighing a closing balance needs to see which is which. Only approved plans are counted, the proposals waiting on a decision are counted out loud so nobody wonders where their entry went, and a plan whose day has passed with no document is reported in no bucket for the same reason a missing recurring occurrence is. Amounts planned in another currency are converted at the as-of date's rate, because no rate exists for a day that has not happened, and the response says so.",
+                "summary": "Money in, money out, and what is left, day by day, week by week or month by month, over the next thirty, sixty or ninety days and up to a year. Opening cash is the posted bank and cash balance recorded in Odoo, which is not a bank statement balance, and everything after it is a projection from documents that already exist: open customer invoices on the dates each instalment falls due, supplier bills on theirs, and the unbilled part of every confirmed purchase order. No sale is forecast and no revenue is projected. That is the whole design, not an omission: a cash forecast built on projected revenue double counts the moment a forecast month overlaps an invoice already raised, and the duplicate is invisible because the invoice and the same sale both look perfectly reasonable on their own dates. The amount on each open line is its residual as at today rather than its raw balance, so a paid invoice is in no bucket and a part-paid one is in the forecast for exactly what is still owed; only the unbilled fraction of a purchase order is counted, line by line, so an order and the bill it became are never both in the figures. Two bases answer the same question two ways and are never added: confirmed puts every amount on the date its own document gives, expected moves each company's receivables by how late that company's customers have actually paid, measured from its own settled invoices. The three scenarios are the quartiles of that measured distribution rather than a number somebody moved up or down a tenth, and where a company has fewer than three settled invoices to measure, nothing is shifted and the statement says which companies those are. Outflows never move in any scenario, because this platform measures when customers pay and not when the business pays its own bills, which is also the prudent direction. Money already overdue lands in the first bucket, because the business is still owed it, and is reported separately so the first bucket is not read as this period's billing. Comes back with opening cash, inflows, outflows and closing cash per bucket, the minimum expected cash and the bucket it falls in, every bucket that closes below nothing, the records behind each component, and the weakest claim the figures rest on, carried on every bucket rather than in a legend. Needs finance.view; the opening balance, the inflows, the bills and the purchase commitments each need their own grant on top, and a part this reader may not see is refused by name with the balance chain stopped there rather than carried on as though the missing part were nought. Costs that have repeated often enough and regularly enough to be expected again are inferred from the ledger's own history, because nothing in Odoo records that a cost recurs, and they are kept in a balance chain of their own: closing cash counts only what is on a document, and closing_cash_with_assumptions adds the rent beside it rather than into it, bucket by bucket. Four occurrences at a steady interval are needed before anything is called recurring, every interval has to fall in one band rather than average out to one, a series that has gone quiet for longer than half a period is treated as finished, and the figure used is the typical charge with the latest published beside it. A projection steps forward from the most recent record, so it can never land on a date a bill already covers. A cost whose next date has passed with no record is reported and put in no bucket, because an overdue invoice is a recorded debt and a missing occurrence is not a record of anything. A planning assumption somebody entered by hand and approved locally rides in that same second chain, published as its own figure beside the inferred one: an inference rests on a history and a plan rests on a person's word, and a reader weighing a closing balance needs to see which is which. Only approved plans are counted, the proposals waiting on a decision are counted out loud so nobody wonders where their entry went, and a plan whose day has passed with no document is reported in no bucket for the same reason a missing recurring occurrence is. Amounts planned in another currency are converted at the as-of date's rate, because no rate exists for a day that has not happened, and the response says so. `inputs.taxes` lists the tax this statement knows of, each with its `kind`: a recorded liability, from a return or an assessment, is in the confirmed chain however old it is and at the front where it is overdue, and an estimate is with the assumptions. Each tax of one period is counted once, in the books, in the return, in a longer period that holds it or in a plan that names it, and `why` says which and why. Turning a tax register off removes no recorded liability from the statement.",
                 "tags": [
                     "Analytics"
                 ],
@@ -6519,7 +7236,7 @@
         "/api/v1/analytics/coverage": {
             "get": {
                 "operationId": "analyticsCoverage",
-                "summary": "How far back the mirrored data actually reaches, per record set, with the count of records, the last successful synchronisation of each model, and whether its backfill is complete. This is what lets a long-range answer say where its history really begins instead of drawing a trend that starts at the edge of the import.",
+                "summary": "How far back the mirrored data actually reaches, per record set, with the count of records, the last successful synchronisation of each model, and whether its backfill is complete. Where the companies lie in several Odoo accounts, each account is asked by itself and the one read longest ago answers; a model one of them never read has no time at all. This is what lets a long-range answer say where its history really begins instead of drawing a trend that starts at the edge of the import.",
                 "tags": [
                     "Analytics"
                 ],
@@ -8694,7 +9411,7 @@
         "/api/v1/auth/reauthenticate": {
             "post": {
                 "operationId": "authReauthenticate",
-                "summary": "Confirm the password, and the second factor where one is enrolled, to reopen the administrative window on this token. Issues nothing and revokes nothing.",
+                "summary": "Confirm the password, and the second factor where one is enrolled, to reopen the administrative window on this token. Issues nothing and revokes nothing. With `strong`, a code from the authenticator is needed whatever the account is asked elsewhere, a recovery code is not taken for it, and one act that asks for it may follow within five minutes.",
                 "tags": [
                     "Authentication"
                 ],
@@ -8721,6 +9438,206 @@
                     }
                 },
                 "x-rate-limit": "api, login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/begin": {
+            "post": {
+                "operationId": "authRecoveryBegin",
+                "summary": "Use a recovery link, with the password. It works once, and starts a session that reaches the setting up of a new second factor and nothing else. The answer holds the word of that session and what the authenticator scans.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/contest": {
+            "post": {
+                "operationId": "authRecoveryContest",
+                "summary": "Stop the recovery of your own account. Takes what signing in takes: the name you sign in with in `email`, the password, and a code from the authenticator or a recovery code. Everything that does not match gets one answer, whether or not the account exists.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "login",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/enrolment": {
+            "post": {
+                "operationId": "authRecoveryEnrolment",
+                "summary": "What the authenticator scans, once more, for a page that was opened again half way. Takes the word of the session in `session`.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/finish": {
+            "post": {
+                "operationId": "authRecoveryFinish",
+                "summary": "Prove the new authenticator with a code from it. It takes the place of the old one, the old recovery codes stop working, and the new ones are in this answer and nowhere else. Signs nobody in.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/recovery/look": {
+            "post": {
+                "operationId": "authRecoveryLook",
+                "summary": "Whose account a recovery link is for, whether it works yet, and whether they enter the password they have or choose a new one. The link is read from `token` in the body. Answers without a session. A link that ran out, was used, was taken back or never existed gets one answer.",
+                "tags": [
+                    "Authentication"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "recovery-use",
+                "security": [],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -16530,6 +17447,111 @@
                 "x-rate-limit": "api, analytics"
             }
         },
+        "/api/v1/legal/discovery": {
+            "get": {
+                "operationId": "legalDiscoveryIndex",
+                "summary": "Which duties the approved rules put on the companies in view, by place and by company. A duty is counted once, under the answer its rules gave: it applies, it does not, an exemption lets it go, or nobody can say yet. What a nought would hide is said beside it: how many subjects an approved rule speaks for in each place, and when each company was last gone through, with nothing where nobody has.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/discovery/{legalEntity}": {
+            "get": {
+                "operationId": "legalDiscoveryShow",
+                "summary": "One company's duties, those that apply first and those nobody can decide next. Each has its period and date, every rule that was asked with what it was told in words, its version and the texts that version rests on, what is still missing and where to record it, and how the duty came to be on record. A place and an activity narrow what is counted; `answer` and `topic` narrow only the list. `unspoken` names, place by place, the subjects no approved rule speaks about, and `not_worked_out` the rules the last pass stopped at.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "legalEntity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/document-vocabulary": {
             "get": {
                 "operationId": "legalDocumentVocabulary",
@@ -17981,9 +19003,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -18169,9 +19191,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -18305,9 +19327,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -26432,6 +27454,122 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/dealings": {
+            "get": {
+                "operationId": "legalEntitiesDealingsIndex",
+                "summary": "Whom a legal entity dealt with over a period, one line a country and one for each of the owner's other entities: customer invoices less credit notes before tax, payments received and payments made. The country is the contact's own in Odoo, and a party without one is a line whose `country` is null. `parts` says of each part whether the reader may see it, what it is read from, why it says nothing, what of it was abroad, and with `at_least` that there may be more than the amount. Transfers between a company's own accounts are left out, and `unsorted` counts the payments Odoo does not class either way. Books in more than one Odoo account are never added: `company` asks for one company's. Another of the owner's entities is listed only to somebody who can open it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/dealings/records": {
+            "get": {
+                "operationId": "legalEntitiesDealingsRecords",
+                "summary": "The documents or payments behind one of those lines, newest first. `of` is `sales`, `payments` or `own_entities`; `side` is `received`, `paid`, `sold` or `bought`; `country` is two letters, or `none` for a party with no country; `other` is the other legal entity. Refused with 403 where the reader may not see that part of the books.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/documents": {
             "get": {
                 "operationId": "legalEntitiesDocumentsIndex",
@@ -30045,6 +31183,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/form-of-company": {
+            "get": {
+                "operationId": "legalEntitiesFormOfCompany",
+                "summary": "The form a company is on record as having, on a day, beside what the approved rules of its place ask of that form. `asks` holds the rules that describe it, by its code or by either name, and is empty where none does, which is not a finding that nothing is asked. `offered` is every form the rules name there.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/governance-acts": {
             "get": {
                 "operationId": "legalEntitiesGovernanceActsIndex",
@@ -32338,6 +33534,311 @@
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/obligations": {
+            "post": {
+                "operationId": "legalEntitiesObligationsStore",
+                "summary": "Add a duty that no rule has found, with the `basis` for it. Send `legal_rule_id` and `period` for one a rule describes: it is the same record the rule would make, and its date is the rule's own. Send `jurisdiction_id`, `topic` and `title` for one no rule describes, with `due_on` only beside the `legal_document_id` that states it. One that is on record already is not added again: the answer is 422 with `already_recorded` and where it is, in `on_record`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/obligations/choices": {
+            "get": {
+                "operationId": "legalEntitiesObligationsChoices",
+                "summary": "What there is to choose from when somebody adds a duty to a company: for each place it is in, the duties the approved rules describe with their latest periods, and for each period the duty that is `on_record` in it, if one is. `from_events` counts the duties that begin with something that happens, which follow from the record of that and are not added here. `unsettled` names the rules two versions of which claim the same dates.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/obligations/from-file": {
+            "get": {
+                "operationId": "legalEntitiesObligationsFromFileShow",
+                "summary": "What a file of duties the company keeps a list of has to say: its columns, the subjects a duty can be under, and what the approved rules of each place it is in call the duties they describe. A row by one of those names is that duty, in the period the row gives.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesObligationsFromFileStore",
+                "summary": "Take in the `file` of duties that was looked at, whole, with its `file_sha256`. Each new one is on record as brought in from a file, with the basis its row gives. Where a row has a date, the document it names states it, or this file where it names none. One that is on record already is left as it is, whoever or whatever put it there.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/obligations/from-file/look": {
+            "post": {
+                "operationId": "legalEntitiesObligationsFromFileLook",
+                "summary": "Look at a csv or xlsx `file` of duties before anything is written, in the same way as a file of facts. `by_rule` says whether a row was read as a duty a rule describes. Its date is then the rule's own, and a row that says another is refused. A row that gives a period no rule goes by is refused, and not taken in as something else.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/legal/entities/{entity}/officer": {
@@ -36756,9 +38257,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -36806,9 +38308,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -36875,9 +38377,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -36927,9 +38430,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -36996,9 +38499,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -37046,9 +38550,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37115,10 +38619,73 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-liability-events": {
+            "post": {
+                "operationId": "legalEntitiesTaxLiabilityEventsStore",
+                "summary": "Put on record what changed a tax liability without being a payment: `assessed`, `penalty`, `reversed`, `cancelled` or `resolved`, with the books, the place, the tax, the period, the amount and currency, the day it happened, the reason, and the paper or the letter that shows it. A penalty adds and counts at once. Everything else waits in the approvals for somebody other than whoever wrote it down, and changes no figure until then. Nothing else takes a liability away, and no more is taken off than is owed. Accepted while the register is turned off, because what is owed there can still end. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/legal/entities/{entity}/tax-loss-schedule": {
@@ -37174,9 +38741,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -37226,9 +38794,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37295,9 +38863,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -37345,9 +38914,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37472,9 +39041,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             },
             "post": {
@@ -37522,9 +39092,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37642,9 +39212,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37658,10 +39228,10 @@
                 }
             }
         },
-        "/api/v1/legal/entities/{entity}/tax-registrations": {
+        "/api/v1/legal/entities/{entity}/tax-registers": {
             "get": {
-                "operationId": "legalEntitiesTaxRegistrations",
-                "summary": "Where a legal entity is registered for which tax, as of a day. `registrations` names the tax, the place, the authority, the number and its dates, where it stands that day (`in_force`, `not_yet`, `ended`, `not_active`), and whether the number is one Odoo holds for that country. `companies` is what the owner recorded about each company's own registration. `domains` lists every matter of the tax centre with what it waits for (`rule`, `source`, `person`) and its state: `not_covered` says nobody approved a rule on it, never that nothing is required. `us_classification` is a recorded fact and null where nobody recorded one. `forms` comes from approved filing rules asked of this entity, each `yes`, `no` or `unknown` with what is missing. `determinations` are the answers on residence, nexus, treaty claims and establishments, none of them settled by a rule. `findings` compares registrations with the tax Odoo posted over a year and is null without `finance.view_tax`.",
+                "operationId": "legalEntitiesTaxRegisters",
+                "summary": "Whether the registers that keep tax records are turned on for this entity: the tax ledger, the registrations and the filings. Each says since when it is off, who decided it, why, whether estimates stopped with it, and every time it was turned off or on. What is recorded on a register that is off is read as before, and is owed as before. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -37716,10 +39286,10 @@
                 "x-rate-limit": "api"
             }
         },
-        "/api/v1/legal/entities/{entity}/tax-settlements": {
+        "/api/v1/legal/entities/{entity}/tax-registrations": {
             "get": {
-                "operationId": "legalEntitiesTaxSettlementsIndex",
-                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to). A row of `balances` is one tax of one place for one period: `due`, which is what the return that was handed in states (`basis` filed) or what the approved rules work out to (worked_out), what was `paid`, what the authority has `given_back`, what is still `awaited` from it, and `outstanding`, worked out from the others on each read. `payments` and `claims` are the register behind them. With no payment on record the balance is an estimate and says so. legal.view_financial_exposure, and `due` also needs the grants of the return it is on.",
+                "operationId": "legalEntitiesTaxRegistrations",
+                "summary": "Where a legal entity is registered for which tax, as of a day. `registrations` names the tax, the place, the authority, the number and its dates, where it stands that day (`in_force`, `not_yet`, `ended`, `not_active`), and whether the number is one Odoo holds for that country. Each has a `kind`, an active or an inactive registration. `companies` is what the owner recorded about each company's own registration, and its `before` what was recorded earlier and since replaced. `domains` lists every matter of the tax centre with what it waits for (`rule`, `source`, `person`) and its state: `not_covered` says nobody approved a rule on it, never that nothing is required. `us_classification` is a recorded fact and null where nobody recorded one. `forms` comes from approved filing rules asked of this entity, each `yes`, `no` or `unknown` with what is missing. `determinations` are the answers on residence, nexus, treaty claims and establishments, none of them settled by a rule. `findings` compares registrations with the tax Odoo posted over a year and is null without `finance.view_tax`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -37769,9 +39339,69 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.view_financial_exposure"
+                    "tax.view_registrations"
                 ],
-                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.view_registrations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-settlements": {
+            "get": {
+                "operationId": "legalEntitiesTaxSettlementsIndex",
+                "summary": "What is owed on each tax for each period of one set of books (company_id, from, to), or was owed on an earlier day with `as_of`. A row of `balances` is one tax of one place for one period, and `kind` says whether it is a recorded liability, an estimated obligation or a settled liability; `kinds` puts each into words. `due` is what the authority assessed (`basis` assessed), what the return that was handed in states (filed) or what the approved rules work out to (worked_out); `charged` adds penalties, `paid` and `given_back` are what moved, `removed` is what a reversal, a cancellation or another settlement took off, `awaited` is what is still to come back, and `outstanding` follows from the others on each read. `counted_how` says where one tax is held by a longer or a shorter period and is therefore not counted again. `payments`, `claims` and `events` are the registers behind them. `register` says whether the tax ledger is turned on for this entity, since when it is not and why: turning it off changes none of these figures except the estimates it was asked to stop. With `as_of`, what happened later is left out, `known_later` marks what happened before that day and was written down after it, and a day to come answers 422. legal.view_financial_exposure and tax.view_exposure, and `due` also needs the grants of the return it is on.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -37821,9 +39451,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -37891,9 +39521,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -37962,9 +39592,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -38197,9 +39827,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -38490,9 +40120,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -38624,9 +40254,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -38694,9 +40324,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -38765,9 +40395,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40211,9 +41841,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40331,9 +41961,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.approve_returns"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40393,9 +42023,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40455,9 +42085,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40573,9 +42203,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40635,9 +42265,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40697,9 +42327,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40759,9 +42389,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -40827,9 +42457,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.approve_returns"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -40897,9 +42527,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -40960,9 +42590,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.approve_returns"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -41022,9 +42652,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -41090,9 +42720,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-requires-recent-authentication": true,
                 "x-guardrail": "approval.grant",
                 "x-rate-limit": "api",
@@ -41212,9 +42842,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_returns"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -41274,9 +42904,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.approve_returns"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.approve_returns. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -43198,7 +44828,7 @@
         "/api/v1/legal/jurisdictions/{jurisdiction}/authorities": {
             "post": {
                 "operationId": "legalJurisdictionsAuthoritiesStore",
-                "summary": "Add an authority that issues registrations in this jurisdiction — a tax authority, a registrar, a ministry, a customs or labour body, a court, a central bank. Its code is unique within the jurisdiction. A website, where given, must be an address this platform would be willing to follow: http or https, a real host name, no credentials in it and no bare IP address.",
+                "summary": "Add an authority that issues registrations in this jurisdiction — a tax authority, a registrar, a ministry, a customs or labour body, a court, a central bank. Its code is unique within the jurisdiction. A website, where given, must be an address this platform would be willing to follow: http or https, a real host name, no credentials in it and no bare IP address. It may name the accepted text it is known from and the place in it, and `standing` says whether such a text is on file.",
                 "tags": [
                     "Authentication"
                 ],
@@ -43389,6 +45019,64 @@
             "get": {
                 "operationId": "legalJurisdictionsCoverage",
                 "summary": "What this platform holds for one jurisdiction, topic by topic. Every known topic appears, including the ones with no pack at all: a topic nobody has researched reads as holding nothing, rather than being absent from a list a reader could mistake for complete. No coverage means unknown, not compliance. A synthetic pack is shown with its flag and reports holding no content even while it is active, so a curator can see why a topic looks taken without it counting as law.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/forms-of-company": {
+            "get": {
+                "operationId": "legalJurisdictionsFormsOfCompany",
+                "summary": "The forms a company may take in a place on a day, read from the approved rules of the place and of what it lies in. Each form carries its limits in words and as they were approved, a list of what the rule leaves unsaid, the condition it holds under where there is one, and the texts it rests on. A limit left unsaid is unknown and is never the absence of a limit. Two approved versions that claim the same day are listed under `unsettled` and neither is quoted.",
                 "tags": [
                     "Analytics"
                 ],
@@ -43639,6 +45327,191 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/rule-research": {
+            "get": {
+                "operationId": "legalJurisdictionsRuleResearchIndex",
+                "summary": "The times a model was asked to draft the rules of a place, newest first: the subject, who asked, how far its official texts were read, how many drafts were written, what was proposed and not written with the reason, and why it stopped. `meta` says whether you may ask, which texts would be read, and in `no_model` why none can be asked just now, where rules are written by hand instead.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalJurisdictionsRuleResearchStore",
+                "summary": "Ask a model to draft the rules of one subject from the accepted official texts held for this place, or from those in `source_version_ids`. It reads nothing else: no search and no record of any company. It answers 202 and the work goes on by itself, against your own budget. Everything it writes is a draft marked as a model’s, with the passage it stands on, and a proposal whose passage is not in the stored text is not written. No draft is in force until a person has answered for it and another has approved it. Costs `legal.manage_jurisdictions` and `ai.use`.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted — the work is under way and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_jurisdictions",
+                    "ai.use"
+                ],
+                "description": "Requires: legal.view, legal.manage_jurisdictions, ai.use. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/jurisdictions/{jurisdiction}/rule-research/{run}": {
+            "get": {
+                "operationId": "legalJurisdictionsRuleResearchShow",
+                "summary": "One of those times whole: each text with how much of it was read and how many lines were held back because they speak to an assistant, and each draft with where it stands today, the passage it stands on, and in `to_compare` the figures of the rule that the passage does not have in digits.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "jurisdiction",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "run",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/jurisdictions/{jurisdiction}/weekend": {
@@ -43973,7 +45846,7 @@
         "/api/v1/legal/modules/{module}": {
             "put": {
                 "operationId": "legalModulesUpdate",
-                "summary": "Turn a part on or off, or take a decision back with `on: null`. For everybody, or for one place with `jurisdiction_id`, or one company with `legal_entity_id`. The nearest decision holds. Off, the part's addresses answer 403 with `error: not_turned_on`, both menus leave it out and nothing scheduled runs for it. What was recorded stays. Needs a recent sign-in.",
+                "summary": "Turn a part on or off, or take a decision back with `on: null`. For everybody, or for one place with `jurisdiction_id`, or one company with `legal_entity_id`. The nearest decision holds. Off, the part's addresses answer 403 with `error: not_turned_on`, both menus leave it out and nothing scheduled runs for it. What was recorded stays. A part that `keeps_its_records` stays readable while it is off and still takes what ends a liability; turning it off asks for a `reason`, which whoever opens it afterwards reads, and may stop future estimates with `stops_estimates`. Needs a recent sign-in.",
                 "tags": [
                     "Analytics"
                 ],
@@ -44031,6 +45904,67 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/modules/{module}/stays": {
+            "get": {
+                "operationId": "legalModulesStays",
+                "summary": "What stays owed, filed and registered if a register is turned off, for everybody, one place (jurisdiction_id) or one entity (legal_entity_id), before anybody turns it off. Each set of books lists its own outstanding taxes and is added to nobody else's. `estimates` says of each worked-out tax whether its future estimates may stop, and why. `not_listed` counts the entities beyond the first ones. Nothing is concluded about the law. legal.manage_settings, with the grants the amounts cost.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "module",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings",
+                    "legal.view_financial_exposure",
+                    "tax.view_exposure"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings, legal.view_financial_exposure, tax.view_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/monitoring/runs": {
@@ -55269,9 +57203,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -55314,9 +57248,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -55366,9 +57300,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55428,9 +57362,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -55491,9 +57425,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55553,9 +57487,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -55616,9 +57550,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55678,9 +57612,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55740,9 +57674,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55754,6 +57688,55 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/tax-liability-events/{event}": {
+            "delete": {
+                "operationId": "legalTaxLiabilityEventsDestroy",
+                "summary": "Take back an event that was written down wrongly, with a reason. One that is still waiting goes at once. One that already counts and would lower what is owed by going waits in the approvals first. The row is kept with who took it back, when and why. tax.prepare_calculations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "tax.prepare_calculations"
+                ],
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/tax-payments/{payment}": {
@@ -55795,9 +57778,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -55840,9 +57823,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55902,9 +57885,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -55964,9 +57947,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -56027,9 +58010,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56089,9 +58072,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -56152,9 +58135,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56214,9 +58197,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56276,9 +58259,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56338,9 +58321,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56400,9 +58383,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -56463,9 +58446,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56525,9 +58508,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.approve_actions"
+                    "tax.review_calculations"
                 ],
-                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "description": "Requires: legal.view, tax.review_calculations. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
@@ -56588,9 +58571,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56650,9 +58633,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56712,9 +58695,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56774,9 +58757,9 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "legal.manage_obligations"
+                    "tax.prepare_calculations"
                 ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, tax.prepare_calculations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -56900,9 +58883,10 @@
                 },
                 "x-required-permissions": [
                     "legal.view",
-                    "reports.export"
+                    "reports.export",
+                    "tax.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "description": "Requires: legal.view, reports.export, tax.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
                 "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
@@ -59284,7 +61268,7 @@
         "/api/v1/reports": {
             "get": {
                 "operationId": "reportsIndex",
-                "summary": "The Reports Centre: every report this reader may run, grouped into categories, each with both labels, what it is for, how it is drawn, which filters it answers to, and whether the data behind it was ever imported. A report whose source records are absent is still listed, marked unavailable with the reason in both languages, so the catalogue says what the system cannot yet answer instead of offering a report that would come back empty. A report the reader has no permission for is not listed at all.",
+                "summary": "The Reports Centre: every report this reader may run, grouped into categories, each with both labels, what it is for, how it is drawn, which filters it answers to, and whether the data behind it was ever imported. A report whose source records are absent is still listed, marked unavailable with the reason in both languages, so the catalogue says what the system cannot yet answer instead of offering a report that would come back empty. A report the reader has no permission for is not listed at all. The tax reports are left out only where the owner turned them off for every company in view and none of them has tax on record; where one has, they stay and the category carries a `note` saying so.",
                 "tags": [
                     "Analytics"
                 ],
@@ -61183,16 +63167,18 @@
                 },
                 "x-required-permissions": [
                     "finance.view",
-                    "finance.view_tax"
+                    "finance.view_tax",
+                    "tax.view_registrations",
+                    "tax.view_exposure"
                 ],
-                "description": "Requires: finance.view, finance.view_tax. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view, finance.view_tax, tax.view_registrations, tax.view_exposure. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
         "/api/v1/tax/settings": {
             "get": {
                 "operationId": "taxSettings",
-                "summary": "What the owner has said about each company's tax, what Odoo holds for it, and which reporting categories each tax could honestly be assigned. The settings decide presentation and grouping only; they never change a recorded amount. Every tax carries both readings — the classification its own Odoo record proves (rated, zero or exempt, fixed, a group of taxes, or unknown) and the reporting category the owner has declared on top of it, if any. A company nobody has configured reads as unknown rather than as registered.",
+                "summary": "What the owner has said about each company's tax, what Odoo holds for it, and which reporting categories each tax could honestly be assigned. The settings decide presentation and grouping only; they never change a recorded amount. Every tax carries both readings — the classification its own Odoo record proves (rated, zero or exempt, fixed, a group of taxes, or unknown) and the reporting category the owner has declared on top of it, if any. A company nobody has configured reads as unknown rather than as registered. `registration_kind` says whether the registration is active or inactive, `on_record` what tax was filed, paid or claimed whatever the registration says, and `earlier_registrations` what the settings said before they were changed, with who changed them and when.",
                 "tags": [
                     "Analytics"
                 ],
@@ -61231,16 +63217,17 @@
                 },
                 "x-required-permissions": [
                     "finance.view",
-                    "finance.view_tax"
+                    "finance.view_tax",
+                    "tax.view_registrations"
                 ],
-                "description": "Requires: finance.view, finance.view_tax. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view, finance.view_tax, tax.view_registrations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
         "/api/v1/tax/settings/{company}": {
             "put": {
                 "operationId": "taxSettingsUpdate",
-                "summary": "Record what the owner says about one company's tax: whether it is registered and between which dates, its registration number, how tax should be presented by default, whether prices are quoted tax-inclusive, the reporting currency, which categories it files under, and whether the tax reports are offered at all. Stored locally and never written to Odoo. Marking a company as not registered does not erase the tax Odoo recorded for it: the amounts stand and the disagreement is reported instead.",
+                "summary": "Record what the owner says about one company's tax: whether it is registered and between which dates, its registration number, how tax should be presented by default, whether prices are quoted tax-inclusive, the reporting currency, which categories it files under, and whether the tax reports are offered at all. Stored locally and never written to Odoo. Marking a company as not registered does not erase the tax Odoo recorded for it: the amounts stand and the disagreement is reported instead. What the settings said before is kept.",
                 "tags": [
                     "Analytics"
                 ],
@@ -61282,9 +63269,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "admin.manage_settings"
+                    "tax.manage_settings",
+                    "tax.manage_registrations"
                 ],
-                "description": "Requires: admin.manage_settings. The owner account holds every permission implicitly.",
+                "description": "Requires: tax.manage_settings, tax.manage_registrations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -61343,9 +63331,9 @@
                     }
                 },
                 "x-required-permissions": [
-                    "admin.manage_settings"
+                    "tax.manage_settings"
                 ],
-                "description": "Requires: admin.manage_settings. The owner account holds every permission implicitly.",
+                "description": "Requires: tax.manage_settings. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,

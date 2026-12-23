@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -37,12 +36,7 @@ final class TaxReconciliation
 
         $position = $entity === null ? null : $this->position->for($entity, $from, $to, $disclosure, $company);
 
-        $withheld = Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'Seeing the tax these books recorded needs permission to view tax.',
-            ['permission' => 'finance.view_tax'],
-            'يتطلب عرض الضريبة المسجَّلة في هذه الدفاتر صلاحية عرض الضريبة.',
-        );
+        $withheld = $disclosure->withheldFromTheRecord();
 
         return [
             'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],

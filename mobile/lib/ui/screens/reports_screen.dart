@@ -269,6 +269,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
             const SizedBox(height: 14),
             for (final category in categories) ...[
               Text(category.name(arabic), style: Theme.of(context).textTheme.labelSmall),
+              if (category.said(arabic) case final note?)
+                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 6),
               for (final entry in category.reports)
                 ListTile(

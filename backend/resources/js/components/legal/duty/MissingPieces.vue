@@ -7,7 +7,7 @@
 import { isolateFigures } from '../../figureText.js';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatList } from '../../../lib/format.js';
-import { pieceName, said } from '../../../lib/legalDuty.js';
+import { pieceName, said, wayOut } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 
@@ -23,9 +23,7 @@ const nameOf = (piece) => pieceName(piece, { t, locale: locale.value });
 const waiting = (piece) => formatList([...new Set((piece.obligations ?? []).map((duty) => asWritten(said(duty.title, locale.value))))], locale.value);
 
 /** The page a piece is supplied on. The server names one only where there is one, and not everybody can open it. */
-function wayTo({ remediation: { path } }) {
-    return opens(path) ? { to: path, label: t(path.startsWith('/legal/entities') ? 'legal.duty.openEntity' : 'legal.duty.openSources') } : null;
-}
+const wayTo = ({ remediation: { path } }) => (opens(path) ? { to: path, label: wayOut(path, t) } : null);
 </script>
 
 <template>

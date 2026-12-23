@@ -23,7 +23,20 @@ export const outcomeTone = (subject, outcome) => (subject === 'audit_requirement
 
 /** Whether anybody, or any rule on file, says something in this cell. */
 export const isAnswered = (cell) => Boolean(cell?.statement)
-    || (cell?.rules?.groups ?? []).some(({ state }) => state !== 'silent');
+    || (cell?.rules?.groups ?? []).some(({ state }) => state !== 'silent')
+    || Object.values(cell?.by_form ?? {}).some(({ length }) => length > 0);
+
+/** What a rule asks of who owns a company. The rest of what it asks of a form is on the place's page. */
+const ABOUT_OWNERS = ['most_held_from_abroad', 'needs_a_local_partner'];
+
+/** Each form of company in a cell, the limits on who owns one, and what they come to for this study. */
+export const formsInWords = (cell, { locale }) => (cell?.by_form?.forms ?? []).map((form) => ({
+    id: form.rule.rule_version_id,
+    name: inLanguage(locale, form.name, form.name_ar),
+    limits: form.limits.filter(({ field }) => ABOUT_OWNERS.includes(field))
+        .map(({ field, label, value }) => ({ key: field, text: isolateFigures(`${label[locale]}: ${value[locale]}`) })),
+    answer: form.answer[locale],
+}));
 
 /** The rows of a comparison under their headings, without the ones no covered place has an answer to. */
 export function answeredGroups(dimensions, places) {

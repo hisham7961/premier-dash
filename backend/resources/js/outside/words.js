@@ -56,6 +56,63 @@ export default {
         signIn: { en: 'Go to sign-in', ar: 'إلى صفحة الدخول' },
     },
 
+    recover: {
+        title: { en: 'Back into your account', ar: 'العودة إلى حسابك' },
+        lead: {
+            en: '{name}, this takes two steps: your password, and then a new authenticator app. You sign in as usual afterwards.',
+            ar: '{name}، يتم ذلك على خطوتين: كلمة مرورك، ثم تطبيق مصادقة جديد. وبعدهما تدخل كالمعتاد.',
+        },
+        early: {
+            en: 'This link works from {when}. The wait is there so that whoever holds the account can stop this if they did not ask for it.',
+            ar: 'يعمل هذا الرابط من {when}. وُضع هذا الانتظار ليتمكن صاحب الحساب من إيقاف الاستعادة إن لم يطلبها.',
+        },
+        stay: { en: 'You can leave this page open. It goes on by itself when the time comes.', ar: 'يمكنك ترك هذه الصفحة مفتوحة، وستتابع تلقائياً حين يحين الوقت.' },
+        look: { en: 'Look again now', ar: 'التحقق الآن' },
+        notMe: { en: 'I did not ask for this', ar: 'لم أطلب ذلك' },
+        password: { en: 'Your password', ar: 'كلمة مرورك' },
+        next: { en: 'Continue', ar: 'متابعة' },
+        add: {
+            en: 'Add this account to the authenticator app on your new phone, and enter the code it shows.',
+            ar: 'أضف هذا الحساب إلى تطبيق المصادقة على هاتفك الجديد، ثم أدخل الرمز الذي يظهر فيه.',
+        },
+        scan: { en: 'Scan this with the app', ar: 'امسح هذه الصورة بالتطبيق' },
+        picture: { en: 'A square code for the authenticator app. The key below says the same.', ar: 'رمز مربع لتطبيق المصادقة. والمفتاح أدناه يؤدي الغرض نفسه.' },
+        key: { en: 'Or enter this key in the app', ar: 'أو أدخل هذا المفتاح في التطبيق' },
+        keyHint: { en: 'For when the app is on the phone you are reading this on.', ar: 'حين يكون التطبيق على الهاتف الذي تقرأ عليه هذه الصفحة.' },
+        copyKey: { en: 'Copy the key', ar: 'نسخ المفتاح' },
+        copied: { en: 'Copied', ar: 'تم النسخ' },
+        code: { en: 'The code the app shows', ar: 'الرمز الظاهر في التطبيق' },
+        codeHint: { en: 'Six digits, and new ones every half a minute.', ar: 'ستة أرقام تتجدد كل نصف دقيقة.' },
+        finish: { en: 'Use this authenticator', ar: 'اعتماد هذا التطبيق' },
+        before: { en: 'Finish before {when}. After that it takes another link.', ar: 'أكمل ذلك قبل {when}. وبعده يلزم رابط آخر.' },
+        keep: { en: 'Keep these recovery codes', ar: 'احتفظ برموز الاسترداد هذه' },
+        keepLead: {
+            en: 'They are shown this once. Each lets you in one time if you lose this phone too, so keep them somewhere other than the phone.',
+            ar: 'تظهر هذه المرة فقط. يُدخلك كل رمز مرة واحدة إن فقدت هذا الهاتف أيضاً، فاحفظها في مكان غير الهاتف.',
+        },
+        copyCodes: { en: 'Copy the codes', ar: 'نسخ الرموز' },
+    },
+
+    stop: {
+        title: { en: 'Stop a recovery of your account', ar: 'إيقاف استعادة حسابك' },
+        lead: {
+            en: 'For when somebody is recovering your account and you did not ask for it. Show that it is yours with what you sign in with. Nobody is signed in here.',
+            ar: 'لمن يستعيد غيرُه حسابَه وهو لم يطلب ذلك. أثبت أنه حسابك بما تدخل به عادةً. ولا يُدخلك هذا إلى الحساب.',
+        },
+        name: { en: 'Username or email address', ar: 'اسم المستخدم أو البريد الإلكتروني' },
+        password: { en: 'Password', ar: 'كلمة المرور' },
+        code: { en: 'Code from your authenticator app', ar: 'رمز من تطبيق المصادقة' },
+        recoveryCode: { en: 'Recovery code', ar: 'رمز الاسترداد' },
+        useRecovery: { en: 'Use a recovery code instead', ar: 'استخدام رمز استرداد بدلاً من ذلك' },
+        useCode: { en: 'Use a code from the app instead', ar: 'استخدام رمز من التطبيق بدلاً من ذلك' },
+        send: { en: 'Stop the recovery', ar: 'إيقاف الاستعادة' },
+        neither: {
+            en: 'If you have neither the app nor a recovery code, call the owner or whoever looks after accounts. They can withdraw it.',
+            ar: 'إن لم يكن لديك التطبيق ولا رمز استرداد فاتصل بالمالك أو بالمسؤول عن الحسابات، فبإمكانه سحب الاستعادة.',
+        },
+        after: { en: 'Change your password once you are signed in, if somebody else may know it.', ar: 'غيّر كلمة مرورك بعد الدخول إن كان غيرك قد يعرفها.' },
+    },
+
     room: {
         title: { en: 'Shared documents', ar: 'مستندات مشتركة' },
         sharedBy: { en: 'Shared by', ar: 'الجهة المُشارِكة' },

@@ -9,9 +9,11 @@ import { boot } from '../boot.js';
 import { createApp } from 'vue';
 import { applyLanguage } from './language.js';
 import InvitationPage from './InvitationPage.vue';
+import RecoverPage from './RecoverPage.vue';
 import RoomPage from './RoomPage.vue';
+import StopRecoveryPage from './StopRecoveryPage.vue';
 
-const PAGES = { invitation: InvitationPage, room: RoomPage };
+const PAGES = { invitation: InvitationPage, room: RoomPage, recover: RecoverPage, stop: StopRecoveryPage };
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)');
 

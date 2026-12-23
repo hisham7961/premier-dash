@@ -67,8 +67,11 @@ final readonly class TaxMissingData
         }
 
         $companies = Company::query()->whereIn('id', $verified)->orderBy('id')->get();
+        $apart = EntityBooks::whyKeptApart($verified);
 
         return [
+            // Nothing that is missing below would give these books one amount, so it comes first.
+            ...($apart === null ? [] : [self::item(self::BOOKS, (string) $apart->reason, (string) $apart->detail, (string) $apart->detailAr)]),
             ...$this->ofTheBooks($companies->all(), $from, $to, $disclosure),
             ...self::ofTheRates($position),
             ...self::ofTheRules($position),

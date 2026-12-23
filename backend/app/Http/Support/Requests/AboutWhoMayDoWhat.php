@@ -12,7 +12,7 @@ use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\ReportExport;
 
-/** What is asked about who may do what: a policy, one operation let through, an adviser and what they stand behind. */
+/** What is asked about who may do what: a policy, one operation let through, an adviser and what they stand behind, somebody let back into their account. */
 final class AboutWhoMayDoWhat implements SaysWhatIsAsked
 {
     public function say(Approval $request, array $asked, Said $said): void
@@ -22,6 +22,7 @@ final class AboutWhoMayDoWhat implements SaysWhatIsAsked
             ApprovalOperation::GUARDRAIL_RELEASE => $this->release($asked, $said),
             ApprovalOperation::ADVISER_ENGAGE => $this->engagement($asked, $said),
             ApprovalOperation::ADVISER_RULE_SIGN_OFF, ApprovalOperation::ADVISER_REPORT_APPROVAL => $this->signature($asked, $said),
+            ApprovalOperation::ACCOUNT_RECOVER => $this->recovery($asked, $said),
         };
     }
 
@@ -132,5 +133,21 @@ final class AboutWhoMayDoWhat implements SaysWhatIsAsked
 
         $said->person('adviser', $asked['adviser_id'] ?? null)
             ->words('covers', Said::both('signs_one_version'));
+    }
+
+    /**
+     * Whose account, and how it was made sure that it is them. What was written about it is read on the
+     * recovery itself, which is where this is answered.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private function recovery(array $asked, Said $said): void
+    {
+        $said->person('account', $asked['user_id'] ?? null)
+            ->person('opened_by', $asked['opened_by'] ?? null)
+            ->from('how_checked', 'account_recovery.method', $asked['identity_method'] ?? null)
+            ->from('checked_over', 'account_recovery.channel', $asked['identity_channel'] ?? null)
+            ->from('their_password', 'account_recovery.password_mode', $asked['password_mode'] ?? null)
+            ->items('why_two', array_map(static fn (mixed $code): array => Said::listed('account_recovery.because', (string) $code), array_values((array) ($asked['second_person_because'] ?? []))));
     }
 }

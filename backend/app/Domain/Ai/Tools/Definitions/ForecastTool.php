@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -40,7 +41,7 @@ use App\Domain\Support\Redactor;
  * not be measured or had not finished, and the caveat that a projection is not a commitment.
  * *"Do not present forecasts as guaranteed future outcomes."*
  */
-final class ForecastTool implements AiTool
+final class ForecastTool implements AiTool, OpensMore
 {
     /** Buckets ahead. The HTTP endpoint allows 24; a sentence in a chat does not need them. */
     private const MAX_HORIZON = 12;
@@ -109,6 +110,11 @@ final class ForecastTool implements AiTool
         // all, which `/analytics/forecast` also requires, and which carries `dashboard.view`
         // with it through `Permissions::refinements()`.
         return Permissions::DASHBOARD_VIEW_FORECASTS;
+    }
+
+    public function opens(array $arguments): array
+    {
+        return MetricRegistry::permissionsBehind([$arguments['metric'] ?? null]);
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

@@ -676,8 +676,12 @@ class SessionUser {
     this.roleName,
     this.roleNameAr,
     this.partsOff = const [],
+    this.partsResting = const [],
     this.legalWaiting,
     this.reportingCurrency,
+    this.fromOutside = false,
+    this.engagements = const [],
+    this.engagement,
   });
 
   final int id;
@@ -733,12 +737,73 @@ class SessionUser {
   /// can open, by the names `LegalModule` has for them.
   final List<String> partsOff;
 
+  /// The tax registers among them, which are read while they are off: what is recorded in one is
+  /// owed all the same.
+  final List<String> partsResting;
+
   /// How much waits for this reader in the Legal & Compliance Center, in every company they may
   /// open. Null where the center is not theirs or the server could not say.
   final int? legalWaiting;
 
   /// The currency this reader's figures are shown in, for a limit that names none of its own.
   final String? reportingCurrency;
+
+  /// An accountant, a lawyer, an auditor or another adviser from outside the business. They open
+  /// what an engagement opened to them and no other page of this app.
+  final bool fromOutside;
+
+  /// What they are engaged for: a row for each business, ended ones too.
+  final List<Map<String, dynamic>> engagements;
+
+  /// The one of [engagements] their pages are read under. What one business opened is not open in
+  /// the next, so they work for one at a time.
+  final Map<String, dynamic>? engagement;
+
+  /// The business of that engagement.
+  int? get engagedBy => (mapOf(engagement?['entity'])['id'] as num?)?.toInt();
+
+  /// The parts of the legal center it opens. Null for whoever works here, whom no engagement holds.
+  List<String>? get engagedFor =>
+      fromOutside ? [for (final area in listOf(engagement?['areas'])) '$area'] : null;
+
+  /// Whether a part of the center is theirs to open as far as an engagement goes.
+  bool engagedIn(String area) => engagedFor?.contains(area) ?? true;
+
+  /// The same person at work for [entity]: only what its engagement opened, and nothing of what
+  /// another one did. Without a number it is the first that stands, else the last there was.
+  SessionUser under(int? entity) {
+    if (!fromOutside) return this;
+
+    Map<String, dynamic>? first(bool Function(Map<String, dynamic> row) test) =>
+        engagements.where(test).firstOrNull;
+    final chosen =
+        first((row) => mapOf(row['entity'])['id'] == entity) ??
+        first((row) => row['state'] == 'standing') ??
+        engagements.firstOrNull;
+
+    return SessionUser(
+      id: id,
+      name: name,
+      email: email,
+      username: username,
+      signInIdentifier: signInIdentifier,
+      permissions: {for (final key in listOf(chosen?['permissions'])) '$key'},
+      companies: companies,
+      selectedCompanyIds: selectedCompanyIds,
+      mustChangePassword: mustChangePassword,
+      twoFactorEnabled: twoFactorEnabled,
+      passwordMinLength: passwordMinLength,
+      locale: locale,
+      roleName: roleName,
+      roleNameAr: roleNameAr,
+      partsOff: partsOff,
+      legalWaiting: legalWaiting,
+      reportingCurrency: reportingCurrency,
+      fromOutside: true,
+      engagements: engagements,
+      engagement: chosen,
+    );
+  }
 
   bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
 
@@ -777,9 +842,15 @@ class SessionUser {
       roleName: mapOf(user['role'])['name'] as String?,
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
       partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
+      partsResting: [for (final part in listOf(user['legal_parts_resting'])) '$part'],
       legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
       reportingCurrency: mapOf(user['preferences'])['reporting_currency'] as String?,
-    );
+      fromOutside: user['from_outside'] == true,
+      engagements: [
+        for (final row in listOf(user['engagements']).whereType<Map<dynamic, dynamic>>())
+          row.cast<String, dynamic>(),
+      ],
+    ).under(null);
   }
 }
 

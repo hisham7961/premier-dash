@@ -144,10 +144,11 @@ return [
         .'is stored for it is no longer a valid rule, so nothing about this obligation has been '
         .'decided. It is unknown rather than settled, and a curator has been told.',
 
-    // A row count is a lower bound too, so a comparison against one has the same asymmetry.
-    'rule_trace_an_unrecorded_row_would_change_this' => 'This compares how many entries are '
-        .'recorded against the stated number, and a single unrecorded entry would give the opposite '
-        .'answer — so this step is unknown rather than settled.',
+    // A row count is a lower bound too, so a comparison against one has the same asymmetry. So has a
+    // sum that something unrecorded could add to.
+    'rule_trace_an_unrecorded_row_would_change_this' => 'This compares what is recorded with the '
+        .'stated number, and something that nobody recorded could give the opposite answer. So this '
+        .'step is unknown rather than settled.',
 
     // The six set-question reasons. The pair that answers from what we hold alone, and the pair
     // that withholds — a reader is owed the difference between "we checked and the answer is no"
@@ -226,6 +227,14 @@ return [
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
     'rule_gap_part_of_the_window_has_not_been_read' => 'Part of the period the rule looks back over has not been read from Odoo.',
     'rule_gap_no_document_of_this_side_carries_a_tax' => 'Nothing in the books carries a tax, so how much of it is taxable is not known.',
+    'rule_gap_the_reader_may_not_see_this_part_of_the_books' => 'You do not have access to this part of the books.',
+    'rule_gap_the_rule_does_not_say_which_country' => 'The rule does not say which country it means.',
+    'rule_gap_some_customers_have_no_country_on_record' => 'Some of the customers have no country in Odoo, so part of these sales may have been there.',
+    'rule_gap_only_payments_recorded_in_odoo_are_counted' => 'Only payments recorded in Odoo are counted. The bank account itself was not examined.',
+    'rule_gap_odoo_does_not_say_which_payments_are_transfers' => 'Odoo does not say which of these payments are transfers between the company\'s own accounts.',
+    'rule_gap_the_statement_lines_do_not_say_where_a_transfer_came_from' => 'The bank statement lines read from Odoo do not say from which bank or country a transfer came.',
+    'rule_gap_no_other_entity_is_named_among_the_related_parties' => 'None of the owner\'s other legal entities is named among this one\'s related parties.',
+    'rule_gap_only_entities_named_among_the_related_parties_are_counted' => 'Only the entities named among the related parties are counted, and there may be others.',
     'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
@@ -400,6 +409,7 @@ return [
         'legal.tax_credit.approve' => 'Put a tax credit on the register',
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
         'legal.tax_ledger.release' => 'Take an approved tax figure off its register',
+        'legal.tax_liability.resolve' => 'Change what is owed on a tax without a payment',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
@@ -419,6 +429,7 @@ return [
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
+        'admin.account.recover' => 'Let somebody back into their account',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',
@@ -514,9 +525,8 @@ return [
         .'this platform for a person to act on.',
 
     'audit_figures_need_both_grants' => 'The figures in a finding put tax the accounting source '
-        .'posted beside tax an approved rule states, so seeing them needs permission to view tax '
-        .'and permission to view estimated liability. The finding, its periods, its evidence and '
-        .'the rule versions behind it are shown without them.',
+        .'posted beside tax an approved rule states. To see them you still need: :permissions. The '
+        .'finding, its periods, its evidence and the rule versions behind it are shown without them.',
 
     'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
         .'sent to the accounting source and no document was changed.',

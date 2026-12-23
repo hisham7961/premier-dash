@@ -195,6 +195,12 @@ export const routes = [
         component: () => import('./pages/admin/PermissionCenterPage.vue'),
         meta: { permission: admin('admin.manage_users') },
     },
+    /*
+     * Letting a colleague back in who lost their phone and their recovery codes. A key of its own,
+     * which no role has as shipped: whoever looks after accounts does not let people into them by that.
+     */
+    { path: '/admin/recoveries', name: 'admin.recoveries', component: () => import('./pages/admin/RecoveriesPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
+    { path: '/admin/recoveries/:recovery(\\d+)', name: 'admin.recovery', component: () => import('./pages/admin/RecoveryPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
     { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: admin('admin.manage_roles') } },
     { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: admin('admin.manage_companies') } },
     { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: admin('admin.manage_odoo') } },
@@ -303,6 +309,19 @@ export const routes = [
                 name: 'legal.duty',
                 component: () => import('./pages/legal/DutyPage.vue'),
                 meta: { permission: 'legal.view', within: 'legal.status', label: 'legal.trail.duty' },
+            },
+            /* Which duties the rules put on whom and why: every company, then one company's duties. */
+            {
+                path: '/legal/discovery',
+                name: 'legal.discovery',
+                component: () => import('./pages/legal/DiscoveryPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/discovery/duties',
+                name: 'legal.discovery.duties',
+                component: () => import('./pages/legal/WhatAppliesPage.vue'),
+                meta: { permission: 'legal.view', label: 'legal.trail.applies' },
             },
             /* Every date on record, and the days nobody works. */
             {
@@ -472,7 +491,7 @@ export const routes = [
                 meta: { permission: ['legal.view', 'legal.manage_entities'], within: 'legal.onboarding', label: 'legal.trail.newCompany' },
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
-            { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.entity', label: 'legal.trail.fromFile' } },
+            { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence|duties)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.entity', label: 'legal.trail.fromFile' } },
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view', within: 'legal.risks', label: 'legal.trail.risk' } },
@@ -662,6 +681,8 @@ export const routes = [
             { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.supply', about: 'documents' } },
             { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.goods', about: 'classes' } },
             { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.supplyKinds' } },
+            { path: '/legal/cross-border/by-country', name: 'legal.by-country', component: () => import('./pages/legal/DealingsPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.dealings' } },
+            { path: '/legal/cross-border/by-country/records', name: 'legal.by-country-records', component: () => import('./pages/legal/DealingRecordsPage.vue'), meta: { permission: 'legal.view', within: 'legal.by-country', label: 'legal.trail.dealingRecords' } },
             { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.presence' } },
             { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.parties' } },
             { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view', within: 'legal.related-parties', label: 'legal.trail.party' } },

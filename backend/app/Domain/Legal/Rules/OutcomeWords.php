@@ -77,8 +77,26 @@ final class OutcomeWords
                 is_int($outcome['notice_days'] ?? null) => self::both('says.quorum_notice', ['figure' => $figure, 'length' => self::counted('days', $outcome['notice_days'])]),
                 default => self::both('says.quorum', ['figure' => $figure]),
             },
+            RuleOutcome::ENTITY_FORM, RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE => self::partByPart($kind, $outcome),
             default => null,
         };
+    }
+
+    /**
+     * A kind that says several things of equal weight, each with its name.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{en: string, ar: string}|null
+     */
+    private static function partByPart(string $kind, array $outcome): ?array
+    {
+        $parts = RuleWords::outcome($kind, $outcome);
+        $line = static fn (string $language, string $between): string => implode($between, array_map(
+            static fn (array $part): string => $part['label'][$language].': '.$part['value'][$language],
+            $parts,
+        ));
+
+        return $parts === [] ? null : ['en' => $line('en', '; '), 'ar' => $line('ar', '؛ ')];
     }
 
     /**

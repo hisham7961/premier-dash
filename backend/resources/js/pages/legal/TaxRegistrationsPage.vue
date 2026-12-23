@@ -5,10 +5,12 @@
  * pages read it.
  */
 import { computed } from 'vue';
+import EarlierRegistrations from '../../components/legal/tax/EarlierRegistrations.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PageSection from '../../components/PageSection.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
@@ -52,7 +54,7 @@ function numbered({ number, authority }) {
         : t('legal.taxRegister.number', { number: asWritten(number) });
 }
 
-const rows = computed(() => found.value.registrations.map((row) => ({
+const rowOf = (row) => ({
     key: row.id,
     name: [inLocale(row, 'label', locale.value), row.jurisdiction && inLocale(row.jurisdiction, 'name', locale.value)].filter(Boolean).join(comma.value),
     to: file.value,
@@ -69,7 +71,15 @@ const rows = computed(() => found.value.registrations.map((row) => ({
     ],
     state: t(`legal.taxRegister.stands.${row.stands}`),
     tone: STANDS[row.stands],
-})));
+});
+/* The ones in force and the ones that are not stand apart. What was recorded under either is kept. */
+const isInactive = (row) => row.kind?.key === 'inactive_registration';
+const rows = computed(() => found.value.registrations.filter((row) => !isInactive(row)).map(rowOf));
+const inactive = computed(() => found.value.registrations.filter(isInactive).map(rowOf));
+/** What the tax settings of each company said before what they say now. */
+const before = computed(() => found.value.companies.flatMap((company) => (company.before ?? []).map((one, at) => ({
+    ...one, key: `${company.company_id} ${at}`, company: company.company,
+}))));
 
 /* ── What does not agree ───────────────────────────────────────────────────────────────── */
 
@@ -105,15 +115,20 @@ const facts = computed(() => [
 <template>
   <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity :follows="['place', 'day']">
     <TaxRegisterTabs />
+    <RegisterAtRest register="taxRegistrations" />
 
     <ResourceState :resource="register" :rows="6">
       <StandingLead :label="t('legal.taxRegister.lead')" :standing="standing.word" :why="standing.why" :tone="standing.tone"><FactList :facts="facts" /></StandingLead>
 
       <PageSection :title="t('legal.taxRegister.list')">
-        <template v-if="file && rows.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
+        <template v-if="file && found.registrations.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
         <RowList v-if="rows.length > 0" :rows="rows" />
-        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.taxRegister.listNone')"><router-link v-if="file" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
+        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : inactive.length > 0 ? 'legal.taxRegister.none' : 'legal.taxRegister.listNone')"><router-link v-if="file && inactive.length === 0" class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
       </PageSection>
+
+      <PageSection v-if="inactive.length > 0" :title="t('legal.taxRegister.inactive')" :subtitle="t('legal.taxRegister.inactiveNote')"><RowList :rows="inactive" /></PageSection>
+
+      <PageSection v-if="before.length > 0" :title="t('legal.taxRegister.before.title')" :subtitle="t('legal.taxRegister.before.note')"><EarlierRegistrations :registrations="before" /></PageSection>
 
       <PageSection :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">
         <RowList v-if="differences.length > 0" :rows="differences">

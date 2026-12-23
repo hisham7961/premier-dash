@@ -77,6 +77,7 @@ void main() {
         'failed',
         'locked',
         'disabled',
+        'inRecovery',
         'offline',
         'expired',
         'unavailable',

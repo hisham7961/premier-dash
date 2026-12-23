@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * An address the server gives a legal record is a page the web has.
+ * An address the server gives a record is a page the web has.
  *
  * A notice, a search hit and an entry of the calendar all lead there. One that named a page nobody
  * drew would be found out by the person who followed it.
@@ -162,7 +162,7 @@ final class RecordPagesTest extends TestCase
     private static function pages(): array
     {
         $routes = (string) file_get_contents(resource_path('js/router.js'));
-        preg_match_all("~path: '(/legal/[^']+)'~", $routes, $found);
+        preg_match_all("~path: '(/(?:legal|admin)/[^']+)'~", $routes, $found);
         // The pages the two compliance workspaces share are written once, under a name for each.
         preg_match_all("~\\['(:module[^']*)', '\\w+'~", $routes, $shared);
 

@@ -1,0 +1,364 @@
+/// The pages of an adviser from outside: where they start, what they are asked and what they ask.
+///
+/// What has to hold: they are shown what one business opened to them and nothing of another; an
+/// engagement that is over says so, and is neither an empty page nor a failure; an answer is about
+/// the version that was read; and nobody puts a name under anything without a licence on record.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
+
+import 'layout_fit.dart';
+import 'legal_advice.dart';
+import 'legal_papers.dart' show Reading;
+import 'legal_screen.dart';
+
+const _portal = '/legal/portal/entities/1';
+const _review = '$_portal/reviews/7';
+
+Future<LegalScreen> _start(
+  WidgetTester tester, {
+  List<Json>? engagements,
+  Map<String, Object> answers = const {},
+  String locale = 'en',
+  double textScale = 1,
+}) => openLegalScreen(
+  tester,
+  LegalModule.documents,
+  page: (auth, filters) => PortalScreen(auth: auth, filters: filters),
+  engagements: engagements ?? [engagement()],
+  answers: {_portal: start(), ...answers},
+  locale: locale,
+  textScale: textScale,
+);
+
+/// Opens the question that waits.
+Future<LegalScreen> _question(
+  WidgetTester tester,
+  Json asked, {
+  Json? signsAs,
+  List<Json> cannotSign = const [],
+  Map<String, Object> answers = const {},
+}) async {
+  final page = await _start(
+    tester,
+    answers: {
+      _portal: start(reviews: [asked]),
+      _review: oneReview(asked, signsAs: signsAs, cannotSign: cannotSign),
+      ...answers,
+    },
+  );
+  await page.tap('${(asked['subject'] as Map)['title']}');
+
+  return page;
+}
+
+final _ended = engagement({
+  'state': 'revoked',
+  'state_label': named('Ended early', 'أُنهي مبكراً'),
+  'ended_at': '2026-06-30T09:00:00Z',
+});
+
+void main() {
+  // ─── Where they start ───
+
+  testWidgets('it starts with what waits for them, and says what is open and what is not', (
+    tester,
+  ) async {
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(reviews: [review()]),
+      },
+    );
+
+    expect(page.reads([en('legal.portal.lead.label'), whatAVerdictIs]), isTrue);
+    expect(page.says('Value added tax of the third quarter'), isTrue);
+    // One part of the center was opened, and every other one is said to be closed.
+    expect(page.lines, contains(en('legal.modules.documents')));
+    expect(page.lines, isNot(contains(en('legal.modules.risks'))));
+    expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
+    expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
+    expect(page.reads([en('legal.portal.contacts'), en('legal.portal.contactsNote')]), isTrue);
+    expect(page.says('Reem Example'), isTrue);
+  });
+
+  testWidgets('nothing waiting is said, and is not an empty page', (tester) async {
+    final page = await _start(tester);
+
+    expect(page.says(en('legal.portal.lead.nothing')), isTrue);
+    expect(page.says(en('legal.portal.requests.noneOpen')), isTrue);
+  });
+
+  testWidgets('an engagement that opens nothing today says why, by name, and asks for nothing', (
+    tester,
+  ) async {
+    for (final (state, why, day) in const [
+      ('revoked', 'revoked', '30 Jun 2026'),
+      ('ended', 'ended', '31 Dec 2026'),
+      ('not_begun', 'notBegun', '1 Jan 2026'),
+    ]) {
+      final page = await _start(
+        tester,
+        engagements: [
+          {..._ended, 'state': state},
+        ],
+      );
+
+      expect(page.says('First Trading Company W.L.L.'), isTrue, reason: state);
+      expect(page.says(en('legal.portal.closed.title')), isTrue, reason: state);
+      final sentence = en('legal.portal.closed.$why', {'date': '|'}).split('|').first;
+      expect(
+        page.lines.where((line) => line.startsWith(sentence) && line.contains(day)),
+        isNotEmpty,
+        reason: state,
+      );
+      expect(page.asked, isEmpty, reason: state);
+    }
+  });
+
+  testWidgets('one that ends while they are signed in is said to have ended, not to have failed', (
+    tester,
+  ) async {
+    var refused = false;
+    final page = await _start(
+      tester,
+      answers: {
+        '/auth/me': (Asked _) => signedIn(engagements: [refused ? _ended : engagement()]),
+        _portal: (Asked _) {
+          refused = true;
+
+          return (
+            403,
+            {'error': 'engagement_revoked', 'message': 'This engagement was ended early.'},
+          );
+        },
+      },
+    );
+
+    expect(page.says(en('legal.portal.closed.title')), isTrue);
+    expect(page.says(en('legal.portal.closed.kept')), isTrue);
+    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+  });
+
+  testWidgets('somebody with no engagement yet is told so', (tester) async {
+    final page = await _start(tester, engagements: const []);
+
+    expect(page.says(en('legal.portal.nothingYet')), isTrue);
+    expect(page.asked, isEmpty);
+  });
+
+  testWidgets('what one business opened to them is not open in the next', (tester) async {
+    final second = engagement({
+      'id': 5,
+      'areas': ['cases'],
+      'entity': {
+        'id': 2,
+        'name': 'Second Trading Company W.L.L.',
+        'name_ar': 'شركة الثانية للتجارة ذ.م.م',
+      },
+    });
+    final page = await _start(
+      tester,
+      engagements: [engagement(), second],
+      answers: {'/legal/portal/entities/2': start(terms: second)},
+    );
+    expect(page.lines, contains(en('legal.modules.documents')));
+
+    await page.tap(en('legal.portal.which'));
+    await page.tap('Second Trading Company W.L.L.');
+
+    expect(page.didAsk('/legal/portal/entities/2'), isTrue);
+    expect(page.lines, contains(en('legal.modules.risks')));
+    expect(page.lines, isNot(contains(en('legal.modules.documents'))));
+  });
+
+  // ─── What they are asked ───
+
+  testWidgets('an answer goes with the version that was read, and settles nothing', (tester) async {
+    final page = await _question(
+      tester,
+      review(),
+      answers: {
+        'POST $_review/verdict': {'data': <String, Object?>{}},
+      },
+    );
+    expect(page.says('Is the tax on the two imports treated as it should be?'), isTrue);
+    expect(page.says(whatAVerdictIs), isTrue);
+
+    await page.tap(en('legal.portal.review.answer'));
+    await page.tap(en('legal.portal.review.verdicts'));
+    await page.tap(en('legal.portal.review.verdict.queried'));
+    await page.enter(en('legal.portal.review.remarks'), 'The July declarations are missing.');
+    await page.tap(en('legal.portal.review.send'));
+
+    expect(page.sent('POST', '$_review/verdict'), {
+      'verdict': 'queried',
+      'remarks': 'The July declarations are missing.',
+      'seen': firstVersion,
+    });
+  });
+
+  testWidgets('a record that changed after the question says so before it is answered', (
+    tester,
+  ) async {
+    final page = await _question(
+      tester,
+      review({
+        'versions': {
+          'asked': firstVersion,
+          'answered': null,
+          'now': laterVersion,
+          'moved_since_asked': true,
+          'moved_since_answered': false,
+        },
+      }),
+    );
+
+    expect(page.says(en('legal.portal.review.movedAsked')), isTrue);
+    // It can still be answered: about what it says now.
+    expect(page.lines, contains(en('legal.portal.review.answer')));
+  });
+
+  testWidgets('nobody signs without a licence on record, and they are told what is missing', (
+    tester,
+  ) async {
+    const why = 'No professional standing of yours is on record here for this field.';
+    final page = await _question(
+      tester,
+      reviewOfARule(),
+      cannotSign: [worded(why, 'لا صفة مهنية مسجَّلة لك هنا في هذا المجال.')],
+    );
+
+    expect(page.says(why), isTrue);
+    expect(page.lines, isNot(contains(en('legal.portal.review.sign.rule_version'))));
+
+    // An opinion is still theirs to give, and accepting is not one of the ways to give it.
+    await page.tap(en('legal.portal.review.answer'));
+    await page.tap(en('legal.portal.review.verdicts'));
+    expect(page.lines, contains(en('legal.portal.review.verdict.queried')));
+    expect(page.lines, isNot(contains(en('legal.portal.review.verdict.accepted'))));
+  });
+
+  testWidgets('a signature names the licence it rests on, and is given on the version shown', (
+    tester,
+  ) async {
+    final page = await _question(
+      tester,
+      reviewOfARule(),
+      signsAs: licence,
+      answers: {
+        'POST $_review/rule-signature': {'data': <String, Object?>{}},
+      },
+    );
+
+    await page.tap(en('legal.portal.review.sign.rule_version'));
+    expect(page.says('Example Bar Association'), isTrue);
+    expect(page.says('EX-104'), isTrue);
+    await page.tap(en('legal.portal.review.signIt'));
+
+    expect(page.sent('POST', '$_review/rule-signature'), {'remarks': null, 'seen': firstVersion});
+  });
+
+  testWidgets('a version that came after the question is not signed by answering it', (
+    tester,
+  ) async {
+    final page = await _question(
+      tester,
+      reviewOfARule({
+        'versions': {
+          'asked': firstVersion,
+          'answered': null,
+          'now': laterVersion,
+          'moved_since_asked': true,
+          'moved_since_answered': false,
+        },
+      }),
+      signsAs: licence,
+    );
+
+    expect(page.says(en('legal.portal.review.movedAskedSigned')), isTrue);
+    expect(page.lines, isNot(contains(en('legal.portal.review.sign.rule_version'))));
+  });
+
+  // ─── What they ask, and what passes between them and the business ───
+
+  testWidgets('they ask for what is missing, of somebody they are named', (tester) async {
+    final page = await _start(
+      tester,
+      answers: {
+        'POST $_portal/requests': (201, {'data': request()}),
+      },
+    );
+
+    await page.tap(en('legal.portal.ask.title'));
+    await page.tap(en('legal.portal.ask.kind'));
+    await page.tap('Something is missing');
+    await page.enter(en('legal.portal.ask.what'), 'The customs papers of July');
+    await page.tap(en('legal.portal.ask.act'));
+
+    expect(
+      page.sent('POST', '$_portal/requests'),
+      allOf(
+        containsPair('kind', 'missing_data'),
+        containsPair('title', 'The customs papers of July'),
+      ),
+    );
+  });
+
+  testWidgets('a paper they may not copy is named and offers no copy', (tester) async {
+    final page = await _start(
+      tester,
+      answers: {
+        '$_portal/documents': {
+          'data': [
+            {
+              'id': 51,
+              'title': 'Customs declaration of July',
+              'title_ar': 'البيان الجمركي لشهر يوليو',
+              'classification_label': {'en': 'Customs paper', 'ar': 'مستند جمركي'},
+              'brought_by_you': false,
+              'at': '2026-12-21T08:00:00Z',
+              'has_file': true,
+              'may_download': false,
+            },
+          ],
+          'meta': <String, Object?>{},
+        },
+      },
+    );
+    await page.tap(en('legal.portal.tabs.papers'));
+
+    expect(page.says('Customs declaration of July'), isTrue);
+    expect(page.says(en('legal.portal.papers.noCopies')), isTrue);
+    expect(page.lines, isNot(contains(en('legal.portal.papers.take'))));
+  });
+
+  // ─── In both languages, and in large type ───
+
+  testWidgets('nothing is cut short in large type, and no figure drifts in Arabic', (tester) async {
+    for (final locale in ['en', 'ar']) {
+      final page = await _start(
+        tester,
+        answers: {
+          _portal: start(reviews: [review()], requests: [request()]),
+        },
+        locale: locale,
+        textScale: 1.5,
+      );
+
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty, reason: locale);
+      expect(page.driftingFigures(), isEmpty, reason: locale);
+    }
+  });
+
+  testWidgets('an engagement that is over reads in Arabic as well', (tester) async {
+    final page = await _start(tester, engagements: [_ended], locale: 'ar');
+
+    expect(page.says(ar('legal.portal.closed.title')), isTrue);
+    expect(page.says('شركة الأولى للتجارة'), isTrue);
+    expect(page.says(ar('legal.portal.closed.kept')), isTrue);
+  });
+}

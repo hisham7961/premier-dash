@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Filings;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\DecisionRule;
+use App\Domain\Approvals\NamesWhoPrepared;
 use App\Models\Approval;
 use App\Models\LegalFiling;
 use App\Models\User;
@@ -17,7 +18,7 @@ use App\Models\User;
  * figures are worked out again. A signature on a file that has been swapped, or on figures that
  * have moved, is refused rather than recorded.
  */
-final class FilingDecision implements DecisionRule
+final class FilingDecision implements DecisionRule, NamesWhoPrepared
 {
     public const REVIEWED = 'legal.filing_reviewed';
 
@@ -62,6 +63,12 @@ final class FilingDecision implements DecisionRule
             ...($filing->status === LegalFiling::IN_REVIEW ? [] : ['not_in_review']),
             ...$this->readiness->problemsAsking($filing, (string) $request->operation),
         ];
+    }
+
+    /** Whoever opened this version, wrote in it or made a document of it. */
+    public function preparers(Approval $request): array
+    {
+        return self::filing($request)?->preparers() ?? [];
     }
 
     public function decided(Approval $decided, User $by): void

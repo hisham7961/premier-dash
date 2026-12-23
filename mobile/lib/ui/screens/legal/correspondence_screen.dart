@@ -70,16 +70,17 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
                 _Inbox(key: _inbox, desk: desk, view: subject.view, first: read.$1, words: read.$2),
           ),
           // The last row stays clear of the button that floats over the page.
-          Padding(
-            padding: const EdgeInsets.only(bottom: 64),
-            child: FoldedParts([
-              (
-                title: strings('legal.letter.mailbox.title'),
-                said: null,
-                children: [_Mailboxes(desk)],
-              ),
-            ]),
-          ),
+          if (!desk.fromOutside)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 64),
+              child: FoldedParts([
+                (
+                  title: strings('legal.letter.mailbox.title'),
+                  said: null,
+                  children: [_Mailboxes(desk)],
+                ),
+              ]),
+            ),
         ];
       },
     );

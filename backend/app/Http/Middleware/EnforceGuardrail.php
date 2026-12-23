@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Access\AuthorityInView;
+use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Http\Guardrails\GuardedRequest;
 use App\Http\Guardrails\GuardrailAnswer;
@@ -19,15 +21,27 @@ use Symfony\Component\HttpFoundation\Response;
  * because whether somebody may do a thing at all comes before what a policy says about it.
  *
  * It is on the route and not in the client, so a request made by hand meets the same policy.
+ *
+ * Every route that comes to a file has it, so it is also where the permissions for a file begin to
+ * be asked instead of those for a page. A figure worked out before the first row is written is one
+ * that leaves, and no controller has to remember that.
  */
 final class EnforceGuardrail
 {
     public function __construct(
         private readonly GuardrailGate $gate,
         private readonly GuardedRequest $requests,
+        private readonly AuthorityInView $authority,
     ) {}
 
     public function handle(Request $request, Closure $next, string $operation, ?string $subject = null): Response
+    {
+        $answer = fn (): Response => $this->answer($request, $next, $operation, $subject);
+
+        return $operation === GuardedOperation::EXPORT ? $this->authority->forAFile($answer) : $answer();
+    }
+
+    private function answer(Request $request, Closure $next, string $operation, ?string $subject): Response
     {
         $attempt = $this->requests->attempt($operation, $request, $subject);
 

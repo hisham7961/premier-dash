@@ -135,6 +135,16 @@ export function setReauthHandler(handler) {
     onReauthRequired = handler;
 }
 
+/**
+ * Ask for the confirmation an act takes before the act is sent.
+ *
+ * For the few whose refusals are written down. Sent without it, each of them would stand on the audit
+ * trail as an attempt that was turned away.
+ *
+ * @returns {Promise<boolean>} whether it was given
+ */
+export const confirmIdentity = (asked = {}) => onReauthRequired(new ApiError(403, { error: 'reauth_required', ...asked }));
+
 /*
  * A policy that advises lets the operation through and says so beside the answer, which may be a
  * file with no room in it for a sentence. The shell registers what shows it, so that no page has to

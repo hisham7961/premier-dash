@@ -21,6 +21,22 @@ class DutiesRepository {
   Future<Json> report(int entity, [Map<String, String> filters = const {}]) =>
       _api.get('/legal/status/$entity', query: filters);
 
+  /// How many duties the approved rules put on every company in view, by place and by company.
+  Future<Json> whatApplies([Map<String, String> view = const {}]) =>
+      _api.get('/legal/discovery', query: view);
+
+  /// One company's duties, each with its answer and the rule and the readings behind it.
+  Future<Json> whatAppliesTo(int entity, Map<String, String> filters, {int page = 1}) =>
+      _api.get('/legal/discovery/$entity', query: {...filters, 'page': '$page'});
+
+  /// The duties a person can add to this company, and the periods of each that are on record.
+  Future<Json> toAdd(int entity) async =>
+      mapOf((await _api.get('/legal/entities/$entity/obligations/choices'))['data']);
+
+  /// Answers with the duty that was added. One on record already is refused, and says which it is.
+  Future<Json> add(int entity, Json body) async =>
+      mapOf((await _api.post('/legal/entities/$entity/obligations', body: body))['data']);
+
   Future<Json> duty(int id) => _api.get(_of(id));
 
   Future<List<Json>> history(int id) async =>

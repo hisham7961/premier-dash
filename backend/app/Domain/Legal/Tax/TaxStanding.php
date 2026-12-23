@@ -226,7 +226,7 @@ final readonly class TaxStanding
         if ($where === null || $unrecorded !== []) {
             return Decision::open([[
                 'key' => 'something_is_not_recorded', 'names' => $unrecorded === [] ? [RecordAttribute::PAYER_COUNTRY] : $unrecorded,
-            ]], [], $where);
+            ]], [], $where, Permissions::TAX_PREPARE_CALCULATIONS);
         }
 
         $treaties = $case['treaty_version_ids'] ?? null;
@@ -263,23 +263,23 @@ final readonly class TaxStanding
 
         // One rule that indicates it is enough to have somebody look, whatever the others say.
         if ($said[$yes] !== []) {
-            return Decision::forReview([['key' => 'a_rule_indicates_it']], $yes, $where, [...$beside, 'rule_version_ids' => $said[$yes]]);
+            return Decision::forReview([['key' => 'a_rule_indicates_it']], $yes, $where, [...$beside, 'rule_version_ids' => $said[$yes]], Permissions::TAX_REVIEW_CALCULATIONS);
         }
 
         if ($unanswered) {
             return Decision::open([$needs === []
                 ? ['key' => 'a_rule_could_not_be_run']
                 : ['key' => 'something_is_not_recorded', 'names' => array_values(array_unique($needs))],
-            ], $beside, $where);
+            ], $beside, $where, Permissions::TAX_PREPARE_CALCULATIONS);
         }
 
         if ($said[$no] !== []) {
-            return Decision::forReview([['key' => 'the_rules_asked_indicate_nothing']], $no, $where, [...$beside, 'rule_version_ids' => $said[$no]]);
+            return Decision::forReview([['key' => 'the_rules_asked_indicate_nothing']], $no, $where, [...$beside, 'rule_version_ids' => $said[$no]], Permissions::TAX_REVIEW_CALCULATIONS);
         }
 
         return Decision::forReview([[
             'key' => $case['asked'] === [] ? 'nobody_has_approved_a_rule_on_this' : 'no_approved_rule_covers_it',
-        ]], null, $where, $beside);
+        ]], null, $where, $beside, Permissions::TAX_REVIEW_CALCULATIONS);
     }
 
     /** @return list<int> */

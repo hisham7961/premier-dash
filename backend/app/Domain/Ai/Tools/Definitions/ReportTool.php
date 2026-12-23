@@ -10,6 +10,7 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\EngineReading;
+use App\Domain\Ai\Tools\OpensMore;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
@@ -57,7 +58,7 @@ use Throwable;
  * asks whether protecting tool output protects the whole request; for a register the honest
  * answer is that it cannot, so the register stays in the application.
  */
-final class ReportTool implements AiTool
+final class ReportTool implements AiTool, OpensMore
 {
     /** Rows handed to the model from one analysis report. Enough to read, not a dump. */
     public const MAX_ROWS = 50;
@@ -136,6 +137,13 @@ final class ReportTool implements AiTool
     public function permission(): ?string
     {
         return Permissions::REPORTS_VIEW;
+    }
+
+    public function opens(array $arguments): array
+    {
+        $id = $arguments['report'] ?? null;
+
+        return is_string($id) && ReportCatalogue::has($id) ? ReportCatalogue::get($id)->opensWith() : [];
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

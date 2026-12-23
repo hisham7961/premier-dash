@@ -131,6 +131,7 @@ return [
         'not_shown_to_be_true' => 'جمل لا يسندها شيء',
         'attached' => 'مرفقاته',
         'paper' => 'المستند',
+        'letter' => 'المراسلة',
         'data_room' => 'غرفة البيانات',
         'lets_out' => 'ما تتيحه',
         'goes_to' => 'يُرسل إلى',
@@ -140,6 +141,12 @@ return [
         'what_is_done' => 'ما يُنفَّذ',
         'act' => 'الإجراء المقترح',
         'amount_comes_from' => 'موضع المبلغ',
+        'account' => 'صاحب الحساب',
+        'opened_by' => 'فتحها',
+        'how_checked' => 'كيف جرى التحقق من هويته',
+        'checked_over' => 'وسيلة التحقق',
+        'their_password' => 'كلمة المرور',
+        'why_two' => 'سبب طلب شخص ثانٍ',
     ],
 
     'says' => [
@@ -183,6 +190,8 @@ return [
         'per_cent' => ':figure بالمئة',
         'in_a_place' => ':place: :amount',
         'signs_one_version' => 'النسخة التي روجعت وحدها دون غيرها.',
+        'liability_event_counted' => 'يُحتسب في المستحق.',
+        'liability_event_taken_back' => 'مسجَّل حاليًا ويتوقف احتسابه في المستحق.',
     ],
 
     'word' => [

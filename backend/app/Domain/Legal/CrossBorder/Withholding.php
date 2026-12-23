@@ -85,7 +85,7 @@ final readonly class Withholding
         $where = $case['jurisdiction_id'];
 
         if ($where === null) {
-            return Decision::open([['key' => 'the_paying_country_is_not_known']]);
+            return Decision::open([['key' => 'the_paying_country_is_not_known']], reviewer: Permissions::TAX_PREPARE_CALCULATIONS);
         }
 
         if ($case['ambiguous'] !== []) {
@@ -116,7 +116,7 @@ final readonly class Withholding
         }
 
         if (! isset($case['values'][RecordAttribute::RECIPIENT_COUNTRY])) {
-            return Decision::forReview([self::unproved($case, RecordAttribute::RECIPIENT_COUNTRY)], null, $where, $before);
+            return Decision::forReview([self::unproved($case, RecordAttribute::RECIPIENT_COUNTRY)], null, $where, $before, Permissions::TAX_REVIEW_CALCULATIONS);
         }
 
         if (count($case['treaty_version_ids']) > 1) {
@@ -134,7 +134,7 @@ final readonly class Withholding
         if ($unproved !== []) {
             return Decision::forReview(
                 array_map(static fn (string $field): array => self::unproved($case, $field), $unproved),
-                null, $where, [...$before, 'treaty_version_id' => (int) $version->id],
+                null, $where, [...$before, 'treaty_version_id' => (int) $version->id], Permissions::TAX_REVIEW_CALCULATIONS,
             );
         }
 
@@ -207,11 +207,11 @@ final readonly class Withholding
             $unverified = array_values(array_intersect($case['unverified'], $needs));
 
             return [null, match (true) {
-                $needs === [] => Decision::open([['key' => 'a_rule_could_not_be_run']], [], $where),
+                $needs === [] => Decision::open([['key' => 'a_rule_could_not_be_run']], [], $where, Permissions::TAX_PREPARE_CALCULATIONS),
                 $unverified !== [] => Decision::forReview(
-                    array_map(static fn (string $field): array => self::unproved($case, $field), $unverified), null, $where,
+                    array_map(static fn (string $field): array => self::unproved($case, $field), $unverified), null, $where, [], Permissions::TAX_REVIEW_CALCULATIONS,
                 ),
-                default => Decision::open([['key' => 'something_is_not_recorded', 'names' => array_values(array_unique($needs))]], [], $where),
+                default => Decision::open([['key' => 'something_is_not_recorded', 'names' => array_values(array_unique($needs))]], [], $where, Permissions::TAX_PREPARE_CALCULATIONS),
             }];
         }
 

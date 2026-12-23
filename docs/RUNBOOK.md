@@ -428,3 +428,48 @@ What to expect of it:
 **If the key got out**, replacing it is half of the work. Whoever has the old key and an older copy
 of the database still reads what was in that copy. So replace that as well: the Odoo API key
 (SECURITY.md §4), the key of every other service from its own page, and each account's second factor.
+
+---
+
+## 9. When somebody has lost their phone and their recovery codes
+
+An account with two-factor authentication opens with a code from the phone or with a recovery code, and
+with nothing else, whoever it belongs to. What to do depends on whose it is.
+
+**A colleague.** Nothing is done on the server. The owner, or somebody who was given the right to
+recover accounts, makes sure who is asking and opens a recovery under Administration, on the web or on
+the phone. SECURITY.md §5 says what it takes.
+
+**The owner.** The same, by two other people: nobody recovers their own account, and the owner's takes
+a second person. Each of the two needs the right to recover accounts and two-factor authentication of
+their own. **Arrange that while nothing is wrong.** The page of the recoveries says how many people
+have both.
+
+**The owner, where nobody could.** The platform has no way for this, and no hidden one either.
+`premier:reset-password` sets a password and leaves the second factor as it is. What is left is what
+whoever keeps the server can do to everything on it: change the database by hand. Nothing there checks
+who is asking, nobody is told, and the audit log has no entry for it. So it is done with the owner in
+the room, and the two of them write down when it was done, by whom and why.
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+scripts/backup.sh infrastructure/backups
+
+# The owner types a new password. It ends every session of the account, and the audit log keeps that.
+compose run --rm php php artisan premier:reset-password --email='<the name the owner signs in with>'
+
+# The number of the account.
+compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -c "SELECT id, name, two_factor_confirmed_at FROM users WHERE is_owner"'
+
+# With the owner at the sign-in page. It has to answer UPDATE 1.
+compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -c "UPDATE users SET two_factor_secret = NULL, two_factor_recovery_codes = NULL, two_factor_confirmed_at = NULL WHERE is_owner AND id = <the number>"'
+```
+
+From that moment **the password alone opens the account**. The owner signs in at once, sets up
+two-factor authentication in the settings before anything else, and puts the new recovery codes
+somewhere other than the phone. Then they give two people the right to recover accounts, so that this
+is not needed again.

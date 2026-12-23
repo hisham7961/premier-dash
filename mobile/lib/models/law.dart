@@ -85,6 +85,15 @@ String versionLine(Strings strings, Json version) => together(strings, [
 /// How sure a model said it was of its own proposal, out of a hundred.
 String sureness(Object? confidence) => '${((num.tryParse('$confidence') ?? 0) * 100).round()}';
 
+/// The figures of a rule that the passage it stands on does not have in digits. They can be written
+/// out in words there, so it says what to look for and not that anything is wrong.
+String? toCompare(Strings strings, Json stands) => switch (listOf(stands['to_compare'])) {
+  [] => null,
+  final figures => strings('legal.drafting.compare', {
+    'figures': Formats(strings.locale.languageCode).list([for (final one in figures) named(one)]),
+  }),
+};
+
 /// When the texts behind a subject were last read against the official ones. The most neglected of
 /// them speaks for all.
 String? lastRead(Strings strings, Json subject) {

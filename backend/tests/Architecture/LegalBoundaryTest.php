@@ -248,6 +248,10 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             'legal_rules',
             'legal_rule_versions',
             'legal_rule_version_sources',
+            // What a model was asked about the law of a place, and the words its drafts stand on.
+            'legal_rule_research_runs',
+            'legal_rule_research_texts',
+            'legal_rule_research_proposals',
             // §24's sanctions lists (M6, R24.10). A list version says that a publisher issued a
             // list on a date and how many entries it held — public knowledge of exactly the kind
             // this exemption is for. Which of this owner's parties was screened against it lives
