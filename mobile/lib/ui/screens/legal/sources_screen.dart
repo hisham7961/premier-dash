@@ -143,9 +143,10 @@ class _Registry extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Feed(desk: desk, view: view, places: known),
-              _asked(strings),
+              // What has to be brought or settled is for whoever works here.
+              if (!desk.fromOutside) _asked(strings),
               _disagreeing(strings),
-              _settledEarlier(strings),
+              if (!desk.fromOutside) _settledEarlier(strings),
             ],
           ),
           _Sources(desk: desk, sources: sources, worded: worded, places: known, add: add),

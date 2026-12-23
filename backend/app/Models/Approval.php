@@ -52,7 +52,10 @@ class Approval extends Model
 
     public const SCOPE_LEGAL_ENTITY = 'legal_entity';
 
-    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY];
+    /** A group whose books are added together. It is no one company's to approve. */
+    public const SCOPE_CONSOLIDATION = 'consolidation';
+
+    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY, self::SCOPE_CONSOLIDATION];
 
     protected $fillable = [
         'operation',
@@ -62,6 +65,7 @@ class Approval extends Model
         'scope_kind',
         'company_id',
         'legal_entity_id',
+        'consolidation_group_id',
         'jurisdiction_id',
         'recipient',
         'payload',

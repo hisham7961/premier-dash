@@ -17,7 +17,9 @@ import { legalPacks as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange, formatList } from '../../../lib/format.js';
+import { hasFigure } from '../../../lib/entitiesCompared.js';
 import { said } from '../../../lib/legalDuty.js';
+import { unavailableText } from '../../../lib/metric.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useLegalEntityStore } from '../../../stores/legalEntities.js';
 import { useResource } from '../../../composables/useResource.js';
@@ -79,6 +81,7 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
           <span>{{ isolateFigures(t('legal.law.effectMoney', { period: formatDateRange(one.figure.period.from, one.figure.period.to, locale) })) }}</span>
           <strong><FigureValue :metric="one.figure.total" signed /></strong>
         </p>
+        <p v-if="one.figure && !hasFigure(one.figure.total)" class="why">{{ isolateFigures(unavailableText(one.figure.total, t, locale)) }}</p>
       </section>
       <NothingYet v-if="rows.length === 0" :text="t('legal.law.effectNone')" />
     </ResourceState>
@@ -91,4 +94,5 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
 .one h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
 .money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 8px 4px 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .money strong { color: var(--text); }
+.why { margin: 2px 4px 0; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
 </style>

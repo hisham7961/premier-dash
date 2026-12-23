@@ -155,7 +155,7 @@ test('a sale a relief lets go of is one with no tax to charge, and names the rel
 test('what an answer is missing is listed, with the page where it is put right', async () => {
     const missing = [
         { what: 'registration', reason: 'no_registration_on_record', company: null, count: null, detail: 'No registration for this tax is on record.', detail_ar: 'لا تسجيل لهذه الضريبة.' },
-        { what: 'exchange_rate', reason: 'missing_exchange_rate', company: { id: 1, name: 'First Trading' }, count: null, detail: 'No rate for USD on 2026-10-04.', detail_ar: 'لا سعر للدولار.' },
+        { what: 'exchange_rate', reason: 'missing_exchange_rate', company: 'First Trading', count: null, detail: 'No rate for USD on 2026-10-04.', detail_ar: 'لا سعر للدولار.' },
     ];
     await taxPosition(position({ missing_data: missing }), {}, (page) => {
         assert.match(page.text(), /What is missing\nA tax registration\nNo registration for this tax is on record\.\nAn exchange rate\nFirst Trading\nNo rate for USD on 2026-10-04\./);

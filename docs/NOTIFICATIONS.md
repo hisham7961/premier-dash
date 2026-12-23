@@ -59,13 +59,14 @@ a figure that person's own dashboard would refuse to show them.
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
 | `security_event` | A lockout, a 2FA change, a new account | `admin.view_audit_log` | **no** |
+| `account_recovery` | A recovery of an account was opened, agreed to, used, finished or ended in another way | none for the person whose account it is, `admin.recover_accounts` for the others | **no** |
 
 Every type is named by an entry in `routes/console.php` or raised by a command of its own, and
 `NotificationScheduleTest` fails when one is not. `budget_overspent` was not, for as long as it
 existed: it had a detector, a catalogue entry and a switch on the settings screen, and nothing ever
 evaluated it.
 
-The four that cannot be silenced are all about the platform rather than the business. A
+Those that cannot be silenced are all about the platform rather than the business. A
 dashboard that has stopped updating keeps rendering figures that look authoritative; if it
 could also be told to stop saying so, the owner would have no way to find out.
 
@@ -162,6 +163,10 @@ Quiet hours suppress the *push*, not the record. The notification is written and
 the morning; `push_result` says `quiet_hours`. It is not queued for later either — a push
 about something six hours old is noise, and the alert has already been delivered to the one
 place that always works.
+
+A recovery of an account is the exception. It is sent at any hour, by every channel that is
+connected and past the daily cap, to the devices it has just signed out as well, because the person
+has to be able to stop it while it is going on (`urgent` in the catalogue).
 
 ### The daily cap
 
@@ -343,6 +348,7 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
+| `account_recovery` | `account_recovery:{recovery}:{what happened}` | once for each thing that happened, and once for each link that is used |
 
 A unique index on `(user_id, dedupe_key)` enforces it in the database, so two runners racing
 produce one notification rather than two.

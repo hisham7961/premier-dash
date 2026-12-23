@@ -45,6 +45,22 @@ final class EntityBooks
     /** Said where the question is about all of the books, so that no one of them answers it. */
     public const READ_APART = 'apart';
 
+    /** Invoices, bills and credit notes, which need their lines and their tax lines with them. */
+    public const DOCUMENTS = 'documents';
+
+    public const PAYMENTS = 'payments';
+
+    /** What is read from Odoo before each is whole. The first is the record itself, and its table. */
+    private const READ_IN = [
+        self::DOCUMENTS => ['invoices', 'invoice_items', 'invoice_taxes'],
+        self::PAYMENTS => ['payments'],
+    ];
+
+    private const CALLED = [
+        self::DOCUMENTS => ['en' => 'Sales and purchase documents', 'ar' => 'مستندات البيع والشراء'],
+        self::PAYMENTS => ['en' => 'Payments', 'ar' => 'المدفوعات'],
+    ];
+
     /**
      * The companies whose books are this entity's, and only those.
      *
@@ -180,8 +196,9 @@ final class EntityBooks
      *
      * @param  list<int>  $companies
      * @param  string  $instead  see {@see self::whyKeptApart()}
+     * @param  string  $what  see {@see self::whyNotReadBackTo()}
      */
-    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from, string $instead = self::READ_APART): ?Metric
+    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from, string $instead = self::READ_APART, string $what = self::DOCUMENTS): ?Metric
     {
         return match (true) {
             $companies === [] => Metric::unavailable(
@@ -198,7 +215,7 @@ final class EntityBooks
                 [],
                 'لا يحدّد هذا الكيان عملة تشغيلية ولا تتفق شركاته على واحدة، فلا يمكن جمع هذه الأرقام.',
             ),
-            default => self::whyNotReadBackTo($companies, $from),
+            default => self::whyNotReadBackTo($companies, $from, $what),
         };
     }
 
@@ -240,19 +257,22 @@ final class EntityBooks
      * of that period adds up to less than happened, and nothing in the sum would say so.
      *
      * @param  list<int>  $companies
+     * @param  string  $what  what the figure is made of: {@see self::DOCUMENTS} or {@see self::PAYMENTS}
      */
-    public static function whyNotReadBackTo(array $companies, string $from): ?Metric
+    public static function whyNotReadBackTo(array $companies, string $from, string $what = self::DOCUMENTS): ?Metric
     {
-        if (self::anyNeverRead($companies)) {
+        $called = self::CALLED[$what];
+
+        if (self::anyNeverRead($companies, $what)) {
             return Metric::unavailable(
                 Unavailable::NEVER_SYNCED,
-                'Sales and purchase documents have never been read from Odoo for these books.',
+                $called['en'].' have never been read from Odoo for these books.',
                 [],
-                'لم تُقرأ مستندات البيع والشراء لهذه الدفاتر من أودو قط.',
+                'لم تُقرأ '.$called['ar'].' لهذه الدفاتر من أودو قط.',
             );
         }
 
-        $heldFrom = self::readBackTo($companies);
+        $heldFrom = self::readBackTo($companies, $what);
 
         if ($heldFrom === null || ! CarbonImmutable::parse($from, BusinessTime::zone())->startOfDay()->lessThan($heldFrom)) {
             return null;
@@ -262,21 +282,21 @@ final class EntityBooks
 
         return Metric::unavailable(
             Unavailable::BEFORE_COVERAGE,
-            'Sales and purchase documents have only been read back to '.PeriodName::day($day, 'en').', so part of this period is missing.',
+            $called['en'].' have only been read back to '.PeriodName::day($day, 'en').', so part of this period is missing.',
             ['held_from' => $day],
-            'لم تُقرأ مستندات البيع والشراء إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الفترة ناقص.',
+            'لم تُقرأ '.$called['ar'].' إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الفترة ناقص.',
         );
     }
 
     /**
-     * How far back the documents of these books have been read, or null where nothing records a limit.
+     * How far back these books have been read, or null where nothing records a limit.
      *
      * `HistoricalCoverage` in `Intelligence` applies the same rule and this module may not ask it.
      * If one changes, change both.
      *
      * @param  list<int>  $companies
      */
-    public static function readBackTo(array $companies): ?CarbonImmutable
+    public static function readBackTo(array $companies, string $what = self::DOCUMENTS): ?CarbonImmutable
     {
         if ($companies === []) {
             return null;
@@ -284,7 +304,7 @@ final class EntityBooks
 
         $days = DB::table('sync_checkpoints as s')
             // A document needs its lines and its tax lines to have arrived with it.
-            ->whereIn('s.step_key', ['invoices', 'invoice_items', 'invoice_taxes'])
+            ->whereIn('s.step_key', self::READ_IN[$what])
             ->where('s.backfill_complete', false)
             ->whereNotNull('s.backfill_oldest_date')
             ->whereExists(static fn ($company) => $company
@@ -300,21 +320,23 @@ final class EntityBooks
     }
 
     /**
-     * Whether some of these books were never read. A document that is here proves a reading, whether
-     * or not anything still records it.
+     * Whether some of these books were never read. A record that is here proves a reading, whether or
+     * not anything still says when.
      *
      * @param  list<int>  $companies
      */
-    private static function anyNeverRead(array $companies): bool
+    private static function anyNeverRead(array $companies, string $what): bool
     {
+        $step = self::READ_IN[$what][0];
+
         return DB::table('companies as c')
             ->whereIn('c.id', $companies)
             ->whereNotExists(static fn ($held) => $held
-                ->from('invoices as i')
-                ->whereColumn('i.company_id', 'c.id'))
+                ->from($step.' as held')
+                ->whereColumn('held.company_id', 'c.id'))
             ->whereNotExists(static fn ($read) => $read
                 ->from('sync_checkpoints as s')
-                ->where('s.step_key', 'invoices')
+                ->where('s.step_key', $step)
                 ->whereNotNull('s.last_success_at')
                 ->whereColumn('s.odoo_connection_id', 'c.odoo_connection_id')
                 ->where(static fn ($q) => $q->whereNull('s.company_id')->orWhereColumn('s.company_id', 'c.id')))

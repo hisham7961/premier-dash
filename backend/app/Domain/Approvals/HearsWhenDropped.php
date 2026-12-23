@@ -13,6 +13,10 @@ use App\Models\User;
  */
 interface HearsWhenDropped
 {
-    /** Runs in the same transaction as the request's own ending. */
-    public function dropped(Approval $request, User $by): void;
+    /**
+     * Runs in the same transaction as the request's own ending.
+     *
+     * @param  User|null  $by  nobody, where the work of the platform itself replaced it
+     */
+    public function dropped(Approval $request, ?User $by): void;
 }

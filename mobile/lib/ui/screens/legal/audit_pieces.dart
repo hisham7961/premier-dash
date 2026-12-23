@@ -10,10 +10,12 @@ import '../../../core/api_client.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../data/audit_repository.dart';
+import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
@@ -23,6 +25,9 @@ import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
 import '../record_detail_screens.dart';
 import 'act_sheet.dart';
+import 'document_screen.dart';
+import 'finish_work.dart';
+import 'paper_pieces.dart' show Desk;
 
 export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
@@ -43,6 +48,9 @@ class AuditBooks {
   final int? companyId;
 
   AuditRepository get calls => AuditRepository(auth.api, entityId);
+
+  /// Whose papers can show that something was put right.
+  Desk get desk => Desk(auth: auth, filters: filters, entity: {'id': entityId});
 
   AuditBooks of(int companyId) =>
       AuditBooks(auth: auth, filters: filters, entityId: entityId, companyId: companyId);
@@ -949,31 +957,42 @@ class RecordLink extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final page = _page();
-    final name = isolated(reference);
-
-    if (page == null) return Text(name, style: theme.textTheme.bodyLarge);
-
-    return TextButton(
-      style: TextButton.styleFrom(
-        minimumSize: const Size(0, 36),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.padded,
-        textStyle: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-      ),
-      onPressed: () => _open(context, page),
-      child: Text(name),
-    );
-  }
+  Widget build(BuildContext context) => switch (_page()) {
+    null => Text(isolated(reference), style: Theme.of(context).textTheme.bodyLarge),
+    final page => _Opens(reference, () => _open(context, page)),
+  };
 }
 
-/// What has already been asked for about a finding, and how far whoever has it has got.
+/// The name of something that has a page of its own, which opens it.
+class _Opens extends StatelessWidget {
+  const _Opens(this.name, this.onPressed);
+
+  final String name;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.padded,
+      textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+    ),
+    onPressed: onPressed,
+    child: Text(isolated(name)),
+  );
+}
+
+/// What has already been asked for about a finding, how far whoever has it has got, and once it is
+/// done what was done and the paper that shows it.
 class RequestList extends StatelessWidget {
-  const RequestList(this.requests, {super.key});
+  const RequestList(this.requests, {super.key, required this.books, required this.onFinished});
 
   final List<AuditRow> requests;
+  final AuditBooks books;
+
+  /// Somebody said that one of them is done, so what stands here is no longer so.
+  final VoidCallback onFinished;
 
   static Color _tone(PremierColors colors, Object? state) => switch (state) {
     'in_progress' => colors.brand,
@@ -992,6 +1011,34 @@ class RequestList extends StatelessWidget {
     );
   }
 
+  /// Whoever runs the board says it of anybody's work, and whoever was given it of their own.
+  Future<void> _finish(BuildContext context, Strings strings, AuditRow task) async {
+    final work = WorkRepository(books.auth.api);
+    final desk = books.desk;
+    final say = desk.mayOblige ? work.finishOnTheBoard : work.finish;
+
+    final finished = await showAct(
+      context,
+      finishWorkSheet(
+        strings,
+        title: strings('legal.audit.finding.finish'),
+        body: strings('legal.audit.finding.finishBody'),
+        action: strings('legal.audit.finding.finish'),
+        desk: desk,
+        send: (told) => say(countOf(task['id']), told).then((_) => true),
+      ),
+    );
+    if (finished && context.mounted) onFinished();
+  }
+
+  /// Words somebody wrote, or that they are withheld.
+  Widget _words(BuildContext context, Strings strings, Object? words, {required bool withheld}) =>
+      Text(
+        withheld ? strings('legal.audit.finding.wordsWithheld') : isolated('${words ?? ''}'),
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: withheld ? PremierColors.of(context).muted : null),
+      );
+
   Widget _one(BuildContext context, Strings strings, AuditRow request) {
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
@@ -1003,14 +1050,7 @@ class RequestList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            request['withheld'] == true
-                ? strings('legal.audit.finding.wordsWithheld')
-                : isolated('${request['note'] ?? ''}'),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: request['withheld'] == true ? colors.muted : null,
-            ),
-          ),
+          _words(context, strings, request['note'], withheld: request['withheld'] == true),
           const SizedBox(height: 2),
           SaidBy(request['requested_by'], request['requested_at']),
           if (task != null) ...[
@@ -1024,21 +1064,56 @@ class RequestList extends StatelessWidget {
                   strings('legal.audit.task.${task['state']}'),
                   tone: _tone(colors, task['state']),
                 ),
-                Text(
-                  task['assigned_to'] == null
-                      ? strings('legal.audit.finding.nobodyYet')
-                      : isolated('${task['assigned_to']}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-                if (task['target_on'] != null)
-                  ProseText(
-                    strings('legal.audit.finding.due', {
-                      'date': formats.date('${task['target_on']}'),
-                    }),
+                if (task['completed_at'] != null)
+                  SaidBy(task['completed_by'], task['completed_at'])
+                else ...[
+                  Text(
+                    task['assigned_to'] == null
+                        ? strings('legal.audit.finding.nobodyYet')
+                        : isolated('${task['assigned_to']}'),
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (task['target_on'] != null)
+                    ProseText(
+                      strings('legal.audit.finding.due', {
+                        'date': formats.date('${task['target_on']}'),
+                      }),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                ],
               ],
             ),
+            if (task['completion_note'] != null || task['completion_note_withheld'] == true) ...[
+              const SizedBox(height: 6),
+              _words(
+                context,
+                strings,
+                task['completion_note'],
+                withheld: task['completion_note_withheld'] == true,
+              ),
+            ],
+            if (mapOrNull(task['completion_document']) case final paper?)
+              Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(strings('legal.audit.finding.shownWith'), style: theme.textTheme.bodySmall),
+                  _Opens(
+                    titleOf(strings, paper) ?? strings('legal.document.nameWithheld'),
+                    () => openPage<void>(
+                      context,
+                      DocumentScreen(desk: books.desk, id: countOf(paper['id'])),
+                    ),
+                  ),
+                ],
+              ),
+            if (task['may_finish'] == true) ...[
+              const SizedBox(height: 8),
+              AuditButton(
+                strings('legal.audit.finding.finish'),
+                onPressed: () => _finish(context, strings, task),
+              ),
+            ],
           ],
         ],
       ),

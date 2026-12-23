@@ -1161,18 +1161,27 @@ final class OdooConnectionController extends Controller
                 'missing_fields' => $capability->missing_fields ?? [],
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
-                // False where the account is as healthy without it.
-                'needed' => ! ModelRegistry::mayBeLeftOut($capability->model),
-                'left_out' => ModelRegistry::mayBeLeftOut($capability->model) && $capability->obstacle() !== null,
+                'needed' => self::isNeeded($capability),
+                // What would be copied if it were there. What is only asked about is not missed.
+                'left_out' => ModelRegistry::isCopied($capability->model)
+                    && ModelRegistry::doesWithout($capability->model, $capability->obstacle()),
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
                 'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => ! ModelRegistry::mayBeLeftOut($c->model)
+                    fn (OdooCapability $c): bool => self::isNeeded($c)
                         && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
                 )->count(),
             ],
         ]);
+    }
+
+    /** False where the account is as healthy without it, and where nothing would be copied from it anyway. */
+    private static function isNeeded(OdooCapability $capability): bool
+    {
+        return ModelRegistry::isCopied($capability->model)
+            && ! ModelRegistry::mayBeLeftOut($capability->model)
+            && ! ModelRegistry::doesWithout($capability->model, $capability->obstacle());
     }
 
     /**

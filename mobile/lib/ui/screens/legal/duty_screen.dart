@@ -244,27 +244,22 @@ class _Duty extends DutyPart {
             ),
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: textTheme.bodyMedium),
-            if (duty['origin'] == 'manual' || from != null) ...[
-              // Nobody recorded a duty that was read off the company's own record.
-              if ([
-                    if (duty['recorded_by'] != null)
-                      w('byHand', {'name': named(duty['recorded_by'])}),
-                    if (from == null && duty['manual_provenance'] != null)
-                      quoted(duty['manual_provenance']),
-                  ]
-                  case final said when said.isNotEmpty)
-                quiet(said.join(' ')),
-              if (from != null)
-                switch (legalLink(
-                  context,
-                  mapOf(duty['came_from'])['link'] as String?,
-                  auth: desk.auth,
-                  filters: desk.filters,
-                )) {
-                  final open? => LinkText(from, onTap: open),
-                  null => quiet(from),
-                },
-            ],
+            if (_addedBy case final who?) quiet(who),
+            // What somebody wrote about why it applies. A note that only repeats what it came from is
+            // not said twice.
+            if (duty['basis_given'] ?? (from == null ? duty['manual_provenance'] : null)
+                case final why?)
+              quiet(quoted(why)),
+            if (from != null)
+              switch (legalLink(
+                context,
+                mapOf(duty['came_from'])['link'] as String?,
+                auth: desk.auth,
+                filters: desk.filters,
+              )) {
+                final open? => LinkText(from, onTap: open),
+                null => quiet(from),
+              },
           ],
         ),
         for (final line in lines)
@@ -273,7 +268,7 @@ class _Duty extends DutyPart {
               if (mapOrNull(line['rule_version']) case final version?)
                 LinkText(
                   isolated(rule(line['rule'])),
-                  onTap: () => openRule(context, desk, version['id']),
+                  onTap: desk.into('rules', () => openRule(context, desk, version['id'])),
                 )
               else
                 Text(isolated(rule(line['rule'])), style: textTheme.labelLarge),
@@ -313,6 +308,24 @@ class _Duty extends DutyPart {
           PanelRow(children: [quiet(standing.join(' '))]),
       ],
     );
+  }
+
+  /// Who put it there, for one that a rule did not find by itself. Nobody recorded a duty that was
+  /// read off the company's own record.
+  String? get _addedBy {
+    final by = duty['recorded_by'];
+    if (const {
+      'came_with_a_list',
+      'added_and_found_by_a_rule_since',
+    }.contains(mapOf(duty['how_it_came'])['code'])) {
+      return together(strings, [
+        saidOf(strings, duty['how_it_came']),
+        if (by != null) named(by),
+        if (duty['recorded_at'] != null) dayOf(duty['recorded_at']),
+      ]);
+    }
+
+    return by != null && duty['origin'] == 'manual' ? w('byHand', {'name': named(by)}) : null;
   }
 
   List<String> _textsOf(Json line) => {

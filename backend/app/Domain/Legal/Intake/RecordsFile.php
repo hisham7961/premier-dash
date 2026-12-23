@@ -7,11 +7,14 @@ namespace App\Domain\Legal\Intake;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\Statement;
+use App\Domain\Legal\Rules\RuleCitation;
+use App\Models\CountryPack;
 use App\Models\LegalObligationEvidence;
 use Brick\Math\BigDecimal;
 
 /**
- * A file of facts about a company, or of the proof that its duties were met, read a row at a time.
+ * A file of facts about a company, of the duties it keeps a list of, or of the proof that they were
+ * met, read a row at a time.
  *
  * Every row comes back with what it says and with everything about it that could not be read. What
  * could be read two ways is not read: a share written as 0.4 is four tenths of one per cent to one
@@ -26,7 +29,10 @@ final class RecordsFile
 
     public const EVIDENCE = 'evidence';
 
-    public const HOLDS = [self::FACTS, self::EVIDENCE];
+    /** A list of duties the company keeps for itself. */
+    public const DUTIES = 'duties';
+
+    public const HOLDS = [self::FACTS, self::EVIDENCE, self::DUTIES];
 
     /** Each row goes through the registers one at a time, as if a person had typed it. */
     public const MOST_ROWS = 500;
@@ -43,6 +49,10 @@ final class RecordsFile
         self::EVIDENCE => [
             'duty' => true, 'due' => false, 'proof' => true, 'reference' => true, 'shows' => false, 'occurred_on' => false, 'valid_until' => false,
             'description' => false, 'paper' => false, 'company' => false,
+        ],
+        self::DUTIES => [
+            'duty' => true, 'duty_ar' => false, 'basis' => true, 'place' => false, 'subject' => false, 'period' => false, 'due' => false,
+            'paper' => false, 'company' => false,
         ],
     ];
 
@@ -206,7 +216,11 @@ final class RecordsFile
             }
         }
 
-        [$more, $wrong] = $holds === self::FACTS ? self::fact($said['fact'], $cells, $columns) : self::proof($said);
+        [$more, $wrong] = match ($holds) {
+            self::FACTS => self::fact($said['fact'], $cells, $columns),
+            self::EVIDENCE => self::proof($said),
+            self::DUTIES => self::listed($said),
+        };
 
         return ['said' => [...$said, ...$more], 'problems' => [...$problems, ...$wrong]];
     }
@@ -268,6 +282,25 @@ final class RecordsFile
             $shows === null ? 'not_on_the_list:shows' : null,
             Statement::isDate($said['occurred_on']) && Statement::isDate($said['valid_until']) && $said['valid_until'] < $said['occurred_on'] ? 'out_of_order:valid_until' : null,
         ]))];
+    }
+
+    /**
+     * Whether the subject is one the rules here are kept under, and its period as this platform writes one.
+     *
+     * @param  array<string, mixed>  $said
+     * @return array{0: array{topic: string, period: string}, 1: list<string>}
+     */
+    private static function listed(array $said): array
+    {
+        $topic = self::keyOf($said['subject'], array_map(
+            static fn (string $key): array => array_map(TableFile::plain(...), [$key, ...array_values(RuleCitation::topics()[$key])]),
+            array_combine(CountryPack::TOPICS, CountryPack::TOPICS),
+        ));
+
+        return [
+            ['topic' => (string) $topic, 'period' => mb_strtoupper(strtr($said['period'], self::WESTERN))],
+            $topic === null && $said['subject'] !== '' ? ['not_on_the_list:subject'] : [],
+        ];
     }
 
     /**

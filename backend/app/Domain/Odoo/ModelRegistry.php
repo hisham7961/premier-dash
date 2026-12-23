@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Odoo;
 
+use App\Models\OdooCapability;
+
 /**
  * Which Odoo models we read, which fields we want, and which of those are optional.
  *
@@ -564,6 +566,39 @@ final class ModelRegistry
     public static function mayBeLeftOut(string $model): bool
     {
         return self::get($model)['may_be_left_out'] ?? false;
+    }
+
+    /**
+     * Whether a healthy account may have no such model at all.
+     *
+     * Besides what may be left out, that is what comes with an Odoo module of its own, and what is only
+     * asked about. Where Odoo has such a model it is read, tried again and counted like any other, and a
+     * user who may not read it is something to put right.
+     */
+    public static function mayBeAbsent(string $model): bool
+    {
+        $spec = self::get($model);
+
+        return self::mayBeLeftOut($model) || isset($spec['module']) || ($spec['tier'] ?? null) === 'discovery';
+    }
+
+    /**
+     * Whether an account is none the worse for what stands between it and this model.
+     *
+     * @param  string|null  $obstacle  as {@see OdooCapability::obstacle()} gives it, null where there is none
+     */
+    public static function doesWithout(string $model, ?string $obstacle): bool
+    {
+        return $obstacle !== null
+            && (self::mayBeLeftOut($model) || ($obstacle === OdooCapability::NOT_INSTALLED && self::mayBeAbsent($model)));
+    }
+
+    /**
+     * Whether something is copied from this model, as against only asking whether it is there.
+     */
+    public static function isCopied(string $model): bool
+    {
+        return ! in_array(self::get($model)['tier'] ?? 'probe', ['probe', 'discovery'], true);
     }
 
     /**

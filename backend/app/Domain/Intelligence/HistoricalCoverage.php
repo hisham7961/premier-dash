@@ -7,7 +7,9 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Freshness;
 use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 
@@ -215,6 +217,10 @@ final class HistoricalCoverage
      * Freshness and coverage are different questions and both matter: data can be an hour old and
      * still only go back eight months, and a figure that depends on either should be able to say so.
      *
+     * Every Odoo account of these companies is asked by itself, and the one read longest ago answers.
+     * A model read an hour ago in one says nothing about another, and one that never read it leaves
+     * nothing to state. An account that does not offer the model is not asked about it.
+     *
      * @return array<string, array{last_success: ?string, backfill_complete: bool, backfill_oldest: ?string}>
      */
     private static function freshness(MetricContext $context): array
@@ -223,25 +229,37 @@ final class HistoricalCoverage
             return [];
         }
 
-        $rows = SyncCheckpoint::query()
-            ->select('model')
-            ->selectRaw('max(last_success_at) as last_success_at')
-            ->selectRaw('bool_and(backfill_complete) as backfill_complete')
-            ->selectRaw('min(backfill_oldest_date) as backfill_oldest_date')
-            ->groupBy('model')
-            ->get();
+        $accounts = OdooConnection::query()
+            ->whereIn('id', Company::query()->whereIn('id', $context->companyIds)->select('odoo_connection_id'))
+            ->get()
+            ->keyBy('id');
+
+        $read = SyncCheckpoint::query()
+            ->whereIn('odoo_connection_id', $accounts->keys())
+            ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $context->companyIds))
+            ->select('model', 'odoo_connection_id')
+            ->selectRaw('max(last_success_at) as read_at, bool_and(backfill_complete) as is_whole')
+            ->selectRaw('coalesce(max(backfill_oldest_date) filter (where not backfill_complete), min(backfill_oldest_date)) as reached')
+            ->groupBy('model', 'odoo_connection_id')
+            ->toBase()
+            ->get()
+            ->groupBy('model');
 
         $freshness = [];
 
-        foreach ($rows as $row) {
-            $freshness[(string) $row->model] = [
-                'last_success' => $row->last_success_at === null
+        foreach ($read as $model => $rows) {
+            $unread = $accounts->except($rows->pluck('odoo_connection_id')->all())
+                ->contains(static fn (OdooConnection $account): bool => ! in_array($model, Freshness::modelsNotOffered($account), true));
+            $short = $rows->where('is_whole', false);
+            $since = $unread ? null : $rows->min('read_at');
+            $reached = $unread ? null : ($short->isEmpty() ? $rows : $short)->max('reached');
+
+            $freshness[(string) $model] = [
+                'last_success' => $since === null || $rows->contains('read_at', null)
                     ? null
-                    : CarbonImmutable::parse((string) $row->last_success_at)->toIso8601String(),
-                'backfill_complete' => (bool) $row->backfill_complete,
-                'backfill_oldest' => $row->backfill_oldest_date === null
-                    ? null
-                    : CarbonImmutable::parse((string) $row->backfill_oldest_date)->toDateString(),
+                    : CarbonImmutable::parse((string) $since)->toIso8601String(),
+                'backfill_complete' => ! $unread && $short->isEmpty(),
+                'backfill_oldest' => $reached === null ? null : CarbonImmutable::parse((string) $reached)->toDateString(),
             ];
         }
 

@@ -10,6 +10,7 @@ use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
@@ -99,7 +100,7 @@ final class LegalRemediationTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
-        $standing = $this->standing->read();
+        $standing = $this->standing->read(taxes: RegistrationDisclosure::visibleTo($context->user));
         $obligations = $this->obligations->read();
         $proposed = $this->remediation->propose($standing, $obligations);
 
@@ -202,7 +203,7 @@ final class LegalRemediationTool implements AiTool
         $asked = array_filter(array_column(array_column($proposed['proposals'], 'answers_to'), 'obligation_id'));
 
         foreach (LegalObligation::query()->with('rule')->whereKey($asked)->orderBy('id')->get() as $duty) {
-            $out[] = LegalGround::cite('legal_obligation', (int) $duty->id, trim($duty->called()[$arabic ? 'ar' : 'en'].' '.$duty->period_key), (int) $duty->legal_entity_id);
+            $out[] = LegalGround::cite('legal_obligation', (int) $duty->id, trim($duty->calledWithoutTypedWords()[$arabic ? 'ar' : 'en'].' '.$duty->period_key), (int) $duty->legal_entity_id);
         }
 
         return [...$out, ...LegalGround::citeRules($versions, $arabic)];

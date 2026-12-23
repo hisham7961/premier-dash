@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Legal\Modules\Due\DueItem;
+use App\Models\AccountRecovery;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
@@ -12,6 +13,11 @@ use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ConsolidationAdjustment;
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationGroup;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationStructure;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
@@ -26,6 +32,7 @@ use App\Models\LegalCorrespondence;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
@@ -45,6 +52,7 @@ use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
+use App\Models\LegalRuleResearchRun;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -75,6 +83,8 @@ final class RecordPage
     public const PAGES = [
         BooksAuditFinding::class => '/legal/audit/findings/',
         ClosingPeriod::class => '/legal/closing/',
+        // Not of this centre. What is asked for a group waits where every other decision waits.
+        ConsolidationGroup::class => '/finance/consolidation/',
         CountryPack::class => '/legal/rules/packs/',
         Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
@@ -98,15 +108,19 @@ final class RecordPage
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
         WhatIfScenario::class => '/legal/simulator/',
+        // Not a legal record. A decision is asked about it as about the rest, and it is read where it is given.
+        AccountRecovery::class => '/admin/recoveries/',
     ];
 
     /** What is read on the page of something else: the column that names it, and what that is. */
     public const PART_OF = [
+        LegalEntityRegistration::class => ['legal_entity_id', LegalEntity::class],
         LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
         LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
         LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
         LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
         LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
+        LegalRuleResearchRun::class => ['jurisdiction_id', Jurisdiction::class],
         LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
         // A claim is decided for one market, on the product's papers for it.
         ProductClaimVerdict::class => ['product_compliance_profile_id', ProductComplianceProfile::class],
@@ -124,6 +138,14 @@ final class RecordPage
         TaxTreatyVersion::class => '/legal/cross-border/treaties',
     ];
 
+    /** What a group of companies rests on, each read under the group. */
+    public const OF_A_GROUP = [
+        ConsolidationStructure::class => 'structures',
+        ConsolidationPolicy::class => 'policies',
+        ConsolidationChart::class => 'charts',
+        ConsolidationAdjustment::class => 'entries',
+    ];
+
     public static function of(?string $path, ?int $legalEntityId): ?string
     {
         if ($path === null || $legalEntityId === null || ! str_starts_with($path, '/legal/') || str_contains($path, 'entity=')) {
@@ -139,6 +161,12 @@ final class RecordPage
         return '/legal/advisors/'.$legalEntityId.'/engagements/'.$id;
     }
 
+    /** What an adviser from outside starts on: their own engagement with one entity. */
+    public static function portal(int $legalEntityId): string
+    {
+        return '/legal/portal?entity='.$legalEntityId;
+    }
+
     /** The page a record is read on: its own, or the page of what it is a part of. */
     public static function about(?Model $record): ?string
     {
@@ -147,6 +175,7 @@ final class RecordPage
             isset(self::PAGES[$record::class]) => self::PAGES[$record::class].$record->getKey(),
             isset(self::PART_OF[$record::class]) => self::partOf($record),
             isset(self::LISTED_ON[$record::class]) => self::LISTED_ON[$record::class],
+            isset(self::OF_A_GROUP[$record::class]) => self::PAGES[ConsolidationGroup::class].$record->consolidation_group_id.'/'.self::OF_A_GROUP[$record::class].'/'.$record->getKey(),
             // What was asked for is read beside the finding it was asked about.
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id

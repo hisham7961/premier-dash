@@ -9,8 +9,10 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../../components/legal/ActForm.vue';
 import Authorities from '../../components/legal/law/Authorities.vue';
+import DraftsFromTexts from '../../components/legal/law/DraftsFromTexts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -143,6 +145,9 @@ function done() {
       </ResourceState>
 
       <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
+      <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
+
+      <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
 
       <ResourceState :resource="record" :rows="4">
         <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">

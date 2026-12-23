@@ -129,6 +129,18 @@ integration user the right to manage keys, which is a larger permission than rea
   dashboard hold separate tokens.
 - **Rate limiting** — on sign-in and on the two-factor challenge, by both IP and account.
 - **Sessions and devices** — listed per user, revocable by the owner.
+- **Recovery of an account** — for somebody who lost their phone and their recovery codes. The owner
+  opens it, or somebody given `admin.recover_accounts`, which no role carries as shipped. Each time
+  it takes their password and a code from their authenticator, how they made sure who is asking, and
+  why. Every session, token and sign-in of the account ends at once, and nobody signs in to it until
+  the recovery is over. The link is said once, kept only as a digest, works after a waiting time, for
+  an hour and once, and leads to the password, a new authenticator and new recovery codes, and to
+  nothing else. It signs nobody in. An account that administers, approves, consolidates or reaches
+  more than whoever opens the recovery takes a second person, and nobody recovers their own. The
+  person is told at every step and can stop it from the sign-in page. There is no password that opens
+  every account, no exception from the second factor and no way to sign in as somebody else, and
+  `NoWayRoundTheSecondFactorTest` reads the code for one. [docs/RUNBOOK.md](docs/RUNBOOK.md) §9 says
+  what is left when it is the owner's own account.
 - **Permissions** — a role is a named set of permission keys; a permission is checked in the
   controller and again, where relevant, in the query. Sensitive fields (cost, margin) are
   separate permissions, so a salesperson can see revenue without seeing what it cost.
@@ -264,6 +276,8 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] Encrypted, tested, off-server backups (see DEPLOYMENT.md §6)
 - [ ] The Odoo integration user verified read-only by the connection test
 - [ ] The owner's own account on 2FA
+- [ ] Two other people who may recover accounts, each on 2FA. Without them nobody can let the owner
+      back in
 - [ ] `php artisan premier:reset-password` used to set the first real password, not a default
 
 ---

@@ -1,0 +1,75 @@
+<script setup>
+/* What an adviser asked the business for, and what they were answered. The same rows on both sides of it. */
+import { computed } from 'vue';
+import RowList from '../RowList.vue';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { recordLine, recordName, REQUEST_TONES } from '../../../lib/advice.js';
+import { titleOf } from '../../../lib/legalWords.js';
+import { today } from '../../../lib/legalRisk.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    requests: { type: Array, required: true },
+    entity: { type: Number, required: true },
+    /** On the adviser's own pages, where a paper given in answer is among their papers. */
+    own: { type: Boolean, default: false },
+});
+
+const { t, locale } = useI18n();
+const day = (value) => formatDate(value, locale.value);
+
+/** Who asked is said to the business, and not to the one who did. */
+const asked = ({ asked_by: who, asked_of: of, asked_at: at }) => {
+    const said = { who: asWritten(who), of: asWritten(of), date: day(at) };
+    if (props.own) return t(of ? 'legal.portal.requests.askedOf' : 'legal.portal.requests.askedOn', said);
+
+    return t(of ? 'legal.adviser.askedOf' : 'legal.adviser.askedBy', said);
+};
+
+const paperPage = ({ id }) => (props.own
+    ? { name: 'legal.portal.papers', query: { entity: props.entity } }
+    : { name: 'legal.document', params: { document: id }, query: { entity: props.entity } });
+
+const rows = computed(() => props.requests.map((request) => ({
+    key: request.id,
+    of: request,
+    name: request.title,
+    about: [
+        inLocale(request.kind_label, 'name', locale.value),
+        request.about && t('legal.adviser.about', { what: asWritten(recordName(request.about, { t, locale: locale.value })), line: recordLine(request.about, { t, locale: locale.value }) }),
+        asked(request),
+        request.state === 'open' && request.needed_on && {
+            text: t('legal.adviser.neededOn', { date: day(request.needed_on) }),
+            tone: request.needed_on < today() ? 'danger' : null,
+        },
+    ],
+    quote: request.detail,
+    state: inLocale(request.state_label, 'name', locale.value),
+    tone: REQUEST_TONES[request.state],
+})));
+</script>
+
+<template>
+  <RowList :rows="rows">
+    <template #within="{ row: { of: request } }">
+      <div v-if="request.answered_at" class="reply">
+        <p class="reply__who">{{ isolateFigures(t('legal.adviser.answeredBy', { who: asWritten(request.answered_by), date: day(request.answered_at) })) }}</p>
+        <p v-if="request.answer" class="reply__text"><bdi>{{ request.answer }}</bdi></p>
+        <p v-if="request.document">
+          <router-link :to="paperPage(request.document)"><bdi>{{ titleOf(request.document, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
+        </p>
+      </div>
+    </template>
+    <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :request="row.of" /></template>
+  </RowList>
+</template>
+
+<style scoped>
+.reply { margin-block-start: 8px; }
+.reply p { max-width: 46rem; margin: 0; font-size: 13.5px; line-height: 1.7; }
+.reply__who { color: var(--text-muted); }
+.reply__text { padding-inline-start: 12px; color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
+.reply a { font-weight: 600; color: var(--brand-ink); }
+</style>

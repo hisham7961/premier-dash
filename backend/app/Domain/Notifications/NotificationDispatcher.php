@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
@@ -240,7 +242,7 @@ final class NotificationDispatcher
     private function mayHear(Candidate $candidate, User $user, array $needed): bool
     {
         foreach ($needed as $permission) {
-            if (! $user->hasPermission($permission)) {
+            if (! self::holds($user, $permission, $candidate)) {
                 return false;
             }
         }
@@ -264,6 +266,19 @@ final class NotificationDispatcher
         // A company-less alert (an expiring API key, say) is about the platform and
         // goes to anyone holding the permission. A company-bound one does not.
         return $candidate->companyId === null || $user->canAccessCompany($candidate->companyId);
+    }
+
+    /**
+     * Whether they hold it for what the notice is about. One given for a named company counts for a
+     * notice about that company, or about a legal entity all of whose companies it was given for.
+     */
+    private static function holds(User $user, string $permission, Candidate $candidate): bool
+    {
+        return array_filter(Permissions::figuresNeed($permission), static fn (string $one): bool => ! $user->hasPermission($one) && ! match (true) {
+            $candidate->legalEntityId !== null => CompanyAuthority::coversEntity($user, $one, $candidate->legalEntityId),
+            $candidate->companyId !== null => CompanyAuthority::holds($user, $one, $candidate->companyId),
+            default => false,
+        }) === [];
     }
 
     /** @return list<int> */
@@ -306,13 +321,16 @@ final class NotificationDispatcher
             return false;
         }
 
-        if ($this->isCapped($candidate, $user, $rule, $now)) {
+        // What has to be stopped tonight is no use tomorrow morning.
+        $urgent = NotificationTypes::isUrgent($candidate->type);
+
+        if (! $urgent && $this->isCapped($candidate, $user, $rule, $now)) {
             $this->outcomes['capped']++;
 
             return false;
         }
 
-        $quiet = $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
+        $quiet = ! $urgent && $rule->isQuietAt($now->setTimezone($user->effectiveTimezone()));
 
         $data = $candidate->data;
 
@@ -392,7 +410,7 @@ final class NotificationDispatcher
             return true;
         }
 
-        foreach ($rule->outwardChannels() as $channel) {
+        foreach ($urgent ? $this->everyWayOut() : $rule->outwardChannels() as $channel) {
             if ($channel === Channels::PUSH) {
                 SendPushNotification::dispatch((int) $notification->id);
                 $this->outcomes['pushed']++;
@@ -404,6 +422,19 @@ final class NotificationDispatcher
         }
 
         return true;
+    }
+
+    /**
+     * The push, whose job says so itself where no service is connected, and whatever else is.
+     *
+     * @return list<string>
+     */
+    private function everyWayOut(): array
+    {
+        return array_values(array_filter(
+            array_diff(Channels::ALL, [Channels::IN_APP]),
+            fn (string $channel): bool => $channel === Channels::PUSH || $this->channels->get($channel)->isConfigured(),
+        ));
     }
 
     private function attempt(Notification $notification, string $channel, User $user): void

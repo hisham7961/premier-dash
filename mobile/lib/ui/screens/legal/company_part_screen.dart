@@ -16,6 +16,7 @@ import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
+import 'forms_of_company.dart';
 import 'paper_pieces.dart';
 
 typedef _Read = ({
@@ -212,6 +213,9 @@ class _Part {
               ),
           ],
         ),
+        // What the law asks of a form is asked for only where the company is known to have one.
+        if ('${company['entity_form'] ?? ''}'.isNotEmpty)
+          FormOfCompany(page.desk, key: ValueKey(company['entity_form'])),
       ],
       foot: _mayWrite
           ? ActRow([

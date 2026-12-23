@@ -68,10 +68,7 @@ class _Rest extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     final history = rowsOf(state['history']);
     String said(String key, [Json? args]) => strings('legal.atRest.$key', args);
-    Json when(Object? on, Object? by) => {
-      'on': isolated(formats.date('$on')),
-      'name': named(by),
-    };
+    Json when(Object? on, Object? by) => {'on': isolated(formats.date('$on')), 'name': named(by)};
 
     return SectionCard(
       title: said('title', {'register': named(nameOf(strings, state))}),

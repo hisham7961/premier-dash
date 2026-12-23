@@ -178,7 +178,14 @@ final class SyncRunner
 
             if (! $capability->available) {
                 // Not an error: a module that is not installed disables the feature
-                // gracefully. It is reported as skipped, never as succeeded.
+                // gracefully. It is reported as skipped, never as succeeded. A checkpoint that has
+                // only ever counted failures goes with it: it was counting the same answer.
+                SyncCheckpoint::query()
+                    ->where('odoo_connection_id', $this->connection->id)
+                    ->where('step_key', $stepKey)
+                    ->whereNull('last_success_at')
+                    ->delete();
+
                 $this->finish($job, 'skipped', $startedAt, "Model {$model} is not installed on this Odoo database.");
 
                 return $job->refresh();

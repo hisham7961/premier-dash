@@ -40,17 +40,25 @@ const asked = reactive({ dataset: props.only ?? 'requirements', ...everything })
 const page = ref(1);
 const perPage = ref(50);
 
+/** The modules an answer can be narrowed to. They are pages of the business, and an adviser is given no list of them. */
+async function modulesOf(entity, signal) {
+    if (auth.isFromOutside) return [];
+    const workspaces = await Promise.all(['controls', 'technology'].map((one) => api.modules(entity, one, signal)));
+
+    // A module of both workspaces is one module.
+    return [...new Map(workspaces.flatMap(({ data }) => data.modules).map((one) => [one.key, one])).values()]
+        .filter((one) => one.permitted).map((one) => ({ ...one, value: one.key }));
+}
+
 const catalogue = useEntityResource((entity, signal) => Promise.all([
-    api.reports(entity, signal), api.modules(entity, 'controls', signal), api.modules(entity, 'technology', signal), api.jurisdictions(signal),
-]).then(([reports, controls, technology, places]) => ({
+    api.reports(entity, signal), modulesOf(entity, signal), api.jurisdictions(signal),
+]).then(([reports, modules, places]) => ({
     ...reports.data,
     formats: reports.meta.formats,
     documents: reports.meta.documents,
     others: (reports.meta.entities ?? []).map((one) => ({ ...one, value: String(one.id) })),
     mayPackage: reports.meta.may_package === true,
-    // A module of both workspaces is one module.
-    modules: [...new Map([...controls.data.modules, ...technology.data.modules].map((one) => [one.key, one])).values()]
-        .filter((one) => one.permitted).map((one) => ({ ...one, value: one.key })),
+    modules,
     places: places.data.map((one) => ({ value: String(one.id), label: one.name, label_ar: one.name_ar })),
 })), () => props.version);
 
@@ -148,7 +156,7 @@ const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePacka
         <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which" class="choices__wide">
           <UiSelect id="report-which" :model-value="asked.dataset" :options="known.reports.map((one) => ({ value: one.key, label: said(one, locale) }))" @update:model-value="ask" />
         </UiField>
-        <UiField :label="t('legal.compliance.report.module')" for-id="report-module">
+        <UiField v-if="known.modules.length > 0" :label="t('legal.compliance.report.module')" for-id="report-module">
           <UiSelect id="report-module" v-model="asked.module" :options="choicesFrom(known.modules, locale)" :placeholder="t('legal.compliance.report.every')" />
         </UiField>
         <UiField :label="t('legal.compliance.report.status')" for-id="report-status">

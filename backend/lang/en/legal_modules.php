@@ -22,6 +22,8 @@ return [
         'an_entity_or_a_place' => 'Choose one company or one place, not both.',
         'no_reason' => 'Say why it is turned off, in a sentence. Whoever opens the register later reads it.',
         'may_not_see_what_stays' => 'Turning a tax register off takes being able to see what stays owed on it. Ask somebody who can see amounts of tax.',
+        'a_change_is_already_waiting' => 'A change of this is already waiting for approval. It has to be decided or taken back first.',
+        'changed_since_it_was_asked' => 'What it would replace has changed since this was asked for. Refuse it and ask again.',
     ],
 
     // A register that is off and is still read.
@@ -53,6 +55,7 @@ return [
     'name' => [
         'overview' => 'Control tower',
         'status' => 'Compliance status',
+        'discovery' => 'What applies',
         'entities' => 'Entities',
         'governance' => 'Governance',
         'onboarding' => 'Add a company',

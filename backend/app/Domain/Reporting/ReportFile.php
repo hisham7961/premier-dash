@@ -75,7 +75,7 @@ final class ReportFile
      *     notes: list<string>,
      *     class: string,
      *     shape: ?ReportShape,
-     *     about: array{entity?: ?string, rules?: ?string, legal_entity_ids?: list<int>, relies_on?: list<string>},
+     *     about: array{entity?: ?string, rules?: ?string, legal_entity_ids?: list<int>, relies_on?: list<string>, tax_numbers_of?: list<int>},
      *     unavailable?: bool
      * }
      */

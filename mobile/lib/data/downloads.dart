@@ -35,7 +35,8 @@ class Downloads {
 
   static Future<Directory> _appDirectory() => getApplicationCacheDirectory();
 
-  /// Streams [path] into a file named [filename] and returns it.
+  /// Streams [path] into a file named [filename] and returns it. Without a name it goes by the one
+  /// the server gave it.
   ///
   /// [onProgress] is called with the bytes written so far and the total when the server
   /// stated one — it is null often enough that a progress bar has to cope without it.
@@ -44,14 +45,14 @@ class Downloads {
   /// truncated workbook that opens to half a year of invoices is worse than no file at all.
   Future<File> fetch(
     String path, {
-    required String filename,
+    String? filename,
     void Function(int written, int? total)? onProgress,
   }) async {
     final handle = await _api.openDownload(path);
     final folder = Directory('${(await _directory()).path}/exports');
     await folder.create(recursive: true);
 
-    final file = File('${folder.path}/${_safe(filename)}');
+    final file = File('${folder.path}/${_safe(filename ?? handle.filename ?? '')}');
     final sink = file.openWrite();
     var written = 0;
 

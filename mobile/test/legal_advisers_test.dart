@@ -1,0 +1,383 @@
+/// The pages of whoever looks after advisers from outside: inviting and engaging them, and the
+/// rooms a paper is shown in to somebody without an account.
+///
+/// Nothing leaves by itself. A link is made here, shown once and passed on by hand; an engagement
+/// opens nothing before somebody else has agreed; and what a room cannot prevent is said before
+/// there is a link to it.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/screens/legal/data_room_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/engagement_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show Desk;
+
+import 'layout_fit.dart';
+import 'legal_advice.dart';
+import 'legal_papers.dart' show Reading;
+import 'legal_screen.dart';
+
+const _people = '/legal/advisors';
+const _engaged = '/legal/entities/1/engagements';
+const _rooms = '/legal/entities/1/data-rooms';
+const _entity = {
+  'id': 1,
+  'name': 'First Trading Company W.L.L.',
+  'name_ar': 'شركة الأولى للتجارة ذ.م.م',
+};
+
+Future<LegalScreen> _advisers(
+  WidgetTester tester, {
+  List<Json> people = const [],
+  List<Json> engaged = const [],
+  Map<String, Object> more = const {},
+  String locale = 'en',
+  double textScale = 1,
+}) => openLegalScreen(
+  tester,
+  LegalModule.advisors,
+  permissions: looksAfterAdvisers,
+  answers: {_people: advisers(people), _engaged: engagedHere(engaged), ...more},
+  locale: locale,
+  textScale: textScale,
+);
+
+Future<LegalScreen> _room(
+  WidgetTester tester,
+  Json answer, {
+  Map<String, Object> more = const {},
+  String locale = 'en',
+  double textScale = 1,
+}) => openLegalScreen(
+  tester,
+  LegalModule.dataRoom,
+  permissions: looksAfterAdvisers,
+  page: (auth, filters) => DataRoomScreen(
+    desk: Desk(auth: auth, filters: filters, entity: _entity),
+    id: 3,
+  ),
+  answers: {'$_rooms/3': answer, ...more},
+  locale: locale,
+  textScale: textScale,
+);
+
+/// An engagement as whoever gave it reads it.
+Json _given([Json over = const {}]) => {
+  ...engagement(),
+  'adviser': {'id': 41, 'name': 'Salem Example'},
+  'given_by': 'Reem Example',
+  'given_at': '2026-01-01T08:00:00Z',
+  'waiting': {'reviews': 0, 'requests': 0},
+  ...over,
+};
+
+void main() {
+  // ─── Inviting and engaging ───
+
+  testWidgets('an invitation is passed on by hand, and its link is said once', (tester) async {
+    const link = 'https://fixtures.test/invitation#3f9a51';
+    final copied = watchClipboard(tester);
+    final page = await _advisers(
+      tester,
+      more: {
+        'POST $_people': (
+          201,
+          {
+            'data': adviser({
+              'link': link,
+              'invitation': {'state': 'open', 'expires_at': '2026-12-29T08:00:00Z'},
+            }),
+            'meta': {'note': worded('Nothing was sent to them.', 'لم يُرسل إليه شيء.')},
+          },
+        ),
+      },
+    );
+
+    await page.tap(en('legal.adviser.invite.title'));
+    await page.enter(en('legal.adviser.invite.name'), 'Salem Example');
+    await page.tap(en('legal.adviser.invite.role'));
+    await page.tap('External lawyer');
+    await page.enter(en('legal.adviser.invite.signIn'), 'salem@adviser.test');
+    await page.tap(en('legal.adviser.invite.act'));
+
+    expect(page.sent('POST', _people), {
+      'name': 'Salem Example',
+      'email': 'salem@adviser.test',
+      'role': 'external_lawyer',
+      'locale': 'en',
+    });
+    expect(find.text(link), findsOneWidget);
+    expect(page.says('Nothing was sent to them.'), isTrue);
+
+    // Closing it before it was copied would lose it, so that is said first.
+    await page.tap(en('app.close'));
+    expect(page.says(en('legal.link.uncopied')), isTrue);
+    expect(find.text(link), findsOneWidget);
+
+    await page.tap(en('legal.link.copy'));
+    expect(copied(), link);
+    await page.tap(en('app.close'));
+    expect(find.text(link), findsNothing);
+  });
+
+  testWidgets('engaging somebody says that it opens nothing before a second person agrees', (
+    tester,
+  ) async {
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      more: {
+        'POST $_engaged': (
+          202,
+          {
+            'data': null,
+            'meta': {'waits_for_approval': true, 'approval_id': 88},
+          },
+        ),
+      },
+    );
+    const why = 'Reading the contracts of the year before they are renewed.';
+
+    await page.tap(en('legal.adviser.engage.title'));
+    expect(page.says(en('legal.adviser.engage.second')), isTrue);
+    await page.tap(en('legal.adviser.engage.who'));
+    await page.tap('Salem Example');
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    await page.enter(en('legal.adviser.engage.purpose'), why);
+    await page.tap(en('legal.adviser.engage.until'));
+    await page.tap('OK');
+    await page.tap(en('legal.adviser.engage.ask'));
+
+    // What such an adviser usually reads was filled in, and nothing that is withheld was opened.
+    expect(
+      page.sent('POST', _engaged),
+      allOf(
+        containsPair('discipline', 'law'),
+        containsPair('purpose', why),
+        containsPair('areas', ['documents', 'cases']),
+        containsPair('opens', isEmpty),
+        containsPair('copies', false),
+        containsPair('until', isNotNull),
+      ),
+    );
+    expect(page.says(en('legal.adviser.engage.waits')), isTrue);
+  });
+
+  testWidgets('who waits for us leads the list, and one that has ended is folded away', (
+    tester,
+  ) async {
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      engaged: [
+        _given({
+          'waiting': {'reviews': 1, 'requests': 2},
+        }),
+        _given({
+          'id': 5,
+          'state': 'ended',
+          'state_label': named('Ended', 'انتهى'),
+          'adviser': {'id': 42, 'name': 'Hana Example'},
+        }),
+      ],
+    );
+
+    expect(page.says(enCount('legal.adviser.waitsForUs', 2)), isTrue);
+    expect(page.lines.where((line) => line.contains('Hana Example')), isEmpty);
+
+    await page.tap(enCount('legal.adviser.overCount', 1));
+    expect(page.says('Hana Example'), isTrue);
+  });
+
+  testWidgets('an engagement leads with what the adviser asked for, and says what it opens', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.advisors,
+      permissions: looksAfterAdvisers,
+      page: (auth, filters) => EngagementScreen(
+        desk: Desk(auth: auth, filters: filters, entity: _entity),
+        id: 4,
+      ),
+      answers: {
+        '$_engaged/4': {
+          'data': _given({
+            'reviews': const <Json>[],
+            'requests': [request()],
+            'notes': const <Json>[],
+            'documents': const <Json>[],
+          }),
+          'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+        },
+      },
+    );
+
+    expect(page.says('The customs papers of July'), isTrue);
+    expect(page.lines, contains(en('legal.adviser.answer.title')));
+    expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
+    expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
+  });
+
+  // ─── A room for somebody without an account ───
+
+  testWidgets('what a room cannot prevent stands on its page before there is a link', (
+    tester,
+  ) async {
+    const link = 'https://fixtures.test/room#77c0de';
+    final copied = watchClipboard(tester);
+    final page = await _room(
+      tester,
+      room(),
+      more: {
+        'POST $_rooms/3/links': (
+          201,
+          {
+            'data': {
+              'id': 8,
+              'holder': 'Noor Example',
+              'state': 'standing',
+              'expires_at': '2027-01-20T20:59:59Z',
+              'link': link,
+            },
+            'meta': {
+              'passing_it_on': worded('Whoever has it can open the room.', 'من يحمله يفتح الغرفة.'),
+            },
+          },
+        ),
+      },
+    );
+    expect(page.reads([en('legal.room.limits'), whatARoomCannotDo]), isTrue);
+    expect(page.says(en('legal.room.link.none')), isTrue);
+
+    await page.tap(en('legal.room.link.make'));
+    // And again where it is made.
+    expect(page.times(whatARoomCannotDo), greaterThan(1));
+    await page.enter(en('legal.room.link.holder'), 'Noor Example');
+    await page.tap(en('legal.room.link.make'));
+
+    expect(page.sent('POST', '$_rooms/3/links'), {'holder': 'Noor Example'});
+    expect(find.text(link), findsOneWidget);
+    await page.tap(en('legal.link.copy'));
+    expect(copied(), link);
+    await page.tap(en('app.close'));
+    expect(find.text(link), findsNothing);
+  });
+
+  testWidgets('nobody is given a link to a room that was not agreed to', (tester) async {
+    final whole = room();
+    final page = await _room(tester, {
+      ...whole,
+      'data': {
+        ...whole['data'] as Json,
+        'state': 'preparing',
+        'state_label': named('Being prepared', 'قيد الإعداد'),
+        'released_at': null,
+        'documents': [
+          {...((whole['data'] as Json)['documents'] as List).first as Json, 'released': false},
+        ],
+      },
+    });
+
+    expect(page.lines, contains(en('legal.room.release.title')));
+    expect(page.lines, contains(en('legal.room.paper.notReleased')));
+    expect(page.says(en('legal.room.link.notYet')), isTrue);
+    expect(page.lines, isNot(contains(en('legal.room.link.make'))));
+  });
+
+  testWidgets('a room that was ended says who ended it and why, and offers nothing', (
+    tester,
+  ) async {
+    final page = await _room(
+      tester,
+      room({
+        'state': 'ended',
+        'state_label': named('Ended', 'أُنهيت'),
+        'ended_by': 'Reem Example',
+        'ended_at': '2026-12-21T10:00:00Z',
+        'ended_reason': 'The bank has what it needed.',
+        'links': [
+          {
+            'id': 8,
+            'holder': 'Noor Example',
+            'state': 'revoked',
+            'state_label': named('Taken back', 'سُحب'),
+            'expires_at': '2027-01-20T20:59:59Z',
+            'issued_by': 'Reem Example',
+            'issued_at': '2026-12-20T10:00:00Z',
+            'revoked_by': 'Reem Example',
+            'revoked_at': '2026-12-21T10:00:00Z',
+          },
+        ],
+      }),
+    );
+
+    expect(page.says('The bank has what it needed.'), isTrue);
+    // It stays on record with whoever could open it.
+    expect(page.says('Noor Example'), isTrue);
+    for (final act in ['link.make', 'link.takeBack', 'paper.putIn', 'end.title']) {
+      expect(page.lines, isNot(contains(en('legal.room.$act'))), reason: act);
+    }
+  });
+
+  testWidgets('a digest is looked up whole or not at all', (tester) async {
+    const digest = 'legal.room.proof.digest';
+    final page = await _room(
+      tester,
+      room(),
+      more: {
+        '$_rooms/3/proof': (Asked asked) => {
+          'data': {
+            'documents': const <Json>[],
+            'asked_about': asked.query['sha256'] == null
+                ? null
+                : {
+                    'sha256': asked.query['sha256'],
+                    'says': {
+                      'key': 'unknown',
+                      ...worded('Nothing on record left with it.', 'لا شيء مسجَّلاً خرج بها.'),
+                    },
+                  },
+          },
+          'meta': {'note': worded('Compared with the files on record.', 'قورنت بالملفات.')},
+        },
+      },
+    );
+    await page.tap(en('legal.room.proof.title'));
+
+    await page.enter(en(digest), 'not a digest');
+    await page.tap(en('legal.room.proof.look'));
+    expect(page.says(en('legal.room.proof.notADigest')), isTrue);
+    expect(page.asked.where((one) => one.query.containsKey('sha256')), isEmpty);
+
+    await page.enter(en(digest), firstVersion);
+    await page.tap(en('legal.room.proof.look'));
+    expect(page.last('$_rooms/3/proof').query['sha256'], firstVersion);
+    expect(page.says('Nothing on record left with it.'), isTrue);
+  });
+
+  // ─── In both languages, and in large type ───
+
+  testWidgets('both pages fit in large type, and no figure drifts in Arabic', (tester) async {
+    void sound(LegalScreen page, String locale) {
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty, reason: locale);
+      expect(page.driftingFigures(), isEmpty, reason: locale);
+    }
+
+    for (final locale in ['en', 'ar']) {
+      sound(
+        await _advisers(
+          tester,
+          people: [adviser()],
+          engaged: [_given()],
+          locale: locale,
+          textScale: 1.5,
+        ),
+        locale,
+      );
+      sound(await _room(tester, room(), locale: locale, textScale: 1.5), locale);
+    }
+  });
+}

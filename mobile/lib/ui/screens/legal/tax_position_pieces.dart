@@ -27,7 +27,7 @@ class MissingData extends StatelessWidget {
 
   final TaxDesk desk;
 
-  /// `{what, company?, detail, detail_ar}`, as the server lists them.
+  /// `{what, company, detail, detail_ar}`, as the server lists them; the company by its name, or null.
   final List<Json> missing;
 
   @override
@@ -35,6 +35,8 @@ class MissingData extends StatelessWidget {
     final strings = Strings.of(context);
 
     Widget? putRight(Object? what) => switch (what) {
+      // It is put right by whoever works here.
+      _ when desk.auth.fromOutside => null,
       'books' => companyFilePart(context, desk, 'identity'),
       'registration' => LegalModule.taxRegistrations.screen(desk.auth, desk.filters),
       'approved_rule' => LegalModule.sources.screen(desk.auth, desk.filters),
@@ -48,7 +50,7 @@ class MissingData extends StatelessWidget {
           RecordRow(
             title: strings('legal.tax.missing.${one['what']}'),
             lines: [
-              if (nameOf(strings, one['company']) case final whose?) isolated(whose),
+              if (one['company'] case final String whose) isolated(whose),
               inLanguage(strings, one['detail'], one['detail_ar']),
             ],
             onTap: switch (putRight(one['what'])) {

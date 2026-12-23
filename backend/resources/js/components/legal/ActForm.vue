@@ -48,5 +48,6 @@ async function done() {
     <slot :values="values" />
     <FormFields v-if="open" v-model="values" :fields="fields" :errors="errors" />
     <slot name="after" :values="values" />
+    <template v-if="$slots.aside" #aside><slot name="aside" /></template>
   </ActDialog>
 </template>

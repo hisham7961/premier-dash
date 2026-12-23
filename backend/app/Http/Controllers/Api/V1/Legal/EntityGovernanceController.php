@@ -52,7 +52,11 @@ class EntityGovernanceController extends EntityRecordController
 
         return response()->json([
             'data' => ['events' => array_slice($told['events'], 0, $most), 'undated' => $told['undated']],
-            'meta' => ['total' => count($told['events']), 'shown' => min($most, count($told['events']))],
+            'meta' => [
+                'total' => count($told['events']), 'shown' => min($most, count($told['events'])),
+                // Registrations with tax authorities began and ended on days this reader is not told of.
+                'taxes_withheld_because' => $told['taxes_withheld_because'],
+            ],
         ]);
     }
 

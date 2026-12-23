@@ -20,6 +20,7 @@ import UiButton from '../components/UiButton.vue';
 import WaysToArrive from '../components/notices/WaysToArrive.vue';
 import { notifications as api } from '../api/endpoints.js';
 import { inLanguage } from '../lib/notices.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { useNotices } from '../composables/useNotices.js';
 import { useResource } from '../composables/useResource.js';
@@ -27,6 +28,7 @@ import { useUiStore } from '../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
 const ui = useUiStore();
+const auth = useAuthStore();
 
 const tab = ref('inbox');
 const tabs = computed(() => [
@@ -78,7 +80,8 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
       <template #actions>
         <StatusChip v-if="unread > 0" tone="brand" :label="tn('notifications.unread', unread)" />
         <UiButton v-if="tab === 'inbox' && unread > 0" size="sm" @click="markAllRead">{{ t('notifications.markAllRead') }}</UiButton>
-        <SegmentedTabs v-model="tab" :options="tabs" />
+        <!-- What an adviser is told follows from their engagement, and is not theirs to arrange. -->
+        <SegmentedTabs v-if="!auth.isFromOutside" v-model="tab" :options="tabs" />
       </template>
     </PageHeader>
 

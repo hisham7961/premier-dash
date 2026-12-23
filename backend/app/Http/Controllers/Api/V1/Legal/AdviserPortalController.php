@@ -308,6 +308,12 @@ final class AdviserPortalController extends Controller
     public function documents(Request $request, LegalEntity $entity): JsonResponse
     {
         [$adviser, $engagement] = $this->standing($request);
+        $given = LegalAdviceRequest::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('asked_by', $adviser->id)
+            ->whereNotNull('answer_document_id')
+            ->orderBy('answered_at')
+            ->pluck('answered_at', 'answer_document_id');
 
         return response()->json([
             'data' => $this->papers($adviser, $entity)
@@ -315,7 +321,11 @@ final class AdviserPortalController extends Controller
                 ->orderByDesc('id')
                 ->limit(200)
                 ->get()
-                ->map(fn (LegalDocument $paper): array => $this->paper($paper, $adviser, $engagement))
+                // The day one was given to them, and not the day the business put it on record.
+                ->map(fn (LegalDocument $paper): array => array_replace(
+                    $this->paper($paper, $adviser, $engagement),
+                    isset($given[$paper->id]) ? ['at' => $given[$paper->id]->toIso8601String()] : [],
+                ))
                 ->all(),
             'meta' => $this->aboutThePages($adviser),
         ]);
@@ -516,6 +526,8 @@ final class AdviserPortalController extends Controller
                 static fn (string $kind): array => ['key' => $kind] + Words::name(self::WORDS.'.request_kind.'.$kind),
                 LegalAdviceRequest::KINDS,
             ),
+            // What there is to open, so that a page can say what stays closed beside what is open.
+            'choices' => EngagementView::choices(),
             'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
             'max_bytes' => Limits::bytes(),
         ];

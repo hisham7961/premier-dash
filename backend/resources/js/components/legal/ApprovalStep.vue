@@ -5,6 +5,7 @@
  *
  * It is decided under Approvals and not here, and an approval by itself changes nothing.
  */
+import ApprovalsLink from './ApprovalsLink.vue';
 import UiButton from '../UiButton.vue';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
@@ -26,7 +27,7 @@ const { t } = useI18n();
   <UiButton v-if="!approval && may" size="sm" @click="emit('ask')">{{ t('legal.shared.askApproval') }}</UiButton>
   <p v-else-if="approval" class="step">
     {{ isolateFigures(t(approval.status === 'pending' ? 'legal.shared.waits' : 'legal.shared.approved', { n: approval.id })) }}
-    <router-link v-if="approval.status === 'pending'" to="/legal/approvals" class="step__go">{{ t('legal.shared.openApprovals') }}</router-link>
+    <ApprovalsLink v-if="approval.status === 'pending'" class="step__go" />
     <UiButton v-else-if="may" size="sm" variant="primary" @click="emit('carry-out')">{{ action }}</UiButton>
   </p>
 </template>

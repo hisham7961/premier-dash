@@ -14,8 +14,10 @@ use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
+use App\Http\Middleware\EnsureStrongAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\KeepAdvisersToTheirEngagement;
+use App\Http\Middleware\RecordRefusedRecoveries;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
@@ -49,6 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => EnsurePermission::class,
             'reauth' => EnsureRecentAuthentication::class,
+            'reauth.strong' => EnsureStrongAuthentication::class,
+            'recovery.refusals' => RecordRefusedRecoveries::class,
             'two_factor' => EnsureTwoFactorConfirmed::class,
             'guardrail' => EnforceGuardrail::class,
         ]);
@@ -77,6 +81,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(
             after: AuthenticatesRequests::class,
             append: EnsureAccountActive::class,
+        );
+
+        // Behind authentication and ahead of the limits, which is before everything that can turn an
+        // attempt away. The trail is of who tried and was stopped, and by the time a route's own list
+        // runs a limit has answered already.
+        $middleware->appendToPriorityList(
+            after: AuthenticatesRequests::class,
+            append: RecordRefusedRecoveries::class,
         );
 
         // Ahead of the two scopes below, because for somebody from outside the business both follow

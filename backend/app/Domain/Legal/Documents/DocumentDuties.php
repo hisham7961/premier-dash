@@ -149,6 +149,14 @@ final class DocumentDuties
      */
     public static function source(string $trigger, int $documentId): array
     {
+        // One somebody added, whose day this paper states.
+        if (str_starts_with($trigger, 'due:')) {
+            return [
+                'en' => "Its date is stated in document {$documentId}.",
+                'ar' => "موعده مذكور في المستند رقم {$documentId}.",
+            ];
+        }
+
         if (preg_match('/:expiry:(\d{4}-\d{2}-\d{2})$/', $trigger, $ends) !== 1) {
             return [
                 'en' => "It rests on a clause of document {$documentId} that a person confirmed.",

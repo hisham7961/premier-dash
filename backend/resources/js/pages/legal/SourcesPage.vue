@@ -85,9 +85,10 @@ function changed() {
 
     <template v-if="sources.length > 0">
       <ChangeFeed :within="view" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
-      <TextsAskedFor :within="view" :may-bring="mayKeep" @changed="changed" />
+      <!-- Texts still to be found, and what a new one reaches back to, are the business's own work. -->
+      <TextsAskedFor v-if="!auth.isFromOutside" :within="view" :may-bring="mayKeep" @changed="changed" />
       <DisagreeingRules :within="view" />
-      <SettledEarlier :within="view" :may-answer="auth.can('legal.approve_actions')" />
+      <SettledEarlier v-if="!auth.isFromOutside" :within="view" :may-answer="auth.can('legal.approve_actions')" />
     </template>
 
     <!-- Where neither may be read, or neither answers, the reader is told once. -->

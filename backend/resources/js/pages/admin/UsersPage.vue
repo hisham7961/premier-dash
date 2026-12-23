@@ -44,11 +44,13 @@ import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import { admin } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatList } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
 
+const auth = useAuthStore();
 const ui = useUiStore();
 const { t, locale } = useI18n();
 
@@ -255,6 +257,9 @@ async function restore(user) {
     }
 }
 
+/** Whoever lost the phone their second factor is on is let back in by somebody else, and nobody does it for themselves. */
+const mayRecover = (row) => auth.can('admin.recover_accounts') && row.two_factor_enabled && !row.is_deactivated && row.id !== auth.user?.id;
+
 onMounted(load);
 </script>
 
@@ -330,6 +335,9 @@ onMounted(load);
                         >
                             {{ t('admin.users.setPassword') }}
                         </button>
+                        <router-link v-if="mayRecover(row)" class="link" :to="{ path: '/admin/recoveries', query: { person: row.id } }" @click.stop>
+                            {{ t('admin.users.recover') }}
+                        </router-link>
                         <template v-if="!row.is_owner">
                             <button v-if="row.is_deactivated" type="button" class="link" @click.stop="restore(row)">
                                 {{ t('admin.users.restore') }}
@@ -496,6 +504,7 @@ onMounted(load);
     font-weight: 600;
     cursor: pointer;
     padding: 4px;
+    text-decoration: none;
 }
 .link--danger { color: var(--danger-text); }
 .muted { color: var(--text-subtle); }

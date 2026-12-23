@@ -412,6 +412,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
 
   Widget _rows(List<Choice> shown) {
     final colors = PremierColors.of(context);
+    final wanted = _words.trim();
 
     if (shown.isEmpty) {
       return Padding(
@@ -419,7 +420,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
         child: ProseText(
           Strings.of(context)(
             // Nothing was looked for yet, which is not the same as nothing being there.
-            widget.search != null && _words.isEmpty
+            widget.search != null && wanted.length < 2
                 ? 'legal.shared.typeToFind'
                 : 'legal.compliance.noMatch',
           ),

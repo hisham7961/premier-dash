@@ -94,6 +94,32 @@ final readonly class ObligationPeriod
     }
 
     /**
+     * A day of the period somebody names the way this class names one, or null where it is no name.
+     *
+     * Whether a rule has a period there is for {@see self::containing()} to say, which is asked with
+     * the day and has to come back to the same name.
+     */
+    public static function dayIn(string $key, LegalEntity $entity): ?CarbonImmutable
+    {
+        $first = match (true) {
+            preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $key, $said) === 1 => [$said[2], $said[3]],
+            preg_match('/^(\d{4})-(\d{2})$/D', $key, $said) === 1 => [$said[2], '01'],
+            preg_match('/^(\d{4})-Q([1-4])$/D', $key, $said) === 1 => [sprintf('%02d', 3 * (int) $said[2] - 2), '01'],
+            preg_match('/^(\d{4})-H([12])$/D', $key, $said) === 1 => [$said[2] === '1' ? '01' : '07', '01'],
+            preg_match('/^(\d{4})$/D', $key, $said) === 1 => ['01', '01'],
+            default => null,
+        };
+
+        if ($first === null) {
+            return FiscalCalendar::of($entity)->named($key)?->from;
+        }
+
+        return checkdate((int) $first[0], (int) $first[1], (int) $said[1])
+            ? CarbonImmutable::parse($said[1].'-'.$first[0].'-'.$first[1])
+            : null;
+    }
+
+    /**
      * The recurrence this frequency amounts to, in the vocabulary the obligation column holds.
      *
      * The two vocabularies are deliberately different. A rule's `frequency` says how often the law

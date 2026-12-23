@@ -49,6 +49,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'locked_until' => 'datetime',
+            'recovering_since' => 'datetime',
             'failed_login_count' => 'integer',
         ];
     }

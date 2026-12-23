@@ -104,5 +104,13 @@ String pieceName(Strings strings, Json piece) {
       };
 }
 
+/// What the way to a missing piece is called, by where it leads.
+String wayOut(Strings strings, String path) => strings(switch (path) {
+  _ when path.startsWith('/legal/entities') => 'legal.duty.openEntity',
+  _ when path.startsWith('/legal/jurisdictions') => 'legal.duty.openPlaces',
+  _ when path.startsWith('/legal/rules') => 'legal.duty.openRules',
+  _ => 'legal.duty.openSources',
+});
+
 /// What somebody wrote, quoted inside a sentence of the reader's language.
 String quoted(Object? words) => named(words);

@@ -30,8 +30,7 @@ class TaxBalance {
   Metric get removed => Metric.from(row['removed']);
 
   /// What it comes to beyond the entry the books hold open for it, where that is something.
-  Metric? get beyondBooks =>
-      row['beyond_books'] == null ? null : Metric.from(row['beyond_books']);
+  Metric? get beyondBooks => row['beyond_books'] == null ? null : Metric.from(row['beyond_books']);
 
   /// The day what is left has to be paid: an assessment or a penalty can move it.
   String? get dueOn => (row['owed_on'] ?? row['due_on']) as String?;

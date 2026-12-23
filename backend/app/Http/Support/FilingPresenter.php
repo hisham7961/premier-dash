@@ -13,9 +13,11 @@ use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingChecks;
 use App\Domain\Legal\Filings\FilingContent;
 use App\Domain\Legal\Filings\FilingContents;
+use App\Domain\Legal\Filings\FilingFacts;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingSubmissions;
+use App\Domain\Legal\Tax\RegistrationDisclosure;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Support\ArtifactClass;
@@ -121,7 +123,7 @@ final class FilingPresenter
         return [
             ...self::summary($filing),
             'readiness' => $withheld === null ? $readiness : self::withoutTheFigures($readiness, $content, $withheld),
-            'lines' => $reads ? self::lines($filing, $content, $last) : null,
+            'lines' => $reads ? self::lines($filing, $content, $last, RegistrationDisclosure::visibleTo($reader)) : null,
             'lines_are' => $filing->isFiled() ? 'as_filed' : 'as_they_are_now',
             'withheld' => $withheld,
             'currency' => $content->currency,
@@ -223,16 +225,27 @@ final class FilingPresenter
      * Once it has been handed in the lines are the document's own. What the books say today is then
      * the difference, and no longer the filing.
      *
+     * A number a tax authority gave the entity is a line of its own, for whoever may see its registrations.
+     *
      * @return list<array<string, mixed>>
      */
-    private static function lines(LegalFiling $filing, FilingContent $content, ?LegalFilingArtifact $last): array
+    private static function lines(LegalFiling $filing, FilingContent $content, ?LegalFilingArtifact $last, RegistrationDisclosure $taxes): array
     {
         $now = array_column(array_map(static fn (FilingLine $line): array => $line->toArray(), $content->lines), null, 'key');
         /** @var array<string, array<string, mixed>> $made */
         $made = array_column($last?->figures?->answer()['lines'] ?? [], null, 'key');
         [$shown, $other] = $filing->isFiled() && $made !== [] ? [$made, $now] : [$now, $made];
 
-        return array_values(array_map(static function (array $line) use ($other): array {
+        $why = $taxes->why((int) $filing->legal_entity_id);
+
+        return array_values(array_map(static function (array $line) use ($other, $why): array {
+            if ($why !== null && FilingFacts::isATaxNumber($line['from'] ?? null)) {
+                return [
+                    ...array_diff_key($line, ['from' => true]), 'value' => null, 'required' => false, 'state' => 'withheld',
+                    'state_label' => 'Kept back', 'state_label_ar' => 'محجوب', 'why' => $why['en'], 'why_ar' => $why['ar'], 'differs_from' => null,
+                ];
+            }
+
             $beside = $other[$line['key']] ?? null;
             $differs = $beside !== null && [$beside['state'], $beside['value'], $beside['currency']] !== [$line['state'], $line['value'], $line['currency']];
             $standing = FilingLine::describe((string) $line['state']);

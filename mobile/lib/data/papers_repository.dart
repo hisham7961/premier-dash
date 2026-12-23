@@ -108,8 +108,8 @@ class PapersRepository {
       rowsOf((await _api.get('$_letters/$id/people'))['data']);
 
   /// A task belongs to the shared board; the letter it came from is read again.
-  Future<Json> settleTask(int id, int task, Json body) async {
-    await _api.patch('/legal/tasks/$task', body: body);
+  Future<Json> finishTask(int id, int task, Json told) async {
+    await _api.patch('/legal/tasks/$task', body: {'state': 'done', ...told});
 
     return letter(id);
   }

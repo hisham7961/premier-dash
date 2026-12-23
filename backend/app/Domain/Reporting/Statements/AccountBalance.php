@@ -28,6 +28,20 @@ final readonly class AccountBalance
         public int $lines,
     ) {}
 
+    /**
+     * Which account this is, among those of one company. By the type each line carries as well, because
+     * an account whose type was changed in Odoo stands in two places.
+     */
+    public static function keyOf(?int $accountOdooId, ?string $code, ?string $type, ?string $group): string
+    {
+        return implode('|', [$accountOdooId ?? '', $code ?? '', $type ?? '', $group ?? '']);
+    }
+
+    public function key(): string
+    {
+        return self::keyOf($this->accountOdooId, $this->code, $this->type, $this->group);
+    }
+
     /** Debit less credit over the span alone. */
     public function movement(): BigDecimal
     {

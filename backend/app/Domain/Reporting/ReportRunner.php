@@ -177,9 +177,12 @@ final class ReportRunner
      */
     private static function whatWasLeftOut(array $meta): array
     {
+        $leftOut = app(AuthorityInView::class)->leftOut();
+
         return array_map(
-            static fn (string $permission): string => MissingPermission::leftOut($permission)[($meta['locale'] ?? 'en') === 'ar' ? 1 : 0],
-            app(AuthorityInView::class)->leftOut(),
+            static fn (string $what, string $permission): string => MissingPermission::leftOut($permission, $what)[($meta['locale'] ?? 'en') === 'ar' ? 1 : 0],
+            array_keys($leftOut),
+            $leftOut,
         );
     }
 
@@ -234,7 +237,7 @@ final class ReportRunner
             // What only the figures know: whose they are and which rules they came from.
             $meta = [...$meta, ...($built['about'] ?? [])];
             // And what is asked again of whoever opens the file later, kept where that is asked.
-            $filters = [...$filters, ...array_filter(array_intersect_key($built['about'] ?? [], array_flip(['legal_entity_ids', 'relies_on'])))];
+            $filters = [...$filters, ...array_filter(array_intersect_key($built['about'] ?? [], array_flip(['legal_entity_ids', 'relies_on', 'tax_numbers_of'])))];
             $meta['notes'] = self::withWhatItIs([...($built['notes'] ?? []), ...self::whatWasLeftOut($meta)], $key, $meta, $filters);
 
             // So the writer can align figures to the column's edge and keep a date on one

@@ -102,7 +102,7 @@ class JurisdictionController extends Controller
                 // `lineage()` caps the walk regardless.
                 'parent:id,parent_id,code,level,name,name_ar,country_code',
                 'children' => fn ($q) => $q->orderBy('level')->orderBy('name'),
-                'authorities' => fn ($q) => $q->orderBy('kind')->orderBy('name'),
+                'authorities' => fn ($q) => $q->with('sourceVersion.source')->orderBy('kind')->orderBy('name'),
             ])
             ->withCount(['children', 'authorities'])
             ->whereKey($jurisdiction)
@@ -275,7 +275,7 @@ class JurisdictionController extends Controller
     {
         return response()->json([
             'data' => LegalAuthority::query()
-                ->with('jurisdiction:id,code,name,name_ar')
+                ->with(['jurisdiction:id,code,name,name_ar', 'sourceVersion.source'])
                 ->orderBy('jurisdiction_id')
                 ->orderBy('name')
                 ->get()
@@ -299,6 +299,8 @@ class JurisdictionController extends Controller
             'name_ar' => ['required', 'string', 'max:255'],
             'website' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:4000'],
+            'legal_source_version_id' => ['nullable', 'integer'],
+            'source_locator' => ['nullable', 'string', 'max:255'],
         ]);
 
         [$row, $problems] = $this->registry->createAuthority(
@@ -335,6 +337,8 @@ class JurisdictionController extends Controller
             'website' => ['sometimes', 'nullable', 'string', 'max:255'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'jurisdiction_id' => ['sometimes', 'integer'],
+            'legal_source_version_id' => ['sometimes', 'nullable', 'integer'],
+            'source_locator' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
         [$updated, $problems] = $this->registry->updateAuthority($row, $data);
@@ -444,6 +448,8 @@ class JurisdictionController extends Controller
     /** @return array<string, mixed> */
     private function presentAuthority(LegalAuthority $authority): array
     {
+        $text = $authority->sourceVersion;
+
         return [
             'id' => (int) $authority->id,
             'jurisdiction_id' => (int) $authority->jurisdiction_id,
@@ -454,6 +460,20 @@ class JurisdictionController extends Controller
             'name_ar' => $authority->name_ar,
             'website' => $authority->website,
             'notes' => $authority->notes,
+            'standing' => [
+                'code' => $authority->standing(),
+                'en' => (string) __('legal_forms.authority_standing.'.$authority->standing(), [], 'en'),
+                'ar' => (string) __('legal_forms.authority_standing.'.$authority->standing(), [], 'ar'),
+            ],
+            'legal_source_version_id' => $text === null ? null : (int) $text->id,
+            'source_locator' => $authority->source_locator,
+            'text' => $text === null ? null : [
+                'source_version_id' => (int) $text->id,
+                'source_id' => (int) $text->legal_source_id,
+                'name' => $text->source?->name,
+                'name_ar' => $text->source?->name_ar ?: $text->source?->name,
+                'version' => $text->version_label,
+            ],
         ];
     }
 }

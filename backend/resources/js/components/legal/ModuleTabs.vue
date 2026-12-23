@@ -7,6 +7,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
     /** `[{ to, label }]` */
@@ -15,7 +16,10 @@ const props = defineProps({
 });
 
 const route = useRoute();
-const current = computed(() => props.tabs
+const opens = useOpenable();
+/** Those this reader can open. One alone is no choice. */
+const shown = computed(() => props.tabs.filter(({ to }) => opens(to) !== null));
+const current = computed(() => shown.value
     .filter(({ to }) => route.path === to || route.path.startsWith(`${to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? null);
 
@@ -28,9 +32,9 @@ watch(current, async () => {
 </script>
 
 <template>
-  <nav ref="strip" class="tabs" :aria-label="label">
+  <nav v-if="shown.length > 1" ref="strip" class="tabs" :aria-label="label">
     <router-link
-      v-for="tab in tabs"
+      v-for="tab in shown"
       :key="tab.to"
       :to="tab.to"
       class="tabs__tab"

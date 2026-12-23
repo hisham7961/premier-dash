@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSource;
 use App\Models\LegalSourceVersion;
 
 /**
@@ -47,6 +49,28 @@ final class RuleCitation
             'title' => (string) $rule->title,
             'title_ar' => (string) $rule->title_ar,
         ];
+    }
+
+    /**
+     * The texts a version rests on, each by the version of it that was read.
+     *
+     * The caller loads `sourceVersions.source`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function texts(LegalRuleVersion $version): array
+    {
+        return $version->sourceVersions->map(static fn (LegalSourceVersion $source): array => [
+            'source_version_id' => (int) $source->id,
+            'name' => (string) $source->source?->name,
+            'name_ar' => (string) ($source->source?->name_ar ?: $source->source?->name),
+            'version' => (string) $source->version_label,
+            'document' => $source->document_identifier,
+            'article' => $source->article_section,
+            'published_on' => $source->published_on?->toDateString(),
+            'read_on' => $source->retrieved_at?->toDateString(),
+            'to' => RecordPage::PAGES[LegalSource::class].$source->legal_source_id,
+        ])->values()->all();
     }
 
     /**

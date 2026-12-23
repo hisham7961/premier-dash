@@ -18,6 +18,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show FactRow, RowTile, RowsCard;
+import 'forms_of_company.dart';
 import 'law_pieces.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -198,6 +199,11 @@ class _Version extends StatelessWidget {
           empty: strings('legal.law.noRulesInIt'),
           rows: [for (final rule in rules) _rule(context, strings, rule)],
         ),
+        if (rowsOf(detail['forms_of_company']) case final forms when forms.isNotEmpty)
+          Panel(
+            title: strings('legal.place.form.title'),
+            rows: formRows(context, desk, forms, inForce: false),
+          ),
         if (mapOrNull(detail['compared_with']) case final other?)
           _Changes(desk: desk, changes: rowsOf(detail['changes']), other: other),
         _Tried(desk: desk, run: mapOrNull(detail['tried_out'])),

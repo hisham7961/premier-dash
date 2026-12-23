@@ -60,7 +60,8 @@ final class PackFileController extends Controller
         $this->audit->log('legal.country_pack_version.brought_in', $version, [], [
             'country_pack_id' => (int) $version->country_pack_id,
             'version_label' => $version->version_label,
-            'content_hash' => $read['content_hash'],
+            // Not under the word it has in the file: the trail takes that one for a password's and hides it.
+            'content_digest' => $read['content_hash'],
             'rules' => count($read['rules']),
             'texts_not_here' => count($read['texts_not_here']),
         ], $request->user());

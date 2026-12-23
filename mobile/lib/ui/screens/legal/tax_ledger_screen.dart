@@ -165,9 +165,7 @@ class _Ledger extends StatelessWidget {
           Panel(
             title: strings('legal.taxLedger.balances.unknown'),
             note: strings('legal.taxLedger.balances.unknownNote'),
-            rows: [
-              for (final one in unknown) _Unknown(one, desk: desk, acts: acts, may: may),
-            ],
+            rows: [for (final one in unknown) _Unknown(one, desk: desk, acts: acts, may: may)],
           ),
         if (data['events'] is List)
           Panel(
@@ -276,7 +274,8 @@ List<String?> _remarks(BuildContext context, TaxBalance one, Json period) {
   final formats = formatsOf(context);
   String said(String key, [Json? args]) => strings('legal.taxLedger.balances.$key', args);
   Json on(Object? day) => {'on': isolated(formats.date('$day'))};
-  String? amount(String key, Metric? of) => of != null && of.isAvailable && of.decimal?.isZero == false
+  String? amount(String key, Metric? of) =>
+      of != null && of.isAvailable && of.decimal?.isZero == false
       ? said(key, {'amount': amountIn(strings, of)})
       : null;
 
@@ -361,7 +360,7 @@ class _Balance extends StatelessWidget {
         AmountLine(said('paid'), one.paid, instead: said('nonePaid')),
         AmountLine(said('outstanding'), one.outstanding, strong: one.owes),
         ...remarksOf(context, _remarks(context, one, desk.about)),
-        if (one.filing case final filing?)
+        if (one.filing case final filing? when desk.desk.opens('filings'))
           LinkText(
             said('openFiling'),
             onTap: () =>
@@ -442,13 +441,14 @@ class _Change extends StatelessWidget {
     final withdrawn = mapOrNull(event['withdrawn']);
     String said(String key, [Json? args]) => strings('legal.taxLedger.event.$key', args);
     String day(Object? on) => isolated(formats.date('$on'));
-    String? answered(Json? request, Map<String, String> words) => switch (words[request?['status']]) {
-      final word? => said(word, {
-        'name': named(request!['decided_by']),
-        'on': day(request['decided_at']),
-      }),
-      null => null,
-    };
+    String? answered(Json? request, Map<String, String> words) =>
+        switch (words[request?['status']]) {
+          final word? => said(word, {
+            'name': named(request!['decided_by']),
+            'on': day(request['decided_at']),
+          }),
+          null => null,
+        };
 
     return RecordRow(
       title: together(strings, [
@@ -561,8 +561,10 @@ class _Payment extends StatelessWidget {
         if (paper != null && paper['withheld'] != true)
           LinkText(
             titleOf(strings, paper) ?? '',
-            onTap: () =>
-                openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
+            onTap: desk.desk.into(
+              'documents',
+              () => openPage<void>(context, DocumentScreen(desk: desk.desk, id: idOf(paper['id']))),
+            ),
           ),
         if (may)
           ActRow([

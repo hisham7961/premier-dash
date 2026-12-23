@@ -25,11 +25,14 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
 import { inOneLine, said } from '../../lib/legalDuty.js';
 import { CHANGE_TONES, howItDiffers, placeName } from '../../lib/legalSources.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
 const id = useRecordId('change');
+/** Which entities it concerns, and what it would cost them, is worked out for people who work here. */
+const isFromOutside = useAuthStore().isFromOutside;
 
 const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
 const change = computed(() => record.data.value?.data ?? null);
@@ -84,7 +87,7 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
       </PageSection>
 
       <ChangeReading :change="change" :kinds="meta.kinds" @changed="record.load()" />
-      <WhomItConcerns :change="change" />
+      <WhomItConcerns v-if="!isFromOutside" :change="change" />
       <WhatToDo :change="change" :meta="meta" @changed="record.load()" />
 
       <PageSection v-if="change.looked_at_again.length > 0" :title="t('legal.change.again')">
