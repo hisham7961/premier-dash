@@ -75,7 +75,7 @@ StateChip reviewState(Strings strings, Json review, {bool own = false}) {
     return StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none);
   }
 
-  return own && review['state'] == 'open'
+  return own && review['may_answer'] == true
       ? StateChip(strings('legal.portal.reviews.yours'), Signal.warning)
       : stateOf(strings, review, const {'open': Signal.info});
 }

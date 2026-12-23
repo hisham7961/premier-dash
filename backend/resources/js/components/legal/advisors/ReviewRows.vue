@@ -5,7 +5,7 @@
  */
 import { computed } from 'vue';
 import RowList from '../RowList.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { recordLine, recordName, recordPath, reviewStanding } from '../../../lib/advice.js';
@@ -52,8 +52,10 @@ const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.r
         <p class="reply__who">{{ isolateFigures(answered(review)) }}</p>
         <p v-if="review.remarks" class="reply__text"><bdi>{{ review.remarks }}</bdi></p>
         <p v-if="review.signed_as" class="reply__who">{{ t('legal.adviser.signedAs', { as: asWritten(review.signed_as) }) }}</p>
+        <p v-if="review.given_outside" class="reply__moved">{{ inLocale(review.given_outside, 'text', locale) }}</p>
         <p v-if="review.versions.moved_since_answered" class="reply__moved">{{ t('legal.adviser.movedSinceAnswered') }}</p>
       </div>
+      <p v-else-if="review.taken_back_because" class="reply reply__who">{{ inLocale(review.taken_back_because, 'text', locale) }}</p>
       <p v-else-if="review.state === 'open' && review.versions.moved_since_asked" class="reply reply__moved">{{ t('legal.adviser.movedSinceAsked') }}</p>
     </template>
     <template v-if="$slots.acts" #acts="{ row }"><slot name="acts" :review="row.of" /></template>
@@ -64,7 +66,7 @@ const answered = ({ adviser, answered_at: at }) => t(props.own ? 'legal.portal.r
 .reply { margin-block-start: 8px; }
 .reply p, p.reply { max-width: 46rem; margin-block-end: 0; font-size: 13.5px; line-height: 1.7; }
 .reply p { margin-block-start: 0; }
-.reply__who { color: var(--text-muted); }
+.reply__who, p.reply__who { color: var(--text-muted); }
 .reply__text { padding-inline-start: 12px; color: var(--text); white-space: pre-line; border-inline-start: 2px solid var(--border-strong); }
 .reply .reply__moved, p.reply__moved { font-weight: 600; color: var(--warning-text); }
 </style>

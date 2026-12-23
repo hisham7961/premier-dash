@@ -3698,6 +3698,7 @@ const Map<String, String> _en = {
   'legal.portal.review.yourAnswer': 'Your answer',
   'legal.portal.review.read': 'Open the record',
   'legal.portal.review.file': 'Download the report',
+  'legal.portal.review.closed': 'You can no longer answer this',
   'legal.portal.review.movedAsked': 'The record has changed since you were asked',
   'legal.portal.review.movedAskedBody':
       'This page shows it as it is now, and your answer is about that.',
@@ -17729,6 +17730,7 @@ const Map<String, String> _ar = {
   'legal.portal.review.yourAnswer': 'إجابتك',
   'legal.portal.review.read': 'فتح السجل',
   'legal.portal.review.file': 'تنزيل التقرير',
+  'legal.portal.review.closed': 'لم تعد الإجابة عنه ممكنة',
   'legal.portal.review.movedAsked': 'تغيّر السجل بعد أن سُئلت عنه',
   'legal.portal.review.movedAskedBody': 'تعرض هذه الصفحة السجل كما هو الآن، وعنه تكون إجابتك.',
   'legal.portal.review.movedAskedSigned':
