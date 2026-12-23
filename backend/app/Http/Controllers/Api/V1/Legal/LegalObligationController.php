@@ -231,7 +231,9 @@ class LegalObligationController extends Controller
                 'due_day' => DayOff::of($row),
                 // When it comes back, under the versions approved so far. Not kept anywhere.
                 'next_dates' => $row->legalEntity === null ? [] : $this->ahead->of($row, $row->legalEntity),
-                'closure_reason' => $row->closure_reason,
+                'closure_reason' => $row->closedBecause(),
+                // Whose periods these are, where an authority gave the registration its own.
+                'period_given' => $row->periodGiven(),
                 'recorded_by' => $row->recorder?->name,
                 'missing' => MissingFacts::of($row),
                 'evidence' => StatusView::evidence($row, $this->clock->dayFor($row)),

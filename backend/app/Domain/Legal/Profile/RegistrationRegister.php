@@ -11,6 +11,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Obligations\FilingCycle;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Models\FiscalPosition;
 use App\Models\Jurisdiction;
@@ -29,7 +30,8 @@ use Carbon\CarbonImmutable;
  * under another number has two.
  *
  * How often it files is left empty until somebody has read it somewhere. An empty cycle is not a
- * yearly one, and no date is worked out from it.
+ * yearly one, and no date is worked out from it. It is one of the lengths authorities give, or a number
+ * of days where it is none of them, and with it the day one of its periods begins where that is known.
  */
 final class RegistrationRegister
 {
@@ -40,7 +42,7 @@ final class RegistrationRegister
 
     private const FIELDS = [
         'kind', 'number', 'status', 'jurisdiction_id', 'authority_id', 'registered_on', 'effective_from',
-        'effective_to', 'filing_period_days', 'group_registration', 'fiscal_position_id', 'notes',
+        'effective_to', 'filing_frequency', 'filing_period_days', 'filing_periods_from', 'group_registration', 'fiscal_position_id', 'notes',
     ];
 
     /** The decisions a change of registration can come of. */
@@ -234,6 +236,8 @@ final class RegistrationRegister
             $problems[] = 'out_of_range:filing_period_days';
         }
 
+        $problems = [...$problems, ...self::cycleProblems($value('filing_frequency'), $cycle, $value('filing_periods_from'))];
+
         $place = $value('jurisdiction_id') === null ? null : Jurisdiction::query()->whereKey($value('jurisdiction_id'))->first();
 
         $problems = [
@@ -247,6 +251,27 @@ final class RegistrationRegister
         ];
 
         return $problems !== [] ? $problems : self::dayProblems($entity, $given, $existing);
+    }
+
+    /**
+     * Whether how often it files is said once, and in words this platform can count from.
+     *
+     * The first day may be one of any of its periods, before the registration or after it, so it is
+     * held to no order with the other days.
+     *
+     * @return list<string>
+     */
+    private static function cycleProblems(mixed $every, mixed $days, mixed $from): array
+    {
+        return array_values(array_filter([
+            match (true) {
+                $every !== null && ! (is_string($every) && isset(FilingCycle::MONTHS[$every])) => 'not_on_the_list:filing_frequency',
+                $every !== null && $days !== null => 'said_twice:filing_period_days',
+                $every === null && $days === null && $from !== null => 'missing:filing_frequency',
+                default => null,
+            },
+            $from !== null && ! (is_string($from) && Statement::isDate($from)) ? 'not_a_date:filing_periods_from' : null,
+        ]));
     }
 
     /**
@@ -363,6 +388,13 @@ final class RegistrationRegister
 
         if (is_numeric($given['filing_period_days'] ?? null) && (int) $given['filing_period_days'] == $given['filing_period_days']) {
             $given['filing_period_days'] = (int) $given['filing_period_days'];
+        }
+
+        // One says it in place of the other, so naming one takes the other off the row.
+        foreach (['filing_frequency' => 'filing_period_days', 'filing_period_days' => 'filing_frequency'] as $said => $instead) {
+            if (($given[$said] ?? null) !== null && ! array_key_exists($instead, $given)) {
+                $given[$instead] = null;
+            }
         }
 
         return $given;

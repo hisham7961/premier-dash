@@ -517,9 +517,9 @@ final class DerivedFigures
     /**
      * The first day of the window, or why it has none.
      *
-     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
-     * two that need something recorded about the entity, and both are refused by name rather than
-     * falling back to a window somebody else's business has.
+     * Every window ends on the date being asked about. `since_inception` and those of the financial
+     * year need something recorded about the entity, and are refused by name rather than falling
+     * back to a window somebody else's business has.
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
@@ -538,13 +538,16 @@ final class DerivedFigures
             'since_inception' => $entity->formation_date === null
                 ? [null, 'no_formation_date_is_recorded_for_this_entity']
                 : [CarbonImmutable::parse($entity->formation_date->toDateString()), null],
-            'fiscal_year' => $this->fiscalYearStart($entity, $asOf),
+            'fiscal_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::YEAR),
+            'fiscal_half_year' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::HALF_YEAR),
+            'fiscal_quarter' => $this->financialPeriodStart($entity, $asOf, FiscalCalendar::QUARTER),
             default => [null, 'this_platform_cannot_place_that_window_on_a_date'],
         };
     }
 
     /**
-     * The start of the fiscal year this date falls in, from the entity's own calendar.
+     * The start of the financial year this date falls in, or of the part of it, from the entity's own
+     * calendar.
      *
      * Refused where nobody recorded one: a business whose year ends in March, measured against a
      * calendar year, is measured against a window its own accounts do not have, and a threshold
@@ -552,11 +555,11 @@ final class DerivedFigures
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
-    private function fiscalYearStart(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function financialPeriodStart(LegalEntity $entity, CarbonImmutable $asOf, string $grain): array
     {
-        $year = FiscalCalendar::of($entity)->yearOf($asOf);
+        $period = FiscalCalendar::of($entity)->periodOf($asOf, $grain);
 
-        return $year === null ? [null, self::NO_FISCAL_YEAR] : [$year->from, null];
+        return $period === null ? [null, self::NO_FISCAL_YEAR] : [$period->from, null];
     }
 
     /**

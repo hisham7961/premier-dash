@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
+use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\RecordPage;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
@@ -164,6 +165,9 @@ class LegalObligation extends Model
 
     /** And under this, beside it, what a rule answered that did not find it. */
     public const RULE_ANSWERED = 'the_rule_answered';
+
+    /** Which registration its period was read off, where an authority gave that one periods of its own. */
+    public const PERIOD_GIVEN = 'period_given';
 
     protected $guarded = ['id'];
 
@@ -409,6 +413,43 @@ class LegalObligation extends Model
             'en' => 'It rests on a licence or a certificate on the company\'s own record.',
             'ar' => 'يستند إلى ترخيص أو شهادة في سجل الشركة.',
             'link' => RecordPage::PAGES[LegalEntity::class].$this->legal_entity_id,
+        ];
+    }
+
+    /** Why it was closed: in the words of whoever closed it, or in the reader's language where this platform did. */
+    public function closedBecause(): ?string
+    {
+        return match ($this->closure_reason) {
+            ObligationRegistry::DID_NOT_HAPPEN => (string) __('legal_duties.closed.did_not_happen'),
+            ObligationRegistry::OTHER_PERIODS => (string) __('legal_duties.closed.other_periods'),
+            default => $this->closure_reason,
+        };
+    }
+
+    /**
+     * What an authority said of the periods this return is asked for, or null where they are the rule's own.
+     *
+     * @return array{registration_id: int, every: string|null, days: int|null, from: string|null, en: string, ar: string, link: string}|null
+     */
+    public function periodGiven(): ?array
+    {
+        $given = $this->applicability_reason[self::PERIOD_GIVEN] ?? null;
+
+        if (! is_array($given)) {
+            return null;
+        }
+
+        [$every, $days, $from] = [$given['every'] ?? null, $given['days'] ?? null, $given['from'] ?? null];
+        $say = static fn (string $language): string => implode(' ', [
+            (string) __('legal_duties.period_given.'.($every ?? 'days'), ['days' => (string) $days], $language),
+            (string) __('legal_duties.period_given.'.($from === null && $every !== 'month' ? 'no_first_day' : 'on_the_registration'), [], $language),
+        ]);
+
+        return [
+            'registration_id' => (int) ($given['registration_id'] ?? 0),
+            'every' => $every, 'days' => $days, 'from' => $from,
+            'en' => $say('en'), 'ar' => $say('ar'),
+            'link' => RecordPage::PAGES[LegalEntity::class].$this->legal_entity_id.'/who',
         ];
     }
 

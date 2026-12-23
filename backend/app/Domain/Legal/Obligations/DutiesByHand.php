@@ -65,6 +65,7 @@ final readonly class DutiesByHand
             ->where('legal_entity_id', $entity->id)->where('trigger_key', '')
             ->get(['id', 'jurisdiction_id', 'obligation_key', 'period_key'])
             ->keyBy(static fn (LegalObligation $row): string => self::placed((int) $row->jurisdiction_id, (string) $row->obligation_key, (string) $row->period_key));
+        $cycles = new FilingCycles($entity, $this->rules);
         $offered = [];
 
         foreach (EntityJurisdictions::on($entity, $today->toDateString()) as $place) {
@@ -87,7 +88,7 @@ final readonly class DutiesByHand
                         'key' => $period->key, 'from' => $period->start?->toDateString(), 'to' => $period->end?->toDateString(),
                         'on_record' => ($found = $here->get(self::placed((int) $place->id, $key, $period->key))) === null ? null : (int) $found->id,
                     ],
-                    self::periodsOf($rule, $version, $entity, $today),
+                    self::periodsOf($rule, $version, (int) $place->id, $cycles, $today),
                 )];
             }
 
@@ -167,7 +168,8 @@ final readonly class DutiesByHand
             return [[], [], ['no_such_period:period']];
         }
 
-        [$period, $version, $wrong] = $this->lawOf($rule, $entity, $day, $today);
+        $place = $rule->pack->jurisdiction()->firstOrFail();
+        [$period, $version, $wrong] = $this->lawOf($rule, (int) $place->id, new FilingCycles($entity, $this->rules), $day, $today);
 
         // A period goes by its name or by any day of it, which is what a spreadsheet makes of `2026-12`.
         // One owed a single time has none to name.
@@ -176,12 +178,11 @@ final readonly class DutiesByHand
         }
 
         if ($wrong !== [] || $period === null || ! $version instanceof LegalRuleVersion) {
-            return [[], [], $wrong !== [] ? $wrong : ['no_period_could_be_placed:period']];
+            return [[], [], $wrong !== [] ? $wrong : [FilingCycles::NO_PERIOD.':period']];
         }
 
-        $place = $rule->pack->jurisdiction()->firstOrFail();
         $says = (array) $version->outcome;
-        $recurrence = ObligationPeriod::recurrenceFor((string) ObligationEngine::frequencyOf($rule->kind, $says));
+        $recurrence = ObligationPeriod::recurrenceFor((string) ObligationEngine::frequencyOf($rule->kind, $says), $period);
         $deadline = $rule->kind === RuleOutcome::FILING_REQUIREMENT
             ? $this->deadlines->resolve($entity, $place, $rule, $says, $period, self::readOn($period, $today))
             : Deadline::none(MissingFacts::RUNS_ON);
@@ -205,7 +206,10 @@ final readonly class DutiesByHand
                 'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
                 'period_start' => $period->start?->toDateString(),
                 'period_end' => $period->end?->toDateString(),
-                'applicability_reason' => ['deadline' => $deadline->absent],
+                'applicability_reason' => [
+                    'deadline' => $deadline->absent,
+                    ...($period->cycle === null ? [] : [LegalObligation::PERIOD_GIVEN => $period->cycle->toArray()]),
+                ],
                 ...$deadline->columns(),
             ],
             $wrong,
@@ -296,24 +300,26 @@ final readonly class DutiesByHand
      *
      * @return array{0: ?ObligationPeriod, 1: ?LegalRuleVersion, 2: list<string>}
      */
-    private function lawOf(LegalRule $rule, LegalEntity $entity, CarbonImmutable $day, CarbonImmutable $today): array
+    private function lawOf(LegalRule $rule, int $place, FilingCycles $cycles, CarbonImmutable $day, CarbonImmutable $today): array
     {
         [$version, $wrong] = $this->versionOn($rule, $day);
-        $period = self::periodUnder($rule, $version, $day, $entity);
+        [$period, $whyNone] = self::periodUnder($rule, $version, $place, $cycles, $day);
 
         // A rule can begin part of the way through a period. Its first day is then before the rule.
         if ($period === null && $version === null && $day->lessThan($today)) {
             [$version, $wrong] = $this->versionOn($rule, $today);
-            $period = self::periodUnder($rule, $version, $day, $entity);
+            [$period, $whyNone] = self::periodUnder($rule, $version, $place, $cycles, $day);
         }
 
         if ($period === null) {
-            return [null, null, $wrong !== [] ? $wrong : ['no_period_could_be_placed:period']];
+            return [null, null, $wrong !== [] ? $wrong : [$whyNone.':period']];
         }
 
-        [$version, $wrong] = $this->versionOn($rule, self::readOn($period, $today));
+        $readOn = self::readOn($period, $today);
+        [$version, $wrong] = $this->versionOn($rule, $readOn);
+        [$period, $whyNone] = self::periodUnder($rule, $version, $place, $cycles, $day, $readOn);
 
-        return [self::periodUnder($rule, $version, $day, $entity), $version, $wrong];
+        return [$period, $version, $wrong !== [] || $period !== null ? $wrong : [$whyNone.':period']];
     }
 
     /** @return array{0: ?LegalRuleVersion, 1: list<string>} */
@@ -329,11 +335,13 @@ final readonly class DutiesByHand
         }];
     }
 
-    private static function periodUnder(LegalRule $rule, ?LegalRuleVersion $version, CarbonImmutable $day, LegalEntity $entity): ?ObligationPeriod
-    {
-        $frequency = $version === null ? null : ObligationEngine::frequencyOf($rule->kind, (array) $version->outcome);
-
-        return $frequency === null ? null : ObligationPeriod::containing($frequency, $day, $entity);
+    /** @return array{0: ?ObligationPeriod, 1: ?string} the period that holds a day, or null with the reason there is none */
+    private static function periodUnder(
+        LegalRule $rule, ?LegalRuleVersion $version, int $place, FilingCycles $cycles, CarbonImmutable $day, ?CarbonImmutable $readOn = null,
+    ): array {
+        return $version === null
+            ? [null, FilingCycles::NO_PERIOD]
+            : $cycles->periodOf($rule, (array) $version->outcome, $place, $day, $readOn);
     }
 
     /** The day a period is read on: today while it runs, and the nearest day of it otherwise. */
@@ -351,9 +359,10 @@ final readonly class DutiesByHand
      *
      * @return list<ObligationPeriod>
      */
-    private static function periodsOf(LegalRule $rule, LegalRuleVersion $version, LegalEntity $entity, CarbonImmutable $today): array
+    private static function periodsOf(LegalRule $rule, LegalRuleVersion $version, int $place, FilingCycles $cycles, CarbonImmutable $today): array
     {
-        $now = self::periodUnder($rule, $version, $today, $entity);
+        $on = static fn (CarbonImmutable $day): ?ObligationPeriod => self::periodUnder($rule, $version, $place, $cycles, $day)[0];
+        $now = $on($today);
 
         if ($now === null || $now->start === null || $now->end === null) {
             return $now === null ? [] : [$now];
@@ -362,7 +371,7 @@ final readonly class DutiesByHand
         [$ahead, $behind] = [[], []];
 
         for ($next = $now; count($ahead) < self::AHEAD; $ahead[] = $next) {
-            $next = self::periodUnder($rule, $version, $next->end->addDay(), $entity);
+            $next = $on($next->end->addDay());
 
             if ($next?->end === null || ($version->effective_to !== null && $next->start->toDateString() > $version->effective_to->toDateString())) {
                 break;
@@ -370,7 +379,7 @@ final readonly class DutiesByHand
         }
 
         for ($before = $now; count($behind) < self::MOST_PERIODS - self::AHEAD - 1; $behind[] = $before) {
-            $before = self::periodUnder($rule, $version, $before->start->subDay(), $entity);
+            $before = $on($before->start->subDay());
 
             // Only those this version was the law in, and last year's whatever its length.
             if ($before?->start === null || $before->end->toDateString() < $version->effective_from->toDateString()
