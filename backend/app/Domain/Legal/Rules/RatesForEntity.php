@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Simulation\SuppositionName;
+use App\Domain\Legal\Tax\ProfitBands;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\RateTerms;
@@ -89,13 +90,54 @@ final readonly class RatesForEntity
             return $relief;
         }
 
-        $settled = $this->rate($entity, $jurisdiction, $on, $tax, $basis, $none);
+        $settled = self::settled($this->all($entity, $jurisdiction, $on, $tax, $basis), $tax, $basis, $none);
 
         if ($relief === null) {
             return $settled;
         }
 
         return self::under($relief, is_array($settled) ? $settled['terms'] : RateTerms::of([], $tax));
+    }
+
+    /**
+     * What the entity's profit is charged at: one percentage on all of it, or one for each band of it.
+     *
+     * As {@see self::one()} otherwise. A relief that covers the entity stands in place of every band.
+     *
+     * @param  int|list<int>  $jurisdiction
+     * @param  array{0: string, 1: string}  $none
+     * @return Settled|ProfitBands|Metric
+     */
+    public function onProfit(LegalEntity $entity, int|array $jurisdiction, string $on, array $none, ?SupposedRelief $supposing = null): array|ProfitBands|Metric
+    {
+        $relief = $this->reliefOn($entity, $jurisdiction, $on, TaxType::CORPORATE_INCOME, supposing: $supposing);
+
+        if ($relief instanceof Metric) {
+            return $relief;
+        }
+
+        $rates = array_values(array_filter(
+            $this->all($entity, $jurisdiction, $on, TaxType::CORPORATE_INCOME, null),
+            static fn (array $row): bool => $row['verdict'] !== RuleEvaluator::NO,
+        ));
+        $isInBands = array_filter($rates, static fn (array $row): bool => $row['terms'] !== null && ! $row['terms']->isOnTheWholeProfit()) !== [];
+        $charged = $isInBands ? self::inBands($rates) : self::settled($rates, TaxType::CORPORATE_INCOME, null, $none);
+
+        return $relief === null ? $charged : self::under($relief, is_array($charged) ? $charged['terms'] : RateTerms::of([], TaxType::CORPORATE_INCOME));
+    }
+
+    /**
+     * @param  non-empty-list<array<string, mixed>>  $rows  as {@see self::all()} gives them, without those that say no
+     */
+    private static function inBands(array $rows): ProfitBands|Metric
+    {
+        foreach ($rows as $row) {
+            if ($row['verdict'] !== RuleEvaluator::YES || $row['version_id'] === null) {
+                return self::notSettled($row);
+            }
+        }
+
+        return ProfitBands::of(array_map(self::cited(...), $rows));
     }
 
     /**
@@ -192,15 +234,15 @@ final readonly class RatesForEntity
     }
 
     /**
-     * @param  int|list<int>  $jurisdiction
+     * @param  list<array<string, mixed>>  $rows  as {@see self::all()} gives them
      * @param  array{0: string, 1: string}  $none
      * @return Settled|Metric
      */
-    private function rate(LegalEntity $entity, int|array $jurisdiction, string $on, string $tax, ?string $basis, array $none): array|Metric
+    private static function settled(array $rows, string $tax, ?string $basis, array $none): array|Metric
     {
         $settled = null;
 
-        foreach ($this->all($entity, $jurisdiction, $on, $tax, $basis) as $row) {
+        foreach ($rows as $row) {
             if ($row['verdict'] === RuleEvaluator::NO) {
                 continue;
             }
@@ -226,14 +268,23 @@ final readonly class RatesForEntity
                 return Metric::unavailable(Unavailable::BASE_NOT_MIRRORED, $why, ['rule_version_id' => $row['version_id']], $whyAr);
             }
 
-            $settled ??= [
-                'rate' => (string) $row['rate'], 'rule_key' => $row['key'], 'rule_version_id' => $row['version_id'],
-                'pack_version' => (string) $row['pack_version'], 'title' => $row['title'], 'title_ar' => $row['title_ar'],
-                'terms' => $row['terms'], 'relief' => null,
-            ];
+            $settled ??= self::cited($row);
         }
 
         return $settled ?? Metric::unavailable(Unavailable::NO_RATE_RULE_IN_FORCE, $none[0], [], $none[1]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @return Settled
+     */
+    private static function cited(array $row): array
+    {
+        return [
+            'rate' => (string) $row['rate'], 'rule_key' => $row['key'], 'rule_version_id' => $row['version_id'],
+            'pack_version' => (string) $row['pack_version'], 'title' => $row['title'], 'title_ar' => $row['title_ar'],
+            'terms' => $row['terms'], 'relief' => null,
+        ];
     }
 
     /** @param  array{key: string, title: string, title_ar: string, version_id: int|null, missing: array{0: string, 1: string}|null, clash: bool, ...}  $row */

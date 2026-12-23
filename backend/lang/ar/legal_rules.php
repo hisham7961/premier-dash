@@ -751,6 +751,8 @@ return [
         'only_a_tax_on_sales_can_be_in_the_price' => 'ضريبة المبيعات وحدها قد تكون ضمن السعر.',
         'this_rate_already_says_what_it_is_a_share_of' => 'تذكر هذه النسبة من قبل مِمَّ تُؤخذ.',
         'this_tax_is_not_charged_on_that' => 'لا تُفرض هذه الضريبة على ذلك.',
+        'a_band_of_the_profit_cannot_be_read' => 'تعذّرت قراءة الجزء من الربح. اذكر أين يبدأ، وأين ينتهي إن كان له حد، والعملة.',
+        'a_band_of_the_profit_is_for_the_tax_on_it' => 'ضريبة الأرباح وحدها تُحتسب على جزء من الربح.',
         'missing' => 'ينقص شيء تحتاج إليه القاعدة. املأ كل خانة لازمة.',
         'malformed' => 'أحد الأجوبة ليس بالصيغة المطلوبة.',
         'unknown_kind' => 'اختر من القائمة ما تقرره القاعدة.',
