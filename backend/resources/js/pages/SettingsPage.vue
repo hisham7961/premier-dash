@@ -11,6 +11,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
 import UiButton from '../components/UiButton.vue';
+import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { auth as authApi } from '../api/endpoints.js';
 import { useAct } from '../composables/useAct.js';
@@ -173,7 +174,9 @@ if (!auth.isFromOutside) onMounted(identities.load);
                 <UiButton size="sm" variant="danger" @click="askToLeave">{{ t('settings.revokeAll') }}</UiButton>
             </template>
 
-            <ul class="sessions">
+            <StateBlock v-if="sessions.blocked.value" :state="sessions.state.value" @retry="sessions.load" />
+            <StateBlock v-else-if="!sessions.data.value" state="loading" :rows="3" />
+            <ul v-else class="sessions">
                 <li v-for="session in sessionRows" :key="session.id" class="sessions__item">
                     <div>
                         <p class="sessions__name">

@@ -1,7 +1,8 @@
 <script setup>
-/* The companies somebody began to enter and did not finish. With none, it says nothing. */
+/* The companies somebody began to enter and did not finish. With none, it says nothing, and where nobody could tell it says so. */
 import { computed } from 'vue';
 import PageSection from '../../PageSection.vue';
+import StateBlock from '../../StateBlock.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -42,6 +43,9 @@ const rows = computed(() => ((props.answer ?? own.data.value)?.data.unfinished ?
         <router-link class="begun__go" :to="{ name: 'legal.onboarding.steps', params: { entity: row.id } }" :aria-label="t('legal.onboarding.continueWith', { name: row.name })">{{ t('legal.onboarding.continue') }}</router-link>
       </li>
     </ul>
+  </PageSection>
+  <PageSection v-else-if="answer === null && own.blocked.value" :title="t('legal.onboarding.unfinished')">
+    <StateBlock :state="own.state.value" @retry="own.load" />
   </PageSection>
 </template>
 
