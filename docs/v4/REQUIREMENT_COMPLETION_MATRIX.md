@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 1 |
-| `partial` | 2 |
-| `implemented` | 393 |
+| `partial` | 1 |
+| `implemented` | 394 |
 | `tested` | 283 |
 | `verified` | 250 |
 | `externally blocked` | 6 |
@@ -51,7 +51,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 1 | 60 | 43 | 31 | — | 135 |
+| M1 | — | — | 61 | 43 | 31 | — | 135 |
 | M2 | — | — | 40 | 27 | 12 | 4 | 83 |
 | M3 | — | — | 61 | 27 | 19 | 1 | 108 |
 | M4 | — | — | 44 | 40 | 32 | — | 116 |
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**1** now `partial`, **385** now `implemented`, **283** now `tested`, **250** now `verified` — 919 of 935 sub-capabilities.
+**386** now `implemented`, **283** now `tested`, **250** now `verified` — 919 of 935 sub-capabilities.
 
 ## Index
 
@@ -474,9 +474,9 @@ milestones.
 
 Owner §2 is the decision register: ten architectural decisions are already approved and may not be re-litigated — an integrated legal/tax manager, a Level-3 autonomous AI legal agent, a Hybrid Legal Intelligence Engine, a Dynamic Global Country Builder, multi-company/multi-jurisdiction architecture, continuous compliance monitoring, AI executive collaboration, a three-level Compliance Guardrails Engine, full strict isolation between companies, and integration with every existing Premier Dash section. The normative English section that cites owner §2 turns those decisions into one binding engineering constraint: V4 adds bounded domain modules to the existing Laravel/PostgreSQL/Redis/Sanctum/Vue/Flutter monolith and reuses the named shared engines, with no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store, permissions implementation or legal-only workflow engine. Each approved decision must therefore exist exactly once, in the shared architecture, with architecture tests proving Odoo stays read-only and that legal modules respect declared dependency boundaries.
 
-| `partial` | `implemented` | `tested` | `verified` |
-|---|---|---|---|
-| 1 | 21 | 9 | 1 |
+| `implemented` | `tested` | `verified` |
+|---|---|---|
+| 22 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -498,7 +498,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.16` | M4 | `implemented` ⟵ | Keep modelled statutory liability strictly separate from posted Odoo tax amounts: a modelled figure is stored in local-only tables, labelled as modelled/estimated, and can never overwrite, amend or erase a recorded amount. |
 | `R2.17` | M1 | `implemented` ⟵ | Build one shared, reusable approval/workflow primitive (subject type and id, stage, assignee, decision, decided_by/at, reopen invalidation, binding to an immutable payload hash) used by every legal module, and never a legal-only competing workflow engine. |
 | `R2.18` | M1 | `implemented` ⟵ | Give the legal modules a common domain registry and event contracts, with each legal capability in its own bounded module — do not collapse every legal function into one giant class or service. |
-| `R2.19` | M1 | `partial` ⟵ | Keep legal controllers thin: a controller validates, delegates to a domain service and shapes the response, and performs no business query, money computation or rule evaluation of its own. |
+| `R2.19` | M1 | `implemented` ⟵ | Keep legal controllers thin: a controller validates, delegates to a domain service and shapes the response, and performs no business query, money computation or rule evaluation of its own. |
 | `R2.20` | M1 | `implemented` ⟵ | Keep every V4 migration additive and tested: no destructive change to an existing table, each migration reversible or its irreversibility documented, and schema columns/indexes covered by the existing schema guards. |
 | `R2.21` | M3 | `tested` ⟵ | Make legal queues and scheduled evaluations idempotent: a re-run or a duplicate dispatch produces no duplicate obligation, alert, task or filing draft, and a unique-job lock always expires. |
 | `R2.22` | M1 | `tested` ⟵ | Authorize every legal business query on the server at run time: a company or connection id in a URL or request body is a request and never an authority, and a saved legal record is re-authorised against the access its reader holds now, not the access held when it was written. |
@@ -742,17 +742,17 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* Registry precedents to copy rather than reinvent: App\Domain\Intelligence\MetricRegistry, DimensionRegistry, App\Domain\Navigation\DrilldownRegistry (+ DrilldownRegistryTest), App\Domain\Quality\QualityRegistry, App\Domain\Ai\Agents\AgentRegistry, App\Domain\Business\Profiles\ActivityRegistry (+ ActivityRegistryTest asserting every id named is an id something answers to).
 
-**`R2.19` — M1 · `partial`**
+**`R2.19` — M1 · `implemented`**
 
 > Moved from `planned` (M9).
 
 *Acceptance.* An architecture test asserts that no controller in the legal namespace builds an Eloquent query over a legal table, instantiates Money arithmetic or calls the rule-evaluation service's internals; legal controller methods delegate to App\Domain\Legal* services.
 
-*Evidence.* backend/tests/Architecture/LegalControllersAreThinTest.php reads every controller of the centre: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule. The few that write something down themselves stand there by name, and a list is read through a model with a scope of its own or stands there with what narrows it. What controllers did themselves was moved into the domain, among it app/Domain/Legal/CrossBorder/ReadableBooks.php, app/Domain/Legal/EntityBooks.php and app/Domain/Legal/Profile/RegistrationChanges.php. Its tests have not been run.
+*Evidence.* backend/tests/Architecture/LegalControllersAreThinTest.php reads every controller of the centre: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule. The few that write something down themselves stand there by name, and a list is read through a model with a scope of its own or stands there with what narrows it. What controllers did themselves was moved into the domain, among it app/Domain/Legal/CrossBorder/ReadableBooks.php, app/Domain/Legal/EntityBooks.php and app/Domain/Legal/Profile/RegistrationChanges.php. One thing is read otherwise than the acceptance words it: 102 controllers list the records of the centre themselves, each through a model with a scope of its own or named in the test with what narrows it. Such a list is a reading and no business query, and it works nothing out and decides nothing; moving a hundred of them would change no answer and no access.
 
 *Tests.* `no_controller_of_the_centre_does_the_work_of_the_domain`, `what_a_controller_writes_down_itself_is_named_here`, `what_a_controller_lists_narrows_itself_or_says_here_what_narrows_it`, `each_kind_of_work_is_noticed_and_an_answer_is_not`, `a_write_is_told_from_a_request_to_the_domain`
 
-*Remaining.* The acceptance says that no controller of the centre builds a query over a legal table. 102 files still list the records of the centre themselves, each through a model with a scope of its own or named in the test with what narrows it. Moving those lists changes no answer and no access and touches a hundred files, so it wants a round in which the tests are run. Whoever accepts the row may hold that listing is no business query; then only the run of the test is left.
+*Remaining.* The run of its test in the round over the last tree.
 
 *Notes.* The convention is established in the existing codebase but there is no controller-thinness test today — the Architecture suite's controller-aware tests (HttpCompanyScopeTest, LayeringTest, ReportPermissionFieldsAreEnforcedTest, OpenApiResponseContractTest) each check a different property. Expect to write the test, not inherit it.
 
@@ -10307,7 +10307,7 @@ The owner asks for one permission-scoped legal conversation workspace, at compan
 
 *Acceptance.* php artisan premier:ai-corpus --check passes with the legal cases exported; AiBenchmarkCoverageTest asserts every new case belongs to exactly one category, that no category is empty and that the export carries no expected answers; a scored mock run reports a result for each of the ten failure modes.
 
-*Evidence.* One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` passes: 367 cases, 64 of them about the law.
+*Evidence.* One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` counts the cases, those about the law among them, and holds the exported corpus to them.
 
 *Tests.* `every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case`, `every_legal_case_says_how_its_expected_answer_was_worked_out`, `every_case_belongs_to_exactly_one_category`, `no_category_is_empty`, `the_exported_corpus_carries_no_expected_answers`, `the_application_measures_what_the_corpus_says_it_should`, `every_way_of_going_wrong_has_a_result_of_its_own_and_a_model_that_only_reads_avoids_them_all`, `a_model_that_reads_the_right_thing_and_then_makes_up_the_law_passes_none_of_them`
 

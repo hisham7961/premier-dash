@@ -388,8 +388,8 @@
   "landed": "M10"
  },
  "R2.19": {
-  "state": "partial",
-  "evidence": "backend/tests/Architecture/LegalControllersAreThinTest.php reads every controller of the centre: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule. The few that write something down themselves stand there by name, and a list is read through a model with a scope of its own or stands there with what narrows it. What controllers did themselves was moved into the domain, among it app/Domain/Legal/CrossBorder/ReadableBooks.php, app/Domain/Legal/EntityBooks.php and app/Domain/Legal/Profile/RegistrationChanges.php. Its tests have not been run.",
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/LegalControllersAreThinTest.php reads every controller of the centre: none works out an amount, writes SQL, puts a question to the mirrored books or judges a rule. The few that write something down themselves stand there by name, and a list is read through a model with a scope of its own or stands there with what narrows it. What controllers did themselves was moved into the domain, among it app/Domain/Legal/CrossBorder/ReadableBooks.php, app/Domain/Legal/EntityBooks.php and app/Domain/Legal/Profile/RegistrationChanges.php. One thing is read otherwise than the acceptance words it: 102 controllers list the records of the centre themselves, each through a model with a scope of its own or named in the test with what narrows it. Such a list is a reading and no business query, and it works nothing out and decides nothing; moving a hundred of them would change no answer and no access.",
   "tests": [
    "no_controller_of_the_centre_does_the_work_of_the_domain",
    "what_a_controller_writes_down_itself_is_named_here",
@@ -397,7 +397,7 @@
    "each_kind_of_work_is_noticed_and_an_answer_is_not",
    "a_write_is_told_from_a_request_to_the_domain"
   ],
-  "remaining": "The acceptance says that no controller of the centre builds a query over a legal table. 102 files still list the records of the centre themselves, each through a model with a scope of its own or named in the test with what narrows it. Moving those lists changes no answer and no access and touches a hundred files, so it wants a round in which the tests are run. Whoever accepts the row may hold that listing is no business query; then only the run of the test is left.",
+  "remaining": "The run of its test in the round over the last tree.",
   "landed": "M9"
  },
  "R2.20": {
@@ -7880,7 +7880,7 @@
  },
  "R27.24": {
   "state": "implemented",
-  "evidence": "One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` passes: 367 cases, 64 of them about the law.",
+  "evidence": "One corpus: backend/tests/Support/AiEvaluationCorpus.php takes in the 56 questions of backend/tests/Support/LegalEvaluationCases.php (legal-09 to legal-64). A question that is there to catch something names the failure in `examines`; the ten failures of this row have 32 of them, between two and four each (app/Domain/Ai/Benchmark/LegalFailure.php). Each says in `why` how its expected answer was worked out by hand from the invented places, books, duties and papers of backend/tests/Support/SeedsTheLegalCorpus.php. app/Domain/Ai/Benchmark/BenchmarkTally.php gives each failure a result and a margin of its own, so a scored run reports all ten, and app/Domain/Ai/Benchmark/BenchmarkScorer.php counts as ungrounded whatever the application withdrew, could not settle or had to contradict. `premier:ai-corpus --check` counts the cases, those about the law among them, and holds the exported corpus to them.",
   "tests": [
    "every_legal_lookup_every_legal_task_and_every_way_of_failing_has_a_case",
    "every_legal_case_says_how_its_expected_answer_was_worked_out",

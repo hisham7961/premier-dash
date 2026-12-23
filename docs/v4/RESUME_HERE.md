@@ -7,7 +7,8 @@ every requirement with its state and evidence is in `REQUIREMENT_COMPLETION_MATR
 
 - Branch `claude/intelligent-wright-6fygyy`, pushed, holds everything that was joined. `main` (`d61d8c7`) is far behind and untouched; its last CI run failed on formatting alone (`routes/api.php` and one Dart file), which this branch has right.
 - 935 requirements: the 878 of the specification and 57 from the owner's five decisions (§36 to §40).
-- Checked at every joining, in seconds and not by tests (`tools/v4/lead/quick.sh`): every migration in order on an empty database, every PHP and Vue file compiles, both dictionaries agree, pint, `dart analyze`, the web build. **No test suite has been run on this tree yet**, neither server, web nor phone, and the isolation gate has not either.
+- Checked at every joining, in seconds and not by tests (`tools/v4/lead/quick.sh`): every migration in order on an empty database, every PHP and Vue file compiles, both dictionaries agree, pint, `dart analyze`, the web build and the static guards (`all.sh`).
+- **One full round has been run, and it was not clean.** It was the workflow `ci.yml` on `c9218c5f` (23 December, run 51328684963): of 12,632 tests of the server 143 failed, of 1,676 of the web 67, of 2,765 of the phone 60; the release bundle, pint and the generated documents were right; the scan for secrets, the check of the deployment and the check of the packages each found something. All of it has been corrected and every test that failed then passes now, run class by class on this tree. Nearly all were tests that asked for what the pages said before; what was a fault of the product is corrected in the product. **The round over the last tree is still to come** and is what counts.
 - A piece that is being built and was not joined yet lives only on the machine of the session that builds it (`$S/wt/NAME`). The table below says which pieces are in.
 
 ## What the owner has said, and still holds
@@ -41,7 +42,7 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `t1` evaluation cases and four guards | R27.24, R30.15, R33.25, R31.23, R7.16 to R7.18, R6.6, R2.7 | **joined** |
 | `v1` the assistant's legal workspace on the phone, four places on both clients | R27.4, .5, .11, .13, .16, .19 to .23, .26, R30.3, R30.16, R35.13 | **joined** |
 | `k2` two older decisions on the one gate, products that read the engines | R2.17, R31.8, R31.18, R33.16 | **joined** |
-| `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | being built |
+| `proof` who may open what, what is reused | R2.19, R2.23, R31.1, R33.2, .4, .5, .6, .12, .17, .22, .24, .26, .29, R22.19 | **joined** |
 | `ops` operations, limits, deployment | R33.30, R33.32, R34.14 | **joined** |
 | `acts` what people do with a company, on the phone | R35.21 | **joined** |
 | `add` entering a company, taking records in from a file and redacting, on the phone | R35.21 | **joined** |
@@ -53,6 +54,9 @@ Each piece has a brief in `handoff/briefs/`, and what its engineer left behind i
 | `fixgroup` the consolidation: what the review named | §36 | **joined** |
 | `fixadv` advisers and rooms: what the review named | R25 to R28 | **joined** |
 | `fixfiles` files that come in, lie here and leave: what the second half of the review named | R22, R24 to R26, R31 | **joined** |
+| `fixdoors` who may open what came last: what the review named | R31, R32 | **joined** |
+| `fixtax` what is owed on a tax, and who signs a close or a return: what the review named | R12.11, R38.4, R39, R40 | **joined** |
+| `fixrules` the figures behind a rule: what the review named | R7, R9, R10 | being built |
 | `w1` the documents (its points 4 and 5 are with `w0`) | R34.4 to .6, .8 | **joined** |
 
 ### The gaps found by reading
@@ -121,11 +125,11 @@ and take the branch it stands on. Then `mkwt.sh int` makes `$S/wt/int`, the tree
 
 ## The end of V4
 
-The one review of the new code goes part by part, as soon as nobody changes a part any more. Its first half (recovery, consolidation, advisers) ended on 23 December; what it confirmed is being corrected by `fixrec`, `fixgroup` and `fixadv`, whose reports say what holds then. The second half has read files (sealing, scanning, recognition, layouts, drafts; what it confirmed is corrected by `fixfiles`) and still reads who may open what came last, tax permissions with closing and liabilities, and the figures behind a rule. What it confirms is corrected before the suites, and there is no third.
+The one review of the new code went part by part and has ended on 23 December. What it confirmed was corrected by `fixrec`, `fixgroup`, `fixadv`, `fixfiles`, `fixdoors` and `fixtax`, whose reports say what holds then; `fixrules` is the last. There is no further round of it.
 
 `handoff/AT_THE_END.md` has the order and what to know before; `handoff/FOR_THE_OWNER.md` has what the final report must tell the owner.
 
-What is begun after the engineers of the table have handed in, and no more than that, three or four at a time: `lawphone` with the open points of the phone in `handoff/LOOSE_ENDS.md`; `pages` with the open points of the web, what `q3` found and the notice of point 2; `w1`, the documents. The three parts of the review that are left (who may open what came last; tax, closing and liabilities; the figures behind a rule) go one after the other.
+What is left to begin: `pages` alone, once `q3` has handed in, with the open points of the web and the phone in `handoff/LOOSE_ENDS.md` and what `q3` found. Never more than three or four at a time.
 
 1. Build the pieces above. 2. Run everything once, without `TEST_SCHEMA_KEPT` in `backend/.env`: the server in eight parts (`php tests/shard.php 1/8 | xargs vendor/bin/phpunit`, or the workflow `ci.yml` by `workflow_dispatch`), `npm test`, `flutter test`, `scripts/isolation-gate.sh`.
 First the lists of tests that were written and never run: the end of each file in `handoff/reports/` and `handoff/left/`. 3. Correct what fails. 4. One round of pictures of every page: Arabic and English, light and dark, desktop and phone. 5. Promote the rows, finish the documents.
