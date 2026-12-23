@@ -154,9 +154,12 @@ then the old containers may already have been replaced. That is why section 2 ru
   It stops only if Odoo refuses it. `premier:upgrade` names each account that stands still and the step
   that is left: [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.1.
 - **Invoice lines that were copied before quantities were corrected.** They have to be read from Odoo
-  once more, account by account. Until then every quantity counted from them is not available or an
-  estimate, and says so wherever it stands. The steps are below, `premier:upgrade` names the accounts
-  that wait for them, and [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6 says more about each.
+  once more, account by account, and `php artisan odoo:invoice-lines --all` says for each account with
+  which command. Until then every quantity counted from them is not available or an estimate, and says so
+  wherever it stands. The steps are below, and `premier:upgrade` names the accounts that wait for them.
+  What each step does stands in [v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §6. The
+  lines of orders are asked about down payments by the first comparison of the night, and nobody has to
+  do anything.
 - **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
   given theirs under Administration. Tax has permissions of its own from this release on, and those are
   the one exception: whoever worked on tax before is given what opens the same, as the table below says.
@@ -212,7 +215,7 @@ php artisan odoo:invoice-lines --connection=<id>
 # 4. Allow exactly the number that step 3 named.
 php artisan odoo:sync --connection=<id> --step=invoice_items --mode=reconcile --allow-large-removal --at-most=<number>
 
-# 5. Complete? The first says that quantities can be counted, the second compares the lines with Odoo's.
+# 5. Complete? The first answers 0 once quantities can be counted, the second compares the lines with Odoo's.
 php artisan odoo:invoice-lines --connection=<id>
 php artisan odoo:verify-completeness --connection=<id> --step=invoice_items
 
