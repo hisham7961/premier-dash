@@ -53,6 +53,12 @@ Content-Type: application/json
 `X-Odoo-Database` is sent when the instance needs it — on Odoo Online with one database per
 subdomain it is usually redundant, and sending it costs nothing.
 
+An account can also be an Odoo before 19, which has no JSON-2. It is read over JSON-RPC or XML-RPC, with
+the same models, the same methods and the same refusal of everything that writes. Both ask for a
+database name and a login beside the key. Which version, hosting and edition goes with which protocol, and
+which of it was ever tried, is in
+[v4/DEPLOYMENT_AND_ROLLBACK.md](v4/DEPLOYMENT_AND_ROLLBACK.md) §5.2.
+
 ---
 
 ## 3. The read-only guarantee
@@ -366,18 +372,22 @@ Switching between providers is one setting on the admin screen, and the response
    a 403 that looks exactly like a missing access right. This is the cheapest thing on the
    list to check and the most expensive to debug blind.
 1. Create the read-only integration user in Odoo. **Not the owner's administrator account.**
-2. Generate an API key on that user.
-3. Install it through Admin → Odoo connection. It is encrypted with the app key on the way in.
-4. Run the connection test, then `php artisan odoo:verify-readonly`. Read the per-model
-   capability table. Fix anything reported writable, in Odoo. The verification asks Odoo
+2. Generate an API key on that user, in that very database.
+3. In Admin → Odoo connection, authorise the server address, approve it for this account, and install
+   the key. It is encrypted with the app key on the way in. The box on that page names each step and
+   carries its button.
+4. Run the connection test. When Odoo answers, the platform goes on by itself: which models there are,
+   which companies, and what this user may do with each model. `php artisan odoo:verify-readonly`
+   asks and prints the same. Fix anything reported writable, in Odoo. The question goes to Odoo
    itself — `has_access`, falling back to `check_access` and then to the pre-18
-   `check_access_rights` — rather than trusting this application's own allowlists. The right to
-   write on `ir.attachment` is printed and does not fail the command, because no Odoo user is
+   `check_access_rights` — rather than to this application's own allowlists. The right to
+   write on `ir.attachment` is printed and does not count against the account, because no Odoo user is
    without it. A dataset the account may do without and cannot read is printed as not needed, and
    so is one that comes with an Odoo module this database does not have. A user who may not read
    what the platform needs does not pass, although they cannot change anything either.
-5. Switch the provider from `mock` to `json2`.
-6. Run a full sync and watch Admin → Sync.
+5. Go live, on the same page, and choose the companies. Do both before the first synchronisation.
+6. Run a full import and watch Admin → Sync. No step begins before 1 to 5 are done, and the page says
+   which one is open. `php artisan odoo:status --all` says it for every account.
 7. Compare a handful of figures against Odoo's own reports before anyone relies on them.
 8. Set `PREMIER_DEMO_MODE=false` and re-cache the config.
 

@@ -74,6 +74,17 @@ final class AfterRestoreTest extends TestCase
     }
 
     #[Test]
+    public function a_database_of_an_earlier_release_is_named_and_left_alone(): void
+    {
+        [$user] = $this->leftBehind();
+        DB::table('migrations')->orderByDesc('id')->limit(1)->delete();
+
+        $this->artisan('premier:after-restore --write')->expectsOutputToContain('of an earlier release')->assertFailed();
+
+        self::assertSame(1, $user->tokens()->count());
+    }
+
+    #[Test]
     public function a_held_place_is_let_go_and_a_session_beside_it_is_not_taken_for_one(): void
     {
         config(['cache.default' => 'redis', 'cache.prefix' => self::MINE.'-']);

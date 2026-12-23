@@ -9,6 +9,7 @@ use App\Domain\Platform\Restore\CutOffWork;
 use App\Domain\Platform\Restore\KeptInRedis;
 use App\Domain\Platform\Restore\NamedFiles;
 use App\Domain\Platform\Restore\WaitingWork;
+use App\Domain\Platform\Upgrade\ReleaseMigrations;
 use App\Models\DeviceToken;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -28,9 +29,17 @@ final class SettleAfterRestore extends Command
 
     protected $description = 'Put away queued work, held places and sign-ins that belong to the database a restore replaced';
 
-    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit): int
+    public function handle(WaitingWork $waiting, KeptInRedis $kept, CutOffWork $cutOff, NamedFiles $files, AuditLogger $audit, ReleaseMigrations $migrations): int
     {
         $write = $this->option('write') === true;
+
+        // A backup from before an upgrade brings its own schema, and this reads tables it does not have.
+        if (($missing = count($migrations->pending())) > 0) {
+            $this->error("This database is of an earlier release: {$missing} migrations of this one have not run on it. Nothing was changed.");
+            $this->line('To stay on this release, run premier:upgrade first and then this again. To go back to the earlier release, docs/v4/DEPLOYMENT_AND_ROLLBACK.md has the order.');
+
+            return self::FAILURE;
+        }
 
         if ($write && $waiting->workersAreRunning()) {
             $this->error('The workers are running, with work of the old database in their hands. Stop them first. Nothing was changed.');
