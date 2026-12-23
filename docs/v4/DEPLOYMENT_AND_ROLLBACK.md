@@ -238,7 +238,7 @@ With Docker put `compose exec php` in front of each. On a host, stand in `backen
 | `php artisan premier:health` | `database and redis are reachable` |
 | `php artisan horizon:status` | `Horizon is running.` With Docker: `compose exec worker` |
 | `php artisan horizon:supervisors` | One line for each group of workers in section 5 of [LIMITS.md](../LIMITS.md), each `running`. **legal** and **reading** are new. An old unit file or an old worker that goes on running does not serve them, and then nothing in the legal centre is ever worked out and no scan is read |
-| `php artisan schedule:list` | About 45 lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
+| `php artisan schedule:list` | About 50 lines, `premier:evaluate-obligations` and `premier:seal-audit-trail` among them |
 | `php artisan premier:heartbeat --check` | How many seconds ago the clock ran. Answers 1 where it has stopped |
 | `php artisan premier:evaluate-obligations` | How many legal entities were queued. The upgrade has done it once already, and the night does it at 03:20 |
 | `php artisan queue:monitor redis:legal` | It goes down to 0 within a minute of the line above. Where it stays, no worker serves that lane |
@@ -557,7 +557,7 @@ has taken nothing back. That was tried.
 |---|---|---|---|
 | When | Something in the new release does not work, and what was recorded in it is to be kept | The new release is given up, and nothing worth keeping was recorded in it | The database itself is in doubt, or the exact state of before is wanted |
 | What is lost | Nothing. The old release does not show what is new, and does not open the files below | Every record in the tables that are new: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
-| How long, here | a minute | 3 to 5 seconds, also with 8 million records, and the old images | 7 seconds with 44,000 records. The drill with 8 million took under two minutes. And the old images |
+| How long, here | a minute | 2 to 9 seconds, also with 8 million records, and the old images | 7 seconds with 44,000 records. The drill with 8 million took under two minutes. And the old images |
 | Coming forward again | `premier:upgrade` finds nothing to do | runs all migrations again. Tried | runs all migrations again. Tried |
 
 First, for all three: stop what writes.
@@ -581,9 +581,11 @@ be filled, and all 101 plain addresses of the old release answered on the new sc
 own. Its synchronisation, its workers and its schedule ran on it.
 
 Three limits. The files above are the first. In its legal pages the database refuses what this release
-asks more for: a risk is not closed without an approval, and a rule without a worked example does not come
-into force. The old release then answers with an error. And what it writes into the audit trail carries no
-mark, so the check names those entries when the new release comes back.
+asks more for: a risk is not closed without an approval, a rule does not come into force without a worked
+example, and neither a rule nor a country's pack does while nobody has compared a text behind it with the
+official original. The old release then answers with an error. What is in force already stays in force. And
+what it writes into the audit trail carries no mark, so the check names those entries when the new release
+comes back.
 
 ### B. The schema as well
 
@@ -651,7 +653,7 @@ waits in the two is done by nobody there. After A it is done when this release c
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `906a9d86` in the lines with
+the same time. Invented records throughout. The new release was the branch at `43096c21` in the lines with
 a star and at `60612108` in the others, unless a line names another commit.
 
 | Rehearsal | What came of it |
@@ -659,16 +661,16 @@ a star and at `60612108` in the others, unless a line names another commit.
 | `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| \* `premier:upgrade --dry-run` | 0.4 to 0.8 seconds. Every record the same afterwards |
-| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 191 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, and the description of one permission. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
+| \* `premier:upgrade --dry-run` | 0.3 to 0.8 seconds. Every record the same afterwards |
+| \* `premier:upgrade` | Answered 0 after 4 to 8 seconds. 205 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, the description of one permission, and the day on which Odoo was last asked for eight kinds of record, which it is asked for again at the next synchronisation. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, the address of the Odoo account among those authorised, and a request for approval for each of the two planned amounts of cash that waited |
 | \* `premier:upgrade` again | 0.4 to 0.8 seconds, nothing to do |
 | The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
-| \* The old release on the new schema, with records in 335 of its 338 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
+| \* The old release on the new schema, with records in 338 of its 341 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
 | `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
 | \* `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 9 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
 | \* Forward again over what had stayed | Answered 0 after 4 to 13 seconds |
-| Back and forward over four more databases, each filled with other invented records | Answered 0 each time, at `38e95933`. Before that two migrations stopped half way. They were mended |
+| \* Back and forward over five more databases, each filled with other invented records | Answered 0 each time. Before that three migrations stopped half way. They were mended |
 | A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
 | The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
 | Section 1.5 from its first line to its last, with a backup of `main` | Restored in 4 seconds. The rehearsal ended with 0 after a minute and a half |
