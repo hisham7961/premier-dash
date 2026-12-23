@@ -482,7 +482,7 @@ async function save() {
 .reach__note { margin: 10px 0 0; color: var(--text-subtle); }
 
 .block summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-height: 44px; padding-block: 9px; border-block-end: 1px solid var(--border); cursor: pointer; }
-.block summary::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--text-muted); border-block-end: 1.5px solid var(--text-muted); transform: translateY(-3px) rotate(45deg); }
+.block summary::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-inline-end: 1.5px solid var(--text-muted); border-block-end: 1.5px solid var(--text-muted); transform: rotate(45deg) translate(-2px, -2px); }
 .block[open] summary { border-block-end-color: transparent; }
 .block[open] summary::before { transform: translateY(1px) rotate(225deg); }
 .block__title { margin: 0; }
