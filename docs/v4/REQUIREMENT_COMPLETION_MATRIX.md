@@ -43,9 +43,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|
 | `planned` | 1 |
 | `partial` | 2 |
-| `implemented` | 400 |
-| `tested` | 275 |
-| `verified` | 251 |
+| `implemented` | 393 |
+| `tested` | 283 |
+| `verified` | 250 |
 | `externally blocked` | 6 |
 | **total** | **935** |
 
@@ -54,13 +54,13 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M1 | — | 1 | 60 | 43 | 31 | — | 135 |
 | M2 | — | — | 40 | 27 | 12 | 4 | 83 |
 | M3 | — | — | 61 | 27 | 19 | 1 | 108 |
-| M4 | — | — | 44 | 39 | 33 | — | 116 |
+| M4 | — | — | 44 | 40 | 32 | — | 116 |
 | M5 | — | — | 17 | 12 | 67 | — | 96 |
 | M6 | — | — | 29 | 49 | 14 | — | 92 |
 | M7 | — | — | 17 | 31 | 34 | — | 82 |
 | M8 | — | — | 65 | 13 | 16 | — | 94 |
 | M9 | 1 | 1 | 30 | 2 | 25 | — | 59 |
-| M10 | — | — | 37 | 32 | — | 1 | 70 |
+| M10 | — | — | 30 | 39 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -129,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**1** now `partial`, **392** now `implemented`, **275** now `tested`, **251** now `verified` — 919 of 935 sub-capabilities.
+**1** now `partial`, **385** now `implemented`, **283** now `tested`, **250** now `verified` — 919 of 935 sub-capabilities.
 
 ## Index
 
@@ -4538,7 +4538,7 @@ The owner wants one specialised centre that tells a company whether it is ready 
 
 | `implemented` | `tested` | `verified` |
 |---|---|---|
-| 2 | 5 | 16 |
+| 2 | 6 | 15 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -4552,7 +4552,7 @@ The owner wants one specialised centre that tells a company whether it is ready 
 | `R12.8` | M4 | `tested` ⟵ | Surface and alert on outstanding missing-data entries and incomplete checklist items a declared lead time before the period's filing deadline, scoped to readers who hold both the closing permission and the company. |
 | `R12.9` | M4 | `verified` ⟵ | Attach supporting documents to a closing period or an individual checklist item, through the existing accepted-type gate and text extraction, with a withheld-copy response when the reader loses access to the company rather than a leak of the original filename. |
 | `R12.10` | M4 | `verified` ⟵ | Produce a tax working paper for a closing period in which every figure is declared (metric ids, dimensions, grain) rather than hand-queried, and each line carries the records behind it, the rate actually recorded, the currency basis and the conversion rate used. |
-| `R12.11` | M4 | `verified` ⟵ | Assign a named reviewer to a closing period and record that reviewer's accountant-review decision with notes and a timestamp, bound to the exact period state reviewed, so a later change to the period cannot inherit the review. |
+| `R12.11` | M4 | `tested` ⟵ | Assign a named reviewer to a closing period and record that reviewer's accountant-review decision with notes and a timestamp, bound to the exact period state reviewed, so a later change to the period cannot inherit the review. |
 | `R12.12` | M4 | `verified` ⟵ | A final approval stage, separate from the accountant review and gated by its own permission granted to nobody by default, which stores the hash of the exact payload the approver saw and refuses an approval whose recomputed hash no longer matches. |
 | `R12.13` | M4 | `verified` ⟵ | Reopening a closing period, or a change to the source snapshot the period was computed from, invalidates every affected readiness approval and returns the period to review; an invalidated approval is kept and marked, never deleted. |
 | `R12.14` | M4 | `tested` ⟵ | Store each readiness computation as a versioned calculation artifact keyed by metric ids, scope fingerprint, MetricRegistry::version(), rule-pack version and as-of instant, holding the computed payload, its inputs and the underlying record references, so an evidence package can be regenerated and shown to reproduce the same figures. |
@@ -4689,15 +4689,15 @@ The owner wants one specialised centre that tells a company whether it is ready 
 
 *Notes.* Reuse the StatisticsPanel declaration shape and FactSource::TAX_LINES / INVOICES / PAYMENTS as evidence sources (company scoping is applied inside FactSource::query(), so a workpaper inherits isolation). Use CurrencyConverter::rateOn() or DatabaseConversion::join() — a hand-written `select rate from currency_rates ... limit 1` is a second rate policy that skips the company-before-shared preference, the direct-before-reciprocal order and the 31-day tolerance refusal (ARCHITECTURE_AND_REUSE.md:1308). Exact decimals only: tests/Architecture/FinancialEngineTest fails any float type-hint or cast under the engine directories.
 
-**`R12.11` — M4 · `verified`**
+**`R12.11` — M4 · `tested`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An assign endpoint and a review endpoint; a test asserting a review recorded against one period state does not survive a change to that state; a test asserting only the assigned reviewer (or a holder of the review permission) may record it.
 
-*Evidence.* app/Domain/Legal/Closing/ClosingReviewers.php names who a close waits for, and app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php records that person's review with notes and a stated standing, bound to a digest of the figures, the steps and the answers as they stood. Any change to them ends the review and the page names what did. Seen on the running application on both clients.
+*Evidence.* app/Domain/Legal/Closing/ClosingReviewers.php names who a close waits for, and app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php records that person's review with notes and a stated standing, bound to a digest of the figures, the steps and the answers as they stood. Any change to them ends the review and the page names what did. Seen on the running application on both clients. A reviewer is named only from those who hold the permission to review, and the words and documents of an explanation are part of the digest.
 
-*Tests.* `the_named_reviewer_reviews_and_the_approver_signs`, `only_the_named_reviewer_or_a_holder_of_the_review_permission_may_review`, `a_review_does_not_survive_a_change_to_the_state_it_was_recorded_against`, `somebody_who_cannot_read_the_figures_cannot_be_named`
+*Tests.* `the_named_reviewer_reviews_and_the_approver_signs`, `only_the_named_reviewer_or_a_holder_of_the_review_permission_may_review`, `a_review_does_not_survive_a_change_to_the_state_it_was_recorded_against`, `somebody_who_cannot_read_the_figures_cannot_be_named`, `only_somebody_who_was_given_the_review_can_be_named`, `the_words_and_the_papers_somebody_reviewed_are_the_ones_that_are_signed`
 
 *Remaining.* The qualified accountant is a person: the platform records the review and does not supply one.
 
@@ -13796,14 +13796,14 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 | `implemented` | `tested` |
 |---|---|
-| 9 | 1 |
+| 8 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R38.1` | M10 | `implemented` ⟵ | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
 | `R38.2` | M10 | `implemented` ⟵ | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
 | `R38.3` | M10 | `implemented` ⟵ | Separate permissions for preparing and for reviewing tax calculations. |
-| `R38.4` | M10 | `implemented` ⟵ | Separate permissions for preparing and for approving tax returns. |
+| `R38.4` | M10 | `tested` ⟵ | Separate permissions for preparing and for approving tax returns. |
 | `R38.5` | M10 | `implemented` ⟵ | A permission of its own for exporting sensitive tax information. |
 | `R38.6` | M10 | `implemented` ⟵ | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
 | `R38.7` | M10 | `tested` ⟵ | The owner decides who holds each permission and for which companies. |
@@ -13850,17 +13850,15 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 *Remaining.* Its tests are written and have not been run.
 
-**`R38.4` — M10 · `implemented`**
+**`R38.4` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A return cannot be approved by whoever prepared it, nor with the preparing key.
 
-*Evidence.* tax.prepare_returns and tax.approve_returns. app/Models/LegalFiling.php keeps everybody who had a hand in a return, app/Domain/Legal/Filings/FilingDecision.php refuses each of them the approval, and the review takes another holder of the first permission. An amendment has preparers of its own. app/Domain/Legal/Filings/SubmissionGate.php asks for tax.approve_returns and legal.approve_actions together, and nothing is sent as shipped.
+*Evidence.* tax.prepare_returns and tax.approve_returns. app/Models/LegalFiling.php keeps everybody who had a hand in a return, app/Domain/Legal/Filings/FilingDecision.php refuses each of them the approval, and the review takes another holder of the first permission. An amendment has preparers of its own. app/Domain/Legal/Filings/SubmissionGate.php asks for tax.approve_returns and legal.approve_actions together, and nothing is sent as shipped. Whoever set an amount of a tax on profit counts among those who prepared its return (app/Domain/Legal/Filings/FilingPreparers.php).
 
-*Tests.* `nobody_who_had_a_hand_in_a_return_says_yes_to_it`, `an_owner_who_prepared_it_is_no_exception`, `preparing_one_and_approving_one_are_two_permissions`, `an_amendment_has_preparers_of_its_own`, `whoever_prepared_a_filing_does_not_let_it_be_sent`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `nobody_who_had_a_hand_in_a_return_says_yes_to_it`, `an_owner_who_prepared_it_is_no_exception`, `preparing_one_and_approving_one_are_two_permissions`, `an_amendment_has_preparers_of_its_own`, `whoever_prepared_a_filing_does_not_let_it_be_sent`, `whoever_set_the_amount_of_a_profit_tax_says_no_yes_to_its_return`
 
 **`R38.5` — M10 · `implemented`**
 
@@ -13942,16 +13940,16 @@ Company-scoped permissions for tax settings and tax information. A hidden contro
 
 The owner stays the default approver and may delegate `legal.approve_closing` for named companies. Separation of duties holds for the owner too. Nothing is closed or posted in Odoo.
 
-| `implemented` |
-|---|
-| 10 |
+| `implemented` | `tested` |
+|---|---|
+| 8 | 2 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R39.1` | M10 | `implemented` ⟵ | The owner delegates the approval of a close to a named person for named companies, with a start, an end and a reason. |
-| `R39.2` | M10 | `implemented` ⟵ | Preparation, review and approval of a close are done by different persons. |
+| `R39.2` | M10 | `tested` ⟵ | Preparation, review and approval of a close are done by different persons. |
 | `R39.3` | M10 | `implemented` ⟵ | Dual control for sensitive closing decisions (year end, reopening, a documented exception). |
-| `R39.4` | M10 | `implemented` ⟵ | Nobody approves their own work, the owner included. |
+| `R39.4` | M10 | `tested` ⟵ | Nobody approves their own work, the owner included. |
 | `R39.5` | M10 | `implemented` ⟵ | Approval and delegation can be revoked, with effect at once. |
 | `R39.6` | M10 | `implemented` ⟵ | A complete history of delegation, preparation, review, approval, revocation and reopening. |
 | `R39.7` | M10 | `implemented` ⟵ | Checks of readiness and reconciliation before approval, and blocking where evidence is incomplete. |
@@ -13974,17 +13972,15 @@ The owner stays the default approver and may delegate `legal.approve_closing` fo
 
 *Remaining.* Its tests are written and have not been run.
 
-**`R39.2` — M10 · `implemented`**
+**`R39.2` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* One person cannot hold two of the three steps for one period.
 
-*Evidence.* Preparing, reviewing and approving are three permissions, and app/Domain/Legal/Closing/ClosingDuties.php keeps one person to one of the three for one period and every version of it, whatever permissions they hold. Every writing to a period goes through app/Domain/Legal/Closing/ClosingGuard.php, which notes who worked on it; app/Domain/Legal/Closing/ClosingDecision.php holds a review or an approval of somebody who did another part, on the page of the period and in the list of approvals alike; app/Domain/Legal/Closing/ClosingReviewers.php offers nobody as a reviewer who prepared or approved it. Whoever could work on a close before keeps preparing and reviewing through a migration that gives both (database/migrations/2027_03_13_094000_the_steps_of_a_close_have_permissions_of_their_own.php under backend).
+*Evidence.* Preparing, reviewing and approving are three permissions, and app/Domain/Legal/Closing/ClosingDuties.php keeps one person to one of the three for one period and every version of it, whatever permissions they hold. Every writing to a period goes through app/Domain/Legal/Closing/ClosingGuard.php, which notes who worked on it; app/Domain/Legal/Closing/ClosingDecision.php holds a review or an approval of somebody who did another part, on the page of the period and in the list of approvals alike; app/Domain/Legal/Closing/ClosingReviewers.php offers nobody as a reviewer who prepared or approved it. Whoever could work on a close before keeps preparing and reviewing through a migration that gives both (database/migrations/2027_03_13_094000_the_steps_of_a_close_have_permissions_of_their_own.php under backend). Where the books are kept here, whoever read or accepted their figures for the period counts among those who prepared it, and only somebody who holds the permission to review can be named as its reviewer.
 
-*Tests.* `nobody_takes_two_of_the_three_parts_of_one_close`, `the_named_reviewer_reviews_and_the_approver_signs`, `no_role_ships_with_the_final_approval`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `nobody_takes_two_of_the_three_parts_of_one_close`, `the_named_reviewer_reviews_and_the_approver_signs`, `no_role_ships_with_the_final_approval`, `only_somebody_who_was_given_the_review_can_be_named`, `whoever_entered_the_figures_neither_reviews_nor_approves_their_close`
 
 **`R39.3` — M10 · `implemented`**
 
@@ -13998,17 +13994,15 @@ The owner stays the default approver and may delegate `legal.approve_closing` fo
 
 *Remaining.* Its tests are written and have not been run.
 
-**`R39.4` — M10 · `implemented`**
+**`R39.4` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* The owner who prepared a close is refused its approval with the reason said.
 
-*Evidence.* app/Domain/Legal/Closing/ClosingDuties.php asks what the person did to this period and never whether they are an owner. An owner who prepared it is refused with `you_prepared_it`, in words in both languages, on the period, in the list of approvals and by the gate itself (app/Domain/Approvals/ApprovalGate.php, through app/Domain/Approvals/KeepsStepsApart.php). The page tells them before they try.
+*Evidence.* app/Domain/Legal/Closing/ClosingDuties.php asks what the person did to this period and never whether they are an owner. An owner who prepared it is refused with `you_prepared_it`, in words in both languages, on the period, in the list of approvals and by the gate itself (app/Domain/Approvals/ApprovalGate.php, through app/Domain/Approvals/KeepsStepsApart.php). The page tells them before they try. The words and the documents of an explanation are part of what is reviewed and signed (app/Domain/Legal/Closing/ClosingReadiness.php).
 
-*Tests.* `an_owner_who_prepared_a_close_is_refused_its_approval`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `an_owner_who_prepared_a_close_is_refused_its_approval`, `whoever_entered_the_figures_neither_reviews_nor_approves_their_close`, `the_words_and_the_papers_somebody_reviewed_are_the_ones_that_are_signed`
 
 **`R39.5` — M10 · `implemented`**
 
@@ -14092,34 +14086,32 @@ The owner stays the default approver and may delegate `legal.approve_closing` fo
 
 Turning a company's tax register off removes nothing that was already owed or recorded.
 
-| `implemented` |
-|---|
-| 7 |
+| `implemented` | `tested` |
+|---|---|
+| 3 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R40.1` | M10 | `implemented` ⟵ | Turning a tax register off keeps its outstanding balances and obligations in the statements and in the cash-flow forecast. |
+| `R40.1` | M10 | `tested` ⟵ | Turning a tax register off keeps its outstanding balances and obligations in the statements and in the cash-flow forecast. |
 | `R40.2` | M10 | `implemented` ⟵ | Registrations, filed returns, payments, penalties, adjustments, evidence and audit records of an inactive register stay readable. |
-| `R40.3` | M10 | `implemented` ⟵ | A liability leaves only by a recorded event: settled, reversed, cancelled or otherwise resolved, with its document, person and date. |
-| `R40.4` | M10 | `implemented` ⟵ | Active registration, inactive registration, recorded liability, estimated future obligation and settled liability are told apart everywhere they appear. |
-| `R40.5` | M10 | `implemented` ⟵ | A recorded liability and a forecast tax payment for the same tax and period are never counted twice. |
+| `R40.3` | M10 | `tested` ⟵ | A liability leaves only by a recorded event: settled, reversed, cancelled or otherwise resolved, with its document, person and date. |
+| `R40.4` | M10 | `tested` ⟵ | Active registration, inactive registration, recorded liability, estimated future obligation and settled liability are told apart everywhere they appear. |
+| `R40.5` | M10 | `tested` ⟵ | A recorded liability and a forecast tax payment for the same tax and period are never counted twice. |
 | `R40.6` | M10 | `implemented` ⟵ | Turning a register off asks for a reason, says what stays owed, and stops only future estimates where that is justified. |
 | `R40.7` | M10 | `implemented` ⟵ | Figures of an earlier date stay what they were on that date, with their source. |
 
 <details>
 <summary>Acceptance and evidence for §40</summary>
 
-**`R40.1` — M10 · `implemented`**
+**`R40.1` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* The same figures stand before and after the register is turned off.
 
-*Evidence.* app/Providers/Legal/TaxBalances.php and app/Providers/Legal/TaxDueInCash.php read what is on record and never ask whether the register is turned on, so the balances and the cash statement hold the same figures the moment after. A recorded tax is counted however old it is, first where it is overdue or has no day (app/Domain/Intelligence/CashFlow/TaxLiabilitySchedule.php). A company whose tax settings are turned off keeps its tax reports as long as any tax is on record (app/Domain/Tax/RecordedTax.php).
+*Evidence.* app/Providers/Legal/TaxBalances.php and app/Providers/Legal/TaxDueInCash.php read what is on record and never ask whether the register is turned on, so the balances and the cash statement hold the same figures the moment after. A recorded tax is counted however old it is, first where it is overdue or has no day (app/Domain/Intelligence/CashFlow/TaxLiabilitySchedule.php). A company whose tax settings are turned off keeps its tax reports as long as any tax is on record (app/Domain/Tax/RecordedTax.php). What a refused return declared stays owed, and fines and committed legal costs stay in the cash whatever part of the center is off (app/Providers/Legal/LegalCostsInCash.php).
 
-*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `tax_reports_are_offered_as_long_as_tax_is_on_record`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `what_a_return_declared_stays_owed_when_the_authority_turns_it_down`, `a_decided_fine_counts_once_and_the_estimate_stays_readable_as_one`, `a_committed_cost_stays_in_the_cash_when_the_cases_are_turned_off`
 
 **`R40.2` — M10 · `implemented`**
 
@@ -14133,41 +14125,35 @@ Turning a company's tax register off removes nothing that was already owed or re
 
 *Remaining.* Its tests are written and have not been run.
 
-**`R40.3` — M10 · `implemented`**
+**`R40.3` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* No other way removes one; each event is on the trail.
 
-*Evidence.* app/Domain/Legal/Tax/TaxLiabilityEvents.php is the one register of what changed a liability without being a payment: assessed, penalty, reversed, cancelled, otherwise resolved. One that sets or lowers what is owed names its document, its day and its reason, and counts once a second person agreed (app/Domain/Legal/Tax/TaxLiabilityDecision.php), who sees again how much is left. The database lets no event be changed or deleted (2027_03_13_090000 and 2027_03_13_096000) and none begin approved, a mistake is taken back and stays, and every step is an entry of the trail. Nobody takes off more than is owed. Entered and read on resources/js/components/legal/tax/TaxEvents.vue and in mobile/lib/ui/screens/legal/tax_ledger_acts.dart.
+*Evidence.* app/Domain/Legal/Tax/TaxLiabilityEvents.php is the one register of what changed a liability without being a payment: assessed, penalty, reversed, cancelled, otherwise resolved. One that sets or lowers what is owed names its document, its day and its reason, and counts once a second person agreed (app/Domain/Legal/Tax/TaxLiabilityDecision.php), who sees again how much is left. The database lets no event be changed or deleted (2027_03_13_090000 and 2027_03_13_096000) and none begin approved, a mistake is taken back and stays, and every step is an entry of the trail. Nobody takes off more than is owed. Entered and read on resources/js/components/legal/tax/TaxEvents.vue and in mobile/lib/ui/screens/legal/tax_ledger_acts.dart. A payment is taken off only once a document or the books show it (app/Domain/Legal/Tax/TaxBalance.php). An entry of the books stands for a tax where it comes to it, is posted on a tax account or has a document, and otherwise waits for a second person through the same approval (app/Domain/Legal/Tax/TaxEntryTies.php).
 
-*Tests.* `a_liability_leaves_only_by_an_event_somebody_else_approved`, `what_is_already_asked_for_is_not_there_to_be_asked_for_again`, `a_penalty_counts_at_once_and_is_not_taken_back_by_one_person`, `the_database_keeps_an_event_as_it_was_written`, `each_act_costs_its_own_permission`, `whoever_may_not_see_what_is_owed_takes_nothing_off_it_and_is_told_no_amount`
+*Tests.* `a_liability_leaves_only_by_an_event_somebody_else_approved`, `what_is_already_asked_for_is_not_there_to_be_asked_for_again`, `a_penalty_counts_at_once_and_is_not_taken_back_by_one_person`, `the_database_keeps_an_event_as_it_was_written`, `each_act_costs_its_own_permission`, `whoever_may_not_see_what_is_owed_takes_nothing_off_it_and_is_told_no_amount`, `a_payment_without_a_paper_is_told_beside_the_balance_and_not_taken_off_it`, `whoever_may_not_see_what_is_owed_records_no_payment_of_it`, `an_entry_that_does_not_show_that_it_is_the_tax_counts_for_nothing_until_somebody_else_agrees`, `a_paper_lets_a_tie_stand_and_nobody_is_asked_any_longer`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R40.4` — M10 · `implemented`**
+**`R40.4` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* Each figure carries its kind in the API and in the words of both clients.
 
-*Evidence.* app/Domain/Legal/Tax/TaxRecordKind.php names the five kinds with a word and an explanation in both languages. Every balance, every tax of the cash statement, every tax that is late, every registration and every earlier one carries its kind, and so do the assistant's answer about tax (app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php) and the step of the executives (app/Domain/Ai/Executives/Steps/Taxes.php). The clients print the server's words: resources/js/pages/legal/TaxLedgerPage.vue, resources/js/pages/legal/TaxRegistrationsPage.vue, resources/js/components/legal/tax/TaxPayments.vue, resources/js/components/legal/tax/LatenessList.vue, mobile/lib/ui/screens/legal/tax_ledger_screen.dart, mobile/lib/ui/screens/legal/tax_registrations_screen.dart, mobile/lib/ui/screens/legal/tax_payments.dart, mobile/lib/ui/screens/legal/tax_lateness.dart.
+*Evidence.* app/Domain/Legal/Tax/TaxRecordKind.php names the five kinds with a word and an explanation in both languages. Every balance, every tax of the cash statement, every tax that is late, every registration and every earlier one carries its kind, and so do the assistant's answer about tax (app/Domain/Ai/Tools/Definitions/LegalTaxDueTool.php) and the step of the executives (app/Domain/Ai/Executives/Steps/Taxes.php). The clients print the server's words: resources/js/pages/legal/TaxLedgerPage.vue, resources/js/pages/legal/TaxRegistrationsPage.vue, resources/js/components/legal/tax/TaxPayments.vue, resources/js/components/legal/tax/LatenessList.vue, mobile/lib/ui/screens/legal/tax_ledger_screen.dart, mobile/lib/ui/screens/legal/tax_registrations_screen.dart, mobile/lib/ui/screens/legal/tax_payments.dart, mobile/lib/ui/screens/legal/tax_lateness.dart. What an authority owes back has a kind of its own beside the five, in no total of what is owed, and a penalty on an estimated tax is listed as recorded by itself.
 
-*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `what_was_said_before_is_kept_with_who_said_it`
+*Tests.* `turning_the_register_off_changes_no_balance_and_no_cash`, `a_recorded_tax_that_is_overdue_is_the_first_to_leave`, `a_penalty_on_an_estimated_tax_is_listed_among_what_stays_owed_and_once`, `what_a_return_asks_back_is_told_apart_from_what_is_settled`
 
-*Remaining.* Its tests are written and have not been run.
-
-**`R40.5` — M10 · `implemented`**
+**`R40.5` — M10 · `tested`**
 
 > Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed forecast holds one of the two, and says which and why.
 
-*Evidence.* app/Domain/Legal/Tax/TaxCountedOnce.php settles what each tax adds where one period lies in another: the record speaks for the estimate, and of two of a kind the shorter stands and the longer adds what goes beyond it. A tax tied to an entry of the books is counted by the payables while the entry is open or paid, and what goes beyond the entry by the register (app/Domain/Legal/Tax/TaxEntriesToday.php). A plan that names the tax it pays counts only where the statement has no figure for that tax (app/Domain/Intelligence/CashFlow/PlannedCashSchedule.php), and both clients ask which tax a planned payment is for. Every line that is not counted says which record is and why (resources/js/components/legal/tax/TaxPayments.vue, mobile/lib/ui/screens/legal/tax_payments.dart). Two periods that only overlap cannot be told apart: both are counted and the statement warns.
+*Evidence.* app/Domain/Legal/Tax/TaxCountedOnce.php settles what each tax adds where one period lies in another: the record speaks for the estimate, and of two of a kind the shorter stands and the longer adds what goes beyond it. A tax tied to an entry of the books is counted by the payables while the entry is open or paid, and what goes beyond the entry by the register (app/Domain/Legal/Tax/TaxEntriesToday.php). A plan that names the tax it pays counts only where the statement has no figure for that tax (app/Domain/Intelligence/CashFlow/PlannedCashSchedule.php), and both clients ask which tax a planned payment is for. Every line that is not counted says which record is and why (resources/js/components/legal/tax/TaxPayments.vue, mobile/lib/ui/screens/legal/tax_payments.dart). Two periods that only overlap cannot be told apart: both are counted and the statement warns. One entry can carry several taxes, each with its part, never more than the entry holds. An open entry that may be a tax still counted is offered on the ledger and warned of in the cash statement, and nothing is tied by itself (app/Domain/Legal/Tax/TaxEntriesOffered.php).
 
-*Tests.* `a_plan_that_names_the_tax_it_pays_is_not_counted_beside_the_tax`, `a_month_inside_a_quarter_is_counted_once`
-
-*Remaining.* Its tests are written and have not been run.
+*Tests.* `a_plan_that_names_the_tax_it_pays_is_not_counted_beside_the_tax`, `a_month_inside_a_quarter_is_counted_once`, `an_entry_for_two_taxes_is_divided_between_them_and_never_counted_twice`, `an_open_entry_that_may_be_the_tax_is_named_and_tied_by_nobody_but_a_person`
 
 **`R40.6` — M10 · `implemented`**
 
