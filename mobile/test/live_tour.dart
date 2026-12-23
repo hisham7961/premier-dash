@@ -70,7 +70,10 @@ const _deepest = 4;
 typedef Json = Map<String, Object?>;
 
 void main() {
-  setUpAll(loadTestFonts);
+  setUpAll(() async {
+    await loadTestFonts();
+    await loadHandsetFont();
+  });
 
   testWidgets('every page', (tester) async {
     final over = Completer<void>();

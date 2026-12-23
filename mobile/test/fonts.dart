@@ -68,25 +68,14 @@ Future<void> loadTestFonts() async {
   // DejaVu covers Latin and Arabic, which is the whole of what this app renders. Without a
   // real font the test runner draws every glyph as a filled box and the pictures are useless.
   final icons = materialIcons();
-  final roboto = [
-    for (final weight in ['Regular', 'Medium', 'Bold'])
-      '${flutterRoot()}/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf',
-  ].where((path) => File(path).existsSync()).toList();
   final faces = {
-    if (roboto.isNotEmpty) handsetFont: roboto,
     'DejaVu': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'],
     'DejaVuMono': ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'],
     if (icons != null) 'MaterialIcons': [icons],
   };
 
   for (final face in faces.entries) {
-    final loader = FontLoader(face.key);
-    for (final path in face.value) {
-      loader.addFont(
-        File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
-      );
-    }
-    await loader.load();
+    await _load(face.key, face.value);
   }
 
   if (icons == null) {
@@ -94,6 +83,27 @@ Future<void> loadTestFonts() async {
     // ignore: avoid_print
     print('WARNING: MaterialIcons-Regular.otf was not found; icons will photograph as boxes.');
   }
+}
+
+/// The letters an Android handset is drawn with, for whoever measures what a reader would see there.
+/// Apart from [loadTestFonts], whose letters every layout test was written against.
+Future<void> loadHandsetFont() async {
+  final folder = '${flutterRoot()}/bin/cache/artifacts/material_fonts';
+
+  await _load(handsetFont, [
+    for (final weight in ['Regular', 'Medium', 'Bold'])
+      if (File('$folder/Roboto-$weight.ttf').existsSync()) '$folder/Roboto-$weight.ttf',
+  ]);
+}
+
+Future<void> _load(String family, Iterable<String> files) async {
+  final loader = FontLoader(family);
+  for (final path in files) {
+    loader.addFont(
+      File(path).readAsBytes().then((bytes) => ByteData.view(Uint8List.fromList(bytes).buffer)),
+    );
+  }
+  await loader.load();
 }
 
 /// The test runner ships no fonts, so anything left on the default family draws as empty
@@ -104,7 +114,7 @@ Future<void> loadTestFonts() async {
 ///
 /// In another [font], what that one has no letters for is drawn in [testFont].
 ThemeData withTestFont(ThemeData base, {String font = testFont}) {
-  const others = [testFont];
+  final others = font == testFont ? null : const [testFont];
   TextStyle? named(TextStyle? style) =>
       style?.copyWith(fontFamily: font, fontFamilyFallback: others);
 
