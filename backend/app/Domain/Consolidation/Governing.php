@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Consolidation;
+
+use App\Models\ConsolidationChart;
+use App\Models\ConsolidationPolicy;
+use App\Models\ConsolidationStructure;
+use App\Models\Scopes\ConsolidationScope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Which approved version governs a group on a day: the one that took effect last, and of two from one
+ * day the newer.
+ *
+ * Read whoever is asking. Somebody who holds two companies of five may see those two added together,
+ * and that is worked out by the group's policy whether or not they may open the policy itself. The
+ * scope comes off here and in what a version is made of, and nowhere else.
+ */
+final class Governing
+{
+    public function structure(int $groupId, string $on): ?ConsolidationStructure
+    {
+        return $this->on(ConsolidationStructure::query(), $groupId, $on)
+            ->with(['members' => self::unscoped(...), 'rulings' => self::unscoped(...)])
+            ->first();
+    }
+
+    public function policy(int $groupId, string $on): ?ConsolidationPolicy
+    {
+        return $this->on(ConsolidationPolicy::query(), $groupId, $on)->first();
+    }
+
+    public function chart(int $groupId, string $on): ?ConsolidationChart
+    {
+        return $this->on(ConsolidationChart::query(), $groupId, $on)
+            ->with(['accounts' => self::unscoped(...), 'mappings' => self::unscoped(...)])
+            ->first();
+    }
+
+    /** The versions one report was worked out by, however old they are. */
+    public function structureOf(?int $id): ?ConsolidationStructure
+    {
+        return $id === null ? null : ConsolidationStructure::query()->withoutGlobalScope(ConsolidationScope::class)
+            ->with(['members' => self::unscoped(...), 'rulings' => self::unscoped(...)])
+            ->find($id);
+    }
+
+    public function policyOf(?int $id): ?ConsolidationPolicy
+    {
+        return $id === null ? null : ConsolidationPolicy::query()->withoutGlobalScope(ConsolidationScope::class)->find($id);
+    }
+
+    public function chartOf(?int $id): ?ConsolidationChart
+    {
+        return $id === null ? null : ConsolidationChart::query()->withoutGlobalScope(ConsolidationScope::class)
+            ->with(['accounts' => self::unscoped(...), 'mappings' => self::unscoped(...)])
+            ->find($id);
+    }
+
+    /**
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<T>  $versions
+     * @return Builder<T>
+     */
+    private function on(Builder $versions, int $groupId, string $on): Builder
+    {
+        return $versions->withoutGlobalScope(ConsolidationScope::class)
+            ->where('consolidation_group_id', $groupId)
+            ->where('status', ConsolidationStructure::APPROVED)
+            ->whereDate('effective_from', '<=', $on)
+            ->orderByDesc('effective_from')
+            ->orderByDesc('version');
+    }
+
+    private static function unscoped(mixed $children): void
+    {
+        $children->withoutGlobalScope(ConsolidationScope::class);
+    }
+}

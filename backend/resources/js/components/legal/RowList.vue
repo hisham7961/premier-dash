@@ -92,6 +92,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
     color: var(--text);
     border-inline-start: 2px solid var(--border-strong);
 }
-.rows__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A button is taller than the chip and the name beside it, and is read on the same line as they are. */
+.rows__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: -4px; }
 .rows__acts:empty { display: none; }
 </style>

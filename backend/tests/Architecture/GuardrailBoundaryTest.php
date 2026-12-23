@@ -69,6 +69,12 @@ final class GuardrailBoundaryTest extends TestCase
             'api.v1.legal.filings.review.decide' => ApprovalOperation::FILING_REVIEW,
             'api.v1.legal.filings.approval.decide' => ApprovalOperation::FILING_APPROVE,
         ],
+        'app/Http/Controllers/Api/V1/Consolidation/PaperController.php' => [
+            'api.v1.finance.consolidation.groups.structures.approve' => ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE,
+            'api.v1.finance.consolidation.groups.policies.approve' => ApprovalOperation::CONSOLIDATION_POLICY_APPROVE,
+            'api.v1.finance.consolidation.groups.charts.approve' => ApprovalOperation::CONSOLIDATION_CHART_APPROVE,
+            'api.v1.finance.consolidation.groups.entries.approve' => ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE,
+        ],
         'app/Domain/Legal/Advisers/EngagementDesk.php' => ['api.v1.legal.entities.engagements.store' => ApprovalOperation::ADVISER_ENGAGE],
         'app/Domain/Legal/Advisers/Reviews.php' => [
             'api.v1.legal.portal.reviews.sign-rule' => ApprovalOperation::ADVISER_RULE_SIGN_OFF,

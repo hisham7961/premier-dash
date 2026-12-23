@@ -303,6 +303,8 @@ const busyWith = (paper, act) => under.value?.id === paper.id && under.value.act
     justify-content: space-between;
     gap: 8px;
 }
+/* Its words begin where the title above it does, and not where its padding ends. */
+#back { margin-inline-start: -15px; }
 .reader__apart {
     display: inline-flex;
     align-items: center;

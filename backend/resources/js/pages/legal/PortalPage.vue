@@ -88,7 +88,7 @@ const signature = computed(() => {
       <FactList :facts="facts" />
     </StandingLead>
 
-    <PageSection v-if="held.reviews.length > 0" :title="t('legal.portal.reviews.open')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
+    <PageSection v-if="held.reviews.length > 0" :title="t('legal.portal.tabs.reviews')" :subtitle="inLocale(meta.verdicts, 'text', locale)">
       <ReviewRows :reviews="held.reviews" :entity="mine.entityId.value" own />
     </PageSection>
 
@@ -114,6 +114,6 @@ const signature = computed(() => {
 </template>
 
 <style scoped>
-.ends { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 14px; color: var(--text-muted); }
+.ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 10px 0 0; font-size: 14px; color: var(--text-muted); }
 .signature { padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 </style>

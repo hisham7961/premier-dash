@@ -397,7 +397,10 @@ return [
         'legal.policy.change' => 'Change a guardrail policy that refuses nothing',
         'legal.guardrail.release' => 'Release a held operation, once',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
-        'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
+        'finance.consolidation_structure.approve' => 'Approve who belongs to a group and how',
+        'finance.consolidation_policy.approve' => 'Approve the policy of a group\'s consolidation',
+        'finance.consolidation_chart.approve' => 'Approve the accounts of a group and what goes to each',
+        'finance.consolidation_adjustment.approve' => 'Approve an entry of a group\'s consolidation',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',

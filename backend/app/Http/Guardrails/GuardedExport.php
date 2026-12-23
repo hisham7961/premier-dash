@@ -15,8 +15,10 @@ use App\Domain\Reporting\CustomReport;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
+use App\Http\Support\Consolidation\RunFile;
 use App\Http\Support\NamedEntities;
 use App\Models\ClosingPeriod;
+use App\Models\ConsolidationRun;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalTaxonomy;
@@ -58,6 +60,8 @@ final class GuardedExport
 
     public const ADVISOR_PACK = ReportPackages::ADVISOR;
 
+    public const CONSOLIDATION = RunFile::VIEW;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
@@ -72,6 +76,7 @@ final class GuardedExport
             self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
             self::EVIDENCE_PACKAGE => $this->ofTheRegisters($request, $user),
             self::ADVISOR_PACK => $this->forAnAdvisor($request, $user),
+            self::CONSOLIDATION => self::ofAGroup($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -228,6 +233,21 @@ final class GuardedExport
 
         return self::file($user, self::ADVISOR_PACK, ReportDefinition::PACKAGE_FORMAT, [$from, $to], app(ReadableBooks::class)->of($entity), [(int) $entity->id], [
             'purpose' => $purpose, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** A report of a group, as it was worked out. A policy of any company in it can hold it. */
+    private static function ofAGroup(Request $request, User $user): ?GuardrailAttempt
+    {
+        $run = $request->route('run');
+        $format = (string) $request->string('format');
+
+        if (! $run instanceof ConsolidationRun || $run->totals === null || ! in_array($format, ReportDefinition::TABLE_FORMATS, true)) {
+            return null;
+        }
+
+        return self::file($user, self::CONSOLIDATION, $format, self::between($run->period_from, $run->period_to), $run->companies()->pluck('company_id')->map(intval(...))->all(), [], [
+            'report' => (int) $run->id, 'digest' => $run->digest,
         ]);
     }
 

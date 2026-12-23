@@ -61,14 +61,15 @@ const stands = computed(() => held.value.state === 'standing');
 const mayEnd = computed(() => ['standing', 'not_begun'].includes(held.value?.state));
 
 const why = computed(() => {
-    const { state, from, until, ended_at: at, ended_by: by, ended_because: because } = held.value;
+    const { state, from, until, ended_at: at, ended_by: by } = held.value;
     if (state === 'standing') return t('legal.adviser.lead.standing', { date: day(until) });
     if (state === 'not_begun') return t('legal.adviser.lead.notBegun', { date: day(from) });
     if (state === 'ended') return t('legal.adviser.ranOut', { date: day(until) });
 
-    return [t('legal.adviser.endedBy', { who: asWritten(by), at: formatDateTime(at, locale.value) }), because && asWritten(because)].filter(Boolean).join(' ');
+    return t('legal.adviser.endedBy', { who: asWritten(by), at: formatDateTime(at, locale.value) });
 });
 const facts = computed(() => [
+    { key: 'why', label: t('legal.adviser.why'), value: held.value.ended_because },
     { key: 'field', label: t('legal.adviser.engage.field'), value: name(held.value.discipline_label) },
     { key: 'purpose', label: t('legal.adviser.engage.purpose'), value: held.value.purpose },
     { key: 'from', label: t('legal.adviser.engage.from'), value: day(held.value.from) },

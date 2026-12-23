@@ -7,6 +7,7 @@ namespace App\Http\Guardrails;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Consolidation\Papers\Papers;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\TaxChangeController;
 use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
+use App\Models\ConsolidationGroup;
 use App\Models\LegalAdviceReview;
 use App\Models\LegalDataRoom;
 use App\Models\LegalEntity;
@@ -36,8 +38,8 @@ use LogicException;
  * Most are granted on the approvals page. A few are granted on the page of the record they are
  * about, because that is what the person deciding is looking at: the evidence for a duty, a status
  * put by hand, the two signatures on a close and on a filing, an adviser's engagement, their name
- * under a version, the papers of a room and how a company's tax is set up. It is the same grant, so it
- * meets the same policy.
+ * under a version, the papers of a room, how a company's tax is set up and what the reports of a
+ * group rest on. It is the same grant, so it meets the same policy.
  *
  * Null where nothing would be granted, or not by this person. The controller then answers.
  */
@@ -48,6 +50,7 @@ final class GuardedGrant
         private readonly EngagementDesk $engagements,
         private readonly RoomReleases $rooms,
         private readonly ReadableBooks $books,
+        private readonly Papers $papers,
     ) {}
 
     /** @param  string|null  $operation  what is granted, where the route is about a record and not an approval */
@@ -73,6 +76,8 @@ final class GuardedGrant
             ApprovalOperation::ADVISER_RULE_SIGN_OFF, ApprovalOperation::ADVISER_REPORT_APPROVAL => self::behindAReview($request, $operation),
             // The page of settings lists every company its reader holds, whichever are in view.
             ApprovalOperation::TAX_SETTINGS_CHANGE => $this->books->opened(null, static fn (): ?Approval => TaxChangeController::one((int) $request->route('approval'))),
+            ApprovalOperation::CONSOLIDATION_STRUCTURE_APPROVE, ApprovalOperation::CONSOLIDATION_POLICY_APPROVE,
+            ApprovalOperation::CONSOLIDATION_CHART_APPROVE, ApprovalOperation::CONSOLIDATION_ADJUSTMENT_APPROVE => $this->behindAGroup($request, $operation),
             // A guard that reads nothing would let everything past.
             default => throw new LogicException('No request is read for a grant of '.$operation),
         };
@@ -89,10 +94,29 @@ final class GuardedGrant
             (string) $approval->operation,
             'approval:'.$approval->id,
             (string) $approval->payload_digest,
-            $approval->company_id === null ? [] : [(int) $approval->company_id],
+            self::companiesOf($approval),
             $approval->legal_entity_id === null ? [] : [(int) $approval->legal_entity_id],
             (int) $approval->id,
         );
+    }
+
+    /** @return list<int> what is decided for a group is decided for each company in it */
+    private static function companiesOf(Approval $approval): array
+    {
+        return $approval->consolidation_group_id !== null
+            ? ConsolidationGroup::query()->find($approval->consolidation_group_id)?->companyIds() ?? []
+            : ($approval->company_id === null ? [] : [(int) $approval->company_id]);
+    }
+
+    /** The structure, policy, accounts or entry of a group that the address names. */
+    private function behindAGroup(Request $request, string $operation): ?Approval
+    {
+        $group = $request->route('group');
+        $paper = $this->papers->for($operation);
+
+        return ! $group instanceof ConsolidationGroup || $paper === null ? null : $paper->model()::query()
+            ->where('consolidation_group_id', $group->id)->with('approval')
+            ->find((int) $request->route($paper->called()))?->approval;
     }
 
     /**

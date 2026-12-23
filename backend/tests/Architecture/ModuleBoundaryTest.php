@@ -82,6 +82,10 @@ final class ModuleBoundaryTest extends TestCase
         'Approvals' => ['Access'],
         'Budgeting' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Money'],
         'Business' => ['Access', 'Analytics', 'Intelligence', 'Money'],
+        // The one place where figures of several Odoo accounts are added together. It reads ledgers
+        // through `Reporting\Statements`, and asks what the registers of legal entities know through
+        // ports answered in `app/Providers/Consolidation`: neither `Legal` nor `Odoo` is imported here.
+        'Consolidation' => ['Access', 'Approvals', 'Money', 'Reporting'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],
         // Legal depends on Approvals, never the reverse. §8 requires that a source version be

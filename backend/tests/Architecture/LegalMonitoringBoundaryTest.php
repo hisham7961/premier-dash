@@ -121,6 +121,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Domain/Legal/Officer/OfficerCycle.php' => 'One turn of the officer. A job begins it, on the leave somebody gave.',
         'Domain/Legal/Obligations/ObligationEngine.php' => 'One entity worked through, begun by a job. It writes what is owed and shows it to nobody.',
         'Domain/Ai/Executives/ExecutiveReview.php' => 'One review. A page may ask for it, and a job carries it out as whoever asked.',
+        'Providers/Consolidation/RegistersOfCompanies.php' => 'Asks one entity when its financial year ends, for whoever holds the company whose books are being read. Only the day comes out.',
         'Domain/Legal/DataRooms/RoomGuests.php' => 'Somebody with a link has no account to be asked about. The link names the entity, and is itself asked about on every request.',
     ];
 
