@@ -99,8 +99,10 @@ measure 'The business pages' php "$ROOT/tools/bench/api.php" --database="$DB" --
 if [ -n "${BEFORE:-}" ]; then
     mkdir "$WORK/before"
     older_release "$BEFORE" "$WORK/before"
+    # The same questions, asked and timed by the same script.
+    cp "$ROOT"/tools/bench/{api,quiet}.php "$WORK/before/tools/bench/"
     # It may name a case of its own as empty, and that says nothing about this release.
-    step "The business pages of the release at $BEFORE" php "$WORK/before/tools/bench/api.php" --database="$DB" --runs="$RUNS" --json="$OUT/before.json" || true
+    step "The business pages of the release at $BEFORE" php "$WORK/before/tools/bench/api.php" --database="$DB" --part=business --runs="$RUNS" --json="$OUT/before.json" || true
 fi
 
 measure 'The business pages beside a full evaluation' php "$ROOT/tools/bench/beside-evaluation.php" --database="$DB" --runs="$RUNS" --json="$OUT/beside.json"

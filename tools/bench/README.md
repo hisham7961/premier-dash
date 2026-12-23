@@ -203,7 +203,7 @@ stopped last year is still measured over months that have something in them. The
 is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
 benchmark case that measures a validation failure measures nothing.
 
-### Reading `p50` and `p95`
+### Reading `p50`, `p95` and `work`
 
 `p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
 run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
@@ -212,6 +212,12 @@ passes** — it is the figure that moves when the code moves. **Compare `p95` ag
 a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
 more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
 and not on `p95`.
+
+`work` is how long the processors were busy with the middle request: this script and the process of the
+database that answers it, together. A request that waits behind somebody else's work takes longer and
+works no longer. **So compare `work` between two releases on a machine that others use**, where the times
+say as much about them. It does not say how long the disk was waited for, a query that the database divides
+among several processes is counted in part, and there is none where the database runs on another machine.
 
 ---
 

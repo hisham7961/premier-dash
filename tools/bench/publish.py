@@ -38,7 +38,20 @@ def load(directory, name):
 
 
 def ms(value):
+    if value is None:
+        return ''
     return '{:,.0f}'.format(value) if value >= 100 else '{:,.1f}'.format(value)
+
+
+def busy(machine, runs):
+    """How many processes wanted the processors meanwhile. Over their number, somebody waited."""
+    seen = [one for run in runs if run for one in run.get('load', [])]
+    if not seen:
+        return []
+    said = '{:.0f} to {:.0f} processes at a time wanted a processor'.format(min(seen), max(seen))
+    if max(seen) > 1.5 * machine['processors']:
+        said += '. Others used the machine, and every request took longer than it would have alone'
+    return ['| How busy it was | {} |'.format(said)]
 
 
 def names(cases):
@@ -57,6 +70,7 @@ def of_the_run(legal, business, beside, before):
         '| This release at | {} |'.format(', '.join('`{}`'.format(c) if ' ' not in c else c for c in commits)),
         '| The machine | {processors} processors, {:,.0f} GB of memory, PostgreSQL {version} with {shared_buffers} of shared buffers, PHP {php} |'.format(
             machine['memory_mb'] / 1024, version=machine['postgresql'].split(' ')[0], php=first['php'], **{k: machine[k] for k in ('processors', 'shared_buffers')}),
+        *busy(machine, (legal, business, before)),
         '| What the database held | {} |'.format(', '.join('{:,} {}'.format(first['holds'][key], word) for key, word in HOLDS if key in first['holds'])),
         '| Requests for each case | {} |'.format(', '.join('{} for {}'.format(run['runs'], what) for run, what in (
             (legal, 'the legal centre'), (business, 'the business pages'), (before, 'the release before'), (beside, 'each pass beside the evaluation')) if run)),
@@ -72,9 +86,9 @@ def over_budget(legal, business):
         over = [(case, m) for case, m in run['results'].items() if m['p95'] > m['target']]
         lines += ['**{}: {} of {} cases.**'.format(what, len(over), len(run['results'])), '']
         if over:
-            lines += ['| Case | Budget, ms | p50 | p95 | Times its budget |', '|---|---:|---:|---:|---:|']
+            lines += ['| Case | Budget, ms | p50 | p95 | Times its budget | Work |', '|---|---:|---:|---:|---:|---:|']
             for case, m in sorted(over, key=lambda pair: -pair[1]['p95'] / pair[1]['target']):
-                lines.append('| {} | {:,} | {} | {} | {:.1f} |'.format(case, m['target'], ms(m['p50']), ms(m['p95']), m['p95'] / m['target']))
+                lines.append('| {} | {:,} | {} | {} | {:.1f} | {} |'.format(case, m['target'], ms(m['p50']), ms(m['p95']), m['p95'] / m['target'], ms(m.get('work'))))
             lines.append('')
         for kind, word in (('empty', 'answered with less than there is, and so were not measured'), ('failed', 'failed')):
             if run[kind]:
@@ -83,46 +97,53 @@ def over_budget(legal, business):
 
 
 def of_the_legal_centre(legal):
-    lines = ['| Case | Budget, ms | p50 | p95 | Statements |', '|---|---:|---:|---:|---:|']
+    lines = ['| Case | Budget, ms | p50 | p95 | Work | Statements |', '|---|---:|---:|---:|---:|---:|']
     for case, m in legal['results'].items():
-        lines.append('| {} | {:,} | {} | {}{} | {:,} |'.format(
-            re.sub('^legal: ', '', case), m['target'], ms(m['p50']), ms(m['p95']), ' **over**' if m['p95'] > m['target'] else '', m['queries']))
+        lines.append('| {} | {:,} | {} | {}{} | {} | {:,} |'.format(
+            re.sub('^legal: ', '', case), m['target'], ms(m['p50']), ms(m['p95']), ' **over**' if m['p95'] > m['target'] else '', ms(m.get('work')), m['queries']))
     return lines
 
 
 def of_the_business_pages(business, before):
     if before is None:
-        lines = ['| Case | Budget, ms | p50 | p95 | Statements |', '|---|---:|---:|---:|---:|']
+        lines = ['| Case | Budget, ms | p50 | p95 | Work | Statements |', '|---|---:|---:|---:|---:|---:|']
     else:
-        lines = ['| Case | Budget, ms | p50 before | p50 now | p95 before | p95 now | Statements before | now |', '|---|---:|---:|---:|---:|---:|---:|---:|']
+        lines = ['| Case | Budget, ms | p50 before | now | p95 before | now | Work before | now | Statements before | now |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for case, m in business['results'].items():
         over = ' **over**' if m['p95'] > m['target'] else ''
         if before is None:
-            lines.append('| {} | {:,} | {} | {}{} | {:,} |'.format(case, m['target'], ms(m['p50']), ms(m['p95']), over, m['queries']))
+            lines.append('| {} | {:,} | {} | {}{} | {} | {:,} |'.format(case, m['target'], ms(m['p50']), ms(m['p95']), over, ms(m.get('work')), m['queries']))
             continue
         was = before['results'].get(case)
-        lines.append('| {} | {:,} | {} | {} | {}{} | {}{} | {} | {:,} |'.format(
+        lines.append('| {} | {:,} | {} | {} | {}{} | {}{} | {} | {} | {} | {:,} |'.format(
             case, m['target'], ms(was['p50']) if was else 'not measured', ms(m['p50']),
             ms(was['p95']) if was else 'not measured', ' **over**' if was and was['p95'] > was['target'] else '', ms(m['p95']), over,
-            '{:,}'.format(was['queries']) if was else '', m['queries']))
+            ms(was.get('work')) if was else '', ms(m.get('work')), '{:,}'.format(was['queries']) if was else '', m['queries']))
     return lines
 
 
 def of_what_moved(business, before):
-    """Which cases take more or less time than they did, where that is more than a busy machine makes of one."""
+    """Which cases ask more or less of the machine than they did.
+
+    By the work the processors had with a request, because the two releases are asked one after the other and
+    not in the same minutes. Where that was not measured, by the time the middle request took.
+    """
     both = [(case, before['results'][case], m) for case, m in business['results'].items() if case in before['results']]
-    ratios = sorted(m['p50'] / was['p50'] for _, was, m in both)
-    middle = ratios[len(ratios) // 2]
-    moved = [(case, was, m) for case, was, m in both if abs(m['p50'] - was['p50']) > 100 and not 0.75 <= m['p50'] / was['p50'] <= 4 / 3]
+    worked = all(x.get('work') for _, was, m in both for x in (was, m))
+    by = 'work' if worked else 'p50'
+    middle = lambda key: sorted(m[key] / was[key] for _, was, m in both)[len(both) // 2]  # noqa: E731
+    moved = [(case, was, m) for case, was, m in both if abs(m[by] - was[by]) > 50 and not 0.75 <= m[by] / was[by] <= 4 / 3]
     crossed = [(case, was, m) for case, was, m in both if was['p95'] <= was['target'] < m['p95']]
     back = [(case, was, m) for case, was, m in both if m['p95'] <= m['target'] < was['p95']]
-    lines = ['{} cases were measured on both. The middle one takes {:.2f} times what it did.'.format(len(both), middle), '']
+    lines = ['{} cases were measured on both. The middle one takes {:.2f} times as long as it did{}.'.format(
+        len(both), middle('p50'), ', and {:.2f} times the work'.format(middle('work')) if worked else ''), '']
     for title, found in (('Inside its budget before and over it now', crossed), ('Over its budget before and inside it now', back)):
         lines.append('- {}: {}.'.format(title, '; '.join('{} ({} ms, then {})'.format(c, ms(w['p95']), ms(m['p95'])) for c, w, m in found) or 'none'))
-    slower = [x for x in moved if x[2]['p50'] > x[1]['p50']]
-    faster = [x for x in moved if x[2]['p50'] < x[1]['p50']]
-    for title, found in (('More than a third slower, and by over 100 ms', slower), ('More than a quarter faster, and by over 100 ms', faster)):
-        lines.append('- {}: {}.'.format(title, '; '.join('{} ({} ms, then {})'.format(c, ms(w['p50']), ms(m['p50'])) for c, w, m in found) or 'none'))
+    for title, found in (
+        ('Over a third more work, and over 50 ms of it' if worked else 'More than a third slower, and by over 50 ms', [x for x in moved if x[2][by] > x[1][by]]),
+        ('Over a quarter less work, and over 50 ms of it' if worked else 'More than a quarter faster, and by over 50 ms', [x for x in moved if x[2][by] < x[1][by]]),
+    ):
+        lines.append('- {}: {}.'.format(title, '; '.join('{} ({} ms, then {})'.format(c, ms(w[by]), ms(m[by])) for c, w, m in found) or 'none'))
     return lines
 
 

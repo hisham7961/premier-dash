@@ -13,14 +13,14 @@ Odoo, and nothing here is started by the platform by itself.
 | You want to | Read |
 |---|---|
 | know what the release needs and what `premier:upgrade` does | [UPGRADE.md](../UPGRADE.md) §1 and §4 |
-| prepare, days before | 1 |
+| prepare, days before, and rehearse it with your own data | 1 |
 | do it with Docker, or on a host | 2, or 3 |
 | see that it worked | 4 |
 | see that the Odoo account goes on, add a second one, or find out why one is refused | 5 |
 | have quantities that can be trusted | 6 |
 | go back | 7 |
-| know what was tried | 8 |
-| know the limits of the platform | [LIMITS.md](../LIMITS.md) |
+| know what was tried, and what could not be | 8 |
+| know what the platform holds back on purpose, and change it | 9 |
 
 ---
 
@@ -127,8 +127,37 @@ It names the migrations, the permissions and the roles that are new, and what of
 back later. It changes nothing: every row of the database was the same afterwards. Where it answers 2,
 the sentence above says what has to be put right first.
 
-Use `../premier-next` for nothing else. The certificate, the backups and the settings are in the first
-directory, and that is where the new release will run.
+Use `../premier-next` for nothing else but this and 1.5. The certificate, the backups and the settings are
+in the first directory, and that is where the new release will run.
+
+### 1.5 Once on a copy of your own data
+
+Everything in this document was tried with invented records. What your own records do, only a copy of
+them shows. The upgrade does not ask for this. It finds days before what would otherwise stop it on the
+day.
+
+It takes a computer with PHP 8.3 and the extensions of the platform, PostgreSQL 16, a Redis, git, `psql`
+and `age`, and free disk of three times the database. An installation on a host has all of it, and this
+can run there while people work. One in containers does not have it outside of them. Take the five files,
+the private key and the `APP_KEY` to a computer that does, with a checkout of the release,
+`composer install` in its `backend` and a `backend/.env`. Until the last line below that computer holds a
+readable copy of the business.
+
+```bash
+cd ../premier-next
+BACKUP_IDENTITY=premier-backup.key bash scripts/restore.sh \
+  /var/backups/premier/premier-<stamp>.sql.gz.age premier_own_copy
+PGUSER=postgres PGPASSWORD=... FROM=premier_own_copy bash tools/upgrade/rehearse.sh; echo "answered $?"
+dropdb -h 127.0.0.1 -U postgres premier_own_copy
+```
+
+`PREMIER_ENV_FILE` is the one of 1.3, or the `backend/.env` of the other computer. The third line works on a
+copy of that copy. It brings it to this release, lets the old release answer everything on the new schema
+that can be asked without naming a record, goes back and forward again, and after every step it compares
+every record with what it said before. No mail, no notice and no request to anybody leaves the computer,
+no Odoo is asked, and neither the database nor the workers of the installation notice it. It ends with
+`Rehearsed from d61d8c7 to ... and back.` and 0, or with the first step that was not as it should be and
+what that step said. With 8 million records it took seven and a half minutes here.
 
 ## 2. The day, with Docker
 
@@ -355,6 +384,10 @@ could say which. The lines are read again, and Odoo says what each of them is.
   customer's page, are **not available** while more lines have no known kind than have one. The reason is
   written beside it. That is not zero, and it is never shown as zero.
 - Where at least half are known the figure is shown as an estimate that says how many are not.
+- While Odoo has not said of a line whether it is a down payment, which is no goods, a figure that counts it
+  is an estimate too. The same reading asks for it.
+- That state goes with the figure wherever it stands: files, tables, charts, comparisons, the outlook and
+  the answers of the assistant.
 - Every amount is shown as before, and is right.
 - Administration, Synchronisation, choose the account: the card "Invoice lines" says where it stands and
   carries the button for the next step. Administration, Data quality has two checks about these lines.
@@ -372,8 +405,9 @@ php artisan odoo:invoice-lines --all
 
 It counts for each company how many lines are held, how many are of a known kind and how many are not,
 says how many requests the next reading takes, and prints the next command with everything filled in. It
-answers 0 when there is nothing left to do and 1 otherwise. `premier:upgrade` names each account for which
-this is still to be done.
+answers 0 once quantities can be counted, or where no line is held, and 1 otherwise. That is 1 as well where
+Odoo has no field for the kind of a line or for down payments: nothing is left to do there, and quantities
+are still not certain. `premier:upgrade` names each account for which something is still to be done.
 
 **2. Read the lines again.**
 
@@ -427,7 +461,7 @@ stops early and is no comparison. Never set the kind of a line by hand in the da
 
 | Look at | It is complete when |
 |---|---|
-| `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document. Quantities can be counted."*, and it answers 0 |
+| `php artisan odoo:invoice-lines --connection=<id>` | *"Every line held is known to be a line of its document, and Odoo has said of each whether it is a down payment. Quantities can be counted."*, and it answers 0 |
 | `php artisan odoo:verify-completeness --connection=<id> --step=invoice_items` | `complete`, with the same number under Odoo and Mirror. Up to 50,000 lines it compares them one by one, above that only their number |
 | Administration, Data quality | The checks on lines that are no sale, and on down payments, find nothing |
 | The quantities on the pages | A number, with no remark about kinds of line |
@@ -445,7 +479,9 @@ Then compare with Odoo, on three levels:
    of two or three months down before step 2.
 
 An Odoo of version 15 or earlier keeps the kind of a line in another place. There the kind stays unknown,
-the first command says so, and the quantities stay unavailable. The amounts are right all the same.
+the first command says so, and the quantities stay unavailable. The amounts are right all the same. An Odoo
+without the sales application says of no line whether it is a down payment. There the quantities stay
+estimates, and the first command says that nothing more is to be done.
 
 ### 6.5 Taking it back
 
@@ -487,7 +523,7 @@ has taken nothing back. That was tried.
 |---|---|---|---|
 | When | Something in the new release does not work, and what was recorded in it is to be kept | The new release is given up, and nothing worth keeping was recorded in it | The database itself is in doubt, or the exact state of before is wanted |
 | What is lost | Nothing. The old release does not show what is new, and does not open the files below | Every record in the tables that are new: papers, obligations, filings, closes, risks, approvals of them. Files stay on the disk without a name. The rest is in [UPGRADE.md](../UPGRADE.md) §6 | Everything anybody recorded since the backup, in the old parts too, and everything read from Odoo since, which is read again |
-| How long, here | a minute | 2 seconds and the old images | 4 seconds and the old images |
+| How long, here | a minute | 3 to 5 seconds, also with 8 million records, and the old images | 7 seconds with 44,000 records. The drill with 8 million took under two minutes. And the old images |
 | Coming forward again | `premier:upgrade` finds nothing to do | runs all migrations again. Tried | runs all migrations again. Tried |
 
 First, for all three: stop what writes.
@@ -580,25 +616,31 @@ Afterwards look at what section 4 lists, as far as the old release has it: `prem
 ## 8. What was tried, and what could not be
 
 On 23 December 2026, PostgreSQL 16.16, Redis 7, PHP 8.3.6, on one development machine that others used at
-the same time. Invented records throughout. The new release was the branch at `@@HEAD@@`.
+the same time. Invented records throughout. The new release was the branch at `60612108`, except where a
+line says otherwise.
 
 | Rehearsal | What came of it |
 |---|---|
-| `main` at `d61d8c7` set up, filled by its own demo year and with invented records in every table: 123 of its 129 tables held some, 44,459 rows | the starting point |
+| `main` at `d61d8c7` set up, filled by its own demo year and with invented records in 127 of its 128 tables: 44,000 records | the starting point |
 | Its own `scripts/backup.sh` | Three files, no stored files. That is why section 1 uses the new ones |
 | The new `backup.sh` and `restore.sh` from a second checkout | 1.8 seconds, five files. Drill 3.8 seconds: 129 tables and 32 stored files verified |
-| `premier:upgrade --dry-run` while the old workers ran | 0.4 seconds. Every row the same afterwards |
-| `premier:upgrade` | Answered 0 after 5.0 seconds, 134 migrations. All 129 tables read the same afterwards, apart from what an upgrade adds: one entry in the audit trail, 22 permissions, 4 roles and 10 grants for tax |
-| `premier:upgrade` again | 0.5 seconds, nothing to migrate |
-| `premier:upgrade` with a database user that is no superuser and owns the database | Answered 0. It installs both extensions itself |
+| `premier:upgrade --dry-run` | 0.4 seconds. Every record the same afterwards |
+| `premier:upgrade` | Answered 0 after 4 to 7 seconds. 174 migrations. Every record of `main` read the same afterwards, apart from two duties, which are worked out again with the rules in force, and the description of one permission. Added: three entries in the audit trail, 23 permissions, 4 roles, 10 grants for tax, and the address of the Odoo account among those authorised |
+| `premier:upgrade` again | 0.4 seconds, nothing to do |
+| The same as a database user that owns the database and is no superuser | Answered 0. It installs both extensions itself. Going back answered 0 as well. At `ba6e1881` |
 | The new workers, schedule, health and audit check | As section 4 says |
-| `main` with trading of six years in two Odoo accounts: 7.9 million rows, 3.3 GB | `premier:upgrade` answered 0 after 2.9 seconds, going back took 1.3 and forward again 2.9. No migration works through the sales or ledger lines. The backup took 2 minutes 39 seconds and 254 MB, the drill 1 minute 46 seconds |
-| The old release on the new schema | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error |
-| `migrate:rollback --batch=2`, with records in 311 of 321 tables | Answered 0 after 2.1 seconds. The schema was the old one again, apart from the extension `btree_gist` and seven rules of the old legal tables that stay as wide as the new release had made them, because records of the new kinds may stand there |
-| Forward again over what had stayed | Answered 0 after 3.7 seconds |
-| `migrate:rollback` with the old code in place | Answered 0 and did nothing |
-| The backup over the live database, with the old release after it | 3.3 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
+| The old release on the new schema, with records in 327 of its 331 tables | 101 of 101 addresses answered as on its own. Synchronisation of 63 seconds without an error, at an earlier state of the branch |
+| `migrate:rollback` with the old code in place | Answered 0, said "Migration not found" 174 times and did nothing |
+| `migrate:rollback --batch=2` with those records in place | Answered 0 after 2 to 5 seconds. Every record of `main` as before. The schema was the old one but for what [UPGRADE.md](../UPGRADE.md) §6 names |
+| Forward again over what had stayed | Answered 0 after 4 to 6 seconds |
+| Back and forward over four more databases, each filled with other invented records | Answered 0 each time, at `38e95933`. Before that two migrations stopped half way. They were mended |
+| A backup of the new release with its own scripts, and the drill | 3 seconds. Drill 7 to 12 seconds: 332 tables and 32 stored files verified |
+| The backup of before over the live database, with the old release after it | 7 seconds. All 129 tables and 44,459 rows the same as before the upgrade |
+| Section 1.5 from its first line to its last, with a backup of `main` | Restored in 4 seconds. The rehearsal ended with 0 after a minute and a half |
+| `main` with trading of six years in two Odoo accounts: 8.0 million records, 3.4 GB | `premier:upgrade` answered 0 after 28 seconds. The migrations by themselves took 9 of a copy just made, and 2 of those are an index over 1.6 million ledger lines. The rest is the first evaluation of 24 legal entities, which a server leaves to its workers. All 101 addresses of the old release answered. Back in 3 seconds, forward again in 29. Every record of `main` the same after each step, apart from the duties that are worked out again and four descriptions of permissions |
+| A backup of that database and the drill, at an earlier state of the branch | 2 minutes 39 seconds and 254 MB, and 1 minute 46 seconds |
 | The invoice lines: 400 invoices of invented goods with three lines each, an invented Odoo | Before: quantity not available, amount 20,000. First pass: 400 read, 800 refused. Second: 800 marked as gone. After: quantity 4,000, amount 20,000 |
+| The lines of orders, read again on an upgraded copy, an invented Odoo | 4,598 lines read, each answered. No quantity and no amount changed |
 | A second account from the first step to the first synchronisation, and each refusal in 5.3 over all three protocols, an invented Odoo | As sections 5.2 and 5.3 say |
 
 **Could not be tried here:**
@@ -606,6 +648,34 @@ the same time. Invented records throughout. The new release was the branch at `@
 - anything in a container: there is no Docker service on this machine. That the file can be read, and that
   the version on the command line wins over the one in the file, was tried with `docker compose config`
 - `docker compose build`, `composer install`, `npm ci` and `npm run build`
+- that a container keeps the program's own number where a ceiling is not set (9). Compose's description says
+  so, and here the file was only rendered
 - `systemctl`, `nginx`, `php-fpm` and a certificate
 - a real Odoo of any version, on any kind of hosting, and so the time a reading takes
 - the owner's own data, a server, and people working meanwhile
+
+---
+
+## 9. Limits
+
+Everything the platform holds back on purpose has a row in [LIMITS.md](../LIMITS.md): how much, by which
+setting or which line of the program, and what happens when it is reached. A test compares every row with
+the program, and finds a setting that is missing there. None of them shortens a figure without saying so.
+
+None has to be set. What a business may want to change after this upgrade, because `main` had no such
+ceiling:
+
+| Setting | What it holds back |
+|---|---|
+| `EXPORT_PACKAGE_MAX_ROWS` | All rows of one package of papers together, beside the ceiling of a single report |
+| `LEGAL_LOOK_BACK_MONTHS` | How far back duties of periods already over are looked for |
+| `LEGAL_DATA_ROOM_LONGEST_DAYS`, `LEGAL_ADVISOR_ACCESS_MAX_DAYS`, `LEGAL_ADVISER_INVITATION_DAYS` | How long somebody from outside may be let in |
+| `LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS`, `LEGAL_GUARDRAIL_CORRECTION_MAX_HOURS`, `LEGAL_GUARDRAIL_EMERGENCY_MAX_HOURS` | How long an exception from a guardrail may last |
+| `NOTIFICATIONS_ESCALATE_AFTER_HOURS` | How long a legal notice may stand unanswered before those who can act are told again |
+| `PLATFORM_ERROR_EVENTS_PER_GROUP`, `PLATFORM_ERROR_QUIET_DAYS` | How many occurrences of a fault are kept, and how long |
+
+On a host they go into `backend/.env`, followed by `php artisan config:cache` and `systemctl restart
+php8.3-fpm premier-horizon`. With Docker they go into `.env.prod`, followed by `compose up -d`. Write only
+the ones you change: a name with nothing behind it does not stand for the number of the table, and for most
+settings it means 0. Until this release a container received none of the ceilings, whatever `.env.prod`
+said.
