@@ -19,6 +19,7 @@ use App\Domain\Ai\Gateway\AiGatewayException;
 use App\Domain\Ai\Gateway\ChatClient;
 use App\Domain\Ai\Gateway\MockChat;
 use App\Domain\Ai\Privacy\Classification;
+use App\Domain\Ai\Privacy\Identities;
 use App\Domain\Ai\Privacy\Minimiser;
 use App\Domain\Ai\Routing\Choice;
 use App\Domain\Ai\Routing\Router;
@@ -387,6 +388,8 @@ final class Answerer implements Answers
         $figures = new FigureCheck;
         $evidence = [];
         $sources = [];
+        /** @var list<array{kind: string, id: int|string, name: ?string}> Everybody a lookup named to the model. */
+        $met = [];
         $notes = [];
         /** @var array<string, mixed>|null The last tabular tool payload, for the answer's own table. */
         $measured = null;
@@ -516,6 +519,7 @@ final class Answerer implements Answers
 
                     if ($outcome instanceof ToolResult && ($record['withheld'] ?? null) === null) {
                         $payloadOf = $outcome->payload();
+                        $met = [...$met, ...$outcome->entities];
                         $legal->take((string) $call['name'], $outcome);
 
                         /*
@@ -763,6 +767,9 @@ final class Answerer implements Answers
             task: $class,
             movements: self::movements($measured),
             legal: $isLegal ? $legal->toArray($weighed['withdrawn'], $weighed['unsettled']) : null,
+            // Whether or not anything was withheld here: a model on the owner's own machine is told the
+            // names, and the next turn may go to one that is not.
+            identities: Identities::standingIn($question."\n".$text, $met),
         );
     }
 

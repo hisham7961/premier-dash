@@ -361,6 +361,7 @@ final class ExcessInventory implements Detector
             companyIds: [$recommendation->companyId],
             weight: (float) $excess['rank'],
             subject: (string) $recommendation->productId,
+            named: [['kind' => 'product', 'id' => $recommendation->productId, 'name' => $name]],
             action: [
                 'en' => 'Read the lots and their expiry dates before ordering any more of it, and '
                     .'check nothing is held for a contract: stock put aside for one customer looks '

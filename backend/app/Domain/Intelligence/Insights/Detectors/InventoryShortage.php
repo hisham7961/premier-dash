@@ -211,6 +211,7 @@ final class InventoryShortage implements Detector
             // nothing else: the quantities and the dates on the card are the figures.
             weight: (float) max(0, self::RANKING_HORIZON - $shortage['days']),
             subject: (string) $recommendation->productId,
+            named: [['kind' => 'product', 'id' => $recommendation->productId, 'name' => $name]],
             action: $empty
                 ? [
                     'en' => 'Check what is already on its way before ordering again: stock in '

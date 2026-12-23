@@ -93,6 +93,16 @@ final class Insight implements JsonSerializable
         public readonly ?array $action = null,
         public readonly ?array $report = null,
         public readonly array $limitations = [],
+        /**
+         * Everybody the title, the body or the figures call by name: `{kind, id, name}`, the kind one
+         * of `Minimiser::KINDS` and the id the one other tools group by.
+         *
+         * Filled where the sentence is written, because nobody can tell a name from a word afterwards.
+         * A model is given these as tokens; a name that is missing here would go to it as it reads.
+         *
+         * @var list<array{kind: string, id: int|string, name: string}>
+         */
+        public readonly array $named = [],
     ) {}
 
     public function rank(): int
@@ -175,6 +185,7 @@ final class Insight implements JsonSerializable
             'action' => $this->action,
             'report' => $this->report,
             'limitations' => $this->limitations,
+            'named' => $this->named,
         ];
     }
 
@@ -197,6 +208,7 @@ final class Insight implements JsonSerializable
             action: $row['action'] ?? null,
             report: $row['report'] ?? null,
             limitations: (array) ($row['limitations'] ?? []),
+            named: array_values((array) ($row['named'] ?? [])),
         );
     }
 
