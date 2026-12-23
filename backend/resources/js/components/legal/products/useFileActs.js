@@ -12,8 +12,10 @@ import { useChoices } from '../../../composables/useChoices.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { inOneLine } from '../../../lib/legalDuty.js';
+import { paperName } from '../../../lib/legalProducts.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useCaseActs } from './useCaseActs.js';
 import { ROLES } from './useProductActs.js';
 
 const RESEARCH = ['not_researched', 'researched', 'no_registration_required'];
@@ -34,6 +36,7 @@ export function useFileActs(dialog, file) {
     const { t, locale } = useI18n();
     const auth = useAuthStore();
     const choices = useChoices();
+    const { giveWork } = useCaseActs(dialog);
 
     const said = (key) => t(`legal.products.file.${key}`);
     const named = (values, prefix) => values.map((value) => ({ value, label: t(`legal.products.${prefix}.${value}`) }));
@@ -43,6 +46,15 @@ export function useFileActs(dialog, file) {
     });
     const day = (key, label, more = {}) => ({ key, type: 'date', label, ...more });
     const add = (what) => (body) => api.add(id(), what, body);
+
+    /** Somebody is asked to do something about this file. `held` is what is proposed. */
+    const assign = (held = {}, name = 'task') => giveWork({ kind: 'product_file_action', record: file.value, send: add('tasks'), held, name });
+
+    /** The next one of something that ends, by that day. A day that has gone by is no target. */
+    const renew = ({ what, id: row, kind, on }, number = null) => assign({
+        title: t(`legal.products.file.${what === 'safety_document' ? 'reviewAgain' : 'renewIt'}`, { paper: [paperName({ what, kind }, t), number].filter(Boolean).join(' ') }),
+        target_on: on < today() ? '' : on,
+    }, `renew-${what}-${row}`);
 
     /** The approved rules in force here about one thing, as a menu, each with what it says. */
     const rulesAbout = (subject, words) => file.value.requirements.rows
@@ -285,9 +297,12 @@ export function useFileActs(dialog, file) {
     return reactive({
         mayWrite: computed(() => auth.can('legal.manage_documents')),
         mayDecide: computed(() => auth.can('legal.approve_actions')),
+        mayAssign: computed(() => auth.can('legal.manage_obligations')),
         // A limit and a verdict each need a rule in force that says so.
         importRules: rests('import'),
         claimRules: rests('claim'),
+        assign,
+        renew,
         research,
         addClass,
         correctClass,

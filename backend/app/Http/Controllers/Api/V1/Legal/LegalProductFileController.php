@@ -46,7 +46,7 @@ final class LegalProductFileController extends Controller
 
     private const CATALOGUE = 'legal_products';
 
-    public function __construct(private readonly ProductFileView $view, private readonly EntityClock $clock) {}
+    public function __construct(private readonly ProductFileView $view, private readonly SoldAgainstFiles $trade, private readonly EntityClock $clock) {}
 
     /** Open a file, or answer with the one already open for this product, market and role. */
     public function store(Request $request, Product $product, ProductFiles $files): JsonResponse
@@ -71,26 +71,18 @@ final class LegalProductFileController extends Controller
         }
 
         return response()->json([
-            'data' => $this->whole($profile, $this->clock->date($entity), $request->user()),
+            'data' => $this->whole($profile, $request->user()),
             'meta' => ['already_open' => ! $profile->wasRecentlyCreated],
         ], 201);
     }
 
-    public function show(Request $request, ProductComplianceProfile $profile, SoldAgainstFiles $trade): JsonResponse
+    public function show(Request $request, ProductComplianceProfile $profile): JsonResponse
     {
-        $profile->loadMissing(['product', 'legalEntity']);
         $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
-        $asOf = LegalProductController::asOf($data, $profile->legalEntity);
-        $traded = $profile->product === null ? null : $trade->beside($profile->product, $profile->newCollection([$profile]), isset($data['as_of']) ? $asOf : null);
+        $asOf = LegalProductController::asOf($data, $profile->loadMissing('legalEntity')->legalEntity);
 
         return response()->json([
-            'data' => [
-                ...$this->whole($profile, $asOf, $request->user()),
-                'product' => $profile->product === null ? null : LegalProductController::product($profile->product),
-                // What is sold where this file holds and what is in stock. The country without a file is
-                // said on the product's own page.
-                'trade' => $traded === null ? null : [...$traded['files'][(int) $profile->id], 'sales' => $traded['sales'], 'stock_withheld' => $traded['stock']['withheld']],
-            ],
+            'data' => $this->whole($profile, $request->user(), isset($data['as_of']) ? $asOf : null),
             'meta' => ['as_of' => $asOf->toDateString()],
         ]);
     }
@@ -340,15 +332,28 @@ final class LegalProductFileController extends Controller
     /** @return array<string, mixed> */
     private function fresh(ProductComplianceProfile $profile, Request $request): array
     {
-        $file = $profile->fresh('legalEntity') ?? $profile;
-
-        return $this->whole($file, $this->clock->date($file->legalEntity), $request->user());
+        return $this->whole($profile->fresh() ?? $profile, $request->user());
     }
 
-    /** @return array<string, mixed> everything on file, and who has what to do about it */
-    private function whole(ProductComplianceProfile $file, CarbonImmutable $asOf, User $reader): array
+    /**
+     * Everything on file, what is sold and in stock where the file holds, and who has what to do about it.
+     * A country that has no file is said on the product's own page.
+     *
+     * @param  ?CarbonImmutable  $on  the day somebody asked about. Without one it is today where the entity is.
+     * @return array<string, mixed>
+     */
+    private function whole(ProductComplianceProfile $file, User $reader, ?CarbonImmutable $on = null): array
     {
-        return [...$this->view->full($file, $asOf, $reader), 'tasks' => ProductCaseView::work($file, $reader)];
+        $file->loadMissing(['product', 'legalEntity']);
+        $product = $file->product;
+        $traded = $product === null ? null : $this->trade->beside($product, $file->newCollection([$file]), $on);
+
+        return [
+            ...$this->view->full($file, $on ?? $this->clock->date($file->legalEntity), $reader),
+            'product' => $product === null ? null : LegalProductController::product($product),
+            'trade' => $traded === null ? null : [...$traded['files'][(int) $file->id], 'sales' => $traded['sales'], 'stock_withheld' => $traded['stock']['withheld']],
+            'tasks' => ProductCaseView::work($file, $reader),
+        ];
     }
 
     /** @return array<string, list<string>> */

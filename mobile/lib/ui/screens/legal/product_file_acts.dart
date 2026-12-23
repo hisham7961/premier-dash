@@ -10,6 +10,7 @@ import '../../../data/product_files_repository.dart';
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_products.dart' show paperName;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
@@ -18,6 +19,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
+import 'product_case_parts.dart' show workSheet;
 import 'product_markets_screen.dart' show rolesOf;
 
 const _research = ['not_researched', 'researched', 'no_registration_required'];
@@ -62,10 +64,11 @@ const _elements = [
 ];
 
 class ProductFileActs {
-  ProductFileActs(BuildContext context, this.auth, this.file)
+  ProductFileActs(this.context, this.auth, this.file)
     : strings = Strings.of(context),
       asking = Asking(context, auth);
 
+  final BuildContext context;
   final AuthController auth;
   final Json file;
   final Strings strings;
@@ -79,6 +82,7 @@ class ProductFileActs {
 
   bool get mayWrite => auth.may('legal.manage_documents');
   bool get mayDecide => auth.may('legal.approve_actions');
+  bool get mayAssign => auth.may('legal.manage_obligations');
 
   // A limit and a verdict each need a rule in force that says so.
   bool get importRules => _rules.any((rule) => rule['subject'] == 'import');
@@ -87,12 +91,29 @@ class ProductFileActs {
   String _said(String key) => strings('legal.products.file.$key');
   String _shared(String key) => strings('legal.shared.$key');
 
-  /// The file as it then stands. The answer to a write leaves out the product it is about, which
-  /// the write cannot have changed.
-  Future<Json> _kept(Future<Json> answer) async => {...await answer, 'product': file['product']};
-
   Future<Object?> Function(Json body) _add(String what) =>
-      (body) => _kept(_api.add(_id, what, body));
+      (body) => _api.add(_id, what, body);
+
+  /// Somebody is asked to do something about this file. [held] is what is proposed.
+  Widget assign([Json held = const {}]) => workSheet(
+    context,
+    auth,
+    kind: 'product_file_action',
+    record: file,
+    held: held,
+    send: _add('tasks'),
+  );
+
+  /// The next one of something that ends, by that day. A day that has gone by is no target.
+  Widget renew(Json end, [Object? number]) => assign({
+    'title': strings(
+      'legal.products.file.${end['what'] == 'safety_document' ? 'reviewAgain' : 'renewIt'}',
+      {
+        'paper': [paperName(strings, end), ?number].join(' '),
+      },
+    ),
+    if ('${end['on']}'.compareTo(today) >= 0) 'target_on': end['on'],
+  });
 
   /// The approved rules in force here about one thing, each with what it says.
   List<Choice> _rulesAbout(String subject, String words) => [
@@ -130,7 +151,7 @@ class ProductFileActs {
         pickAsk('research_state', _said('research'), choices: states, required: true),
         ...inBoth(strings, 'notes', _said('whereRead'), lines: 2),
       ],
-      send: (body) => _kept(_api.update(_id, body)),
+      send: (body) => _api.update(_id, body),
     );
   }
 
@@ -195,7 +216,7 @@ class ProductFileActs {
           ..._classAsks(),
       ],
       send: (body) => body.remove('right') == 'none'
-          ? _kept(_api.change(_id, 'classifications', idOf(held['id']), body))
+          ? _api.change(_id, 'classifications', idOf(held['id']), body)
           : _add('classifications')({...body, 'replaces': held['id']}),
     );
   }
@@ -206,7 +227,7 @@ class ProductFileActs {
     action: _shared('end'),
     held: {'effective_to': today},
     asks: (_) => [_day('effective_to', _shared('lastDay'), required: true)],
-    send: (body) => _kept(_api.change(_id, 'classifications', idOf(held['id']), body)),
+    send: (body) => _api.change(_id, 'classifications', idOf(held['id']), body),
   );
 
   // ─── Registrations and certificates ───
@@ -309,7 +330,7 @@ class ProductFileActs {
           pickAsk('status', _shared('status'), choices: states, required: true),
           ..._paperAsks(known, answers, standard: row['kind'] == 'conformity_certificate'),
         ],
-        send: (body) => _kept(_api.change(_id, 'documents', idOf(row['id']), body)),
+        send: (body) => _api.change(_id, 'documents', idOf(row['id']), body),
       ),
     );
   }
@@ -377,7 +398,7 @@ class ProductFileActs {
     action: _shared('end'),
     held: {'effective_to': today},
     asks: (_) => [_day('effective_to', _shared('lastDay'), required: true)],
-    send: (body) => _kept(_api.change(_id, 'parties', idOf(held['id']), body)),
+    send: (body) => _api.change(_id, 'parties', idOf(held['id']), body),
   );
 
   /// Certificates of the sites it is made at which nobody has read for it here yet.
@@ -522,12 +543,10 @@ class ProductFileActs {
       FormAsk.words('reasoning', _said('reasoning'), lines: 3),
       asking.paper(_entity),
     ],
-    send: (body) => _kept(
-      _api.suggestVerdict(_id, idOf(claim['claim_id']), {
-        ...body,
-        'verdict': _saidBy(body['legal_rule_version_id']),
-      }),
-    ),
+    send: (body) => _api.suggestVerdict(_id, idOf(claim['claim_id']), {
+      ...body,
+      'verdict': _saidBy(body['legal_rule_version_id']),
+    }),
   );
 
   RecordAct askVerdict(Json one) => RecordAct.asking(
@@ -551,11 +570,9 @@ class ProductFileActs {
       title: _said('approve'),
       body: _said('approveIntro'),
       action: _said('approve'),
-      send: (_) => _kept(
-        _api.verdict(_id, idOf(one['id']), 'approve', {
-          'approval_id': mapOf(one['approval'])['id'],
-        }),
-      ),
+      send: (_) => _api.verdict(_id, idOf(one['id']), 'approve', {
+        'approval_id': mapOf(one['approval'])['id'],
+      }),
     ),
     primary: true,
   );
@@ -567,7 +584,7 @@ class ProductFileActs {
       action: _said('reject'),
       danger: true,
       asks: (_) => [FormAsk.words('note', _shared('why'), lines: 2, required: true)],
-      send: (body) => _kept(_api.verdict(_id, idOf(one['id']), 'reject', body)),
+      send: (body) => _api.verdict(_id, idOf(one['id']), 'reject', body),
     ),
     quiet: true,
   );

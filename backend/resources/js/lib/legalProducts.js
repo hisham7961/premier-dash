@@ -61,6 +61,12 @@ export function daysText(days, { t, tn }) {
 
 export const daysTone = (days) => (days < 0 ? 'danger' : days <= 30 ? 'warning' : 'neutral');
 
+/** Three months to renew something in, which is also how far ahead the list of what runs out looks. */
+const SOON = 90;
+
+/** What ended, or ends soon enough for somebody to be asked for the next one, by the number of its row. */
+export const endingSoon = ({ expiry }, what) => new Map(expiry.filter((row) => row.what === what && row.days <= SOON).map((row) => [row.id, row]));
+
 /** What runs out, by its own name where it has one and by its family where it has not. */
 export function paperName({ what, kind }, t) {
     const words = { document: 'file.paperKind', safety_document: 'file.safetyKind', site_certificate: 'parties.kind', party: 'role', import_restriction: 'file.limitKind' };

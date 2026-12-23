@@ -139,6 +139,7 @@ Json _file([Json over = const {}]) => {
       for (final kind in _safetyKinds) {'kind': kind, 'state': 'absent', 'required_by': null},
     ],
     'expiry': <Json>[],
+    'tasks': <Json>[],
     'parties_withheld': false,
     'product': {'id': 39, 'name': 'Example Hand Gel 50ml', 'reference': 'EX-39'},
     ...over,

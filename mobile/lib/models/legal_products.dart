@@ -116,6 +116,13 @@ String paperName(Strings strings, Json row) {
   };
 }
 
+/// What ended, or ends soon enough for somebody to be asked for the next one, by the number of its
+/// row. Three months is also how far ahead the list of what runs out looks.
+Map<int, Json> endingSoon(Json file, String what) => {
+  for (final row in rowsOf(file['expiry']))
+    if (row['what'] == what && ((row['days'] as num?) ?? 0) <= 90) idOf(row['id']): row,
+};
+
 /// `70.000000` as it was meant: `70`.
 String? plainDecimal(Object? value) => value == null
     ? null
@@ -132,6 +139,9 @@ const _asked = [
   'met',
   'does_not_apply',
 ];
+
+/// Whether something a market asks still wants somebody.
+bool isOpen(Json ask) => !const ['met', 'does_not_apply'].contains(ask['state']);
 
 /// What a market asks, the open ones first.
 List<Json> asksInOrder(Object? rows) {

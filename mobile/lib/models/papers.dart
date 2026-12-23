@@ -36,6 +36,9 @@ String named(Object? name) => name == null || '$name'.isEmpty
     ? ''
     : '${Formats.firstStrongIsolate}$name${Formats.popDirectionalIsolate}';
 
+/// Words to be kept as if they had been typed: without the marks that hold a name together in a sentence.
+String asTyped(String words) => words.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 /// Somebody in a list of people. Where two have one name, the server sends what each signs in with.
 String calledApart(Json person) => person['sign_in'] == null
     ? named(person['name'])

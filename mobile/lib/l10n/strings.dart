@@ -10167,6 +10167,12 @@ const Map<String, String> _en = {
   'legal.products.file.asksNoteOne': 'One is still open.',
   'legal.products.file.asksDone': 'Nothing is open.',
   'legal.products.file.asksUnknown': 'No approved rule covers products in this market, so what it asks for is unknown. That is not the same as asking for nothing.',
+  'legal.products.file.assign': 'Assign',
+  'legal.products.file.work': 'Work on this file',
+  'legal.products.file.assignRenewal': 'Assign the renewal',
+  'legal.products.file.assignReview': 'Assign the review',
+  'legal.products.file.renewIt': 'Renew: {paper}',
+  'legal.products.file.reviewAgain': 'Review again: {paper}',
   'legal.products.file.contested':
       'Two versions of a rule both claim this date, so nothing is concluded from it: {rules}.',
   'legal.products.file.states.met': 'Met',
@@ -10451,7 +10457,7 @@ const Map<String, String> _en = {
       'The books hold no batch named {batch} for this product.',
   'legal.products.recalls.widenIntro':
       'They are added to the case. Nothing already on it is removed.',
-  'legal.products.recalls.responsibleHint': 'Only people who can open this case are listed.',
+  'legal.products.recalls.responsibleHint': 'Only people who can open this page are listed.',
   'legal.products.recalls.addTextIntro':
       'Nothing is sent. Somebody with the authority approves the words before anybody uses them.',
   'legal.products.recalls.useApproval': 'Mark as approved',
@@ -23192,6 +23198,12 @@ const Map<String, String> _ar = {
   'legal.products.file.asksNoteFew': '{n} مطالب ما زالت مفتوحة.',
   'legal.products.file.asksDone': 'لا شيء مفتوح.',
   'legal.products.file.asksUnknown': 'لا توجد قاعدة معتمدة تشمل المنتجات في هذا السوق، فما يطلبه غير معروف، وليس ذلك مساوياً لعدم طلب شيء.',
+  'legal.products.file.assign': 'إسناد إلى شخص',
+  'legal.products.file.work': 'العمل على هذا الملف',
+  'legal.products.file.assignRenewal': 'إسناد التجديد',
+  'legal.products.file.assignReview': 'إسناد المراجعة',
+  'legal.products.file.renewIt': 'تجديد: {paper}',
+  'legal.products.file.reviewAgain': 'إعادة مراجعة: {paper}',
   'legal.products.file.contested':
       'يتنازع إصداران من قاعدة واحدة هذا التاريخ، فلا يُستنتج منها شيء: {rules}.',
   'legal.products.file.states.met': 'مستوفى',
@@ -23481,7 +23493,7 @@ const Map<String, String> _ar = {
   'legal.products.recalls.addDo': 'فتحها',
   'legal.products.recalls.batchNotInBooks': 'لا توجد في الدفاتر دفعة باسم {batch} لهذا المنتج.',
   'legal.products.recalls.widenIntro': 'تُضاف إلى الحالة، ولا يُزال منها شيء.',
-  'legal.products.recalls.responsibleHint': 'لا يظهر إلا من يستطيع فتح هذه الحالة.',
+  'legal.products.recalls.responsibleHint': 'لا يظهر إلا من يستطيع فتح هذه الصفحة.',
   'legal.products.recalls.addTextIntro':
       'لا يُرسل شيء. يعتمد صاحب الصلاحية النص قبل أن يستخدمه أحد.',
   'legal.products.recalls.useApproval': 'وضع علامة معتمد',

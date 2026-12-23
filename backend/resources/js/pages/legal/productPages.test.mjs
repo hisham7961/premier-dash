@@ -43,7 +43,7 @@ const file = (over = {}) => ({
         documents: [], parties: [], site_certification: { state: 'not_recorded', finding_text: 'No site.', finding_text_ar: 'لا موقع.', certificates: [] },
         formulation: null, label: { edition: null, languages: [], describes_the_current_formulation: null, reviewed_against: 0, findings: [], faces: [] },
         claims: [], safety: SAFETY.map((kind) => ({ kind, state: 'absent', document_id: null, reviewed_on: null, review_due_on: null, required_by: null, title: null, summary: null, reviewed_by: null, document: null })),
-        expiry: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' },
+        expiry: [], tasks: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' },
         trade: { ...traded(), sales: sales(), stock_withheld: null }, ...over,
     },
 });
