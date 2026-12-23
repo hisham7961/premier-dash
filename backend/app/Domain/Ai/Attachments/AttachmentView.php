@@ -82,8 +82,8 @@ final class AttachmentView
                 ? 'هذا الملف أكبر من الحدّ المسموح به ولم يُقرأ.'
                 : 'This file is past the size limit and was not read.',
             AiAttachment::WITHHELD => $arabic
-                ? 'أُرفق هذا الملف ضمن شركة لم تعد تملك صلاحية الاطلاع عليها، فلا يمكن عرض محتواه.'
-                : 'This file was attached under a company you no longer have access to, so its contents cannot be shown.',
+                ? 'هذا الملف يخصّ ما لم يعد ضمن صلاحيتك، فلا يمكن عرض محتواه.'
+                : 'This file covers something you no longer have access to, so its contents cannot be shown.',
             AiAttachment::QUARANTINED => $arabic
                 ? 'عثر فحص البرمجيات الخبيثة على شيء في هذا الملف. لم يُقرأ، ولا يمكن فتحه أو تنزيله.'
                 : 'A malware scan found something in this file. It was not read and it cannot be opened or downloaded.',

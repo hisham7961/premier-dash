@@ -154,8 +154,10 @@ final readonly class ReadScope
      */
     public function permitsFile(AiAttachment $file): bool
     {
+        $questions = $file->loadMissing('messages.sources')->messages;
+
         return $file->stillReadableBy($this->companyIds)
-            && ($file->messages->isEmpty() || $file->messages->contains($this->permits(...)));
+            && ($questions->isEmpty() || $questions->contains($this->permits(...)));
     }
 
     /**

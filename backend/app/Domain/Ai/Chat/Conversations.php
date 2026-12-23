@@ -58,8 +58,8 @@ final class Conversations
      * One sentence whatever was lost, because which of them it was is itself something to learn.
      */
     public const WITHHELD = [
-        'en' => 'This covers a company you no longer have access to, so it cannot be shown.',
-        'ar' => 'هذا يخصّ شركة لم تعد ضمن صلاحيتك، فلا يمكن عرضه.',
+        'en' => 'This covers something you no longer have access to, so it cannot be shown.',
+        'ar' => 'هذا يخصّ ما لم يعد ضمن صلاحيتك، فلا يمكن عرضه.',
     ];
 
     public function __construct(
