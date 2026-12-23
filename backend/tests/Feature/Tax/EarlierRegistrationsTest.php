@@ -11,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\AgreesToTaxChanges;
 use Tests\TestCase;
 
 /**
@@ -18,6 +19,7 @@ use Tests\TestCase;
  */
 final class EarlierRegistrationsTest extends TestCase
 {
+    use AgreesToTaxChanges;
     use RefreshDatabase;
 
     private Company $company;
@@ -103,9 +105,9 @@ final class EarlierRegistrationsTest extends TestCase
     /** @param  array<string, mixed>  $what */
     private function say(array $what): void
     {
-        $this->actingAs($this->owner)->putJson('/api/v1/tax/settings/'.$this->company->id, [
+        $this->changedAndAgreed($this->owner, '/api/v1/tax/settings/'.$this->company->id, [
             'reports_visible' => true, 'registered_from' => null, 'registration_number' => null, ...$what,
-        ])->assertOk();
+        ]);
     }
 
     /** @return array<string, mixed> */

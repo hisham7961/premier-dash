@@ -293,12 +293,13 @@ final class GuardedDoorsTest extends TestCase
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_TAX,
             Permissions::FINANCE_VIEW_CONSOLIDATION,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
         ], [$this->company->id]);
     }
 
     private function worker(): User
     {
-        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->company->id]);
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::TAX_PREPARE_RETURNS], [$this->company->id]);
     }
 
     /** @return array{0: string, 1?: array<string, mixed>} */

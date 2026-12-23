@@ -197,7 +197,7 @@ final class TaxLedgerReleaseTest extends TestCase
         $approval = $this->grant($this->askToRelease($register, $id));
 
         $other = Company::query()->withoutGlobalScopes()->where('id', '<>', $this->company->id)->firstOrFail();
-        $stranger = $this->userWith(['legal.view', 'legal.view_financial_exposure', 'legal.manage_obligations', 'legal.approve_actions'], [(int) $other->id]);
+        $stranger = $this->userWith(['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure', 'tax.prepare_calculations', 'tax.review_calculations'], [(int) $other->id]);
 
         $this->actingAs($stranger)->postJson($this->stepUrl($register, $id, 'release-approval'), ['reason' => self::REASON])->assertNotFound();
         $this->actingAs($stranger)->postJson($this->stepUrl($register, $id, 'release'), ['approval_id' => $approval])->assertNotFound();

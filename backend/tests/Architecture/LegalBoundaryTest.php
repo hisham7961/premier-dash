@@ -58,6 +58,13 @@ final class LegalBoundaryTest extends TestCase
         'api.v1.tax.settings',
         'api.v1.tax.settings.update',
         'api.v1.tax.category.assign',
+        // What was asked for on that screen is agreed to where it is read, by people who reach it from
+        // finance and may never have been given the centre. The request, the decision and the trail are
+        // those of the one approval gate; only the address is here.
+        'api.v1.tax.changes.show',
+        'api.v1.tax.changes.approve',
+        'api.v1.tax.changes.reject',
+        'api.v1.tax.changes.withdraw',
         // The public privacy page. Legal in the English sense and nothing to do with §3's centre.
         'legal.privacy',
     ];
@@ -146,15 +153,22 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
      * gate removed widens the audience for a screen that discloses which jurisdictions the
      * business is registered in, and a gate added takes the tax screen away from a reader who
      * holds it today — which §3 names as the one thing not to do while consolidating.
+     *
+     * What it asks for did change since, and by the only hand that may: the owner decided on
+     * separate permissions for tax. The migration gave them to everybody who held what these
+     * addresses asked for before, so nobody lost the screen, and `TaxPermissionMappingTest`
+     * holds that. The lists below are the ones of that decision.
      */
     #[Test]
     public function the_migrated_tax_routes_keep_their_own_gate(): void
     {
         $expected = [
-            'api.v1.tax.settings' => ['permission:finance.view', 'permission:finance.view_tax'],
-            'api.v1.tax.consistency' => ['permission:finance.view', 'permission:finance.view_tax'],
-            'api.v1.tax.settings.update' => ['permission:admin.manage_settings'],
-            'api.v1.tax.category.assign' => ['permission:admin.manage_settings'],
+            'api.v1.tax.settings' => ['permission:finance.view', 'permission:finance.view_tax', 'permission:tax.view_registrations'],
+            'api.v1.tax.consistency' => [
+                'permission:finance.view', 'permission:finance.view_tax', 'permission:tax.view_registrations', 'permission:tax.view_exposure',
+            ],
+            'api.v1.tax.settings.update' => ['permission:tax.manage_settings|tax.manage_registrations'],
+            'api.v1.tax.category.assign' => ['permission:tax.manage_settings'],
         ];
 
         $actual = [];

@@ -53,7 +53,7 @@ final class ExpansionAdvisorTest extends TestCase
         $this->there = $this->place('BH', 'Second Island');
         $this->author = $this->userWith([
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE,
         ], [(int) $this->company->id]);
     }
 

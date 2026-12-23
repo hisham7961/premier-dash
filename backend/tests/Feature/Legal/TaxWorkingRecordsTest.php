@@ -34,7 +34,7 @@ final class TaxWorkingRecordsTest extends TestCase
     use BuildsASale, KeepsBooks, RefreshDatabase, SupersedesAnApprovedRule, WorksOutATax;
 
     private const READS = [
-        P::LEGAL_VIEW, P::REPORTS_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        P::LEGAL_VIEW, P::REPORTS_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE,
     ];
 
     private User $reader;
@@ -201,7 +201,7 @@ final class TaxWorkingRecordsTest extends TestCase
     #[Test]
     public function it_costs_what_the_report_of_the_same_name_costs(): void
     {
-        foreach ([P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE] as $missing) {
+        foreach ([P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE] as $missing) {
             $without = $this->staffOf(array_values(array_diff(self::READS, [$missing])));
 
             $this->ask($without, 'GET', $this->working())->assertForbidden();

@@ -392,7 +392,7 @@ final class FilingRegisterTest extends TestCase
         $id = $this->filledFiling();
         $this->made($id)->assertCreated();
         $document = $this->lastDocumentOf($id);
-        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_RETURNS], [(int) $this->company->id]);
 
         $seen = $this->filingSeenBy($clerk, $id);
         self::assertNull($seen['lines']);
@@ -423,7 +423,7 @@ final class FilingRegisterTest extends TestCase
             ->assertForbidden()->assertJsonPath('error', 'reauth_required');
 
         // Reviewing one is not approving one.
-        $reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [(int) $this->company->id]);
+        $reviewer = $this->userWith([Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_RETURNS], [(int) $this->company->id]);
         $this->decided($id, 'approval', by: $reviewer)->assertForbidden();
     }
 

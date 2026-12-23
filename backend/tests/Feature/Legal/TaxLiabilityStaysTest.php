@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\CashFlow\TaxLiability;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
@@ -64,7 +65,7 @@ final class TaxLiabilityStaysTest extends TestCase
         self::assertSame(['100.000', TaxRecordKind::RECORDED_LIABILITY], [$balance['outstanding']['value'], $balance['kind']['key']]);
         self::assertSame(['900.000', '900.000'], [$cash['closing_cash']['value'], $cash['closing_cash_with_assumptions']['value']]);
 
-        $this->turned(false, ['reason' => self::REASON])->assertOk();
+        $this->turnedOff(['reason' => self::REASON]);
 
         self::assertSame($balance, $this->november());
         $after = $this->statement();
@@ -104,7 +105,7 @@ final class TaxLiabilityStaysTest extends TestCase
     public function a_register_that_is_off_is_read_and_takes_only_what_ends_a_liability(): void
     {
         $this->assessedAt('120.000');
-        $this->turned(false, ['reason' => self::REASON])->assertOk();
+        $this->turnedOff(['reason' => self::REASON]);
         $of = '/api/v1/legal/entities/'.$this->entity->id;
 
         $this->settlements();
@@ -131,7 +132,7 @@ final class TaxLiabilityStaysTest extends TestCase
             'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->jurisdiction->id, 'kind' => 'vat', 'tax_domain' => TaxType::VAT,
             'number' => 'FIX-1', 'status' => 'active', 'effective_from' => '2020-01-01', 'effective_to' => '2026-12-05',
         ]);
-        $this->turned(false, ['reason' => self::REASON, 'stops_estimates' => true])->assertOk();
+        $this->turnedOff(['reason' => self::REASON, 'stops_estimates' => true]);
 
         // November was over before that day, and is on record.
         self::assertSame('120.000', $this->november()['outstanding']['value']);
@@ -237,7 +238,7 @@ final class TaxLiabilityStaysTest extends TestCase
         $this->paid('20.000', '2026-12-04');
         $this->travelTo('2026-12-10 09:00:00');
         $this->approved($this->event('cancelled', '100.000'));
-        $this->turned(false, ['reason' => self::REASON])->assertOk();
+        $this->turnedOff(['reason' => self::REASON]);
 
         $on = fn (string $day): array => $this->callAs($this->owner, 'GET', $this->address('2026-11-01', '2026-11-30').'&as_of='.$day)->assertOk()->json('data');
         $owed = static fn (array $told): ?string => collect($told['balances'])->where('tax', TaxType::VAT)->sole()['outstanding']['value'];
@@ -398,6 +399,20 @@ final class TaxLiabilityStaysTest extends TestCase
     private function turned(?bool $on, array $with = [], ?User $by = null): TestResponse
     {
         return $this->callAs($by ?? $this->owner, 'PUT', '/api/v1/legal/modules/'.CapabilityRegister::TAX_LEDGER, ['on' => $on, 'legal_entity_id' => $this->entity->id, ...$with]);
+    }
+
+    /**
+     * Asked for by one and agreed to by another, which is when it is off.
+     *
+     * @param  array<string, mixed>  $with
+     */
+    private function turnedOff(array $with): void
+    {
+        $this->turned(false, $with)->assertAccepted();
+        self::assertTrue($this->settlements()['register']['on']);
+
+        $asked = Approval::query()->withoutGlobalScopes()->forOperation(ApprovalOperation::TAX_REGISTER_SWITCH)->where('status', Approval::PENDING)->sole();
+        $this->callAs($this->second, 'POST', '/api/v1/legal/approvals/'.$asked->id.'/approval', ['seen_digest' => $asked->payload_digest])->assertOk();
     }
 
     private function address(string $from, string $to): string

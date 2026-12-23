@@ -44,7 +44,7 @@ final class DigitalServicesTaxTest extends TestCase
 
         $this->download = $this->mirrored($this->company, 601, ['product_type' => 'service', 'name' => 'Synthetic download']);
         $this->accountant = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE,
         ], [(int) $this->company->id]);
     }
 
@@ -242,8 +242,8 @@ final class DigitalServicesTaxTest extends TestCase
         $this->rate($this->here, '10');
         $this->sold($this->party('KW'), 100);
 
-        $recorded = $this->read($this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], [(int) $this->company->id]));
-        $modelled = $this->read($this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]));
+        $recorded = $this->read($this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]));
+        $modelled = $this->read($this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]));
 
         self::assertSame('100.000', $recorded['places'][0]['base']['value']);
         self::assertSame(Unavailable::NOT_PERMITTED, $recorded['estimated']['reason']);

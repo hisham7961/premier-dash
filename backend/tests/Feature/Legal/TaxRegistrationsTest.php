@@ -40,7 +40,7 @@ final class TaxRegistrationsTest extends TestCase
         $this->startTrading();
 
         $this->accountant = $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+            Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS,
         ], [(int) $this->company->id]);
     }
 
@@ -298,7 +298,7 @@ final class TaxRegistrationsTest extends TestCase
     public function the_tax_screen_carries_the_same_findings_for_a_reader_who_may_open_legal_records(): void
     {
         $this->taxCharged('AE', '10', '2026-11-10');
-        $withoutLegal = $this->userWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX], [(int) $this->company->id]);
+        $withoutLegal = $this->userWith([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS], [(int) $this->company->id]);
 
         self::assertContains(TaxConsistency::RECORDED_WHERE_NOT_REGISTERED, $this->onTheTaxScreen($this->accountant));
         self::assertNotContains(TaxConsistency::RECORDED_WHERE_NOT_REGISTERED, $this->onTheTaxScreen($withoutLegal));

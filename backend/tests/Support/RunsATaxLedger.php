@@ -122,15 +122,16 @@ trait RunsATaxLedger
     private function staff(string $role): User
     {
         return $this->staff[$role] ??= $this->userWith(match ($role) {
-            'proposer' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_OBLIGATIONS],
-            'decider' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_APPROVE_ACTIONS],
-            'reader' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            'proposer' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS],
+            'decider' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_REVIEW_CALCULATIONS],
+            'reader' => [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE],
             'reader without the exposure grant' => [Permissions::LEGAL_VIEW],
             'holder of both grants' => [
                 Permissions::LEGAL_VIEW,
                 Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
-                Permissions::LEGAL_MANAGE_OBLIGATIONS,
-                Permissions::LEGAL_APPROVE_ACTIONS,
+                Permissions::TAX_VIEW_EXPOSURE,
+                Permissions::TAX_PREPARE_CALCULATIONS,
+                Permissions::TAX_REVIEW_CALCULATIONS,
             ],
         }, [(int) $this->company->id]);
     }

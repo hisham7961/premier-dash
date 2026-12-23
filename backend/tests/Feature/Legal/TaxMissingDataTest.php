@@ -40,7 +40,7 @@ final class TaxMissingDataTest extends TestCase
 
         $this->travelTo(CarbonImmutable::parse('2026-04-20 09:00:00', 'Asia/Kuwait'));
         $this->openTheBooks();
-        $this->reader = $this->userWith([P::LEGAL_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->book->id]);
+        $this->reader = $this->userWith([P::LEGAL_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE, P::TAX_VIEW_REGISTRATIONS], [(int) $this->book->id]);
     }
 
     #[Test]
@@ -198,7 +198,7 @@ final class TaxMissingDataTest extends TestCase
         $this->taxDeclaredAs(null);
         $this->sold('700.000', tax: '35.000', category: 'Services');
         DB::table('invoice_taxes')->where('tax_amount', '35.000')->delete();
-        $this->reader = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->book->id]);
+        $this->reader = $this->userWith([P::LEGAL_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE], [(int) $this->book->id]);
 
         self::assertSame([], $this->answer()['missing_data']);
     }
