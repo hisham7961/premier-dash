@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Jobs\RunReportExport;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Horizon\ProvisioningPlan;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -30,6 +31,9 @@ use Tests\TestCase;
  */
 final class QueueNameTest extends TestCase
 {
+    /** A job of one account asks which lane that account is on, and that stands in the database. */
+    use RefreshDatabase;
+
     #[Test]
     public function every_job_is_dispatched_to_a_queue_a_worker_reads(): void
     {

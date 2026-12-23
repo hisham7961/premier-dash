@@ -12,6 +12,7 @@ use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Http\Guardrails\GuardedRequest;
 use App\Models\Approval;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,6 +33,9 @@ use Tests\TestCase;
  */
 final class GuardrailBoundaryTest extends TestCase
 {
+    /** A controller that is asked what it returns is made first, and some read which account there is. */
+    use RefreshDatabase;
+
     /**
      * Routes that hand somebody a file and carry no guard, each with the reason.
      *

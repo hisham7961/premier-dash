@@ -8,6 +8,7 @@ use App\Domain\Ai\Research\RulesInBrief;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Rules\RuleOutcome;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -20,6 +21,9 @@ use Tests\TestCase;
  */
 final class RuleOutcomeTest extends TestCase
 {
+    /** What a model is told of the rules is read out of the database. */
+    use RefreshDatabase;
+
     /** @return iterable<string, array{string, array<string, mixed>}> */
     public static function wellFormed(): iterable
     {

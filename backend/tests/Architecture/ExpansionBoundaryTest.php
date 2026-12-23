@@ -9,6 +9,7 @@ use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\PlaceTaxRules;
 use App\Domain\Legal\Expansion\StudyProblems;
 use App\Domain\Legal\Tax\TaxType;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Tests\TestCase;
@@ -21,6 +22,9 @@ use Tests\TestCase;
  */
 final class ExpansionBoundaryTest extends TestCase
 {
+    /** What a place is silent on is read out of the database. */
+    use RefreshDatabase;
+
     #[Test]
     public function no_number_that_could_be_a_rate_is_written_in_the_advisor(): void
     {
