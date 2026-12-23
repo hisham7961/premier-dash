@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\Permissions;
 use App\Http\Middleware\CapabilityIsOn;
 use App\Http\Middleware\ProofIsOpenToWhoeverNamesIt;
 use PHPUnit\Framework\Attributes\Test;
@@ -85,6 +86,12 @@ final class ReleaseBeforeTest extends TestCase
         'scanned' => 'A file is looked at before it is kept, once a scanner is set up.',
     ];
 
+    /**
+     * What whoever held it could hand on to somebody else in that release and only an owner gives now, so
+     * that nobody chooses the second of two people. Whoever has one keeps it.
+     */
+    private const ONLY_AN_OWNER_GIVES = ['legal.approve_actions', 'legal.approve_rules'];
+
     #[Test]
     public function what_it_offered_is_offered_still(): void
     {
@@ -111,6 +118,12 @@ final class ReleaseBeforeTest extends TestCase
         }
 
         self::assertSame([], $shut, 'A role could open this in the release before and no longer can.');
+    }
+
+    #[Test]
+    public function whoever_may_give_permissions_hands_on_what_they_could_but_for_the_ones_named_here(): void
+    {
+        self::assertSame(self::ONLY_AN_OWNER_GIVES, array_values(array_intersect(Permissions::givenByAnOwnerOnly(), array_keys(self::before()['permissions']))));
     }
 
     /** @param  list<string>|string  $held */
