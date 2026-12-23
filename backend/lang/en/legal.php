@@ -263,6 +263,7 @@ return [
     'rule_gap_its_registration_is_suspended' => 'Its registration is suspended, and nobody has said what is still asked of it.',
     'rule_gap_the_register_and_the_tax_settings_disagree' => 'Its record says that the registration ended or has not begun, and its tax settings say that it is registered.',
     'rule_gap_it_is_recorded_only_for_a_wider_place' => 'It is recorded for a wider place than the one asked about, so nobody can say it of this one.',
+    'rule_gap_it_is_recorded_only_for_a_part_of_the_period' => 'It is recorded for a part of this period only, and nothing is on record about its other days.',
     'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
     'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
     'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'The rule asks about another kind of record.',

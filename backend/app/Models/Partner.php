@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Intelligence\CustomerKind;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\MirrorsOdoo;
 use Illuminate\Database\Eloquent\Builder;
@@ -108,6 +109,16 @@ class Partner extends Model
     public function scopeStandingAlone(Builder $query): Builder
     {
         return $query->whereRaw('coalesce(commercial_partner_odoo_id, odoo_id) = odoo_id');
+    }
+
+    /** Whether it is a business, or null where the books do not say. */
+    public function isABusiness(): ?bool
+    {
+        return match (CustomerKind::of((bool) $this->is_company, $this->vat, $this->country_code)) {
+            CustomerKind::BUSINESS => true,
+            CustomerKind::INDIVIDUAL => false,
+            default => null,
+        };
     }
 
     /**

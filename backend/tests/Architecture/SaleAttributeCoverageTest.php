@@ -42,7 +42,7 @@ final class SaleAttributeCoverageTest extends TestCase
             self::assertStringContainsString(
                 'SaleAttribute::'.$constant.' =>',
                 $source,
-                "LinesOfTrade does not read {$key}. Add it to the column map in READ_FROM, or the "
+                "LinesOfTrade does not read {$key}. Add it to what answerTo() answers, or the "
                 .'rule that declares it will read `unknown` for ever.'
             );
         }

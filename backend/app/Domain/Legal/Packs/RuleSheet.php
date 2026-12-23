@@ -96,7 +96,7 @@ final readonly class RuleSheet
             'marks' => RuleWords::offered('mark', PackSheet::MARKS),
             'asks' => RuleWords::condition($version->expression, $inputs),
             'reads' => RuleWords::inputs($inputs),
-            'gives' => self::withLinks(RuleWords::outcome((string) $rule?->kind, $outcome), $version),
+            'gives' => self::withLinks(RuleWords::outcome((string) $rule?->kind, $outcome, (string) $rule?->key), $version),
             'tried' => $place === null ? null : $this->cases->run($version, $place),
             'trust' => $trust,
             // The words a model said it took it from. Null for a rule no model drafted.
