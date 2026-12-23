@@ -64,6 +64,9 @@ class AiAttachment extends Model
     /** It is read in the background, and what is in it appears when that is done. */
     public const READING_QUEUED = 'reading_queued';
 
+    /** That was begun or promised, and stopped before it was done. */
+    public const READING_CUT_OFF = 'reading_cut_off';
+
     /** A scanner found something in it. Kept, shut, and read by nothing. */
     public const QUARANTINED = 'quarantined';
 

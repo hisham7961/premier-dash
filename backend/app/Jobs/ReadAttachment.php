@@ -107,6 +107,6 @@ final class ReadAttachment implements ShouldBeUnique, ShouldQueue
     /** @return array{state: string, failure: string} */
     private static function notRead(): array
     {
-        return ['state' => AiAttachment::FAILED, 'failure' => 'reading_cut_off'];
+        return ['state' => AiAttachment::FAILED, 'failure' => AiAttachment::READING_CUT_OFF];
     }
 }
