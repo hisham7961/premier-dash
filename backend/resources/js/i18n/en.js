@@ -9114,6 +9114,8 @@ export default {
             turnover: 'Expected turnover',
             comparison: 'The places side by side',
             tableOf: 'Comparison of {places}, subject by subject',
+            subjects: { one: 'one subject', other: '{n} subjects' },
+            withoutAnswer: { one: 'one answer missing', other: '{n} answers missing' },
             subject: 'Subject',
             group: {
                 eligibility: 'Whether it can be done there',

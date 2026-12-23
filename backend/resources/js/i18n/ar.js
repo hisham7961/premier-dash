@@ -9617,6 +9617,8 @@ export default {
             turnover: 'الإيراد المتوقع',
             comparison: 'الأماكن جنباً إلى جنب',
             tableOf: 'مقارنة {places}، موضوعاً بعد موضوع',
+            subjects: { one: 'موضوع واحد', two: 'موضوعان', few: '{n} مواضيع', many: '{n} موضوعاً', other: '{n} موضوع' },
+            withoutAnswer: { one: 'جواب واحد ناقص', two: 'جوابان ناقصان', few: '{n} أجوبة ناقصة', many: '{n} جواباً ناقصاً', other: '{n} جواب ناقص' },
             subject: 'الموضوع',
             group: {
                 eligibility: 'هل يمكن ذلك هناك',

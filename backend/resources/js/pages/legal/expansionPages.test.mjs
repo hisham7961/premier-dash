@@ -248,6 +248,23 @@ test('costs under different conditions are not set against each other, and a con
     assert.ok(!/cheap|better place|recommend/i.test(text.replace('neither better', '')), 'the page prefers a place');
 });
 
+test('a long comparison is folded by part, and each part says how much it holds', async () => {
+    const long = matrix();
+    const cost = long.data.dimensions.filter(({ group }) => group === 'cost');
+    long.data.dimensions = [...long.data.dimensions, ...Array.from({ length: 9 }, (_, at) => ({ ...cost[0], dimension: `more_${at}` }))];
+
+    await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2/comparison': long }), {}, async (page) => {
+        const part = () => page.all('button').find((one) => one.text().startsWith('What it costs'));
+
+        assert.equal(part().props['aria-expanded'], false);
+        assert.match(part().text(), new RegExp(`${cost.length + 9} subjects`));
+        assert.match(page.text(), /Foreign ownership/, 'whether it can be done is not folded');
+        assert.doesNotMatch(page.text(), /\nFormation cost/);
+        await page.click(part().text());
+        assert.match(page.text(), /\nFormation cost/);
+    });
+});
+
 test('a cost no rate converts is shown as it was quoted, with the reason, and never as nothing', async () => {
     const text = await read('/legal/expansion/2', answers());
 

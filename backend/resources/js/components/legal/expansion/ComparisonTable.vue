@@ -5,10 +5,10 @@
  * Nothing here is put in order or added up: the subjects share no unit, and a lower figure under
  * other conditions is the answer to another question. Where that is so the row says it.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import PlaceAnswer from './PlaceAnswer.vue';
-import { answeredGroups } from '../../../lib/legalExpansion.js';
-import { formatList } from '../../../lib/format.js';
+import { answeredGroups, isAnswered } from '../../../lib/legalExpansion.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -20,11 +20,30 @@ const props = defineProps({
 });
 const emit = defineEmits(['correct']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const places = computed(() => props.comparison.jurisdictions.filter(({ contributes }) => contributes));
 const groups = computed(() => answeredGroups(props.comparison.dimensions, places.value));
 const called = (place) => inLanguage(locale.value, place.name, place.name_ar);
+const cellsOf = (group) => group.rows.flatMap((row) => places.value.map(({ id }) => row.cells[id]));
+
+/*
+ * Whether it can be done at all is read first, and so is any part in which a place refuses. The other
+ * parts are folded, and each says how much it holds and how many of its answers nobody has given. A comparison
+ * that is short is open whole.
+ */
+const SHORT = 8;
+const isShort = computed(() => groups.value.reduce((sum, { rows }) => sum + rows.length, 0) <= SHORT);
+const turned = ref({});
+const isOpen = (group) => turned.value[group.key]
+    ?? (isShort.value || group === groups.value[0] || cellsOf(group).some((cell) => cell?.for_this_study?.outcome === 'not_permitted'));
+const turn = (group) => { turned.value = { ...turned.value, [group.key]: !isOpen(group) }; };
+function holds(group) {
+    const without = cellsOf(group).filter((cell) => !isAnswered(cell)).length;
+    const said = (key, n) => tn(`legal.expansion.${key}`, n, { n: formatNumber(n, { locale: locale.value }) });
+
+    return formatList([said('subjects', group.rows.length), ...(without > 0 ? [said('withoutAnswer', without)] : [])], locale.value);
+}
 const headOf = (row) => Object.values(row.cells)[0];
 
 /**
@@ -50,8 +69,13 @@ function apart(row) {
         </tr>
       </thead>
       <tbody v-for="group in groups" :key="group.key">
-        <tr class="matrix__group"><th :colspan="places.length + 1" scope="rowgroup">{{ t(`legal.expansion.group.${group.key}`) }}</th></tr>
-        <tr v-for="row in group.rows" :key="row.dimension">
+        <tr class="matrix__group"><th :colspan="places.length + 1" scope="rowgroup">
+          <button type="button" class="matrix__turn" :aria-expanded="isOpen(group)" @click="turn(group)">
+            <span>{{ t(`legal.expansion.group.${group.key}`) }}</span>
+            <span class="matrix__holds">{{ holds(group) }}</span>
+          </button>
+        </th></tr>
+        <tr v-for="row in isOpen(group) ? group.rows : []" :key="row.dimension">
           <th scope="row" class="matrix__subject">
             {{ inLanguage(locale, headOf(row).label, headOf(row).label_ar) }}
             <span v-if="apart(row)" class="matrix__apart">{{ apart(row) }}</span>
@@ -85,6 +109,33 @@ tbody tr + tr > * { border-block-start: 1px solid var(--border); }
     color: var(--text-muted);
     background: var(--surface-sunken);
 }
+tbody .matrix__group th { padding: 0; }
+.matrix__turn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--text);
+    text-align: start;
+    cursor: pointer;
+}
+.matrix__turn::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-inline-end: 1.5px solid var(--text-muted);
+    border-block-end: 1.5px solid var(--text-muted);
+    transform: translateY(-3px) rotate(45deg);
+}
+.matrix__turn[aria-expanded='true']::before { transform: rotate(225deg); }
+.matrix__turn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
+.matrix__holds { font-weight: 400; color: var(--text-muted); }
 tbody + tbody .matrix__group th { border-block-start: 1px solid var(--border); }
 tbody .matrix__subject { font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--text); }
 .matrix__apart { display: block; margin-block-start: 6px; font-size: 13px; line-height: 1.7; font-weight: 400; color: var(--text-muted); }
@@ -104,7 +155,8 @@ tbody .matrix__subject { font-size: 14px; line-height: 1.6; font-weight: 600; co
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
-    .matrix__group th, tbody + tbody .matrix__group th { padding: 14px 2px 6px; background: none; border: 0; }
+    .matrix__group th, tbody + tbody .matrix__group th { padding: 4px 0; background: none; border: 0; }
+    .matrix__turn { padding-inline: 2px; }
     tbody .matrix__subject { padding: 12px 14px 4px; font-size: 15px; }
     td { padding: 10px 14px 12px; }
     .matrix__table td + td { border-block-start: 1px solid var(--border); }
