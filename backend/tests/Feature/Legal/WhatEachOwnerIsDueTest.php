@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
-use App\Domain\Legal\Governance\DividendPayments;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -157,7 +156,7 @@ final class WhatEachOwnerIsDueTest extends TestCase
         // Nobody said what was held back from this one, so what is left is not known rather than ten.
         $this->pay($act, $holding, ['amount' => '40', 'reference' => 'EX-PAY-3'])->assertCreated()->assertJsonPath('data.tax_withheld.state', 'unavailable');
         self::assertSame('unavailable', $this->dividend($act)['owners'][0]['left']['state']);
-        self::assertSame(2, AuditLog::query()->where('action', DividendPayments::RECORDED)->count());
+        self::assertSame(2, AuditLog::query()->where('action', 'legal.governance.dividend_paid')->count());
     }
 
     #[Test]
@@ -176,7 +175,7 @@ final class WhatEachOwnerIsDueTest extends TestCase
         self::assertSame(['Example Owner A' => '1000.00'], $this->each($dividend, 'left'));
         self::assertSame(['Written on the wrong dividend'], array_column($dividend['taken_back'], 'withdrawal_reason'));
         // What was typed stays on the payment and out of the trail.
-        self::assertStringNotContainsString('wrong dividend', (string) json_encode(AuditLog::query()->where('action', DividendPayments::WITHDRAWN)->sole()->toArray()));
+        self::assertStringNotContainsString('wrong dividend', (string) json_encode(AuditLog::query()->where('action', 'legal.governance.dividend_payment_withdrawn')->sole()->toArray()));
     }
 
     #[Test]

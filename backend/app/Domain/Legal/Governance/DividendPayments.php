@@ -27,10 +27,6 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class DividendPayments
 {
-    public const RECORDED = 'legal.governance.dividend_paid';
-
-    public const WITHDRAWN = 'legal.governance.dividend_payment_withdrawn';
-
     private const LONGEST_REFERENCE = 160;
 
     public function __construct(private EntityClock $clock = new EntityClock) {}

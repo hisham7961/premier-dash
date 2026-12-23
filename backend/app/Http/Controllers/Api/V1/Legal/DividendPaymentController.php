@@ -32,14 +32,14 @@ final class DividendPaymentController extends EntityRecordController
     {
         [$payment, $problems] = $this->payments->record($act, $entity, $request->all(), $this->actor($request));
 
-        return $payment === null ? $this->refused($problems) : $this->answer($request, $payment, DividendPayments::RECORDED, 201);
+        return $payment === null ? $this->refused($problems) : $this->answer($request, $payment, 'legal.governance.dividend_paid', 201);
     }
 
     public function withdraw(Request $request, LegalEntity $entity, LegalGovernanceAct $act, LegalDividendPayment $payment): JsonResponse
     {
         [$taken, $problems] = $this->payments->withdraw($payment, $request->string('reason')->value(), $this->actor($request));
 
-        return $taken === null ? $this->refused($problems) : $this->answer($request, $taken, DividendPayments::WITHDRAWN);
+        return $taken === null ? $this->refused($problems) : $this->answer($request, $taken, 'legal.governance.dividend_payment_withdrawn');
     }
 
     /** Whose it was, how much and what was written about it stay on the payment, and out of the trail. */
