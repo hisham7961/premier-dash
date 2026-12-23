@@ -67,6 +67,7 @@ error message, an ordering, a name that is already taken.
 **Tests**
 - `LegalEntityIsolationTest::what_belongs_to_somebody_else_changes_nothing_a_reader_is_told`
 - `LegalEntityIsolationTest::what_a_reader_is_not_told_changes_nothing_else_they_are_told`
+- `LegalEntityIsolationTest::what_is_kept_from_a_reader_changes_nothing_outside_the_centre_either`
 - `EveryTableIsIsolatedTest::every_table_is_held_by_its_model_or_is_written_down_here`
 - `GroupViewTest::a_group_view_reaches_nothing_its_reader_was_not_granted_one_by_one`
 - `CompanyAuthorityTest::a_permission_given_for_one_company_opens_nothing_at_another`

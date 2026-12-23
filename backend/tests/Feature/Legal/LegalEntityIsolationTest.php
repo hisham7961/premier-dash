@@ -8,6 +8,9 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\ExecutiveRoles;
+use App\Domain\Ai\Tools\ToolContext;
+use App\Domain\Ai\Tools\ToolRefused;
+use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Legal\Audit\AuditPeriod;
@@ -37,6 +40,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tower\MadeOf;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Models\Approval;
 use App\Models\AuditLog;
@@ -1355,6 +1359,31 @@ final class LegalEntityIsolationTest extends TestCase
     #[Test]
     public function what_a_reader_is_not_told_changes_nothing_else_they_are_told(): void
     {
+        [$entity, $record, $reader, $owner] = $this->aReaderWhoIsNotToldEverything();
+
+        // Asked in an order as well. No register offers one, and a reader who tries learns nothing from it.
+        $asked = '?from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD&sort=title&order_by=counterparty&dir=desc';
+        $this->replaceWithheld($entity, 'Qamar', '7310.250');
+        $this->everyAnswer($reader, $record, $asked);
+        $before = $this->everyAnswer($reader, $record, $asked);
+        $told = $this->everyAnswer($owner, $record, $asked);
+
+        $this->replaceWithheld($entity, 'Zumurrud', '918220.750');
+        $after = $this->everyAnswer($reader, $record, $asked);
+        $toldAfter = $this->everyAnswer($owner, $record, $asked);
+
+        self::assertGreaterThan(8, count(self::moved($told, $toldAfter)), 'little changed for the reader who may see it, so little was tried');
+        self::assertSame([], self::moved($before, $after), 'answers that change when something they withhold does');
+    }
+
+    /**
+     * One entity with something of everything that takes a permission of its own, somebody who holds none
+     * of those permissions, and somebody who holds them all.
+     *
+     * @return array{0: LegalEntity, 1: array<string, int>, 2: User, 3: User}
+     */
+    private function aReaderWhoIsNotToldEverything(): array
+    {
         $this->seedPermissions();
         [, $first] = $this->seedCompanies();
         $entity = $this->entityLinkedTo($first);
@@ -1385,19 +1414,59 @@ final class LegalEntityIsolationTest extends TestCase
             DB::table('user_legal_entity_access')->insert(['user_id' => $person->id, 'legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        // Asked in an order as well. No register offers one, and a reader who tries learns nothing from it.
-        $asked = '?from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD&sort=title&order_by=counterparty&dir=desc';
-        $this->replaceWithheld($entity, 'Qamar', '7310.250');
-        $this->everyAnswer($reader, $record, $asked);
-        $before = $this->everyAnswer($reader, $record, $asked);
-        $told = $this->everyAnswer($owner, $record, $asked);
+        return [$entity, $record, $reader, $owner];
+    }
 
-        $this->replaceWithheld($entity, 'Zumurrud', '918220.750');
-        $after = $this->everyAnswer($reader, $record, $asked);
-        $toldAfter = $this->everyAnswer($owner, $record, $asked);
+    /** @return iterable<string, array{0: string}> */
+    public static function whatIsKeptFromAReader(): iterable
+    {
+        yield 'what is over the books of the other company of one legal person' => ['the other company'];
+        yield 'what takes a permission of its own' => ['a permission'];
+        yield 'what belongs to somebody else' => ['somebody else'];
+    }
 
-        self::assertGreaterThan(8, count(self::moved($told, $toldAfter)), 'little changed for the reader who may see it, so little was tried');
-        self::assertSame([], self::moved($before, $after), 'answers that change when something they withhold does');
+    /**
+     * What the centre keeps is told outside its own pages as well: on the page of a product, in the plan
+     * of the cash, among what is wrong with the data, in a report, in both searches and by the assistant.
+     * So all of those are read twice too, with what is kept from the reader changed in between.
+     */
+    #[Test]
+    #[DataProvider('whatIsKeptFromAReader')]
+    public function what_is_kept_from_a_reader_changes_nothing_outside_the_centre_either(string $what): void
+    {
+        if ($what === 'the other company') {
+            [, $record, $other, $reader, $both] = $this->oneLegalPersonOfTwoCompanies();
+            $say = fn (string $word, string $figure) => $this->sayOverTheBooksOf($other, $word, $figure);
+        } elseif ($what === 'a permission') {
+            [$entity, $record, $reader, $both] = $this->aReaderWhoIsNotToldEverything();
+            $say = fn (string $word, string $figure) => $this->replaceWithheld($entity, $word, $figure);
+        } else {
+            $this->seedPermissions();
+            $this->withoutMiddleware(ThrottleRequests::class);
+            [, $first, $second] = $this->seedCompanies();
+            $record = $this->strangersRecords($this->entityLinkedTo($first), $first);
+            [$reader, $both] = [$this->userWithEverything([$first->id]), $this->userWithEverything([$first->id, $second->id])];
+            // There is nothing of theirs until the second time.
+            $say = function (string $word) use ($second): void {
+                if ($word === 'Zumurrud') {
+                    $theirs = $this->strangersRecords($this->entityLinkedTo($second, 'Zumurrud Holding'), $second);
+                    DB::table('products')->where('id', $theirs[Product::class])->update(['company_id' => $second->id, 'name' => 'Zumurrud']);
+                }
+            };
+        }
+
+        $this->travelTo('2026-06-15 09:00:00');
+        $say('Qamar', '7310.250');
+        $this->everyAnswerElsewhere($reader, $record);
+        $before = $this->everyAnswerElsewhere($reader, $record);
+        $say('Zumurrud', '918220.750');
+        $after = $this->everyAnswerElsewhere($reader, $record);
+
+        self::assertSame([], self::moved($before, $after), 'answers that change with what this reader may not be told');
+
+        // Whoever may be told is, or there was nothing here to be told.
+        $telling = array_filter($this->everyAnswerElsewhere($both, $record), static fn (array $answer): bool => str_contains((string) json_encode($answer), 'Zumurrud'));
+        self::assertNotSame([], $telling);
     }
 
     /**
@@ -1845,6 +1914,83 @@ final class LegalEntityIsolationTest extends TestCase
             }
 
             $answers[$address] = [$answer->status(), $said];
+        }
+
+        return $answers;
+    }
+
+    /**
+     * What changes by itself, or with the people a new record brings along.
+     *
+     * @var array<string, string>
+     */
+    private const TELLS_OF_PEOPLE = [
+        'api/v1/admin/audit-log' => 'Every look adds a line. Who may read which line is held where the trail is.',
+        'api/v1/admin/users' => 'Accounts are told to whoever looks after them.',
+        'api/v1/admin/roles' => 'How many accounts have each role.',
+    ];
+
+    /**
+     * Every page outside the centre, every report, both searches for a word, and every tool of the assistant.
+     *
+     * @param  array<string, int>  $record
+     * @return array<string, mixed>
+     */
+    private function everyAnswerElsewhere(User $reader, array $record): array
+    {
+        $companies = $reader->companies()->pluck('companies.id')->map(intval(...))->all();
+        $party = (int) DB::table('related_parties')->where('id', $record[RelatedParty::class])->value('partner_id');
+        $numbers = [
+            '{company}' => $companies[0], '{product}' => $record[Product::class], '{invoice}' => $record[Invoice::class],
+            '{approval}' => $record[Approval::class], '{customer}' => $party, '{supplier}' => $party,
+        ];
+        $pages = array_map(static fn (string $report): string => 'api/v1/reports/'.$report, ReportCatalogue::ids());
+
+        foreach (Route::getRoutes() as $route) {
+            $page = strtr($route->uri(), $numbers);
+
+            if (in_array('GET', $route->methods(), true) && str_starts_with($page, 'api/v1/') && ! str_starts_with($page, 'api/v1/legal/') && ! str_contains($page, '{') && ! isset(self::TELLS_OF_PEOPLE[$page])) {
+                $pages[] = $page;
+            }
+        }
+
+        $asked = '?companies=all&entities=all&from=2026-01-01&to=2026-06-30&range=custom&start=2026-01-01&end=2026-06-30&currency=KWD';
+        $addresses = array_map(static fn (string $page): string => $page.$asked, $pages);
+
+        foreach (['Qamar', 'Zumurrud', 'Holding'] as $word) {
+            array_push($addresses, "api/v1/search{$asked}&q={$word}", "api/v1/legal/search{$asked}&q={$word}");
+        }
+
+        $answers = [];
+
+        foreach (array_unique($addresses) as $address) {
+            $answer = $this->actingAs($reader)->getJson('/'.$address);
+            self::assertLessThan(500, $answer->status(), $address.' breaks, so nothing can be learned from it');
+            $answers[$address] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+        }
+
+        $wanted = [
+            'query_metrics' => ['metrics' => ['revenue'], 'dimensions' => ['product'], 'range' => 'this_year'],
+            'forecast' => ['metric' => 'revenue', 'range' => 'this_year'],
+            'simulate_scenario' => ['assumptions' => [['lever' => 'selling_price', 'change_percent' => '5']], 'range' => 'this_year'],
+            'legal_law' => ['place' => (string) Jurisdiction::query()->value('code'), 'as_of' => '2026-06-15'],
+            'legal_documents' => ['document_id' => $record[LegalDocument::class], 'part' => 1],
+            'legal_contract_review' => ['document_id' => $record[LegalDocument::class]],
+            'legal_workpaper_pack' => ['purpose' => 'audit'],
+        ];
+
+        foreach (app(ToolRegistry::class)->keys() as $tool) {
+            $this->app->forgetScopedInstances();
+            $this->actingAs($reader);
+            $chosen = app(CompanyContext::class)->resolve($reader, $companies);
+            app(LegalEntityContext::class)->resolveAll($reader);
+
+            try {
+                $said = app(ToolRegistry::class)->invoke($tool, ($wanted[$tool] ?? []) + ['from' => '2026-01-01', 'to' => '2026-06-30'], new ToolContext($reader, $chosen, 'en'))->payload();
+                $answers['the assistant, '.$tool] = [200, json_decode((string) json_encode($said), true)];
+            } catch (ToolRefused $refused) {
+                $answers['the assistant, '.$tool] = [422, ['said' => $refused->getMessage()]];
+            }
         }
 
         return $answers;
