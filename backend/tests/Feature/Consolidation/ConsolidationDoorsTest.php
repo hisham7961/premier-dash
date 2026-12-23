@@ -10,6 +10,7 @@ use App\Models\Approval;
 use App\Models\Company;
 use App\Models\ConsolidationPolicy;
 use App\Models\ConsolidationRun;
+use App\Models\ConsolidationRunPart;
 use App\Models\ConsolidationStructure;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConsolidatesAGroup;
@@ -152,6 +154,19 @@ final class ConsolidationDoorsTest extends TestCase
         }
     }
 
+    #[Test]
+    public function whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up(): void
+    {
+        $both = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], $this->all());
+        $id = $this->actingAs($both)->postJson($this->at('/policies'), $this->policy())->assertCreated()->json('data.id');
+        $at = $this->at('/policies/'.$id);
+        $digest = $this->actingAs($this->preparer)->postJson($at.'/put-up')->assertOk()->json('data.approval.digest');
+
+        $this->actingAs($both)->getJson($at)->assertOk()->assertJsonPath('data.may.decide', false)->assertJsonPath('data.decided_by_another.code', 'you_prepared_it');
+        $this->actingAs($both)->postJson($at.'/approve', ['seen_digest' => $digest])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $digest])->assertOk();
+    }
+
     /** And whoever sends it back says why. */
     #[Test]
     public function what_was_read_is_what_is_approved(): void
@@ -164,6 +179,43 @@ final class ConsolidationDoorsTest extends TestCase
         $this->actingAs($this->approver)->postJson($at.'/refuse', ['seen_digest' => $waiting['approval']['digest']])->assertUnprocessable()->assertJsonValidationErrors('note');
         $this->actingAs($this->approver)->postJson($at.'/refuse', ['seen_digest' => $waiting['approval']['digest'], 'note' => 'State the source of the rates.'])->assertOk();
         self::assertSame(1, Approval::query()->withoutGlobalScopes()->where('consolidation_group_id', $this->group->id)->where('status', 'rejected')->count());
+    }
+
+    /** It is there to be read. What still waits in it can be taken back, and nothing in it can be approved. */
+    #[Test]
+    public function nothing_is_added_to_a_group_that_was_put_away(): void
+    {
+        $waiting = $this->putUp('/policies', $this->policy());
+        $at = $this->at('/policies/'.$waiting['id']);
+        $this->actingAs($this->preparer)->postJson($this->at('/archive'))->assertOk()->assertJsonPath('data.may.prepare', false);
+
+        $refused = ['problems', ['group_is_put_away']];
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $waiting['approval']['digest']])->assertUnprocessable()->assertJsonPath(...$refused);
+        $this->actingAs($this->preparer)->postJson($at.'/take-back')->assertOk()->assertJsonPath('data.may.put_up', false);
+        $this->actingAs($this->preparer)->postJson($at.'/put-up')->assertUnprocessable()->assertJsonPath(...$refused);
+        $this->actingAs($this->preparer)->postJson($this->at('/structures'), $this->structure())->assertUnprocessable()->assertJsonPath(...$refused);
+        $this->actingAs($this->preparer)->postJson($this->at('/reports'), $this->quarter())->assertUnprocessable()->assertJsonPath(...$refused);
+    }
+
+    // -------------------------------------------------------------- the way back to an entry
+
+    /** What is earned stands on the credit side of the books. The entries state it the way the report does, without a minus sign. */
+    #[Test]
+    public function the_entries_behind_an_amount_come_to_what_the_report_took(): void
+    {
+        $this->approveTheBasis();
+        $this->takeOutTheInvestment($this->dollars, '240');
+        $run = $this->report();
+        $behind = fn (string $type, string $side): TestResponse => $this->actingAs($this->preparer)->getJson($this->at('/reports/'.$run->id.'/parts/'.
+            $this->lineOf($run, 'account:'.$this->groupAccount($type))->madeOf->where('side', $side)->firstWhere('company_id', $this->dollars->id)->id.'/entries'));
+
+        foreach (['income' => '400', 'equity' => '1000', 'asset_cash' => '1300', 'expense' => '100'] as $type => $amount) {
+            $behind($type, ConsolidationRunPart::COMPANIES)->assertOk()
+                ->assertJsonPath('meta.net.meta.exact', $amount)->assertJsonPath('meta.net.currency', 'USD')->assertJsonPath('meta.agrees', true);
+        }
+
+        // An entry of the group is not one of the books, and nobody is shown entries that are not behind it.
+        $behind('equity', ConsolidationRunPart::ADJUSTMENTS)->assertUnprocessable()->assertJsonPath('problems', ['part_has_no_entries']);
     }
 
     // -------------------------------------------------------------- companies somebody does not hold

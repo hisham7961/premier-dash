@@ -13,12 +13,15 @@ import MoneyText from './MoneyText.vue';
 import { isolateFigures } from './figureText.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
 import { formatDate } from '../lib/format.js';
-import { decimalsOf } from '../lib/money.js';
+import { decimalSign, decimalsOf } from '../lib/money.js';
 import { booksOf, linesOf } from '../lib/reportShape.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
-    /** As the report declares them: `{ id, type, label, label_ar }`. */
+    /**
+     * As the report declares them: `{ id, type, label, label_ar, quiet? }`. A `quiet` one has little to
+     * say on most lines: its noughts are set back, and a line that has no figure there leaves it out.
+     */
     columns: { type: Array, required: true },
     rows: { type: Array, required: true },
     /** What the table is: read out, and not drawn. */
@@ -44,7 +47,8 @@ const books = computed(() => booksOf(statement.value.rows));
 
 /** A heading, or a remark about the whole: it runs the width of the table. */
 const alone = (line) => line.level !== 'total' && figures.value.every(({ id }) => line[id] == null);
-const applies = (line, { id }) => line[id] != null || !NOT_ALWAYS.includes(id);
+const applies = (line, { id, quiet }) => line[id] != null || !(NOT_ALWAYS.includes(id) || (quiet && line[id] === undefined));
+const isNought = (line, { id, quiet }) => Boolean(quiet) && line[id] != null && decimalSign(line[id]) === 0;
 const argued = (line) => points.value
     .map((column) => ({ id: column.id, label: inLocale(column, 'label', locale.value), words: inLocale(line, column.id, locale.value) }))
     .filter(({ words }) => words);
@@ -91,12 +95,13 @@ const beneath = (line) => [
                             v-for="column in figures"
                             :key="column.id"
                             class="figure"
-                            :class="{ 'figure--leading': column.id === leading, 'figure--none': !applies(line, column) }"
+                            :class="{ 'figure--leading': column.id === leading, 'figure--none': !applies(line, column) || isNought(line, column) }"
                             :data-label="inLocale(column, 'label', locale)"
                         >
                             <template v-if="applies(line, column)">
+                                <span v-if="isNought(line, column)" class="figure__nought num">0</span>
                                 <MoneyText
-                                    v-if="column.type === 'money'"
+                                    v-else-if="column.type === 'money'"
                                     :value="line[column.id]"
                                     :currency="line.currency"
                                     :decimals="decimalsOf(line[column.id], 0)"
@@ -130,6 +135,7 @@ const beneath = (line) => [
 .statement thead th { font-size: 12.5px; font-weight: 600; color: var(--text-muted); background: var(--surface-sunken); border-block-end: 1px solid var(--border); }
 .statement .figure { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .statement thead .figure { white-space: normal; }
+.figure__nought { color: var(--text-subtle); }
 
 .owner { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; font-weight: 600; }
 .owner__currency { font-size: 13px; color: var(--text-muted); }

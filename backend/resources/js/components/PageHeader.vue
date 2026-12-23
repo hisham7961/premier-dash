@@ -7,6 +7,8 @@ defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: null },
     showRange: { type: Boolean, default: false },
+    /** False on a page whose companies are its own, like a group's, and not the ones chosen here. */
+    showScope: { type: Boolean, default: true },
 });
 defineEmits(['open-filters']);
 </script>
@@ -38,7 +40,7 @@ defineEmits(['open-filters']);
                 Before the date pill, because it answers the first half of the question: which
                 companies these figures are for, and then over what period.
             -->
-            <ScopePill />
+            <ScopePill v-if="showScope" />
             <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
         </div>
     </header>

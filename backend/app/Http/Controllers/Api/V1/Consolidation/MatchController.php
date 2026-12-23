@@ -112,9 +112,7 @@ final class MatchController extends ConsolidationController
     {
         $asked = $request->validate(['sold_id' => ['required', 'integer', 'min:1'], 'bought_id' => ['required', 'integer', 'min:1', 'different:sold_id']]);
 
-        [$match, $problems] = $group->archived_at !== null
-            ? [null, ['group_is_put_away']]
-            : $this->desk->choose($group, self::reader($request), (int) $asked['sold_id'], (int) $asked['bought_id']);
+        [$match, $problems] = $this->desk->choose($group, self::reader($request), (int) $asked['sold_id'], (int) $asked['bought_id']);
 
         return $match === null ? self::refused($problems) : response()->json(['data' => $this->shown($match)], $match->wasRecentlyCreated ? 201 : 200);
     }
