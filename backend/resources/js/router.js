@@ -27,6 +27,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { holdWayBack } from './lib/legalTrail.js';
 import { useAuthStore } from './stores/auth.js';
+import { useFilterStore } from './stores/filters.js';
+import { wayIn } from './lib/outsider.js';
 
 /** The section permission the API requires before any `/admin/*` route's own. */
 const ADMIN_SECTION = 'admin.view';
@@ -193,6 +195,12 @@ export const routes = [
         component: () => import('./pages/admin/PermissionCenterPage.vue'),
         meta: { permission: admin('admin.manage_users') },
     },
+    /*
+     * Letting a colleague back in who lost their phone and their recovery codes. A key of its own,
+     * which no role has as shipped: whoever looks after accounts does not let people into them by that.
+     */
+    { path: '/admin/recoveries', name: 'admin.recoveries', component: () => import('./pages/admin/RecoveriesPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
+    { path: '/admin/recoveries/:recovery(\\d+)', name: 'admin.recovery', component: () => import('./pages/admin/RecoveryPage.vue'), meta: { permission: admin('admin.recover_accounts') } },
     { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: admin('admin.manage_roles') } },
     { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: admin('admin.manage_companies') } },
     { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: admin('admin.manage_odoo') } },
@@ -589,6 +597,7 @@ export const routes = [
                 component: () => import('./pages/legal/LetterPage.vue'),
                 meta: { permission: 'legal.view', within: 'legal.correspondence', label: 'legal.trail.letter' },
             },
+            { path: '/legal/documents/:document(\\d+)/redacted-copy', name: 'legal.redacted-copy', component: () => import('./pages/legal/RedactedCopyPage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.document', label: 'legal.trail.redactedCopy', passing: true } },
             /*
              * The audit of the books, and the records it is made of: one check, one finding, one past
              * year, and one comparison of past tax periods. `legal.view` opens them all. What a check
@@ -672,6 +681,8 @@ export const routes = [
             { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.supply', about: 'documents' } },
             { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.goods', about: 'classes' } },
             { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.supplyKinds' } },
+            { path: '/legal/cross-border/by-country', name: 'legal.by-country', component: () => import('./pages/legal/DealingsPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.dealings' } },
+            { path: '/legal/cross-border/by-country/records', name: 'legal.by-country-records', component: () => import('./pages/legal/DealingRecordsPage.vue'), meta: { permission: 'legal.view', within: 'legal.by-country', label: 'legal.trail.dealingRecords' } },
             { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.presence' } },
             { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.parties' } },
             { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view', within: 'legal.related-parties', label: 'legal.trail.party' } },
@@ -681,6 +692,29 @@ export const routes = [
             { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view', within: 'legal.transfer-pricing', label: 'legal.trail.pricingFile' } },
             { path: '/legal/cross-border/entities', name: 'legal.entities-compared', component: () => import('./pages/legal/GroupComparisonPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.entities' } },
             { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.treaties' } },
+            /*
+             * People from outside the business: who they are, what each is engaged for with one entity,
+             * and the rooms of papers for somebody who has no account at all. Every address behind these
+             * asks for the permission to run them.
+             */
+            { path: '/legal/advisors', name: 'legal.advisors', component: () => import('./pages/legal/AdvisorsPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'] } },
+            { path: '/legal/advisors/:advisor(\\d+)', name: 'legal.advisor', component: () => import('./pages/legal/AdvisorPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'], within: 'legal.advisors', label: 'legal.trail.adviser' } },
+            { path: '/legal/advisors/engagements', name: 'legal.engagements', component: () => import('./pages/legal/EngagementsPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'], label: 'legal.adviser.tabs.engagements' } },
+            { path: '/legal/advisors/:entity(\\d+)/engagements/:engagement(\\d+)', name: 'legal.engagement', component: () => import('./pages/legal/EngagementPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'], within: 'legal.engagements', label: 'legal.trail.engagement' } },
+            { path: '/legal/data-room', name: 'legal.data-rooms', component: () => import('./pages/legal/DataRoomsPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'] } },
+            { path: '/legal/data-room/:room(\\d+)', name: 'legal.data-room', component: () => import('./pages/legal/DataRoomPage.vue'), meta: { permission: ['legal.view', 'legal.manage_advisors'], within: 'legal.data-rooms', label: 'legal.trail.room' } },
+            /*
+             * The same part from the other side: an adviser's own pages about one engagement of theirs,
+             * named by `?entity=`. They are for somebody from outside and for nobody else, which is not a
+             * permission: the guard asks who the reader is.
+             */
+            { path: '/legal/portal', name: 'legal.portal', component: () => import('./pages/legal/PortalPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.start' } },
+            { path: '/legal/portal/reviews', name: 'legal.portal.reviews', component: () => import('./pages/legal/PortalReviewsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.reviews' } },
+            { path: '/legal/portal/reviews/:review(\\d+)', name: 'legal.portal.review', component: () => import('./pages/legal/PortalReviewPage.vue'), meta: { fromOutside: true, within: 'legal.portal.reviews', label: 'legal.trail.question' } },
+            { path: '/legal/portal/requests', name: 'legal.portal.requests', component: () => import('./pages/legal/PortalRequestsPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.requests' } },
+            { path: '/legal/portal/notes', name: 'legal.portal.notes', component: () => import('./pages/legal/PortalNotesPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.notes' } },
+            { path: '/legal/portal/papers', name: 'legal.portal.papers', component: () => import('./pages/legal/PortalPapersPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.papers' } },
+            { path: '/legal/portal/log', name: 'legal.portal.log', component: () => import('./pages/legal/PortalLogPage.vue'), meta: { fromOutside: true, label: 'legal.portal.tabs.log' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is
              * for everybody who may see the center, and the server withholds each figure by its own key.
@@ -780,6 +814,16 @@ export async function permissionGuard(to) {
 
     if (!auth.mustChangePassword && to.name === 'password') {
         return { name: 'dashboard' };
+    }
+
+    // Somebody from outside opens what their engagement opens, whatever its permissions would match here.
+    if (auth.isFromOutside) {
+        return wayIn(to, auth.user.engagements ?? [], useFilterStore().entity) ?? { name: 'forbidden', query: { next: to.fullPath } };
+    }
+
+    // An adviser's own pages, followed by somebody who works here: they read the same from the other side.
+    if (to.meta.fromOutside) {
+        return { name: 'legal.engagements', query: to.query };
     }
 
     /*

@@ -61,6 +61,19 @@ const pricingMethods = [
   'other',
 ];
 
+/// The parts of the books an entity's dealings are read from, in the order they are shown.
+const dealingParts = ['sales', 'received', 'paid', 'own_entities'];
+
+/// Those of them this reader's role opens.
+List<String> partsOpen(Json parts) => [
+  for (final part in dealingParts)
+    if (mapOf(parts[part])['is_open'] == true) part,
+];
+
+/// What a line of them is counted in.
+String countedAs(String part) =>
+    const ['received', 'paid'].contains(part) ? 'payments' : 'documents';
+
 /// The kinds of agreement something is paid under, so that a tax may be withheld from it.
 const paidUnder = ['loan', 'management_fee', 'royalty', 'dividend'];
 

@@ -257,13 +257,14 @@ final class FactEvidence
             if ($source === RuleInputs::FROM_DERIVED) {
                 [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? DerivedFigures::forARule());
 
+                // Both, for a figure that is certain up to a point: the gap says why there may be more.
                 if ($gap !== null) {
                     $gaps[$name] = $gap;
-
-                    continue;
                 }
 
-                $evidence[$name] = $value;
+                if ($value !== null) {
+                    $evidence[$name] = $value;
+                }
 
                 continue;
             }
@@ -352,6 +353,9 @@ final class FactEvidence
      * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
      * engine invented.
      *
+     * A figure about whom an entity dealt with may be certain only up to a point. It is handed over
+     * with the other end beside it, and with the gap that says why there may be more.
+     *
      * @param  array<string, mixed>  $input
      * @return array{0: mixed, 1: string|null}
      */
@@ -384,13 +388,18 @@ final class FactEvidence
             return [null, 'no_computed_figure_answers_this_type'];
         }
 
-        $answer = $derived->for($entity, $key, $window, $asOf);
+        $country = $input['country'] ?? null;
+        $answer = $derived->for($entity, $key, $window, $asOf, is_string($country) ? $country : null);
 
         /** @var Metric $metric */
         $metric = $answer['metric'];
 
         if (! $metric->isAvailable()) {
             return [null, $answer['gap'] ?? 'the_figure_could_not_be_computed'];
+        }
+
+        if (isset($answer['known'])) {
+            return [$answer['known']->toEvidence((string) $answer['currency']), $answer['gap']];
         }
 
         return [

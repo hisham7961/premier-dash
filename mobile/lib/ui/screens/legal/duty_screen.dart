@@ -268,7 +268,7 @@ class _Duty extends DutyPart {
               if (mapOrNull(line['rule_version']) case final version?)
                 LinkText(
                   isolated(rule(line['rule'])),
-                  onTap: () => openRule(context, desk, version['id']),
+                  onTap: desk.into('rules', () => openRule(context, desk, version['id'])),
                 )
               else
                 Text(isolated(rule(line['rule'])), style: textTheme.labelLarge),

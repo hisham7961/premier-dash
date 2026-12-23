@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
@@ -158,11 +159,15 @@ final class LegalSettings
         return User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('id')->get();
     }
 
-    /** @param  Collection<int, User>  $everybody */
+    /**
+     * Everybody who could, for every company or for some.
+     *
+     * @param  Collection<int, User>  $everybody
+     */
     private static function whoMayDecide(string $operation, Collection $everybody): int
     {
         $needed = (string) ApprovalOperation::permissionFor($operation);
 
-        return $everybody->filter(static fn (User $person): bool => $person->hasPermission($needed))->count();
+        return $everybody->filter(static fn (User $person): bool => CompanyAuthority::holdsSomewhere($person, $needed))->count();
     }
 }

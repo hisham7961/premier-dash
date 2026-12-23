@@ -15,6 +15,7 @@ import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenFiling from '../../components/legal/filings/OpenFiling.vue';
 import PageSection from '../../components/PageSection.vue';
+import RegisterAtRest from '../../components/legal/tax/RegisterAtRest.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -22,6 +23,7 @@ import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { filings as api } from '../../api/endpoints.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
+import { useResting } from '../../composables/useResting.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { STATUS_TONES } from '../../lib/filings.js';
@@ -86,7 +88,9 @@ const notes = computed(() => {
 
 /* ── Opening one ───────────────────────────────────────────────────────────────────────── */
 
-const mayOpen = computed(() => auth.can('legal.manage_obligations'));
+// Turned off, the returns on record are read and no new one is begun.
+const rests = useResting('filings');
+const mayOpen = computed(() => !rests.value && auth.can('legal.manage_obligations'));
 const options = shallowRef(null);
 const opening = ref(false);
 const asking = ref(false);
@@ -114,6 +118,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
     <FilingsTabs />
+    <RegisterAtRest register="filings" still="filed" />
 
     <template v-if="meta">
       <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">

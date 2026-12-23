@@ -314,12 +314,12 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
     /**
      * Whether Odoo was asked for this dataset today and does not offer it.
      *
-     * Only for what the account may do without. It is asked again when the capabilities are read
+     * Only for what a healthy account may lack. It is asked again when the capabilities are read
      * again: after a day, by the nightly reading, or when somebody asks for it.
      */
     private static function isLeftOut(OdooConnection $connection, string $model): bool
     {
-        if (! ModelRegistry::mayBeLeftOut($model)) {
+        if (! ModelRegistry::mayBeAbsent($model)) {
             return false;
         }
 
@@ -328,8 +328,8 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
             ->where('model', $model)
             ->first();
 
-        return $capability?->obstacle() !== null
-            && $capability->probed_at !== null
+        return $capability?->probed_at !== null
+            && ModelRegistry::doesWithout($model, $capability->obstacle())
             && $capability->probed_at->gt(now()->subHours(max(1, (int) config('odoo.capability_ttl_hours', 24))));
     }
 
@@ -346,7 +346,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
      * registered model absent. A step that read nothing is something the owner's "retry failed"
      * must be able to reach, or the only way back from a misconfiguration is a full re-import.
      *
-     * A dataset the account may do without is not in it: skipping that one is an answer.
+     * A dataset a healthy account may lack is not in it: skipping that one is an answer.
      *
      * @param  list<string>  $keys
      * @return list<string>
@@ -368,7 +368,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
                 ->groupBy('step_key'))
             ->whereIn('status', ['failed', 'partial', 'skipped'])
             ->get(['step_key', 'model', 'status'])
-            ->reject(static fn (SyncJob $job): bool => $job->status === 'skipped' && ModelRegistry::mayBeLeftOut((string) $job->model))
+            ->reject(static fn (SyncJob $job): bool => $job->status === 'skipped' && ModelRegistry::mayBeAbsent((string) $job->model))
             ->pluck('step_key')
             ->all();
 

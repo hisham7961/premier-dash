@@ -64,9 +64,10 @@ final class EvidencePackages
         private readonly ComplianceReports $reports,
     ) {}
 
-    public static function mayMake(User $reader): bool
+    /** The permission somebody lacks for one, or null where they may have it. */
+    public static function whatIsMissing(User $reader): ?string
     {
-        return ReportPackages::permits(ReportPackages::EVIDENCE, $reader);
+        return ReportPackages::whatIsMissing(ReportPackages::EVIDENCE, $reader);
     }
 
     public function make(LegalEntity $entity, User $by, string $locale): ReportExport

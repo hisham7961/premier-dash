@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyAuthority;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\Approval;
@@ -39,10 +40,11 @@ use Illuminate\Support\Facades\DB;
  * - **expiry** — §29's "stale approvals". An approval that nobody acted on stops authorising.
  * - **single use** — §29's "approval replay" and "repeated external action attempts". The claim is
  *   a conditional UPDATE, so two concurrent submissions cannot both win it.
- * - **the second person** — dual control, for the two operations where a mistake is not
- *   recoverable by trying again. Everything else accepts one authorised human, because §4 asks for
- *   "an authorized human approval" in the singular and a single-owner business must be able to run
- *   its own compliance.
+ * - **the second person** — dual control, for the operations the catalogue names: where a mistake is
+ *   not recoverable by trying again, and for every figure of tax and every return. Everything else
+ *   accepts one authorised human, because §4 asks for "an authorized human approval" in the
+ *   singular. It is held against whoever asked and, where the module that owns the record says who
+ *   prepared it ({@see NamesWhoPrepared}), against them as well.
  *
  * ## What this class deliberately does not do
  *
@@ -244,7 +246,7 @@ final class ApprovalGate
 
         $isRequester = (int) $row->requested_by === (int) $by->id;
 
-        if (! $isRequester && ! $this->mayDecide($by, $row->operation)) {
+        if (! $isRequester && ! $this->holdsItsPermission($by, $row)) {
             $this->note($row, ApprovalEvent::REFUSED, $row->status, Approval::WITHDRAWN, null, $by, 'not_permitted');
 
             return [null, ['not_permitted']];
@@ -262,9 +264,11 @@ final class ApprovalGate
      * replacement is the caller's next call to {@see request()}; keeping the two separate means the
      * old row's reason is recorded even if the replacement is never raised.
      *
+     * `$by` is nobody where what it was about ended by itself, when its time ran out.
+     *
      * @return array{0: Approval|null, 1: list<string>}
      */
-    public function supersede(int $id, User $by, ?string $note = null): array
+    public function supersede(int $id, ?User $by, ?string $note = null): array
     {
         $row = $this->reachable($id);
 
@@ -395,10 +399,11 @@ final class ApprovalGate
     }
 
     /**
-     * May this person decide on this operation?
+     * May this person decide on this operation, for one company at least?
      *
      * The permission the operation names, held by the decider. The owner holds everything, as the
-     * owner does everywhere in this codebase.
+     * owner does everywhere in this codebase. About one request ask {@see self::mayDecideThis()}: a
+     * permission given for one company decides nothing at another.
      */
     public function mayDecide(User $actor, string $operation): bool
     {
@@ -408,22 +413,57 @@ final class ApprovalGate
 
         $permission = ApprovalOperation::permissionFor($operation);
 
-        if ($permission === null) {
-            return false;
-        }
-
-        return in_array($permission, $actor->grantedPermissionKeys(), true);
+        return $permission !== null && CompanyAuthority::holdsSomewhere($actor, $permission);
     }
 
     /**
-     * Whether this person may decide this one request: the operation's permission, or being the
-     * person the request names, which for some operations is the only way. Subject to everything
-     * {@see self::approve()} checks as well.
+     * Whether this person may decide this one request: the operation's permission where the request
+     * is about, or being the person the request names, which for some operations is the only way.
+     * Subject to everything {@see self::approve()} checks as well.
      */
     public function mayDecideThis(User $actor, Approval $request): bool
     {
-        return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->mayDecide($actor, $request->operation))
+        return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->holdsItsPermission($actor, $request))
             || $this->rules->for($request->operation)?->entrusts($request, $actor) === true;
+    }
+
+    /**
+     * Whether this person could say yes to this request now, with everything that can be told before
+     * they try: that it waits, their authority, the second person, and who prepared what it is about.
+     *
+     * For a screen that offers the button. The gate asks each of them again when it is pressed, and
+     * names the one that failed.
+     */
+    public function mayAnswer(User $actor, Approval $request): bool
+    {
+        return $request->isPending()
+            && $this->mayDecideThis($actor, $request)
+            && ! (ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id)
+            && ! $this->prepared($actor, $request);
+    }
+
+    /** Whether the module that owns the record names this person among those who did the work. */
+    public function prepared(User $actor, Approval $request): bool
+    {
+        $rule = $this->rules->for($request->operation);
+
+        return $rule instanceof NamesWhoPrepared && in_array((int) $actor->id, $rule->preparers($request), true);
+    }
+
+    /**
+     * Whether this person holds the permission this one request needs: everywhere, for the company it
+     * is about, or for every company behind its legal entity. Reading what is asked takes the same.
+     */
+    public function holdsItsPermission(User $actor, Approval $request): bool
+    {
+        $permission = ApprovalOperation::permissionFor($request->operation);
+
+        return $actor->is_owner || ($permission !== null && match (true) {
+            in_array($permission, $actor->grantedPermissionKeys(), true) => true,
+            $request->company_id !== null => CompanyAuthority::holds($actor, $permission, (int) $request->company_id),
+            $request->legal_entity_id !== null => CompanyAuthority::coversEntity($actor, $permission, (int) $request->legal_entity_id),
+            default => false,
+        });
     }
 
     /**
@@ -469,6 +509,10 @@ final class ApprovalGate
             $problems[] = 'needs_a_second_person';
         }
 
+        if ($status === Approval::APPROVED && $this->prepared($by, $row)) {
+            $problems[] = 'you_prepared_it';
+        }
+
         if ($status === Approval::APPROVED
             && ApprovalOperation::needsAQualifiedReviewer($row->operation)
             && ($qualification === null || trim($qualification) === '')) {
@@ -499,7 +543,7 @@ final class ApprovalGate
         Approval $row,
         string $status,
         string $action,
-        User $by,
+        ?User $by,
         ?string $note,
         ?string $qualification,
     ): Approval {
@@ -510,7 +554,7 @@ final class ApprovalGate
 
             $row->forceFill([
                 'status' => $status,
-                'decided_by' => $by->id,
+                'decided_by' => $by?->id,
                 'decided_at' => now(),
                 'decision_note' => $note,
                 'decider_qualification' => $qualification,
@@ -519,7 +563,7 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
-            if (in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
+            if ($by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
                 $this->rules->for($row->operation)?->decided($row, $by);
             }
 

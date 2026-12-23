@@ -69,7 +69,7 @@ final class DistributionScenario implements ScenarioBlocks
                     ...ScenarioRates::entry($reading, 'withholding_rate'),
                     ...($treaty['note'] === null ? [] : ['note' => $treaty['note'][0], 'note_ar' => $treaty['note'][1]]),
                     'undecided_beside_it' => array_map(ScenarioEntries::cite(...), $decision['undecided']),
-                    'net_to_shareholder' => $run->disclosure->modelled(SimulatedBasis::estimated(
+                    'net_to_shareholder' => $run->disclosure->tax(SimulatedBasis::estimated(
                         Money::of(BigDecimal::of($amount)->minus($withheld), $currency),
                         ['distribution' => $amount, 'withheld' => (string) $withheld],
                     )),
@@ -95,7 +95,7 @@ final class DistributionScenario implements ScenarioBlocks
                         'Each place withholds by its own rule. They are listed one by one and not added together.',
                         'كل مكان يستقطع بقاعدته. وهي مذكورة واحدةً واحدة ولا تُجمع.',
                     ),
-                    default => $run->disclosure->modelled($liability),
+                    default => $run->disclosure->tax($liability),
                 },
                 'trace' => $trace,
             ],

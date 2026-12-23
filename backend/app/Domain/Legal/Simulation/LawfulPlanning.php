@@ -325,6 +325,7 @@ final class LawfulPlanning
                 'source' => isset($spec['source']) ? (string) $spec['source'] : null,
                 'fact_key' => $spec['fact_key'] ?? null,
                 'derived_key' => $spec['derived_key'] ?? null,
+                'country' => $spec['country'] ?? null,
                 'sale_key' => $spec['sale_key'] ?? null,
                 'record_key' => $spec['record_key'] ?? null,
                 'unit' => $spec['unit'] ?? null,

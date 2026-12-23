@@ -205,12 +205,17 @@ final readonly class GroupMoney
         return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $meta, $ar);
     }
 
-    /** An amount this reader may not see, in the same words whether there is one or not. */
-    public static function withheld(string $is, string $on): Metric
+    /**
+     * An amount this reader may not see, in the same words whether there is one or not.
+     *
+     * @param  Metric|null  $because  a figure that already says which permission is missing
+     */
+    public static function withheld(string $is, string $on, ?Metric $because = null): Metric
     {
-        [$en, $ar] = TowerWords::pair('money.not_permitted');
+        [$en, $ar] = $because === null ? TowerWords::pair('money.not_permitted') : [(string) $because->detail, (string) $because->detailAr];
 
         return Metric::unavailable(Unavailable::NOT_PERMITTED, $en, [
+            ...$because->meta ?? [],
             ...AmountState::said($is),
             'as_of' => $on,
             'currency' => null,

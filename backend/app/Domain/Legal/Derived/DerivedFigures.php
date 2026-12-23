@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -78,6 +79,11 @@ final class DerivedFigures
     /**
      * One figure over one window, as at a date.
      *
+     * A figure of {@see DealingFigure} comes with `known` as well, which says how much of it is
+     * certain. Its `gap` then stands beside a figure and not in place of one: it is why there may be
+     * more.
+     *
+     * @param  string|null  $country  the one asked about, where a figure is of one country
      * @return array{
      *     metric: Metric,
      *     figure: ?string,
@@ -88,15 +94,17 @@ final class DerivedFigures
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     gap: ?string,
+     *     known?: KnownAmount,
      * }
      */
-    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf): array
+    public function for(LegalEntity $entity, string $figure, string $window, CarbonImmutable $asOf, ?string $country = null): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+        $dealing = DealingFigure::catalogue()[$figure] ?? null;
 
         $answer = [
-            'figure' => DerivedFigure::exists($figure) ? $figure : null,
+            'figure' => DerivedFigure::exists($figure) || $dealing !== null ? $figure : null,
             'window' => DerivedFigure::isWindow($window) ? $window : null,
             'from' => null,
             'to' => $asOf->toDateString(),
@@ -105,12 +113,20 @@ final class DerivedFigures
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
 
-        if (! DerivedFigure::exists($figure)) {
+        if ($answer['figure'] === null) {
             return $this->gap($answer, 'this_platform_does_not_compute_that_figure');
         }
 
         if (! DerivedFigure::isWindow($window)) {
             return $this->gap($answer, 'this_platform_cannot_place_that_window_on_a_date');
+        }
+
+        if ($dealing !== null) {
+            $unasked = self::cannotBeAsked($entity, $figure, $country);
+
+            if ($unasked !== null) {
+                return $this->gap($answer, $unasked);
+            }
         }
 
         [$from, $windowGap] = $this->windowStart($entity, $window, $asOf);
@@ -163,10 +179,20 @@ final class DerivedFigures
         }
 
         /** @var CarbonImmutable $from */
-        $unread = EntityBooks::whyNotReadBackTo($companies, $this->tradesFrom($entity, $from)->toDateString());
+        $unread = EntityBooks::whyNotReadBackTo(
+            $companies,
+            $this->tradesFrom($entity, $from)->toDateString(),
+            ($dealing['reads'] ?? null) === DealingFigure::FROM_PAYMENTS ? EntityBooks::PAYMENTS : EntityBooks::DOCUMENTS,
+        );
 
         if ($unread !== null) {
             return $this->gap($answer, 'part_of_the_window_has_not_been_read', (string) $unread->reason, $unread->detail, $unread->detailAr);
+        }
+
+        if ($dealing !== null) {
+            $known = $this->dealings()->figure($figure, $entity, $companies, $from, $asOf, $currency, $country);
+
+            return $answer + ['metric' => $known->amount, 'gap' => $known->because, 'known' => $known];
         }
 
         $metric = $this->sum($figure, $companies, $from->toDateString(), $asOf->toDateString(), $currency);
@@ -187,6 +213,23 @@ final class DerivedFigures
     public static function isUntaxed(Metric $figure): bool
     {
         return ($figure->meta[self::UNTAXED] ?? false) === true;
+    }
+
+    /** Whom the entity dealt with, read out of the books by whatever is bound to read them. */
+    private function dealings(): Dealings
+    {
+        return new Dealings(app(DealingsInTheBooks::class), $this->isForAReader ? app(CompanyContext::class)->user() : null);
+    }
+
+    /** Why a figure about whom an entity dealt with cannot even be asked for, or null where it can. */
+    private static function cannotBeAsked(LegalEntity $entity, string $figure, ?string $country): ?string
+    {
+        return match (true) {
+            ! DealingFigure::isHeldAnywhere($figure) => 'the_statement_lines_do_not_say_where_a_transfer_came_from',
+            DealingFigure::namesACountry($figure) && ($country === null || $country === '') => 'the_rule_does_not_say_which_country',
+            DealingFigure::isAbroad($figure) && trim((string) $entity->country_code) === '' => 'this_entity_records_no_country',
+            default => null,
+        };
     }
 
     /** The first day of a window on which there was a business to trade. */

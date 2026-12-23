@@ -92,7 +92,7 @@ final class AdviserDoors
             'legal.entities.thresholds', 'legal.entities.thresholds.forecast',
             'legal.entities.tax-adjustments.index', 'legal.entities.tax-alternatives', 'legal.entities.tax-credits.index',
             'legal.entities.tax-lateness', 'legal.entities.tax-loss-schedule', 'legal.entities.tax-period-results.index',
-            'legal.entities.tax-provisions.index', 'legal.entities.tax-settlements.index',
+            'legal.entities.tax-provisions.index', 'legal.entities.tax-registers', 'legal.entities.tax-settlements.index',
         ],
         'documents' => [
             'legal.documents.search', 'legal.entities.documents.index', 'legal.entities.documents.show',
@@ -124,6 +124,8 @@ final class AdviserDoors
         ],
         'rules' => [
             'legal.packs.index', 'legal.packs.show', 'legal.packs.rules.index', 'legal.packs.rules.show',
+            // What an adviser who is asked to sign a version of a rule has to be able to read.
+            'legal.rule-versions.show',
             'legal.rules.in-force', 'legal.rules.conflicts', 'legal.rule-grammar', 'legal.jurisdictions.coverage',
             'legal.sources.index', 'legal.sources.show', 'legal.sources.coverage',
             'legal.sources.texts.index', 'legal.sources.texts.show',

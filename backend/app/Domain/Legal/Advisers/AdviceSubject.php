@@ -112,8 +112,8 @@ final readonly class AdviceSubject
                 ->where('legal_entity_id', $duty->legal_entity_id)
                 ->where('legal_obligation_id', $duty->id)
                 ->orderBy('id')
-                ->get(['id', 'state'])
-                ->map(static fn (LegalObligationEvidence $proof): string => $proof->id.':'.$proof->state)
+                ->get(['id', 'review_state'])
+                ->map(static fn (LegalObligationEvidence $proof): string => $proof->id.':'.$proof->review_state)
                 ->all(),
         ], $called['en'], $called['ar']);
     }

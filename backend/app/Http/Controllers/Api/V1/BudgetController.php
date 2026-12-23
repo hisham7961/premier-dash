@@ -354,6 +354,7 @@ final class BudgetController extends Controller
         $context = $request->metricContext();
         $budgets = $this->budgetsFor($request);
         $answer = $this->progress->measure($budgets, $context, $request->user());
+        $measures = array_values(array_unique(array_column(array_column($answer['groups'], 'subject'), 'measure')));
 
         $export = $runner->runView(
             $request->user(),
@@ -362,10 +363,9 @@ final class BudgetController extends Controller
                 'view' => 'budget_variance',
                 'companies' => $context->companyIds,
                 'period' => $context->range->start->toDateString().'..'.$context->range->end->toDateString(),
-                'measures' => array_values(array_unique(array_column(
-                    array_column($answer['groups'], 'subject'),
-                    'measure',
-                ))),
+                'measures' => $measures,
+                // Asked again when the file is downloaded.
+                'relies_on' => array_values(array_unique(array_map(BudgetMeasure::permission(...), $measures))),
             ],
             [
                 'locale' => app()->getLocale(),

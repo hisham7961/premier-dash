@@ -42,6 +42,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { isolateFigures } from '../components/figureText.js';
+import { inLocale } from '../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { refusalsOf } from '../lib/refusals.js';
 
@@ -91,7 +92,7 @@ const scenarios = computed(() => (meta.value?.scenarios ?? []).map((key) => ({
 })));
 
 /** What the server says of a scenario, of the taxes or of legal costs stands beside them; the rest is about the balance. */
-const ABOUT = { scenario: /^a_scenario_/, taxes: /^tax_/, legal: /^legal_costs_/ };
+const ABOUT = { scenario: /^a_scenario_/, taxes: /^(tax|recorded_tax)_/, legal: /^legal_costs_/ };
 const isAbout = (code, subject) => ABOUT[subject].test(code ?? '');
 const sentences = (subject) => (plan.value?.warnings ?? [])
     .filter(({ code }) => (subject === null ? !Object.keys(ABOUT).some((one) => isAbout(code, one)) : isAbout(code, subject)))
@@ -165,6 +166,11 @@ const bucketColumns = computed(() => [
 ]);
 
 const assumptionRows = computed(() => assumptions.data.value?.data ?? []);
+
+/** A plan that says which tax it pays is left out where the statement counts that tax, and says so. */
+const leftOut = computed(() => new Map((plan.value?.inputs?.planning_assumptions?.approved ?? [])
+    .filter(({ placement }) => placement === 'counted_as_a_tax')
+    .map((row) => [row.id, inLocale(row, 'why', locale.value)])));
 
 const assumptionColumns = computed(() => [
     { key: 'label', label: t('cashFlow.column.assumption') },
@@ -347,6 +353,10 @@ watch(() => filters.currency, reload);
                         row-key="id"
                         :empty-text="t('cashFlow.noAssumptions')"
                     >
+                        <template #cell-label="{ row }">
+                            <bdi>{{ row.label }}</bdi>
+                            <span v-if="leftOut.get(row.id)" class="left-out">{{ isolateFigures(leftOut.get(row.id)) }}</span>
+                        </template>
                         <template #cell-amount="{ row }">
                             <MoneyText :value="row.amount" :currency="row.currency" />
                         </template>
@@ -387,6 +397,8 @@ watch(() => filters.currency, reload);
     flex-wrap: wrap;
     gap: 0.75rem;
 }
+
+.left-out { display: block; font-size: 0.8125rem; line-height: 1.6; color: var(--text-muted); }
 
 .definition {
     margin: 0.625rem 0 0;

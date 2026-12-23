@@ -55,10 +55,22 @@ final class Engagement
             Permissions::FINANCE_VIEW_PAYABLES,
             Permissions::FINANCE_VIEW_BANK_BALANCES,
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE,
         ]],
         self::PAYROLL => ['column' => 'opens_payroll', 'keys' => [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES]],
         self::OWNERS => ['column' => 'opens_owners', 'keys' => [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]],
         self::PRIVILEGED => ['column' => 'opens_privileged', 'keys' => [Permissions::LEGAL_VIEW_PRIVILEGED]],
+    ];
+
+    /**
+     * What an area opens beside its pages: where a company is registered for tax stands on the tax
+     * pages and in the corporate file, and whoever is let into either is let in to read it.
+     *
+     * @var array<string, list<string>>
+     */
+    private const AREA_KEYS = [
+        'tax' => [Permissions::TAX_VIEW_REGISTRATIONS],
+        'corporate' => [Permissions::TAX_VIEW_REGISTRATIONS],
     ];
 
     /** The state of an engagement as the person engaged is told it. */
@@ -77,15 +89,38 @@ final class Engagement
      */
     public static function keysOf(UserLegalEntityAccess $engagement): array
     {
+        return self::keysFor($engagement->areas ?? [], self::opened($engagement), (bool) $engagement->may_take_copies);
+    }
+
+    /**
+     * The same for terms nobody has agreed yet, so that whoever offers them can be held to them.
+     *
+     * @param  array<array-key, mixed>  $areas
+     * @param  list<string>  $categories
+     * @return list<string>
+     */
+    public static function keysFor(array $areas, array $categories, bool $copies): array
+    {
         $keys = [Permissions::LEGAL_VIEW];
 
-        foreach (self::CATEGORIES as $category) {
-            if ($engagement->{$category['column']}) {
-                $keys = [...$keys, ...$category['keys']];
+        foreach ($categories as $category) {
+            $keys = [...$keys, ...(self::CATEGORIES[$category]['keys'] ?? [])];
+        }
+
+        foreach (self::AREA_KEYS as $area => $opens) {
+            $keys = in_array($area, $areas, true) ? [...$keys, ...$opens] : $keys;
+        }
+
+        if ($copies) {
+            $keys[] = Permissions::REPORTS_EXPORT;
+
+            // A copy of what they were let in to read may have tax in it. Nobody else needs this one.
+            if (array_intersect([Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_VIEW_EXPOSURE], $keys) !== []) {
+                $keys[] = Permissions::TAX_EXPORT;
             }
         }
 
-        return $engagement->may_take_copies ? [...$keys, Permissions::REPORTS_EXPORT] : $keys;
+        return array_values(array_unique($keys));
     }
 
     /** @return list<string> the categories this engagement opens */

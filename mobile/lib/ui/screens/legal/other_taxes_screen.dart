@@ -61,7 +61,7 @@ class OtherTaxesScreen extends StatelessWidget {
           data: mapOf(payload['data']),
           meta: mapOf(payload['meta']),
           // What a sale is called abroad is where the answer to an unclassified service is kept.
-          classify: () => SupplyKindsScreen(auth: auth, filters: filters),
+          classify: auth.fromOutside ? null : () => SupplyKindsScreen(auth: auth, filters: filters),
         ),
       ),
       WaysOn([
@@ -94,8 +94,9 @@ class _Taxes extends StatelessWidget {
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
-  /// Where somebody says what a service is, which some of these taxes wait for.
-  final Widget Function() classify;
+  /// Where somebody says what a service is, which some of these taxes wait for. Null for an adviser
+  /// from outside, who reads that it waits.
+  final Widget Function()? classify;
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +218,7 @@ class _WorkedOut extends StatelessWidget {
   const _WorkedOut(this.row, {required this.classify});
 
   final OtherTax row;
-  final Widget Function() classify;
+  final Widget Function()? classify;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +264,7 @@ class _WorkedOut extends StatelessWidget {
                 inLanguage(strings, one['text'], one['text_ar']) ?? '',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              _Classify(classify),
+              if (classify case final page?) _Classify(page),
             ],
           ),
       ],
@@ -288,7 +289,7 @@ class _OtherTax extends StatelessWidget {
   const _OtherTax(this.row, {required this.classify});
 
   final OtherTax row;
-  final Widget Function() classify;
+  final Widget Function()? classify;
 
   /// In one sentence about this tax.
   String? _whyNone(Strings strings) {
@@ -323,7 +324,7 @@ class _OtherTax extends StatelessWidget {
             ),
           ),
           if (why != null) ProseText(why, style: theme.textTheme.bodySmall),
-          if (row.waiting.isNotEmpty) _Classify(classify),
+          if (classify case final page? when row.waiting.isNotEmpty) _Classify(page),
           if (row.contested.isNotEmpty) ContestedRules(row.contested),
           if (row.rules.isNotEmpty) RatesInForce(row.rules),
         ],

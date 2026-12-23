@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tower;
 
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -115,6 +116,16 @@ final class TowerScope
     public function may(string $permission): bool
     {
         return $this->reader?->hasPermission($permission) === true;
+    }
+
+    /** Which halves of a tax may be shown. Where nobody in particular asks, only what whoever calls let through. */
+    public function tax(): TaxDisclosure
+    {
+        $may = $this->reader === null
+            ? new TaxDisclosure(recorded: false, modelled: true)
+            : TaxDisclosure::visibleTo($this->reader);
+
+        return $this->seesExposure ? $may : $may->withoutTheEstimate();
     }
 
     /** The day it is where this company is. */

@@ -39,6 +39,10 @@ final class CapabilityRegister
 
     public const RISKS = 'risks';
 
+    public const TAX_LEDGER = 'taxLedger';
+
+    public const TAX_REGISTRATIONS = 'taxRegistrations';
+
     public const TECHNOLOGY = 'technology';
 
     public const WORKSPACE = 'workspace';
@@ -50,6 +54,19 @@ final class CapabilityRegister
         'compliance-due-items', 'compliance-modules', 'compliance-notices', 'compliance-records', 'compliance-reports',
         'compliance-requirements', 'compliance-workflows', 'internal-controls', 'invoice-readiness', 'legal-knowledge',
         'sanctions-matches', 'sanctions-runs', 'sanctions-screening',
+    ];
+
+    /** What can be written on a tax register that is off: what was paid, given back, assessed or ended, and which entry of the books it is. */
+    private const ENDS_A_LIABILITY = [
+        'POST entities/{entity}/tax-payments', 'DELETE tax-payments/{payment}', 'POST tax-payments/{payment}/document',
+        'POST entities/{entity}/tax-book-entries', 'DELETE tax-book-entries/{entry}',
+        'POST entities/{entity}/tax-refund-claims', 'POST tax-refund-claims/{claim}/steps',
+        'POST entities/{entity}/tax-liability-events', 'DELETE tax-liability-events/{event}',
+    ];
+
+    /** And about a return that was approved before: that it was handed in, and what the authority said. */
+    private const ENDS_A_RETURN = [
+        'POST filings/{filing}/submissions', 'PUT filings/submissions/{submission}/receipt', 'PUT filings/submissions/{submission}/outcome',
     ];
 
     /** @var array<string, Capability>|null */
@@ -185,15 +202,25 @@ final class CapabilityRegister
                 waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
                 betterWith: [Prerequisite::QUALIFIED_REVIEW],
             ),
-            new Capability('taxLedger', true,
-                addresses: ['tax-book-entries', 'tax-credits', 'tax-payments', 'tax-period-results', 'tax-provisions', 'tax-refund-claims'],
+            // Turned off, it takes on nothing new. What is owed is owed all the same, so the register can be
+            // read and what ends a liability can still be written down.
+            new Capability(self::TAX_LEDGER, true,
+                addresses: [
+                    'tax-book-entries', 'tax-credits', 'tax-liability-events', 'tax-payments', 'tax-period-results', 'tax-provisions', 'tax-refund-claims',
+                ],
                 ofAnEntity: [
-                    'tax-book-entries', 'tax-credits', 'tax-lateness', 'tax-loss-schedule', 'tax-payments', 'tax-period-results',
-                    'tax-provisions', 'tax-refund-claims', 'tax-settlements',
+                    'tax-book-entries', 'tax-credits', 'tax-lateness', 'tax-liability-events', 'tax-loss-schedule', 'tax-payments', 'tax-period-results',
+                    'tax-provisions', 'tax-refund-claims', 'tax-registers', 'tax-settlements',
                 ],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::AUTHORITY_PAPERS],
+                keepsRecords: true,
+                whileOff: self::ENDS_A_LIABILITY,
             ),
-            new Capability('taxRegistrations', true, ofAnEntity: ['tax-registrations', 'tax-standing'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability(self::TAX_REGISTRATIONS, true, ofAnEntity: ['tax-registrations', 'tax-standing'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+                keepsRecords: true,
+            ),
             new Capability('thresholds', true, ofAnEntity: ['thresholds'], waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES]),
             new Capability(self::FILINGS, true,
                 addresses: ['custom-reports', 'filing-connections', 'filing-forms', 'filings', 'tax-adjustments', 'taxonomies'],
@@ -201,6 +228,8 @@ final class CapabilityRegister
                 work: ['legal-filing-recheck'],
                 waitsFor: [Prerequisite::OFFICIAL_FORMS, Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::AUTHORITY_CONNECTION, Prerequisite::TAXONOMY_VALIDATOR],
+                keepsRecords: true,
+                whileOff: self::ENDS_A_RETURN,
             ),
             new Capability('tax', false, waitsFor: [Prerequisite::ODOO_ACCOUNT]),
 
@@ -309,6 +338,7 @@ final class CapabilityRegister
             new Capability(self::ADVISORS, true,
                 addresses: ['advisors', 'portal'],
                 ofAnEntity: ['engagements'],
+                notices: ['legal_adviser_request'],
                 waitsFor: [Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],
             ),

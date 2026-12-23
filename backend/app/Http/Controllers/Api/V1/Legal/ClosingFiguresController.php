@@ -74,13 +74,16 @@ class ClosingFiguresController extends Controller
     public function taxWorkingPaper(Request $request, ClosingPeriod $period, TaxWorkingPaper $papers): JsonResponse
     {
         [$company, $from, $to] = $this->bookOf($period);
+        $may = TaxDisclosure::visibleTo($this->user($request));
 
-        if (! $this->user($request)->hasPermission(Permissions::FINANCE_VIEW_TAX)) {
+        if (! $may->recorded) {
+            $withheld = $may->withheldFromTheRecord();
+
             return response()->json(['data' => [
                 'state' => 'unavailable',
-                'reason_code' => Unavailable::NOT_PERMITTED,
-                'reason' => 'The tax working paper is shown to people who may see tax.',
-                'reason_ar' => 'تظهر ورقة العمل الضريبية لمن يملك صلاحية عرض الضريبة.',
+                'reason_code' => $withheld->reason,
+                'reason' => $withheld->detail,
+                'reason_ar' => $withheld->detailAr,
                 'currency' => null,
                 'lines' => [],
                 'totals' => null,

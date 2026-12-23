@@ -35,7 +35,8 @@ use Illuminate\Validation\ValidationException;
  * ## Two grants, two halves, and a reader holding one gets the other named
  *
  * `legal.view` reaches the route. The recorded figures cost `finance.view_tax` and the modelled
- * ones `legal.view_financial_exposure`; {@see TaxDisclosure} says why each. A reader holding
+ * ones `legal.view_financial_exposure`, and either costs `tax.view_exposure` besides;
+ * {@see TaxDisclosure} says why each. A reader holding
  * neither is refused outright rather than served a body of refusals, because a position where
  * every figure is withheld answers no question the reader asked.
  *
@@ -56,14 +57,7 @@ class LegalTaxPositionController extends Controller
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
     {
-        $disclosure = TaxDisclosure::visibleTo($request->user());
-
-        if (! $disclosure->allowsAnything()) {
-            return response()->json([
-                'message' => __('legal.tax_position_needs_a_figure_permission'),
-            ], 403);
-        }
-
+        $disclosure = TaxDisclosure::demandedOf($request->user());
         $period = $this->period($request);
 
         $position = $this->position->for($entity, $period['from'], $period['to'], $disclosure);

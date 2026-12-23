@@ -304,14 +304,17 @@ class _Needs extends StatelessWidget {
                 inLanguage(strings, close['status_label'], close['status_label_ar']) ?? '',
                 style: theme.textTheme.bodyMedium,
               ),
-              onTap: () async {
-                final record = RecordPage.of(context);
-                await openPage<void>(
-                  context,
-                  ClosingPeriodScreen(desk: desk, id: idOf(close['id'])),
-                );
-                if (record.mounted) await record.again();
-              },
+              // The closing of a month is no part of an engagement.
+              onTap: desk.fromOutside
+                  ? null
+                  : () async {
+                      final record = RecordPage.of(context);
+                      await openPage<void>(
+                        context,
+                        ClosingPeriodScreen(desk: desk, id: idOf(close['id'])),
+                      );
+                      if (record.mounted) await record.again();
+                    },
             ),
       ],
     );
@@ -505,7 +508,7 @@ class _Documents extends StatelessWidget {
             ProseText(said('withheld'), style: Theme.of(context).textTheme.bodySmall)
           else if (document['download_url'] == null)
             ProseText(said('gone'), style: Theme.of(context).textTheme.bodySmall)
-          else
+          else if (acts.desk.mayTakeCopies)
             ActRow([
               RecordAct(
                 said('download'),

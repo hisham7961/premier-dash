@@ -159,13 +159,13 @@ Schedule::command('premier:escalate-guardrail-holds')
 
 // Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
 // at an hour each entity chose, on its own clock, so what a run left is told here too.
-Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer')
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer --type=legal_adviser_request')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
     ->withoutOverlapping(30)
     ->onOneServer()
-    ->description('Tell whoever can decide that a decision or a piece of work is waiting for them');
+    ->description('Tell whoever can decide or answer that a decision, a piece of work or an adviser is waiting for them');
 
 // Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
 // written when everything has been answered.
@@ -221,6 +221,16 @@ Schedule::command('premier:deliver-scheduled-reports')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Produce the reports people have scheduled, once each per slot');
+
+// While a recovery is open nobody can sign in to the account, so one nobody finished is ended soon
+// after its time.
+Schedule::command('premier:expire-account-recoveries')
+    ->everyFiveMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('expire-account-recoveries')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('End the account recoveries nobody finished in time');
 
 // Often, because an entry removed before it is sealed leaves nothing but a number nobody used.
 Schedule::command('premier:seal-audit-trail')

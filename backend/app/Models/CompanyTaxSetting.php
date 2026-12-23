@@ -17,11 +17,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * What it does decide, and the docblock that used to be here is why this is spelled out: the
  * registration and its dates and number, which `TaxConsistency` checks against Odoo's fiscal
  * positions; `reports_visible`, which withdraws the Reports Centre's tax section when every
- * company in scope has it off (`App\Domain\Tax\TaxReportVisibility`); and
+ * company in scope has it off and none of them has tax on record
+ * (`App\Domain\Tax\TaxReportVisibility`); and
  * `enabled_categories`, which narrows the return lines a tax may be assigned
  * (`App\Domain\Tax\EnabledTaxCategories`). That is the whole list. This class used to claim
  * "it decides presentation and which reports are offered" while six of its seven editable
  * fields were read by nothing at all.
+ *
+ * What a row said before it was changed is kept by the database: {@see CompanyTaxSettingVersion}.
  *
  * `presentation`, `prices_include_tax`, `show_tax_columns` and `reporting_currency` are
  * **retained data, not settings**. The owner decided on 2026-12-19 to take those four controls

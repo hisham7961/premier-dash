@@ -1,0 +1,200 @@
+<script setup>
+/*
+ * One adviser: whether they have opened their account, what they are or were engaged for, and the
+ * licences somebody here was shown. No professional register is connected, so a licence is what we
+ * were shown and never more than that.
+ */
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import AlertBanner from '../../components/AlertBanner.vue';
+import DataTable from '../../components/DataTable.vue';
+import FactList from '../../components/legal/FactList.vue';
+import LegalDialog from '../../components/legal/LegalDialog.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import LinkOnce from '../../components/legal/LinkOnce.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
+import PageSection from '../../components/PageSection.vue';
+import RecordState from '../../components/legal/RecordState.vue';
+import RefusalNote from '../../components/legal/RefusalNote.vue';
+import RowList from '../../components/legal/RowList.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import UiButton from '../../components/UiButton.vue';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { ENGAGEMENT_TONES, LICENCE_TONES } from '../../lib/advice.js';
+import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { isolateFigures } from '../../components/figureText.js';
+import { legalAdvisers as api } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
+import { useChoices } from '../../composables/useChoices.js';
+import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
+import { useDialog } from '../../composables/useDialog.js';
+import { useI18n } from '../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const router = useRouter();
+const offered = useChoices();
+
+const id = useRecordId('advisor');
+const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
+const adviser = computed(() => record.data.value?.data ?? null);
+const meta = computed(() => record.data.value?.meta ?? null);
+const name = (row) => inLocale(row, 'name', locale.value);
+const day = (value) => formatDate(value, locale.value);
+const when = (value) => formatDateTime(value, locale.value);
+
+/* ── The invitation ────────────────────────────────────────────────────────────────────── */
+
+const invitation = computed(() => adviser.value.invitation);
+const isWaited = computed(() => invitation.value !== null && invitation.value.state !== 'accepted');
+const link = ref(null);
+const act = useAct();
+
+async function again() {
+    if (!await act.run(async () => { link.value = await api.inviteAgain(id.value); })) return;
+    record.load();
+}
+
+const dialog = useDialog(() => record.load());
+const takeBack = () => ({
+    title: t('legal.adviser.invite.takeBack'),
+    body: t('legal.adviser.invite.takeBackBody', { name: asWritten(adviser.value.name) }),
+    action: t('legal.adviser.invite.takeBack'),
+    danger: true,
+    size: 'sm',
+    said: t('legal.adviser.invite.takenBack'),
+    send: () => api.withdrawInvitation(id.value),
+});
+
+const facts = computed(() => [
+    { key: 'signs', label: t('legal.adviser.signsInAs'), value: adviser.value.signs_in_as },
+    { key: 'role', label: t('legal.adviser.role'), value: name(adviser.value.role) },
+    { key: 'account', label: t('legal.adviser.account'), value: adviser.value.active ? t('legal.adviser.inUse') : t('legal.adviser.blocked'), sentence: true },
+    { key: 'invited', label: t('legal.adviser.invitedBy'), value: invitation.value && t('legal.adviser.byOn', { who: asWritten(invitation.value.invited_by), at: when(invitation.value.invited_at) }), sentence: true },
+    { key: 'accepted', label: t('legal.adviser.openedOn'), value: invitation.value?.accepted_at && when(invitation.value.accepted_at) },
+]);
+
+/* ── What they are engaged for ─────────────────────────────────────────────────────────── */
+
+const columns = computed(() => [
+    { key: 'entity', label: t('legal.adviser.entity'), primary: true, prose: true },
+    { key: 'purpose', label: t('legal.adviser.engage.purpose'), prose: true },
+    { key: 'days', label: t('legal.adviser.daysOf'), nowrap: true },
+    { key: 'state', label: t('legal.adviser.standing') },
+]);
+const open = (one) => ({ name: 'legal.engagement', params: { entity: one.entity.id, engagement: one.id } });
+const engage = () => router.push({ name: 'legal.engagements', query: { adviser: id.value } });
+
+/* ── What we were shown ────────────────────────────────────────────────────────────────── */
+
+const licences = computed(() => adviser.value.standings.map((one) => ({
+    key: one.id,
+    of: one,
+    name: inLocale(one, 'body', locale.value),
+    about: [
+        formatList([name(one.discipline_label), t('legal.adviser.licence.number', { number: asWritten(one.number) }), name(one.place)].filter(Boolean), locale.value),
+        one.valid_until ? formatDateRange(one.valid_from, one.valid_until, locale.value) : t('legal.adviser.licence.noEnd', { date: day(one.valid_from) }),
+        t('legal.adviser.licence.shown', { who: asWritten(one.attested_by), date: day(one.attested_at), what: asWritten(one.attested_on) }),
+        one.withdrawn_because && t('legal.adviser.licence.offBecause', { why: asWritten(one.withdrawn_because) }),
+    ],
+    state: name(one.state_label),
+    tone: LICENCE_TONES[one.state],
+})));
+
+const recordLicence = async () => ({
+    title: t('legal.adviser.licence.record'),
+    body: inLocale(meta.value.standing_note, 'text', locale.value),
+    action: t('legal.adviser.licence.save'),
+    fields: [
+        { key: 'discipline', type: 'choice', label: t('legal.adviser.engage.field'), options: meta.value.choices.disciplines.map((row) => ({ value: row.key, label: name(row) })), required: true },
+        await offered.place({ label: t('legal.adviser.licence.place'), required: true }),
+        { key: 'body', type: 'both', label: t('legal.adviser.licence.body'), required: true },
+        { key: 'number', type: 'text', label: t('legal.adviser.licence.numberLabel'), required: true },
+        { key: 'valid_from', type: 'date', label: t('legal.adviser.licence.from'), required: true },
+        { key: 'valid_until', type: 'date', label: t('legal.adviser.licence.until'), hint: t('legal.adviser.licence.untilHint') },
+        { key: 'attested_on', type: 'text', label: t('legal.adviser.licence.what'), hint: t('legal.adviser.licence.whatHint'), required: true, wide: true },
+    ],
+    send: (body) => api.recordStanding(id.value, body),
+});
+
+const takeOff = (one) => ({
+    title: t('legal.adviser.licence.takeOff'),
+    body: t('legal.adviser.licence.takeOffBody', { body: asWritten(inLocale(one, 'body', locale.value)) }),
+    action: t('legal.adviser.licence.takeOff'),
+    danger: true,
+    fields: [{ key: 'reason', type: 'long', label: t('legal.adviser.why'), required: true }],
+    send: (body) => api.withdrawStanding(id.value, one.id, body),
+});
+
+const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'text', locale.value) : null));
+</script>
+
+<template>
+  <LegalPage :title="adviser?.name ?? t('legal.adviser.title')" :subtitle="adviser?.role ? name(adviser.role) : null">
+    <template v-if="adviser?.active" #actions>
+      <UiButton variant="primary" @click="engage">{{ t('legal.adviser.engage.title') }}</UiButton>
+    </template>
+
+    <RecordState :resource="record" :title="t('legal.adviser.notFound')" :body="t('legal.adviser.notFoundBody')">
+      <AlertBanner v-if="isWaited" tone="info" icon="i" :title="name(invitation.state_label)" :body="isolateFigures(t(`legal.adviser.invite.${invitation.state}`, { at: when(invitation.expires_at) }))">
+        <template #actions>
+          <UiButton size="sm" variant="secondary" :loading="act.busy.value" @click="again">{{ t('legal.adviser.invite.again') }}</UiButton>
+          <UiButton v-if="invitation.state === 'open'" size="sm" variant="ghost" @click="dialog.ask(takeBack)">{{ t('legal.adviser.invite.takeBack') }}</UiButton>
+        </template>
+      </AlertBanner>
+      <RefusalNote :reasons="act.refusals.value" />
+
+      <div class="columns">
+        <div class="column">
+          <PageSection :title="t('legal.adviser.tabs.engagements')" :framed="adviser.engagements.length > 0">
+            <NothingYet v-if="adviser.engagements.length === 0" :text="t('legal.adviser.neverEngaged')" />
+            <DataTable v-else :columns="columns" :rows="adviser.engagements" :row-to="open">
+              <template #cell-entity="{ row }">
+                <router-link :to="open(row)" class="name" @click.stop><bdi>{{ name(row.entity) }}</bdi></router-link>
+                <span class="under">{{ name(row.discipline_label) }}</span>
+              </template>
+              <template #cell-purpose="{ row }"><bdi>{{ row.purpose }}</bdi></template>
+              <template #cell-days="{ row }"><span class="figures">{{ isolateFigures(formatDateRange(row.from, row.until, locale)) }}</span></template>
+              <template #cell-state="{ row }"><StatusChip :tone="ENGAGEMENT_TONES[row.state]" :label="name(row.state_label)" /></template>
+            </DataTable>
+          </PageSection>
+
+          <PageSection :title="t('legal.adviser.licence.title')" :subtitle="inLocale(meta.standing_note, 'text', locale)">
+            <template #actions>
+              <UiButton size="sm" variant="secondary" :loading="dialog.opening.value === 'licence'" @click="dialog.ask(recordLicence, 'licence')">{{ t('legal.adviser.licence.record') }}</UiButton>
+            </template>
+            <NothingYet v-if="licences.length === 0" :text="t('legal.adviser.licence.none')" />
+            <RowList v-else :rows="licences">
+              <template #acts="{ row }">
+                <UiButton v-if="row.of.state !== 'withdrawn'" size="sm" variant="ghost" @click="dialog.ask(() => takeOff(row.of))">{{ t('legal.adviser.licence.takeOff') }}</UiButton>
+              </template>
+            </RowList>
+          </PageSection>
+        </div>
+
+        <PageSection :title="t('legal.adviser.account')" class="column">
+          <FactList :facts="facts" />
+        </PageSection>
+      </div>
+    </RecordState>
+
+    <LegalDialog :dialog="dialog" />
+    <LinkOnce
+      :link="link?.data.link ?? null"
+      :title="t('legal.adviser.invite.link', { name: asWritten(link?.data.name) })"
+      :body="link ? t('legal.adviser.invite.linkBody', { at: when(link.data.invitation?.expires_at) }) : null"
+      :note="renewed"
+      @close="link = null"
+    />
+  </LegalPage>
+</template>
+
+<style scoped>
+.columns { display: grid; gap: 28px; }
+.column { display: grid; align-content: start; gap: 28px; min-width: 0; }
+.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+@media (min-width: 1100px) {
+    .columns { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px; }
+}
+</style>

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
-use App\Domain\Legal\Derived\DerivedFigure;
-use App\Domain\Legal\Derived\OwnershipFigure;
+use App\Domain\Legal\Derived\FigureName;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\CodedValue;
@@ -264,11 +263,10 @@ final class SuppositionName
             return [$known['en'], $known['ar']];
         }
 
-        $key = (string) ($spec['derived_key'] ?? '');
-        $figure = DerivedFigure::catalogue()[$key] ?? OwnershipFigure::catalogue()[$key] ?? null;
+        $figure = FigureName::read($spec);
 
         if ($figure !== null) {
-            return [$figure['label'], $figure['label_ar']];
+            return [$figure['en'], $figure['ar']];
         }
 
         // The rule's own name for it. Not translated, because a translation this platform made up

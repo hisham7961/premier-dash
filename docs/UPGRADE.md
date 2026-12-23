@@ -135,7 +135,8 @@ then the old containers may already have been replaced. That is why section 2 ru
 ## 5. What is left for a person
 
 - **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
-  given theirs under Administration.
+  given theirs under Administration. Tax has permissions of its own from this release on, and those are
+  the one exception: whoever worked on tax before is given what opens the same, as the table below says.
 - **Companies.** `php artisan premier:bring-in-companies` says which legal record it would make for each
   company already here, and `--write` makes them. Each link waits for somebody to confirm it.
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
@@ -147,6 +148,45 @@ then the old containers may already have been replaced. That is why section 2 ru
   everything goes on as before and the two checks say that they were not made. With it they answer once a
   night's full reading has gone by.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
+
+### Who may do what with tax
+
+Tax was behind permissions that also open other things. It now has ten of its own, in a group called
+Tax under Administration, and each can be given for every company or for named companies only. The
+migration `2027_03_12_091000` gives them to whoever could already do the same, on the role where the
+role had it and on the person where the person differs from the role.
+
+| Whoever held | Is given |
+|---|---|
+| `finance.view_tax`, with `finance.view` | `tax.view_registrations`, `tax.view_exposure` |
+| `legal.view_financial_exposure`, with `legal.view` | `tax.view_registrations`, `tax.view_exposure` |
+| `legal.manage_obligations` | `tax.view_registrations`, `tax.prepare_calculations`, `tax.prepare_returns` |
+| `legal.approve_actions` | `tax.view_registrations`, `tax.review_calculations`, `tax.approve_returns` |
+| `legal.manage_entities` | `tax.view_registrations`, `tax.manage_registrations` |
+| `admin.manage_settings`, and could open the tax page | `tax.manage_settings`, `tax.manage_registrations` |
+| `reports.export`, and could read amounts of tax | `tax.export` |
+| `legal.view` and none of these | nothing |
+
+- **To read tax the old permission is still needed beside the new one.** `finance.view_tax` opens the tax
+  pages of finance and `legal.view_financial_exposure` what is estimated, as before. An amount of tax
+  needs `tax.view_exposure` besides, and a registration or a setting needs `tax.view_registrations`. To act on tax
+  only the new one is asked for, so `legal.manage_obligations` and `legal.approve_actions` no longer do it.
+- **Whoever opens the legal centre and has nothing to do with tax loses one page.** Where each company is
+  registered was open to everybody with `legal.view`. Give `tax.view_registrations` to those who
+  should go on seeing it.
+- **Two people, always.** Whoever prepared a calculation or a return does not review or approve it, the
+  owner included. A business of one person can prepare both and approve neither until somebody else is
+  given `tax.review_calculations` or `tax.approve_returns`.
+- **Changes that wait.** A registration, its number and dates, how a tax is worked out, and whether a
+  company's tax register is on or off are changed by asking. Somebody else approves the change and only then
+  does it count. That takes `tax.approve_settings`, which nobody is given: until the owner gives it, only the
+  owner can approve, and a change the owner asks for waits for somebody else to hold it.
+- **One thing is wider than before.** A registration can be written in the tax settings and in the company's
+  own file, and one permission now covers both. Whoever could change it in one of them can ask for a
+  change in the other. Neither counts until it is approved.
+- **Advisers from outside** keep what their engagement opens. An engagement that names the tax pages or the
+  corporate file opens registrations, one that opens the accounts opens amounts of tax, and one that allows
+  copies allows files with tax in them where either of the two is open.
 
 ## 6. Going back
 
@@ -183,7 +223,8 @@ Taking one of these back does nothing, or not everything it did. None of them st
 
 | Migration | What stays | What then |
 |---|---|---|
-| `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, and `2026_12_18_040000` before them | The permissions they added | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
+| `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, `2027_03_12_091000`, and `2026_12_18_040000` before them | The permissions they added, and those the last one gave | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
+| `2027_03_12_090000` | Nothing: what was given to somebody for named companies only is deleted | Give it again after coming forward. The audit trail says who was given what |
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |

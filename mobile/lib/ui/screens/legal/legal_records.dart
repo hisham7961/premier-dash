@@ -8,6 +8,7 @@ import '../../../data/tax_repository.dart' show TaxRegister;
 import '../../../l10n/strings.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import 'adviser_screen.dart';
 import 'agreement_screen.dart';
 import 'approvals_screen.dart';
 import 'audit_comparison_screen.dart';
@@ -21,9 +22,12 @@ import 'company_pieces.dart';
 import 'compliance_links.dart';
 import 'crossing_screen.dart';
 import 'custom_report_screen.dart';
+import 'data_room_screen.dart';
+import 'data_rooms_screen.dart';
 import 'decision_screen.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
+import 'engagement_screen.dart';
 import 'entity_access_screen.dart';
 import 'expansion_study_screen.dart';
 import 'filing_screen.dart';
@@ -65,6 +69,7 @@ import 'what_applies_screen.dart';
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
 final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
+final _engagement = RegExp(r'^/legal/advisors/(\d+)/engagements/(\d+)$');
 
 /// A page of the tax centre behind one of its leading pages. Null where this reader may not see
 /// figures worked out from rules and the page holds nothing else.
@@ -111,6 +116,10 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   if (only(const ['severity', 'likelihood', 'determination']) case final part
       when part.isNotEmpty && address.path == LegalModule.risks.address) {
     return RisksScreen(auth: auth, filters: filters, only: part);
+  }
+
+  if (asked('document') case final paper? when address.path == LegalModule.dataRoom.address) {
+    return DataRoomsScreen(auth: auth, filters: filters, document: paper);
   }
 
   if (address.path == '${LegalModule.discovery.address}/duties') {
@@ -166,6 +175,18 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       int.parse(whose),
       LegalModule.entities,
       (row) => CompanyLifeScreen(desk: company(row)),
+    );
+  }
+
+  // Two numbers: whose engagement it is, and which.
+  if (_engagement.firstMatch(address.path) case final match?) {
+    return inItsRow(
+      int.parse(match[1]!),
+      LegalModule.advisors,
+      (row) => EngagementScreen(
+        desk: Desk(auth: auth, filters: filters, entity: row),
+        id: int.parse(match[2]!),
+      ),
     );
   }
 
@@ -240,6 +261,11 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/correspondence' => inTheName(
       LegalModule.correspondence,
       (desk) => LetterScreen(desk: desk, id: id),
+    ),
+    '/legal/advisors' => AdviserScreen(auth: auth, filters: filters, id: id),
+    '/legal/data-room' => inTheName(
+      LegalModule.dataRoom,
+      (desk) => DataRoomScreen(desk: desk, id: id),
     ),
     '/legal/expansion' => ExpansionStudyScreen(auth: auth, filters: filters, id: id),
     '/legal/simulator' => ScenarioScreen(auth: auth, filters: filters, id: id),

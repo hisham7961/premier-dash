@@ -47,7 +47,7 @@ final class Filings implements OfficerStep
 
     public function permissions(): array
     {
-        return [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];
+        return [Permissions::LEGAL_VIEW, Permissions::TAX_PREPARE_RETURNS];
     }
 
     public function take(OfficerTurn $turn): void

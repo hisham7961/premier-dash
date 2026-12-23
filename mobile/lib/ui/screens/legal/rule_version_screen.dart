@@ -90,11 +90,11 @@ class _Rule {
         ],
         scope: [
           ProseText(versionLine(strings, version), style: _text.bodySmall),
-          LinkLine(
-            isolated(titleIn(strings, pack) ?? ''),
-            () =>
-                openSubject(context, desk, pack['id'], version: mapOf(sheet['pack_version'])['id']),
-          ),
+          if (intoSubject(context, desk, pack['id'], version: mapOf(sheet['pack_version'])['id'])
+              case final open?)
+            LinkLine(isolated(titleIn(strings, pack) ?? ''), open)
+          else
+            ProseText(isolated(titleIn(strings, pack) ?? ''), style: _text.bodySmall),
           LinkLine(
             isolated(nameOf(strings, place) ?? ''),
             () => openPlace(context, desk, place['id']),
@@ -128,7 +128,8 @@ class _Rule {
         rows: [if (cases.isEmpty) NothingYet(_w('noCases')), for (final one in cases) CaseRow(one)],
       ),
       if (mapOrNull(sheet['changes']) case final changes?) _against(changes),
-      _Try(desk: desk, sheet: sheet),
+      // Trying it out is part of preparing it.
+      if (!desk.fromOutside) _Try(desk: desk, sheet: sheet),
       if (versions.length > 1)
         RowsCard(
           title: strings.plural('legal.law.versionsOf', versions.length),
@@ -163,6 +164,12 @@ class _Rule {
     ],
   );
 
+  /// The words a model said it took the rule from, where they stand in [source].
+  Json? _taken(Json source) => switch (mapOrNull(sheet['stands_on'])) {
+    final stands? when stands['source_version_id'] == source['version_id'] => stands,
+    _ => null,
+  };
+
   Widget _texts() {
     final sources = rowsOf(mapOf(sheet['trust'])['sources']);
     final invented = mapOf(sheet['pack'])['test_only'] == true;
@@ -189,6 +196,10 @@ class _Rule {
                       'date': isolated(formatsOf(context).date(source['last_read_at'] as String?)),
                     }),
               if (source['undecided_change_id'] != null) _w('textChanged'),
+              if (_taken(source) case final taken?) ...[
+                toCompare(strings, taken),
+                strings('legal.drafting.took'),
+              ],
             ],
             onTap: () => openPage<void>(
               context,
@@ -196,6 +207,7 @@ class _Rule {
                   ? SourceScreen(desk: desk, id: idOf(source['id']))
                   : ChangeScreen(desk: desk, id: idOf(source['undecided_change_id'])),
             ),
+            children: [if (_taken(source) case final taken?) QuoteText('${taken['passage']}')],
           ),
       ],
     );

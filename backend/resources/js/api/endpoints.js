@@ -306,6 +306,22 @@ export const dashboards = {
     render: (id, params, signal) => api.get(`/dashboards/${id}/render`, { params, signal }),
 };
 
+/*
+ * Letting a colleague back in who lost their phone and their recovery codes. `open`, `link` and
+ * `approve` take the password and a code for each time, so a page sends them through `useStrongAct()`.
+ */
+export const recoveries = {
+    list: (params, signal) => api.get('/admin/recoveries', { params, signal }),
+    people: (params, signal) => api.get('/admin/recoveries/people', { params, signal }),
+    one: (id, signal) => api.get(`/admin/recoveries/${id}`, { signal }),
+    open: (body) => api.post('/admin/recoveries', body),
+    link: (id) => api.post(`/admin/recoveries/${id}/link`),
+    approve: (id, body) => api.post(`/admin/recoveries/${id}/approval`, body),
+    refuse: (id, body) => api.post(`/admin/recoveries/${id}/refusal`, body),
+    withdraw: (id) => api.post(`/admin/recoveries/${id}/withdrawal`),
+    terms: (body) => api.put('/admin/recoveries/terms', body),
+};
+
 export const admin = {
     users: (params) => api.get('/admin/users', { params }),
     createUser: (payload) => api.post('/admin/users', payload),
@@ -844,6 +860,10 @@ export const crossBorder = {
     askConclusion: (entity, answer, payload) => api.post(under(entity, `presences/answers/${answer}/conclusion-request`), payload),
     conclude: (entity, answer, payload) => api.post(under(entity, `presences/answers/${answer}/conclusion`), payload),
 
+    // Whom it sold to, was paid by and paid, country by country, and the records behind a line of it.
+    dealings: (entity, params, signal) => api.get(under(entity, 'dealings'), { params, signal }),
+    dealingRecords: (entity, params, signal) => api.get(under(entity, 'dealings/records'), { params, signal }),
+
     parties: (entity, params, signal) => api.get(under(entity, 'related-parties'), { params, signal }),
     counterparties: (entity, params, signal) => api.get(under(entity, 'related-parties/counterparties'), { params, signal }),
     transactions: (entity, params, signal) => api.get(under(entity, 'related-parties/transactions'), { params, signal }),
@@ -978,6 +998,79 @@ export const legalOutside = {
     record: (entity, body) => api.post(`/legal/entities/${entity}/outward/outcomes`, body),
 };
 
+const engagementAt = (entity, engagement, rest = '') => `/legal/entities/${entity}/engagements/${engagement}${rest}`;
+
+/** People from outside the business: who they are, what each is engaged for, and what passes between them and it. */
+export const legalAdvisers = {
+    all: (signal) => api.get('/legal/advisors', { signal }),
+    one: (adviser, signal) => api.get(`/legal/advisors/${adviser}`, { signal }),
+    /** Answers with the link they set their password with, and never answers with it again. */
+    invite: (body) => api.post('/legal/advisors', body),
+    inviteAgain: (adviser) => api.post(`/legal/advisors/${adviser}/invitation`, {}),
+    withdrawInvitation: (adviser) => api.post(`/legal/advisors/${adviser}/invitation/withdrawal`, {}),
+    recordStanding: (adviser, body) => api.post(`/legal/advisors/${adviser}/credentials`, body),
+    withdrawStanding: (adviser, standing, body) => api.post(`/legal/advisors/${adviser}/credentials/${standing}/withdrawal`, body),
+
+    engagements: (entity, signal) => api.get(`/legal/entities/${entity}/engagements`, { signal }),
+    engage: (entity, body) => api.post(`/legal/entities/${entity}/engagements`, body),
+    engagement: (entity, engagement, signal) => api.get(engagementAt(entity, engagement), { signal }),
+    end: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/end'), body),
+    activity: (entity, engagement, params, signal) => api.get(engagementAt(entity, engagement, '/activity'), { params, signal }),
+    askable: (entity, engagement, params) => api.get(engagementAt(entity, engagement, '/askable'), { params }),
+    ask: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/reviews'), body),
+    withdrawQuestion: (entity, engagement, review) => api.post(engagementAt(entity, engagement, `/reviews/${review}/withdrawal`), {}),
+    writeNote: (entity, engagement, body) => api.post(engagementAt(entity, engagement, '/notes'), body),
+    answer: (entity, engagement, request, body) => api.post(engagementAt(entity, engagement, `/requests/${request}/answer`), body),
+};
+
+const portalAt = (entity, rest = '') => `/legal/portal/entities/${entity}${rest}`;
+
+/** The pages of somebody from outside, about the one entity they are engaged for. Nobody else is answered here. */
+export const myEngagement = {
+    start: (entity, signal) => api.get(portalAt(entity), { signal }),
+    activity: (entity, params, signal) => api.get(portalAt(entity, '/activity'), { params, signal }),
+    reviews: (entity, signal) => api.get(portalAt(entity, '/reviews'), { signal }),
+    review: (entity, review, signal) => api.get(portalAt(entity, `/reviews/${review}`), { signal }),
+    reviewFile: (entity, review) => api.raw(portalAt(entity, `/reviews/${review}/file`)),
+    /** `how` is `verdict`, or `rule-signature` and `report-approval` where the answer is a signature. */
+    answer: (entity, review, how, body) => api.post(portalAt(entity, `/reviews/${review}/${how}`), body),
+    notes: (entity, signal) => api.get(portalAt(entity, '/notes'), { signal }),
+    writeNote: (entity, body) => api.post(portalAt(entity, '/notes'), body),
+    markNote: (entity, note, privileged) => api.post(portalAt(entity, `/notes/${note}/mark`), { privileged }),
+    requests: (entity, signal) => api.get(portalAt(entity, '/requests'), { signal }),
+    raise: (entity, body) => api.post(portalAt(entity, '/requests'), body),
+    close: (entity, request) => api.post(portalAt(entity, `/requests/${request}/closure`), {}),
+    papers: (entity, signal) => api.get(portalAt(entity, '/documents'), { signal }),
+    bring: (entity, { file, ...said }) => upload(portalAt(entity, '/documents'), { file, ...said }),
+    paperFile: (entity, paper) => api.raw(portalAt(entity, `/documents/${paper}/download`)),
+};
+
+const roomAt = (entity, room, rest = '') => `/legal/entities/${entity}/data-rooms/${room}${rest}`;
+
+/** Rooms of papers for one person outside, who comes in through a link and has no account. */
+export const legalRooms = {
+    all: (entity, params, signal) => api.get(`/legal/entities/${entity}/data-rooms`, { params, signal }),
+    one: (entity, room, signal) => api.get(roomAt(entity, room), { signal }),
+    make: (entity, body) => api.post(`/legal/entities/${entity}/data-rooms`, body),
+    change: (entity, room, body) => api.patch(roomAt(entity, room), body),
+    putIn: (entity, room, body) => api.post(roomAt(entity, room, '/documents'), body),
+    takeOut: (entity, room, paper) => api.post(roomAt(entity, room, `/documents/${paper}/removal`), {}),
+    release: (entity, room, body) => api.post(roomAt(entity, room, '/release'), body),
+    /** Answers with the link, and never answers with it again. */
+    issueLink: (entity, room, body) => api.post(roomAt(entity, room, '/links'), body),
+    takeLinkBack: (entity, room, link) => api.post(roomAt(entity, room, `/links/${link}/revocation`), {}),
+    end: (entity, room, body) => api.post(roomAt(entity, room, '/end'), body),
+    activity: (entity, room, params, signal) => api.get(roomAt(entity, room, '/activity'), { params, signal }),
+    /** Which link a file somebody holds was given out through, by the digest of the file. */
+    proof: (entity, room, sha256) => api.get(roomAt(entity, room, '/proof'), { params: { sha256 } }),
+};
+
+/** A copy of a paper with passages taken out of it: the words to choose from, and making it. */
+export const redaction = {
+    words: (entity, document, signal) => api.get(`/legal/entities/${entity}/documents/${document}/words`, { signal }),
+    make: (entity, document, body) => api.post(`/legal/entities/${entity}/documents/${document}/redacted-copies`, body),
+};
+
 /** How the center is run: which decisions take two people, how often it looks, what it may spend. */
 export const legalSettings = {
     read: (signal) => api.get('/legal/settings', { signal }),
@@ -990,6 +1083,8 @@ export const legalParts = {
     all: (signal) => api.get('/legal/modules', { signal }),
     /** `on` is true, false, or null to take the decision back. For one place or one entity when it is named. */
     decide: (part, body) => api.put(`/legal/modules/${part}`, body),
+    /** What stays owed, filed and registered if a register is turned off: for everybody, one place or one entity. */
+    stays: (part, params, signal) => api.get(`/legal/modules/${part}/stays`, { params, signal }),
 };
 
 /** Where the law is published, what was read there, and the texts recorded from it. */
@@ -1060,6 +1155,10 @@ export const legalPlaces = {
     addAuthority: (place, body) => api.post(`/legal/jurisdictions/${place}/authorities`, body),
     correctAuthority: (place, authority, body) => api.patch(`/legal/jurisdictions/${place}/authorities/${authority}`, body),
     removeAuthority: (place, authority) => api.delete(`/legal/jurisdictions/${place}/authorities/${authority}`),
+    /** The times a model was asked to draft its rules, and in `meta` whether and over what it can be asked. */
+    drafting: (place, signal) => api.get(`/legal/jurisdictions/${place}/rule-research`, { signal }),
+    draftsOf: (place, run, signal) => api.get(`/legal/jurisdictions/${place}/rule-research/${run}`, { signal }),
+    askForDrafts: (place, body) => api.post(`/legal/jurisdictions/${place}/rule-research`, body),
 };
 
 /** One subject of one place's law, version by version. */
@@ -1516,6 +1615,11 @@ export const taxLedger = {
     addStep: (claim, body) => api.post(`/legal/tax-refund-claims/${claim}/steps`, body),
     nameEntry: (entity, body) => api.post(under(entity, 'tax-book-entries'), body),
     forgetEntry: (entry, reason) => api.delete(`/legal/tax-book-entries/${entry}`, { body: { reason } }),
+    /** What changed a liability without being a payment: assessed, a penalty, reversed, cancelled or settled another way. */
+    recordEvent: (entity, body) => api.post(under(entity, 'tax-liability-events'), body),
+    takeBackEvent: (event, reason) => api.delete(`/legal/tax-liability-events/${event}`, { body: { reason } }),
+    /** Whether the registers that keep tax records are turned on for an entity, since when not and why. */
+    registers: (entity, signal) => api.get(under(entity, 'tax-registers'), { signal }),
 
     register: (entity, register, signal) => api.get(under(entity, `tax-${register}`), { signal }),
     propose: (entity, register, body) => api.post(under(entity, `tax-${register}`), body),

@@ -206,7 +206,7 @@ class _ReportState extends State<_Report> {
           ),
         if (rowsOf(uncovered['jurisdictions']) case final places when places.isNotEmpty)
           UncoveredSubjects(places, note: saidOf(strings, uncovered['note'])),
-        _Everyone(desk: _desk),
+        if (!_desk.fromOutside) _Everyone(desk: _desk),
         ExplainNotes([
           saidOf(strings, mapOf(mapOf(score.meta['method'])['how_this_was_measured'])),
           saidOf(strings, meta['boundary']),

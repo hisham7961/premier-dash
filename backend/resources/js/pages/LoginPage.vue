@@ -31,6 +31,8 @@ const useRecovery = ref(false);
 const busy = ref(false);
 const formError = ref(null);
 const fieldErrors = ref({});
+/** Somebody is recovering this account, which whoever holds it can stop. */
+const inRecovery = ref(false);
 
 const stage = computed(() => (auth.twoFactorChallenge ? 'two-factor' : 'password'));
 
@@ -43,6 +45,7 @@ function deviceName() {
 function handleError(cause) {
     fieldErrors.value = {};
     if (cause instanceof ApiError) {
+        inRecovery.value = cause.payload?.error === 'account_in_recovery';
         if (cause.isValidation) {
             fieldErrors.value = Object.fromEntries(
                 Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
@@ -59,6 +62,7 @@ function handleError(cause) {
 async function submitPassword() {
     busy.value = true;
     formError.value = null;
+    inRecovery.value = false;
     try {
         const result = await auth.signIn({ email: email.value, password: password.value, deviceName: deviceName() });
         if (!result.twoFactorRequired) {
@@ -74,6 +78,7 @@ async function submitPassword() {
 async function submitTwoFactor() {
     busy.value = true;
     formError.value = null;
+    inRecovery.value = false;
     try {
         await auth.submitTwoFactor(
             useRecovery.value ? { recoveryCode: recoveryCode.value } : { code: code.value },
@@ -139,6 +144,8 @@ async function submitTwoFactor() {
             </UiField>
 
             <p v-if="formError" class="t-body-sm login__error" role="alert">{{ formError }}</p>
+            <!-- A page of its own and not a route: it stands outside the application, for somebody without a session. -->
+            <a v-if="inRecovery" class="login__link login__link--start" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
 
             <UiButton type="submit" variant="primary" block :loading="busy">
                 {{ busy ? t('auth.signingIn') : t('auth.signIn') }}
@@ -172,12 +179,18 @@ async function submitTwoFactor() {
             </UiField>
 
             <p v-if="formError" class="t-body-sm login__error" role="alert">{{ formError }}</p>
+            <a v-if="inRecovery" class="login__link login__link--start" href="/recover/stop">{{ t('auth.stopRecovery') }}</a>
 
             <UiButton type="submit" variant="primary" block :loading="busy">{{ t('auth.verify') }}</UiButton>
 
             <button type="button" class="login__link" @click="useRecovery = !useRecovery">
                 {{ useRecovery ? t('auth.useCode') : t('auth.useRecovery') }}
             </button>
+
+            <details class="t-body-sm login__lost">
+                <summary>{{ t('auth.lostBoth') }}</summary>
+                <p>{{ t('auth.lostBothBody') }}</p>
+            </details>
         </form>
 
         <div class="login__locales">
@@ -294,6 +307,23 @@ async function submitTwoFactor() {
     font-weight: 600;
     cursor: pointer;
     min-height: 32px;
+}
+.login__link--start {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+}
+.login__lost {
+    color: var(--text-muted);
+}
+.login__lost summary {
+    min-height: 32px;
+    align-content: center;
+    cursor: pointer;
+}
+.login__lost p {
+    margin: 4px 0 0;
+    line-height: 1.7;
 }
 .login__locales {
     display: flex;

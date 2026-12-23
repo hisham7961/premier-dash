@@ -203,7 +203,7 @@ class ApprovalStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (said != null) ProseText(said, style: Theme.of(context).textTheme.bodyMedium),
-        if (waiting)
+        if (waiting && !auth.fromOutside)
           LinkText(
             strings('legal.shared.openApprovals'),
             onTap: () async {
@@ -227,6 +227,7 @@ class WaysOn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ways.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
 
     return Card(

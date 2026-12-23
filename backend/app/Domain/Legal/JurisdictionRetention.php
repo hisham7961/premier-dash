@@ -79,6 +79,7 @@ final class JurisdictionRetention
         // Which parts of the centre are on there. Removed with the place, a part somebody turned off
         // would be on again without a word.
         'legal_module_switches',
+        'legal_module_decisions',
 
         // What was filed under this country's law, with whom and when.
         'legal_filings',
@@ -151,6 +152,8 @@ final class JurisdictionRetention
         'legal_tax_payments',
         'legal_tax_book_entries',
         'legal_tax_refund_claims',
+        // And what it assessed, charged, reversed or cancelled.
+        'legal_tax_liability_events',
 
         /*
          * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
@@ -195,6 +198,8 @@ final class JurisdictionRetention
     public const KNOWLEDGE_TABLES = [
         'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
         'legal_form_definitions', 'legal_taxonomies',
+        // What a model was asked about its law, over which texts, and what came of it.
+        'legal_rule_research_runs',
     ];
 
     /**
@@ -244,6 +249,7 @@ final class JurisdictionRetention
         // A payment names who was paid, and a claim who was asked to give something back.
         'legal_tax_payments' => ['tax_payments', 'tax payments'],
         'legal_tax_refund_claims' => ['tax_refund_claims', 'tax refund claims'],
+        'legal_tax_liability_events' => ['tax_liability_events', 'assessments and other changes to a tax'],
 
         // A filing names who it was handed to, and a form and a taxonomy who published them. The
         // address of its system goes with an authority, and is counted so that the refusal says so.
