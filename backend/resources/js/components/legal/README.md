@@ -112,6 +112,7 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `useEntityResource(loader, also?)` | An answer about the chosen entity. `loader(entityId, signal)` runs again when the entity changes or when `also()` returns something else, and the previous entity's answer is cleared at once. |
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
+| `useEntityBooks()` | `{ books, book, choose, closed }`: the books behind the chosen entity, read one set at a time. A company that is not on Odoo keeps its own. Their `id` is null, and a question about them names no `company_id`. `{ onOdoo: true }` leaves them out, for what only Odoo can answer. |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
 | `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity, the day and the legal form the center is narrowed to (see below). |
 | `useLegalList(loader, names, follows, more?)` | A list whose filters live in the address. `{ several: true }` lets it be read over every company at once (see below), and `{ under: 'permit' }` keeps its filters apart from those of the other lists on its page. |
@@ -183,6 +184,7 @@ page is about. `TaxPositionPage.vue` and `ThresholdsPage.vue` use every piece be
 | `FigureValue` | One figure in a table cell or a sentence, with its currency, its estimate mark or "Not available". |
 | `ExplainNotes` | How the figures are worked out, closed until asked: the notes a payload sends with every answer. A reason a figure is missing today does not go here. |
 | `RatesTable`, `ContestedRules` | The approved rates in force over a period, and the rules that two versions both claim. |
+| `ReportLink` | The way from a register to its own report in the report centre: `report` (what that centre calls it) and `of`, which is `company` or `every` where the register is somebody's. It brings whoever is read here into view there, and is not drawn for a reader who may not open that centre. |
 
 A metric the server sent goes to these pieces whole. Do not read its `value`, choose its decimals or
 write "Not available" in a page.

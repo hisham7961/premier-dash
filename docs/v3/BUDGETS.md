@@ -114,6 +114,22 @@ one travels to the period row, the year row, the export cell and the alert, keep
 reason. **Nothing missing is ever nought** — V3 §58's rule, and the reason a zero budget
 yields `no_target_set` instead of a division.
 
+A kind of expense only an owner can sort — every one of them but cost of revenue and depreciation,
+which Odoo types itself — is measured once an account was given to it. Until then its actual is
+`accounts_not_classified` and so is everything worked out from it: the engine would find no line and
+answer nought, and nobody has said that nothing was spent.
+
+### The budget for legal and compliance costs
+
+`legal_and_compliance` is a kind of expense like the others. Its budget is set, read and changed
+where those costs are read, on `/legal/controls/legal_cost_forecast` of the web and the phone, each
+set of books with its own (`GET /api/v1/legal/entities/{entity}/cost-budget`). Beside what was spent
+stands what is still to be paid until the end of the year: the costs that were agreed and the fines
+that were imposed, as the cash statement reads them from the legal register, each on its day. The two
+are not added, because the bill for an agreed cost may be in the books already and nothing ties them.
+What fell due earlier with no payment recorded, and a fine without a last day, are counted and named
+as left out.
+
 ---
 
 ## 4. Measures are derived from the registry, and that found a defect

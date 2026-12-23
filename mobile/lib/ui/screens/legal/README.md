@@ -60,6 +60,10 @@ either language.
 - **A list that can be read over every company the reader may open says so with `several: true`.** The
   frame then offers "All companies I may open" to whoever may read several at once, and every other
   page goes on showing one company and says which. See "A list of several companies" below.
+- **A company that is not on Odoo keeps books of its own**, and a page over a company's books reads them
+  as well: `isNotOnOdoo(entity)` says so, `ownBooks` stands for them where a company's number would, and
+  a question about them names no `company_id`. What an entry cannot say arrives as a missing figure with
+  its reason, so the page draws nothing of its own in its place.
 - After a write, `SectionedPage.refresh(context)` asks every region again and keeps what is on
   screen until the answers are in.
 - A record opened from a list is a screen of its own, pushed with `MaterialPageRoute`. It is not a
@@ -112,6 +116,7 @@ says why (`widgets/figures.dart`):
 | The approved rates that governed a period | `RatesInForce` (`legal_rates.dart`) |
 | Two versions of one rule that claim the same dates | `ContestedRules` |
 | A titled part of the page with anything else in it | `SectionCard` |
+| The way from a register to its own report | `reportLine` (`report_line.dart`) |
 
 - **A figure arrives as a `Metric`** and is handed on as one. A page never prints its `value`, and so
   never prints an estimate as a record or a missing figure as a nought.

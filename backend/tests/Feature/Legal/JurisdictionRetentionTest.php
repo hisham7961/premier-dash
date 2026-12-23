@@ -356,6 +356,7 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_tax_payments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_place_figures.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_provisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_refund_claims.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_tax_refund_claims.jurisdiction_id -> jurisdictions' => 'RESTRICT',

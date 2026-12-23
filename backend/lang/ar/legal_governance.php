@@ -291,8 +291,8 @@ return [
     ],
 
     'choices' => [
-        'draft' => 'مسودة',
-        'active' => 'نشطة',
+        'draft' => 'قيد الإعداد',
+        'active' => 'قائمة',
         'dormant' => 'خاملة',
         'suspended' => 'موقوفة',
         'liquidating' => 'تحت التصفية',

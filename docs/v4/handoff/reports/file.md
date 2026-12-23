@@ -1,0 +1,33 @@
+# file: what goes to an authority
+
+All four gaps are closed on the server, the web and the phone: S11.2, S11.12, S11.10 and S11.11. **No test was run, no guard was asked by running it, and nobody has looked at a rendered screen.** Last commit `15eae8ce`, with the integration branch joined at `4e989974`. Checked: every migration on `pd_file`, the first four of mine back and forward once; `php -l` and `pint` on every PHP file I changed; on the merged tree `vuecheck`, `dart analyze lib`, doubled words, words of both languages, every class named exists, calls fit, module boundaries, schedule, the pages of capabilities and coverage. The new code was called in tinker with invented records that were rolled back, under twenty calls in all: the figures and a taxonomy, layouts, custom reports, asking and recording an answer over HTTP, the job and its notice. That comes close to a test run and does not replace one: the amounts in `FilingStatementLinesTest` were worked out by hand and never compared by a run.
+
+## What was built
+- **S11.2** Every line of the balance sheet, of profit and loss and of the cash flow, for the period and the year before, can fill a field and carry a concept (119 names), read from the statement by its own key. A figure can have a name for each part of a breakdown the taxonomy defines, each fact has its own days and part, and an amount somebody types takes a money concept. A line without a figure is left out and named; the check names concept, days and part.
+- **S11.12** An authority's own layout (XML, fixed width, upload sheet) is data beside one version of a form: described place by place, seen out of invented figures, approved after its form by somebody who did not write it, then used on both clients. What does not fit stops the file and names the place. XML is held against the schema on record. One that was made up says so for good and proves nothing.
+- **S11.10** A report somebody puts together is saved as XML or JSON too, with the state of each figure, against a schema with an address of its own. One the engine could not answer says why.
+- **S11.11** What became of a filing is asked by hand on both clients and by `premier:ask-about-filings`, after an hour first, then after as long as the filing has waited, a day at most. Only an acceptance or a rejection with its day is recorded. Anything else is kept for a person, who is told, and decides nothing.
+
+## Decided where the brief left it open
+- A layout belongs to one version of a form. Without a value a place stays blank, is left out or stops the file, and is never nought. Only words are ever cut; nothing is rounded unless the layout says how. No finding against the schema is not called valid.
+- Fields of an XML or JSON report follow from the question and never from the answer, so its schema can be known before.
+- Asking costs the two permissions of sending and goes through the very connection the filing went through. It works while the register is off; the job rests then. R13.25 says no outcome is set by a job finishing: the job records what the authority's system answered, never that it ran.
+- Nobody records the opposite of what that system answered without naming a paper.
+
+## Not built, and why
+- No real layout and no connection to an authority: outside prerequisites. None is shipped, so as shipped no client offers to ask and nothing is asked.
+- Describing a layout on the phone: setting up forms and taxonomies is on the web only, and a layout is part of that. Approving and using one works on the phone.
+- A breakdown whose parts are typed values (the number of a loan): what names a figure is shared by every company and such a value is one company's own. The page says that it is not written here.
+
+## Existing tests changed because the owner's words ask for the opposite
+- `CustomReportTest`: its unknown format was `xml`; now `zip` ("دعم صيغ: XML. JSON."). `FilingSubmissionTest::only_a_recorded_submission_can_say_submitted` said that no job calls the gate; now it names the two callers and the one method each may call ("a job that asks by itself while an answer is outstanding"). `FilingTaxonomyTest::a_sum_that_does_not_add_up_makes_the_document_invalid` now asks for the days in the sentence ("Validation says which concept, context or unit is wrong"). `filingDesk.test.mjs`: the server filters the names now. Elsewhere only lists grew.
+
+## Written or changed and never run
+Server, new: `Unit/Legal/{TaxonomyBreakdown,LayoutFill}Test`, `Feature/Legal/{FilingStatementLines,FilingLayout,FilingAnswers}Test`. Changed: `Unit/Legal/InstanceCheckTest`, `Feature/Legal/{FilingTaxonomy,FilingSubmission,InventedFormsProveNothing,CustomReport,GuardedDoors,SearchOfEveryRecord,LegalEntityIsolation,JurisdictionRetention}Test`, `Feature/Access/TaxDoorsTest`, `Feature/Reporting/FileOfEstimatesTest`, `Architecture/{EveryTableIsIsolated,EveryStateHasWords,LegalControllersAreThin,RecordPages,WordsOfCodes,LegalMonitoringBoundary,HttpCompanyScope,LegalEntityScopeOptOut}Test`, three helpers in `Support`. Web: `filingDesk.test.mjs`. Phone: none, but `legal_filings_test.dart` opens changed pages.
+
+## Shared files touched
+Statements (`BalanceSheet`, `ProfitAndLoss`, `CashMovement`: a static `lines()`), `Reporting/{ReportRunner,ReportWriter,AdHocView,FigureStates,CustomReport,Definition/ReportDefinition}`, `Reporting/Files/{Xbrl*,ReportShape}` and new `LaidOut*`, new `Support/CharacterSet`, `ApprovalOperation`, `LawKinds`, `PlaceSupport`, `CapabilityRegister`, `RecordPage`, `JurisdictionRetention`, `LegalRecords`, `NotificationTypes`, `NotificationServiceProvider`, `CentreNotices`, `GuardedExport`, `SendsExportedFiles`, `AdviserDoors`, `RequestsInAList`, `Requests/{AboutTheLaw,RequestInWords}`, `GenerateOpenApi`, `routes/{api,console}.php`, `lang/`, `docs/{LIMITS,NOTIFICATIONS,UPGRADE}.md`, `router.js`, `endpoints.js`, `outsider.js`, `i18n/{en,ar}.js`, `strings.dart`.
+
+## Defects met on the way
+- Mended: a filing that had left was not written down where the authority's number was longer than 160 characters or its answer not in UTF-8, and could be sent twice; files of one name in two folders of a taxonomy overwrote each other; a custom report the engine refused read as if nothing was recorded. The guard over refusal codes took the name of an input in `FilingSubmissions::record()` (`nothing_to_show`) for a code without a sentence; it stands outside that statement now.
+- Not mine to mend: `docs/v4/FILING_VALIDATION_MATRIX.md` says several things that are no longer so, some since before this piece. The mended text is a patch, `left/file-matrix.patch`. `report_exports` and `legal_filing_artifacts` hold no list of allowed formats in the database.

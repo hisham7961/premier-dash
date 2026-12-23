@@ -172,6 +172,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.shared',
         'legal.source',
         'legal.taxEntry.status',
+        'legal.threshold',
         'legal.threshold.state',
         // What a button does.
         'legal.duty.work',

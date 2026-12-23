@@ -185,7 +185,7 @@ final class ReceivablesInsightTest extends TestCase
 
         self::assertIsArray($found);
         self::assertStringContainsString('never been read', implode(' ', array_column($found[0]->limitations, 'en')));
-        self::assertStringContainsString('لم تُقرأ قط', implode(' ', array_column($found[0]->limitations, 'ar')));
+        self::assertStringContainsString('لم تُقرأ منه قط', implode(' ', array_column($found[0]->limitations, 'ar')));
         self::assertStringNotContainsString('never been read', implode(' ', array_column($this->detect('2026-06-01', '2026-06-30')[0]->limitations, 'en')));
     }
 

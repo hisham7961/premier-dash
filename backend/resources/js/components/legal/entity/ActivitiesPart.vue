@@ -9,6 +9,7 @@ import DataTable from '../../DataTable.vue';
 import FactSection from './FactSection.vue';
 import FigureValue from '../../FigureValue.vue';
 import PageSection from '../../PageSection.vue';
+import ReportLink from '../ReportLink.vue';
 import ResourceState from '../../ResourceState.vue';
 import StatusChip from '../../StatusChip.vue';
 import { countryName } from '../../../lib/countries.js';
@@ -86,6 +87,7 @@ const sides = computed(() => (seen.value?.sides ?? []).map((side) => {
 
   <FactSection kind="licence" />
   <FactSection kind="certificate" />
+  <ReportLink report="legal_licences" of="company" />
   <FactSection kind="market" />
 
   <FactSection kind="customer_country" />
