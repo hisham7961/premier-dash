@@ -7,13 +7,16 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Books\TypedEntries;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\WindowOfBooks;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\OwnBooksDoor;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +33,9 @@ final class EntityEntriesController extends EntityRecordController
     protected const CATALOGUE = 'legal_books';
 
     /** How many lines of the files a month shows. The count says how many there are. */
+    /** How far back a month before the books on Odoo is offered. No limit in law looks back as far. */
+    private const YEARS_BEFORE = 10;
+
     private const LINES_SHOWN = 200;
 
     private const WITH = ['entries', 'acceptedBy', 'closedBy', 'evidenceDocument.'.LegalDocument::FILED_UNDER, 'reverses', 'reversal'];
@@ -71,6 +77,7 @@ final class EntityEntriesController extends EntityRecordController
                 'why_no_entries' => $noEntries,
                 'has_entries' => OwnBooks::firstDay($owner) !== null,
                 'quiet' => $this->quietMonths($request, $entity),
+                'before_books' => self::monthsBeforeOdoo($owner, $today),
                 'accounts' => array_map(static fn (array $account): array => [
                     ...$account, 'type_name' => Words::name('legal_books.types.'.$account['type']),
                 ], $accounts),
@@ -220,6 +227,34 @@ final class EntityEntriesController extends EntityRecordController
     private static function other(?LegalAccountingImport $entry): ?array
     {
         return $entry === null ? null : ['id' => (int) $entry->id, 'date' => $entry->covers_from?->toDateString()];
+    }
+
+    /**
+     * The months somebody can speak for where the books are on Odoo: those before the first document there,
+     * and the one it is in. Null for a company that keeps no
+     * books there, and for whoever may not open every one of them.
+     *
+     * @return list<string>|null the latest first
+     */
+    private static function monthsBeforeOdoo(LegalEntity $entity, CarbonImmutable $today): ?array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+
+        // When the books begin is told to whoever may open all of them.
+        if ($companies === [] || EntityBooks::whyNotReadable($companies) !== null) {
+            return null;
+        }
+
+        $begins = WindowOfBooks::of($entity)->beginOn();
+        $last = min($begins === null ? $today->startOfMonth()->subMonth() : CarbonImmutable::parse($begins)->startOfMonth(), $today->startOfMonth()->subMonth());
+        $first = $entity->formation_date === null ? $last->subYears(self::YEARS_BEFORE) : max(CarbonImmutable::parse($entity->formation_date)->startOfMonth(), $last->subYears(self::YEARS_BEFORE));
+        $months = [];
+
+        for ($month = $last; $month->greaterThanOrEqualTo($first); $month = $month->subMonth()) {
+            $months[] = $month->format('Y-m');
+        }
+
+        return $months;
     }
 
     /**

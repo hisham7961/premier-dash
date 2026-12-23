@@ -80,6 +80,7 @@ final readonly class Happening
         $country = is_string($kept['country'] ?? null) ? RuleWords::country($kept['country']) : ['en' => '', 'ar' => ''];
         $said = RuleWords::saying('happened.'.($kept['counted'] ?? false ? 'comes_round' : $kept['code']), ['day' => $on, 'country' => $country]);
         $doubt = in_array($kept['doubt'] ?? null, Happenings::DOUBTS, true) ? RuleWords::say('doubt.'.$kept['doubt']) : null;
+        $again = is_string($kept['again_on'] ?? null) ? RuleWords::saying('happened.limit_passed_again', ['day' => RuleWords::day($kept['again_on'])]) : null;
         $page = match ($kept['record']['table'] ?? null) {
             'legal_entities', 'legal_entity_facts', 'legal_entity_registrations' => RecordPage::PAGES[LegalEntity::class].$entityId,
             'legal_governance_acts' => RecordPage::PAGES[LegalGovernanceAct::class].$kept['record']['id'],
@@ -91,8 +92,8 @@ final readonly class Happening
         };
 
         return [
-            'en' => $said['en'].($doubt === null ? '' : ' '.$doubt['en']),
-            'ar' => $said['ar'].($doubt === null ? '' : ' '.$doubt['ar']),
+            'en' => $said['en'].($again === null ? '' : ' '.$again['en']).($doubt === null ? '' : ' '.$doubt['en']),
+            'ar' => $said['ar'].($again === null ? '' : ' '.$again['ar']).($doubt === null ? '' : ' '.$doubt['ar']),
             'link' => RecordPage::of($page, $entityId),
         ];
     }

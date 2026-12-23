@@ -52,15 +52,17 @@ final class LimitWatcher implements Watcher
                 $seen->couldNotLook(self::UNDECIDED);
             }
 
+            // Passed before and left again, with nothing on record that answered it.
+            $asks = $limit['passed']['asks'] ?? null;
             $about = Sighting::records('legal_rule_version', [$limit['rule_version_id']])[0];
 
             // What is certain can be near a limit while nobody knows whether the rest passed it.
             match (true) {
-                $limit['crossed'] === true => $passed[] = $about + [
+                $limit['crossed'] === true || $asks !== null => $passed[] = $about + [
                     // A place it only has a branch or customers in, which whoever is told has to be told of.
                     'is_elsewhere' => $limit['known_from']['code'] !== LimitPlaces::HOME,
-                    'passed_on' => $limit['passed']['on'] ?? null,
-                    'is_exact' => $limit['passed']['is_exact'] ?? false,
+                    'passed_on' => $asks['on'] ?? $limit['passed']['on'] ?? null,
+                    'is_exact' => $asks['is_exact'] ?? $limit['passed']['is_exact'] ?? false,
                     'register_by' => ($duties[$limit['rule_id']] ?? null)?->due_on?->toDateString(),
                 ],
                 ($limit['crossed'] === false || $limit['at_least']) && self::isNear($limit) => $near[] = $about,

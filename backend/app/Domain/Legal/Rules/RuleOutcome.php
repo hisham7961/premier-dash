@@ -336,6 +336,9 @@ final class RuleOutcome
             // limit is passed, named for the reason a filing names its own below. Without one the
             // limit is known and the time allowed is not, which is what a reader is told.
             'dated_by' => ['rule_key', false],
+            // Whether a business that passed the limit and fell back under it before it registered has
+            // nothing to register for any more. Left out, the rule does not say, and nobody else does.
+            'ends_when_below' => ['boolean', false],
         ],
 
         self::LOSS_RELIEF => [
@@ -407,6 +410,8 @@ final class RuleOutcome
             'offset_days' => ['integer', false],
             'offset_months' => ['integer', false],
             'day_of_month' => ['day', false],
+            // The 30th of April and the 31st of May are both this one. In place of a day, never beside one.
+            'last_day_of_month' => ['boolean', false],
             'month_of_year' => ['month', false],
             'on_a_day_off' => ['day_off', false],
             'recurs' => ['period', false],
@@ -650,9 +655,8 @@ final class RuleOutcome
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
             'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
-            // Capped at 28 so the date exists in every month of every year. A statutory "last day of
-            // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
-            // a February deadline becomes a date that does not exist.
+            // Capped at 28 so the date exists in every month of every year. The last day of a month is
+            // said as `last_day_of_month`, and never as `31`.
             'day' => is_int($value) && $value >= 1 && $value <= 28 ? [] : $wrong,
             // Shape only. Whether the key names a rule that exists, in this pack, of kind
             // `due_date`, is a question about other rows, and `LegalRuleRegistry` asks it — this
@@ -849,8 +853,9 @@ final class RuleOutcome
         }
 
         if ($kind === self::DUE_DATE) {
+            $isTheLastDay = ($outcome['last_day_of_month'] ?? null) === true;
             $parts = ['offset_days', 'offset_months', 'day_of_month', 'month_of_year'];
-            $named = array_filter($parts, $has);
+            $named = [...array_filter($parts, $has), ...($isTheLastDay ? ['last_day_of_month'] : [])];
 
             if ($named === []) {
                 // `['anchor' => 'period_end']` alone says a filing is due at some point after the
@@ -858,8 +863,12 @@ final class RuleOutcome
                 $problems[] = 'needs_an_offset_or_a_date:due_date';
             }
 
-            if (($outcome['anchor'] ?? null) === 'fixed_date' && ! $has('day_of_month')) {
+            if (($outcome['anchor'] ?? null) === 'fixed_date' && ! $has('day_of_month') && ! $isTheLastDay) {
                 $problems[] = 'a_fixed_date_needs_a_day:due_date';
+            }
+
+            if ($isTheLastDay && $has('day_of_month')) {
+                $problems[] = 'the_last_day_is_not_beside_another:due_date';
             }
         }
 

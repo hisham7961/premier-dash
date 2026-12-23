@@ -1691,6 +1691,11 @@ void main() {
                   'gaps': 0,
                   'taxes': [
                     tax(1, const {}),
+                    tax(1, {
+                      'stands': 'no_tax_came_out',
+                      'beside': null,
+                      'jurisdiction': {'id': 4, 'name': 'Otherland', 'name_ar': 'بلد آخر'},
+                    }),
                     tax(7, {
                       'stands': 'not_settled',
                       'beside': null,
@@ -1716,6 +1721,8 @@ void main() {
           'How the rest stood',
           '1 Apr 2024 – 31 Mar 2025, First Trading, Exampleland',
           'It agrees with the returns on record for the same days.',
+          '1 Apr 2024 – 31 Mar 2025, First Trading, Otherland',
+          'The rules in force then give no tax for these days, and none is on record.',
           '1 Apr 2024 – 31 Mar 2025, Second Trading, Exampleland',
           'Its profit is not known.',
         ]),

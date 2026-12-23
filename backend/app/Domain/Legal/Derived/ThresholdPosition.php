@@ -21,6 +21,7 @@ use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Legal\WindowOfBooks;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalRule;
@@ -28,6 +29,7 @@ use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Where a legal entity stands against each registration threshold in force — V4 §10.
@@ -194,7 +196,9 @@ final class ThresholdPosition
             if ($sinceWhen && $mayReadFigures && $row['figure']?->isAvailable() === true) {
                 // Of an entity that is registered nothing hangs on the day any more, so nobody goes back
                 // further for it than the look back does.
-                $row['passed'] = self::passed($passages->of($entity, $rule, $asOf, $row['registered'] === null), $row);
+                $passed = $passages->of($entity, $rule, $asOf, $row['registered'] === null);
+                $row['passed'] = self::passed($passed, $row) + ['asks' => $maySeeRegistrations && $row['registered'] === null
+                    ? self::asks($passed, $registrations->registeredFor(self::theTaxOf($rule, $version), LimitPlaces::placeOf($version)), $asOf) : null];
             }
 
             if (! $mayReadFigures) {
@@ -529,12 +533,39 @@ final class ThresholdPosition
         ];
     }
 
+    /**
+     * The passing a duty to register counts from, where that is another one than the last, or the entity is
+     * under the limit again.
+     *
+     * @param  Collection<int, LegalEntityRegistration>  $registrations
+     * @return array{on: string, is_exact: bool, ended_on: string, en: string, ar: string}|null
+     */
+    private static function asks(LimitPassage $passed, Collection $registrations, CarbonImmutable $asOf): ?array
+    {
+        $first = $passed->unanswered($registrations, $asOf->toDateString());
+
+        if ($first?->on === null || $first->endedOn === null) {
+            return null;
+        }
+
+        $said = static fn (string $locale): string => (string) __('legal.'.($passed->on === null ? 'limit_passed_and_under_it_again' : 'limit_passed_before_and_again'), [
+            'day' => PeriodName::day($first->on->toDateString(), $locale), 'until' => PeriodName::day($first->endedOn, $locale),
+        ], $locale);
+
+        return ['on' => $first->on->toDateString(), 'is_exact' => $first->isExact(), 'ended_on' => $first->endedOn, 'en' => $said('en'), 'ar' => $said('ar')];
+    }
+
+    private static function theTaxOf(LegalRule $rule, LegalRuleVersion $version): string
+    {
+        return TaxType::of((array) $version->outcome, (string) $rule->key);
+    }
+
     /** @return array{since: string|null}|null the registration on record for the tax of a limit in its place, or null */
     private static function registered(FilingCycles $registrations, LegalRule $rule, LegalRuleVersion $version, CarbonImmutable $asOf): ?array
     {
         $place = $version->loadMissing('packVersion.pack')->packVersion?->pack?->jurisdiction_id;
         $here = $place === null ? null : $registrations
-            ->registeredFor(TaxType::of((array) $version->outcome, (string) $rule->key), (int) $place)
+            ->registeredFor(self::theTaxOf($rule, $version), (int) $place)
             ->first(static fn (LegalEntityRegistration $row): bool => $row->coveredOn($asOf->toDateString()));
 
         return $here === null ? null : ['since' => ($here->effective_from ?? $here->registered_on)?->toDateString()];

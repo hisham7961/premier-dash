@@ -16,7 +16,7 @@ import UiButton from '../../UiButton.vue';
 import UiSelect from '../../UiSelect.vue';
 import { currencyOptions } from '../../../lib/entityForms.js';
 import { entityRecord as api } from '../../../api/endpoints.js';
-import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
+import { formatBucket, formatDate, formatDateRange, formatNumber } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { isolateFigures } from '../../figureText.js';
 import { inLanguage, nameIn, today } from '../../../lib/legalRisk.js';
@@ -30,8 +30,8 @@ const { entityId, company, may, dialog, paper, changed } = useEntityRecord();
 const year = ref(null);
 const months = useAbout((entity, signal) => api.bookMonths(entity, year.value ? { year: year.value } : {}, signal), () => year.value);
 const meta = computed(() => months.data.value?.meta ?? null);
-/** A company read from Odoo has nothing to keep here, unless entries of its own were booked before. */
-const shows = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.has_entries === true || meta.value.accounts.length > 0);
+/** A company read from Odoo has no entries to keep here, unless some of its own were booked before. */
+const keeps = computed(() => meta.value === null || meta.value.books.read_from !== 'odoo' || meta.value.has_entries === true || meta.value.accounts.length > 0);
 
 const TONES = { booked: 'positive', quiet: 'neutral', running: 'info', unknown: 'warning' };
 const named = (month) => formatBucket(`${month}-01`, 'month', locale.value, { long: true });
@@ -156,11 +156,14 @@ const reverse = (entry) => dialog.ask({
 /* ── A month in which nothing was booked ─────────────────────────────────────────────── */
 
 const silent = computed(() => (months.data.value?.data ?? []).filter(({ state }) => state === 'unknown').map(({ month }) => ({ value: month, label: named(month) })).reverse());
-const sayQuiet = (month = '') => dialog.ask({
+/** Of books on Odoo, what somebody can still say is what came before them. */
+const before = computed(() => (keeps.value || !((meta.value.before_books?.length ?? 0) + meta.value.quiet.length) ? null : (meta.value.before_books ?? []).map((month) => ({ value: month, label: named(month) }))));
+const spanOf = ({ from, to }) => formatDateRange(from, to, locale.value);
+const sayQuiet = (month = '', months = silent.value) => dialog.ask({
     title: t('legal.books.months.quiet'), body: t('legal.books.months.quietBody'), action: t('legal.books.months.quiet'), said: t('legal.books.months.quietSaid'),
     fields: [
-        { key: 'from', type: 'choice', label: t('legal.books.months.first'), start: month, required: true, options: silent.value },
-        { key: 'until', type: 'choice', label: t('legal.books.months.last'), hint: t('legal.books.months.lastHint'), options: ({ from }) => silent.value.filter(({ value }) => value >= from) },
+        { key: 'from', type: 'choice', label: t('legal.books.months.first'), start: month, required: true, options: months },
+        { key: 'until', type: 'choice', label: t('legal.books.months.last'), hint: t('legal.books.months.lastHint'), options: ({ from }) => months.filter(({ value }) => value >= from) },
         paper(),
         { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t('legal.books.entry.sourceHint'), wide: true },
     ],
@@ -174,7 +177,7 @@ const takeBack = (word) => dialog.ask({
 </script>
 
 <template>
-  <PageSection v-if="shows" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
+  <PageSection v-if="keeps" :title="t('legal.books.months.title')" :subtitle="meta ? inLanguage(locale, meta.books.said, meta.books.said_ar) : null">
     <template v-if="mayType && meta" #actions>
       <UiButton size="sm" @click="add()">{{ t('legal.books.entry.add') }}</UiButton>
     </template>
@@ -200,6 +203,16 @@ const takeBack = (word) => dialog.ask({
       </OpeningRows>
       <p v-else class="months__none">{{ t('legal.books.months.none') }}</p>
     </ResourceState>
+  </PageSection>
+  <PageSection v-else-if="before" :title="t('legal.books.before.title')" :subtitle="t('legal.books.before.intro')">
+    <template v-if="may.write && before.length > 0" #actions>
+      <UiButton size="sm" @click="sayQuiet('', before)">{{ t('legal.books.months.quiet') }}</UiButton>
+    </template>
+    <OpeningRows v-if="meta.quiet.length > 0" v-slot="{ row }" :rows="meta.quiet.map((word) => ({ key: word.id, word, name: spanOf(word), about: null, state: t('legal.books.months.quiet'), tone: 'neutral' }))">
+      <FactList :facts="factsOf(row.word)" />
+      <div v-if="may.write" class="months__acts"><UiButton size="sm" variant="ghost" @click="takeBack(row.word)">{{ t('legal.books.months.takeBack') }}</UiButton></div>
+    </OpeningRows>
+    <p v-else class="months__none">{{ t('legal.books.before.none') }}</p>
   </PageSection>
 </template>
 

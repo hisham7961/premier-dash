@@ -84,9 +84,9 @@ export const leftThere = (entries) => entries.filter((entry) => entry.day_off?.n
 /** What is on record about the days nobody works, a line for each place. */
 export function byPlace(workingDays) {
     const places = new Map();
-    workingDays.forEach(({ jurisdiction, year, weekend, is_complete: whole }) => {
+    workingDays.forEach(({ jurisdiction, year, weekend, is_complete: whole, not_whole: lacking }) => {
         const held = places.get(jurisdiction.id) ?? { ...jurisdiction, weekend, years: [] };
-        held.years.push({ year, whole });
+        held.years.push({ year, whole, lacking: (lacking ?? []).filter(({ id }) => id !== jurisdiction.id) });
         places.set(jurisdiction.id, held);
     });
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Ai\Research\RulesInBrief;
 use App\Domain\Business\ExpenseCategory;
+use App\Domain\Legal\Rules\OutcomeWords;
 use App\Domain\Legal\Rules\RuleOutcome;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -511,6 +513,24 @@ final class RuleOutcomeTest extends TestCase
         );
     }
 
+    /** Of any month, and so said as itself and never as a number of a day. */
+    #[Test]
+    public function a_last_day_may_be_the_end_of_a_month_and_is_said_as_that(): void
+    {
+        $ends = ['anchor' => 'period_end', 'offset_months' => 5, 'last_day_of_month' => true];
+
+        self::assertSame([], RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, $ends));
+        self::assertSame([], RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'fixed_date', 'month_of_year' => 2, 'last_day_of_month' => true]));
+        self::assertSame(['the_last_day_is_not_beside_another:due_date'], RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, [...$ends, 'day_of_month' => 28]));
+        self::assertSame(['needs_an_offset_or_a_date:due_date'], RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'last_day_of_month' => false]));
+
+        $said = OutcomeWords::of(RuleOutcome::DUE_DATE, [...$ends, 'offset_days' => 3]);
+        self::assertStringStartsWith('5 months, the last day of that month, 3 days', $said['en']);
+        self::assertStringStartsWith('5 أشهر، آخر يوم من ذلك الشهر، 3 أيام', $said['ar']);
+        // What a model may propose is what the form takes.
+        self::assertStringContainsString('last_day_of_month', RulesInBrief::said());
+    }
+
     #[Test]
     public function a_penalty_must_say_what_it_costs(): void
     {
@@ -807,7 +827,7 @@ final class RuleOutcomeTest extends TestCase
         // One table, so what a curator is shown and what the validator accepts cannot drift.
         $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
 
-        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'conversion_basis', 'conversion_day', 'tax', 'dated_by'], array_keys($fields));
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'conversion_basis', 'conversion_day', 'tax', 'dated_by', 'ends_when_below'], array_keys($fields));
         self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
         self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
 

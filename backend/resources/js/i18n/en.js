@@ -664,6 +664,7 @@ export default {
                     not_settled: 'Not settled',
                     excused: 'Excused by a relief',
                     not_reached: 'Limit not reached',
+                    no_tax_came_out: 'No tax came out, nothing on record',
                 },
                 rest: 'How the rest stood',
                 restNote: 'Amounts that agree say nothing about whether the return itself was right.',
@@ -3780,6 +3781,11 @@ export default {
             typedToo: {
                 one: 'One entry was typed for these days. If the file holds it too, reverse it first, or it counts twice.',
                 other: '{n} entries were typed for these days. If the file holds them too, reverse them first, or they count twice.',
+            },
+            before: {
+                title: 'Before its books on Odoo',
+                intro: 'Nothing is known of the months before them. Where nothing was booked then, say so, and they count as nought. The month the books begin in is counted up to its first document.',
+                none: 'Nobody has said anything of these months.',
             },
             months: {
                 title: 'Its entries, month by month',
@@ -7007,6 +7013,7 @@ export default {
             thatDay: 'What it came to then',
             thatDayAtLeast: 'What it came to then, at least',
             limitThatDay: 'The limit at that time',
+            firstPassed: 'First passed on',
             overBefore: 'Over it before',
             atLeastFor: '{days} at least',
             registeredSince: 'Registered since',
@@ -7426,6 +7433,7 @@ export default {
             year: {
                 whole: '{year}: every official holiday is recorded.',
                 part: '{year}: some official holidays are recorded, and there may be more.',
+                partAbove: '{year}: the official holidays recorded for {places} are not said to be all of them, so there may be more.',
                 none: '{year}: nobody has recorded the official holidays.',
             },
             record: 'Record',

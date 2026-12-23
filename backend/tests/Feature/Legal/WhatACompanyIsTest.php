@@ -392,7 +392,10 @@ final class WhatACompanyIsTest extends TestCase
      */
     private function asked(array $input, Jurisdiction $place, string $on = '2026-12-22'): array
     {
-        return $this->within(fn (): array => FactEvidence::gather($this->entity->fresh(), ['asked' => $input], CarbonImmutable::parse($on), place: $place->fresh()));
+        [$facts, $missing, $lacks] = $this->within(fn (): array => FactEvidence::gather($this->entity->fresh(), ['asked' => $input], CarbonImmutable::parse($on), place: $place->fresh()));
+        self::assertSame([], $lacks, 'None of these is read out of the books.');
+
+        return [$facts, $missing];
     }
 
     /** @param  array<string, mixed>  $more */

@@ -195,7 +195,13 @@ class LetterDeadline extends LetterPart {
               w(context, 'deadline.passedOver', {'days': days}),
             if (mapOrNull(working?['missing']) case final missing?)
               w(context, 'deadline.missing.${missing['what']}', {
-                'place': named(nameOf(strings, letter['jurisdiction']) ?? ''),
+                // The list that is not whole can be that of a place above the letter's own.
+                'place': switch (rowsOf(working?['not_whole'])) {
+                  final lists when missing['what'] == 'holidays' && lists.isNotEmpty => formatsOf(
+                    context,
+                  ).list([for (final one in lists) named(nameOf(strings, one) ?? '')]),
+                  _ => named(nameOf(strings, letter['jurisdiction']) ?? ''),
+                },
                 'year': '${missing['year'] ?? ''}',
               }),
             if (!finished && on != null && ends != null && ends != on)

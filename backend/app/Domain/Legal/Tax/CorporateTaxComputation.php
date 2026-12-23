@@ -279,16 +279,11 @@ final class CorporateTaxComputation
         $lines = [];
 
         foreach (LegalTaxAdjustment::DIRECTIONS as $direction) {
-            $rules = [];
-
-            foreach ($this->rates->all($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, TaxAdjustments::basisOf($direction)) as $rule) {
-                $rules[$rule['key']] = $rule;
-            }
-
+            [$rules, $changed] = $this->sharesOver($entity, $jurisdiction, $from, $to, TaxAdjustments::basisOf($direction));
             $unanswered = $rules;
 
             foreach ($recorded->where('direction', $direction) as $row) {
-                $lines[] = $this->adjustment($row, $rules[(string) $row->rule_key] ?? null);
+                $lines[] = $this->adjustment($row, $rules[(string) $row->rule_key] ?? null, $changed[(string) $row->rule_key] ?? null);
                 unset($unanswered[(string) $row->rule_key]);
             }
 
@@ -299,13 +294,15 @@ final class CorporateTaxComputation
 
                 $lines[] = new TaxComputationLine(
                     'rule:'.$rule['key'], TaxComputationLine::LINE, $rule['title'], $rule['title_ar'],
-                    $rule['verdict'] === RuleEvaluator::YES
-                        ? Metric::unavailable(
+                    match (true) {
+                        $rule['verdict'] !== RuleEvaluator::YES => RatesForEntity::notSettled($rule),
+                        isset($changed[$rule['key']]) => $changed[$rule['key']],
+                        default => Metric::unavailable(
                             Unavailable::NOBODY_RECORDED_IT,
                             'An approved rule makes this adjustment and nobody has recorded what it applies to in this period. Nought has to be recorded too.', [],
                             'تنصّ قاعدة معتمدة على هذا التعديل ولم يسجّل أحد ما ينطبق عليه في هذه الفترة. والصفر أيضاً يجب تسجيله.',
-                        )
-                        : RatesForEntity::notSettled($rule),
+                        ),
+                    },
                     null, $rule['rate'], $rule['key'], $rule['version_id'],
                 );
             }
@@ -314,21 +311,51 @@ final class CorporateTaxComputation
         return $lines;
     }
 
+    /**
+     * What the approved rules make of one kind of adjustment over a period, each as it last stood, and
+     * why no share can be taken where it changed inside the period, began in it or ended in it.
+     *
+     * @return array{0: array<string, array<string, mixed>>, 1: array<string, Metric>} both by the key of the rule
+     */
+    private function sharesOver(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $basis): array
+    {
+        $rules = [];
+        $changed = [];
+        $before = null;
+        $says = static fn (?array $rule): ?array => $rule === null || $rule['verdict'] === RuleEvaluator::NO ? null : [$rule['verdict'], $rule['rate'], $rule['terms']];
+
+        foreach ($this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::CORPORATE_INCOME, $basis)) as $stretch) {
+            $now = array_column($this->rates->all($entity, $jurisdiction, $stretch['to'], TaxType::CORPORATE_INCOME, $basis), null, 'key');
+
+            foreach ($before === null ? [] : array_unique([...array_keys($before), ...array_keys($now)]) as $key) {
+                // Compared by value, so that 50 and 50.00 are one share.
+                if ($says($before[$key] ?? null) != $says($now[$key] ?? null)) {
+                    $changed[$key] = self::changedInside('The approved share of this adjustment', 'الحصة المعتمدة لهذا التعديل', $stretch['from']);
+                }
+            }
+
+            $rules = [...array_filter($rules, static fn (array $rule): bool => $rule['verdict'] !== RuleEvaluator::NO), ...$now];
+            $before = $now;
+        }
+
+        return [$rules, $changed];
+    }
+
     /** @param  array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool}|null  $rule */
-    private function adjustment(LegalTaxAdjustment $row, ?array $rule): TaxComputationLine
+    private function adjustment(LegalTaxAdjustment $row, ?array $rule, ?Metric $changed): TaxComputationLine
     {
         $about = $row->money()?->rounded();
         $base = $about === null
             ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT)
             : Metric::ok($about);
 
-        if ($rule === null || $rule['verdict'] !== RuleEvaluator::YES || $rule['version_id'] === null || $about === null) {
+        if ($rule === null || $changed !== null || $rule['verdict'] !== RuleEvaluator::YES || $rule['version_id'] === null || $about === null) {
             return new TaxComputationLine(
                 'adjustment:'.$row->id, TaxComputationLine::LINE, (string) $row->name, (string) $row->name,
                 match (true) {
                     $rule === null => self::withoutARule($row),
                     $rule['verdict'] !== RuleEvaluator::YES || $rule['version_id'] === null => RatesForEntity::notSettled($rule),
-                    default => $base,
+                    default => $changed ?? $base,
                 },
                 $base, $rule['rate'] ?? null, $row->rule_key, $rule['version_id'] ?? null,
             );
@@ -433,7 +460,7 @@ final class CorporateTaxComputation
             $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null, $how, $howAr, working: $working,
         );
 
-        $charged = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->onProfit($entity, $jurisdiction, $to, [
+        $charged = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->reliefChangedInside($entity, $jurisdiction, $from, $to, $supposing) ?? $this->rates->onProfit($entity, $jurisdiction, $to, [
             'Approved rules state a tax on profit here and none of them covers this entity.',
             'تنصّ القواعد المعتمدة هنا على ضريبة على الأرباح ولا تنطبق أيٌّ منها على هذا الكيان.',
         ], $supposing);
@@ -550,16 +577,42 @@ final class CorporateTaxComputation
     {
         $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::CORPORATE_INCOME, null));
 
-        if (count($stretches) === 1) {
-            return null;
+        return count($stretches) === 1 ? null : self::changedInside('The approved rate of this tax', 'النسبة المعتمدة لهذه الضريبة', $stretches[1]['from']);
+    }
+
+    /**
+     * The same for a relief from the tax, and only for one that reaches the entity: what was changed for
+     * others leaves its tax as it was. One that may reach it is the doubt it would be over a whole year.
+     */
+    private function reliefChangedInside(LegalEntity $entity, int $jurisdiction, string $from, string $to, ?SupposedRelief $supposing): ?Metric
+    {
+        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::EXEMPTION], TaxRelief::from(TaxType::CORPORATE_INCOME)(...));
+        $before = null;
+
+        foreach (count($stretches) === 1 ? [] : $stretches as $index => $stretch) {
+            $relief = $this->rates->reliefOn($entity, $jurisdiction, $stretch['to'], TaxType::CORPORATE_INCOME, supposing: $supposing);
+
+            if ($relief instanceof Metric) {
+                return $relief;
+            }
+
+            if ($index > 0 && ($before === null || $relief === null ? $before !== $relief : ! RatesInForce::isTheSameRate((string) $before->rate, (string) $relief->rate))) {
+                return self::changedInside('The approved relief from this tax', 'الإعفاء المعتمد من هذه الضريبة', $stretch['from']);
+            }
+
+            $before = $relief;
         }
 
-        $on = $stretches[1]['from'];
+        return null;
+    }
 
+    /** @param  string  $whatAr  what changed, as the subject of the sentence */
+    private static function changedInside(string $what, string $whatAr, string $on): Metric
+    {
         return Metric::unavailable(
             Unavailable::RULES_DO_NOT_SETTLE_IT,
-            'The approved rate of this tax changed on '.PeriodName::day($on, 'en').', inside this period, and no approved rule says how a period that straddles the change is charged.', [],
-            'تغيّرت النسبة المعتمدة لهذه الضريبة في '.PeriodName::day($on, 'ar').' داخل هذه الفترة، ولا توجد قاعدة معتمدة تبيّن كيف تُحتسب الضريبة على فترة يتخلّلها التغيير.',
+            $what.' changed on '.PeriodName::day($on, 'en').', inside this period, and no approved rule says how a period that straddles the change is charged.', [],
+            'حدث تغيير في '.PeriodName::day($on, 'ar').' داخل هذه الفترة شمل '.$whatAr.'، ولا توجد قاعدة معتمدة تبيّن كيف تُحتسب الضريبة على فترة يتخلّلها التغيير.',
         );
     }
 

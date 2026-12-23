@@ -35,7 +35,9 @@ const nameOf = (place) => inLocale(place, 'name', locale.value);
 const weekendOf = (place) => (place.weekend === null
     ? t('legal.calendar.weekendUnknown')
     : t('legal.calendar.weekendIs', { days: formatList(place.weekend.map((day) => weekdayName(day, locale.value)), locale.value) }));
-const yearOf = ({ year, whole }) => t(`legal.calendar.year.${whole === null ? 'none' : whole ? 'whole' : 'part'}`, { year });
+const yearOf = ({ year, whole, lacking }) => (lacking.length > 0
+    ? t('legal.calendar.year.partAbove', { year, places: formatList(lacking.map(nameOf), locale.value) })
+    : t(`legal.calendar.year.${whole === null ? 'none' : whole ? 'whole' : 'part'}`, { year }));
 
 const actFor = (held) => (held === null ? t('legal.calendar.record') : t('legal.calendar.change'));
 /** The same two words stand beside every line, so a reader who only hears the page is told of what. */

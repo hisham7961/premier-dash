@@ -27,11 +27,13 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalTaxAdjustment;
 use App\Models\User;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\RuleWorkings;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsBooks;
 use Tests\Support\RunsATaxLedger;
@@ -236,6 +238,85 @@ final class ProfitTaxByPlaceTest extends TestCase
         // Covered no longer, and the tax is back.
         $this->headcount(9);
         self::assertSame('480.000', $this->amount($this->worked(), Tax::DUE));
+    }
+
+    /**
+     * By the law of its last day alone the first of these would owe nothing, and the second all of it.
+     *
+     * @param  list<array{0: string, 1: string|null}>  $reliefs  from when and until when each is in force
+     */
+    #[Test]
+    #[DataProvider('reliefsThatChange')]
+    public function a_relief_that_began_ended_or_changed_inside_the_period_leaves_the_tax_open(array $reliefs, string $changedOn): void
+    {
+        $this->profitTax($this->state, '4', publish: false);
+
+        foreach ($reliefs as $nth => [$from, $to]) {
+            $this->reliefFor(['profit.small', 'profit.next'][$nth], $from, $nth === 0 ? [] : ['full' => false, 'treatment' => TaxRelief::REDUCED, 'rate' => '1', 'unit' => 'percent'], until: $to, isLast: $nth === array_key_last($reliefs));
+        }
+
+        $this->assertOpenSince($changedOn);
+    }
+
+    /** @return iterable<string, array{0: list<array{0: string, 1: string|null}>, 1: string}> */
+    public static function reliefsThatChange(): iterable
+    {
+        yield 'it began two weeks before the end' => [[['2026-11-15', null]], '15 November 2026'];
+        yield 'it ended a month before the end' => [[['2026-01-01', '2026-10-31']], '1 November 2026'];
+        yield 'another took its place' => [[['2026-01-01', '2026-06-30'], ['2026-07-01', null]], '1 July 2026'];
+    }
+
+    #[Test]
+    public function a_relief_for_others_that_changed_inside_the_period_leaves_the_tax_as_it_was(): void
+    {
+        $this->profitTax($this->state, '4', publish: false);
+        $this->reliefFor('profit.small', '2026-11-15', staffBelow: 5);
+
+        // It may reach the business from that day on, and what would settle that is what is asked for.
+        self::assertStringContainsString($this->ruleNamed('profit.small'), (string) $this->worked()->line(Tax::CHARGE)->amount->detail);
+
+        $this->headcount(9);
+        self::assertSame('480.000', $this->amount($this->worked(), Tax::DUE));
+        $this->headcount(3);
+        $this->assertOpenSince('15 November 2026');
+    }
+
+    #[Test]
+    public function a_share_of_a_cost_that_changed_inside_the_period_is_taken_of_none_of_it(): void
+    {
+        $this->profitTax($this->state, '4', publish: false);
+        $this->adjustmentRule($this->state, 'gifts', '100', RateBasis::ADDED_BACK, publish: false, until: '2026-10-31');
+        $this->adjustmentRule($this->state, 'fines', '100', RateBasis::ADDED_BACK, from: '2026-11-15');
+
+        // Nobody recorded a gift or a fine, and nobody is asked for one that no share could be taken of.
+        $worked = $this->worked();
+        self::assertStringContainsString('1 November 2026', (string) $worked->line('rule:profit.gifts')?->amount?->detail);
+        self::assertStringContainsString('15 نوفمبر 2026', (string) $worked->line('rule:profit.fines')?->amount?->detailAr);
+
+        $this->adjust(LegalTaxAdjustment::ADDED_BACK, 'Fines', 'profit.fines', '500.000');
+        $fines = array_find($this->worked()->lines, static fn (TaxComputationLine $line): bool => $line->label === 'Fines')?->amount;
+        self::assertSame(Unavailable::RULES_DO_NOT_SETTLE_IT, $fines?->reason);
+        self::assertStringContainsString('15 November 2026', (string) $fines->detail);
+        self::assertNull($this->amount($this->worked(), Tax::DUE));
+    }
+
+    /** @param  array<string, mixed>  $more */
+    private function reliefFor(string $key, string $from, array $more = [], ?int $staffBelow = null, ?string $until = null, bool $isLast = true): LegalRuleVersion
+    {
+        return $this->approvedRule($this->state, RuleOutcome::EXEMPTION, [
+            'scope' => 'Small businesses', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => TaxType::CORPORATE_INCOME, ...$more,
+        ], key: $key, packCode: 'FIX.ZZ-N', topic: 'corporate_tax', effectiveFrom: $from, publish: $isLast, effectiveTo: $until,
+            expression: $staffBelow === null ? ['always' => true] : ['compare' => ['input' => 'staff', 'op' => '<', 'value' => $staffBelow]],
+            inputs: $staffBelow === null ? [] : ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]]);
+    }
+
+    private function assertOpenSince(string $day): void
+    {
+        $charge = $this->worked()->line(Tax::CHARGE)->amount;
+
+        self::assertSame(Unavailable::RULES_DO_NOT_SETTLE_IT, $charge->reason);
+        self::assertStringContainsString('relief from this tax changed on '.$day, (string) $charge->detail);
+        self::assertNull($this->amount($this->worked(), Tax::DUE));
     }
 
     /**
@@ -474,11 +555,11 @@ final class ProfitTaxByPlaceTest extends TestCase
         ], key: 'profit.standard', packCode: 'FIX.'.$place->code, topic: 'corporate_tax', publish: $publish);
     }
 
-    private function adjustmentRule(Jurisdiction $place, string $about, string $share, string $basis, bool $publish = true): void
+    private function adjustmentRule(Jurisdiction $place, string $about, string $share, string $basis, bool $publish = true, string $from = self::FROM, ?string $until = null): void
     {
         $this->approvedRule($place, RuleOutcome::RATE, [
             'rate' => $share, 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => $basis,
-        ], key: 'profit.'.$about, packCode: 'FIX.'.$place->code, topic: 'corporate_tax', publish: $publish);
+        ], key: 'profit.'.$about, packCode: 'FIX.'.$place->code, topic: 'corporate_tax', publish: $publish, effectiveFrom: $from, effectiveTo: $until);
     }
 
     private function adjust(string $direction, string $name, string $rule, string $amount): void

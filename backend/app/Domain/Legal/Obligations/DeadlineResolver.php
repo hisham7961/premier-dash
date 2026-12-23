@@ -48,7 +48,8 @@ use Closure;
  * ## The arithmetic, stated rather than left to a library
  *
  * From the anchor date, in this order: `month_of_year` sets the month, `day_of_month` sets the day,
- * then `offset_months`, then `offset_days`. Fixed in that order because the alternatives disagree —
+ * then `offset_months`, then `last_day_of_month` goes to
+ * the end of the month reached, then `offset_days`. Fixed in that order because the alternatives disagree —
  * "the 28th of the month three months after the period ends" and "three months after the 28th" are
  * different dates — and a reviewer reading the rule needs to know which one they approved.
  *
@@ -500,8 +501,7 @@ final readonly class DeadlineResolver
         $day = $outcome['day_of_month'] ?? null;
 
         if (is_int($day) && $day >= 1 && $day <= 28) {
-            // Capped at 28 by `RuleOutcome`, so this day exists in every month and no clamping is
-            // needed. A statutory "last day of the month" is an anchor with an offset, not day 31.
+            // Capped at 28 by `RuleOutcome`, so this day exists in every month and no clamping is needed.
             $due = $due->setDay($day);
         }
 
@@ -509,6 +509,12 @@ final readonly class DeadlineResolver
 
         if (is_int($months) && $months !== 0) {
             $due = $due->addMonthsNoOverflow($months);
+        }
+
+        // Of the month the count has come to, and before any days: one month and the end of that month
+        // is another day than the end of the month and one month.
+        if (($outcome['last_day_of_month'] ?? null) === true) {
+            $due = $due->endOfMonth()->startOfDay();
         }
 
         $days = $outcome['offset_days'] ?? null;
@@ -580,6 +586,10 @@ final readonly class DeadlineResolver
 
             if (is_int($value)) {
                 $parts[] = $word.' '.(string) $value;
+            }
+
+            if ($field === 'offset_months' && ($outcome['last_day_of_month'] ?? null) === true) {
+                $parts[] = 'to the last day of that month';
             }
         }
 

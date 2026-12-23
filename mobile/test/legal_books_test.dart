@@ -194,6 +194,33 @@ void main() {
     expect(page.asked.where((one) => one.path.startsWith(_books)), isEmpty);
   });
 
+  testWidgets('of books on Odoo only the months before them are asked about', (tester) async {
+    final read = _months['$_books/months']! as Json;
+    final page = await _open(tester, {
+      _books: _list(const [], source: false),
+      '$_books/months': {
+        'data': read['data'],
+        'meta': {
+          ...read['meta'] as Json,
+          'books': {'read_from': 'odoo'},
+          'before_books': ['2026-06', '2026-05'],
+        },
+      },
+      'POST $_books/quiet-months': {'data': <String, dynamic>{}},
+    });
+
+    expect(page.says('Its entries, month by month'), isFalse);
+    expect(page.says('Before its books on Odoo'), isTrue);
+    await page.tap('Nothing was booked');
+    await page.tap('First month');
+    await page.tap('May 2026');
+    await page.tap('Nothing was booked');
+    expect(
+      page.asked.lastWhere((one) => one.method == 'POST').body,
+      containsPair('from', '2026-05'),
+    );
+  });
+
   testWidgets('where they are kept is recorded first, and no file is asked for before', (
     tester,
   ) async {

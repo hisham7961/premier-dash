@@ -63,7 +63,7 @@ final class DeadlineCountTest extends TestCase
         self::assertStringContainsString($because, $said);
     }
 
-    /** @return iterable<string, array{0: string, 1: array<string, int>, 2: string}> */
+    /** @return iterable<string, array{0: string, 1: array<string, int|bool>, 2: string}> */
     public static function monthsThatEndEarly(): iterable
     {
         yield 'a month after the end of January' => ['2026-01-31', ['offset_months' => 1], '2026-02-28'];
@@ -71,10 +71,16 @@ final class DeadlineCountTest extends TestCase
         yield 'a year after a leap day' => ['2028-02-29', ['offset_months' => 12], '2029-02-28'];
         // The month is added first. The other way round it would be the 1st of March.
         yield 'a month and two days' => ['2026-01-30', ['offset_days' => 2, 'offset_months' => 1], '2026-03-02'];
+        // Of the month the count came to, whatever its length, and before the days.
+        yield 'the end of the month after a quarter' => ['2026-03-31', ['offset_months' => 1, 'last_day_of_month' => true], '2026-04-30'];
+        yield 'the end of the fifth month after a short one' => ['2026-02-28', ['offset_months' => 5, 'last_day_of_month' => true], '2026-07-31'];
+        yield 'the end of February' => ['2028-07-10', ['month_of_year' => 2, 'last_day_of_month' => true], '2028-02-29'];
+        yield 'three days after the end of the month' => ['2026-01-10', ['last_day_of_month' => true, 'offset_days' => 3], '2026-02-03'];
+        yield 'a rule in force that says no' => ['2026-04-30', ['offset_months' => 1, 'last_day_of_month' => false], '2026-05-30'];
         yield 'into the next year' => ['2026-12-31', ['day_of_month' => 28, 'offset_months' => 1], '2027-01-28'];
     }
 
-    /** @param  array<string, int>  $outcome */
+    /** @param  array<string, int|bool>  $outcome */
     #[Test]
     #[DataProvider('monthsThatEndEarly')]
     public function a_month_is_a_month_of_the_calendar_and_never_thirty_days(string $from, array $outcome, string $due): void
