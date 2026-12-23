@@ -55,18 +55,23 @@ final class MissingFacts
 
     public const ANSWER = 'answer_it';
 
+    public const ADD_AGAIN = 'add_it_with_its_date';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
+        self::ADD_AGAIN,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
     private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
-    private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER];
+    private const ELSEWHERE = [
+        self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER, self::ADD_AGAIN,
+    ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
     public const GAPS = [
@@ -116,7 +121,11 @@ final class MissingFacts
         'the_entity_has_no_recorded_fiscal_period' => self::RECORD,
         'no_registration_in_this_jurisdiction_states_a_date' => self::RECORD,
         'the_entity_has_no_recorded_formation_date' => self::RECORD,
+        self::NOBODY_GAVE_ONE => self::ADD_AGAIN,
     ];
+
+    /** No rule describes the duty, and whoever added it named no day. */
+    public const NOBODY_GAVE_ONE = 'nobody_gave_its_date';
 
     /** A duty of this kind runs on and is not missing a date. */
     public const RUNS_ON = 'this_kind_of_obligation_does_not_fall_due_on_a_date';

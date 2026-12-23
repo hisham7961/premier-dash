@@ -21,6 +21,7 @@ use App\Http\Support\Refusal;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -345,6 +346,14 @@ class CountryPackController extends Controller
             'coverage_status' => $published->pack?->jurisdiction?->coverage_status,
         ], $request->user());
 
+        foreach (CountryPackVersion::query()->where('superseded_by_id', $published->id)->get() as $replaced) {
+            $this->audit->log('legal.country_pack_version.superseded', $replaced, ['status'], [
+                'superseded_by_id' => (int) $published->id,
+                'approval_id' => (int) $data['approval_id'],
+                'content_digest' => $replaced->content_digest,
+            ], $request->user());
+        }
+
         return response()->json([
             'data' => $this->presentVersion($published),
             'meta' => [
@@ -380,6 +389,9 @@ class CountryPackController extends Controller
         $this->audit->log('legal.country_pack_version.withdrawn', $withdrawn, ['status'], [
             'reason' => $withdrawn->withdrawalReason(),
             'coverage_status' => $withdrawn->pack?->jurisdiction?->coverage_status,
+            // What it takes out of force with it. None of them is changed, so nothing else says so.
+            'rule_version_ids' => LegalRuleVersion::query()->where('country_pack_version_id', $withdrawn->id)
+                ->where('status', LegalRuleVersion::ACTIVE)->orderBy('id')->pluck('id')->map(intval(...))->all(),
         ], $request->user());
 
         return response()->json([

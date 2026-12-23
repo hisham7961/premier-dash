@@ -53,6 +53,7 @@ return [
     'name' => [
         'overview' => 'Control tower',
         'status' => 'Compliance status',
+        'discovery' => 'What applies',
         'entities' => 'Entities',
         'governance' => 'Governance',
         'onboarding' => 'Add a company',

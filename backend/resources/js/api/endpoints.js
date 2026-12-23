@@ -909,6 +909,12 @@ export const duties = {
     /** Every entity in reach, a line each. */
     entities: (signal) => api.get('/legal/status', { signal }),
     report: (entity, params, signal) => api.get(`/legal/status/${entity}`, { params, signal }),
+    /** Which duties the rules put on every company in view, and on one of them with the reasons. */
+    whatApplies: (params, signal) => api.get('/legal/discovery', { params, signal }),
+    whatAppliesTo: (entity, params, signal) => api.get(`/legal/discovery/${entity}`, { params, signal }),
+    /** What a person may add to a company by hand: the duties its rules describe, and the subjects of one of its own. */
+    toAdd: (entity) => api.get(`/legal/entities/${entity}/obligations/choices`),
+    add: (entity, body) => api.post(`/legal/entities/${entity}/obligations`, body),
     one: (duty, signal) => api.get(`/legal/obligations/${duty}`, { signal }),
     history: (duty, params, signal) => api.get(`/legal/obligations/${duty}/evaluations`, { params, signal }),
     /** One old answer, worked out again from what was kept with it. */
@@ -1136,6 +1142,8 @@ export const legalPlaces = {
     /** Its law subject by subject, on the day in `params`. */
     law: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/coverage`, { params, signal }),
     inForce: (place, params, signal) => api.get('/legal/rules/in-force', { params: { jurisdiction_id: place, ...params }, signal }),
+    /** The forms a company may take there, and what its rules in force ask of each. */
+    forms: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/forms-of-company`, { params, signal }),
     add: (body) => api.post('/legal/jurisdictions', body),
     addFirst: () => api.post('/legal/jurisdictions/first-places'),
     correct: (place, body) => api.patch(`/legal/jurisdictions/${place}`, body),
@@ -1240,9 +1248,14 @@ export const closing = {
  * can be saved to another.
  */
 const recordOf = (entity, rest = '') => `/legal/entities/${entity}${rest}`;
+/** What a file of a company is about, and the address it is sent to. */
+const FILES_AT = { facts: 'facts', evidence: 'evidence', duties: 'obligations' };
+const fileOf = (entity, holds, rest = '') => recordOf(entity, `/${FILES_AT[holds]}/from-file${rest}`);
 
 export const entityRecord = {
     factKinds: (signal) => api.get('/legal/fact-keys', { signal }),
+    /** What the law asks of the form this company has, and the forms its place knows. */
+    formOfCompany: (entity, signal) => api.get(recordOf(entity, '/form-of-company'), { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
     place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
     papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
@@ -1303,10 +1316,10 @@ export const entityRecord = {
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
 
-    /** `holds` is `facts` or `evidence`: what a file is about, and the address it is sent to. */
-    fileNeeds: (entity, holds, signal) => api.get(recordOf(entity, `/${holds}/from-file`), { signal }),
-    lookAtFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file/look`), payload),
-    takeFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file`), payload),
+    /** `holds` is `facts`, `evidence` or `duties`. */
+    fileNeeds: (entity, holds, signal) => api.get(fileOf(entity, holds), { signal }),
+    lookAtFile: (entity, holds, payload) => upload(fileOf(entity, holds, '/look'), payload),
+    takeFile: (entity, holds, payload) => upload(fileOf(entity, holds), payload),
 
     onboardings: (signal) => api.get('/legal/onboarding', { signal }),
     /** Who a company of this name might already be, among all the reader may open. */

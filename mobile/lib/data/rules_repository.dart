@@ -28,6 +28,10 @@ class RulesRepository {
   Future<Json> inForce(int place, {String? day}) =>
       _api.get('/legal/rules/in-force', query: {'jurisdiction_id': '$place', 'on': ?day});
 
+  /// The forms a company may take in a place on [day], or today, and what the rules ask of each.
+  Future<Json> forms(int place, {String? day}) =>
+      _api.get('$_places/$place/forms-of-company', query: {'on': ?day});
+
   /// Versions somebody is preparing, and what each waits for.
   Future<Json> inHand(Map<String, String> view) => _api.get('$_packs/in-hand', query: view);
 

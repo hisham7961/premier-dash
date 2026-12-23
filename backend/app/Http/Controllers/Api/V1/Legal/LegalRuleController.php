@@ -438,6 +438,16 @@ class LegalRuleController extends Controller
             'supersedes_id' => $active->supersedes_id === null ? null : (int) $active->supersedes_id,
         ], $request->user());
 
+        // The one it takes the place of ends by the same act, and whoever reads that one's history
+        // has to find it there. Named only where it was in force until now.
+        foreach (LegalRuleVersion::query()->where('superseded_by_id', $active->id)->get() as $replaced) {
+            $this->audit->log('legal.rule_version.superseded', $replaced, ['status'], [
+                'superseded_by_id' => (int) $active->id,
+                'approval_id' => (int) $data['approval_id'],
+                'expression_digest' => $replaced->expression_digest,
+            ], $request->user());
+        }
+
         return response()->json([
             'data' => $this->presentVersion($active),
             'meta' => [

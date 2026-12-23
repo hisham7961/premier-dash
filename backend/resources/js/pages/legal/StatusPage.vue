@@ -6,6 +6,7 @@
  * the duties accepted evidence shows were met, out of all those that apply.
  */
 import { computed, ref, shallowRef, watch } from 'vue';
+import AddDuty from '../../components/legal/duty/AddDuty.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
@@ -22,13 +23,14 @@ import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
+import UncoveredSubjects from '../../components/legal/duty/UncoveredSubjects.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useCompanyResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { counted, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATUSES } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
@@ -95,17 +97,6 @@ const addressOf = (row) => ({ name: 'legal.duty', params: { duty: row.id } });
 const late = (row) => row.due_on !== null && row.due_on < report.value.today && !['compliant', 'not_applicable'].includes(row.status);
 const where = (row) => placeAndPeriod(inLocale(row.jurisdiction, 'name', locale.value), row.period_key, { t, locale: locale.value });
 
-/* ── Where no approved rule says anything ──────────────────────────────────────────────── */
-
-/** One line a place, its subjects in a sentence, and the dates only where part of the year is covered. */
-const uncovered = computed(() => report.value.uncovered.jurisdictions.map((place) => ({
-    id: place.id,
-    name: inLocale(place, 'name', locale.value),
-    subjects: formatList(place.topics.map((gap) => (gap.why === 'part_of_the_year'
-        ? t('legal.duty.partOfYear', { topic: t(`legal.topic.${gap.topic}`), periods: formatList(gap.periods.map(({ from, to }) => formatDateRange(from, to, locale.value)), locale.value) })
-        : t(`legal.topic.${gap.topic}`))), locale.value),
-})));
-
 /* ── Every entity, what is confirmed wrong first ───────────────────────────────────────── */
 
 /** An entity nothing was worked out for has no counts: a row of zeros would say that it owes nothing. */
@@ -134,6 +125,7 @@ function open(id) {
 
 <template>
   <LegalPage :title="t('legal.duty.title')" :subtitle="t('legal.duty.subtitle')" entity :follows="['place', 'activity']">
+    <template v-if="entityId" #actions><AddDuty :entity="entityId" /></template>
     <ResourceState v-if="report === null" :resource="list.resource" :rows="6" />
     <template v-else>
       <div ref="top" class="head">
@@ -195,13 +187,8 @@ function open(id) {
         <MissingPieces :pieces="report.missing.items" />
       </PageSection>
 
-      <PageSection v-if="uncovered.length > 0" :title="t('legal.duty.uncovered')" :subtitle="said(report.uncovered.note, locale)">
-        <dl class="places">
-          <div v-for="place in uncovered" :key="place.id" class="place">
-            <dt>{{ place.name }}</dt>
-            <dd>{{ isolateFigures(place.subjects) }}</dd>
-          </div>
-        </dl>
+      <PageSection v-if="report.uncovered.jurisdictions.length > 0" :title="t('legal.duty.uncovered')" :subtitle="said(report.uncovered.note, locale)">
+        <UncoveredSubjects :places="report.uncovered.jurisdictions" />
       </PageSection>
 
       <PageSection v-if="entities.length > 1" :title="t('legal.duty.entities')" framed>
@@ -240,16 +227,6 @@ function open(id) {
 .row__late { display: block; font-size: 12.5px; font-weight: 600; color: var(--danger-text); }
 .row__quiet { color: var(--text-muted); }
 .more { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
-.places {
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-.place { display: grid; gap: 2px 20px; padding: 12px 16px; font-size: 14px; line-height: 1.8; }
-.place + .place { border-block-start: 1px solid var(--border); }
-.place dt { font-weight: 600; color: var(--text); }
-.place dd { margin: 0; color: var(--text-muted); }
 .pick {
     padding: 0;
     font: inherit;
@@ -263,9 +240,6 @@ function open(id) {
 .pick:hover { color: var(--brand-ink); text-decoration: underline; }
 .picked { font-weight: 600; color: var(--text-muted); }
 .bad { font-weight: 700; color: var(--danger-text); }
-@media (min-width: 720px) {
-    .place { grid-template-columns: 11rem minmax(0, 1fr); }
-}
 @media (max-width: 640px) {
     .row__cell { text-align: end; }
 }

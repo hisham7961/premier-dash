@@ -385,6 +385,7 @@ Map<String, Object> recordOf({
   List<Json> acts = const [],
   Json life = const {},
   List<Json> successions = const [],
+  Json formAsks = const {'asks': <Json>[], 'offered': <Json>[], 'unsettled': <Json>[]},
   Json timeline = const {'events': <Json>[], 'undated': <Json>[]},
   Map<String, Object> more = const {},
 }) {
@@ -397,6 +398,7 @@ Map<String, Object> recordOf({
     '$at/twin': {
       'data': twinOf({'sections': sections, ...twin}),
     },
+    '$at/form-of-company': {'data': formAsks},
     '/legal/fact-keys': catalogueOf(kinds),
     '$at/footprint': {'data': footprintOf()},
     '$at/facts': {'data': facts},

@@ -53,6 +53,7 @@ return [
     'name' => [
         'overview' => 'برج التحكم',
         'status' => 'حالة الالتزام',
+        'discovery' => 'ما ينطبق علينا',
         'entities' => 'الكيانات',
         'governance' => 'الحوكمة',
         'onboarding' => 'إضافة شركة',

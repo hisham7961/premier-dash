@@ -11,6 +11,7 @@ import ActForm from '../../components/legal/ActForm.vue';
 import Authorities from '../../components/legal/law/Authorities.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FormsOfPlace from '../../components/legal/law/FormsOfPlace.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
@@ -143,6 +144,7 @@ function done() {
       </ResourceState>
 
       <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
+      <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
 
       <ResourceState :resource="record" :rows="4">
         <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">

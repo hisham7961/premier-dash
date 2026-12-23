@@ -449,6 +449,14 @@ class LegalSourceController extends Controller
             'supersedes_id' => $accepted->supersedes_id === null ? null : (int) $accepted->supersedes_id,
         ], $request->user());
 
+        foreach (LegalSourceVersion::query()->where('superseded_by_id', $accepted->id)->get() as $replaced) {
+            $this->audit->log('legal.source_version.superseded', $replaced, ['status'], [
+                'superseded_by_id' => (int) $accepted->id,
+                'approval_id' => (int) $accepted->approval_id,
+                'content_digest' => $replaced->content_digest,
+            ], $request->user());
+        }
+
         return response()->json([
             'data' => $this->presentVersion($accepted),
             'meta' => ['note' => __('legal.source_version_is_now_frozen')],

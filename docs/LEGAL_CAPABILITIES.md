@@ -23,6 +23,7 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 |---|---|---|
 | Control tower (برج التحكم) | nothing | nothing |
 | Compliance status (حالة الالتزام) | an approved rule | a qualified person’s judgement |
+| What applies (ما ينطبق علينا) | an approved rule | a qualified person’s judgement |
 | Entities (الكيانات) | nothing | an Odoo account that has been read once in full, a commercial or ownership register |
 | **Governance** (الحوكمة) | nothing | an approved rule, a qualified person’s judgement, the document the authority issued |
 | **Add a company** (إضافة شركة) | nothing | an Odoo account that has been read once in full |

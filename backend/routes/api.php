@@ -72,6 +72,7 @@ use App\Http\Controllers\Api\V1\Legal\DataRoomController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
+use App\Http\Controllers\Api\V1\Legal\EntityDutyController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
@@ -89,6 +90,7 @@ use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\FilingFormController;
 use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
 use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
+use App\Http\Controllers\Api\V1\Legal\FormsOfCompanyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
@@ -177,6 +179,7 @@ use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
 use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
+use App\Http\Controllers\Api\V1\Legal\WhatAppliesController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1560,6 +1563,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{entity}/completeness', [EntityProfileController::class, 'completeness'])->name('completeness');
                         Route::get('{entity}/calendar', [EntityProfileController::class, 'calendar'])->name('calendar');
                         Route::get('{entity}/footprint', [EntityProfileController::class, 'footprint'])->name('footprint');
+                        // Its form of company beside what the approved rules of its place ask of one.
+                        Route::get('{entity}/form-of-company', [EntityProfileController::class, 'formOfCompany'])->name('form-of-company');
+                    });
+
+                    // A duty somebody adds beside the ones the rules find, and what there is to choose from.
+                    Route::middleware('permission:legal.manage_obligations')->whereNumber('entity')->name('obligations.')->group(function (): void {
+                        Route::get('{entity}/obligations/choices', [EntityDutyController::class, 'choices'])->name('choices');
+                        Route::post('{entity}/obligations', [EntityDutyController::class, 'store'])->name('store');
                     });
 
                     // The register, and the one read that turns a database refusal into a sentence
@@ -1916,7 +1927,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
-                    // Facts and evidence from a file somebody saved. The file joins the company's papers,
+                    // Facts, duties and evidence from a file somebody saved. The file joins the company's papers,
                     // so bringing one in costs what filing a paper costs besides what its rows cost.
                     Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
                         Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
@@ -1928,6 +1939,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
                             Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
                             Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
+                        });
+                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/obligations/from-file')->name('obligations.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'duties'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtDuties'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeDuties'])->name('store');
                         });
                     });
 
@@ -2103,6 +2119,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
+                    Route::get('{jurisdiction}/forms-of-company', FormsOfCompanyController::class)
+                        ->whereNumber('jurisdiction')->name('forms-of-company');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
@@ -2469,6 +2487,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('legalEntity')->name('missing');
                     Route::get('{legalEntity}/uncovered', [ObligationStatusController::class, 'uncovered'])
                         ->whereNumber('legalEntity')->name('uncovered');
+                });
+
+                // Which duties the rules put on whom, and why. Whether each is met is told above.
+                Route::prefix('discovery')->name('discovery.')->group(function (): void {
+                    Route::get('/', [WhatAppliesController::class, 'index'])->name('index');
+                    Route::get('{legalEntity}', [WhatAppliesController::class, 'show'])
+                        ->whereNumber('legalEntity')->name('show');
                 });
 
                 /*

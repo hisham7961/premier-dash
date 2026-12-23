@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -18,6 +19,8 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
@@ -272,6 +275,53 @@ final class LegalRuleApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.is_active', true)
             ->assertJsonPath('data.is_frozen', true);
+    }
+
+    /**
+     * The law belongs to no company, so its acts are filed under none and name who did them instead.
+     * What it then changes for one company is on that company's trail, under that company.
+     */
+    #[Test]
+    public function putting_a_rule_in_force_replacing_it_and_refusing_one_are_each_on_the_one_trail(): void
+    {
+        [$pack, $packVersion] = $this->packVersion();
+        $rule = $this->rule($pack);
+        $first = $this->citedReviewedVersion($pack, $rule, $packVersion);
+        $ask = fn (LegalRuleVersion $version): Approval => Approval::query()->findOrFail(
+            $this->actingAs($this->approver())->postJson($this->versionUrl($pack, $rule, $version).'/activation')->assertCreated()->json('data.approval_id'),
+        );
+        $enact = fn (LegalRuleVersion $version, Approval $given): TestResponse => $this->asToken(
+            $this->tokenFor($this->approver()), 'POST', $this->versionUrl($pack, $rule, $version).'/activate', ['approval_id' => (int) $given->id],
+        );
+        $enact($first, $this->decide($ask($first)))->assertOk();
+
+        $next = $this->withACase(LegalRuleVersion::query()->findOrFail($this->actingAs($this->curator())->postJson($this->versionsUrl($pack, $rule), $this->versionPayload($packVersion, [
+            'version_label' => '2026.06', 'effective_from' => '2026-06-01', 'supersedes_id' => (int) $first->id,
+        ]))->assertCreated()->json('data.id')));
+        $this->cite($pack, $rule, $next);
+        $this->review($pack, $rule, $next);
+
+        $turnedDown = $ask($next);
+        app(ApprovalGate::class)->reject((int) $turnedDown->id, $this->approver(), (string) $turnedDown->payload_digest, 'Not yet');
+        $enact($next, $turnedDown)->assertUnprocessable();
+        self::assertNull(AuditLog::query()->where('action', 'legal.rule_version.superseded')->first(), 'a refusal replaces nothing');
+
+        $enact($next, $this->decide($ask($next)))->assertOk();
+
+        $trail = fn (string $action): Collection => AuditLog::query()->where('action', $action)->orderBy('id')->get();
+        self::assertSame([(int) $first->id, (int) $next->id], $trail('legal.rule_version.activated')->pluck('subject_id')->map(intval(...))->all());
+        self::assertCount(1, $trail('legal.approval.refused'));
+        self::assertCount(2, $trail('legal.approval.granted'));
+
+        $replaced = $trail('legal.rule_version.superseded')->sole();
+        self::assertSame([(int) $first->id, (int) $next->id], [(int) $replaced->subject_id, $replaced->context['superseded_by_id']]);
+
+        foreach (['legal.rule_version.activated', 'legal.rule_version.superseded', 'legal.approval.granted', 'legal.approval.refused'] as $action) {
+            self::assertSame([(int) $this->approver()->id], $trail($action)->pluck('user_id')->map(intval(...))->unique()->values()->all(), $action);
+            self::assertSame([null], $trail($action)->pluck('company_id')->unique()->values()->all(), $action);
+        }
+
+        self::assertFalse(Schema::hasTable('legal_audit_logs'), 'there is one trail');
     }
 
     #[Test]
