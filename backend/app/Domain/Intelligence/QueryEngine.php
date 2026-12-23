@@ -7,9 +7,11 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Analytics\Kpi\WhatWasRead;
+use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\ProductUnit;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
@@ -45,7 +47,10 @@ final class QueryEngine
         private readonly WhatWasRead $read,
     ) {}
 
-    public function run(AnalyticsQuery $query, MetricContext $context): QueryResult
+    /**
+     * @param  AnswerUnits|null  $beside  the units of another answer this one will be set beside
+     */
+    public function run(AnalyticsQuery $query, MetricContext $context, ?AnswerUnits $beside = null): QueryResult
     {
         if ($query->changeSort() !== null) {
             // One period cannot say how a figure moved. Refusing here rather than falling back
@@ -72,6 +77,7 @@ final class QueryEngine
         $unread = [];
         $truncated = false;
         $refusedBecause = null;
+        $counted = [];
 
         foreach ($query->sources() as $source) {
             $metricIds = array_values(array_filter(
@@ -85,7 +91,7 @@ final class QueryEngine
 
             $refusal = null;
             $rows = $this->runSource(
-                $source, $metricIds, $query, $context, $query->dimensions, $query->grain, $refusal,
+                $source, $metricIds, $query, $context, $query->dimensions, $query->grain, $refusal, $counted,
             );
 
             if ($rows === null) {
@@ -113,6 +119,8 @@ final class QueryEngine
             return $this->allUnavailable($query, $display, $refusedBecause ?? Unavailable::RESULT_TOO_LARGE);
         }
 
+        $units = $this->unitsOf($counted, $beside);
+        $buckets = $this->inOneUnit($buckets, $counted, $identity, $units, $query, $context);
         $rows = [];
 
         foreach ($buckets as $key => $metrics) {
@@ -136,7 +144,7 @@ final class QueryEngine
         $totals = match (true) {
             ! $query->withTotals => [],
             $query->dimensions === [] && $query->grain === null && count($rows) === 1 => $rows[0]->metrics,
-            default => $this->totals($query, $context, $computed, $unread),
+            default => $this->totals($query, $context, $computed, $unread, $units),
         };
 
         return new QueryResult(
@@ -144,8 +152,133 @@ final class QueryEngine
             totals: $this->projectMetrics($totals, $display),
             metrics: $display,
             totalGroups: $totalGroups,
-            meta: $this->meta($query, $context, $display),
+            meta: [...$this->meta($query, $context, $display), ...$this->orderNote($query, $units)],
+            units: $units,
         );
+    }
+
+    /**
+     * Two periods of one question, with every quantity of both in the same units.
+     *
+     * A month sold in pieces and a month sold in dozens are each told in their own unit when they
+     * are asked for alone. Whichever of the two would have to be converted to stand beside the
+     * other is asked again for that; where both are in the same units, which is nearly always,
+     * nothing is asked twice.
+     *
+     * @return array{0: QueryResult, 1: QueryResult}
+     */
+    public function runBeside(AnalyticsQuery $query, MetricContext $context, MetricContext $other): array
+    {
+        $first = $this->run($query, $context);
+        $second = $this->run($query, $other);
+
+        if ($first->units === null || $second->units === null) {
+            return [$first, $second];
+        }
+
+        $both = $first->units->and($second->units);
+
+        return [
+            $first->units->fallsShortOf($both) ? $this->run($query, $context, $both) : $first,
+            $second->units->fallsShortOf($both) ? $this->run($query, $other, $both) : $second,
+        ];
+    }
+
+    /**
+     * @param  array<string, array<string, array{metric: Metric, companions: array<string, mixed>}>>  $counted
+     */
+    private function unitsOf(array $counted, ?AnswerUnits $beside): AnswerUnits
+    {
+        $units = $beside?->withoutRows() ?? new AnswerUnits;
+
+        foreach ($counted as $row => $figures) {
+            foreach ($figures as $id => $figure) {
+                $units->note((string) $row, $id, $figure['companions'], $figure['metric']->value instanceof BigDecimal ? $figure['metric']->value : null);
+            }
+        }
+
+        return $units;
+    }
+
+    /**
+     * Tell the quantities of every row in one unit: the product's, or the one of the whole answer.
+     *
+     * Before the ratios are made, so that a price a unit is a price of the same unit in every row.
+     *
+     * @param  array<string, array<string, Metric>>  $buckets
+     * @param  array<string, array<string, array{metric: Metric, companions: array<string, mixed>}>>  $counted
+     * @param  array<string, ResultRow>  $identity
+     * @return array<string, array<string, Metric>>
+     */
+    private function inOneUnit(array $buckets, array $counted, array $identity, AnswerUnits $units, AnalyticsQuery $query, MetricContext $context): array
+    {
+        $kept = $query->inProductUnit ? $this->productUnits($query, $identity) : [];
+        $only = self::onlyProduct($query);
+
+        foreach ($counted as $row => $figures) {
+            $product = $identity[$row]->keys['product'] ?? $only;
+
+            foreach ($figures as $id => $figure) {
+                $into = $kept[(int) $product]
+                    ?? ($units->converts($units->categoryOf((string) $row, $id)) ? AnswerUnits::REFERENCE : null);
+
+                // What was withheld for want of a reading stays withheld.
+                if ($into === null || ($buckets[$row][$id] ?? null)?->reason === Unavailable::NEVER_SYNCED) {
+                    continue;
+                }
+
+                $buckets[$row][$id] = (MetricRegistry::get($id)->stateResolver)(
+                    $figure['metric'],
+                    [...$figure['companions'], AnswerUnits::INTO => $into],
+                    $context,
+                );
+            }
+        }
+
+        return $buckets;
+    }
+
+    /**
+     * @param  array<string, ResultRow>  $identity
+     * @return array<int, ProductUnit>
+     */
+    private function productUnits(AnalyticsQuery $query, array $identity): array
+    {
+        $only = self::onlyProduct($query);
+
+        return ProductUnit::of($only !== null ? [$only] : array_values(array_unique(array_filter(array_map(
+            static fn (ResultRow $row): int => (int) ($row->keys['product'] ?? 0),
+            $identity,
+        )))));
+    }
+
+    /** The product a question is about, where it is about one. */
+    private static function onlyProduct(AnalyticsQuery $query): ?int
+    {
+        $named = $query->filters['product'] ?? [];
+
+        return count($named) === 1 && is_numeric(reset($named)) ? (int) reset($named) : null;
+    }
+
+    /**
+     * What an order by quantity is worth where the rows are in units that do not convert.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private function orderNote(AnalyticsQuery $query, AnswerUnits $units): array
+    {
+        $sort = $query->sortMetric ?? ($query->grain === null ? ($query->resolvedMetrics()[0] ?? null) : null);
+
+        if ($sort === null || $query->dimensions === [] || ! $units->severalKinds($sort)) {
+            return [];
+        }
+
+        $kinds = $units->kinds($sort);
+
+        return ['order_note' => [
+            'en' => 'These quantities are in units that do not convert into one another ('.implode(', ', $kinds).'). They are listed by their number alone, so the order says nothing between one unit and another.',
+            'ar' => 'هذه الكميات بوحدات لا تتحوّل إحداها إلى الأخرى ('.implode('، ', $kinds).')، وهي مرتّبة بالرقم وحده، فلا معنى للترتيب بين وحدة وأخرى.',
+        ]];
     }
 
     /**
@@ -156,6 +289,8 @@ final class QueryEngine
      *
      * @param  list<string>  $metricIds
      * @param  list<string>  $dimensions
+     * @param  array<string, array<string, array{metric: Metric, companions: array<string, mixed>}>>  $counted
+     *                                                                                                          what each quantity was summed from, by row and metric
      * @return list<ResultRow>|null
      */
     private function runSource(
@@ -166,6 +301,7 @@ final class QueryEngine
         array $dimensions,
         ?string $grain,
         ?string &$refusal = null,
+        array &$counted = [],
     ): ?array {
         $definitions = array_map(static fn (string $id): MetricDefinition => MetricRegistry::get($id), $metricIds);
         $definitions = array_combine($metricIds, $definitions);
@@ -242,7 +378,7 @@ final class QueryEngine
             }
 
             foreach ($records as $record) {
-                $rows[] = $this->rowFromRecord($record, $dimensions, $grain, $definitions, $context);
+                $rows[] = $this->rowFromRecord($record, $dimensions, $grain, $definitions, $context, $counted);
             }
 
             return $rows;
@@ -255,7 +391,7 @@ final class QueryEngine
 
         $folded = $this->foldInDatabase(
             $base, $source, $selects, $dimensions, $grain, $groupExpressions,
-            $money, $scalar, $definitions, $context, $deferredForRates,
+            $money, $scalar, $definitions, $context, $deferredForRates, $counted,
         );
 
         if ($folded !== false) {
@@ -367,7 +503,7 @@ final class QueryEngine
                     : $this->scalarMetric($definition, $companionRecord);
             }
 
-            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context);
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context, $this->fingerprintOf($record, $dimensions, $grain), $counted);
 
             $rows[] = new ResultRow(
                 keys: $this->keysOf($record, $dimensions),
@@ -414,6 +550,7 @@ final class QueryEngine
         array $definitions,
         MetricContext $context,
         bool &$deferredForRates = false,
+        array &$counted = [],
     ): array|null|false {
         if (! $this->sqlFold->available()) {
             return false;
@@ -488,7 +625,7 @@ final class QueryEngine
                     : $this->scalarMetric($definition, $companionRecord);
             }
 
-            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context);
+            $metrics = $this->applyStates($metrics, $definitions, $companionRecord ?? $record, $context, $this->fingerprintOf($record, $dimensions, $grain), $counted);
 
             $rows[] = new ResultRow(
                 keys: $this->keysOf($record, $dimensions),
@@ -808,6 +945,7 @@ final class QueryEngine
         ?string $grain,
         array $definitions,
         MetricContext $context,
+        array &$counted,
     ): ResultRow {
         $metrics = [];
 
@@ -825,7 +963,7 @@ final class QueryEngine
             keys: $this->keysOf($record, $dimensions),
             labels: $this->labelsOf($record, $dimensions),
             bucket: $grain !== null ? $this->bucketOf($record) : null,
-            metrics: $this->applyStates($metrics, $definitions, $record, $context),
+            metrics: $this->applyStates($metrics, $definitions, $record, $context, $this->fingerprintOf($record, $dimensions, $grain), $counted),
         );
     }
 
@@ -932,9 +1070,10 @@ final class QueryEngine
      *
      * @param  array<string, Metric>  $metrics
      * @param  array<string, MetricDefinition>  $definitions
+     * @param  array<string, array<string, array{metric: Metric, companions: array<string, mixed>}>>  $counted
      * @return array<string, Metric>
      */
-    private function applyStates(array $metrics, array $definitions, object $record, MetricContext $context): array
+    private function applyStates(array $metrics, array $definitions, object $record, MetricContext $context, string $row, array &$counted): array
     {
         foreach ($metrics as $id => $metric) {
             $definition = $definitions[$id] ?? null;
@@ -947,6 +1086,10 @@ final class QueryEngine
 
             foreach ($definition->companions as $name => $expression) {
                 $companions[$name] = $record->{'c_'.$id.'_'.$name} ?? null;
+            }
+
+            if (isset($companions['uom_group'])) {
+                $counted[$row][$id] = ['metric' => $metric, 'companions' => $companions];
             }
 
             $metrics[$id] = ($definition->stateResolver)($metric, $companions, $context);
@@ -1162,9 +1305,10 @@ final class QueryEngine
      * @param  list<string>  $unread
      * @return array<string, Metric>
      */
-    private function totals(AnalyticsQuery $query, MetricContext $context, array $computed, array $unread): array
+    private function totals(AnalyticsQuery $query, MetricContext $context, array $computed, array $unread, AnswerUnits $units): array
     {
         $metrics = [];
+        $counted = [];
 
         foreach ($query->sources() as $source) {
             $ids = array_values(array_filter(
@@ -1176,13 +1320,20 @@ final class QueryEngine
                 continue;
             }
 
-            $rows = $this->runSource($source, $ids, $query, $context, [], null);
+            $rows = $this->runSource($source, $ids, $query, $context, [], null, counted: $counted);
 
             if ($rows === null || $rows === []) {
                 continue;
             }
 
             $metrics = [...$metrics, ...$rows[0]->metrics];
+            $total = $rows[0];
+        }
+
+        // In the unit of the rows, which this figure is the sum of.
+        if (isset($total)) {
+            $key = $total->fingerprint();
+            $metrics = $this->inOneUnit([$key => $metrics], $counted, [$key => $total], $this->unitsOf($counted, $units), $query, $context)[$key];
         }
 
         return $this->complete($metrics, $computed, $context, $unread);

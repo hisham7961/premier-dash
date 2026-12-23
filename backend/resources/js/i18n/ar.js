@@ -15061,6 +15061,17 @@ export default {
             create: 'إضافة علامة',
             unassigned: 'منتجاً دون علامة مطابقة',
             field: 'حقل أودو',
+            types: {
+                sku_prefix: 'الرمز يبدأ بـ',
+                category: 'فئة في أودو',
+                name_contains: 'الاسم يحتوي على',
+                explicit: 'اختيار يدوي',
+                odoo_field: 'حقل أودو',
+            },
+            category: 'الفئة وحساب أودو',
+            categoryNumber: 'الفئة رقم {number}',
+            noCategories: 'لم تُقرأ من أودو أي فئات بعد.',
+            needsAccount: 'هذه القاعدة متوقفة. في أكثر من حساب أودو فئة بهذا الرقم، فاحذفها وأضفها من جديد للفئة الصحيحة.',
             priority: 'أولوية القاعدة',
         },
         tax: {

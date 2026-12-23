@@ -67,7 +67,8 @@ final class PurchaseOrderLineMapper extends BaseMapper
             'company_id' => $order['company'],
             'product_id' => $resolver->resolve('products', OdooValue::id($record['product_id'] ?? null)),
             'product_odoo_id' => OdooValue::id($record['product_id'] ?? null),
-            'product_brand_id' => null,
+            // The brand is no answer of Odoo's: `PostSyncPasses::brandsOntoLines()` keeps it, and a second reading leaves it.
+            'display_type' => OdooValue::string($record['display_type'] ?? null),
             'name' => OdooValue::string($record['name'] ?? null),
             'product_qty' => OdooValue::decimal($record['product_qty'] ?? null),
             // The unit this line was written in. Odoo keeps it on the line, not only on the

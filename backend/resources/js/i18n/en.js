@@ -14373,6 +14373,17 @@ export default {
             create: 'Add a brand',
             unassigned: 'products not matched to any brand',
             field: 'Odoo field',
+            types: {
+                sku_prefix: 'Code begins with',
+                category: 'Odoo category',
+                name_contains: 'Name contains',
+                explicit: 'Chosen by hand',
+                odoo_field: 'Odoo field',
+            },
+            category: 'Category and Odoo account',
+            categoryNumber: 'Category number {number}',
+            noCategories: 'No categories have been read from Odoo yet.',
+            needsAccount: 'This rule is off. More than one Odoo account has a category with this number, so delete it and add it again for the right category.',
             priority: 'Rule priority',
         },
         tax: {

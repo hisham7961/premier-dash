@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\AnswerUnits;
 use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -197,6 +198,12 @@ final class CustomerProducts
         );
 
         $rows = [];
+        // The quantities stand in one column, so what is counted by the piece and by the dozen is told in one unit.
+        $units = new AnswerUnits;
+
+        foreach ($products as $productId => $row) {
+            $units->note((string) $productId, 'quantity', (array) $row, BigDecimal::of((string) ($row->raw_quantity ?? '0')));
+        }
 
         foreach ($products as $productId => $row) {
             // A product with lines but no figure in the fold has a figure that could not be
@@ -212,7 +219,7 @@ final class CustomerProducts
                 // customer who buys the same dressing from two of them reads as two ids here,
                 // and the row labels itself with both rather than claiming one.
                 'company_ids' => self::ids($row->company_ids ?? null),
-                'quantity' => $this->quantityOf($row),
+                'quantity' => $this->quantityOf($row, $units->converts($units->categoryOf((string) $productId, 'quantity')) ? AnswerUnits::REFERENCE : null),
                 'value' => $value,
                 'invoices' => (int) $row->invoice_count,
                 'lines' => (int) $row->line_count,
@@ -414,7 +421,7 @@ final class CustomerProducts
      * into each other are reported unavailable with the units named. A combined count of pieces
      * and kilograms is not a quantity.
      */
-    private function quantityOf(object $row): Metric
+    private function quantityOf(object $row, ?string $into): Metric
     {
         $raw = (string) ($row->raw_quantity ?? '0');
 
@@ -424,7 +431,7 @@ final class CustomerProducts
         // figure and the last to speak owns the sentence. Whether these rows are goods at all is
         // the more fundamental refusal, so it has the final word — and where it has only an
         // estimate to add it keeps `UnitBasis`' own basis rather than replacing it.
-        return CommercialBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
+        return CommercialBasis::decide(UnitBasis::decide($metric, [...(array) $row, AnswerUnits::INTO => $into]), (array) $row);
     }
 
     /**

@@ -8,6 +8,9 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\ProductUnit;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
@@ -18,6 +21,7 @@ use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Support\Redactor;
 use App\Models\PurchaseOrder;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -113,7 +117,7 @@ final class ReorderEngine
             $today,
         ));
 
-        $positions = $this->positions->read($productIds, $context);
+        $positions = $this->positions->read($productIds, $context, inUnitOfProduct: true);
 
         $entered = $this->enteredWaits($this->policies->read($productIds, $context));
         $leads = $this->leadTimes->read(
@@ -169,7 +173,10 @@ final class ReorderEngine
      * A quantity nobody is being asked to order has no cost, and a cost on a refusal would be a
      * figure attached to the absence of a figure.
      *
-     * @param  array{price: BigDecimal, currency: string, date: ?string}|null  $cost
+     * The price is of one of the unit that was bought and the quantity is in the unit of the product:
+     * multiplied by the size of the one and divided, once, by the size of the other.
+     *
+     * @param  array{price: ?BigDecimal, bought: BigDecimal, kept: BigDecimal, currency: string, date: ?string}|null  $cost
      */
     private function priced(ReorderRecommendation $result, ?array $cost): ReorderRecommendation
     {
@@ -177,8 +184,19 @@ final class ReorderEngine
             return $result;
         }
 
+        if ($cost['price'] === null) {
+            return $result->withWarning(
+                'What this order would cost is not stated: the last purchase was priced in a unit that cannot be converted into the one the stock is counted in.',
+                'لم تُذكر تكلفة هذا الطلب، لأن آخر شراء سُعِّر بوحدة لا يمكن تحويلها إلى الوحدة التي يُعدّ بها المخزون.',
+            );
+        }
+
+        $amount = $result->suggestedQuantity->multipliedBy($cost['price']);
+
         return $result->costing(
-            $result->suggestedQuantity->multipliedBy($cost['price']),
+            $cost['kept']->isEqualTo($cost['bought'])
+                ? $amount
+                : $amount->multipliedBy($cost['kept'])->dividedBy($cost['bought'], 12, RoundingMode::HalfUp),
             $cost['currency'],
             $cost['date'],
         );
@@ -211,7 +229,8 @@ final class ReorderEngine
                 'grain' => Grain::MONTH,
                 'filters' => ['product' => $productIds],
                 'totals' => false,
-            ], $history->user, $history->range)->overWholeSet();
+                // In the unit of the shelf it is set against.
+            ], $history->user, $history->range)->overWholeSet()->inUnitOfProduct();
         } catch (InvalidAnalyticsQuery $refused) {
             return $this->everyPairRefused(
                 $productIds,
@@ -223,6 +242,8 @@ final class ReorderEngine
         }
 
         $result = $this->engine->run($query, $history);
+        $kept = ProductUnit::of($productIds);
+        $unlike = [];
         $rows = is_array($result->rows) ? $result->rows : iterator_to_array($result->rows);
 
         // A bucket still filling up is not a measurement of a month. Dropped here rather than in
@@ -243,6 +264,10 @@ final class ReorderEngine
             // Unmeasured, not nought: a month the engine could not measure is not a month in which
             // nobody ordered, and reading it as one would drag every rate below it down.
             if ($value === null || ! $value->isAvailable() || $value->decimal() === null) {
+                if ($value?->reason === Unavailable::UNITS_DO_NOT_CONVERT) {
+                    $unlike[(int) $company][(int) $product] = true;
+                }
+
                 continue;
             }
 
@@ -253,10 +278,24 @@ final class ReorderEngine
                 continue;
             }
 
+            if (! isset($kept[(int) $product]) && ($value->meta['units'] ?? []) !== []) {
+                $unlike[(int) $company][(int) $product] = true;
+
+                continue;
+            }
+
             $series[(int) $company][(int) $product][$row->bucket] = $value->decimal();
         }
 
         $out = [];
+
+        foreach ($unlike as $companyId => $byProduct) {
+            foreach (array_keys($byProduct) as $productId) {
+                if (! isset($series[$companyId][$productId])) {
+                    $out[$companyId][$productId] = self::demandInAnotherUnit();
+                }
+            }
+        }
 
         foreach ($series as $companyId => $byProduct) {
             foreach ($byProduct as $productId => $buckets) {
@@ -272,6 +311,17 @@ final class ReorderEngine
         }
 
         return $out;
+    }
+
+    /** Sales in a unit that has no ratio to the one the shelf is counted in say nothing about the shelf. */
+    private static function demandInAnotherUnit(): DemandRate
+    {
+        return DemandRate::unavailable(
+            'This product is sold in a unit that cannot be converted into the one its stock is counted in, '
+                .'because Odoo gives no ratio between the two. So what is sold cannot be set against what is on the shelf.',
+            'يُباع هذا المنتج بوحدة لا يمكن تحويلها إلى الوحدة التي يُعدّ بها مخزونه، لأن أودو لا يعطي نسبة بينهما. '
+                .'فلا يمكن مقارنة ما يُباع بما على الرفّ.',
+        );
     }
 
     /**
@@ -322,12 +372,16 @@ final class ReorderEngine
      * was agreed in is a fact, and a converted one is a fact plus a rate.
      *
      * @param  list<int>  $productIds
-     * @return array<int, array<int, array{price: BigDecimal, currency: string, date: ?string}>>
+     *                                 It is the price after the discount of the line, for one of the unit the line was written in.
+     * @return array<int, array<int, array{price: ?BigDecimal, bought: BigDecimal, kept: BigDecimal, currency: string, date: ?string}>>
      */
     private function lastPurchasePrices(array $productIds, MetricContext $context): array
     {
         $rows = DB::table('purchase_order_items as f')
             ->join('purchase_orders as h', 'h.id', '=', 'f.purchase_order_id')
+            ->leftJoin('products as p', 'p.id', '=', 'f.product_id')
+            // A line without a unit of its own is in the product's, as everywhere on this page.
+            ->leftJoin('units_of_measure as u', fn ($join) => $join->whereRaw('u.id = coalesce(f.uom_id, p.uom_id)'))
             ->whereNull('f.removed_at')
             ->whereNull('h.removed_at')
             ->whereIn('f.company_id', $context->companyIds)
@@ -336,22 +390,65 @@ final class ReorderEngine
             ->whereIn('h.state', PurchaseOrder::ELIGIBLE_STATES)
             // A free line — a sample, a replacement — is not what the product costs.
             ->where('f.price_unit', '>', 0)
+            ->whereRaw('coalesce(f.discount, 0) < 100')
+            ->where('f.product_qty', '<>', 0)
             ->orderByDesc('h.date_order')
             ->orderByDesc('h.id')
-            ->get(['f.company_id', 'f.product_id', 'f.price_unit', 'f.currency_code', 'h.date_order']);
+            ->selectRaw(
+                'f.company_id, f.product_id, f.price_unit, f.discount, f.product_qty, f.price_subtotal, f.currency_code, h.date_order, '
+                    .'f.uom_id as line_unit, '
+                    .'case when '.UnitBasis::usable('u').' then '.UnitBasis::group('u').' end as grp, '
+                    .'case when '.UnitBasis::usable('u').' then '.UnitBasis::toReference('u').' end as ratio'
+            )
+            ->get();
 
+        $kept = ProductUnit::of($productIds);
         $out = [];
 
         foreach ($rows as $row) {
             // Newest first, so the first row seen for a pair is its latest purchase.
-            $out[(int) $row->company_id][(int) $row->product_id] ??= [
-                'price' => BigDecimal::of((string) $row->price_unit),
+            if (isset($out[(int) $row->company_id][(int) $row->product_id])) {
+                continue;
+            }
+
+            $unit = $kept[(int) $row->product_id] ?? null;
+            // Without a unit on either side the quantity and the price are both as they were recorded.
+            $comparable = $unit === null ? $row->line_unit === null : $row->grp === $unit->group;
+
+            $out[(int) $row->company_id][(int) $row->product_id] = [
+                'price' => $comparable ? self::netPrice($row) : null,
+                'bought' => BigDecimal::of((string) ($comparable && $unit !== null ? $row->ratio : '1')),
+                'kept' => $comparable && $unit !== null ? $unit->ratio : BigDecimal::one(),
                 'currency' => (string) $row->currency_code,
                 'date' => $row->date_order === null ? null : substr((string) $row->date_order, 0, 10),
             ];
         }
 
         return $out;
+    }
+
+    /**
+     * What one unit of the line cost once the discount was off.
+     *
+     * Worked out from the price and the discount, which are exact; the total of the line is rounded
+     * to the currency. Where the two part by more than a rounding the price was given with the tax
+     * in it, and the total of the line, which is without, is what the goods cost.
+     */
+    private static function netPrice(object $row): BigDecimal
+    {
+        $price = BigDecimal::of((string) $row->price_unit);
+        $discount = BigDecimal::of((string) ($row->discount ?? '0'));
+
+        if (! $discount->isZero()) {
+            $price = $price->multipliedBy(BigDecimal::of(100)->minus($discount))->dividedBy(100, 12, RoundingMode::HalfUp);
+        }
+
+        $quantity = BigDecimal::of((string) $row->product_qty);
+        $total = BigDecimal::of((string) ($row->price_subtotal ?? '0'));
+
+        return $total->isPositive() && $price->multipliedBy($quantity)->minus($total)->abs()->isGreaterThan('0.01')
+            ? $total->dividedBy($quantity, 12, RoundingMode::HalfUp)
+            : $price;
     }
 
     /**

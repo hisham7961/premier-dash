@@ -125,7 +125,7 @@ final class InvoiceLineMapper extends BaseMapper
             'company_id' => $invoice['company'],
             'product_id' => $resolver->resolve('products', $productOdooId),
             'product_odoo_id' => $productOdooId,
-            'product_brand_id' => null, // assigned by the brand-mapping pass
+            // The brand is no answer of Odoo's: `PostSyncPasses::brandsOntoLines()` keeps it, and a second reading leaves it.
             'name' => OdooValue::string($record['name'] ?? null),
             // Odoo's own word for what this line is. Null means the instance said nothing — not
             // "ordinary line" — and every reader treats null as commercial, which is what it was
