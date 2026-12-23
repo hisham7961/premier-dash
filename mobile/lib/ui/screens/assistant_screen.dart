@@ -1222,6 +1222,8 @@ class AnswerTurn extends StatelessWidget {
           for (final block in message.blocks)
             AnswerBlockView(block: block, auth: auth, filters: filters),
 
+          if (message.legal case final legal?) _LegalStanding(legal: legal),
+
           if (message.sources.isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(
@@ -1273,6 +1275,36 @@ class AnswerTurn extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// How far an answer about the law is settled, and that a model drafted it.
+class _LegalStanding extends StatelessWidget {
+  const _LegalStanding({required this.legal});
+
+  final Map<String, dynamic> legal;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final (said, tone) = switch (legal['standing']) {
+      'grounded' => ('assistant.basis.standing.grounded', colors.positive),
+      'uncertain' => ('assistant.basis.standing.uncertain', colors.warning),
+      _ => ('assistant.basis.standing.refused', colors.muted),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          StatusChip(strings(said), tone: tone),
+          if (legal['draft'] == true) StatusChip(strings('assistant.basis.draft')),
         ],
       ),
     );

@@ -161,11 +161,16 @@ final class LegalBasis
     /**
      * What is stored with the answer and drawn beside it.
      *
-     * @return array{standing: string, withdrawn: bool, readings: list<array<string, mixed>>, readings_left_out: int, statement: array{en: string, ar: string}}
+     * What a model wrote about the law is a draft whatever it rests on, and is kept as one: nobody who
+     * answers for the position has read it. Where its words were withdrawn there is no draft left, since
+     * the sentence in their place is the application's own.
+     *
+     * @return array{draft: bool, standing: string, withdrawn: bool, readings: list<array<string, mixed>>, readings_left_out: int, statement: array{en: string, ar: string}}
      */
     public function toArray(bool $withdrawn): array
     {
         return [
+            'draft' => ! $withdrawn,
             'standing' => $this->standing(),
             'withdrawn' => $withdrawn,
             'readings' => array_slice(array_values($this->readings), 0, self::MOST_READINGS),

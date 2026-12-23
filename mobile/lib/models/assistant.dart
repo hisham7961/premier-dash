@@ -390,6 +390,7 @@ class ChatMessage {
     this.failure,
     this.attachments = const [],
     this.askedAbout,
+    this.legal,
     this.pending = false,
   });
 
@@ -423,6 +424,9 @@ class ChatMessage {
   /// which product, and over which period.
   final AskedAboutChip? askedAbout;
 
+  /// What an answer about the law stands on, as the server recorded it. Null for any other answer.
+  final Map<String, dynamic>? legal;
+
   /// Shown optimistically while the request is in flight; replaced by the server's record.
   final bool pending;
 
@@ -444,6 +448,7 @@ class ChatMessage {
     toolCalls: map['tool_calls'] is int ? map['tool_calls'] as int : 0,
     failure: map['failure'] == null ? null : '${map['failure']}',
     askedAbout: AskedAboutChip.from(map['asked_about']),
+    legal: (map['legal'] as Map?)?.cast<String, dynamic>(),
     attachments: ((map['attachments'] as List?) ?? const [])
         .whereType<Map>()
         .map((node) => Attachment.from(node.cast<String, dynamic>()))

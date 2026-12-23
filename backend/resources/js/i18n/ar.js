@@ -12051,6 +12051,7 @@ export default {
         basis: {
             title: 'ما يستند إليه هذا الجواب',
             standing: { grounded: 'مستند إلى قواعد معتمدة', uncertain: 'غير مؤكد', refused: 'لم يُقرَّر: لا قاعدة معتمدة وراءه' },
+            draft: 'مسوّدة كتبها المساعد ولم تُراجَع',
             evidence: 'الأدلة',
             noEvidence: 'لم يُقرأ أي سجل',
             evidenceMore: { one: 'وواحد آخر', two: 'واثنان آخران', few: 'و{n} أخرى', many: 'و{n} أخرى', other: 'و{n} أخرى' },

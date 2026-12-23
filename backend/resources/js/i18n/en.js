@@ -11456,6 +11456,7 @@ export default {
         basis: {
             title: 'What this answer stands on',
             standing: { grounded: 'Stated from approved rules', uncertain: 'Not certain', refused: 'Not stated: no approved rule behind it' },
+            draft: 'Draft by the assistant, not reviewed',
             evidence: 'Evidence',
             noEvidence: 'No record was read',
             evidenceMore: { one: 'and 1 more', other: 'and {n} more' },
