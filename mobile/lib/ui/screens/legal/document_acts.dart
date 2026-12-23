@@ -96,30 +96,44 @@ FormAsk fileAsk(Strings strings, PaperWords words, {String name = 'file'}) => Fo
       : strings('legal.document.upload.hint', {'size': words.largest! ~/ (1024 * 1024)}),
 );
 
-/// One paper out of the register, asked for by opening it. The answer is its row.
+/// One paper out of the register, asked for by opening it. The answer is its row. [among] narrows
+/// which are offered, as the archive's own filters do.
 FormAsk paperAsk(
   Strings strings,
   Desk desk,
   PaperWords words, {
   String name = 'document',
+  String? label,
+  String? hint,
+  Map<String, String> among = const {},
   bool required = true,
-}) => FormAsk.own(
-  name,
-  strings('legal.document.choice.label'),
-  (value, onChanged, error) => _PaperField(
-    desk: desk,
-    words: words,
-    chosen: value as Json?,
-    onChanged: onChanged,
-    error: error,
-  ),
-  required: required,
-);
+}) {
+  final asked = label ?? strings('legal.document.choice.label');
+
+  return FormAsk.own(
+    name,
+    asked,
+    (value, onChanged, error) => _PaperField(
+      desk: desk,
+      words: words,
+      label: asked,
+      hint: hint ?? strings('legal.document.choice.choose'),
+      among: among,
+      chosen: value as Json?,
+      onChanged: onChanged,
+      error: error,
+    ),
+    required: required,
+  );
+}
 
 class _PaperField extends StatelessWidget {
   const _PaperField({
     required this.desk,
     required this.words,
+    required this.label,
+    required this.hint,
+    required this.among,
     required this.chosen,
     required this.onChanged,
     required this.error,
@@ -127,6 +141,9 @@ class _PaperField extends StatelessWidget {
 
   final Desk desk;
   final PaperWords words;
+  final String label;
+  final String hint;
+  final Map<String, String> among;
   final Json? chosen;
   final ValueChanged<Object?> onChanged;
   final String? error;
@@ -136,15 +153,18 @@ class _PaperField extends StatelessWidget {
     final strings = Strings.of(context);
 
     return PressField(
-      label: strings('legal.document.choice.label'),
+      label: label,
       value: switch (chosen) {
         null => null,
         final paper => named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
       },
-      hint: chosen == null ? strings('legal.document.choice.choose') : null,
+      hint: chosen == null ? hint : null,
       error: error,
       onTap: () async {
-        final paper = await showSheet<Json>(context, PaperChooser(desk: desk, words: words));
+        final paper = await showSheet<Json>(
+          context,
+          PaperChooser(desk: desk, words: words, among: among),
+        );
         if (paper != null) onChanged(paper);
       },
     );
@@ -153,10 +173,13 @@ class _PaperField extends StatelessWidget {
 
 /// The papers in use, to choose one from: a word to look for it by, and those that have it.
 class PaperChooser extends StatefulWidget {
-  const PaperChooser({super.key, required this.desk, required this.words});
+  const PaperChooser({super.key, required this.desk, required this.words, this.among = const {}});
 
   final Desk desk;
   final PaperWords words;
+
+  /// What is offered of them, as the archive's own filters narrow them.
+  final Map<String, String> among;
 
   @override
   State<PaperChooser> createState() => _PaperChooserState();
@@ -200,6 +223,7 @@ class _PaperChooserState extends State<PaperChooser> {
                   key: ValueKey(_q),
                   rows: 5,
                   load: () => widget.desk.papers.documents({
+                    ...widget.among,
                     'state': 'active',
                     if (_q.isNotEmpty) 'q': _q,
                   }, perPage: 50),

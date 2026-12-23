@@ -5,11 +5,13 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import CaseWork from '../../components/legal/products/CaseWork.vue';
 import FileStanding from '../../components/legal/products/FileStanding.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MarketAsks from '../../components/legal/products/MarketAsks.vue';
 import MarketClaims from '../../components/legal/products/MarketClaims.vue';
+import MarketClasses from '../../components/legal/products/MarketClasses.vue';
 import MarketLabel from '../../components/legal/products/MarketLabel.vue';
 import MarketLimits from '../../components/legal/products/MarketLimits.vue';
 import MarketPapers from '../../components/legal/products/MarketPapers.vue';
@@ -55,12 +57,17 @@ const subtitle = computed(() => (file.value
 
     <RecordState :resource="resource" :title="t('legal.products.file.missing')" :body="t('legal.products.file.missingWhy')">
       <FileStanding :file="file" />
-      <MarketAsks :file="file" />
+      <MarketAsks :file="file" :acts="acts" :opening="opening" />
+      <CaseWork
+        v-if="acts.mayAssign || file.tasks.length > 0"
+        :title="t('legal.products.file.work')" :tasks="file.tasks" :may-write="acts.mayAssign" :opening="opening === 'task'" @add="acts.assign()" @done="resource.load()"
+      />
+      <MarketClasses :file="file" :acts="acts" />
       <MarketPapers :file="file" :acts="acts" :opening="opening" />
       <MarketPeople :file="file" :acts="acts" :opening="opening" />
       <MarketLabel :file="file" :acts="acts" :opening="opening" />
       <MarketClaims :file="file" :acts="acts" />
-      <MarketSafety :file="file" :acts="acts" />
+      <MarketSafety :file="file" :acts="acts" :opening="opening" />
       <MarketLimits :file="file" :acts="acts" />
     </RecordState>
 

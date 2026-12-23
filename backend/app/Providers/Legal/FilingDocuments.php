@@ -29,7 +29,6 @@ use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\CalculationArtifacts;
-use App\Domain\Support\PeriodName;
 use App\Models\CalculationArtifact;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
@@ -304,8 +303,8 @@ final class FilingDocuments
     private static function laidOutAs(LegalFormLayout $layout, bool $arabic): string
     {
         return $arabic
-            ? 'تنسيق الملف: '.$layout->named()['ar'].'، كما وُصف هنا من '.PeriodName::day((string) $layout->published_at, 'ar')
-            : 'Layout of the file: '.$layout->named()['en'].', as described here from '.PeriodName::day((string) $layout->published_at, 'en');
+            ? 'تنسيق الملف: '.$layout->named()['ar'].'، كما وُصف هنا من '.$layout->published_at
+            : 'Layout of the file: '.$layout->named()['en'].', as described here from '.$layout->published_at;
     }
 
     /**

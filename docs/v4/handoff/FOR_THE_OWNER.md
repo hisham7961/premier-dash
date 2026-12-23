@@ -1,0 +1,77 @@
+# What the final report has to tell the owner
+
+Notes for whoever writes `docs/v4/FINAL_OWNER_REPORT_AR.md`. Each line is something the owner has to know, decide or do, and is not visible from the requirement matrix. The report itself is in Arabic and follows
+the list in the owner's message of 22 December and §34 of the specification: baseline (V2.1, V3), all sections with their state, navigation, reused services, isolation, countries and rules covered, taxes, evidence, outside
+dependencies, advisers and rooms, guardrails, AI evaluation, parity of web and phone, measurements, P1 and P2 with their limits, test results, deployment and rollback, invoice lines, commits, CI, V5 readiness. A line goes when it stops being true.
+
+## What nobody has tried
+No live government service, e-mail or WhatsApp, no reading of a real Odoo of any release, no real model, no real phone and no real law was used. The reading of releases rests on Odoo's published source (14.0 to 20.0, saas-20.1) and on fixtures.
+What the eight readers of 23 December did not look at stands in `gaps.json` (`read.*.notLookedAt`).
+
+## Recovery of accounts
+- Two other people need `admin.recover_accounts` with `admin.view`, each with an authenticator, before anybody can let the owner back in. An owner who is alone has no way in through the platform; `docs/RUNBOOK.md` §9 has the way by hand.
+- A recovery waits 30 minutes, 120 with a second person; a link lives an hour, the set-up twenty minutes, five wrong answers end it; three recoveries for a person in seven days, ten for an administrator in a day. A link tapped on a phone opens in the browser. (See `reports/fixrec.md` for what changed since.)
+
+## Who may give what
+- An administrator no longer gives back a permission the owner had withheld from somebody by leaving the refusal out of a saved list. The trail (`admin.permissions_changed`) shows what was changed about whom.
+- Only an owner gives a permission that approves (see `reports/fixrec.md` for the list).
+- Tax: the migration gives `tax.approve_settings` to nobody, so only the owner agrees to a change of tax settings and nobody agrees to one the owner asks for, the first set-up included: give it to a second person; the same for `tax.review_calculations` and `tax.approve_returns` where the owner prepares.
+  Reading takes the old permission and the new one, acting only the new one; sending a return takes `legal.approve_actions` too. That there is a registration for some tax and the day it ends is read with `legal.view`; which tax, number and state are not. A grant for one company holds even where the person's own setting takes that permission away. Penalties, transfer pricing files, tax certificates and other papers, and the balances of tax accounts in the ledger keep their old permissions.
+
+## Closing and liabilities
+- A year end takes four people (preparer, reviewer, two approvers), a month or a quarter three, the owner counted as one; in a smaller business the page says that nobody is left for a part. The reviewer may be one of the two for a reopening or an exception. What was accepted as missing changes what was reviewed, so the review is given again. An exception that runs out after the signature is reported and does not undo it. Years with one signature from before stand on it.
+- `reports_visible` (owner, 19 December) hides tax reports only where no tax is on record, because the decision of 22 December is later. An estimate past its day that nobody said anything about is named, not counted. Two periods that only overlap are both counted, with a warning. The register takes taxes only; any other fine stays with its risk, where a decided one stands in the calendar and the cash forecast and counts once. The cash statement leaves out a tax that has no filing duty on record, on purpose, and the executives' review says so.
+
+## Consolidation
+Only the owner holds the three permissions as shipped and nobody approves what they wrote, so a second person needs a grant before anything can be approved. Even the combined view needs an approved policy. A group put away cannot be brought back. Goodwill, what was paid for a company, profit left in stock, loans and dividends between companies are not worked out; the report names each, and an approved entry of the group settles it. (See `reports/fixgroup.md`.)
+
+## Odoo accounts
+- An account that was being read is carried over with a record of where its permission came from, one allowed only through `ODOO_ALLOWED_HOSTS` too. A first reading holds up only the alerts of its own companies; figures are as old as the oldest account in view and each account in trouble is named; any account can be compared with its own Odoo. The workers need one restart with the upgrade.
+- From the moment of deployment every amount is right, but quantities from invoices are withheld or shown as estimates until the lines are read again: `docs/UPGRADE.md` §5 and `DEPLOYMENT_AND_ROLLBACK.md` §6 have the exact steps (`odoo:invoice-lines --all` first, then the reading account by account, look, allow the removal, `odoo:verify-completeness`, and the way back). It was never measured on a real Odoo.
+- Lines of a document Odoo removed no longer count in tax figures. `odoo:verify-readonly` fails where a model the platform needs may not be read. `odoo:compare-figures` starts a comparison of one account.
+
+## Law and rules
+- The platform ships no rate, form or taxonomy of any country as approved. A rule goes in force only on a text that was accepted **and** compared with the official one; rules already in force are not switched off. Texts nobody compared are listed and become work (`premier:follow-uncompared-texts --dry-run` counts them).
+- Looking for sources on the web sends out only the place, the subject and the language. It needs a model recorded as one that searches the web with its price, paid research allowed and a spending limit; a find is entered as an unreviewed source by a person and its host allowed in `LEGAL_FETCH_ALLOWED_HOSTS`.
+- A place marked as not in use brings no new duty to any company from this release on: look through Legal, Countries & places before the first evaluation is relied on.
+- A limit in another currency is compared only at the exchange rate its rule names; a rule that says nothing is not compared. The books take no rate more than a month old, so days without a fresh one are said to be unknown. Limits are watched wherever a company has a branch or registration, deals or sells.
+- The platform looks back once, at most 24 months (`LEGAL_LOOK_BACK_MONTHS`) or to the day of formation, by the law of then; what nothing is recorded about is said as such, neither done nor late, and is left out of the share.
+- R7.12: acts on a public rule carry the person and a null `company_id`.
+
+## Notices, risks, guardrails
+- Whoever is given a duty, a task, a risk or a case is told within the hour. What is still open after its day is asked about again, weekly for a month and then every thirty days.
+- Whoever lowered a risk from critical neither asks for its closing nor closes it, and closing takes a second person, the owner included. The day a risk was noticed and its country cannot be changed, on purpose; an adjournment needs its paper.
+- Over a confirmed breach the guardrails advise aloud by default and stop nothing. A suspicion, a gap in the file and a model's suggestion are written down and announce nothing. Watching in silence is a policy somebody writes; policies written before keep their word.
+- A party somebody confirmed to be on a sanctions list is marked wherever its name stands, told of, and carries a risk until somebody lifts it.
+
+## Companies
+- Restoring one company from a backup: whatever could still be used comes back closed (open requests withdrawn, unused agreements expired, links and releases taken back, advisers' engagements ended); signatures stay readable and a closed year keeps them.
+- A company without Odoo: entries are typed or brought in by file, a mistake is reversed by a second entry, nothing is deleted; its books are closed as others are, and a return and a payment of tax can be of them.
+- Dividends: parts are rounded down to the smallest coin and what is left over goes to those who lost most; a treaty on record is pointed out and never taken off; one person records a payment, never more than its owner still has to come.
+
+## Lists over all companies
+Several at once cost `reports.view_combined`; without it the list of companies shows only those of the books chosen at the top. Exposure, risk grid, forecast, comparison with the books and payments stay one company at a time, on purpose, and the page says so.
+
+## Advisers
+One engaged for duties but not risks still sees that a confirmed critical risk exists, without its title. Closed to advisers are forms of company, rule drafts, trying a rule, discovery, dealings across borders, transfer pricing, simulations, expansion and custom reports. A signature under a rule or report needs a licence from the country it is about. R28.7 and R28.21 answer 404 on purpose where the rows say 403. (See `reports/fixadv.md` for what a signature needs now.)
+
+## The assistant
+What is kept (answers, files, reviews, exports, links) closes with the access that opened it; a review kept before this stays closed until a new one is asked for. Besides the answerer three named classes write to a model (a change explained, a rule drafted, a model verified). An estimate written as a fact is named in the answer. A real model was never run: it needs an authorisation, a budget and a provider.
+
+## Files
+With a scanner connected a file opens for nobody until it was scanned, and a person decides about one with a finding; without one every screen says that nothing was scanned. Files the platform makes are sealed on disk (`php artisan premier:seal-files` seals those from before). The scanner is off as shipped and takes 3 to 4 GB of memory more (RUNBOOK §10). Reading scans and photographs is on wherever its programs are, and the image brings them (`TEXT_RECOGNITION=false` turns it off); `php artisan premier:read-scans` reads what was filed before. On invented pages it read 97 to 99 words in 100 and most figures; a wrong figure happens, so everything it reads is a proposal. Arabic figures written ٠ to ٩ are never given, and the file says so. A picture of a law is never taken for its text.
+
+## A budget for legal costs
+What was spent stays unknown until accounts of the books are given to "Legal and compliance costs" at `/admin/accounts` (web only). Setting the budget takes `targets.manage`.
+
+## Planned cash, purchases, simulations
+Deciding asks for the password again; a plan waits in the list of approvals once entered; a second person only where Legal, Settings asks. "Sells most" is the rank by confirmed orders of 365 days, without amounts, 50 of each list. What the home country charges on a branch abroad, and sales between companies of the group, are not worked out by the simulator, and the page says so.
+
+## Only on the web, on purpose
+The benchmark page (it starts paid runs), reading invoice lines again and allowing a removal, setting up filing (forms, layouts, taxonomies, connections with their keys).
+
+## From outside, before some of it can be used
+A professional register to check licences, a mail service for invitations and notices, a qualified person on what is privileged in each country, a qualified reviewer for references of real law, a run of a real model, an authority's own test service, the scanner for files switched on (it is part of the installation, off as shipped).
+
+## Behaves differently after the upgrade
+Keeping an earlier tax working again makes a second record. Product and brand lists of the sales overview convert or withhold mixed units like their total. Guardrails advise by default instead of only watching. A rule needs a compared text before it goes in force. The settings of the second factor on the web work and new recovery codes ask for it (`reports/fixrec.md`).

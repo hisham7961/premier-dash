@@ -14,12 +14,16 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'contract_beginning.dart';
+import 'contract_text_screen.dart';
+import 'contract_texts_screen.dart';
 import 'document_acts.dart';
 import 'document_rows.dart';
 import 'document_screen.dart';
 import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
 import 'paper_words.dart';
 import 'searched_list.dart';
@@ -90,8 +94,61 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               words: read.$2,
             ),
           ),
+          // Contracts are written by whoever works here. No engagement opens their drafts.
+          if (!desk.fromOutside) _BeingWritten(desk),
+          // The last row stays clear of the button that floats over the page.
+          if (desk.mayFile) const SizedBox(height: 50),
         ];
       },
+    );
+  }
+}
+
+/// The way to the contracts nobody has signed yet, and to writing one. They are not on file, so they
+/// stand apart from what is.
+class _BeingWritten extends StatelessWidget {
+  const _BeingWritten(this.desk);
+
+  final Desk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    void show(Widget page) => openAndReturn(context, page);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PanelRow(
+            onTap: () => show(ContractTextsScreen(auth: desk.auth, filters: desk.filters)),
+            children: [
+              Text(
+                strings('legal.contractText.title'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ),
+          // What is written belongs to one company, so nothing is begun while every one is read.
+          if (desk.mayFile && !desk.every) ...[
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: ActRow([
+                RecordAct(strings('legal.contractText.begin.draft'), () async {
+                  final made = await showSheet<Json>(context, draftSheet(strings, desk));
+                  if (made != null && context.mounted) {
+                    show(ContractTextScreen(desk: desk, id: idOf(made['id'])));
+                  }
+
+                  return null;
+                }),
+              ], done: (_) async {}),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -159,82 +216,78 @@ class _RegisterState extends State<_Register> {
     String since(String key, String day) =>
         '${strings('legal.document.$key')} ${formats.date(day)}';
 
-    return Padding(
-      // The last row stays clear of the button that floats over the page.
-      padding: const EdgeInsets.only(bottom: 64),
-      child: SearchedList(
-        named: 'legal.document',
-        first: widget.first,
-        ask: (filters, page) =>
-            widget.desk.papers.documents({...widget.view, ...filters}, page: page),
-        views: _views,
-        viewName: view,
-        lead: [
-          if (every)
-            EachCompany(
-              meta,
-              desk: widget.desk,
-              figures: [
-                for (final (name, count, tone) in _counts)
-                  (label: view(name), count: (counts) => counts[count], tone: tone),
-              ],
-            ),
-        ],
-        figures: [
-          if (!every)
-            for (final (name, count, tone) in _counts)
-              (view: name, count: summary[count], tone: tone),
-        ],
-        filters: [
-          FormAsk.choice('classification', strings('legal.document.kind'), words.kinds(strings)),
-          FormAsk.choice(
-            'authority_id',
-            strings('legal.document.authority'),
-            PaperWords.named(strings, words.authorities),
+    return SearchedList(
+      named: 'legal.document',
+      first: widget.first,
+      ask: (filters, page) =>
+          widget.desk.papers.documents({...widget.view, ...filters}, page: page),
+      views: _views,
+      viewName: view,
+      lead: [
+        if (every)
+          EachCompany(
+            meta,
+            desk: widget.desk,
+            figures: [
+              for (final (name, count, tone) in _counts)
+                (label: view(name), count: (counts) => counts[count], tone: tone),
+            ],
           ),
-          FormAsk.choice('state', strings('legal.document.status'), [
-            for (final state in words.listed('states'))
-              (state, strings('legal.document.state.$state'), null),
-          ]),
-          FormAsk.day('issued_from', strings('legal.document.issuedFrom')),
-          FormAsk.day('issued_to', strings('legal.document.issuedTo')),
-          FormAsk.day('expires_from', strings('legal.document.endsFrom')),
-          FormAsk.day('expires_to', strings('legal.document.endsTo')),
-        ],
-        // What only a figure asks for is named as the figure is.
-        said: (name, value) => switch (name) {
-          'classification' => words.kind(strings, value),
-          'authority_id' => nameOf(strings, words.authority(value)),
-          'state' => strings('legal.document.state.$value'),
-          'issued_from' => since('issuedFrom', value),
-          'issued_to' => since('issuedTo', value),
-          'expires_from' => since('endsFrom', value),
-          'expires_to' => since('endsTo', value),
-          'expiry' => view(value),
-          'awaiting_review' => view('to_check'),
-          'held' => view('on_hold'),
-          _ => null,
-        },
-        together: const {'expiry': 'authoritative_expiry'},
-        row: (row) => PaperRow(
-          row,
-          words: words,
-          company: widget.desk.whose(strings, row),
-          onTap: row['withheld'] == true ? null : () => _open(row),
+      ],
+      figures: [
+        if (!every)
+          for (final (name, count, tone) in _counts)
+            (view: name, count: summary[count], tone: tone),
+      ],
+      filters: [
+        FormAsk.choice('classification', strings('legal.document.kind'), words.kinds(strings)),
+        FormAsk.choice(
+          'authority_id',
+          strings('legal.document.authority'),
+          PaperWords.named(strings, words.authorities),
         ),
-        notes: (meta, rows) {
-          final unscanned = rows.where((row) => row['scan_state'] == 'not_scanned').length;
-          final waiting = rows.where((row) => row['scan_state'] == 'waiting').length;
-
-          return [
-            if (meta['parties_visible'] == false && rows.any((row) => row['masked'] == true))
-              strings('legal.document.namesWithheldWhy'),
-            ...leftOut(strings, 'legal.document', meta),
-            if (unscanned > 0) strings.plural('legal.document.notScanned', unscanned),
-            if (waiting > 0) strings.plural('legal.document.scanWaits', waiting),
-          ];
-        },
+        FormAsk.choice('state', strings('legal.document.status'), [
+          for (final state in words.listed('states'))
+            (state, strings('legal.document.state.$state'), null),
+        ]),
+        FormAsk.day('issued_from', strings('legal.document.issuedFrom')),
+        FormAsk.day('issued_to', strings('legal.document.issuedTo')),
+        FormAsk.day('expires_from', strings('legal.document.endsFrom')),
+        FormAsk.day('expires_to', strings('legal.document.endsTo')),
+      ],
+      // What only a figure asks for is named as the figure is.
+      said: (name, value) => switch (name) {
+        'classification' => words.kind(strings, value),
+        'authority_id' => nameOf(strings, words.authority(value)),
+        'state' => strings('legal.document.state.$value'),
+        'issued_from' => since('issuedFrom', value),
+        'issued_to' => since('issuedTo', value),
+        'expires_from' => since('endsFrom', value),
+        'expires_to' => since('endsTo', value),
+        'expiry' => view(value),
+        'awaiting_review' => view('to_check'),
+        'held' => view('on_hold'),
+        _ => null,
+      },
+      together: const {'expiry': 'authoritative_expiry'},
+      row: (row) => PaperRow(
+        row,
+        words: words,
+        company: widget.desk.whose(strings, row),
+        onTap: row['withheld'] == true ? null : () => _open(row),
       ),
+      notes: (meta, rows) {
+        final unscanned = rows.where((row) => row['scan_state'] == 'not_scanned').length;
+        final waiting = rows.where((row) => row['scan_state'] == 'waiting').length;
+
+        return [
+          if (meta['parties_visible'] == false && rows.any((row) => row['masked'] == true))
+            strings('legal.document.namesWithheldWhy'),
+          ...leftOut(strings, 'legal.document', meta),
+          if (unscanned > 0) strings.plural('legal.document.notScanned', unscanned),
+          if (waiting > 0) strings.plural('legal.document.scanWaits', waiting),
+        ];
+      },
     );
   }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Every sentence the server can say, with the file it is written in: what stands between quotes in
  * `app/` and `lang/`, three words and more, with U+E000 wherever something is put into it. Beside
- * them, what the makers of the demonstrations write, which stands for what people type.
+ * them, what the makers of the demonstrations write, however short, which stands for what people type.
  *
  * `words.mjs` tells by it whether a sentence in the wrong language is the platform's own.
  */
@@ -40,7 +40,7 @@ foreach ($files as $file) {
             $line = (string) preg_replace(['/^\s+|\s+$/u', '/:[a-zA-Z_]+|%\d*\$?[sd]|\{\$?\w+\}/', '/\s+/u'], [PLACE, PLACE, ' '], $line);
             $where = $file.':'.$token[2];
 
-            if (preg_match('/\p{L}{2,}[^\s\x{E000}]*\s+\S*\p{L}{2,}[^\s\x{E000}]*\s+\S*\p{L}{2,}/u', $line) === 1) {
+            if (preg_match('/\p{L}{2,}[^\s\x{E000}]*\s+\S*\p{L}{2,}[^\s\x{E000}]*\s+\S*\p{L}{2,}/u', $line) === 1 || ($whose === 'typed' && preg_match('/^\p{Lu}|\p{Arabic}/u', $line) === 1)) {
                 $found[$whose][$line] ??= $where;
             } elseif (str_starts_with($file, 'backend/lang/') && preg_match('/^\P{Lu}*\p{Lu}|\p{Arabic}/u', $line) === 1) {
                 $found['labels'][$line] ??= $where;

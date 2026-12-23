@@ -1,6 +1,6 @@
 # versions: Odoo 14 to 20.1 as they really are
 
-Gaps: `gaps.py --list versions` (P2.5, P2.7, P2.8, P2.12, P2.15, P2.16, P2.20). Prefix `2027_04_08_`.
+Gaps: `gaps.py --list versions` (P2.5, P2.7, P2.8, P2.12, P2.15, P2.16, P2.20). Prefix `2027_04_12_`.
 
 The owner: "compatibility with different supported Odoo releases, hosting environments and editions", "Do not mark a server version as live-verified based solely on synthetic fixtures."
 - **P2.5, P2.8**: where a release calls a model or a field by another name, the registry says so by release and the mapper reads either: kinds of account, batches, tax groups, moved quantities, units. What a release does not have is unknown and never stored as nought, and does not hold the account's first reading open for good. Odoo's published source is the witness: the facts were read from its branches 14.0 to 20.0 and saas-20.1 on 23 December 2026 (see the gap); read again what you rely on, and send nothing about this project or its owner to anybody.

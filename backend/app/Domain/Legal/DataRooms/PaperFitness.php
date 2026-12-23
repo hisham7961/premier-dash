@@ -31,7 +31,7 @@ final class PaperFitness
     /** @return list<string> why this paper cannot be put in a room, or nothing */
     public function problemsAdding(LegalDocument $paper): array
     {
-        $problems = $this->problemsNow($paper);
+        $problems = [...$this->problemsNow($paper), ...($paper->isADraft() ? ['paper_is_a_draft'] : [])];
 
         return $problems !== [] ? $problems : self::problemsWithTheFile($paper);
     }

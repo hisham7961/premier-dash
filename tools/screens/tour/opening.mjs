@@ -89,7 +89,7 @@ async function settled(page, pending, { heedful = true, patience = PATIENCE, eno
 const place = (url) => { const { pathname, search } = new URL(url); return `${pathname}${decodeURIComponent(search).slice(0, 90)}`; };
 
 /** Why the server failed, as it says while the application is not in production. */
-function failure({ debug } = {}) {
+export function failure({ debug } = {}) {
     if (!debug) return null;
     const [, file, line] = /^(.*):(\d+)$/.exec(debug.at ?? '') ?? [];
     const own = file?.startsWith(`${BACKEND}/app/`) ? relative(join(BACKEND, '..'), file) : null;
@@ -335,7 +335,7 @@ const stand = (page) => page.evaluate(() => {
 });
 
 /** What a page has to say while its answers are held back, and what it may not. */
-function heldBack(state, seen, note) {
+export function heldBack(state, seen, note) {
     const said = seen.said.map((one) => one.state);
     for (const { state: one, words, file, at } of seen.said) {
         if (one === 'empty') note('state', `${state === 'loading' ? 'says that there is nothing while the answer is on its way' : `says that there is nothing where the answer did not come (${state})`}: "${words}"`, { file, at });

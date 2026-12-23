@@ -183,6 +183,7 @@ final class ConnectionRetention
         ['intercompany_arrangement_evidence', 'payment_id', 'payments', 'payments attached to an agreement'],
         ['legal_filings', 'company_id', 'companies', 'filings'],
         ['legal_tax_adjustments', 'company_id', 'companies', 'tax adjustments'],
+        ['legal_tax_place_figures', 'company_id', 'companies', 'figures of a place that taxes the profit'],
         ['legal_tax_payments', 'company_id', 'companies', 'tax payments'],
         ['legal_tax_book_entries', 'company_id', 'companies', 'taxes tied to an entry in the books'],
         ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],

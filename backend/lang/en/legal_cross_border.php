@@ -192,6 +192,7 @@ return [
         'one_entity_alone' => 'This is what one entity owes. Where you can open several, each stands beside the others with its own.',
         'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
         'a_country_as_odoo_has_it' => 'The country is the one on the contact in Odoo. A party without one stands on a line of its own and is counted with no country.',
+        'what_a_line_was' => 'What a line was is what somebody said of its document or of its product, or else the kind of product it is in Odoo. Odoo does not say whether a service is supplied online.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
@@ -203,6 +204,7 @@ return [
         'interest_actual_365' => 'Simple interest at :rate% a year on what was owed each day, over a year of 365 days.',
         'interest_actual_360' => 'Simple interest at :rate% a year on what was owed each day, over a year of 360 days.',
         'interest_thirty_360' => 'Simple interest at :rate% a year on what was owed, counting every month as 30 days and the year as 360.',
+        'still_owed_after_the_last_day' => 'Money was still owed after the last day of the agreement. No interest is worked out for those days, because nothing on record says what was agreed for them.',
         'price_cost_plus' => 'The recorded cost plus :rate%.',
         'price_share_of_revenue' => ':rate% of the recorded revenue.',
         'price_share_of_sales' => ':rate% of the recorded sales.',
@@ -247,11 +249,18 @@ return [
 
     /** What the reports on related parties say about a dealing, and about how it was priced. */
     'dealings' => [
-        // What the sales, the payments and the dealings of a page are read from.
+        // What each figure of a page is read from.
         'source' => [
             'sales' => 'Posted customer invoices less credit notes, before tax.',
             'payments' => 'Payments recorded in Odoo. The bank account itself was not examined.',
             'own_entities' => 'Posted invoices, bills and credit notes in this entity\'s own books, before tax. An entity is listed once it is named among the related parties, and only to somebody who can open it.',
+            'purchases' => 'Posted supplier bills less their credit notes, before tax.',
+            'imports' => 'Posted supplier bills for goods, with where the goods were sent from and where they arrived, as somebody recorded it.',
+            'taxes' => 'Posted supplier bills whose tax Odoo booked as owed by the buyer, before tax.',
+            'orders' => 'Confirmed purchase orders, before tax. What was ordered is not what was received or billed.',
+            'expenses' => 'Posted entries on expense accounts, without the cost of what was sold.',
+            'subscriptions' => 'Subscriptions in Odoo that are live now and had begun by the last day.',
+            'own_entries' => 'All the income in the entries of its own books.',
         ],
         'withheld' => 'Name withheld (entry :entry on the register)',
         'somebody' => 'a related party whose name is withheld',

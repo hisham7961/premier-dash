@@ -3,9 +3,10 @@
  * `ActForm`, whose props the description is written in.
  *
  * `ask` takes the description, or a function that fetches what the form offers and then returns it.
- * `opening` names the button that is waiting for that.
+ * `opening` names the button that is waiting for that. `tell` asks nothing: it says what the reader
+ * has to know about something that was done, and they close it themselves.
  */
-import { ref, shallowRef } from 'vue';
+import { nextTick, ref, shallowRef } from 'vue';
 import { refusalsOf } from '../lib/refusals.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
@@ -28,8 +29,15 @@ export function useDialog(after = () => {}) {
         }
     }
 
+    /** @param {string[]} lines sentences, each on a line of its own */
+    async function tell(title, lines) {
+        // The form this comes of closes first.
+        await nextTick();
+        spec.value = { title, tells: lines };
+    }
+
     const close = () => { spec.value = null; };
     const done = (answer) => (spec.value?.after ?? after)(answer);
 
-    return { spec, opening, ask, close, done };
+    return { spec, opening, ask, tell, close, done };
 }

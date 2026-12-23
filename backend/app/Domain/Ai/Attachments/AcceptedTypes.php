@@ -25,6 +25,7 @@ namespace App\Domain\Ai\Attachments;
  *    document is the other case: the photograph of a notice is the notice, and it is kept as the
  *    original whether or not anything can read it. See `PICTURES`.
  *  - `picture_kind_not_read` — a kind of photograph text recognition cannot open.
+ *  - `law_in_a_picture` — the photograph of a law, which is read as it is written or not at all.
  *  - `archive` — a zip or tar. Opening one means deciding what to do with what is inside,
  *    which is a second type gate and a decompression-bomb question; neither is worth it for a
  *    format nobody needs to attach.

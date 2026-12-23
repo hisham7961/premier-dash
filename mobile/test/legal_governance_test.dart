@@ -822,6 +822,56 @@ void main() {
       });
     });
 
+    testWidgets('names the certificate it replaces, and only the later one speaks', (tester) async {
+      final later = proofOf({
+        'id': 82,
+        'authority_reference': 'EXAMPLE-REF-2',
+        'supersedes_registration_id': 81,
+      });
+      final page = await open(
+        tester,
+        {
+          ...recordOf(
+            acts: [
+              actOf({
+                'registrations': [proofOf()],
+              }),
+            ],
+          ),
+          'POST $proofs/attestation': (202, taken),
+        },
+        then: [title, 'Enter an answer', 'What it did', 'Registered'],
+      );
+      await page.enter('Authority', 'Example Registry');
+      await page.day('Filed on', '12/01/2026');
+      await page.day('Registered on', '12/10/2026');
+      await page.enter('Its number there', 'EXAMPLE-REF-2');
+      for (final press in [
+        'What it issued',
+        'Certificate',
+        'It takes the place of',
+        'Example Registry, EXAMPLE-REF-1',
+        'Ask for approval',
+      ]) {
+        await page.tap(press);
+      }
+      final sent = page.sent('$proofs/attestation')! as Json;
+      expect(sent['supersedes_registration_id'], 81);
+
+      final read = await open(
+        tester,
+        recordOf(
+          acts: [
+            actOf({
+              'registrations': [proofOf(), later],
+            }),
+          ],
+        ),
+        then: [title],
+      );
+      expect(read.times('Replaced'), 1);
+    });
+
     testWidgets('counts once it was agreed to, and what it changed on the record is said', (
       tester,
     ) async {

@@ -63,7 +63,7 @@ export function useProductActs(dialog, product) {
     const recordClaim = () => dialog.ask(async () => ({
         title: t('legal.products.one.recordClaim'),
         body: t('legal.products.one.recordClaimIntro'),
-        fields: [await choices.holder(), { key: 'text', type: 'bothLong', label: t('legal.products.one.claim'), required: true }],
+        fields: [await choices.holder(), { key: 'text', type: 'bothLong', label: t('legal.products.one.claim'), required: 'either' }],
         send: heldBy((body) => api.recordClaim(id(), body)),
     }), 'claim');
 

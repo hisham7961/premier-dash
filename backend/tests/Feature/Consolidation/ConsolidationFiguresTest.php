@@ -189,11 +189,11 @@ final class ConsolidationFiguresTest extends TestCase
             'company_id' => $this->head->id, 'other_company_id' => $this->dollars->id, 'verdict' => ConsolidationPairRuling::SAME,
             'counts_company_id' => $this->head->id, 'basis' => 'A fixture paper.',
         ];
-        self::assertSame([], app(PaperDesk::class)->change($draft, $this->group, $this->structure() + ['rulings' => [$ruling]], $this->preparer)[1]);
+        self::assertSame([], app(PaperDesk::class)->change($draft, $this->structure() + ['rulings' => [$ruling]], $this->preparer)[1]);
         self::assertContains('the_copy_is_left_out', app(PaperDesk::class)->putUp($draft->fresh(), $this->preparer, null)[1]);
 
         $left = $this->structure([$this->dollars->id => ['method' => ConsolidationMember::EXCLUDED, 'basis' => 'The same business as the first.']]);
-        self::assertSame([], app(PaperDesk::class)->change($draft->fresh(), $this->group, $left + ['rulings' => [$ruling]], $this->preparer)[1]);
+        self::assertSame([], app(PaperDesk::class)->change($draft->fresh(), $left + ['rulings' => [$ruling]], $this->preparer)[1]);
         $this->putUpAndApproved($draft->fresh());
 
         // 5180 + 320 + 213.2, with all of the riyals because a combined view takes each company whole.

@@ -24,6 +24,7 @@ return [
         'entity_form' => 'Form of company',
         'event_duty' => 'Duty that follows something happening',
         'renewal_cycle' => 'Renewal',
+        'profit_division' => 'Division of the profit',
     ],
 
     'over' => [

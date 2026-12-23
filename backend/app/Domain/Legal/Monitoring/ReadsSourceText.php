@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Monitoring;
 
+use App\Models\AiAttachment;
+
 /**
  * Turning a published document into words this platform can keep and compare.
  *
@@ -16,6 +18,9 @@ interface ReadsSourceText
     /** Words from the bytes a site served, or why there are none. */
     public function read(string $bytes, ?string $contentType): SourceReading;
 
-    /** Words a person typed or a file already yielded, made safe to keep. */
+    /** What came of a file the one uploader has read and screened already. */
+    public function ofFile(AiAttachment $file): SourceReading;
+
+    /** Words a person typed, made safe to keep. */
     public function screen(string $words): SourceReading;
 }

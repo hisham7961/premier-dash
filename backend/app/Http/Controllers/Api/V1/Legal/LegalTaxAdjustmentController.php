@@ -9,6 +9,8 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Tax\PlaceMeasure;
+use App\Domain\Legal\Tax\PlacesOfAProfit;
 use App\Domain\Legal\Tax\TaxAdjustments;
 use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
@@ -52,9 +54,13 @@ class LegalTaxAdjustmentController extends Controller
         ],
     ];
 
-    public function __construct(private readonly TaxAdjustments $adjustments, private readonly ReadableBooks $books) {}
+    public function __construct(
+        private readonly TaxAdjustments $adjustments,
+        private readonly ReadableBooks $books,
+        private readonly PlacesOfAProfit $places,
+    ) {}
 
-    /** The adjustments of one period, and the approved rules one may be made under. */
+    /** The adjustments of one period, the approved rules one may be made under, and how the profit is divided. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
         $asked = $request->validate([
@@ -99,6 +105,9 @@ class LegalTaxAdjustmentController extends Controller
                     'recorded_at' => $row->recorded_at->toIso8601String(),
                 ])->all(),
             'rules' => $rules,
+            // Where the profit is taxed in more than one place: what is asked and recorded for each.
+            'places' => $this->places->of($entity, $book, $asked['from'], $asked['to']),
+            'measures' => PlaceMeasure::offered(),
         ]]);
     }
 

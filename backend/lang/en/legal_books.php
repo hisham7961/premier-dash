@@ -30,6 +30,7 @@ return [
         'taxes' => 'This company is not on Odoo, and an entry of its own books does not say what tax was charged on a sale or paid on a purchase.',
         'dealings' => 'This company is not on Odoo, and an entry of its own books does not say whom it was with or where they are.',
         'purchases' => 'This company is not on Odoo, and an entry of its own books says that something was an expense and not that it was bought.',
+        'traded' => 'This company is not on Odoo, and an entry of its own books does not say what was sold or bought.',
         'taxable' => 'This company is not on Odoo, and an entry of its own books does not say whether an amount was taxable.',
         'journals' => 'This company is not on Odoo, so there is no journal or bank line there to read this from.',
         'costs' => 'This company is not on Odoo, and an entry of its own books does not say whether an expense was a cost of what was sold.',
@@ -117,8 +118,6 @@ return [
     // Closing a period of them.
     'closing' => [
         'never' => 'No entry of this company\'s own books was ever brought in, so there are no books to close.',
-        'on_odoo' => 'This company\'s books are read from Odoo. Close the period of its Odoo company instead.',
-        'planned' => 'This company has not been formed yet, so it has no period to close.',
     ],
 
     // What is known of one month of them.

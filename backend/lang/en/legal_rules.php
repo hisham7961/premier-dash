@@ -33,6 +33,7 @@ return [
         'entity_form' => 'A form of company',
         'event_duty' => 'A duty that starts with an event',
         'renewal_cycle' => 'How a licence is renewed',
+        'profit_division' => 'How a profit is divided between places',
     ],
 
     // Beside a heading: how far one version has come.
@@ -294,6 +295,20 @@ return [
         'abroad' => 'Outside the country it was formed in',
         'anywhere' => 'Anywhere',
     ],
+    // The part of what was sold or bought a figure is kept to: as it is chosen, and as it is then read.
+    'part_of_trade' => [
+        'goods' => 'Goods',
+        'services' => 'Services, those supplied online among them',
+        'services_online' => 'Services supplied online',
+        'category' => 'One category of products',
+    ],
+    'kept_to' => [
+        'named' => ':what, :only',
+        'goods' => 'goods only',
+        'services' => 'services only',
+        'services_online' => 'services supplied online only',
+        'category' => 'only the category :category',
+    ],
     'registered_for' => [
         'vat' => 'Registered for value added tax',
         'gst' => 'Registered for goods and services tax',
@@ -380,6 +395,14 @@ return [
         'every_months' => 'Months between renewals',
         'days_before_end' => 'Last day to renew, days before it ends',
         'days_after_end' => 'Last day to renew, days after it ends',
+        'divided_by' => 'How it is divided',
+        'sales_parts' => 'Weight of sales',
+        'wages_parts' => 'Weight of wages',
+        'property_parts' => 'Weight of property',
+        'people_parts' => 'Weight of the number of people',
+        'divided_when' => 'When it is divided',
+        'what_counts' => 'What the text counts',
+        'for_its_parts' => 'About the parts of this place',
     ],
     // Under a field on the form, where its name alone could be read two ways.
     'field_hint' => [
@@ -397,6 +420,9 @@ return [
         'first_period_after_registration' => 'A period that was over before the company was registered for this tax is not asked for. Name the tax as well.',
         'rate_share' => 'Left empty, the rate is one on what this tax is usually charged on.',
         'penalty_share' => 'For a percentage. With words that are not on the list the amount is asked for each time, and nothing is worked out without it.',
+        'sales_parts' => 'A whole number. Thirds by sales, wages and property are 1, 1 and 1, and a division by sales alone is 1 with the others left out.',
+        'what_counts' => 'Which sales, wages, property or people it means, so that the right figures are recorded.',
+        'for_its_parts' => 'Say yes where a law of the country divides a profit between its states, emirates or municipalities. Left out, it is about the tax of this place itself.',
     ],
     // What a percentage is a share of, beside the names the lists of rates and penalties hold.
     'share' => [
@@ -636,6 +662,15 @@ return [
         'licence' => 'A licence',
         'certificate' => 'A certificate',
         'registration' => 'A registration',
+    ],
+    'division' => [
+        'whole_profit' => 'Not divided: the whole profit is taxed here',
+        'own_result' => 'By what was earned here, from the accounts of the place',
+        'shares' => 'By how much of the sales, wages, property or people is here',
+    ],
+    'division_moment' => [
+        'before_adjustments' => 'Before the adjustments for tax, which each place then makes to its part',
+        'after_adjustments' => 'After the adjustments for tax, which are made to the whole profit',
     ],
 
     // Amounts of time and counts, on their own.
@@ -973,7 +1008,10 @@ return [
         'record_key_is_recorded_in_another_unit' => 'That part of the item is recorded in another unit.',
         'a_rule_asks_about_one_kind_of_record' => 'One rule can ask about one kind of item. Write a second rule for the other.',
         'an_ownership_figure_is_a_percentage' => 'A share of ownership is a percentage.',
-        'a_number_of_sales_is_counted' => 'How many sales there were is a number and not a sum of money.',
+        'a_number_of_sales_is_counted' => 'How many there are is a number and not a sum of money.',
+        'it_is_counted_as_it_stands_on_a_day' => 'This is counted as it stands on the day the rule is read, so it has no period.',
+        'not_a_part_of_what_is_traded' => 'Choose from the list what part of it the rule asks about.',
+        'the_category_is_not_named' => 'Name the category of products, as Odoo names it.',
         'not_a_state_on_the_register' => 'Choose the state from the places on record. One that is missing is added there first.',
         'a_named_day_needs_its_date' => 'Give the day whose exchange rate the law names.',
         'a_date_is_for_a_named_day' => 'A day goes with an exchange rate the law fixes for one day. Choose one of those, or leave the day out.',
@@ -1022,6 +1060,13 @@ return [
         'a_cycle_is_at_least_a_month' => 'A licence is renewed after one month at the earliest.',
         'before_the_end_or_after_it' => 'The last day to renew is before the end or after it. Give one of them.',
         'the_notice_comes_before_the_last_day' => 'The notice has to come before the last day to renew.',
+
+        // A profit divided between places
+        'only_a_tax_on_a_profit_is_divided' => 'Only a tax on a profit is divided between places in this way.',
+        'a_share_needs_a_weight' => 'Give the weight of at least one of them: sales, wages, property or people.',
+        'a_weight_is_for_a_share' => 'A weight belongs to a division by shares. Choose that way, or leave the weights out.',
+        'a_share_needs_its_moment' => 'Say whether the profit is divided before or after the adjustments for tax. The two come to different taxes.',
+        'a_moment_is_for_a_share' => 'Before or after the adjustments is asked only of a division by shares.',
 
         // Cases
         'too_many_cases' => 'That is more cases than one rule can carry.',

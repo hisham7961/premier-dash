@@ -113,6 +113,7 @@ final readonly class RuleChange
         $said = $this->now ?? $this->was;
         $outcome = (array) $said?->outcome;
         $isRelief = $this->rule->kind === RuleOutcome::EXEMPTION;
+        $isARate = $this->rule->kind === RuleOutcome::RATE;
 
         return match (true) {
             $this->rule->kind === RuleOutcome::REGISTRATION_THRESHOLD => 'limit',
@@ -120,12 +121,12 @@ final readonly class RuleChange
             $this->rule->kind === RuleOutcome::DEDUCTIBLE_COST => 'deductible_cost',
             $this->rule->kind === RuleOutcome::LOSS_RELIEF => 'loss_relief',
             $this->rule->kind === RuleOutcome::CROSS_BORDER_TREATMENT => 'across_a_border',
-            ! $isRelief && $this->rule->kind !== RuleOutcome::RATE => 'no_money',
+            ! $isRelief && ! $isARate && $this->rule->kind !== RuleOutcome::PROFIT_DIVISION => 'no_money',
             $this->now === null && ! $this->ends => 'no_wording',
             // What takes the place of a rate that ends is not written anywhere.
-            $this->ends && ! $isRelief => 'the_rate_ends',
+            $this->ends && $isARate => 'the_rate_ends',
             $isRelief && TaxRelief::of($this->rule, $said) === null => 'relief_from_a_duty',
-            ! $isRelief && (($outcome['unit'] ?? null) !== 'percent' || ! is_numeric($outcome['rate'] ?? null)) => 'not_a_percentage',
+            $isARate && (($outcome['unit'] ?? null) !== 'percent' || ! is_numeric($outcome['rate'] ?? null)) => 'not_a_percentage',
             $this->tax() === TaxType::UNKNOWN => 'no_tax_named',
             ChargeBasis::isAtTheBorder($outcome['basis'] ?? null) => 'at_the_border',
             default => null,

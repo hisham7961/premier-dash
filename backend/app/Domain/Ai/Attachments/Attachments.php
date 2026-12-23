@@ -289,7 +289,10 @@ final class Attachments
         $kind = AcceptedTypes::kindFor($extension, $asRecord, $recognised);
 
         if ($refusal !== null || $kind === null) {
-            throw AttachmentRefused::type($extension, $refusal ?? 'not_accepted', AcceptedTypes::extensions($asRecord, $recognised));
+            // Turned away for what it is, and not because nothing here could read it.
+            $why = $refusal === 'no_text_recognition' && $pictures === Pictures::Never ? 'law_in_a_picture' : $refusal;
+
+            throw AttachmentRefused::type($extension, $why ?? 'not_accepted', AcceptedTypes::extensions($asRecord, $recognised));
         }
 
         // What the bytes are, not what the client said they are.

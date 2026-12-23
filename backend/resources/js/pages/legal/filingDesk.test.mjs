@@ -206,6 +206,74 @@ test('an adjustment is recorded for this period under the rule it answers, and t
     });
 });
 
+/* A profit more than one place taxes. The places, the rule and the figures are invented. */
+const MEASURES = [
+    { code: 'profit', en: 'Profit earned there', ar: 'الربح المحقَّق هناك', has_a_whole: false, is_a_number: false },
+    { code: 'sales', en: 'Sales', ar: 'المبيعات', has_a_whole: true, is_a_number: false },
+    { code: 'people', en: 'People employed', ar: 'العاملون', has_a_whole: true, is_a_number: true },
+];
+const figure = (measure, over = {}) => ({ measure, asked: true, id: null, here: null, everywhere: null, currency: null, basis: null, recorded_by: null, recorded_at: null, ...over });
+const PLACES = [
+    {
+        id: 21, name: 'Example North', name_ar: 'الشمال المثال', why: null, why_ar: null, is_open: true,
+        rule: { title: 'Division (example)', title_ar: 'التقسيم (مثال)', version_id: 9, says: { en: 'The profit is divided by sales (1 of 2), people (1 of 2).', ar: 'يُقسَّم الربح بحسب المبيعات (1 من 2)، العاملين (1 من 2).' }, counts: null },
+        figures: [
+            figure('sales', { id: 5, here: '9000.000', everywhere: '20000.000', currency: 'KWD', basis: 'Orders delivered there', recorded_by: 'Example accountant', recorded_at: '2026-12-10T06:00:00Z' }),
+            figure('people'),
+        ],
+    },
+    { id: 22, name: 'Example South', name_ar: 'الجنوب المثال', why: 'No approved rule says how the profit is divided.', why_ar: 'لا قاعدة معتمدة تبيّن كيف يُقسَّم الربح.', is_open: true, rule: null, figures: [] },
+];
+
+test('each place that taxes the profit says its rule, what is recorded and what is missing', async () => {
+    const answers = { '/legal/entities/1/tax-adjustments': adjusted({ places: PLACES, measures: MEASURES }) };
+
+    await visit('/legal/filings/adjustments', answers, { companies: TWO }, (page) => {
+        inOrder(page.text(), 'Where the profit is taxed', 'Example North', 'Not settled', 'Under: Division (example)', 'divided by sales (1 of 2)',
+            'Sales', '9,000.000', 'Out of 20,000.000 KWD in all places together', 'People employed', 'If there was nothing, record nought.',
+            'Example South', 'No approved rule says how the profit is divided.');
+        assert.deepEqual(page.driftingFigures(), []);
+    });
+    inOrder(await visit('/legal/filings/adjustments', answers, { companies: TWO, locale: 'ar' }), 'الشمال المثال', 'التقسيم (مثال)', 'المبيعات', 'الجنوب المثال', 'لا قاعدة معتمدة');
+
+    // A business in one place is not told of a division it has none of.
+    assert.doesNotMatch(await visit('/legal/filings/adjustments', { '/legal/entities/1/tax-adjustments': adjusted({ places: [], measures: MEASURES }) }, { companies: TWO }), /Where the profit is taxed/);
+});
+
+test('a figure of a place is recorded with the total for all places, corrected and taken out with a reason', async () => {
+    const answers = {
+        '/legal/entities/1/tax-adjustments': adjusted({ places: PLACES, measures: MEASURES }),
+        'POST /legal/entities/1/tax-place-figures': { data: { id: 6 } },
+        'DELETE /legal/tax-place-figures/5': new Response(null, { status: 204 }),
+    };
+
+    await visit('/legal/filings/adjustments', answers, { companies: TWO }, async (page) => {
+        const { from, to } = Object.fromEntries(page.asked.find(({ path }) => path.endsWith('tax-adjustments')).query);
+        const of = { company_id: 1, period_from: from, period_to: to, jurisdiction_id: 21 };
+
+        await page.click('Record for Example North: People employed');
+        await page.fill('In Example North', '٣');
+        await page.fill('In all places together', '9.5');
+        await page.fill('What it rests on', 'The payroll of the period.');
+        await press(page, 'Record it');
+
+        await page.click('Correct for Example North: Sales');
+        await page.fill('In Example North', '10000');
+        await page.fill('Why', 'The first figure left out a month.');
+        await press(page, 'Save');
+
+        await page.click('Take out for Example North: Sales');
+        await page.fill('Why', 'Recorded for another year.');
+        await press(page, 'Take it out');
+
+        assert.deepEqual(written(page), [
+            ['POST /legal/entities/1/tax-place-figures', { ...of, measure: 'people', here: '3', everywhere: '9.5', basis: 'The payroll of the period.' }],
+            ['POST /legal/entities/1/tax-place-figures', { ...of, measure: 'sales', here: '10000', everywhere: '20000.000', basis: 'Orders delivered there', reason: 'The first figure left out a month.', instead_of: 5 }],
+            ['DELETE /legal/tax-place-figures/5', { reason: 'Recorded for another year.' }],
+        ]);
+    });
+});
+
 /* ── Forms ────────────────────────────────────────────────────────────────────────────── */
 
 const LABELS = { draft: ['Draft', 'مسوّدة'], waiting: ['Waiting for approval', 'بانتظار الاعتماد'], approved: ['Approved', 'معتمد'], retired: ['Withdrawn', 'مسحوب'] };
@@ -304,7 +372,7 @@ test('a form that was made up is said to be one when it is described, and says s
 
 /* ── Taxonomies ───────────────────────────────────────────────────────────────────────── */
 
-const mapping = (id, figure, name, over = {}) => ({ id, figure, concept_namespace: 'http://example.invalid/2026', concept_name: name, period_type: 'duration', unit: 'currency', decimals: '3', sign: 1, entity_scheme: 'http://example.invalid/ids', entity_identifier: 'tax_identification_number', ...over });
+const mapping = (id, figure, name, over = {}) => ({ id, figure, concept_namespace: 'http://example.invalid/2026', concept_name: name, period_type: 'duration', unit: 'currency', decimals: '3', sign: 1, entity_scheme: 'http://example.invalid/ids', entity_identifier: 'tax_identification_number', members: [], ...over });
 const taxonomy = (id, status, over = {}) => ({
     [`/legal/taxonomies/${id}`]: { data: { ...published(id, status, over), entry_point: 'http://example.invalid/2026/return.xsd', files: [{ id: 1, path: 'return.xsd', role: 'schema', sha256: 'a' }], mappings: [mapping(1, 'entity.name', 'LegalName', { unit: 'none', decimals: null })], ...over } },
     '/legal/filing-forms/vocabulary': VOCABULARY,
@@ -315,7 +383,9 @@ const CONCEPTS = [['TaxOnSales', 'monetary', 'duration', 'currency'], ['TaxOwed'
 test('a figure is given one of the names its own kind can have, and the rest is carried over', async () => {
     const answers = {
         ...taxonomy(3, 'draft'),
-        '/legal/taxonomies/3/concepts': ({ query }) => ({ data: CONCEPTS.filter(({ name }) => name.includes(query.get('search') ?? '')), meta: { total: 140 } }),
+        // The server offers only the names that take a value like the one that is being named.
+        '/legal/taxonomies/3/concepts': ({ query }) => ({ data: CONCEPTS.filter(({ name, holds }) => name.includes(query.get('search') ?? '') && (query.get('figure') !== 'vat_return.output_tax' || holds === 'monetary')), meta: { total: 140 } }),
+        '/legal/taxonomies/3/breakdown': { data: [] },
         'PUT /legal/taxonomies/3/mappings': { data: {} },
     };
 
@@ -324,17 +394,20 @@ test('a figure is given one of the names its own kind can have, and the rest is 
         assert.equal(page.asked.find(({ path }) => path.endsWith('vocabulary')).query.get('authority_id'), '4', 'the answers its own forms ask for');
 
         await page.click('Give a figure its concept');
+        await page.fill('Comes from', 'VAT return');
         await page.fill('Figure', 'vat_return.output_tax');
         const choice = openForm(page).text();
-        inOrder(choice, 'TaxOnSales', 'over a period', 'TaxOwed', 'on one day', 'among the first 3 of 140');
+        inOrder(choice, 'TaxOnSales', 'over a period', 'TaxOwed', 'on one day', 'among the first 2 of 140');
         assert.ok(!choice.includes('LegalName'), 'a name for words cannot hold an amount');
         await page.fire(openForm(page).all('input').find((piece) => piece.props.value === 'TaxOwed'), 'change');
+        const broken = page.asked.find(({ path }) => path.endsWith('breakdown')).query;
+        assert.deepEqual([broken.get('concept_namespace'), broken.get('concept_name')], ['http://example.invalid/2026', 'TaxOwed']);
         await page.fill('Exact to how many decimal places', '3');
         await press(page, 'Save');
 
         assert.deepEqual(written(page), [['PUT /legal/taxonomies/3/mappings', {
             decimals: '3', entity_identifier: 'tax_identification_number', entity_scheme: 'http://example.invalid/ids',
-            figure: 'vat_return.output_tax', concept_namespace: 'http://example.invalid/2026', concept_name: 'TaxOwed', sign: 1,
+            figure: 'vat_return.output_tax', concept_namespace: 'http://example.invalid/2026', concept_name: 'TaxOwed', sign: 1, members: [],
         }]]);
     });
 });
