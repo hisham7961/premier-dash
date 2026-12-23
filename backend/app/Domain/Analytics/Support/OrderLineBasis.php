@@ -52,12 +52,16 @@ final class OrderLineBasis
         $counted = (int) ($companions[self::COUNTED] ?? 0);
 
         return $metric->doubted(
-            'Odoo has not said of '.$unanswered.' of the '.$counted.' order '.($counted === 1 ? 'line' : 'lines').' behind this '
-                .'figure whether '.($unanswered === 1 ? 'it is' : 'they are').' a down payment. '
+            ($counted === 1
+                ? 'Odoo has not said whether the one order line behind this figure is a down payment. '
+                : 'Odoo has not said of '.$unanswered.' of the '.$counted.' order lines behind this figure whether '
+                    .($unanswered === 1 ? 'it is' : 'they are').' a down payment. ')
                 .($unanswered === 1 ? 'It is' : 'They are').' counted, and a down payment is no goods. A reconciliation '
                 .'of the order lines asks Odoo for it.',
-            'لم يقل أودو عن '.$unanswered.' من بنود الطلبات الـ'.$counted.' التي خلف هذا الرقم هل هي دفعة مقدَّمة. '
-                .'وهي محسوبة، والدفعة المقدَّمة ليست بضاعة. ومطابقة بنود الطلبات تسأل أودو عن ذلك.',
+            ($counted === 1
+                ? 'لم يقل أودو هل بند الطلب الوحيد الذي خلف هذا الرقم دفعة مقدَّمة. وهو محسوب'
+                : 'لم يقل أودو عن '.$unanswered.' من بنود الطلبات الـ'.$counted.' التي خلف هذا الرقم هل هي دفعة مقدَّمة. وهي محسوبة')
+                .'، والدفعة المقدَّمة ليست بضاعة. ومطابقة بنود الطلبات تسأل أودو عن ذلك.',
             [self::UNANSWERED => $unanswered, self::COUNTED => $counted],
         );
     }
@@ -70,11 +74,15 @@ final class OrderLineBasis
     public static function remarks(int $lines, int $unanswered): array
     {
         return $unanswered === 0 ? [] : [[
-            'en' => 'Odoo has not said of '.$unanswered.' of these '.$lines.' lines whether '.($unanswered === 1 ? 'it is' : 'they are')
+            'en' => ($lines === 1
+                ? 'Odoo has not said whether this line is'
+                : 'Odoo has not said of '.$unanswered.' of these '.$lines.' lines whether '.($unanswered === 1 ? 'it is' : 'they are'))
                 .' a down payment. '.($unanswered === 1 ? 'It is' : 'They are').' for a service, or for a product not known here, and quantities '
                 .'count '.($unanswered === 1 ? 'it' : 'them').'. A reconciliation of the order lines asks Odoo for it.',
-            'ar' => 'لم يقل أودو عن '.$unanswered.' من هذه البنود الـ'.$lines.' هل هي دفعة مقدَّمة. وهي لخدمة أو لمنتج غير معروف هنا، والكميات '
-                .'تحسبها. ومطابقة بنود الطلبات تسأل أودو عن ذلك.',
+            'ar' => ($lines === 1
+                ? 'لم يقل أودو هل هذا البند دفعة مقدَّمة. وهو لخدمة أو لمنتج غير معروف هنا، والكميات تحسبه'
+                : 'لم يقل أودو عن '.$unanswered.' من هذه البنود الـ'.$lines.' هل هي دفعة مقدَّمة. وهي لخدمة أو لمنتج غير معروف هنا، والكميات تحسبها')
+                .'. ومطابقة بنود الطلبات تسأل أودو عن ذلك.',
         ]];
     }
 }
