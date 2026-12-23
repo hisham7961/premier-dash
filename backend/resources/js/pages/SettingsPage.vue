@@ -161,9 +161,9 @@ async function revokeAll() {
  * Removal is offered without reauthentication because it can only NARROW access — making it
  * harder than linking is how a compromised link stays live while somebody hunts for a password.
  */
-const identities = useResource(() => authApi.federatedIdentities(), { initial: [] });
+const identities = useResource(() => authApi.federatedIdentities());
 
-const identityRows = computed(() => (identities.data.value ?? []).map((row) => ({
+const identityRows = computed(() => (identities.data.value?.data ?? []).map((row) => ({
     ...row,
     label: t(`settings.federated.${row.provider}`, {}, row.provider),
 })));
