@@ -275,10 +275,8 @@ final class LegalRiskController extends Controller
     {
         $counts = $this->alwaysShown()
             ->where('legal_entity_id', '<>', $entity->id)
-            ->toBase()
-            ->selectRaw('legal_entity_id, count(*) as open')
-            ->groupBy('legal_entity_id')
-            ->pluck('open', 'legal_entity_id');
+            ->pluck('legal_entity_id')
+            ->countBy();
 
         return LegalEntity::query()
             ->whereKey($counts->keys()->all())

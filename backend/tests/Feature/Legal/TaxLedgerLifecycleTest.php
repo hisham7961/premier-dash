@@ -278,7 +278,7 @@ final class TaxLedgerLifecycleTest extends TestCase
     // ── Revising ──────────────────────────────────────────────────────────────────────────
 
     /**
-     * The rule this ledger was rebuilt for. Proposing costs `legal.manage_obligations`, so if a
+     * The rule this ledger was rebuilt for. Proposing costs `tax.prepare_calculations`, so if a
      * proposal retired what it revises, that grant alone would take an approved figure out of the
      * accounts.
      */
@@ -662,22 +662,63 @@ final class TaxLedgerLifecycleTest extends TestCase
     }
 
     /**
-     * Two grants separate two people only where a business gives them to two people. The catalogue
-     * says so (`second_person` is false on all three), and this holds the documentation to it.
+     * Two grants separate two people only where a business gives them to two people. So the gate asks
+     * who the person is as well: whoever proposed a figure never approves it, not even where a
+     * colleague asked for the approval.
      */
     #[Test]
     #[DataProvider('registers')]
-    public function somebody_holding_both_grants_may_approve_what_they_proposed(string $register): void
+    public function somebody_holding_both_grants_never_approves_what_they_proposed(string $register): void
     {
+        $colleague = $this->staff('proposer');
         $both = $this->staff('holder of both grants');
+
         $this->staff['proposer'] = $both;
-        $this->staff['decider'] = $both;
+        $own = $this->propose($register);
+        $this->approvalRefusedTo($both, $this->askForApproval($register, $own), ['needs_a_second_person', 'you_prepared_it']);
+        $this->close($register, $own, 'withdraw')->assertOk();
 
-        $entry = $this->stored($register, $this->carried($register));
+        $theirs = $this->propose($register);
+        $this->staff['proposer'] = $colleague;
+        $asked = $this->askForApproval($register, $theirs);
+        $this->approvalRefusedTo($both, $asked, ['you_prepared_it']);
+        self::assertFalse($this->stored($register, $theirs)->isCarried());
 
-        self::assertSame('approved', $entry->status);
-        self::assertSame((int) $both->id, (int) $entry->proposed_by);
-        self::assertSame((int) $both->id, (int) $entry->decided_by);
+        // Somebody who had no hand in it may, and then it is carried under both names.
+        $this->spend($register, $theirs, $this->grant($asked))->assertOk();
+        $entry = $this->stored($register, $theirs);
+        self::assertSame(
+            ['approved', (int) $both->id, (int) $this->staff('decider')->id],
+            [$entry->status, (int) $entry->proposed_by, (int) $entry->decided_by],
+        );
+    }
+
+    /** It is about a second pair of eyes and not about authority, so the owner is no exception. */
+    #[Test]
+    #[DataProvider('registers')]
+    public function the_owner_does_not_approve_a_figure_they_proposed_either(string $register): void
+    {
+        $colleague = $this->staff('proposer');
+        $owner = $this->userWith([], [(int) $this->company->id], isOwner: true);
+
+        $this->staff['proposer'] = $owner;
+        $id = $this->propose($register);
+        $this->staff['proposer'] = $colleague;
+
+        $this->approvalRefusedTo($owner, $this->askForApproval($register, $id), ['you_prepared_it']);
+        self::assertFalse($this->stored($register, $id)->isCarried());
+    }
+
+    /** @param  list<string>  $because */
+    private function approvalRefusedTo(User $by, int $approval, array $because): void
+    {
+        $this->actingAs($by)
+            ->postJson('/api/v1/legal/approvals/'.$approval.'/approval', [
+                'seen_digest' => (string) Approval::query()->withoutGlobalScopes()->findOrFail($approval)->payload_digest,
+                'qualification' => 'chartered accountant',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('problems', $because);
     }
 
     /** Every grant there is, on another business: there is nothing here to see or to change. */

@@ -154,6 +154,7 @@ final class LicencesInScope
                     ? array_combine(['label', 'label_ar'], RegistrationDisclosure::called())
                     : self::called($shown['kind'], LegalRegistrationKind::isKnown($shown['kind']))),
                 'number' => $shown['number'],
+                'is_tax' => LegalRegistrationKind::isTax((string) $registration->kind),
                 'withheld_because' => $shown['withheld_because'],
                 'authority' => $registration->authority === null || $shown['kind'] === null ? null : [
                     'name' => (string) $registration->authority->name, 'name_ar' => (string) $registration->authority->name_ar,

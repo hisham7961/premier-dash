@@ -16,7 +16,6 @@ import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { refusalsOf } from '../../../lib/refusals.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -61,9 +60,6 @@ const terms = computed(() => [
     { key: 'from', label: t('legal.adviser.engage.from'), value: day(held.value.from) },
     { key: 'until', label: t('legal.adviser.engage.until'), value: day(held.value.until) },
 ]);
-
-/** The server refuses in words of its own, which say more than "forbidden": turned off, ended a minute ago. */
-const refused = computed(() => (props.resource?.state.value === 'forbidden' ? refusalsOf(props.resource.error.value, t, locale.value)[0] : null));
 </script>
 
 <template>
@@ -81,7 +77,6 @@ const refused = computed(() => (props.resource?.state.value === 'forbidden' ? re
     <StandingLead v-else-if="!mine.stands.value" :label="t('legal.portal.title')" :standing="name(held.state_label)" :why="became.why" :notes="became.notes">
       <FactList :facts="terms" />
     </StandingLead>
-    <StateBlock v-else-if="refused" state="forbidden" :title="t('legal.portal.closed.title')" :body="refused" :retryable="false" />
     <ResourceState v-else-if="resource" :resource="resource" :rows="rows"><slot /></ResourceState>
     <slot v-else />
   </LegalPage>

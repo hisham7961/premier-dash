@@ -62,9 +62,11 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'entities': [widget.desk.repository.entityId, for (final one in others) idOf(one)],
   };
 
-  /// What can be asked, and what it can be narrowed by.
+  /// What can be asked, and what it can be narrowed by. The areas are pages of the business, and an
+  /// adviser from outside is given no list of them.
   Future<Json> _catalogue() async {
     final repository = widget.desk.repository;
+    final outside = widget.desk.auth.fromOutside;
     final [reports, places] = await Future.wait([repository.reports(), repository.jurisdictions()]);
 
     return {
@@ -74,7 +76,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'others': mapOf(reports['meta'])['entities'],
       'may_package': mapOf(reports['meta'])['may_package'],
       'places': places['data'],
-      'areas': await repository.openAreas(),
+      'areas': outside ? const <Json>[] : await repository.openAreas(),
     };
   }
 
@@ -296,14 +298,15 @@ class _ReportsPanelState extends State<ReportsPanel> {
         repository: widget.desk.repository,
         action: strings('filters.apply'),
         questions: [
-          Question(
-            'module',
-            'choice',
-            word('module'),
-            options: [
-              for (final area in rowsOf(known['areas'])) {...area, 'value': area['key']},
-            ],
-          ),
+          if (rowsOf(known['areas']) case final areas when areas.isNotEmpty)
+            Question(
+              'module',
+              'choice',
+              word('module'),
+              options: [
+                for (final area in areas) {...area, 'value': area['key']},
+              ],
+            ),
           Question('status', 'choice', word('status'), options: rowsOf(report['statuses'])),
           if (_ofItsOwn(report).contains('jurisdiction_id'))
             Question('jurisdiction_id', 'jurisdiction', strings('legal.compliance.form.country')),

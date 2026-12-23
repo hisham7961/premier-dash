@@ -113,6 +113,34 @@ export const routes = [
         meta: { permission: 'sales.view' },
     },
     { path: '/finance', name: 'finance', component: () => import('./pages/FinancePage.vue'), meta: { permission: 'finance.view' } },
+    /*
+     * Groups of companies whose books are added together. It is a workspace of its own beside the
+     * finance pages, with a permission of its own: no page of those adds the companies of two Odoo
+     * accounts together, and none of these opens them.
+     *
+     * Every address is written out, because the server links to them (`RecordPage`).
+     */
+    {
+        path: '/finance/consolidation',
+        component: () => import('./pages/consolidation/GroupCenter.vue'),
+        children: [
+            { path: '/finance/consolidation', name: 'consolidation', component: () => import('./pages/consolidation/GroupsPage.vue'), meta: { permission: 'finance.view_consolidation' } },
+            { path: '/finance/consolidation/:group(\\d+)', name: 'consolidation.group', component: () => import('./pages/consolidation/GroupOverviewPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.trail.group' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports', name: 'consolidation.reports', component: () => import('./pages/consolidation/GroupReportsPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.reports' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)', name: 'consolidation.report', component: () => import('./pages/consolidation/GroupReportPage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.reports', label: 'consolidation.trail.report' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)/lines/:line(\\d+)', name: 'consolidation.line', component: () => import('./pages/consolidation/GroupLinePage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.report', label: 'consolidation.trail.line' } },
+            { path: '/finance/consolidation/:group(\\d+)/reports/:report(\\d+)/parts/:part(\\d+)', name: 'consolidation.part', component: () => import('./pages/consolidation/GroupPartPage.vue'), meta: { permission: 'finance.view_consolidation', within: 'consolidation.report', label: 'consolidation.trail.part' } },
+            { path: '/finance/consolidation/:group(\\d+)/matches', name: 'consolidation.matches', component: () => import('./pages/consolidation/GroupMatchesPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.matches' } },
+            { path: '/finance/consolidation/:group(\\d+)/entries', name: 'consolidation.entries', component: () => import('./pages/consolidation/GroupEntriesPage.vue'), meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.entries' } },
+            { path: '/finance/consolidation/:group(\\d+)/entries/:paper(\\d+)', name: 'consolidation.entry', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'entries' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.entries', label: 'consolidation.trail.entry' } },
+            { path: '/finance/consolidation/:group(\\d+)/structures', name: 'consolidation.structures', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'structures' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.structures' } },
+            { path: '/finance/consolidation/:group(\\d+)/structures/:paper(\\d+)', name: 'consolidation.structure', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'structures' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.structures', label: 'consolidation.trail.structure' } },
+            { path: '/finance/consolidation/:group(\\d+)/policies', name: 'consolidation.policies', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'policies' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.policies' } },
+            { path: '/finance/consolidation/:group(\\d+)/policies/:paper(\\d+)', name: 'consolidation.policy', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'policies' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.policies', label: 'consolidation.trail.policy' } },
+            { path: '/finance/consolidation/:group(\\d+)/charts', name: 'consolidation.charts', component: () => import('./pages/consolidation/VersionsPage.vue'), props: { kind: 'charts' }, meta: { permission: 'finance.view_consolidation', label: 'consolidation.tabs.charts' } },
+            { path: '/finance/consolidation/:group(\\d+)/charts/:paper(\\d+)', name: 'consolidation.chart', component: () => import('./pages/consolidation/PaperPage.vue'), props: { kind: 'charts' }, meta: { permission: 'finance.view_consolidation', within: 'consolidation.charts', label: 'consolidation.trail.chart' } },
+        ],
+    },
     {
         path: '/cash-flow',
         name: 'cash-flow',
@@ -721,6 +749,7 @@ export const routes = [
              * for everybody who may see the center, and the server withholds each figure by its own key.
              */
             { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/closing/people', name: 'legal.closing.people', component: () => import('./pages/legal/ClosingPeoplePage.vue'), meta: { permission: 'legal.view', label: 'legal.closing.tabs.people' } },
             { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod' } },
             /*
              * What is filed with each authority. Where a filing stands is for everybody who may see the

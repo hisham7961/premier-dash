@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\TargetsOdooConnections;
+use App\Domain\Odoo\OdooSetupGuide;
+use App\Domain\Sync\AccountCheck;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
@@ -18,11 +21,34 @@ use Illuminate\Console\Command;
  */
 class OdooSyncStatus extends Command
 {
-    protected $signature = 'odoo:status {--errors : Also list unresolved sync errors}';
+    use TargetsOdooConnections;
+
+    protected $signature = 'odoo:status
+                            {--connection= : The Odoo account to report on (id or name)}
+                            {--all : Report on every active Odoo account}
+                            {--errors : Also list unresolved sync errors}';
 
     protected $description = 'Show synchronisation freshness and health';
 
-    public function handle(OdooConnection $connection): int
+    public function handle(): int
+    {
+        $connections = $this->selectedConnections();
+
+        if ($connections === null) {
+            return self::FAILURE;
+        }
+
+        $worst = self::SUCCESS;
+
+        foreach ($connections as $connection) {
+            $this->announceConnection($connection, $connections->count());
+            $worst = max($worst, $this->reportOn($connection));
+        }
+
+        return $worst;
+    }
+
+    private function reportOn(OdooConnection $connection): int
     {
         $this->line("Connection: {$connection->name} ({$connection->provider})");
         $this->line("Endpoint:   {$connection->base_url}");
@@ -33,6 +59,22 @@ class OdooSyncStatus extends Command
         $this->line('API key:    '.($connection->api_key_last_four
             ? "…{$connection->api_key_last_four}".($connection->api_key_expires_at ? ', expires '.$connection->api_key_expires_at->toDateString() : '')
             : 'none installed'));
+
+        $left = OdooSetupGuide::blockingSynchronisation($connection);
+        $this->line('Synchronises: '.($left === null
+            ? 'yes'
+            : 'NO, '.__('odoo.setup.step.'.$left['key'], [], 'en').'. '.__('odoo.setup.reason.'.$left['reason'], [], 'en')));
+
+        if (($state = AccountCheck::progress($connection)) === AccountCheck::READING || $state === AccountCheck::UNFINISHED) {
+            $this->line('Last test:  '.__('odoo.test.'.$state, [], 'en'));
+        }
+
+        foreach (['may_change' => 'May change', 'may_not_read' => 'May not read', 'unanswered' => 'No answer about'] as $key => $words) {
+            if (($models = $connection->server_capabilities[$key] ?? []) !== []) {
+                $this->line($words.': '.implode('; ', $models));
+            }
+        }
+
         $this->newLine();
 
         $rows = [];

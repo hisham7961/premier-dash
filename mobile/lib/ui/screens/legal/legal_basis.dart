@@ -67,6 +67,7 @@ class LegalBasis extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _Standing(legal['standing']),
+              if (legal['draft'] == true) StateChip(strings('assistant.basis.draft'), Signal.none),
               if (about.isNotEmpty)
                 Text(formatsOf(context).list(about), style: theme.textTheme.labelLarge),
             ],

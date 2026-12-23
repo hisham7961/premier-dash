@@ -100,7 +100,7 @@ final class MatchController extends ConsolidationController
     public function find(Request $request, ConsolidationGroup $group, MatchFinder $finder): JsonResponse
     {
         $asked = $request->validate(self::SPAN);
-        $problems = $group->archived_at !== null ? ['group_is_put_away'] : self::span($asked);
+        $problems = $this->holding->stopsChanging($group) ?: self::span($asked);
 
         return $problems === []
             ? response()->json(['data' => $finder->find($group, $asked['from'], $asked['to'], self::reader($request))])
@@ -112,9 +112,7 @@ final class MatchController extends ConsolidationController
     {
         $asked = $request->validate(['sold_id' => ['required', 'integer', 'min:1'], 'bought_id' => ['required', 'integer', 'min:1', 'different:sold_id']]);
 
-        [$match, $problems] = $group->archived_at !== null
-            ? [null, ['group_is_put_away']]
-            : $this->desk->choose($group, self::reader($request), (int) $asked['sold_id'], (int) $asked['bought_id']);
+        [$match, $problems] = $this->desk->choose($group, self::reader($request), (int) $asked['sold_id'], (int) $asked['bought_id']);
 
         return $match === null ? self::refused($problems) : response()->json(['data' => $this->shown($match)], $match->wasRecentlyCreated ? 201 : 200);
     }
@@ -134,6 +132,12 @@ final class MatchController extends ConsolidationController
             'ids' => ['required', 'array', 'min:1', 'max:'.MatchDesk::MOST_AT_ONCE],
             'ids.*' => ['integer', 'min:1', 'distinct'],
         ]);
+        $stops = $this->holding->stopsChanging($group);
+
+        if ($stops !== []) {
+            return self::refused($stops);
+        }
+
         $done = $this->desk->decideMany($group, self::reader($request), array_map(intval(...), $asked['ids']), $asked['state'], $asked['note'] ?? null);
 
         return response()->json(['data' => [

@@ -77,7 +77,7 @@ return [
 
     'category_means' => [
         'accounting' => 'Turnover, expenses, tax and bank balances of every company of this entity. Left closed, those figures are withheld wherever they would stand.',
-        'payroll' => 'What people are paid.',
+        'payroll' => 'What people are paid. No page an adviser can open shows it today.',
         'owners' => 'Names, shares and identity numbers, and the original files, which can name anybody.',
         'privileged' => 'Papers and notes marked privileged. Left closed, nothing says that there are any.',
     ],
@@ -216,7 +216,7 @@ return [
         'query_says_nothing' => 'Say what has to be answered first.',
         'record_gone' => 'The record this was about is no longer there.',
         'record_moved' => 'The record has changed since you opened it. Read it again, then give your verdict on what it says now.',
-        'no_current_standing' => 'Accepting this is a professional signature, and no standing in your field is on record that is current today. Ask whoever engaged you to record it.',
+        'no_current_standing' => 'Accepting this is a professional signature, and no standing in your field is on record that was issued in the country this is about and is current today. Ask whoever engaged you to record it.',
         'needs_a_signature' => 'Accepting this puts your name under it, so it is signed and not only answered. Use the signature.',
         'moved_since_asked' => 'What you were asked to sign has changed since you were asked. The business has to ask you again about the version as it is now.',
         'sign_off_not_waiting' => 'The signature this was asked for is no longer waiting. The business has to ask you again.',
@@ -231,7 +231,7 @@ return [
         'answer_says_nothing' => 'Write an answer, or attach a document that is in the register.',
         'paper_is_privileged' => 'This document is marked privileged, and the engagement does not open those.',
         'paper_has_no_file' => 'This document has no file to hand over.',
-        'paper_unknown' => 'That document does not exist in this entity\'s register.',
+        'paper_unknown' => 'Choose a paper of this entity whose file you may open yourself.',
 
         // Notes.
         'note_says_nothing' => 'The note is empty.',

@@ -18,6 +18,7 @@ import '../widgets/primitives.dart';
 import 'analytics_screens.dart';
 import 'assistant_screen.dart';
 import 'cash_flow_screen.dart';
+import 'consolidation/groups_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
@@ -67,9 +68,20 @@ class _ShellScreenState extends State<ShellScreen> {
   /// The tab being read, by its name: which tabs there are follows what the reader may open.
   String? _tab;
 
+  /// The business an adviser from outside is at work for, and whether its engagement stands.
+  (int?, bool) get _engagement {
+    final reader = widget.auth.user;
+
+    return (reader?.engagedBy, reader?.engagement?['state'] == 'standing');
+  }
+
+  late (int?, bool) _engaged;
+
   @override
   void initState() {
     super.initState();
+    _engaged = _engagement;
+    widget.auth.addListener(_onReader);
     _loadScope();
     _loadTerminology();
     // The words arrive after the first frame, so the destinations that carry one are rebuilt
@@ -82,8 +94,20 @@ class _ShellScreenState extends State<ShellScreen> {
     widget.filters.onCompaniesChosen = _rememberCompanies;
   }
 
+  /// An engagement that ends while a page of it is open takes its adviser back to where they start,
+  /// which says who ended it and when. Every page over that one would only be refused.
+  void _onReader() {
+    final (business, stood) = _engaged;
+    _engaged = _engagement;
+
+    if (stood && _engaged == (business, false)) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
   @override
   void dispose() {
+    widget.auth.removeListener(_onReader);
     widget.auth.terminology.removeListener(_onTerminology);
     widget.filters.removeListener(_onFilters);
     widget.filters.onCompaniesChosen = null;
@@ -246,6 +270,13 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.subscriptions',
             'sales.view',
             () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Beside the finances of one company, as on the web, where finance itself is a tab here.
+          (
+            Icons.account_tree_outlined,
+            'nav.consolidation',
+            'finance.view_consolidation',
+            () => GroupsScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.flag_outlined,

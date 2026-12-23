@@ -293,12 +293,13 @@ final class GuardedDoorsTest extends TestCase
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_TAX,
             Permissions::FINANCE_VIEW_CONSOLIDATION,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT, Permissions::TAX_PREPARE_RETURNS,
         ], [$this->company->id]);
     }
 
     private function worker(): User
     {
-        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->company->id]);
+        return $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::TAX_PREPARE_RETURNS], [$this->company->id]);
     }
 
     /** @return array{0: string, 1?: array<string, mixed>} */
@@ -414,7 +415,6 @@ final class GuardedDoorsTest extends TestCase
         return $report;
     }
 
-    /** November's sales tax as it was worked out and kept. */
     /** Of both companies, which somebody has to hold to see it, while the policy names the first alone. */
     private function reportOfAGroup(User $clerk): string
     {
@@ -437,6 +437,7 @@ final class GuardedDoorsTest extends TestCase
         return '/api/v1/finance/consolidation/groups/'.$group->id.'/reports/'.$run->id.'/export';
     }
 
+    /** November's sales tax as it was worked out and kept. */
     private function taxWorking(): CalculationArtifact
     {
         return app(TaxWorkingRecords::class)->keep(

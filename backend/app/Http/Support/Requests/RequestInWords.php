@@ -53,6 +53,9 @@ final readonly class RequestInWords
         ApprovalOperation::TAX_LIABILITY_RESOLVE => AboutFigures::class,
         ApprovalOperation::CLOSING_REVIEW => AboutFigures::class,
         ApprovalOperation::CLOSING_APPROVE => AboutFigures::class,
+        ApprovalOperation::CLOSING_COUNTERSIGN => AboutFigures::class,
+        ApprovalOperation::CLOSING_REOPEN => AboutFigures::class,
+        ApprovalOperation::CLOSING_EXCEPTION => AboutFigures::class,
         ApprovalOperation::TRANSFER_PRICING_APPROVE => AboutFigures::class,
         ApprovalOperation::ESTABLISHMENT_CONCLUDE => AboutFigures::class,
         ApprovalOperation::TAX_STANDING_CONCLUDE => AboutFigures::class,
@@ -84,6 +87,9 @@ final readonly class RequestInWords
         ApprovalOperation::ADVISER_RULE_SIGN_OFF => AboutWhoMayDoWhat::class,
         ApprovalOperation::ADVISER_REPORT_APPROVAL => AboutWhoMayDoWhat::class,
         ApprovalOperation::ACCOUNT_RECOVER => AboutWhoMayDoWhat::class,
+
+        ApprovalOperation::PLANNED_CASH_APPROVE => AboutPlans::class,
+        ApprovalOperation::REORDER_APPROVE => AboutPlans::class,
     ];
 
     /** These say themselves which entities they are for. */

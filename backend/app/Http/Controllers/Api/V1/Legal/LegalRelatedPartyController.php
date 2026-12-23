@@ -13,6 +13,7 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\CrossBorder\RelatedDealings;
 use App\Domain\Legal\CrossBorder\RelatedParties;
 use App\Domain\Legal\CrossBorder\TwoSides;
+use App\Domain\Legal\Derived\DealingsInTheBooks;
 use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
@@ -43,12 +44,12 @@ final class LegalRelatedPartyController extends Controller
         private readonly EntityClock $clock,
     ) {}
 
-    public function index(Request $request, LegalEntity $entity, RelatedDealings $dealings): JsonResponse
+    public function index(Request $request, LegalEntity $entity, DealingsInTheBooks $dealings): JsonResponse
     {
         [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
         $reader = $request->user();
         $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
-        $totals = $dealings->totals($entity, $this->books->of($entity), $from, $to);
+        $totals = $dealings->withRelated($entity, $this->books->of($entity), $from, $to);
         $rows = $this->parties->rows($entity, $to, $reader);
 
         return response()->json([
@@ -274,7 +275,7 @@ final class LegalRelatedPartyController extends Controller
 
         $found = $this->books->counterparties($entity)
             ->search($data['search'])
-            ->whereRaw('coalesce(commercial_partner_odoo_id, odoo_id) = odoo_id')
+            ->standingAlone()
             ->orderBy('name')->orderBy('id')
             ->limit(self::FOUND + 1)->get();
 

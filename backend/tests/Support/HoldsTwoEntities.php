@@ -31,6 +31,9 @@ trait HoldsTwoEntities
     /** Holds both entities and both companies, and may do everything these screens offer. */
     private User $both;
 
+    /** Another who may do the same, because nobody approves what they drew up or asked for themselves. */
+    private User $another;
+
     private function startWithTwoEntities(): void
     {
         $this->startTrading();
@@ -39,6 +42,7 @@ trait HoldsTwoEntities
         $this->sisterAtOurs = $this->party('AE', 'Sister as a contact');
         $this->oursAtSisters = $this->party('KW', 'Trading as a contact', of: $this->otherCompany);
         $this->both = $this->holderOf([$this->company, $this->otherCompany]);
+        $this->another = $this->holderOf([$this->company, $this->otherCompany]);
     }
 
     /** @param  list<Company>  $companies */
@@ -48,6 +52,7 @@ trait HoldsTwoEntities
             Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
             Permissions::LEGAL_APPROVE_ACTIONS, Permissions::FINANCE_VIEW,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_PREPARE_CALCULATIONS, Permissions::TAX_REVIEW_CALCULATIONS,
         ], $without)), array_map(static fn (Company $company): int => (int) $company->id, $companies));
     }
 

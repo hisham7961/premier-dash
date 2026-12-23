@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Concerns\CompanyScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One package made from a close: the file, and the stored figures it was written from.
@@ -44,6 +45,12 @@ class ClosingPackage extends Model
     public function approval(): BelongsTo
     {
         return $this->belongsTo(Approval::class, 'approval_id');
+    }
+
+    /** @return HasOne<ClosingVersion, $this> the version of the period whose figures these are, where they were signed */
+    public function version(): HasOne
+    {
+        return $this->hasOne(ClosingVersion::class, 'approval_id', 'approval_id');
     }
 
     /** @return BelongsTo<User, $this> */

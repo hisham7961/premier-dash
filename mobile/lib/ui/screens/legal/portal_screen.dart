@@ -20,6 +20,7 @@ import 'act_sheet.dart';
 import 'advice_screens.dart';
 import 'adviser_pieces.dart';
 import 'compliance_pieces.dart';
+import 'compliance_reports.dart';
 import 'document_screen.dart';
 import 'legal_modules.dart';
 import 'legal_view.dart' show ChoiceCell;
@@ -59,6 +60,8 @@ class PortalScreen extends StatefulWidget {
     return switch (PortalPart.at(address)) {
       final part? => PortalPartScreen(desk: desk, part: part),
       _ when question != null => ReviewScreen(desk: desk, id: int.parse(question)),
+      _ when address == '/legal/portal/reports' && (auth.user?.engagedIn('reports') ?? false) =>
+        PortalReportsScreen(desk: desk),
       _ => PortalScreen(auth: auth, filters: filters),
     };
   }
@@ -86,9 +89,8 @@ class _PortalScreenState extends State<PortalScreen> {
 
     try {
       return await portalOf(_desk).show();
-    } on ApiException catch (cause) {
-      if (cause.saidAtTheDoor == null) rethrow;
-      await widget.auth.renewEngagements();
+    } on ApiException {
+      // Being refused had the session read again: what became of the engagement is in it.
       if (_stands) rethrow;
 
       return const {};
@@ -143,8 +145,9 @@ class _PortalScreenState extends State<PortalScreen> {
                 key: ValueKey(_reader?.engagedBy),
                 load: _load,
                 rows: 5,
+                // It can end while a page behind this one is open, after this was asked.
                 builder: (context, start) =>
-                    _Start(desk: _desk, engagement: _engagement, start: start),
+                    _Start(desk: _desk, engagement: _engagement, start: _stands ? start : const {}),
               ),
             ],
           ),
@@ -186,19 +189,17 @@ class _Start extends StatelessWidget {
       );
     }
 
+    final purpose = '${engagement['purpose'] ?? ''}';
+    // Where there are several, the business is named in the choice above, and once is enough.
+    final chosenAbove = purpose.isNotEmpty && (desk.auth.user?.engagements.length ?? 0) > 1;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         RecordHead(
-          title: nameOf(strings, engagement['entity']) ?? '',
-          lines: [
-            together(strings, [
-              nameOf(strings, engagement['discipline_label']),
-              daysOf(context, engagement),
-            ]),
-            isolated('${engagement['purpose'] ?? ''}'),
-          ],
+          title: chosenAbove ? purpose : nameOf(strings, engagement['entity']) ?? '',
+          lines: [fieldAndDays(context, engagement), if (!chosenAbove) isolated(purpose)],
         ),
         if (start.isEmpty)
           EngagementStanding(engagement, forTheAdviser: true)
@@ -220,13 +221,19 @@ class _Start extends StatelessWidget {
       for (final row in requests)
         if (row['state'] != 'answered') row,
     ];
-    final pages = [
+    final reader = desk.auth.user!;
+    final pages = <(String, Widget Function())>[
       for (final group in legalNavigation(
-        desk.auth.user!.can,
-        off: desk.auth.user!.partsOff,
-        engagedFor: desk.auth.user!.engagedFor,
+        reader.can,
+        off: reader.partsOff,
+        engagedFor: reader.engagedFor,
       ).values)
-        ...group,
+        for (final module in group)
+          (strings('legal.modules.${module.name}'), () => module.screen(desk.auth, desk.filters)),
+      // They belong to two parts of the center. With both turned off there is nothing to ask.
+      if (reader.engagedIn('reports') &&
+          !const {'controls', 'technology'}.every(reader.partsOff.contains))
+        (t('tabs.reports'), () => PortalReportsScreen(desk: desk)),
     ];
     final contacts = rowsOf(start['contacts']);
 
@@ -242,6 +249,7 @@ class _Start extends StatelessWidget {
             for (final row in reviews.take(shown))
               ReviewTile(
                 row,
+                own: true,
                 onTap: () => _open(context, ReviewScreen(desk: desk, id: idOf(row['id']))),
               ),
           ],
@@ -278,13 +286,10 @@ class _Start extends StatelessWidget {
           most: 6,
           builder: (context, shown, more) => RowsCard(
             title: t('pages.title'),
-            note: t('pages.body', {'entity': named(nameOf(strings, start['entity']))}),
+            note: t('pages.body'),
             rows: [
-              for (final module in pages.take(shown))
-                RowTile(
-                  title: strings('legal.modules.${module.name}'),
-                  onTap: () => _open(context, module.screen(desk.auth, desk.filters)),
-                ),
+              for (final (title, page) in pages.take(shown))
+                RowTile(title: title, onTap: () => _open(context, page())),
             ],
             foot: more,
           ),
@@ -312,6 +317,39 @@ class _Start extends StatelessWidget {
           ],
         ),
     ];
+  }
+}
+
+/// What the registers of the business hold, asked as a report, where the engagement opens that.
+class PortalReportsScreen extends StatelessWidget {
+  const PortalReportsScreen({super.key, required this.desk});
+
+  final Desk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
+      body: SectionedPage(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            RecordHead(title: nameOf(strings, desk.entity) ?? ''),
+            ReportsPanel(
+              ComplianceDesk(
+                auth: desk.auth,
+                filters: desk.filters,
+                workspace: LegalModule.controls,
+                entity: desk.entity,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -428,7 +466,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
 
     final note = switch (_part) {
       PortalPart.reviews => saidIn(strings, mapOf(read['meta'])['verdicts']),
-      PortalPart.notes => strings('legal.adviser.notesBody'),
+      PortalPart.notes => strings('legal.portal.notesBody'),
       _ => null,
     };
 
@@ -498,6 +536,7 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     return switch (_part) {
       PortalPart.reviews => ReviewTile(
         row,
+        own: true,
         onTap: () => _open(ReviewScreen(desk: _desk, id: id)),
       ),
       PortalPart.requests => RequestTile(

@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\MissingPermission;
+use App\Domain\Access\Permissions;
 use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
@@ -32,7 +34,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Starting a run is a write-shaped action behind `admin.run_sync` even though it writes nothing to
  * Odoo, because it spends the owner's Odoo capacity. Reading one is behind `admin.view_sync_health`.
  * The export is scoped to the reader's own companies, so it cannot become the way round the company
- * boundary.
+ * boundary. The tax charged is one of the figures compared: whether it agrees is the administrator's
+ * business, and how much it is takes the permissions on amounts of tax.
  */
 final class ReconciliationController extends Controller
 {
@@ -153,6 +156,8 @@ final class ReconciliationController extends Controller
             ->orderBy('company_id')
             ->orderBy('period_start')
             ->get();
+        $lacks = self::lacksForTax($request);
+        $amount = static fn (ReconciliationCheck $row, mixed $value): mixed => $lacks !== null && $row->measure === FinancialMeasure::TAXES ? null : $value;
 
         return response()->json([
             'data' => [
@@ -189,9 +194,10 @@ final class ReconciliationController extends Controller
                     'period_start' => $row->period_start,
                     'period_end' => $row->period_end,
                     'status' => $row->status,
-                    'odoo_value' => $row->source_value,
-                    'mirror_value' => $row->local_value,
-                    'difference' => $row->difference,
+                    'odoo_value' => $amount($row, $row->source_value),
+                    'mirror_value' => $amount($row, $row->local_value),
+                    'difference' => $amount($row, $row->difference),
+                    'withheld_because' => $row->measure === FinancialMeasure::TAXES ? MissingPermission::field($lacks, $request->user()) : null,
                     'tolerance' => $row->tolerance,
                     'odoo_records' => $row->source_records,
                     'mirror_records' => $row->local_records,
@@ -247,11 +253,13 @@ final class ReconciliationController extends Controller
         ]);
 
         $filename = 'reconciliation-'.$connection->id.'-'.$run->id.'.csv';
+        $lacks = self::lacksForTax($request);
+        $withheld = $lacks === null ? null : MissingPermission::leftOut($lacks)[0];
 
-        return response()->streamDownload(function () use ($run, $companyIds): void {
+        return response()->streamDownload(function () use ($run, $companyIds, $withheld): void {
             $handle = fopen('php://output', 'w');
 
-            foreach (DiscrepancyReport::rows($run, $companyIds) as $row) {
+            foreach (DiscrepancyReport::rows($run, $companyIds, $withheld) as $row) {
                 fputcsv($handle, $row, escape: '');
             }
 
@@ -276,6 +284,12 @@ final class ReconciliationController extends Controller
         }
 
         return $summary;
+    }
+
+    /** The first permission this reader lacks for amounts of tax, and in the file for taking them away as well. */
+    private static function lacksForTax(Request $request): ?string
+    {
+        return $request->user()?->missingForFiguresOf(Permissions::FINANCE_VIEW_TAX);
     }
 
     private function connection(Request $request): OdooConnection

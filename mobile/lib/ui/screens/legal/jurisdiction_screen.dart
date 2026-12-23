@@ -180,10 +180,11 @@ class _Place extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             RulesInForce(desk: desk, place: idOf(place['id']), day: day, above: above),
-            FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
+            // Neither this nor the drafts below is among what an engagement opens.
+            if (!desk.fromOutside) FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
           ],
         ),
-        DraftsFromTexts(desk: desk, place: idOf(place['id'])),
+        if (!desk.fromOutside) DraftsFromTexts(desk: desk, place: idOf(place['id'])),
         if (parts.isNotEmpty)
           Panel(
             title: strings('legal.place.partsOfIt'),

@@ -12,7 +12,6 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Company;
-use App\Models\Invoice;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
@@ -147,8 +146,8 @@ final class TaxPosition
         $books = $currency;
         $currency = $in?->code;
 
-        [$collected, $base] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
-        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
+        [$collected, $base] = $this->posted($companies, $from, $to, true, $in, $refused);
+        [$paid] = $this->posted($companies, $from, $to, false, $in, $refused);
 
         // Somebody who may not be told what these books add up to is not told what was sold in them
         // either, so no sale is read. Any other refusal still lists the kinds of sale it is about.
@@ -276,18 +275,17 @@ final class TaxPosition
      * The tax Odoo posted on these documents and the base it charged it on, each in one currency.
      *
      * @param  list<int>  $companies
-     * @param  list<string>  $moveTypes
      * @return array{0: Metric, 1: Metric}
      */
-    private function posted(array $companies, string $from, string $to, array $moveTypes, ?TaxCurrency $in, ?Metric $refused): array
+    private function posted(array $companies, string $from, string $to, bool $onSales, ?TaxCurrency $in, ?Metric $refused): array
     {
-        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $moveTypes);
+        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $onSales);
 
         if ($refused !== null || $in === null) {
             return [$refused, $refused];
         }
 
-        $rows = PostedTax::rows($companies, $from, $to, $moveTypes);
+        $rows = PostedTax::rows($companies, $from, $to, $onSales);
 
         return [self::total($rows, 'tax', $in), self::total($rows, 'base', $in)];
     }
@@ -314,8 +312,8 @@ final class TaxPosition
         $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
         $in = $currency === null ? null : TaxCurrency::ofTheBooks($currency, $to);
 
-        [$collected] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
-        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
+        [$collected] = $this->posted($companies, $from, $to, true, $in, $refused);
+        [$paid] = $this->posted($companies, $from, $to, false, $in, $refused);
 
         return ['currency' => $currency, 'collected' => $collected, 'paid' => $paid, 'net' => $this->net($collected, $paid, $currency)];
     }

@@ -517,6 +517,39 @@ final class FinancialReconciliationTest extends TestCase
         self::assertStringNotContainsString('Second Company', $csv);
     }
 
+    /** That tax differs is for whoever looks after the connection. By how much is for whoever may see tax. */
+    #[Test]
+    public function what_tax_comes_to_is_kept_from_an_administrator_who_may_not_see_it(): void
+    {
+        $this->reconcile(['sale.order' => []]);
+        $batch = ReconciliationRun::query()->latest('id')->firstOrFail()->batch_id;
+        DB::table('reconciliation_checks')->where('batch_id', $batch)->delete();
+
+        foreach ([[FinancialMeasure::TAXES, '71.500000'], [FinancialMeasure::SALES_TOTAL, '93.250000']] as [$measure, $amount]) {
+            DB::table('reconciliation_checks')->insert([
+                'odoo_connection_id' => $this->connection->id, 'batch_id' => $batch, 'measure' => $measure, 'company_id' => $this->first->id, 'currency_code' => 'KWD',
+                'period_start' => '2026-02-01', 'period_end' => '2026-02-28', 'status' => FinancialReconciler::DIFFERS, 'source_value' => $amount, 'local_value' => '1.000000', 'difference' => $amount,
+                'checked_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $keeps = [Permissions::ADMIN_VIEW, Permissions::ADMIN_VIEW_SYNC_HEALTH];
+        $sees = [...$keeps, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::TAX_VIEW_EXPOSURE];
+        $page = fn (array $permissions): string => (string) $this->actingAs($this->userWith($permissions, [$this->first->id]))->getJson('/api/v1/admin/reconciliation')->assertOk()->getContent();
+        $file = fn (array $permissions): string => $this->actingAs($this->userWith($permissions, [$this->first->id]))->get('/api/v1/admin/reconciliation/export')->assertOk()->streamedContent();
+
+        foreach ([
+            [$page, $keeps, false], [$page, $sees, true],
+            // Seeing it does not take it along.
+            [$file, $sees, false], [$file, [...$sees, Permissions::REPORTS_EXPORT, Permissions::TAX_EXPORT], true],
+        ] as [$read, $permissions, $shown]) {
+            $said = $read($permissions);
+            self::assertSame($shown, str_contains($said, '71.5'));
+            self::assertStringContainsString('93.25', $said);
+            self::assertStringContainsString(FinancialMeasure::TAXES, $said, 'that it differs is said to both');
+        }
+    }
+
     #[Test]
     public function the_export_endpoint_streams_csv_for_a_permitted_reader(): void
     {

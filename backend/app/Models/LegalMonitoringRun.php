@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -82,6 +83,20 @@ class LegalMonitoringRun extends Model
             'started_at' => 'immutable_datetime',
             'finished_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * The latest look at each of these subjects for one entity, one that failed included.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function scopeLatestOfEach(Builder $query, int $legalEntityId, array $subjects): Builder
+    {
+        return $query->whereIn('id', self::query()
+            ->where('legal_entity_id', $legalEntityId)
+            ->whereIn('subject', $subjects)
+            ->selectRaw('distinct on (subject) id')
+            ->orderBy('subject')->orderByDesc('started_at')->orderByDesc('id'));
     }
 
     public function legalEntity(): BelongsTo

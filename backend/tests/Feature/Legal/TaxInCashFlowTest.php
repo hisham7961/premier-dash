@@ -15,11 +15,13 @@ use App\Models\Company;
 use App\Models\CurrencyRate;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
+use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use LogicException;
 use PHPUnit\Framework\Attributes\Test;
@@ -312,6 +314,25 @@ final class TaxInCashFlowTest extends TestCase
         ]);
     }
 
+    /** Whoever sees the tax and may not take it along has the forecast without it, and reads in the file that it is not there. */
+    #[Test]
+    public function a_file_of_the_forecast_leaves_the_tax_out_for_whoever_may_not_take_it_along(): void
+    {
+        $file = function (User $by): string {
+            $this->callAs($by, 'POST', '/api/v1/exports', ['report' => 'cash_flow_forecast', 'format' => 'csv', 'range' => 'custom', 'start' => '2026-12-10', 'end' => '2026-12-10'])->assertCreated();
+
+            return (string) Storage::disk((string) config('premier.exports.disk'))->get((string) ReportExport::query()->latest('id')->firstOrFail()->file_path);
+        };
+        $keeps = $this->userWith(array_values(array_diff(Permissions::all(), [Permissions::TAX_EXPORT])), [(int) $this->company->id]);
+        $says = Permissions::catalogue()[Permissions::TAX_EXPORT][1];
+
+        self::assertStringContainsString('39.000', $file($this->owner));
+        self::assertSame('39.000', $this->cash($keeps)->assertOk()->json('data.inputs.taxes.items.0.amount.value'));
+        $part = $file($keeps);
+        self::assertStringNotContainsString('39.000', $part);
+        self::assertStringContainsString($says, $part);
+    }
+
     // ------------------------------------------------------------------ saying that the two are one
 
     #[Test]
@@ -351,7 +372,7 @@ final class TaxInCashFlowTest extends TestCase
     public function saying_it_and_taking_it_off_take_the_grant_and_leave_a_trace(): void
     {
         $this->owedInTheBooks('TAX/2026/11', '39.000', '2026-12-28');
-        $reads = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        $reads = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
         $this->tied('TAX/2026/11', by: $reads)->assertForbidden();
         $elsewhere = $this->userWithEverything([(int) Company::query()->withoutGlobalScopes()->whereKeyNot($this->company->id)->value('id')]);
         $this->tied('TAX/2026/11', by: $elsewhere)->assertNotFound();

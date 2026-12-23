@@ -31,4 +31,11 @@ interface ClosingSnapshot
      * @param  array<string, mixed>  $readiness  what {@see ClosingReadiness::for()} answered
      */
     public function take(ClosingPeriod $period, array $readiness, ?User $by = null): CalculationArtifact;
+
+    /**
+     * The figures stored under this digest, or null where there are none for this period.
+     *
+     * How somebody reads what an earlier version was signed on. The same care applies to it.
+     */
+    public function kept(ClosingPeriod $period, string $figuresDigest): ?CalculationArtifact;
 }

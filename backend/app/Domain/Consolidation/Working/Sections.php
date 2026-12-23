@@ -52,8 +52,15 @@ final class Sections
         return $class === null ? self::UNPLACED : self::OF_CLASS[$class];
     }
 
+    /** What is owed, owned by the owners or earned stands on the credit side of the books, and is stated without a minus sign. */
     public static function sign(?string $class): int
     {
         return in_array($class, [ConsolidationAccount::LIABILITY, ConsolidationAccount::EQUITY, ConsolidationAccount::INCOME], true) ? -1 : 1;
+    }
+
+    /** The same for an account by the section it stands in. */
+    public static function signIn(string $section): int
+    {
+        return self::sign(array_search($section, self::OF_CLASS, true) ?: null);
     }
 }

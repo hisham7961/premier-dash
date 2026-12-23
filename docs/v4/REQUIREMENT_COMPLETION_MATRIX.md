@@ -41,9 +41,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 61 |
-| `partial` | 70 |
-| `implemented` | 230 |
+| `planned` | 42 |
+| `partial` | 40 |
+| `implemented` | 279 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -51,16 +51,16 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | — | 15 | 38 | 45 | 37 | — | 135 |
-| M2 | — | 2 | 27 | 35 | 15 | 4 | 83 |
-| M3 | — | 5 | 52 | 29 | 21 | 1 | 108 |
-| M4 | 1 | 3 | 18 | 52 | 42 | — | 116 |
+| M1 | — | 13 | 40 | 45 | 37 | — | 135 |
+| M2 | — | 1 | 28 | 35 | 15 | 4 | 83 |
+| M3 | — | 2 | 55 | 29 | 21 | 1 | 108 |
+| M4 | 1 | 1 | 20 | 52 | 42 | — | 116 |
 | M5 | 1 | — | 2 | 15 | 78 | — | 96 |
 | M6 | — | — | 9 | 65 | 18 | — | 92 |
-| M7 | — | 26 | 7 | 2 | 43 | 4 | 82 |
+| M7 | — | 2 | 31 | 2 | 43 | 4 | 82 |
 | M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
-| M9 | 6 | 2 | 18 | 2 | 31 | — | 59 |
-| M10 | 45 | 6 | 16 | 2 | — | 1 | 70 |
+| M9 | 5 | 3 | 18 | 2 | 31 | — | 59 |
+| M10 | 27 | 7 | 33 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -123,13 +123,13 @@ noticing: most corrections were `partial` → `planned`, where the named code ex
 exactly the line claimed and was not the thing the requirement asked for. A file path that
 resolves is not evidence that the requirement is met.
 
-**Not re-checked.** Sections §17, §37 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
+**Not re-checked.** Sections §17, §36, §37 claimed existing evidence that was not put through the second pass. Treat an `evidence` line there as a first-pass claim, not a confirmed one.
 
 ## What has been delivered since the extraction
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**34** now `partial`, **224** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 826 of 935 sub-capabilities.
+**9** now `partial`, **273** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 850 of 935 sub-capabilities.
 
 ## Index
 
@@ -476,7 +476,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|
-| 5 | 16 | 10 | 1 |
+| 4 | 17 | 10 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -487,7 +487,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.5` | M1 | `implemented` ⟵ | Add an architecture test that specifically prohibits Odoo writes from the legal modules — a legal file naming a mutating Odoo method or opening an outbound Odoo request fails the suite. |
 | `R2.6` | M1 | `tested` ⟵ | Declare each legal module's permitted dependencies in the ARCHITECTURE.md §2 boundary table and enforce them, so a legal module cannot import a module it has not declared and cannot declare a dependency it does not have. |
 | `R2.7` | M4 | `partial` | Compute every legal and tax figure through the shared money stack — the exact-decimal Money value object, CurrencyPrecision, CurrencyConverter and the dated RateCalendar — with no float arithmetic and no second money-folding implementation in a legal module. |
-| `R2.8` | M4 | `partial` | Take recorded business facts from the existing analytics/BI engine (QueryEngine, MetricRegistry, DimensionRegistry, FactSource) instead of recomputing them in a legal module, so no legal screen or filing carries a duplicate business calculation. |
+| `R2.8` | M4 | `implemented` ⟵ | Take recorded business facts from the existing analytics/BI engine (QueryEngine, MetricRegistry, DimensionRegistry, FactSource) instead of recomputing them in a legal module, so no legal screen or filing carries a duplicate business calculation. |
 | `R2.9` | M8 | `implemented` ⟵ | Run the AI CLCO through the one existing AI gateway: specialists declared in the existing AgentRegistry, tools declared as typed read-only tools behind the single invocation path, model selection through the existing LiteLLM routing, and outbound content through the existing privacy classification ceilings — no second gateway, registry, tool interface or privacy layer. |
 | `R2.10` | M7 | `implemented` ⟵ | Store legal documents and evidence in the existing document/attachment/OCR infrastructure — the same intake pipeline, byte-sniffing, private disk, content hash and authenticated download with live re-authorisation — extended for immutable versions and retention, with no redundant legal document store. |
 | `R2.11` | M1 | `implemented` | Produce, at the start of implementation, a reuse inventory naming the actual classes, tables, contracts, dependencies, tests and the capabilities that are missing, and keep it as the single authoritative copy. |
@@ -602,15 +602,15 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* The engine exists and is the designated reuse target; no legal caller exists yet. 'Missing is not zero' (§35) maps onto the existing unavailable-with-reason envelope rather than a new one.
 
-**`R2.8` — M4 · `partial`**
+**`R2.8` — M4 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* Legal workpapers and reports resolve their recorded figures through App\Domain\Intelligence\QueryEngine / MetricRegistry ids; tests/Architecture/MetricVocabularyCoverageTest and DerivationCoverageTest pass with any legal metric ids registered there rather than in a legal-only list.
 
-*Evidence.* The legal pages and the registered metrics give the same figure over the same books for the tax charged, paid and left, for what was sold and for both taxable bases: tests/Feature/Legal/LegalFiguresAgreeWithTheMetricsTest.php, worked out by hand and seen to agree through the running code.
+*Evidence.* What the centre says the books come to is the registered figure. The module says what it needs through interfaces (app/Domain/Legal/Tax/PostedTaxLines.php, app/Domain/Legal/Tax/TradeLines.php, app/Domain/Legal/Tax/SupplierDocuments.php, app/Domain/Legal/Derived/DealingsInTheBooks.php). They are answered in app/Providers/Legal/TaxLinesOfTheBooks.php, app/Providers/Legal/LinesOfTrade.php, app/Providers/Legal/DocumentsOfSuppliers.php and app/Providers/Legal/BooksOfDealings.php over the engine's own record sets (app/Providers/Legal/RecordSets.php), and each sum is the expression MetricRegistry holds, so a second definition cannot be written. One figure was missing there and is registered now, `invoiced_revenue_incl_tax`; there is no list of metrics for the centre alone. It is not QueryEngine::run() everywhere: a tax is worked out by the goods, the tax and the day of each sale, for which the engine has no cut. The old readers and the new were asked the same questions over random invented books and gave the same answers. One thing changed on purpose: a line whose document Odoo removed no longer counts, as in the registered figure. By hand still, because no metric exists for it: payments by country and dealings with own and related parties, in app/Providers/Legal/BooksOfDealings.php. tests/Architecture/LegalFiguresComeFromTheRegistryTest.php finds a new sum in the module. The tests are written and have not run.
 
-*Tests.* `the_tax_a_period_recorded_is_one_figure_wherever_it_is_read`, `what_an_entity_sold_and_bought_is_what_the_metrics_say_of_its_books`
-
-*Remaining.* The centre still reads the mirrored lines through its own readers (Tax/PostedTax, Derived/DerivedFigures, Tax/RateDecision and four more), because the module may not ask the analytics engine. Taking them out means an interface each with its reader in app/Providers.
+*Tests.* `the_centre_adds_up_nothing_of_the_mirror_by_itself`, `what_answers_it_takes_every_sum_from_the_registry`, `the_tax_a_period_recorded_is_one_figure_wherever_it_is_read`, `what_an_entity_sold_and_bought_is_what_the_metrics_say_of_its_books`, `a_document_odoo_removed_counts_in_neither_while_its_lines_are_still_here`, `every_figure_either_opens_into_records_or_says_how_it_was_derived`
 
 *Notes.* Engine present, no legal consumer. The spec's own words: 'Use the existing business analytics engine for recorded facts' and 'no duplicate business calculations'.
 
@@ -2142,7 +2142,7 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 | `partial` | `implemented` | `tested` | `externally blocked` |
 |---|---|---|---|
-| 2 | 15 | 6 | 1 |
+| 1 | 16 | 6 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -2164,7 +2164,7 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 | `R6.16` | M2 | `tested` ⟵ | Represent tax types, registration thresholds, rates, exemptions and the applicability conditions that select them, each dated effective-from/effective-to, so a historical period reads the rate that was in force then rather than the current one. |
 | `R6.17` | M2 | `implemented` ⟵ | Represent periodic and event-based obligations with their due-date rules (period end plus offset, anniversary, event trigger) and licence or permit renewals with their cycles, as pack data the obligation engine reads rather than as code. |
 | `R6.18` | M2 | `implemented` ⟵ | Represent the remaining owner-named topics as typed pack content: government forms and returns, penalties and violations, accounting and audit requirements, activity/sector-specific obligations, import/export rules, and regulatory reporting requirements. |
-| `R6.19` | M2 | `partial` ⟵ | Let AI research a jurisdiction across the owner's fifteen topics and assemble a candidate pack in which every produced rule is written as draft with its source citation and a confidence, and no AI output can reach active state without the human approval of R6.8. |
+| `R6.19` | M2 | `implemented` ⟵ | Let AI research a jurisdiction across the owner's fifteen topics and assemble a candidate pack in which every produced rule is written as draft with its source citation and a confidence, and no AI output can reach active state without the human approval of R6.8. |
 | `R6.20` | M2 | `implemented` ⟵ | Prohibit invented statutory content: no seeder, factory, fixture or demo dataset may carry a real-looking statutory rate, threshold or deadline, and every non-authoritative pack must be labelled test-only and be refused activation as a real pack. |
 | `R6.21` | M2 | `implemented` ⟵ | Create registry rows and empty pack skeletons for the owner's seven initial targets — United States with federal/state/local levels including Wyoming and New Jersey, UAE mainland plus free zones, Kuwait, Oman, Saudi Arabia, Iraq with regional sub-jurisdictions, and Syria — asserting no legal content for any of them. |
 | `R6.22` | M2 | `implemented` ⟵ | Publish a coverage status per jurisdiction and per topic — counts by rule status, unknown counts, the source behind each and the date each was last verified — so adding a country never reads as legal support for it. |
@@ -2382,15 +2382,15 @@ Owner §6 demands that the country layer be data, not code: an admin-built regis
 
 *Notes.* Covers النماذج والإقرارات الحكومية، الغرامات والمخالفات، متطلبات المحاسبة والتدقيق، الالتزامات الخاصة بالأنشطة، قواعد الاستيراد والتصدير، متطلبات الإبلاغ الرقابي. Reuse the existing activity vocabulary to key sector obligations on rather than inventing a second one: backend/app/Domain/Business/Profiles/ActivityRegistry.php (trading, retail, wholesale, ecommerce, services, saas, software, projects) with company_business_activities rows the owner confirms and the sync deliberately never writes; tests/Architecture/ActivityRegistryTest.php holds it. §35: 'a potential penalty is not an imposed penalty' — the penalty catalogue is reference data, not an assessment.
 
-**`R6.19` — M2 · `partial`**
+**`R6.19` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M2).
 
 *Acceptance.* A research run that writes only draft rows each with a non-null source reference; a test asserts an AI-authored rule cannot be activated, that a rule saved with no citation is refused, and that official-source text containing injected instructions does not change what is written.
 
-*Evidence.* The proposal end exists: backend/app/Domain/Legal/LegalRuleRegistry.php::propose() writes a draft version with provenance ai_proposed and a confidence, validated by exactly the same three validators as a human one; takeResponsibilityFor() is the only path to provenance human and clears the confidence; CHECK legal_rule_versions_ai_cannot_activate and CHECK legal_rule_versions_confidence_is_a_proposal hold the line in the database; POST legal/packs/{pack}/rules/{rule}/versions/propose (backend/routes/api.php:1560) is the route. Tests passing: backend/tests/Feature/Legal/LegalRuleRegistryTest.php::a_model_may_propose_and_the_proposal_is_validated_the_same_way; backend/tests/Feature/Legal/LegalRuleApiTest.php::a_model_proposal_is_marked_as_one_and_cannot_be_enacted_from_any_route.
+*Evidence.* A person asks for the draft rules of one place on one subject: app/Domain/Legal/Packs/Research/PlaceResearch.php keeps the run, app/Jobs/ResearchPlaceRules.php does it and asks for both permissions again when it begins. It reads only accepted official texts held here for that place, one part of a text at a time, through the one gateway with its budget, its privacy policy and its trail (app/Domain/Ai/Research/RuleDrafter.php). app/Domain/Legal/Packs/Research/DraftWriter.php writes each answer through LegalRuleRegistry::propose() as a model's draft with its confidence, the stored version of the text and the passage. The passage has to stand in what was sent and in the stored text; the table checks it again (database/migrations/2027_02_27_090000_a_model_may_be_asked_for_drafts_of_a_places_rules.php) and refuses a proposal without a source. A line of a text that speaks to an assistant is not sent and is counted on the run. A model changes no existing rule and writes into no version somebody checked. The run says who asked, over which texts, what came of it and why it stopped, and its table is in app/Domain/Legal/JurisdictionRetention.php. With no model to ask, the page says so and offers writing by hand. A run is one subject and not the fifteen at once: a person chooses, and each subject has its own candidate pack. Web: components/legal/law/DraftsFromTexts.vue on the page of a place. Phone: ui/screens/legal/drafts_from_texts.dart. The tests are written and have not run, and no model was asked anything: what a real one answers is untried.
 
-*Remaining.* There is no research at all: backend/app/Domain/Ai/Tools/Definitions holds no legal tool, nothing sweeps a jurisdiction across its topics and nothing assembles a candidate pack — propose() writes one rule a caller already composed, and a proposal is not required to carry a citation (citations are only demanded at activation).
+*Tests.* `every_draft_names_the_stored_text_and_the_words_it_stands_on`, `a_place_with_no_official_text_on_file_gets_no_drafts_and_no_model_is_asked`, `a_passage_that_is_not_in_the_text_is_refused_here_and_by_the_table`, `what_a_model_wrote_never_governs_until_a_person_answers_for_it`, `a_rule_that_cites_nothing_is_not_put_in_force`, `a_line_in_a_text_that_speaks_to_an_assistant_is_not_sent_and_changes_nothing`, `a_model_changes_nobodys_rule_and_writes_into_no_version_somebody_checked`
 
 *Notes.* Reuse the existing AI core, never a second gateway: Router::choose() with the three-ceiling classification policy (protected mode is the default and caps non-local providers at INTERNAL), the typed read-only AiTool contract (run(array, ToolContext): ToolResult; ToolRegistry::CALL_CEILING = 12), and Quoted::envelope() for returned source text. There is no writing tool, no idempotency key and no human-in-the-loop gate anywhere in app/Domain/Ai/ today, so the draft-only write path is new. §35: 'an AI suggestion is not law'; §31 requires the prompt-injection scenario explicitly.
 
@@ -3201,9 +3201,9 @@ milestones.
 
 The owner asks that legal and tax obligations be discovered automatically by evaluating approved legal rules against twelve classes of dated company fact — jurisdiction and legal/tax classification, ownership and tax residence, actual business activity, revenue/sales, purchases/expenses, customer countries, employees/warehouses/branches, products/services/subscriptions, bank transfers, intercompany transactions, and existing registrations/licences — rather than from a manually typed list. The normative section adds that applicability is an explicit yes/no/unknown with reasons (unknown never silently becoming "not applicable"), that obligations must be deduplicated on entity/jurisdiction/rule identity/period/trigger, that obligations already filed under historical rule versions survive re-discovery, and that periodic, annual, rolling-threshold, conditional, one-off and event-driven obligation shapes are all supported. Nothing in the repository discovers obligations today; a sibling session is mid-flight on the M1 schema this depends on (jurisdictions, legal entities, dated legal facts, establishments, registrations), as uncommitted migrations with no models, readers or tests behind them.
 
-| `partial` | `implemented` |
-|---|---|
-| 3 | 24 |
+| `implemented` |
+|---|
+| 27 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -3214,11 +3214,11 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 | `R9.5` | M3 | `implemented` ⟵ | Collect actual business activity (owner bullet 3) as a fact, distinguishing the owner-confirmed activity profile and licensed activities (which may drive applicability) from mirror-derived detection (which may only be offered as a suggestion). |
 | `R9.6` | M3 | `implemented` ⟵ | Collect revenue and sales facts (owner bullet 4) for the evaluated period, per legal entity and per jurisdiction where the rule needs it, read through the existing metric/query engine with exact decimal arithmetic and the period/currency basis recorded alongside the figure. |
 | `R9.7` | M3 | `implemented` ⟵ | Collect purchase and expense facts (owner bullet 5) for the evaluated period through the existing engine, including the reverse-charge / import-purchase cases a rule may key on, with the same provenance and currency basis as the revenue facts. |
-| `R9.8` | M3 | `partial` ⟵ | Collect customer and market geography facts (owner bullet 6) — the countries the entity's customers are in, by period and by volume — so that nexus, digital-services and registration-threshold rules can be evaluated per destination jurisdiction. |
+| `R9.8` | M3 | `implemented` ⟵ | Collect customer and market geography facts (owner bullet 6) — the countries the entity's customers are in, by period and by volume — so that nexus, digital-services and registration-threshold rules can be evaluated per destination jurisdiction. |
 | `R9.9` | M3 | `implemented` ⟵ | Collect presence facts (owner bullet 7) — employees, warehouses and branches/establishments per jurisdiction and period — distinguishing an establishment that creates a local obligation from a legal entity, and recording employee headcount as an asserted fact because no mirrored source holds it. |
 | `R9.10` | M3 | `implemented` ⟵ | Collect product, service and subscription facts (owner bullet 8) — what the entity sells, including digital/subscription supplies and the categories a product-regulation or digital-services rule keys on — for the evaluated period. |
-| `R9.11` | M3 | `partial` ⟵ | Collect banking and transfer facts (owner bullet 9) — cross-border and large transfers evidenced by recorded payments — for rules that key on transfer volume, destination or counterparty, with the limits of the available evidence stated on the fact. |
-| `R9.12` | M3 | `partial` ⟵ | Collect intercompany and related-party facts (owner bullet 10) — transactions between entities of the group, resolved on canonical legal entity rather than on ERP company rows — so that transfer-pricing, related-party disclosure and 5472-type rules can be evaluated. |
+| `R9.11` | M3 | `implemented` ⟵ | Collect banking and transfer facts (owner bullet 9) — cross-border and large transfers evidenced by recorded payments — for rules that key on transfer volume, destination or counterparty, with the limits of the available evidence stated on the fact. |
+| `R9.12` | M3 | `implemented` ⟵ | Collect intercompany and related-party facts (owner bullet 10) — transactions between entities of the group, resolved on canonical legal entity rather than on ERP company rows — so that transfer-pricing, related-party disclosure and 5472-type rules can be evaluated. |
 | `R9.13` | M3 | `implemented` ⟵ | Collect existing registrations and licences (owner bullet 11) as dated facts per jurisdiction and authority — tax registrations, licences, certificates, their numbers, validity windows and filing periods — and reconcile them against the registration evidence the mirror already holds. |
 | `R9.14` | M3 | `implemented` ⟵ | Implement the applicability evaluation service: for a (legal entity, jurisdiction, approved rule version, period) it returns applicable yes / no / unknown, the reasons, the exact fact rows and thresholds it relied on, the inputs that were missing, and a reproducible trace. |
 | `R9.15` | M3 | `implemented` ⟵ | Keep unknown a first-class applicability outcome end to end: never convert unknown to 'not applicable' or to a zero obligation count, persist the reason and the missing inputs, and render unknown as its own state in every list, count and summary. |
@@ -3322,15 +3322,15 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* Reuse metrics 'purchase_cost' (MetricRegistry.php:1788) and 'operating_expenses' (MetricRegistry.php:1232) and FactSource::PURCHASE_LINES / PURCHASE_ORDERS / OPERATING_EXPENSE_LINES. Expense classification per company already exists (expense_account_categories, App\Domain\Business\ExpenseClassification) and should be the cut, not a new one.
 
-**`R9.8` — M3 · `partial`**
+**`R9.8` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M3).
 
 *Acceptance.* A collector returns a list of destination country codes with the period's volume per country; a test proves the list matches a QueryEngine run grouped by the existing 'country' dimension for the same period, and that a partner with no country_code appears as unknown rather than being dropped.
 
-*Evidence.* Geography exists as dated facts and as sale attributes: backend/app/Domain/Legal/LegalFactKey.php:54,56 declares MARKET and CUSTOMER_COUNTRY (answered in FactEvidence::ANSWERS:121,125, with a scalar read answered only when exactly one row is in force so that 'do you sell to Germany?' cannot come back `no` because Germany was recorded second), and backend/app/Domain/Legal/Tax/SaleAttribute.php:89,92 gives CUSTOMER_COUNTRY and SUPPLY_COUNTRY so a rate rule can key on destination.
+*Evidence.* app/Domain/Legal/Derived/DealingFigure.php adds sales to a named country and sales abroad to what a rule may ask of the books, over the days the rule names. The collector is app/Providers/Legal/BooksOfDealings.php::sales(): it runs the QueryEngine over the registered `invoiced_total` cut by the registered `country`, so the Data Explorer and the rule read one figure, and returns one line a country with its documents and its volume. A customer with no country on record is a line of its own and never left out. app/Domain/Legal/Derived/KnownAmount.php then carries how much is certain and how much more there may be, and app/Domain/Legal/Rules/RuleEvaluator.php answers only where both ends give the same answer, so such a sale leaves a rule open exactly where it could change it. A currency with no recorded rate, books that were not read back far enough and books in two Odoo accounts give a named reason and never nought. GET /legal/entities/{entity}/dealings and .../dealings/records (app/Http/Controllers/Api/V1/Legal/LegalDealingController.php). Web: pages/legal/DealingsPage.vue, pages/legal/DealingRecordsPage.vue. Phone: ui/screens/legal/dealings_screen.dart. The country is the customer's, not the place of supply. The tests are written and have not run.
 
-*Remaining.* The facts carry no period-and-volume dimension: legal_entity_facts records that a customer country exists, not how much was sold into it in a period, so nexus, digital-services and registration-threshold rules cannot be evaluated per destination jurisdiction — DerivedFigures has no country argument.
+*Tests.* `sales_by_country_are_what_the_data_explorer_answers_for_the_same_days`, `a_sale_with_no_country_leaves_a_rule_open_only_where_it_could_change_the_answer`, `a_page_withholds_each_part_from_whoever_may_not_read_it`
 
 *Notes.* Reuse the existing DimensionRegistry 'country' (Customer country) dimension at backend/app/Domain/Intelligence/DimensionRegistry.php:435, declared over SALES_LINES, SALES_ORDERS, SUBSCRIPTIONS and INVOICES via the commercial-partner join; partners.country_code/country_name are mirrored (migration 2026_01_01_000400). Caveat from the inventory: this dimension is the CUSTOMER's country, not the reporting entity's jurisdiction — docs/v4/ARCHITECTURE_AND_REUSE.md:2348 shows MetricContext has no jurisdiction narrowing at all, so the entity-side cut is new work.
 
@@ -3358,27 +3358,27 @@ The owner asks that legal and tax obligations be discovered automatically by eva
 
 *Notes.* Reuse the mirrored products, product_categories, subscription_plans, subscription_observations tables, FactSource::SUBSCRIPTIONS, and App\Domain\Business\Subscriptions; odoo_connections already records whether an account has subscriptions in it (migration 2026_12_17_180000). Product regulatory classification itself is owner §16 (M5) — §9 only needs the fact that such a product is sold.
 
-**`R9.11` — M3 · `partial`**
+**`R9.11` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M3).
 
 *Acceptance.* A collector returns the period's payment/transfer evidence per counterparty country with its source named; a test proves that a jurisdiction rule needing bank-statement detail the mirror does not hold evaluates to unknown with a named missing input.
 
-*Evidence.* The evidence base exists in the mirror — recorded payments and the counterparty identity index (backend/database/migrations/2026_12_19_120000_index_the_counterparty_identity_by_account.php) — and backend/app/Domain/Legal/LegalFactKey.php:44 declares BANK_ACCOUNT, answered in FactEvidence::ANSWERS:104.
+*Evidence.* app/Providers/Legal/BooksOfDealings.php::payments() returns what was paid and received by the country of the other side: how many, how much, the largest one and what was in cash, out of the settled payments recorded in Odoo. app/Domain/Legal/Derived/DealingFigure.php names them for a rule: paid to and received from one country or abroad, and the largest single payment each way. Which amount is large is what a rule asks; the platform states no threshold. It is evidenced by recorded payments and by nothing else: no bank statement is mirrored. Every such figure therefore says that there may be more, on both clients as well, a payment Odoo did not class as an internal transfer or not is counted apart, and the figure read from the bank's own statement can be named by a rule and is always unknown with that input named as missing. Payments made and received take their own permissions. Web: pages/legal/DealingsPage.vue. Phone: ui/screens/legal/dealings_screen.dart. The tests are written and have not run.
 
-*Remaining.* No transfer facts are collected: BANK_ACCOUNT records that an account exists, not what moved through it, and nothing anywhere produces a cross-border or large-transfer fact with volume, destination or counterparty for a rule to key on, nor states the limits of the available evidence.
+*Tests.* `a_rule_that_turns_on_the_banks_own_statement_is_unknown_and_says_what_is_missing`, `a_payment_nobody_classed_is_not_a_nought`, `a_page_withholds_each_part_from_whoever_may_not_read_it`
 
 *Notes.* Reuse FactSource::PAYMENTS over the mirrored payments table and Permissions::FINANCE_VIEW_BANK_BALANCES for gating. Hard limit: account.bank.statement.line is not a registered mirror model (docs/v4/ARCHITECTURE_AND_REUSE.md:2821, 2842), so 'bank transfers' can be evidenced only by recorded payments and reconciliations — the fact must say so rather than implying the bank account was examined. accounting_entry_lines already judges intercompany liquidity legs one leg at a time (AccountingEntryLine.php:152-160).
 
-**`R9.12` — M3 · `partial`**
+**`R9.12` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M3).
 
 *Acceptance.* A collector returns the period's intercompany transactions per counterpart legal entity; a test over two companies sharing a connection proves the counterpart resolves to the canonical legal entity and that the same transaction is not counted twice from both sides.
 
-*Evidence.* Canonical-entity resolution exists: backend/app/Domain/Legal/LegalEntityDirectory.php maps ERP companies to one legal person through legal_entity_links (link_state proposed/verified), and backend/database/migrations/2027_01_19_090000_a_link_names_one_legal_person_or_none.php tightens that. The related-party family is declared: LegalFactKey::RELATED_PARTY (line 70), answered in FactEvidence::ANSWERS:151.
+*Evidence.* app/Providers/Legal/BooksOfDealings.php::ownEntities() returns what an entity sold to and bought from each of the owner's other legal entities in the period, one line for the entity and not for its companies. The other side is resolved through the register of related parties (`counterparty_legal_entity_id`), a match a person confirmed and never one guessed from a name. It is read out of the entity's own books only, so the invoice in one set of books and the bill in the other are one dealing. app/Domain/Legal/Derived/DealingFigure.php gives a rule sold, bought, both together and the most with one entity. Where nobody named an own entity among the related parties the figure is unknown and not nought. The page names another entity only to a reader who may open it. It reads documents between the entities; loans and interest stay with the arrangements (app/Domain/Legal/CrossBorder/ArrangementFigures.php). Web: pages/legal/DealingsPage.vue. Phone: ui/screens/legal/dealings_screen.dart. The tests are written and have not run.
 
-*Remaining.* No intercompany transaction facts are collected: nothing resolves transactions between group entities onto the canonical legal entity, and the tracker records intercompany relationships as still owed by M5 ('M5 still owes ... intercompany relationships'), so transfer-pricing, related-party disclosure and 5472-type rules have nothing to evaluate.
+*Tests.* `what_two_of_the_owners_entities_did_together_is_counted_once_and_from_one_side`, `nobody_named_is_not_the_same_as_nothing_done`, `another_of_the_owners_entities_is_not_mentioned_to_somebody_who_may_not_open_it`
 
 *Notes.* Reuse App\Domain\Analytics\Kpi\IntercompanyTransfers (liquidityLegs(), counterpartLines(), already used by FinanceMetrics to eliminate intercompany from combined readings since 2026-12-19) and the legal_entity_companies link table from migration 2026_12_30_092000 for canonical identity. KpiService exposes intercompany_not_eliminated / intercompany_transfers_eliminated flags (KpiService.php:289-297) — read those rather than re-deriving the rule.
 
@@ -10273,65 +10273,69 @@ milestones.
 
 The owner wants a secure portal through which external accountants, lawyers, auditors and other advisors are invited per company and given a narrow, expiring view: they review obligations, approve rules and interpretations, review draft returns, upload documents, add notes, create tasks, request missing data, approve reports, and every act of theirs is recorded in a full activity log. Alongside it he wants a Legal Virtual Data Room for sharing documents temporarily and safely with accountants, banks, lawyers, investors and authorised parties, with fine-grained permissions, temporary links, watermarks, download restrictions, an access log and revocation. The normative section (spec §27, "Advisors and virtual data room") adds that this extends the existing user/role model rather than creating a second directory, that there is no public registration, that sensitive categories (accounting, payroll, ownership/UBO, private opinions, privileged files) are separately gated, that dual control and reviewer qualification records are supported, that no share URL may cross companies, that watermark/download limitations must be explained honestly, and that redacted export copies and proof of the exact shared version are supported.
 
-| `planned` | `partial` | `implemented` |
-|---|---|---|
-| 1 | 26 | 1 |
+| `partial` | `implemented` |
+|---|---|
+| 1 | 27 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R28.1` | M1 | `partial` ⟵ | Add invited external-advisor role types (accountant, lawyer, auditor, other advisor) to the existing role catalogue, each holding zero company access and zero legal-entity access by default, so an advisor account is inert until a grant is issued. |
-| `R28.2` | M1 | `partial` | Advisor accounts come into existence only by invitation from a holder of legal.manage_advisors; no unauthenticated self-service registration endpoint exists on any surface. |
+| `R28.1` | M1 | `implemented` ⟵ | Add invited external-advisor role types (accountant, lawyer, auditor, other advisor) to the existing role catalogue, each holding zero company access and zero legal-entity access by default, so an advisor account is inert until a grant is issued. |
+| `R28.2` | M1 | `implemented` ⟵ | Advisor accounts come into existence only by invitation from a holder of legal.manage_advisors; no unauthenticated self-service registration endpoint exists on any surface. |
 | `R28.3` | M7 | `implemented` ⟵ | Persist an advisor engagement grant binding one advisor user to one legal entity (or company) with discipline, stated purpose, granted_by, effective_from, expires_at and revoked_at, so that every disclosure outside the business has a dated, purposeful, revocable record. |
-| `R28.4` | M7 | `partial` ⟵ | Revalidate the advisor grant server-side on every read, every delayed job, every export and every file download — not only at sign-in — so revoking or expiring a grant immediately stops disclosure through in-flight sessions, queued jobs, previously issued export links and AI retrieval. |
-| `R28.5` | M7 | `partial` ⟵ | An advisor granted one company or legal entity reaches that one only — never a sibling company, never the group, and never a combined/consolidated view — with the boundary enforced in the query, not in the UI. |
-| `R28.6` | M7 | `partial` ⟵ | An advisor account reaches only the legal/compliance surfaces its grant names and gains no access to the rest of Premier Dash (sales, inventory, finance, dashboards, reports, AI) by virtue of being a user. |
-| `R28.7` | M7 | `partial` | Gate the sensitive categories separately from general advisor access — accounting, payroll, ownership/UBO, private legal opinions and privileged legal files — so an advisor can be given one without the others, and withheld content is shown masked-by-name rather than silently absent. |
-| `R28.8` | M7 | `partial` ⟵ | An advisor can open the obligations assigned to them for the entities in their grant and record a review outcome (reviewed / queried / accepted) carrying the reviewer identity, timestamp and free-text remarks, without being able to close the obligation or mark it compliant. |
-| `R28.9` | M7 | `partial` ⟵ | An advisor can review and sign off a rule version or a legal interpretation, with the sign-off recorded against that exact rule version — and the sign-off must not by itself activate the rule. |
-| `R28.10` | M7 | `partial` ⟵ | An advisor can read a draft return/filing for an entity and period and record a review verdict with notes, while holding no submission authority of any kind. |
-| `R28.11` | M7 | `partial` ⟵ | An advisor can approve a report, with the approval bound to the exact report version it was taken on (content digest plus the generated artefact id), so an approval cannot be replayed onto a changed report. |
-| `R28.12` | M7 | `partial` ⟵ | An advisor inside a grant can upload a document against a legal entity through the one existing document pipeline, with the stored row carrying the uploader identity and the advisor-grant provenance. |
-| `R28.13` | M7 | `partial` ⟵ | Advisors and internal staff can add notes against an obligation, document, filing or entity, with a privileged/private flag so a legally privileged note or a private opinion is not returned to readers who lack that category. |
-| `R28.14` | M7 | `partial` ⟵ | An advisor can create and assign a task against an entity/obligation inside their grant, with an assignee, due date and status lifecycle, reusing one shared task primitive rather than a portal-local to-do list. |
-| `R28.15` | M7 | `partial` ⟵ | An advisor can raise a missing-data request against an entity, period or obligation; it enters the internal queue with a status lifecycle, notifies the responsible internal user, and closes against the supplied evidence. |
-| `R28.16` | M7 | `partial` | Record every advisor action (sign-in, read, review, upload, note, task, request, approval, download) as an audit action and serve a company-scoped activity log, so the owner sees everything an advisor did on their entity and an advisor sees only their own scope. |
-| `R28.17` | M7 | `partial` | Enforce dual control on the high-impact advisor acts — the approver must not be the requester, and configurably two approvers for the kinds that need it — in one shared guard rather than per-controller checks. |
-| `R28.18` | M7 | `partial` ⟵ | Hold a reviewer qualification and authority record for each advisor — professional body, licence/registration number, jurisdiction, discipline, validity dates and who attested it — and require it on the sign-off kinds that claim professional authority. |
-| `R28.19` | M7 | `partial` ⟵ | Model the Legal Virtual Data Room as a first-class share grant: a named room per recipient or recipient group (accountant, bank, lawyer, investor, authority) carrying stated purpose, document scope, effective_from, expires_at, revoked_at, issuer and an optional download allowance. |
-| `R28.20` | M7 | `partial` ⟵ | Permissions inside a room are per document, not per room: each document in a room carries its own permitted actions (view / download / print-disabled), so adding a document to a room is an explicit act. |
-| `R28.21` | M7 | `partial` ⟵ | Share links are temporary, revocable and validated entirely server-side on each request, and a link can never reach a second company: one token addresses one room in one company's scope, and no saved package widens that. |
-| `R28.22` | M7 | `partial` ⟵ | Stamp documents served or downloaded through a room with a visible watermark naming the recipient, the room purpose and the access timestamp, so a leaked copy identifies the share it came from. |
-| `R28.23` | M7 | `partial` ⟵ | State the limitations honestly where the protections are offered: the room creation screen and the room API response must say, in Arabic and English, that a watermark and a disabled download button do not prevent a screenshot, a photograph or re-typing. |
-| `R28.24` | M7 | `partial` ⟵ | Control downloads per document and per room: a view-only document cannot be downloaded through any route, an optional download allowance is decremented and enforced server-side, and the control is applied at the server boundary rather than by hiding a button. |
-| `R28.25` | M7 | `partial` ⟵ | Keep an access audit for the room: who opened or downloaded which document, when, from which address and under which room — including refused, expired and revoked attempts — and serve it to the room's issuer. |
-| `R28.26` | M7 | `partial` ⟵ | Produce redacted export copies for sharing: a derived artefact with named fields or passages removed, stored as its own object that cites the source document version and records what was redacted and by whom. |
-| `R28.27` | M7 | `partial` ⟵ | Prove what was shared: the room grant pins an immutable document version id and its content hash, and a verification path recomputes the hash of the stored object to show the exact bytes a recipient was given. |
-| `R28.28` | M9 | `planned` | Build the advisor-facing screens on web and Flutter inside the single Legal & Compliance Center entry — assigned obligations, draft reviews, documents, notes, tasks, missing-data requests, the activity log and the data room — in Arabic RTL and English LTR, light and dark, with revocation and expiry states rendered honestly. |
+| `R28.4` | M7 | `implemented` ⟵ | Revalidate the advisor grant server-side on every read, every delayed job, every export and every file download — not only at sign-in — so revoking or expiring a grant immediately stops disclosure through in-flight sessions, queued jobs, previously issued export links and AI retrieval. |
+| `R28.5` | M7 | `implemented` ⟵ | An advisor granted one company or legal entity reaches that one only — never a sibling company, never the group, and never a combined/consolidated view — with the boundary enforced in the query, not in the UI. |
+| `R28.6` | M7 | `implemented` ⟵ | An advisor account reaches only the legal/compliance surfaces its grant names and gains no access to the rest of Premier Dash (sales, inventory, finance, dashboards, reports, AI) by virtue of being a user. |
+| `R28.7` | M7 | `implemented` ⟵ | Gate the sensitive categories separately from general advisor access — accounting, payroll, ownership/UBO, private legal opinions and privileged legal files — so an advisor can be given one without the others, and withheld content is shown masked-by-name rather than silently absent. |
+| `R28.8` | M7 | `implemented` ⟵ | An advisor can open the obligations assigned to them for the entities in their grant and record a review outcome (reviewed / queried / accepted) carrying the reviewer identity, timestamp and free-text remarks, without being able to close the obligation or mark it compliant. |
+| `R28.9` | M7 | `implemented` ⟵ | An advisor can review and sign off a rule version or a legal interpretation, with the sign-off recorded against that exact rule version — and the sign-off must not by itself activate the rule. |
+| `R28.10` | M7 | `implemented` ⟵ | An advisor can read a draft return/filing for an entity and period and record a review verdict with notes, while holding no submission authority of any kind. |
+| `R28.11` | M7 | `implemented` ⟵ | An advisor can approve a report, with the approval bound to the exact report version it was taken on (content digest plus the generated artefact id), so an approval cannot be replayed onto a changed report. |
+| `R28.12` | M7 | `implemented` ⟵ | An advisor inside a grant can upload a document against a legal entity through the one existing document pipeline, with the stored row carrying the uploader identity and the advisor-grant provenance. |
+| `R28.13` | M7 | `implemented` ⟵ | Advisors and internal staff can add notes against an obligation, document, filing or entity, with a privileged/private flag so a legally privileged note or a private opinion is not returned to readers who lack that category. |
+| `R28.14` | M7 | `implemented` ⟵ | An advisor can create and assign a task against an entity/obligation inside their grant, with an assignee, due date and status lifecycle, reusing one shared task primitive rather than a portal-local to-do list. |
+| `R28.15` | M7 | `implemented` ⟵ | An advisor can raise a missing-data request against an entity, period or obligation; it enters the internal queue with a status lifecycle, notifies the responsible internal user, and closes against the supplied evidence. |
+| `R28.16` | M7 | `implemented` ⟵ | Record every advisor action (sign-in, read, review, upload, note, task, request, approval, download) as an audit action and serve a company-scoped activity log, so the owner sees everything an advisor did on their entity and an advisor sees only their own scope. |
+| `R28.17` | M7 | `implemented` ⟵ | Enforce dual control on the high-impact advisor acts — the approver must not be the requester, and configurably two approvers for the kinds that need it — in one shared guard rather than per-controller checks. |
+| `R28.18` | M7 | `implemented` ⟵ | Hold a reviewer qualification and authority record for each advisor — professional body, licence/registration number, jurisdiction, discipline, validity dates and who attested it — and require it on the sign-off kinds that claim professional authority. |
+| `R28.19` | M7 | `implemented` ⟵ | Model the Legal Virtual Data Room as a first-class share grant: a named room per recipient or recipient group (accountant, bank, lawyer, investor, authority) carrying stated purpose, document scope, effective_from, expires_at, revoked_at, issuer and an optional download allowance. |
+| `R28.20` | M7 | `implemented` ⟵ | Permissions inside a room are per document, not per room: each document in a room carries its own permitted actions (view / download / print-disabled), so adding a document to a room is an explicit act. |
+| `R28.21` | M7 | `implemented` ⟵ | Share links are temporary, revocable and validated entirely server-side on each request, and a link can never reach a second company: one token addresses one room in one company's scope, and no saved package widens that. |
+| `R28.22` | M7 | `implemented` ⟵ | Stamp documents served or downloaded through a room with a visible watermark naming the recipient, the room purpose and the access timestamp, so a leaked copy identifies the share it came from. |
+| `R28.23` | M7 | `implemented` ⟵ | State the limitations honestly where the protections are offered: the room creation screen and the room API response must say, in Arabic and English, that a watermark and a disabled download button do not prevent a screenshot, a photograph or re-typing. |
+| `R28.24` | M7 | `implemented` ⟵ | Control downloads per document and per room: a view-only document cannot be downloaded through any route, an optional download allowance is decremented and enforced server-side, and the control is applied at the server boundary rather than by hiding a button. |
+| `R28.25` | M7 | `implemented` ⟵ | Keep an access audit for the room: who opened or downloaded which document, when, from which address and under which room — including refused, expired and revoked attempts — and serve it to the room's issuer. |
+| `R28.26` | M7 | `implemented` ⟵ | Produce redacted export copies for sharing: a derived artefact with named fields or passages removed, stored as its own object that cites the source document version and records what was redacted and by whom. |
+| `R28.27` | M7 | `implemented` ⟵ | Prove what was shared: the room grant pins an immutable document version id and its content hash, and a verification path recomputes the hash of the stored object to show the exact bytes a recipient was given. |
+| `R28.28` | M9 | `partial` ⟵ | Build the advisor-facing screens on web and Flutter inside the single Legal & Compliance Center entry — assigned obligations, draft reviews, documents, notes, tasks, missing-data requests, the activity log and the data room — in Arabic RTL and English LTR, light and dark, with revocation and expiry states rendered honestly. |
 
 <details>
 <summary>Acceptance and evidence for §28</summary>
 
-**`R28.1` — M1 · `partial`**
+**`R28.1` — M1 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* Roles::catalogue() contains the new advisor keys with Arabic names and descriptions; the permissions migration/seeder writes their permission_role rows; a test (e.g. tests/Feature/Legal/AdvisorRoleTest) asserts a freshly created advisor user resolves to an empty company list through CompanyContext and an empty entity list through LegalEntityContext.
 
-*Evidence.* app/Domain/Access/Roles.php holds four roles for people from outside (accountant, lawyer, auditor, other adviser) with Arabic names, apart from the staff accountant, and database/migrations/2027_02_12_090000_people_from_outside_have_roles_of_their_own.php writes them with their one permission on a database already in use. What such a person holds comes from an engagement and from nothing else: app/Domain/Access/EngagementInForce.php.
+*Evidence.* app/Domain/Access/Roles.php holds four roles for people from outside (accountant, lawyer, auditor, other adviser) with Arabic names, apart from the staff accountant, each with the one permission that opens the centre. Without an engagement such an account reaches no company and no legal entity, whatever else somebody ticks for it: app/Domain/Access/EngagementInForce.php. Signed in as one, pages/legal/PortalPage.vue says that nobody has engaged them yet and draws no menu of the center.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that a new adviser reaches no company and no entity.
+*Tests.* `somebody_from_outside_begins_with_nothing`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* backend/app/Domain/Access/Roles.php already defines Roles::ACCOUNTANT ('accountant') — that is an INTERNAL staff role carrying operational permissions and reached through user_company_access. Do not reuse or rename it for an external advisor; conflating the two silently widens every existing accountant account. Extend this catalogue, never a second directory: MASTER_V4.md §2 forbids a 'duplicate user directory' by name and docs/v4/ARCHITECTURE_AND_REUSE.md:4230 repeats it for this exact section.
 
-**`R28.2` — M1 · `partial`**
+**`R28.2` — M1 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* An architecture test enumerates the route table and asserts no unauthenticated route creates a user; the invitation endpoint answers only behind permission:legal.manage_advisors plus two_factor/reauth, and a test asserts an anonymous POST to it returns 401.
 
-*Evidence.* app/Http/Controllers/Api/V1/Legal/AdvisorController.php invites, behind legal.manage_advisors and the password asked again; app/Domain/Access/AdviserInvitations.php makes the account and a link that works once and for some days, and app/Http/Controllers/Api/V1/Auth/InvitationController.php lets the person invited set a first password. tests/Architecture/FederatedSignInBoundaryTest.php lists the routes that answer without a session.
+*Evidence.* app/Http/Controllers/Api/V1/Legal/AdvisorController.php invites, behind legal.manage_advisors and the password asked again. app/Domain/Access/AdviserInvitations.php makes the account and a link that works once and for some days. pages/legal/AdvisorsPage.vue gives the link once, to copy, and says that no mail is sent. backend/resources/js/outside/InvitationPage.vue lets the person invited set a first password; the word of the link stands behind the # and reaches no address and no log. No route without a session makes an account.
 
-*Tests.* `nothing_else_is_reachable_without_a_session`
+*Tests.* `an_invitation_opens_the_account_once_and_the_account_opens_nothing`, `every_link_that_opens_nothing_answers_alike`, `no_route_without_a_session_makes_an_account`, `a_page_opened_by_a_link_passes_nothing_on`
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the walk over every route that shows none without a session makes an account, and the 401 of an invitation sent by nobody. The link is handed over by whoever invites: this platform sends no mail.
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The 'no public registration' property holds today but is unguarded — nothing stops a V4 route from adding one. Missing entirely: the invitation flow itself (token, acceptance, first-password set). Real delivery of an invitation is an external prerequisite — this application has never sent an email (config/mail.php MAIL_MAILER defaults to log, no Mailable class exists).
 
@@ -10349,297 +10353,353 @@ The owner wants a secure portal through which external accountants, lawyers, aud
 
 *Notes.* Nothing in the repository carries an expiry on an access grant: permission_user is (user_id, permission_id, granted) and user_company_access is (user_id, company_id) with timestamps only — backend/database/migrations/2026_01_01_000100_create_access_tables.php:42-57. user_legal_entity_access (migration 2026_12_30_092000:254-263) is the nearest shape — user_id, legal_entity_id, granted_by — but has no expiry, no purpose and no revocation column; extend that idiom rather than inventing a parallel one. Permissions::LEGAL_MANAGE_ADVISORS already exists as the gate for issuing one.
 
-**`R28.4` — M7 · `partial`**
+**`R28.4` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A feature test revokes a grant mid-session and asserts 403 on the advisor's next obligations/documents request, on a previously issued export download token, and on a queued notification job's recipient check.
 
-*Evidence.* app/Http/Middleware/KeepAdvisersToTheirEngagement.php asks at each request whether an engagement stands, app/Domain/Access/EngagementInForce.php answers it for whatever has no request, and app/Http/Support/ExportContents.php asks again when a finished file is fetched.
+*Evidence.* app/Http/Middleware/KeepAdvisersToTheirEngagement.php asks at each request whether an engagement stands, app/Domain/Access/EngagementInForce.php answers it for whatever has no request, and app/Http/Support/ExportContents.php asks again when a finished file is fetched. Seen in the browser: an engagement was ended while its adviser had a page open and while they were writing, and the next request led to the page that says who ended it and when (backend/resources/js/stores/auth.js, backend/resources/js/App.vue).
 
-*Tests.* `every_way_in_closes_with_the_access`
+*Tests.* `an_engagement_that_ends_closes_an_open_session_a_finished_file_and_a_notice_on_its_way`, `nothing_is_said_under_an_engagement_that_has_ended`, `it is heard of once for everything a page was refused, and what it opened is no longer theirs`
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that ends an engagement with a session open, a file already made and a notice waiting, and tries each.
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The one existing revalidation-on-read precedent to copy is ExportController::noLongerPermitted() at backend/app/Http/Controllers/Api/V1/ExportController.php:388, called from download() :317 and present() :519 — it re-checks companies against the grant list at the moment of download rather than at creation. Spec §29 requires revalidation 'on every delayed job, share/download, export and AI memory retrieval'.
 
-**`R28.5` — M7 · `partial`**
+**`R28.5` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* An isolation test grants an advisor company A and asserts 403/404 for company B's entities, obligations, documents and notes, asserts any combined endpoint refuses, and asserts a forged company_id in the request body or query does not widen the result.
 
-*Evidence.* An engagement is for one entity, and the scope of every legal record follows from it for a person from outside: app/Domain/Access/EngagementInForce.php, app/Http/Support/AdviserDoors.php.
+*Evidence.* An engagement is for one entity, and the scope of every legal record follows from it for a person from outside: app/Domain/Access/EngagementInForce.php, app/Http/Support/AdviserDoors.php. backend/resources/js/api/client.js names that one entity on each of their requests. A report about several entities is not listed for them: app/Http/Controllers/Api/V1/Legal/ComplianceReportController.php.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests with a sister entity, another company, the combined view and a company number made up in the request.
+*Tests.* `an_adviser_of_one_business_reaches_nothing_of_the_next`, `an_adviser_of_two_businesses_is_held_to_one_at_a_time`, `an_adviser_is_not_told_of_a_question_that_is_about_another_entity_too`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Depends on the existing scope machinery, which is the thing to extend rather than bypass: CompanyContext, the CompanyScoped trait/CompanyScope, LegalEntityScope (backend/app/Models/Scopes/LegalEntityScope.php) and the declared opt-out allowlist in tests/Architecture/HttpCompanyScopeTest.php (private const ALLOWED) which any new scope drop must register with. Spec §29: 'Jurisdiction filter is not an authorization grant.'
 
-**`R28.6` — M7 · `partial`**
+**`R28.6` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A test authenticates as an advisor and asserts 403 on representative sales, inventory, finance, dashboard and AI endpoints while asserting 200 on the granted legal endpoints.
 
-*Evidence.* app/Http/Support/AdviserDoors.php names the routes that answer a person from outside, by the areas their engagement opens. Any other answers as if it were not there.
+*Evidence.* app/Http/Support/AdviserDoors.php names the routes that answer a person from outside, by the areas their engagement opens; any other is refused and written down. backend/resources/js/lib/outsider.js keeps the menu, the links and the start of the web to the same. Every page of every area was opened as an adviser and every button on it pressed: none asks for what is refused.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the walk over every route of the platform as an adviser.
+*Tests.* `nothing_but_what_is_written_down_answers_somebody_from_outside`, `what_is_written_down_is_there_and_reads`, `every_route_behind_a_sign_in_asks_whose_engagement_it_is`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Mechanically this is a permission-list question — the advisor roles of R28.1 must simply not hold dashboard.view, sales.view, finance.view or ai.use — but it needs its own assertion because the role catalogue is edited by hand and a later grant-back (the pattern documented in Roles.php for carved-out keys) would silently widen it.
 
-**`R28.7` — M7 · `partial`**
+**`R28.7` — M7 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* Each category has its own permission key registered in Permissions::catalogue() and a row in the DimensionPermissions MAP where applicable; a test asserts a reader holding the portal key but not the privileged-files key receives the record with the privileged fields masked and a named reason, and receives 403 on the privileged file itself.
 
-*Evidence.* app/Domain/Access/Engagement.php opens accounting, payroll, owners and privileged papers each by itself, through the permissions that already withhold them from staff.
+*Evidence.* app/Domain/Access/Engagement.php opens accounting, salaries, owners and privileged papers each by itself, through the permissions that already withhold them from staff. A withheld name is masked and says why. Nobody opens to an adviser what they may not see themselves, and components/legal/advisors/EngageDialog.vue does not offer it. No page of the centre shows salaries today, and the form says that of the category.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: a test for each category alone, with the reason a withheld name is given and the refusal of a privileged file. Nothing in the legal centre asks for the payroll permission today, so that category opens nothing yet.
+*Tests.* `each_part_is_opened_by_itself_and_what_stays_closed_says_so`, `nobody_opens_to_an_adviser_more_than_they_hold`, `an_adviser_is_given_the_days_of_what_their_engagement_opens`
+
+*Remaining.* Its tests are written and have not been run. What counts as privileged in each country is for a qualified person to say.
 
 *Notes.* Missing: any category for private legal opinions or legal-privileged files, and any document classification at all — ai_attachments carries kind/state/failure/pages/rows/columns/sheets/text/truncated/summary/flags and no classification column. Also missing: a per-category decision on the ACCOUNTING category inside the legal centre. What privilege means per jurisdiction is a qualified-human question (see external blockers).
 
-**`R28.8` — M7 · `partial`**
+**`R28.8` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* GET of the advisor obligations route answers, filtered to the advisor's assignments; a review row persists with reviewer_id and decided_at; a test asserts the advisor receives 403 on the obligation close/compliant transition, which stays behind legal.manage_obligations.
 
-*Evidence.* app/Domain/Legal/Advisers/Reviews.php puts an obligation to an adviser and keeps the verdict (reviewed, queried, accepted), who gave it, when, the remarks and the version seen. It changes nothing of the obligation. Its routes are under portal/ in routes/api.php.
+*Evidence.* app/Domain/Legal/Advisers/Reviews.php puts an obligation to an adviser and keeps the verdict (reviewed, queried, accepted), who gave it, when, the remarks and the version seen. It changes nothing of the obligation. Asked on pages/legal/EngagementPage.vue, answered on pages/legal/PortalReviewPage.vue.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that the verdict is kept and that the adviser cannot close the obligation.
+*Tests.* `what_an_adviser_says_of_a_duty_is_kept_and_settles_nothing`, `only_what_the_engagement_opens_is_put_to_them`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Blocked on M3: there is no obligations table in the schema yet (the full table list contains jurisdictions, legal_authorities, legal_entities, legal_entity_companies/_establishments/_facts/_registrations and user_legal_entity_access, and nothing obligation-shaped). Permissions::LEGAL_MANAGE_OBLIGATIONS is declared but used by no route.
 
-**`R28.9` — M7 · `partial`**
+**`R28.9` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A review row references rule_version_id and the reviewer's qualification record; a test asserts that after an advisor sign-off the rule version is still inactive and that activation still requires a separate act by a holder of legal.approve_rules.
 
-*Evidence.* A rule version is signed through app/Domain/Legal/Advisers/SignOffDecision.php by the one approval gate, bound to that version and naming the licence relied on. The rule stays as inactive as it was.
+*Evidence.* A rule version is signed through app/Domain/Legal/Advisers/SignOffDecision.php by the one approval gate, bound to that version and naming the licence relied on. The rule stays as inactive as it was, and pages/legal/PortalReviewPage.vue says so beside the signature.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that the version is still inactive afterwards and is activated only by a holder of legal.approve_rules.
+*Tests.* `a_signature_on_a_rule_puts_nothing_in_force`, `a_signature_goes_on_naming_the_licence_it_was_given_on`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Blocked on M2: no rule pack, rule version or approval table exists yet. Permissions::LEGAL_APPROVE_RULES is declared and consumed by no route; its own docblock records the line this row must keep — 'AI may propose rules ... but may not directly activate rules'. Spec §35: 'a draft is not a filing', 'an AI suggestion is not law'.
 
-**`R28.10` — M7 · `partial`**
+**`R28.10` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The draft-filing read route answers for an advisor inside the grant; a review verdict persists bound to the draft's version; a test asserts the advisor receives 403 on the submit/approve-action endpoint and that no external request is attempted.
 
-*Evidence.* app/Domain/Legal/Advisers/AdviceSubject.php binds a verdict on a draft return to the draft as it stood. No route that submits anything is open to an adviser.
+*Evidence.* app/Domain/Legal/Advisers/AdviceSubject.php binds a verdict on a draft return to the draft as it stood. No route that submits anything is open to an adviser, and nothing on their page of a return offers it.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test of the version, of the refused submission and that nothing was sent.
+*Tests.* `a_verdict_on_a_return_is_about_the_draft_they_read_and_hands_nothing_in`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Blocked on M4 (draft forms and structured exports). Permissions::LEGAL_APPROVE_ACTIONS already exists and is documented as the key that stands between a draft and an effect in the world; it must stay off every advisor role. §35: 'No automatic legal/financial external actions.'
 
-**`R28.11` — M7 · `partial`**
+**`R28.11` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The approval row stores the report export id and a payload digest; a test alters the underlying figures, regenerates, and asserts the stored approval no longer matches and the mismatch is reported with both digests rather than silently accepted.
 
-*Evidence.* app/Domain/Legal/Advisers/AdviceSubject.php binds the approval of a report to the finished file and its digest, and app/Http/Support/AdviceView.php says with both digests when the report has moved on.
+*Evidence.* app/Domain/Legal/Advisers/AdviceSubject.php binds the approval of a report to the finished file and its digest, and app/Http/Support/AdviceView.php says with both digests when the report has moved on. app/Http/Support/AskableRecords.php offers the reports somebody made themselves and tells two of one day apart by the moment. Made, put to an adviser, fetched, approved with the password and read back in the browser.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that makes the report again and asks for the old approval.
+*Tests.* `an_approval_stays_with_the_file_it_was_given_for`, `what_changed_after_the_question_is_not_signed_by_answering_it`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* There is no approval primitive anywhere in the codebase — docs/v4/ARCHITECTURE_AND_REUSE.md records the exhaustive search (only OdooHostApproval and ai_providers.approved_by exist, neither binding a payload). The inventory's proposal is a shared app/Domain/Approvals service with an immutable payload and digest; build this row on that, not on a V4-local status column. report_exports (migration 2026_01_01_000900:176-194) with its download_token and file_size is the version anchor to bind to.
 
-**`R28.12` — M7 · `partial`**
+**`R28.12` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The upload route answers for an advisor holding the document permission; the persisted row names uploader and grant; a test asserts an upload targeting an entity outside the grant is refused and that no second upload pipeline exists (an architecture test on the single Attachments::store entry point).
 
-*Evidence.* app/Http/Controllers/Api/V1/Legal/AdviserPortalController.php takes a file through the one register and the one pipeline and keeps the engagement it came under (database/migrations/2027_02_12_093000_what_an_adviser_is_asked_and_asks.php).
+*Evidence.* app/Http/Controllers/Api/V1/Legal/AdviserPortalController.php takes a file through the one register and the one pipeline and keeps the engagement it came under. pages/legal/PortalPapersPage.vue sends it and says when the same paper was here already.
 
-*Tests.* `one_class_stores_what_somebody_uploads`
+*Tests.* `a_paper_an_adviser_brings_says_who_brought_it_and_under_what`, `they_bring_nothing_to_a_business_that_did_not_engage_them`
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that a paper names who brought it and under what, and that one for another entity is refused.
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The only upload path today is App\Domain\Ai\Attachments\Attachments::store(), whose first parameter is an AiConversation and whose table column ai_conversation_id is non-nullable (migration 2026_12_14_150000_create_ai_attachment_tables.php:38), gated by ai.use_attachments — an advisor cannot use it as it stands. Extend it (nullable conversation + a scoped company_id/entity_id) rather than adding a second uploader: docs/v4/ARCHITECTURE_AND_REUSE.md:4274 and MASTER_V4.md §4's 'redundant document store' prohibition. Note also that the existing attachment upload/download/delete endpoints write no audit row at all.
 
-**`R28.13` — M7 · `partial`**
+**`R28.13` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A notes table and route exist, scoped to the entity; a test asserts a note flagged privileged is absent from the payload served to a reader without the privileged category and present for one with it, and that the note count does not leak the hidden rows' content.
 
-*Evidence.* app/Domain/Legal/Advisers/AdviceNotes.php keeps notes, and one marked privileged is absent, with its count, for whoever may not read such papers.
+*Evidence.* app/Domain/Legal/Advisers/AdviceNotes.php keeps notes, and one marked privileged is absent, with its count, for whoever may not read such papers. components/legal/advisors/NotesPart.vue offers the mark only to whoever could read it back.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that reads the same list with and without that permission.
+*Tests.* `a_privileged_note_is_not_there_for_whoever_may_not_read_such_things`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* No notes/comments table exists in the schema. The nearest precedent for 'masked, not omitted' is LegalEntityController's fact masking (:491-499) — but for a privileged note the honest answer is likely absence with a named reason rather than a masked body; decide once and test it.
 
-**`R28.14` — M7 · `partial`**
+**`R28.14` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A task created by an advisor appears assigned to the named internal user and in that user's queue; a test asserts an advisor cannot assign a task to a user or entity outside the grant, and that the task's company scope matches the grant.
 
-*Evidence.* app/Domain/Legal/Advisers/AdviceRequests.php opens a task on the one task list for somebody who works on that entity.
+*Evidence.* app/Domain/Legal/Advisers/AdviceRequests.php opens a task on the one task list for somebody who works on that entity, with a day. pages/legal/PortalRequestsPage.vue asks for it and offers only the people the adviser deals with.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that a task lands in that person's list and that nobody outside the entity can be named.
+*Tests.* `what_an_adviser_asks_lands_with_somebody_they_work_with`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* No tasks table and no assignee column exist anywhere — docs/v4/ARCHITECTURE_AND_REUSE.md records that grep for assigned_to|assignee across app/ and database/migrations/ returns nothing, and that the notifications table has read_at and no acknowledged_at/assigned_to/closed_at. The inventory's proposal is to extend the notifications table and NotificationEngine with a detector rather than build a parallel alerting system.
 
-**`R28.15` — M7 · `partial`**
+**`R28.15` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The request route answers; the row moves open -> answered -> closed with who/when on each transition; the notification is dispatched through the existing NotificationEngine with a stable dedupe key; a test asserts an idempotent re-raise does not duplicate the notification.
 
-*Evidence.* app/Domain/Legal/Advisers/AdviceRequests.php takes a request for missing data from open to answered to closed, with who and when, and the same request raised twice is one.
+*Evidence.* app/Domain/Legal/Advisers/AdviceRequests.php takes a request for missing data from open to answered to closed, with who and when, and the same request raised twice is one. app/Domain/Notifications/NotificationEngine.php tells the person asked, once. It is raised on pages/legal/PortalRequestsPage.vue or beside the question it belongs to, answered in words or with a document on pages/legal/EngagementPage.vue, where what is open stands first, and closed by the adviser.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not begun: the notice to the person asked, with its type, its check and its schedule. Not written: the test that asking twice tells nobody twice.
+*Tests.* `whoever_is_asked_is_told_once_and_nobody_else_is`, `the_adviser_is_told_once_that_there_is_an_answer`, `a_request_goes_from_open_to_answered_to_closed_and_says_who_and_when`, `an_answer_hands_over_one_paper_and_no_more_than_may_be_handed_over`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Nothing request-for-information shaped exists. Reuse NotificationEngine/NotificationDispatcher and the unique(user_id, dedupe_key) index that is the existing idempotency guarantee; note that quiet-hours pushes are deliberately not re-queued (NotificationDispatcher.php:235-242), so a missing-data request must not rely on push alone.
 
-**`R28.16` — M7 · `partial`**
+**`R28.16` — M7 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* advisor.* / dataroom.* actions are written through AuditLogger and the security-relevant ones appear in AuditLogger::SECURITY_ACTIONS; a scoped activity-log endpoint answers; a test asserts an advisor reading the log receives only rows for the companies in their grant and that a forged company_id returns nothing.
 
-*Evidence.* Every act of an adviser is written as advisor.* and every act on a room as dataroom.* through app/Domain/Access/AuditLogger.php, and app/Http/Support/AdviserLog.php serves the log whole to the owner and, to the adviser, for their own engagement.
+*Evidence.* Every act of an adviser is written as advisor.* and every act on a room as dataroom.* through app/Domain/Access/AuditLogger.php, and app/Http/Support/AdviserLog.php serves the log whole to the owner (pages/legal/EngagementPage.vue) and, to the adviser, for their own engagement (pages/legal/PortalLogPage.vue).
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that an adviser reads only the rows of their own engagement.
+*Tests.* `an_adviser_reads_the_log_of_their_own_engagement_and_of_no_other`, `what_lets_somebody_in_or_turns_them_away_is_watched`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The reader side is the gap and it is the wrong shape to copy: Admin/AuditLogController::index treats company_id as an optional FILTER, not a scope, and sits behind admin.view_audit_log — there is no reader-scoped view an advisor could ever be shown. Also missing: no advisor.* or dataroom.* actions exist, and AiChatController's attachment upload/download/delete write no audit row at all.
 
-**`R28.17` — M7 · `partial`**
+**`R28.17` — M7 · `implemented`**
+
+> Moved from `partial` (M10).
 
 *Acceptance.* A shared predicate refuses self-approval for the configured approval kinds and names the offending identity; a test asserts the same user who raised an advisor grant, a rule sign-off or a report approval cannot decide it, and that a kind configured to allow self-approval still does.
 
-*Evidence.* An engagement, the signature on a rule and the approval of a report go through app/Domain/Approvals/ApprovalGate.php, where nobody decides what they asked for unless the settings let that kind be decided alone.
+*Evidence.* An engagement, the signature on a rule and the approval of a report go through app/Domain/Approvals/ApprovalGate.php, where nobody decides what they asked for unless the settings let that kind be decided alone. Which kinds take two is set in one place. The pages offer the decision only to whoever may take it: app/Http/Support/RoomView.php and app/Http/Controllers/Api/V1/Legal/EngagementController.php say so for each request that waits.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test of the three kinds, each asked and decided by the same person, and of one that may be.
+*Tests.* `whoever_asks_for_an_engagement_does_not_decide_on_it_where_two_people_are_wanted`, `nobody_here_signs_in_the_place_of_an_adviser`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* No separation of duties exists on any decision path. docs/v4/ARCHITECTURE_AND_REUSE.md records that PlanningAssumptionLog::decide() lets the same user who called record() approve their own row and writes no audit entry; do not copy it. The guard belongs in the shared approval service of R28.11, configurable per kind, not scattered as if ($x->requested_by === $user->id) through V4 controllers.
 
-**`R28.18` — M7 · `partial`**
+**`R28.18` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The qualification columns exist and carry effective-date semantics; a test asserts a rule sign-off or report approval of a kind flagged 'requires qualification' is refused when no valid, unexpired qualification row covers the advisor and the jurisdiction, and that the stored sign-off names the qualification it relied on.
 
-*Evidence.* app/Domain/Legal/Advisers/Standings.php keeps the body, the number, the place, the discipline, the days and who was shown it. A signature needs one that holds on the day and names it.
+*Evidence.* app/Domain/Legal/Advisers/Standings.php keeps the body, the number, the place, the discipline, the days and who was shown it. A signature needs one that holds on the day and names it. pages/legal/AdvisorPage.vue shows each as shown to us, never as verified, in no colour of an all-clear, and pages/legal/PortalReviewPage.vue tells an adviser with none why they cannot sign.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test of a signature with none, an ended and a withdrawn licence. Asking a professional register whether a licence is real needs that register.
+*Tests.* `nothing_is_signed_without_a_licence_that_holds_today_and_there`, `a_signature_goes_on_naming_the_licence_it_was_given_on`
+
+*Remaining.* Its tests are written and have not been run. Asking a professional register whether a licence is real needs that register.
 
 *Notes.* Nothing of the kind exists; LegalFactKey::ASSIGNED_ADVISOR (backend/app/Domain/Legal/LegalFactKey.php:112) records name/firm/discipline/email/engaged_on as a dated masked fact about an entity, which is an engagement note, not a qualification credential, and must not be mistaken for one. The record is storable and attestable in a container; CONFIRMING a licence against a professional register is an external prerequisite (see blockers). Spec §33: do not represent an externally dependent capability as complete because an interface exists.
 
-**`R28.19` — M7 · `partial`**
+**`R28.19` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A migration creates the room and room-grant tables; creating a room requires legal.manage_advisors plus the reauth middleware; a test asserts that an expired room and a revoked room each refuse every document they contained, and that the room row survives revocation so the audit trail outlives the access.
 
-*Evidence.* database/migrations/2027_02_12_094000_rooms_somebody_outside_is_let_into.php and app/Domain/Legal/DataRooms/DataRooms.php: a named room with its recipient, purpose, beginning and end, made behind legal.manage_advisors and the password asked again. It stays on record after it ends.
+*Evidence.* app/Domain/Legal/DataRooms/DataRooms.php: a named room with its recipient, purpose, beginning and end, made behind legal.manage_advisors and the password asked again. It stays on record after it ends. pages/legal/DataRoomsPage.vue lists them, those that are over last; pages/legal/DataRoomPage.vue holds one with its papers, links, log, release and end.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that an ended and a revoked room open none of their papers.
+*Tests.* `a_room_is_made_by_whoever_runs_the_advisers_with_the_password_asked_again`, `a_room_says_what_it_is_for_and_when_it_closes`, `ending_a_room_or_taking_a_link_back_holds_from_the_next_request`, `a_link_that_opens_nothing_says_so_and_no_more_and_the_log_says_why`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Nothing exists. docs/v4/ARCHITECTURE_AND_REUSE.md:523-528 records the search: no temporaryUrl, signedRoute, hasValidSignature or URL::signed anywhere in app/ or routes/. The nearest primitive is report_exports' opaque download_token + expires_at (migration 2026_01_01_000900:176-194), which has no grantee, no purpose, no document scope and no revocation column — extend that idea into a grant row rather than reusing the export table itself. Reuse PruneExports' 'delete the bytes, keep the row marked expired' shape for expiry.
 
-**`R28.20` — M7 · `partial`**
+**`R28.20` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A room-document join table records the permitted action per document; a test asserts that a valid, unexpired room token returns 403 for a document that is not in that room and for a view-only document requested as a download, and that adding a document is audited.
 
-*Evidence.* app/Models/LegalDataRoomDocument.php keeps for each paper whether it may be read, printed or taken away. app/Domain/Legal/DataRooms/RoomReleases.php puts what goes out to an approval, so a paper added later is not seen until somebody agrees.
+*Evidence.* app/Models/LegalDataRoomDocument.php keeps for each paper whether it may be read, printed or taken away. app/Domain/Legal/DataRooms/RoomReleases.php puts what goes out to an approval, so a paper added later is not seen until somebody agrees. Whoever decides reads each paper by name and version with what may be done with it: app/Http/Support/Requests/AboutTheOutside.php.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests of a paper that is not in the room and of a read-only one asked for as a file.
+*Tests.* `nothing_in_a_room_is_seen_before_somebody_agreed_to_that_very_paper`, `what_may_not_go_out_is_not_put_in_and_stops_going_out_once_it_may_not`, `a_paper_shared_to_be_read_is_not_handed_over_by_its_address`, `a_room_is_agreed_to_by_the_papers_it_lets_out`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Required by the owner's 'صلاحيات دقيقة' and the normative 'document-level permissions'. The failure mode to test against is a room that authorises by entity rather than by document, which would let a later-uploaded file appear in an already-shared room without anyone deciding so.
 
-**`R28.21` — M7 · `partial`**
+**`R28.21` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The share route resolves the opaque token through a noLongerPermitted-shaped ladder (token -> room -> expiry -> revocation -> document membership -> company scope -> audit -> stream); a test asserts a company A token cannot return a company B document under any parameter, that an expired or revoked token returns 403, and that the token is not guessable (>= 64 chars of CSPRNG output, unique index).
 
-*Evidence.* app/Domain/Access/LinkSecret.php draws 64 characters and keeps only their digest. app/Http/Controllers/Api/V1/Outside/GuestRoomController.php takes them in a header, and app/Domain/Legal/DataRooms/RoomGuests.php asks at every request for the link, the room, the days and the paper.
+*Evidence.* app/Domain/Access/LinkSecret.php draws 64 characters and keeps only their digest. app/Http/Controllers/Api/V1/Outside/GuestRoomController.php takes them in a header, and app/Domain/Legal/DataRooms/RoomGuests.php asks at every request for the link, the room, the days and the paper. The guest opens backend/resources/js/outside/RoomPage.vue, which takes the word from behind the # and keeps it out of the address, of the history and of every log.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests of one room's link against another room's paper, and of wrong, ended and revoked links.
+*Tests.* `a_link_is_a_word_nobody_guesses_shown_once_and_kept_nowhere`, `a_link_opens_the_papers_of_its_own_room_and_no_other_whatever_is_asked`, `a_link_that_opens_nothing_says_so_and_no_more_and_the_log_says_why`, `a_page_opened_by_a_link_passes_nothing_on`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Reuse target, read and confirmed: ExportController::download() at backend/app/Http/Controllers/Api/V1/ExportController.php:302-340 with noLongerPermitted() at :388 and the 'no link is offered for a file the reader may no longer have' behaviour in present() :519-545. Spec §27: 'Do not grant cross-company access through a share URL or saved package.' Decide explicitly whether a room link is anonymous or requires the recipient to authenticate; an anonymous link cannot be revalidated against a user grant, so the room grant itself must carry the whole authorisation.
 
-**`R28.22` — M7 · `partial`**
+**`R28.22` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A test produces a watermarked copy of a fixture document through the room pipeline and asserts the recipient identity and timestamp are present in the produced bytes' text layer; a second test asserts a person-written recipient name containing quote/backslash characters is escaped rather than breaking the file.
 
-*Evidence.* app/Http/Support/RoomStamp.php and app/Domain/Support/Pdf/StampedPdf.php write recipient, purpose and time into every page served.
+*Evidence.* app/Http/Support/RoomStamp.php and app/Domain/Support/Pdf/StampedPdf.php write recipient, purpose and time into every page served. A paper that cannot be stamped is not given, and backend/resources/js/outside/RoomPage.vue says so.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests that read the stamp back out of the file and that try a name with quotes and backslashes.
+*Tests.* `every_page_says_who_the_copy_was_given_to_what_for_and_when`, `a_name_stands_as_it_was_typed_whatever_is_in_it`, `every_page_keeps_what_is_on_it_and_carries_the_stamp`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* No watermarking of any kind exists — grep 'watermark' across app/ and resources/ returns only NotificationEngine's time-watermark (an unrelated use of the word) and mobile prose. The PDF arm of App\Domain\Reporting\ReportWriter::write() is where a stamp would go; docs/audit/REMEDIATION_TRACKER.md SEC-10 ('The two person-written strings in a PDF, and nothing holding their escaping in place') is the prior incident a recipient-name stamp must not repeat.
 
-**`R28.23` — M7 · `partial`**
+**`R28.23` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The room payload carries a named limitations field with both language strings and a test asserts it is present on every room response; the creation screen renders it before the share is issued, not in a help page behind it.
 
-*Evidence.* app/Http/Support/RoomView.php says in both languages, in every answer about a room, that a stamp and a missing download do not stop a photograph of the screen.
+*Evidence.* app/Http/Support/RoomView.php says in both languages, in every answer about a room, that a stamp and a missing download do not stop a photograph of the screen. pages/legal/DataRoomsPage.vue says it in the form that makes a room, and pages/legal/DataRoomPage.vue on the page of the room above its documents and its links, before a link is made. The guest reads their side of it on backend/resources/js/outside/RoomPage.vue.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not begun: the screen that says it before a link is made (R28.28). Not written: the test that each answer carries it.
+*Tests.* `every_answer_about_a_room_says_what_sharing_cannot_prevent`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Verbatim normative requirement (spec §27): 'A watermark or disabled download button is not a guarantee against copying; explain limitations.' This is a deliberate anti-overclaim row — the risk it guards against is a UI that implies the document cannot leave the room. Both languages are required for the same reason Permissions::catalogue() carries description_ar: the screen is read in Arabic by default.
 
-**`R28.24` — M7 · `partial`**
+**`R28.24` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A test requests a view-only document's bytes directly by URL (not through the UI) and asserts 403; a second asserts the Nth+1 download against an allowance of N is refused with the allowance named; the counter is updated transactionally so concurrent requests cannot both pass.
 
-*Evidence.* app/Domain/Legal/DataRooms/RoomGuests.php counts a copy in one statement that only succeeds below the limit, so two asked for at once cannot both pass, and app/Http/Support/RoomDelivery.php refuses a paper that may only be read.
+*Evidence.* app/Domain/Legal/DataRooms/RoomGuests.php counts a copy in one statement that only succeeds below the limit, so two asked for at once cannot both pass, and app/Http/Support/RoomDelivery.php refuses a paper that may only be read. A number of copies typed into the form is taken as a number: app/Http/Controllers/Api/V1/Legal/DataRoomController.php.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests of a read-only paper asked for by its address and of one copy more than agreed.
+*Tests.* `a_paper_shared_to_be_read_is_not_handed_over_by_its_address`, `one_copy_more_than_was_agreed_is_refused_and_two_at_once_are_one`, `a_figure_typed_into_a_form_is_the_number_of_copies_that_may_be_taken`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Spec §28's rule for guardrails applies here by analogy and is explicit in §27: enforcement is 'deterministic ... at the server boundary to the exact supported operation, not only UI controls'. report_exports has no download counter today.
 
-**`R28.25` — M7 · `partial`**
+**`R28.25` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A dataroom.document_viewed / dataroom.document_downloaded / dataroom.access_refused row is written through AuditLogger for each attempt including failures; the room access report endpoint answers scoped to the issuer's companies; a test asserts an expired-token attempt produces a refusal row naming the reason.
 
-*Evidence.* app/Domain/Legal/DataRooms/RoomLog.php keeps every opening, copy and refusal with its reason, those of ended and revoked links too, and serves it to those who run the room.
+*Evidence.* app/Domain/Legal/DataRooms/RoomLog.php keeps every opening, copy and refusal with its reason, those of ended and revoked links too, and serves it to those who run the room. components/legal/rooms/RoomLog.vue shows it, refusals with their reason in words.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that a refused attempt is kept with its reason and read only by those people.
+*Tests.* `whoever_was_let_in_or_turned_away_is_on_the_log_of_the_room`, `a_word_that_is_nobodys_link_is_noted_once_an_hour`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* The owner names سجل الوصول separately from the portal's سجل نشاط كامل (R28.16), and a refused attempt is the row that matters most for a leak investigation — the existing export path records only the successful export.downloaded. audit_logs needs no schema change; AuditLogger already redacts and mirrors named actions to the security channel.
 
-**`R28.26` — M7 · `partial`**
+**`R28.26` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A test generates a redacted copy of a fixture containing a known sensitive string and asserts the string is absent from the produced bytes (not merely hidden by an overlay), that the copy row names its source version, and that the redaction decision is audited.
 
-*Evidence.* app/Http/Support/RedactedCopies.php makes a new paper from the words that are left, reads it back to see that nothing taken out is in it, and names the version it was made from, the reason and who made it.
+*Evidence.* app/Http/Support/RedactedCopies.php makes a new paper from the words that are left, reads it back to see that nothing taken out is in it, and names the version it was made from, the reason and who made it. pages/legal/RedactedCopyPage.vue marks the words on the paper itself or takes them typed, and shows what is left before the copy is made.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the test that looks for the words in the bytes of the copy.
+*Tests.* `what_was_taken_out_is_not_in_the_file`, `who_took_something_out_and_why_is_on_record_and_never_what`, `no_copy_is_made_that_would_say_what_it_leaves_out`, `a_paper_that_cannot_be_read_whole_is_not_redacted`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Nothing redacts document CONTENT; App\Support\Redactor exists only for audit-log payload secrets. The trap to test against is a PDF 'redaction' drawn as a black rectangle over still-extractable text — assert on the text layer, not the rendering. Route generation through ReportRunner::run()/runView() so the export audit row, token, expiry and cancellation come for free (docs/v4/ARCHITECTURE_AND_REUSE.md:257).
 
-**`R28.27` — M7 · `partial`**
+**`R28.27` — M7 · `implemented`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The room-document row stores document_version_id and sha256; a test shares a document, replaces the entity's current version, and asserts the room still resolves to the pinned version and that the verification check reports a match for the pinned bytes and a mismatch if they are altered.
 
-*Evidence.* A room keeps the version and the digest of each paper, and app/Http/Support/RoomProof.php works the digest out again from the stored file and finds a copy by its own.
+*Evidence.* A room keeps the version and the digest of each paper, and app/Http/Support/RoomProof.php works the digest out again from the stored file and finds a copy by its own. components/legal/rooms/RoomProof.vue takes a file or its digest and says whether it is one that was given, to whom and when; the file never leaves the browser.
 
-*Remaining.* Built and committed on the server; nothing has been run. Not written: the tests of a paper whose version moved on and of a stored file that was altered.
+*Tests.* `a_room_goes_on_giving_the_version_that_was_put_in_it`, `a_file_that_is_no_longer_the_one_put_in_is_not_given`, `a_copy_is_counted_written_down_and_known_again`
+
+*Remaining.* Its tests are written and have not been run.
 
 *Notes.* Half the primitive exists: ai_attachments carries a sha256 column. The other half does not — docs/v4/ARCHITECTURE_AND_REUSE.md:555 answers directly that no immutable-version, legal-hold, supersedes or document_version concept exists anywhere in app/, database/ or config/, and the attachment migration comment states 'two uploads of the same file are two rows'. Depends on the document versioning that R28.12's pipeline extension introduces; do not build an 'immutable store' service beside the current pipeline.
 
-**`R28.28` — M9 · `planned`**
+**`R28.28` — M9 · `partial`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The routes render on web and on both handsets; an expired or revoked grant renders a named, non-blank state rather than an error or an empty list; parity and localization tests cover the new routes; exactly one legal main entry remains in the navigation.
 
-*Remaining.* Not begun on either client. The server side it needs is committed.
+*Evidence.* The web half is done, under the one entry of the centre: pages/legal/AdvisorsPage.vue, pages/legal/AdvisorPage.vue, pages/legal/EngagementsPage.vue, pages/legal/EngagementPage.vue, pages/legal/DataRoomsPage.vue, pages/legal/DataRoomPage.vue and pages/legal/RedactedCopyPage.vue for the business; pages/legal/PortalPage.vue with its questions, requests, notes, documents, reports and log for the adviser, who begins at their engagement; backend/resources/js/outside/RoomPage.vue and backend/resources/js/outside/InvitationPage.vue for whoever has no session. An engagement that has not begun, has run out or was ended is named with its day and who ended it, and so is a room, a link and an invitation that opens nothing. Every form was sent and every page looked at in a browser, Arabic and English, light and dark, on a desktop and at 390 px.
+
+*Tests.* `they start at their engagement, and their own pages and account open whatever it opens`, `a page opens under the engagement its address names, and what the other one opened does not open it`, `it is heard of once for everything a page was refused, and what it opened is no longer theirs`
+
+*Remaining.* The phone's half is engineer j3's and is recorded from there. docs/v4/LEGAL_NAVIGATION_AND_PARITY.md still says that these pages are not there yet, and the parity test asks for their rows. Nothing has been run.
 
 *Notes.* No legal pages exist on either client: backend/resources/js/pages/ has no legal page and resources/js/router.js has no legal route; mobile/lib/ui/screens/ has no legal screen (the only 'legal' matches in mobile/lib are an unrelated line-break comment and a header-value comment). Reuse the Flutter write-screen reference the inventory names (users_screen.dart / user_form_screen.dart: per-field 422 errors, needsReauth reported as 'not confirmed, nothing changed') and the premier-ui-excellence standard rather than a portal-specific design language.
 
@@ -11287,7 +11347,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 2 | 3 | 17 | 4 |
+| 2 | 2 | 18 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11305,7 +11365,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.12` | M1 | `tested` ⟵ | Write every legal state change through the existing audit logger with its secret redaction, actor, subject, company and IP capture, rather than a legal-only audit table, and keep private record content out of the audit payload. |
 | `R31.13` | M3 | `implemented` ⟵ | Add legal evidence-coverage, source-coverage and legal-readiness diagnostics as new declarative checks inside the existing Data Quality Center registry, returning the same nine-field finding shape with bilingual remediation, instead of a separate compliance-diagnostics module. |
 | `R31.14` | M3 | `implemented` ⟵ | Raise every legal alert — deadline approaching, obligation overdue, licence renewal, regulatory change, pending approval — as a Candidate yielded by a new Detector registered in the existing notification provider binding, so it passes the one funnel that already enforces per-type permission, per-company access, thresholds, daily caps, quiet hours and database-enforced deduplication. |
-| `R31.15` | M4 | `partial` ⟵ | Read every recorded business or financial fact a legal, tax or audit artifact needs by metric id through the existing metric registry and query engine, with the reader's own permission filter applied, and recompute none of them inside the legal module. |
+| `R31.15` | M4 | `implemented` ⟵ | Read every recorded business or financial fact a legal, tax or audit artifact needs by metric id through the existing metric registry and query engine, with the reader's own permission filter applied, and recompute none of them inside the legal module. |
 | `R31.16` | M4 | `implemented` ⟵ | Keep modelled statutory liability and posted accounting fact in separate stores and separate presentation, so a legal rule's computed amount can never overwrite, correct or stand in for a tax amount Odoo actually posted, and a figure is labelled recorded or estimated at every point it is shown. |
 | `R31.17` | M4 | `implemented` ⟵ | Deliver legal and compliance reports, filing drafts and audit packages as entries in the existing report catalogue running through the existing export lifecycle, inheriting its permission gate, paging, column contract, provenance block, download token, re-authorisation at download time, expiry and pruner. |
 | `R31.18` | M5 | `planned` | Have industry and product compliance read the existing ABC analysis, demand forecasting and smart reorder engines for the product, stock and movement facts it needs, performing no duplicate business calculation of its own. |
@@ -11493,17 +11553,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Extension point and its traps are documented: backend/app/Domain/Notifications/NotificationEngine.php is `final` with a variadic `Detector ...$detectors` constructor, so the provider binding (NotificationServiceProvider.php:48-65) is the only hook; a detector that throws does not advance its watermark, so legal detectors must be idempotent across a repeated window; Candidate::$titleAr is required, not nullable; announceOnFirstRun defaults to false, so a new legal detector raises nothing on its first pass unless set true. Quiet hours suppress the push with no later re-send — a statutory deadline may need a different path, and that is a decision to record, not to assume.
 
-**`R31.15` — M4 · `partial`**
+**`R31.15` — M4 · `implemented`**
 
-> Moved from `planned` (M10).
+> Moved from `planned` (M4).
 
 *Acceptance.* Legal/tax working papers resolve figures via MetricRegistry::get()/permitted()/readableBy() and the query engine, MetricRegistry::version() forms part of any legal cache key over those figures, and no SUM/aggregate over a mirror fact table appears in app/Domain/Legal.
 
-*Evidence.* tests/Feature/Legal/LegalFiguresAgreeWithTheMetricsTest.php holds the two readings to one answer. Workpapers of a closing and a filing name the registered metrics they rest on (Providers/Legal/BooksSnapshot.php, Providers/Legal/FilingDocuments.php).
+*Evidence.* No amount of the mirror is added up in SQL in app/Domain/Legal any more: see R2.8. A tax working, a closing and a filing name the registered figures they start from and the version of their definitions (app/Providers/Legal/TaxWorkingRecords.php, app/Providers/Legal/BooksSnapshot.php, app/Providers/Legal/FilingDocuments.php), and that version is part of the key of what is kept, so a working made under another definition is another record. The centre keeps no figure in a cache. Sales by country ask MetricRegistry::readableBy() for a reader; the tax pages take the same permission as the registered tax figures (app/Domain/Legal/Tax/TaxDisclosure.php). Figures of books in two Odoo accounts are never added up: every reader that adds asks EntityBooks::whyKeptApart(), a rule gets unknown, and both clients print the reason. What is still read in the module and is no sum of money in SQL: how many documents are on a list or lack something, and first days (app/Domain/Legal/Modules/Invoices/InvoiceReadiness.php, app/Domain/Legal/CrossBorder/Crossings.php, app/Domain/Legal/Monitoring/Watch/BorderWatcher.php, app/Domain/Legal/Monitoring/Watch/InvoiceWatcher.php, app/Domain/Legal/Audit/HistoricalAudit.php, app/Domain/Legal/Obligations/Happenings.php). Two add mirrored records one by one because no metric is cut that way: app/Domain/Legal/CrossBorder/IntercompanyLedgers.php sets the two ledgers of a pair against each other, and app/Domain/Legal/Tax/TaxEntriesToday.php says what is open on a payable tax line. The tests are written and have not run.
 
-*Tests.* `the_tax_a_period_recorded_is_one_figure_wherever_it_is_read`, `what_an_entity_sold_and_bought_is_what_the_metrics_say_of_its_books`
-
-*Remaining.* Sums over mirrored lines still stand in app/Domain/Legal: see R2.8.
+*Tests.* `the_centre_adds_up_nothing_of_the_mirror_by_itself`, `no_figure_of_the_books_waits_in_a_cache_of_the_centres`, `what_was_kept_names_the_registered_figures_it_starts_from_and_their_version`, `no_figure_adds_two_accounts_and_each_says_why`, `a_rule_that_turns_on_such_a_figure_is_unknown_and_not_answered_over_nought`, `whoever_adds_over_several_companies_asks_whether_they_may_be_added`, `whoever_hands_companies_to_a_reader_that_adds_has_asked`
 
 *Notes.* Covers the owner's 'Financial Intelligence' and 'Business Intelligence' entries. Reuse targets, confirmed on disk: backend/app/Domain/Intelligence/MetricRegistry.php (2,296 lines, 93 metrics), MetricDefinition.php, the 37-entry dimension registry, the query engine and MetricContext, and app/Domain/Intelligence/Audit/BooksAudit.php (seven deterministic ledger checks, the direct ancestor of V4 §11 — extend, do not clone). Caveat from the inventory: MetricRegistry::all() is memoised in a private static with no flush, metrics are declared inside a private static build() with no registration hook (so V4 adds metrics by editing that array), and stateResolver closures are not hashed into version().
 
@@ -13134,105 +13192,249 @@ milestones.
 
 The owner approved, on 22 December 2026, group-level consolidation as an explicitly chosen, permission-controlled reporting operation. Isolation of companies and connections stays the default. Nothing is written to Odoo and no policy, rate, ownership or match is invented.
 
-| `planned` |
-|---|
-| 18 |
+| `partial` | `implemented` |
+|---|---|
+| 1 | 17 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R36.1` | M10 | `planned` | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
-| `R36.2` | M10 | `planned` | A configurable group reporting currency, changed by approval and dated. |
-| `R36.3` | M10 | `planned` | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
-| `R36.4` | M10 | `planned` | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
-| `R36.5` | M10 | `planned` | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
-| `R36.6` | M10 | `planned` | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
-| `R36.7` | M10 | `planned` | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
-| `R36.8` | M10 | `planned` | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
-| `R36.9` | M10 | `planned` | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
-| `R36.10` | M10 | `planned` | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
-| `R36.11` | M10 | `planned` | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
-| `R36.12` | M10 | `planned` | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
-| `R36.13` | M10 | `planned` | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
-| `R36.14` | M10 | `planned` | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
-| `R36.15` | M10 | `planned` | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
-| `R36.16` | M10 | `planned` | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
-| `R36.17` | M10 | `planned` | All consolidation work stays inside this platform: nothing is written to Odoo. |
-| `R36.18` | M10 | `planned` | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
+| `R36.1` | M10 | `implemented` ⟵ | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
+| `R36.2` | M10 | `implemented` ⟵ | A configurable group reporting currency, changed by approval and dated. |
+| `R36.3` | M10 | `implemented` ⟵ | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
+| `R36.4` | M10 | `implemented` ⟵ | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
+| `R36.5` | M10 | `implemented` ⟵ | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
+| `R36.6` | M10 | `implemented` ⟵ | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
+| `R36.7` | M10 | `implemented` ⟵ | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
+| `R36.8` | M10 | `implemented` ⟵ | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
+| `R36.9` | M10 | `implemented` ⟵ | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
+| `R36.10` | M10 | `implemented` ⟵ | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
+| `R36.11` | M10 | `implemented` ⟵ | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
+| `R36.12` | M10 | `implemented` ⟵ | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
+| `R36.13` | M10 | `implemented` ⟵ | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
+| `R36.14` | M10 | `implemented` ⟵ | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
+| `R36.15` | M10 | `implemented` ⟵ | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
+| `R36.16` | M10 | `implemented` ⟵ | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
+| `R36.17` | M10 | `implemented` ⟵ | All consolidation work stays inside this platform: nothing is written to Odoo. |
+| `R36.18` | M10 | `partial` ⟵ | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
 
 <details>
 <summary>Acceptance and evidence for §36</summary>
 
-**`R36.1` — M10 · `planned`**
+**`R36.1` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each of the five scopes answers through the API for a reader who holds every company named; a company the reader does not hold is refused with 404 and not silently dropped.
 
-**`R36.2` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Reach.php turns what somebody chose (one company, several, one Odoo account, several, the whole group) into the companies a report is of, and answers with `unknown:company`, a 404, the moment one of them is not the reader's; nothing is dropped quietly. app/Domain/Consolidation/RunDesk.php keeps the kind, the reach, what was chosen, the days and every company with the report before anything is worked out, and app/Http/Controllers/Api/V1/Consolidation/ReportController.php takes the question. The web asks it on the page of the group (resources/js/composables/useReportAsking.js, resources/js/pages/consolidation/GroupOverviewPage.vue) and every report states what was chosen.
+
+*Tests.* `a_reader_chooses_what_is_added_and_the_report_keeps_what_was_chosen`, `a_question_that_names_a_company_somebody_does_not_hold_is_answered_by_nothing`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.2` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The report states its currency and the policy version it came from; without an approved one no consolidated amount is given.
 
-**`R36.3` — M10 · `planned`**
+*Evidence.* The currency of a group is part of its policy (app/Models/ConsolidationPolicy.php), dated and approved by a second person. app/Domain/Consolidation/Working/Prerequisites.php names `no_policy` for the combined view and for the formal consolidation alike, so without an approved policy there is a report without figures that says so. Which version governs a day is app/Domain/Consolidation/Governing.php; a report keeps the currency and the version it took and states both under `rests_on` (app/Http/Support/Consolidation/RunView.php).
+
+*Tests.* `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.3` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed three-currency example agrees to the last decimal; a missing rate withholds the affected figure and names currency and date.
 
-**`R36.4` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/CompanyFigures.php takes what is owned and owed at the rate of the last day, results at the average of their month or at the rate of their day, and equity at the rate of the day it was put in or at the closing one, as the approved policy says. app/Domain/Consolidation/Working/Rates.php reads the mirrored tables through the converter every other page uses, to twelve places; an average is of every day of the month or there is none. What the three rates differ by is worked out account by account and stated as a line of net worth, never as whatever makes two sides agree. A day without a rate leaves the figure without one and names both currencies and the day, and every rate used is kept with the report.
+
+*Tests.* `three_companies_in_three_currencies_agree_to_the_last_decimal`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.4` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Two companies with different year ends are reported over the same dates, or withheld with the reason.
 
-**`R36.5` — M10 · `planned`**
+*Evidence.* Every company is read over the same days in its own currency and turned into the group's. The approved policy says what happens where financial years end apart: `same_dates` adds the same days of each and the report notes that the years end on different days, `same_year_end` withholds the report and names the two companies and their days (app/Domain/Consolidation/Working/Prerequisites.php). When a year ends comes from the verified link of a company to its legal entity (app/Providers/Consolidation/RegistersOfCompanies.php); one nobody recorded is said to be unknown, and withholds under the second policy.
+
+*Tests.* `years_that_end_apart_are_shown_over_the_same_dates_or_withheld_as_the_policy_says`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.5` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* An account without a mapping is listed with its amount and is never dropped silently; the coverage of the mapping is a figure of the report.
 
-**`R36.6` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Papers/ChartPaper.php and app/Domain/Consolidation/Papers/ChartDesk.php keep the group's own accounts and where each account of each company goes, in versions a second person approves, here and never in Odoo. An account goes only where its kind belongs. One nobody placed stands in the report on the line of its kind, is listed with its amount and makes the report incomplete, and how many are placed is a figure of the report (app/Domain/Consolidation/Working/Placing.php, app/Domain/Consolidation/Working/Coverage.php). The web places them company by company in resources/js/components/consolidation/ChartPlacings.vue.
+
+*Tests.* `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.6` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A candidate is never eliminated before it is verified; both sides, amounts, dates and the difference are shown.
 
-**`R36.7` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Matching/MatchFinder.php proposes which documents of two companies are one dealing, each with its basis: a link a person confirmed in the registers, the same reference, or the same amount on days near each other (app/Providers/Consolidation/PairedByTheRegister.php, app/Domain/Consolidation/Matching/KnownPartners.php). app/Domain/Consolidation/Matching/MatchDesk.php records what a person said, and until then a pair changes no figure. Both documents, their days, amounts and the difference are on resources/js/pages/consolidation/GroupMatchesPage.vue, beside the documents that have nothing on the other side. A refused pair is not proposed again, and a verified one stops counting when either document changes.
+
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_pair_somebody_refused_takes_nothing_out_and_is_not_proposed_again`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.7` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A hand-computed example eliminates both sides once; a difference between the sides stays visible and is not forced to nought.
 
-**`R36.8` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Eliminations.php takes a verified dealing out of both companies: the sale and the purchase, what is still owed and what is still due, each at the amount and the rate it went in with. What the two sides do not agree on stays, on a line of its own that says so. Nothing else is taken out, and a dealing nobody verified is counted under what is still in the figures (app/Domain/Consolidation/Working/Dealings.php).
+
+*Tests.* `a_verified_dealing_goes_out_on_both_sides_once_and_what_does_not_agree_stays`, `a_verified_pair_stops_counting_once_one_of_its_documents_changes`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.8` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Two connections holding the same company are detected and block the consolidated figure until a person states which one counts.
 
-**`R36.9` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Matching/Duplicates.php finds companies of two Odoo accounts that share a tax number, a name or a verified legal entity. While nobody has ruled on such a pair neither report has a figure and both name the pair (app/Domain/Consolidation/Working/Prerequisites.php). The ruling is part of the approved structure: one business, and which of the two counts, or two businesses that both do. One document stands in one verified pair at most, so nothing goes out twice.
+
+*Tests.* `one_business_kept_in_two_accounts_is_added_only_after_somebody_says_which_one_counts`, `two_companies_somebody_ruled_to_be_two_both_count`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.9` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* An unbalanced adjustment is refused; an adjustment does not count before approval; reversing one keeps both.
 
-**`R36.10` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Papers/EntryPaper.php refuses an entry whose two sides differ, that gives no reason or no evidence, or that names an account the group does not have. It counts from its day, in the formal consolidation only, once somebody other than its writer approved it (app/Domain/Consolidation/Papers/PaperDecision.php). app/Domain/Consolidation/Papers/ReversalDesk.php drafts the entry that turns it round; that one is approved in the same way and both stay. Pages: resources/js/pages/consolidation/GroupEntriesPage.vue and resources/js/pages/consolidation/PaperPage.vue. Nothing is posted in Odoo.
+
+*Tests.* `an_entry_has_to_balance_and_counts_only_once_a_second_person_approved_it`, `taking_an_entry_back_is_another_entry_and_both_stay_in_the_report`, `nobody_approves_what_they_wrote_and_the_owner_does_not_either`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.10` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Every line drills down to its parts, and the parts add up to the line exactly.
 
-**`R36.11` — M10 · `planned`**
+*Evidence.* Every line of a report is kept with its parts (backend/database/migrations/2027_03_10_093000_a_consolidation_keeps_what_it_was_worked_out_from.php): the company, the account, the amount in its own currency, the rate or the rates month by month, the share taken, and the verified pair or the group entry it came from. A line is the sum of its parts to the last place; both are stored, and the reconciliation compares them once more in the database. app/Http/Controllers/Api/V1/Consolidation/ReportController.php gives the parts of a line and the journal entries behind an account's amount, and says when those have moved since the report. The web walks the same way: resources/js/pages/consolidation/GroupLinePage.vue, then resources/js/pages/consolidation/GroupPartPage.vue.
+
+*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `the_entries_behind_an_amount_come_to_what_the_report_took`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.11` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The reconciliation is computed, stored with the run and shown; a residue makes the report unreconciled, never hidden.
 
-**`R36.12` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Reconciliation.php asks the stored rows and the ledgers once more, not the numbers in hand: the companies at the closing rate, plus what translating did, less what was taken out, plus the group's entries, against what is stated, for assets, liabilities, equity and the result; assets against liabilities and net worth; every line against its parts; every company's books against themselves. It is stored with the report and shown (resources/js/components/consolidation/ReportAgreement.vue). Whatever is left over is stated and the report is marked as not reconciled; where a figure is missing it says that nobody can tell.
+
+*Tests.* `every_line_is_exactly_what_its_parts_come_to_and_the_report_agrees_with_the_books`, `what_other_owners_have_is_stated_beside_the_totals`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.12` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A report with an incomplete member is labelled incomplete with the reasons in both languages.
 
-**`R36.13` — M10 · `planned`**
+*Evidence.* app/Domain/Consolidation/Working/Coverage.php says for each company when its books were read and since when they are held, from which day it counted, which accounts stand nowhere or have no type, which rates are missing and how many dealings are verified, waiting, changed or still in the figures. One reason makes the whole report incomplete, and it says so in both languages (lang/en/consolidation.php and lang/ar/consolidation.php under `backend/`; resources/js/components/consolidation/ReportCompanies.vue).
+
+*Tests.* `a_company_whose_books_were_read_before_the_end_makes_the_report_incomplete`, `an_account_nobody_placed_is_listed_with_its_amount_and_stays_in_the_total`, `a_missing_rate_withholds_what_rests_on_it_and_names_the_two_currencies_and_the_day`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.13` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Each door is refused without its key, and a consolidation key never opens another company's records.
 
-**`R36.14` — M10 · `planned`**
+*Evidence.* app/Domain/Access/Permissions.php carries `finance.view_consolidation`, `finance.prepare_consolidation` and `finance.approve_consolidation`, all sensitive and held by nobody but the owner as shipped. All sixty addresses in backend/routes/api.php ask for the first; writing asks for the second as well, deciding for the third and the password; whatever states an amount also asks for every key a balance sheet takes (app/Http/Support/Consolidation/GroupAccess.php). `reports.view_combined` opens none of it. Somebody who holds part of a group sees that part and no paper or report of the whole, and none of the three opens another company's records.
+
+*Tests.* `every_address_costs_the_keys_it_should`, `every_other_key_together_opens_none_of_it`, `seeing_a_group_is_not_preparing_for_it_and_preparing_is_not_approving`, `without_every_key_of_a_balance_sheet_there_is_a_group_and_no_figure`, `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `whoever_holds_part_of_a_group_sees_that_part_and_none_of_what_the_whole_rests_on`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.14` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The two are named differently everywhere; the formal one is withheld until each prerequisite is approved, and says which is missing.
 
-**`R36.15` — M10 · `planned`**
+*Evidence.* A report is a "combined view" or a "formal consolidation", named apart in both languages on every page and in the file (app/Http/Support/Consolidation/RunFile.php, app/Domain/Reporting/ExportNames.php). The formal one is of the whole group and waits for an approved structure with ownership, control and method of every company, an approved policy with a way to measure what outside owners have where there are any, and approved group accounts; what is missing is named one by one with the page that settles it (app/Domain/Consolidation/Working/Prerequisites.php). app/Domain/Consolidation/Working/Owners.php states what belongs to outside owners beside the totals. The combined view says that it is no consolidation.
+
+*Tests.* `a_combined_view_is_no_consolidation_and_says_so`, `a_formal_consolidation_waits_for_each_thing_it_rests_on_and_says_which_is_missing`, `what_other_owners_have_is_stated_beside_the_totals`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.15` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* A policy that is not approved governs nothing; a report names the versions it used; a later change does not alter a stored run.
 
-**`R36.16` — M10 · `planned`**
+*Evidence.* Structure, policy, group accounts and group entries are drafted, put up and decided through the one app/Domain/Approvals/ApprovalGate.php, bound to the group they are about (app/Models/Scopes/ApprovalScope.php). Neither whoever put it up nor whoever wrote it approves it, the owner included, and what is approved is exactly what was read, by its digest (app/Domain/Consolidation/Papers/PaperDecision.php). Only an approved version governs, from its day on; a report keeps the versions it took and a later one leaves it as it was.
+
+*Tests.* `nobody_approves_what_they_wrote_and_the_owner_does_not_either`, `whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up`, `what_was_read_is_what_is_approved`, `income_at_the_rate_of_its_day_is_another_policy_and_leaves_the_stored_report_as_it_was`, `nothing_is_added_to_a_group_that_was_put_away`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.16` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The isolation gate and the existing refusals across connections stay as they are.
 
-**`R36.17` — M10 · `planned`**
+*Evidence.* Nothing was opened for this: the classes of app/Domain/Consolidation add the books, only a report somebody asked for reaches them, and no other screen, tool, export or answer of the AI calls them. Every refusal across accounts that stood before stands unchanged, and the three permissions are asked for only at its own addresses, in the one approval gate and where a file of such a report is handed over. Every table of the module gives nothing to a reader who does not hold its companies (app/Models/Scopes/ConsolidationScope.php). The standing gate is tests/Architecture/BooksOfTwoAccountsAreKeptApartTest.php; no file of this module had to be let through it.
+
+*Tests.* `the_keys_of_consolidation_open_no_other_record_and_no_other_company`, `no_figure_adds_two_accounts_and_each_says_why`, `no_detector_combines_two_accounts_for_a_reader_who_may_not_combine`, `whoever_adds_over_several_companies_asks_whether_they_may_be_added`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.17` — M10 · `implemented`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* The read-only test of the Odoo clients holds and no consolidation class reaches a client.
 
-**`R36.18` — M10 · `planned`**
+*Evidence.* Everything a group is made of lies in tables of this platform; no class of app/Domain/Consolidation, its controllers, its job app/Jobs/RunConsolidation.php or its providers names a client of Odoo, a synchronisation or a way out, which tests/Architecture/ConsolidationNeverReachesOdooTest.php reads off the code. The clients themselves refuse to write, as before (tests/Feature/Odoo/ReadOnlyGuaranteeTest.php).
+
+*Tests.* `nothing_that_adds_a_group_up_names_what_speaks_to_odoo`, `a_mutating_method_is_refused_before_any_request_is_made`
+
+*Remaining.* Its tests are written and have not been run.
+
+**`R36.18` — M10 · `partial`**
+
+> Moved from `planned` (M10).
 
 *Acceptance.* Both clients carry the same capabilities with real states; exports go through the one report pipeline and need the consolidation and export keys.
+
+*Evidence.* The web has all of it in Arabic and English under `/finance/consolidation`: the groups and one group with what it waits for (resources/js/pages/consolidation/GroupOverviewPage.vue), structure, policy and group accounts in versions (resources/js/pages/consolidation/VersionsPage.vue, resources/js/pages/consolidation/PaperPage.vue), dealings, group entries, reports with their statement, agreement, companies and basis (resources/js/pages/consolidation/GroupReportPage.vue), and the way down to a journal entry. A file leaves through the one report pipeline as xlsx, csv or pdf and needs the consolidation and the export keys, when it is made and whenever it is fetched (app/Http/Support/ExportContents.php).
+
+*Tests.* `the_file_goes_through_the_one_pipeline_and_costs_the_keys_of_both`
+
+*Remaining.* The phone has none of these pages yet: another engineer builds them from the hand-over of this work, against addresses that all exist. No page of the web has been opened and looked at. The test is written and has not been run.
 
 </details>
 

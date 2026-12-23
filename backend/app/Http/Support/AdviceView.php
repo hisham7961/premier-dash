@@ -147,6 +147,9 @@ final class AdviceView
             'until' => $facts['period_to'] ?? $facts['effective_to'] ?? null,
             'due_on' => $facts['due_on'] ?? null,
             'version' => $facts['version'] ?? $facts['label'] ?? null,
+            // A file has no version. How it was made and when says which one it is.
+            'format' => $facts['format'] ?? null,
+            'made_at' => $now?->record instanceof ReportExport ? $now->record->created_at?->toIso8601String() : null,
         ];
     }
 }

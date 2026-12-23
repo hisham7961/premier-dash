@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Consolidation;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Consolidation\Papers\PaperDesk;
 use App\Domain\Consolidation\Papers\Papers;
+use App\Http\Support\BothDigests;
 use App\Http\Support\Consolidation\PaperView;
 use App\Models\ConsolidationGroup;
 use Illuminate\Database\Eloquent\Model;
@@ -82,7 +83,7 @@ final class PaperController extends ConsolidationController
         [$result, $problems] = $do($one);
 
         if ($result === null) {
-            return self::refused($problems);
+            return BothDigests::beside(self::refused($problems), $request->input('seen_digest'), $one->approval?->payload_digest);
         }
 
         return response()->json(['data' => $this->view->whole($one->fresh(PaperView::everythingOf($one)), self::reader($request))]);

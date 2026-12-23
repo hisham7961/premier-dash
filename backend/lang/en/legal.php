@@ -420,6 +420,9 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.closing_period.countersign' => 'Put a second name to a decision about a close',
+        'legal.closing_period.reopen' => 'Open an approved closing period again',
+        'legal.closing_exception.accept' => 'Accept that something is missing from a close',
         'legal.compliance_record.decide' => 'Decide on a compliance record',
         'legal.compliance_notice.release' => 'Approve the exact text of a notice',
         'legal.workflow_step.approve' => 'Approve a finished workflow step',
@@ -436,6 +439,8 @@ return [
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
         'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
         'admin.account.recover' => 'Let somebody back into their account',
+        'finance.planned_cash.approve' => 'Approve a planned receipt or payment',
+        'inventory.reorder.approve' => 'Approve what to buy and how much',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',

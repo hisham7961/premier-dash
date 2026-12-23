@@ -12,13 +12,9 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Domain\Support\PeriodName;
-use App\Models\Invoice;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
@@ -90,14 +86,15 @@ final readonly class WithholdingSchedule
         }
 
         $readsHome = $asked->readTheCountry();
-        $rows = self::documents($companies, $from, $to, $readsHome ? null : $home)->all();
+        $documents = app(SupplierDocuments::class);
+        $rows = $documents->of($companies, $from, $to, $readsHome ? null : $home)->all();
         $in = TaxCurrency::statedBy($asked->rates->governing(), (string) $currency, $to);
         $treaties = TreatyClaims::of($entity, array_values(array_unique(array_map(intval(...), array_filter(array_column($rows, 'supplier_id'))))));
 
         return new self(
             $asked,
             array_map(static fn (stdClass $row): array => self::line($row, $asked, $in, $treaties), $rows),
-            $readsHome ? 0 : self::documentsAtHome($companies, $from, $to, $home),
+            $readsHome ? 0 : $documents->howManyFrom($home, $companies, $from, $to),
             null, $in, (string) $currency, $home,
         );
     }
@@ -470,62 +467,5 @@ final readonly class WithholdingSchedule
         }
 
         return Metric::ok(Money::of((string) ($row->held_back ?? '0'), (string) $row->code));
-    }
-
-    /**
-     * The supplier documents of these books and days that Odoo still holds.
-     *
-     * What was payable is the column in the currency of the books with its sign turned round: Odoo
-     * signs a bill negative and a credit note positive. The supplier is the business a document's
-     * contact belongs to, matched on its number and on the account, because an Odoo number is one
-     * account's own.
-     *
-     * @param  list<int>  $companies
-     * @param  string|null  $leavingOut  a country whose suppliers are not wanted
-     * @return Collection<int, stdClass>
-     */
-    private static function documents(array $companies, string $from, string $to, ?string $leavingOut): Collection
-    {
-        $country = self::COUNTRY;
-
-        return self::read($companies, $from, $to)
-            ->selectRaw(
-                'i.id, i.name, i.move_type, i.invoice_date, i.payment_state, i.company_id, i.amount_tax, i.company_currency_code as code, '
-                .'-i.amount_untaxed_signed as amount, coalesce(b.id, p.id) as supplier_id, coalesce(b.name, p.name, i.partner_name) as supplier, '
-                ."{$country} as country, "
-                .'(select count(*) from invoice_taxes t where t.invoice_id = i.id and t.removed_at is null) as tax_lines, '
-                .'(select -sum(t.tax_amount_company * t.sign) from invoice_taxes t join tax_category_assignments d on d.tax_id = t.tax_id '
-                .'where t.invoice_id = i.id and t.removed_at is null and d.category = ?) as held_back',
-                [PostedTax::WITHHELD],
-            )
-            ->when($leavingOut !== null, static fn ($q) => $q->whereRaw("{$country} <> ?", [$leavingOut]))
-            ->orderBy('i.invoice_date')->orderBy('i.id')
-            ->get();
-    }
-
-    /** @param  list<int>  $companies */
-    private static function documentsAtHome(array $companies, string $from, string $to, string $home): int
-    {
-        return self::read($companies, $from, $to)->whereRaw(self::COUNTRY.' = ?', [$home])->count();
-    }
-
-    /** The country of the business, or of the contact where the business records none. */
-    private const COUNTRY = "upper(coalesce(nullif(trim(b.country_code), ''), nullif(trim(p.country_code), ''), ''))";
-
-    /** @param  list<int>  $companies */
-    private static function read(array $companies, string $from, string $to): Builder
-    {
-        return DB::table('invoices as i')
-            ->leftJoin('partners as p', static fn ($join) => $join
-                ->on('p.odoo_id', '=', 'i.partner_odoo_id')->on('p.odoo_connection_id', '=', 'i.odoo_connection_id'))
-            ->leftJoin('partners as b', static fn ($join) => $join
-                ->on('b.odoo_id', '=', DB::raw('coalesce(i.commercial_partner_odoo_id, p.commercial_partner_odoo_id, i.partner_odoo_id)'))
-                ->on('b.odoo_connection_id', '=', 'i.odoo_connection_id'))
-            ->whereIn('i.company_id', $companies)
-            ->whereNull('i.removed_at')
-            ->whereIn('i.move_type', Invoice::SUPPLIER_TYPES)
-            ->where('i.state', 'posted')
-            ->whereNotNull('i.invoice_date')
-            ->whereBetween('i.invoice_date', [$from, $to]);
     }
 }

@@ -280,7 +280,7 @@ final class ProfitTaxByPlaceTest extends TestCase
 
         // The profit can be read back out of the figure, so it costs what the profit costs.
         $this->headcount(3);
-        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], [(int) $this->company->id]);
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE], [(int) $this->company->id]);
         self::assertSame(Unavailable::NOT_PERMITTED, $this->alternative($clerk)['takes_off']['reason']);
     }
 
@@ -392,7 +392,7 @@ final class ProfitTaxByPlaceTest extends TestCase
     public function the_tax_on_profit_is_shown_on_the_tax_page_only_to_whoever_may_open_the_report(): void
     {
         $this->profitTax($this->country, '10');
-        $grants = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE];
+        $grants = [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::TAX_VIEW_EXPOSURE];
         $row = $this->taxPage($this->userWith($grants, [(int) $this->company->id]));
 
         self::assertSame([Unavailable::NOT_PERMITTED, Unavailable::NOT_PERMITTED], [$row['base']['reason'], $row['estimated']['reason']]);

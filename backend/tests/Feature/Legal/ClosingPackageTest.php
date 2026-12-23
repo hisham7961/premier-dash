@@ -25,6 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ClosesBooks;
@@ -265,6 +266,7 @@ final class ClosingPackageTest extends TestCase
             Permissions::FINANCE_VIEW_TAX, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_RECEIVABLES,
             Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
         ];
         $accountant = $this->userWith($grants, $here);
         $address = '/api/v1/legal/closing/packages/'.$package['id'].'/download';
@@ -276,7 +278,10 @@ final class ClosingPackageTest extends TestCase
         self::assertSame($package['sha256'], ReportExport::query()->findOrFail($taken->context['report_export_id'])->content_sha256);
 
         // One grant short of the figures in it, whichever one it is.
-        foreach ([Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX] as $missing) {
+        foreach ([
+            Permissions::FINANCE_VIEW_PAYROLL_EXPENSES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW_TAX,
+            Permissions::TAX_VIEW_EXPOSURE, Permissions::TAX_EXPORT,
+        ] as $missing) {
             $reader = $this->userWith(array_values(array_diff($grants, [$missing])), $here);
 
             $this->callAs($reader, 'GET', $address)->assertForbidden();
@@ -356,6 +361,40 @@ final class ClosingPackageTest extends TestCase
         self::assertSame($package['content_digest'], $this->make($id, 'annual_report')['content_digest']);
     }
 
+    /** The rest of the report is theirs. What is not in it, and which permission it takes, is said in it. */
+    #[Test]
+    public function an_annual_report_leaves_tax_numbers_out_for_whoever_may_not_take_them_along(): void
+    {
+        $this->entityOnRecord();
+        $entity = (int) LegalEntity::query()->withoutLegalEntityScope()->sole()->id;
+        LegalEntity::query()->withoutLegalEntityScope()->whereKey($entity)->update(['tax_identification_number' => 'TAX-778']);
+
+        foreach (['vat' => 'VAT-779', 'commercial_licence' => 'LIC-780'] as $kind => $number) {
+            DB::table('legal_entity_registrations')->insert([
+                'legal_entity_id' => $entity, 'kind' => $kind, 'number' => $number, 'status' => 'active', 'provenance' => 'asserted', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-10 09:00:00', 'Asia/Kuwait'));
+        $this->booksRead($this->company, '2027-02-09 22:00:00');
+        $id = $this->openedPeriod($this->owner, $this->company, ClosingScope::YEAR, '2026-11-15');
+        $says = fn (User $by): string => implode("\n", $this->opened($this->make($id, 'annual_report', $by)));
+        $whole = $says($this->owner);
+
+        foreach (['TAX-778', 'VAT-779', 'LIC-780'] as $number) {
+            self::assertStringContainsString($number, $whole);
+        }
+
+        foreach ([Permissions::TAX_VIEW_REGISTRATIONS, Permissions::TAX_EXPORT] as $permission) {
+            $part = $says($this->userWith(array_values(array_diff(Permissions::all(), [$permission])), [(int) $this->company->id]));
+
+            self::assertStringNotContainsString('TAX-778', $part, $permission);
+            self::assertStringNotContainsString('VAT-779', $part, $permission);
+            self::assertStringContainsString('LIC-780', $part, $permission);
+            self::assertStringContainsString(Permissions::catalogue()[$permission][1], $part);
+        }
+    }
+
     #[Test]
     public function part_of_a_year_is_not_an_annual_report(): void
     {
@@ -393,9 +432,9 @@ final class ClosingPackageTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function make(int $period, string $kind): array
+    private function make(int $period, string $kind, ?User $by = null): array
     {
-        return $this->callAs($this->owner, 'POST', self::URL.$period.'/packages', ['kind' => $kind])->assertCreated()->json('data');
+        return $this->callAs($by ?? $this->owner, 'POST', self::URL.$period.'/packages', ['kind' => $kind])->assertCreated()->json('data');
     }
 
     /** @return array<string, mixed> */

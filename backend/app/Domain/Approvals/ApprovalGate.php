@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\ConsolidationGroup;
 use App\Models\Jurisdiction;
+use App\Models\Scopes\ConsolidationScope;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,8 @@ use Illuminate\Support\Facades\DB;
  *   not recoverable by trying again, and for every figure of tax and every return. Everything else
  *   accepts one authorised human, because §4 asks for "an authorized human approval" in the
  *   singular. It is held against whoever asked and, where the module that owns the record says who
- *   prepared it ({@see NamesWhoPrepared}), against them as well.
+ *   prepared it ({@see NamesWhoPrepared}) or who gave an earlier step of it
+ *   ({@see KeepsStepsApart}), against them as well.
  *
  * ## What this class deliberately does not do
  *
@@ -66,6 +68,7 @@ final class ApprovalGate
         ApprovalEvent::SUPERSEDED => 'legal.approval.superseded',
         ApprovalEvent::CONSUMED => 'legal.approval.used',
         ApprovalEvent::REFUSED => 'legal.approval.decision_refused',
+        ApprovalEvent::TAKEN_BACK => 'legal.approval.taken_back',
     ];
 
     public function __construct(
@@ -263,7 +266,7 @@ final class ApprovalGate
             return [null, ['not_permitted']];
         }
 
-        return [$this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null), []];
+        return $this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null);
     }
 
     /**
@@ -293,7 +296,85 @@ final class ApprovalGate
             return [null, ['not_pending']];
         }
 
-        return [$this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null), []];
+        return $this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null);
+    }
+
+    /**
+     * Take back an approval that was given, with effect at once.
+     *
+     * A new record beside the old one and not a change to it: what somebody approved, and on what,
+     * stays readable as it was. Only where the module that owns the record says that its approvals
+     * hold no longer than somebody stands behind them ({@see MayBeTakenBack}). By whoever gave it
+     * while they could still give it, or by an owner.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function takeBack(int $id, User $by, string $reason): array
+    {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        $rule = $this->rules->for($row->operation);
+
+        $problems = match (true) {
+            ! $row->isApproved() => ['not_approved'],
+            $row->wasTakenBack() => ['already_taken_back'],
+            ! $rule instanceof MayBeTakenBack, $row->wasConsumed() => ['stays_as_it_was_given'],
+            ! $this->mayTakeBack($by, $row) => ['not_yours_to_take_back'],
+            default => $rule->mustStay($row),
+        };
+
+        if (trim($reason) === '') {
+            $problems[] = 'missing:reason';
+        }
+
+        if ($problems !== []) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, ApprovalEvent::TAKEN_BACK, null, $by, implode(' ', $problems));
+
+            return [null, $problems];
+        }
+
+        return DB::transaction(function () use ($row, $by, $reason, $rule): array {
+            // Two people taking the same one back meet here, and what follows from it follows once.
+            Approval::query()->whereKey($row->id)->lockForUpdate()->first();
+
+            if ($row->takenBack()->exists()) {
+                return [null, ['already_taken_back']];
+            }
+
+            $this->note($row, ApprovalEvent::TAKEN_BACK, $row->status, $row->status, $row->payload_digest, $by, trim($reason));
+
+            if ($rule instanceof MayBeTakenBack) {
+                $rule->takenBack($row, $by, trim($reason));
+            }
+
+            return [$row->fresh(), []];
+        });
+    }
+
+    /**
+     * Whether taking this one back would be let through now. For the page of the one approval: the
+     * module that owns the record may have to read a good deal to say so.
+     */
+    public function letsTakeBack(User $actor, Approval $given): bool
+    {
+        $rule = $this->rules->for($given->operation);
+
+        return $rule instanceof MayBeTakenBack
+            && ! $given->wasTakenBack()
+            && ! $given->wasConsumed()
+            && $this->mayTakeBack($actor, $given)
+            && $rule->mustStay($given) === [];
+    }
+
+    /** Whether this approval is this person's to take back: they gave it and could still, or they own the business. */
+    public function mayTakeBack(User $actor, Approval $given): bool
+    {
+        return $given->isApproved() && ($actor->is_owner
+            || ((int) $given->decided_by === (int) $actor->id && $this->mayDecideThis($actor, $given)));
     }
 
     /**
@@ -337,6 +418,10 @@ final class ApprovalGate
 
         if ($row->wasConsumed()) {
             $problems[] = 'already_consumed';
+        }
+
+        if ($row->wasTakenBack()) {
+            $problems[] = 'taken_back';
         }
 
         if (! hash_equals($row->payload_digest, $digest)) {
@@ -424,7 +509,9 @@ final class ApprovalGate
 
         $permission = ApprovalOperation::permissionFor($operation);
 
-        return $permission !== null && CompanyAuthority::holdsSomewhere($actor, $permission);
+        return $permission !== null
+            && CompanyAuthority::holdsSomewhere($actor, $permission)
+            && $actor->firstMissing(ApprovalOperation::alsoCosts($operation)) === null;
     }
 
     /**
@@ -449,8 +536,23 @@ final class ApprovalGate
     {
         return $request->isPending()
             && $this->mayDecideThis($actor, $request)
-            && ! (ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id)
-            && ! $this->prepared($actor, $request);
+            && $this->whyNotTheirs($actor, $request) === null;
+    }
+
+    /**
+     * What keeps this person from a yes to this request, whatever they hold: they did the work, they
+     * gave another step of it, or they are the one who asked. By the key of the sentence that says so.
+     */
+    public function whyNotTheirs(User $actor, Approval $request): ?string
+    {
+        $rule = $this->rules->for($request->operation);
+
+        return match (true) {
+            $this->prepared($actor, $request) => 'you_prepared_it',
+            $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($request, $actor)) !== null => $other,
+            ApprovalOperation::needsASecondPerson($request->operation) && (int) $request->requested_by === (int) $actor->id => 'needs_a_second_person',
+            default => null,
+        };
     }
 
     /** Whether the module that owns the record names this person among those who did the work. */
@@ -463,11 +565,16 @@ final class ApprovalGate
 
     /**
      * Whether this person holds the permission this one request needs: everywhere, for the company it
-     * is about, or for every company behind its legal entity. Reading what is asked takes the same.
+     * is about, or for every company behind its legal entity. Reading what is asked takes the same, and
+     * where the request states figures that have a price of their own it takes that as well.
      */
     public function holdsItsPermission(User $actor, Approval $request): bool
     {
         $permission = ApprovalOperation::permissionFor($request->operation);
+
+        if (! $actor->is_owner && $actor->firstMissing(ApprovalOperation::alsoCosts($request->operation)) !== null) {
+            return false;
+        }
 
         return $actor->is_owner || ($permission !== null && match (true) {
             in_array($permission, $actor->grantedPermissionKeys(), true) => true,
@@ -524,11 +631,18 @@ final class ApprovalGate
             $problems[] = 'you_prepared_it';
         }
 
+        if ($status === Approval::APPROVED && $rule instanceof KeepsStepsApart && ($other = $rule->tookAnother($row, $by)) !== null) {
+            $problems[] = $other;
+        }
+
         if ($status === Approval::APPROVED
             && ApprovalOperation::needsAQualifiedReviewer($row->operation)
             && ($qualification === null || trim($qualification) === '')) {
             $problems[] = 'needs_a_stated_qualification';
         }
+
+        // Whoever prepared it may be named by both of the module's answers.
+        $problems = array_values(array_unique($problems));
 
         // Asked last and only of a request that could otherwise be decided: reading the record
         // again can mean reading a month of books.
@@ -544,11 +658,16 @@ final class ApprovalGate
 
         $action = $status === Approval::APPROVED ? ApprovalEvent::APPROVED : ApprovalEvent::REJECTED;
 
-        return [$this->settle($row, $status, $action, $by, $note, $qualification), []];
+        return $this->settle($row, $status, $action, $by, $note, $qualification);
     }
 
     /**
      * Move a pending row to a decided status, and write its event, in one transaction.
+     *
+     * Two people answering at the same moment meet here. The first of them answers it, and the other
+     * is told that it waits no longer.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
      */
     private function settle(
         Approval $row,
@@ -557,10 +676,14 @@ final class ApprovalGate
         ?User $by,
         ?string $note,
         ?string $qualification,
-    ): Approval {
+    ): array {
         $ttl = $status === Approval::APPROVED ? ApprovalOperation::ttlMinutes($row->operation) : null;
 
-        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): Approval {
+        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): array {
+            if (Approval::query()->whereKey($row->id)->lockForUpdate()->value('status') !== Approval::PENDING) {
+                return [null, ['not_pending']];
+            }
+
             $from = $row->status;
 
             $row->forceFill([
@@ -574,11 +697,15 @@ final class ApprovalGate
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
 
+            $rule = $this->rules->for($row->operation);
+
             if ($by !== null && in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
-                $this->rules->for($row->operation)?->decided($row, $by);
+                $rule?->decided($row, $by);
+            } elseif ($rule instanceof HearsWhenDropped) {
+                $rule->dropped($row, $by);
             }
 
-            return $row;
+            return [$row, []];
         });
     }
 
@@ -626,9 +753,17 @@ final class ApprovalGate
             $row,
             context: ['operation' => (string) $row->operation, 'payload_digest' => (string) $row->payload_digest]
                 + ($row->consolidation_group_id === null ? [] : ['consolidation_group_id' => (int) $row->consolidation_group_id])
-                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : []),
+                + ($action === ApprovalEvent::REFUSED ? ['attempted' => $to ?? 'used', 'problems' => explode(' ', (string) $note)] : [])
+                // What they had in front of them, where it is not what the request says: both are on record.
+                + ($digest === null || $digest === $row->payload_digest ? [] : ['seen_digest' => $digest]),
             actor: $actor,
-            companyId: $row->company_id === null ? null : (int) $row->company_id,
+            companyId: match (true) {
+                $row->company_id !== null => (int) $row->company_id,
+                // Under the company at its head, like everything else about a group. Under no company it
+                // would be told to everybody who may read the trail.
+                $row->consolidation_group_id !== null => (int) ConsolidationGroup::query()->withoutGlobalScope(ConsolidationScope::class)->whereKey($row->consolidation_group_id)->value('company_id'),
+                default => null,
+            },
         );
     }
 }

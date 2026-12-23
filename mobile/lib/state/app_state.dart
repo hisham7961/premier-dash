@@ -330,11 +330,30 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The reading of an adviser's engagements that is under way, if any.
+  Future<void>? _renewing;
+
   /// Asks again what an adviser is engaged for: an engagement can end while its pages are open. The
   /// one they are at work under stays the one, ended or not, so that the page can say that it ended.
-  Future<void> renewEngagements() async {
-    user = (await auth.me()).under(user?.engagedBy);
+  ///
+  /// The requests of one page are refused together, so one reading answers for them all.
+  Future<void> renewEngagements() => _renewing ??= () async {
+    final me = await auth.me();
+    // Whoever signed out meanwhile is not brought back by an answer that was on its way.
+    if (user?.id != me.id) return;
+    user = me.under(user?.engagedBy);
     notifyListeners();
+  }().whenComplete(() => _renewing = null);
+
+  /// Reading them can be refused too, and must not wait for its own end: no page would ever be told.
+  Future<void> _hearOfARefusal(String path) async {
+    if (!fromOutside || path == '/auth/me') return;
+
+    try {
+      await renewEngagements();
+    } catch (_) {
+      // What they were engaged for stands as it was, and the page says that it was refused.
+    }
   }
 
   /// Start-up did not finish, for a reason no screen below could name.
@@ -413,6 +432,7 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
+      onForbidden: _hearOfARefusal,
       onAdvised: _sayWhatAPolicySaid,
     );
     client

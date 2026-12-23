@@ -84,9 +84,15 @@ final readonly class RecoveryView
             ],
             // Only where it says something to do about it. That it is over is said by the state.
             'no_link_because' => $against === null || $against === 'already_over' ? null : Refusal::sentences([$against], self::WORDS)[0],
-            'digest' => $waits ? $this->second->digestOf($recovery) : null,
+            'digest' => $waits ? $this->digest($recovery) : null,
             'steps' => $this->steps($recovery),
         ];
+    }
+
+    /** What exactly a second person agrees to, as they are shown it and send it back. */
+    public function digest(AccountRecovery $recovery): ?string
+    {
+        return $this->second->digestOf($recovery);
     }
 
     /** @return array<string, mixed> somebody a recovery could be opened for, and what stands against it */

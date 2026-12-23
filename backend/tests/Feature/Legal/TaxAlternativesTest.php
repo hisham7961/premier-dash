@@ -46,7 +46,7 @@ final class TaxAlternativesTest extends TestCase
 
         $this->travelTo(CarbonImmutable::parse('2026-04-20 09:00:00', 'Asia/Kuwait'));
         $this->openTheBooks();
-        $this->reader = $this->someoneWith([P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE]);
+        $this->reader = $this->someoneWith([P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE]);
 
         foreach (['ledger_lines', 'invoices'] as $step) {
             SyncCheckpoint::query()->updateOrCreate(
@@ -260,11 +260,11 @@ final class TaxAlternativesTest extends TestCase
         $this->vatRate('5', more: ['publish' => false]);
         $this->relief(['full' => true, 'treatment' => TaxRelief::EXEMPT], category: 'Basic');
 
-        $withoutTheTax = $this->asks($this->someoneWith([P::FINANCE_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE]))->assertOk();
+        $withoutTheTax = $this->asks($this->someoneWith([P::FINANCE_VIEW, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE]))->assertOk();
         self::assertSame([Unavailable::NOT_PERMITTED, null], [$withoutTheTax->json('data.alternatives.0.would_take_off.reason'), $withoutTheTax->json('data.alternatives.0.covers')]);
         self::assertStringNotContainsString('20.000', (string) $withoutTheTax->getContent());
 
-        $this->asks($this->someoneWith([P::FINANCE_VIEW, P::FINANCE_VIEW_TAX]))->assertForbidden();
+        $this->asks($this->someoneWith([P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::TAX_VIEW_EXPOSURE]))->assertForbidden();
         $other = (int) Company::query()->withoutGlobalScopes()->whereKeyNot($this->book->id)->value('id');
         $this->asks($this->userWithEverything([$other]))->assertNotFound();
     }

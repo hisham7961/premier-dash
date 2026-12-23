@@ -187,6 +187,7 @@ final class StandingReading
             }
 
             $registrations[] = ! $opens ? ['is_tax' => true, 'withheld' => $taxes?->why((int) $entity->id)['en'] ?? true] : [
+                'registration_id' => (int) $registration->id,
                 'kind' => (string) $registration->kind,
                 // The number itself is a registration identifier an authority issued, not a
                 // commercial secret, and a reader checking a filing needs it. It is `internal`
@@ -216,10 +217,11 @@ final class StandingReading
 
         foreach ($entity->establishments as $establishment) {
             $establishments[] = [
+                'establishment_id' => (int) $establishment->id,
                 'name' => (string) $establishment->name,
-                'status' => (string) $establishment->status,
-                'effective_from' => $establishment->effective_from?->toDateString(),
-                'effective_to' => $establishment->effective_to?->toDateString(),
+                'kind' => (string) $establishment->kind,
+                'opened_on' => $establishment->opened_on?->toDateString(),
+                'closed_on' => $establishment->closed_on?->toDateString(),
             ];
         }
 

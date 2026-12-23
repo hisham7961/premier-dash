@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions as P;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
@@ -33,7 +34,7 @@ final class TaxWorkingRecordsTest extends TestCase
     use BuildsASale, KeepsBooks, RefreshDatabase, SupersedesAnApprovedRule, WorksOutATax;
 
     private const READS = [
-        P::LEGAL_VIEW, P::REPORTS_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        P::LEGAL_VIEW, P::REPORTS_VIEW, P::FINANCE_VIEW, P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE,
     ];
 
     private User $reader;
@@ -48,7 +49,7 @@ final class TaxWorkingRecordsTest extends TestCase
         $this->openTheBooks();
         $this->booksRead($this->book, '2026-04-19 22:00:00');
         $this->reader = $this->staffOf(self::READS);
-        $this->keeper = $this->staffOf([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->keeper = $this->staffOf([...self::READS, P::TAX_PREPARE_CALCULATIONS]);
 
         $this->vatRate('5', key: 'vat.standard', category: 'Services', more: ['publish' => false]);
         $this->relief(['full' => true, 'treatment' => TaxRelief::EXEMPT], category: 'Bread');
@@ -109,6 +110,22 @@ final class TaxWorkingRecordsTest extends TestCase
         // Nobody edits one, whoever they are.
         $this->expectExceptionMessageMatches('/calculation_artifacts|artifact/i');
         CalculationArtifact::query()->withoutGlobalScopes()->whereKey($first)->update(['subject' => 'legal_entity:0:x']);
+    }
+
+    /** A working kept under one definition of a figure is not to be taken for one made under another. */
+    #[Test]
+    public function what_was_kept_names_the_registered_figures_it_starts_from_and_their_version(): void
+    {
+        $kept = CalculationArtifact::query()->withoutGlobalScopes()->findOrFail(
+            $this->ask($this->keeper, 'POST', $this->workings(), $this->question())->assertCreated()->json('data.id'),
+        );
+
+        self::assertSame(
+            ['invoiced_revenue', 'invoiced_revenue_incl_tax', 'tax_collected', 'taxable_base_collected', 'tax_paid', 'taxable_base_paid'],
+            $kept->metric_ids,
+        );
+        self::assertSame([], array_diff($kept->metric_ids, array_keys(MetricRegistry::all())));
+        self::assertStringEndsWith('.'.MetricRegistry::version(), $kept->engine_version);
     }
 
     #[Test]
@@ -184,7 +201,7 @@ final class TaxWorkingRecordsTest extends TestCase
     #[Test]
     public function it_costs_what_the_report_of_the_same_name_costs(): void
     {
-        foreach ([P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE] as $missing) {
+        foreach ([P::FINANCE_VIEW_TAX, P::LEGAL_VIEW_FINANCIAL_EXPOSURE, P::TAX_VIEW_EXPOSURE] as $missing) {
             $without = $this->staffOf(array_values(array_diff(self::READS, [$missing])));
 
             $this->ask($without, 'GET', $this->working())->assertForbidden();
@@ -202,7 +219,7 @@ final class TaxWorkingRecordsTest extends TestCase
     public function another_entitys_staff_reach_neither_the_working_nor_a_kept_one(): void
     {
         $kept = $this->ask($this->keeper, 'POST', $this->workings(), $this->question())->json('data.id');
-        $stranger = $this->userWith([...self::READS, P::LEGAL_MANAGE_OBLIGATIONS], [$this->notItsBook()]);
+        $stranger = $this->userWith([...self::READS, P::TAX_PREPARE_CALCULATIONS], [$this->notItsBook()]);
 
         $this->ask($stranger, 'GET', $this->working())->assertNotFound();
         $this->ask($stranger, 'GET', $this->workings())->assertNotFound();

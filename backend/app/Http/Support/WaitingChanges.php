@@ -25,14 +25,16 @@ final readonly class WaitingChanges
 
     /**
      * @param  iterable<Approval>  $requests
+     * @param  bool  $inWords  what is asked, line by line. A page that shows the thing itself beside it needs none
      * @return list<array<string, mixed>>
      */
-    public function of(iterable $requests, User $reader): array
+    public function of(iterable $requests, User $reader, bool $inWords = true): array
     {
         $said = [];
 
         foreach ($requests as $one) {
             $mine = (int) $one->requested_by === (int) $reader->id;
+            $mayDecide = $this->gate->mayAnswer($reader, $one);
             $said[] = [
                 'id' => (int) $one->id,
                 'operation' => (string) $one->operation,
@@ -41,15 +43,15 @@ final readonly class WaitingChanges
                 'status' => (string) $one->status,
                 // What a decision is bound to: if the request says anything else by then, the decision is refused.
                 'payload_digest' => (string) $one->payload_digest,
-                'summary' => $this->words->of($one, (array) $one->payload, $reader),
+                'summary' => $inWords ? $this->words->of($one, (array) $one->payload, $reader) : null,
                 'requested_by' => $one->requester?->name,
                 'requested_at' => $one->requested_at?->toIso8601String(),
                 'request_note' => $one->request_note,
                 'is_mine' => $mine,
-                'may_decide' => $this->gate->mayAnswer($reader, $one),
+                'may_decide' => $mayDecide,
                 'may_withdraw' => $one->isPending() && ($mine || $this->gate->holdsItsPermission($reader, $one)),
                 // Said beside the button that is not there: their permission is not what stops them.
-                'needs_somebody_else' => $mine && $this->gate->holdsItsPermission($reader, $one),
+                'needs_somebody_else' => $mine && ! $mayDecide && $this->gate->holdsItsPermission($reader, $one),
             ];
         }
 

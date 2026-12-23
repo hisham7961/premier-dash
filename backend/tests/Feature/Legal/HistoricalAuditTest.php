@@ -1045,6 +1045,8 @@ final class HistoricalAuditTest extends TestCase
                 Permissions::LEGAL_MANAGE_OBLIGATIONS,
                 Permissions::FINANCE_VIEW_TAX,
                 Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                Permissions::TAX_VIEW_EXPOSURE,
+                Permissions::TAX_PREPARE_CALCULATIONS,
             ], [$this->companyId]);
         }
 

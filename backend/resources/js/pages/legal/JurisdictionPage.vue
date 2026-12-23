@@ -145,9 +145,11 @@ function done() {
       </ResourceState>
 
       <RulesOfPlace :place-id="id" :on="view.as_of ?? null" :above="above" />
-      <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
-
-      <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
+      <!-- Neither is among what an engagement opens. -->
+      <template v-if="!auth.isFromOutside">
+        <FormsOfPlace :place-id="id" :on="view.as_of ?? null" />
+        <DraftsFromTexts v-if="place" :place="place" :may-keep="mayKeep" @changed="law.load()" />
+      </template>
 
       <ResourceState :resource="record" :rows="4">
         <PageSection v-if="place.children.length > 0" :title="t('legal.place.partsOfIt')">

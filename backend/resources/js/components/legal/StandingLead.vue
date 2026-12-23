@@ -50,6 +50,8 @@ defineProps({
     color: var(--text);
     text-wrap: balance;
 }
+/* A mark above an Arabic letter stands higher than any Latin capital, and would touch the label. */
+[dir='rtl'] .standing__word { margin-block-start: 6px; line-height: 1.55; }
 .standing__word--positive { color: var(--positive-text); }
 .standing__word--warning { color: var(--warning-text); }
 .standing__word--danger { color: var(--danger-text); }

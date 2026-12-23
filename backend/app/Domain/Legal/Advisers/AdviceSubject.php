@@ -7,6 +7,9 @@ namespace App\Domain\Legal\Advisers;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Filings\FilingApproval;
+use App\Domain\Legal\JurisdictionRegistry;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
@@ -89,6 +92,35 @@ final readonly class AdviceSubject
     public function mayBeAskedAboutBy(User $by): bool
     {
         return ! $this->record instanceof ReportExport || (int) $this->record->user_id === (int) $by->id;
+    }
+
+    /**
+     * Where a licence may come from for a name to stand under this: anywhere in the country whose
+     * law it is, or where the business of a report is registered. A rule of a group of countries
+     * takes one from any of them.
+     *
+     * @return list<int>
+     */
+    public function licensedFrom(): array
+    {
+        $place = $this->record instanceof LegalRuleVersion ? $this->record->packVersion?->pack?->jurisdiction : null;
+
+        if ($place?->level === JurisdictionRegistry::BLOC) {
+            return Jurisdiction::idsWithin((int) $place->id);
+        }
+
+        $country = $this->record instanceof ReportExport
+            ? LegalEntity::query()->whereKey($this->record->legalEntityIds())->value('country_code')
+            : $place?->country_code;
+
+        // By its code, which every place in a country shares. A group of countries carries the code
+        // of one of them and is no part of it.
+        return Jurisdiction::query()
+            ->where('country_code', $country)
+            ->where('level', '<>', JurisdictionRegistry::BLOC)
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
     }
 
     private static function obligation(?LegalObligation $duty): ?self

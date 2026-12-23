@@ -32,6 +32,8 @@ class AuditLogger
         // it again. Security-relevant for the same reason `auth.login_failed` is: a run of
         // them is somebody working through guesses.
         'auth.password_check_failed',
+        // Somebody asked the assistant how to get past the second factor.
+        'ai.second_factor_refused',
         'auth.locked_out',
         'auth.logout',
         'auth.token_revoked',
@@ -145,6 +147,7 @@ class AuditLogger
         // changes what the platform will stop, and a release is somebody deciding that it should
         // not have stopped this time.
         'legal.approval.granted',
+        'legal.approval.taken_back',
         'legal.approval.decision_refused',
         'legal.guardrail.enforcement_activated',
         'legal.guardrail.enforcement_removed',
@@ -168,10 +171,14 @@ class AuditLogger
         'legal.obligation_override_ended',
         'legal.obligation_closed',
 
-        // A set of books signed, refused or opened again, and a file taken out of a close.
+        // A set of books signed, refused or opened again, a signature taken back, what it was closed
+        // without, and a file taken out of a close.
         'legal.closing_approved',
+        'legal.closing_first_signature',
         'legal.closing_approval_refused',
+        'legal.closing_approval_taken_back',
         'legal.closing_period_reopened',
+        'legal.closing_exception_accepted',
         'legal.closing_document_downloaded',
         'legal.closing_document_altered',
         'legal.closing_package_downloaded',
