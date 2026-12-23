@@ -226,7 +226,7 @@ class JurisdictionController extends Controller
             'coverage_status' => ['sometimes'],
         ]);
 
-        $wasInUse = (bool) $row->is_active;
+        $wasInUse = $row->is_active !== false;
         [$updated, $problems] = $this->registry->update($row, $data, $request->user());
 
         if ($updated === null) {

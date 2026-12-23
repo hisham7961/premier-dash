@@ -165,7 +165,7 @@ class Jurisdiction extends Model
     public function switchedOffWith(): ?self
     {
         foreach ($this->lineage() as $place) {
-            if (! $place->is_active) {
+            if ($place->is_active === false) {
                 return $place;
             }
         }

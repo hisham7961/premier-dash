@@ -144,7 +144,7 @@ final class JurisdictionRegistry
         }
 
         // Every company there stops being given new duties from it, so it is said why.
-        if (array_key_exists('is_active', $attributes) && ! $attributes['is_active'] && ($existing === null || $existing->is_active)) {
+        if (array_key_exists('is_active', $attributes) && ! $attributes['is_active'] && $existing?->is_active !== false) {
             $because = trim((string) ($attributes['switched_off_because'] ?? ''));
 
             if ($because === '') {
@@ -200,7 +200,7 @@ final class JurisdictionRegistry
         $changes = $this->writable($attributes, $jurisdiction);
 
         // Said again of one that is off already, it leaves the day, the name and the reason as they are.
-        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $jurisdiction->is_active) {
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== ($jurisdiction->is_active !== false)) {
             $changes += self::inUse((bool) $attributes['is_active'], $attributes, $by);
         }
 
