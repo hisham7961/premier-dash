@@ -199,13 +199,20 @@ class _AccountState extends State<_Account> with Acts {
       ],
       onTap: busy ? null : _choose,
       children: [
-        Text(
-          has == null ? _t('none') : _labelOf(has),
-          style: has == null
-              ? theme.bodyMedium?.copyWith(color: PremierColors.of(context).muted)
-              : theme.labelLarge,
+        Row(
+          spacing: 10,
+          children: [
+            Flexible(
+              child: Text(
+                has == null ? _t('none') : _labelOf(has),
+                style: has == null
+                    ? theme.bodyMedium?.copyWith(color: PremierColors.of(context).muted)
+                    : theme.labelLarge,
+              ),
+            ),
+            if (busy) const PressedMark(size: 14),
+          ],
         ),
-        if (busy) const LinearProgressIndicator(),
         if (refusals.isNotEmpty) RefusalNote(refusals),
       ],
     );
