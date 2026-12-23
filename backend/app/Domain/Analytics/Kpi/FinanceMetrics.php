@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -275,9 +276,8 @@ class FinanceMetrics
         }
 
         $percent = $grossMoney->amount
-            ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
             ->multipliedBy(100)
-            ->toScale(2, RoundingMode::HalfUp);
+            ->dividedBy($revenueMoney->amount, 2, RoundingMode::HalfUp);
 
         return Metric::ok($percent, ['unit' => 'percent'])->asSureAs($gross, $revenue);
     }
@@ -315,10 +315,15 @@ class FinanceMetrics
     }
 
     /**
-     * Net profit = ledger revenue − cost of sales − operating expenses.
+     * Net profit = ledger revenue − every expense, whatever its kind.
      *
-     * An expense of unknown kind is subtracted once whichever of the two it is, so it does not make
-     * this figure an estimate as it does the two before it.
+     * Whether a cost of sales is known decides what gross profit there is, not what is left at the
+     * end: a company that sells services posts none and has its result all the same, the one its
+     * balance sheet carries. An expense of unknown kind is subtracted once whichever it is, so it
+     * does not make this figure an estimate as it does the two before it.
+     *
+     * Where goods were invoiced and none of their cost is in the books, the books are short of an
+     * expense, and the figure says so.
      */
     public function netProfit(MetricContext $context): Metric
     {
@@ -326,10 +331,17 @@ class FinanceMetrics
             return $guard;
         }
 
-        $gross = $this->grossPosted($context);
+        $revenue = $this->ledgerRevenue($context);
 
-        if (! $gross->isAvailable()) {
-            return $gross;
+        if (! $revenue->isAvailable()) {
+            return $revenue;
+        }
+
+        $cost = $this->costPosted($context);
+        $isCosted = $cost->isAvailable();
+
+        if (! $isCosted && ! in_array($cost->reason, [Unavailable::NO_COST_BASIS, Unavailable::ACCOUNTS_NOT_CLASSIFIED], true)) {
+            return $cost;
         }
 
         $expenses = $this->expensesPosted($context);
@@ -338,17 +350,37 @@ class FinanceMetrics
             return $expenses;
         }
 
-        $grossMoney = $gross->money();
+        $revenueMoney = $revenue->money();
+        $costMoney = $isCosted ? $cost->money() : Money::zero($context->reportingCurrency);
         $expenseMoney = $expenses->money();
 
-        if ($grossMoney === null || $expenseMoney === null) {
+        if ($revenueMoney === null || $costMoney === null || $expenseMoney === null) {
             return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
         }
 
-        return Metric::ok($grossMoney->minus($expenseMoney), [
-            'gross_profit' => $grossMoney->toResponseString(),
+        $net = Metric::ok($revenueMoney->minus($costMoney)->minus($expenseMoney), [
+            ...($isCosted ? ['gross_profit' => $revenueMoney->minus($costMoney)->toResponseString()] : ['cost_of_sales_posted' => false]),
             'operating_expenses' => $expenseMoney->toResponseString(),
-        ])->asSureAs($gross, $expenses);
+        ])->asSureAs($revenue, $cost, $expenses);
+
+        return $isCosted || ! $this->goodsWereInvoiced($context) ? $net : $net->doubted(
+            'Goods were invoiced in this period and no entry is known to be their cost, so the result may be lower than this.',
+            'فُوترت بضائع في هذه الفترة ولا يُعرف قيد لتكلفتها، فقد تكون النتيجة أقل من هذا.',
+        );
+    }
+
+    /** Whether anything but services was sold in the period. A product of unknown type proves nothing. */
+    private function goodsWereInvoiced(MetricContext $context): bool
+    {
+        return InvoiceItem::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->whereIn('company_id', $context->companyIds)
+            ->posted()
+            ->customerDocuments()
+            ->commercialLines()
+            ->whereBetween('invoice_date', [$context->range->startDate(), $context->range->endDate()])
+            ->whereHas('product', static fn (Builder $product): Builder => $product->where('product_type', '<>', 'service'))
+            ->exists();
     }
 
     /**

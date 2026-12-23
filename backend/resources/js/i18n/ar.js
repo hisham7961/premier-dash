@@ -13226,6 +13226,7 @@ export default {
         amount: 'المبلغ',
         empty: 'لم يُعيَّن مستهدف لهذه الفترة.',
         achievementUnknown: 'لا يمكن قياس التقدم بعد',
+        withoutTarget: 'لم يُحدَّد مستهدف لـ{names}، فلا يُحتسب هنا شيء من أرقامها.',
         daysElapsed: {
             one: '{elapsed} من يوم واحد',
             two: '{elapsed} من يومين',

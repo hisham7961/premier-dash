@@ -12643,6 +12643,7 @@ export default {
         // A target whose achievement could not be computed. The card must say this instead of
         // drawing an empty bar at 0.00%, which claims nothing was achieved.
         achievementUnknown: 'Progress cannot be measured yet',
+        withoutTarget: 'No target is set for {names}, so nothing of theirs is counted here.',
         daysElapsed: { one: '{elapsed} of {total} day', other: '{elapsed} of {total} days' },
     },
     notifications: {

@@ -8397,6 +8397,7 @@ const Map<String, String> _en = {
   'target.behindPace': '{n}% behind an even pace',
   'target.daysElapsed': '{done} of {total} days',
   'target.none': 'No target set for this period.',
+  'target.withoutTarget': 'No target is set for {names}, so nothing of theirs is counted here.',
 
   'ranking.title': 'What is driving it',
   'ranking.group': 'Grouped by',
@@ -23221,6 +23222,7 @@ const Map<String, String> _ar = {
   'target.behindPace': '{n}% دون الوتيرة المتساوية',
   'target.daysElapsed': '{done} من {total} يوماً',
   'target.none': 'لا مستهدف لهذه الفترة.',
+  'target.withoutTarget': 'لم يُحدَّد مستهدف لـ{names}، فلا يُحتسب هنا شيء من أرقامها.',
 
   'ranking.title': 'ما الذي يحرّكها',
   'ranking.group': 'التجميع حسب',

@@ -363,15 +363,18 @@ final class NeverSyncedTest extends TestCase
         $this->checkpoint('invoices', 'account.move');
         $this->ledgerLine('income', '0', '1000');
         $this->ledgerLine('expense_direct_cost', '600', '0', 7002);
-        SalesTarget::query()->create([
-            'company_id' => $this->companyId,
-            'period_type' => 'month',
-            'period_start' => '2026-06-01',
-            'period_end' => '2026-06-30',
-            'metric' => 'net_invoiced_sales',
-            'target_amount' => '5000.000',
-            'currency_code' => 'KWD',
-        ]);
+        // Both have a target, so what either sold counts towards it.
+        foreach ($both->companyIds as $companyId) {
+            SalesTarget::query()->create([
+                'company_id' => $companyId,
+                'period_type' => 'month',
+                'period_start' => '2026-06-01',
+                'period_end' => '2026-06-30',
+                'metric' => 'net_invoiced_sales',
+                'target_amount' => '5000.000',
+                'currency_code' => 'KWD',
+            ]);
+        }
 
         $towards = app(TargetMetrics::class)->progress($both);
 

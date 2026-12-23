@@ -1762,6 +1762,7 @@ final class ReportCatalogue
                     ReportColumn::money('variance', 'Variance', 'الانحراف'),
                     ReportColumn::text('variance_percent', 'Variance %', 'نسبة الانحراف'),
                     ReportColumn::status('status', 'Status', 'الحالة', StatusLabels::BUDGET_STATUS),
+                    ReportColumn::localisedText('reservation', 'How sure it is', 'مدى دقته'),
                 ],
                 requires: ['budgets'],
                 sort: null,

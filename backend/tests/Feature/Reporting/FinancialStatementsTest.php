@@ -168,16 +168,18 @@ final class FinancialStatementsTest extends TestCase
     #[Test]
     public function a_total_that_cannot_be_stated_is_empty_with_its_reason_and_never_zero(): void
     {
-        // October sold nothing and posted no cost of sales, so it has no gross or net profit.
+        // October sold nothing and posted no cost of sales, so it has no gross profit. It spent 200 on
+        // expenses, and that is its result, the one its balance sheet carries.
         $statement = $this->draw(FinancialStatements::PROFIT_AND_LOSS, ['2026-10-01', '2026-10-31']);
-        $net = $statement->line('net_profit');
+        $gross = $statement->line('gross_profit');
 
-        self::assertNull($net?->amount('amount'));
-        self::assertNotSame('', (string) $net?->note);
-        self::assertNotSame('', (string) $net?->noteAr);
+        self::assertNull($gross?->amount('amount'));
+        self::assertNotSame('', (string) $gross?->note);
+        self::assertNotSame('', (string) $gross?->noteAr);
+        self::assertTrue($statement->line('net_profit')?->amount('amount')?->isEqualTo('-200'));
 
         // And beside November, where the figure of the month before is the one that is missing.
-        $beside = $this->draw(FinancialStatements::PROFIT_AND_LOSS)->line('net_profit');
+        $beside = $this->draw(FinancialStatements::PROFIT_AND_LOSS)->line('gross_profit');
         self::assertNotNull($beside?->amount('amount'));
         self::assertNull($beside?->amount('prior'));
         self::assertStringContainsString('Period before', (string) $beside?->note);

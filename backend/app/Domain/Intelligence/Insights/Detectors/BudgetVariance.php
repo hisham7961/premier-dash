@@ -169,6 +169,10 @@ final class BudgetVariance implements Detector
             'status' => $status,
             'spend' => $spend,
             'percent' => $percent,
+            // What an estimate rests on, said beside the figure and not left for the page.
+            'estimate' => $ratio->isEstimated() && $ratio->basisIn('en') !== null
+                ? ['en' => $ratio->basisIn('en'), 'ar' => $ratio->basisIn('ar') ?? $ratio->basisIn('en')]
+                : null,
             'currency' => $context->reportingCurrency,
             // The size of the effect, which for a spending budget is how far past the plan it is
             // and for an earning one is how far short. Both are a distance from a hundred, so one
@@ -285,6 +289,7 @@ final class BudgetVariance implements Detector
                         .'you are looking at.',
                     'ar' => 'مقيسة على فترة الميزانية كاملة، وقد تمتد خارج التواريخ التي تنظر فيها.',
                 ],
+                ...($finding['estimate'] === null ? [] : [$finding['estimate']]),
                 ...($over ? [] : [[
                     'en' => 'Pace is a straight line across the period, not a forecast of trading: '
                         .'a business whose work arrives at the end of a month is behind it all month.',
