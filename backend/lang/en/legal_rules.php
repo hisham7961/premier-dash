@@ -159,6 +159,17 @@ return [
         'imported' => 'Came in from a file',
     ],
 
+    // After a version's name and its days: how far the texts it rests on were checked.
+    'texts' => [
+        'human_verified' => 'its texts compared with the original',
+        'machine_checked' => 'its texts compared by a machine and by no person',
+        'no_official_place' => 'resting on a text compared with an original nobody named',
+        'unverified' => 'resting on a text nobody compared with the original',
+        'unknown' => 'resting on a text of unknown origin',
+        'disputed' => 'resting on a text somebody disputes',
+        'no_longer_stands' => 'resting on a text that no longer stands',
+    ],
+
     // The kinds of answer a question may have.
     'unit' => [
         'percent' => 'Percent',

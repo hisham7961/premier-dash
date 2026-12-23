@@ -44,6 +44,8 @@ final readonly class RuleSheet
         $live = $siblings->first(static fn (LegalRuleVersion $row): bool => $row->isActive() && $row->id !== $version->id);
         // What it replaces, or what it stands beside until somebody says that it replaces it.
         $before = $version->supersedes ?? $live;
+        $before?->loadMissing('citations.sourceVersion.source');
+        $trust = RuleProvenance::of([(int) $version->id])[(int) $version->id] ?? null;
 
         return [
             'place' => $place === null ? null : [
@@ -74,6 +76,8 @@ final readonly class RuleSheet
                     'provenance' => RuleWords::say('provenance.'.$version->provenance),
                 ],
                 'confidence' => $version->confidence === null ? null : (string) $version->confidence,
+                // How far its texts were checked, by the least checked of them. Null where it quotes none.
+                'texts' => ($trust['sources'] ?? []) === [] ? null : RuleWords::say('texts.'.$trust['verification']['code']),
                 // Kept as an object where nothing is read, so that a client never takes it for a list.
                 'inputs' => (object) $inputs,
                 'outcome' => (object) $outcome,
@@ -94,7 +98,7 @@ final readonly class RuleSheet
             'reads' => RuleWords::inputs($inputs),
             'gives' => self::withLinks(RuleWords::outcome((string) $rule?->kind, $outcome), $version),
             'tried' => $place === null ? null : $this->cases->run($version, $place),
-            'trust' => RuleProvenance::of([(int) $version->id])[(int) $version->id] ?? null,
+            'trust' => $trust,
             // The words a model said it took it from. Null for a rule no model drafted.
             'stands_on' => ResearchShown::behind($version),
             'changes' => $before === null ? null : [
