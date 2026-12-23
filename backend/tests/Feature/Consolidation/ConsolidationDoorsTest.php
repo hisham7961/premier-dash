@@ -154,6 +154,19 @@ final class ConsolidationDoorsTest extends TestCase
         }
     }
 
+    #[Test]
+    public function whoever_wrote_it_does_not_approve_it_because_somebody_else_put_it_up(): void
+    {
+        $both = $this->userWith([...self::READS, Permissions::FINANCE_PREPARE_CONSOLIDATION, Permissions::FINANCE_APPROVE_CONSOLIDATION], $this->all());
+        $id = $this->actingAs($both)->postJson($this->at('/policies'), $this->policy())->assertCreated()->json('data.id');
+        $at = $this->at('/policies/'.$id);
+        $digest = $this->actingAs($this->preparer)->postJson($at.'/put-up')->assertOk()->json('data.approval.digest');
+
+        $this->actingAs($both)->getJson($at)->assertOk()->assertJsonPath('data.may.decide', false)->assertJsonPath('data.decided_by_another.code', 'you_prepared_it');
+        $this->actingAs($both)->postJson($at.'/approve', ['seen_digest' => $digest])->assertUnprocessable()->assertJsonPath('problems', ['you_prepared_it']);
+        $this->actingAs($this->approver)->postJson($at.'/approve', ['seen_digest' => $digest])->assertOk();
+    }
+
     /** And whoever sends it back says why. */
     #[Test]
     public function what_was_read_is_what_is_approved(): void

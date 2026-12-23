@@ -68,7 +68,7 @@ final class ExportContents
         return $authority->about(self::companiesOf($export), static fn (): ?string => $authority->forAFile(static fn (): ?string => match (true) {
             $key === ReportRunner::AD_HOC => is_array($query)
                 ? $user->firstMissing(Permissions::filesNeed(MetricRegistry::permissionsBehind((array) ($query['metrics'] ?? []))))
-                : $user->firstMissing(Permissions::filesNeed([...self::AD_HOC_VIEW_PERMISSIONS[$export->filters['view'] ?? ''] ?? [], ...self::reliedOn($export)])),
+                : $user->firstMissing(Permissions::filesNeed([...self::askedOnItsPage($export) ?? [], ...self::reliedOn($export)])),
             ReportPackages::has($key) => ReportPackages::whatIsMissing($key, $user, array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)))),
             ReportCatalogue::has($key) => ReportCatalogue::get($key)->whatIsMissing($user)
                 ?? ReportCatalogue::get($key)->whatAFileLacks($user)
@@ -183,25 +183,28 @@ final class ExportContents
 
     /**
      * Whether this reader still holds what the originating surface asked for at the door.
-     *
-     * The table is the permissions on each surface's own export route in `routes/api.php`,
-     * written here because the row records the surface and not the gate.
      */
     private static function viewOf(ReportExport $export, User $user): bool
     {
+        $asks = self::askedOnItsPage($export);
+
+        return $asks !== null && $user->firstMissing($asks) === null && self::holdsWhatItReliesOn($export, $user);
+    }
+
+    /**
+     * The permissions on each surface's own export route in `routes/api.php`, written here because the
+     * row records the surface and not the gate.
+     *
+     * @return non-empty-list<string>|null null for a view nobody knows, which nobody is handed
+     */
+    private static function askedOnItsPage(ReportExport $export): ?array
+    {
         $view = $export->filters['view'] ?? null;
-        $asks = self::isOfAGroup($export) ? [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()] : null;
 
-        if ($asks === null && (! is_string($view) || ! array_key_exists($view, self::AD_HOC_VIEW_PERMISSIONS))) {
-            return false;
-        }
-
-        foreach ($asks ?? self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
-            if (! $user->hasPermission($permission)) {
-                return false;
-            }
-        }
-
-        return self::holdsWhatItReliesOn($export, $user);
+        return match (true) {
+            self::isOfAGroup($export) => [Permissions::FINANCE_VIEW_CONSOLIDATION, ...GroupAccess::figures()],
+            is_string($view) => self::AD_HOC_VIEW_PERMISSIONS[$view] ?? null,
+            default => null,
+        };
     }
 }

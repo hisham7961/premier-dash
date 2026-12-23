@@ -6,6 +6,7 @@ namespace App\Domain\Consolidation\Papers;
 
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\DecisionRule;
+use App\Domain\Approvals\NamesWhoPrepared;
 use App\Models\Approval;
 use App\Models\ConsolidationStructure;
 use App\Models\User;
@@ -15,11 +16,10 @@ use Illuminate\Database\Eloquent\Model;
  * What it means to approve, or refuse, something a group rests on.
  *
  * Registered with the shared gate, so the approvals page and the group's own page keep one rule: what
- * is approved is what was put up, and whoever prepared it is not the one who approves it. The gate asks
- * that of whoever put it up. This asks it of whoever wrote it as well, and the owner is asked like
- * anybody else.
+ * is approved is what was put up, and neither whoever put it up nor whoever wrote it is the one who
+ * approves it. The owner is asked like anybody else.
  */
-final readonly class PaperDecision implements DecisionRule
+final readonly class PaperDecision implements DecisionRule, NamesWhoPrepared
 {
     public function __construct(private Papers $papers) {}
 
@@ -27,6 +27,14 @@ final readonly class PaperDecision implements DecisionRule
     public function entrusts(Approval $request, User $by): bool
     {
         return false;
+    }
+
+    /** Whoever wrote it last. Somebody else may have put it up. */
+    public function preparers(Approval $request): array
+    {
+        $by = $this->paper($request)?->prepared_by;
+
+        return $by === null ? [] : [(int) $by];
     }
 
     public function objections(Approval $request, User $by, string $decision): array
@@ -40,10 +48,6 @@ final readonly class PaperDecision implements DecisionRule
         // Refusing says nothing about what the paper has become, so there is nothing to compare.
         if ($decision !== Approval::APPROVED) {
             return [];
-        }
-
-        if ((int) $paper->prepared_by === (int) $by->id) {
-            return ['you_prepared_it'];
         }
 
         if ($paper->group->archived_at !== null) {
