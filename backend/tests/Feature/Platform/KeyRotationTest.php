@@ -202,6 +202,51 @@ final class KeyRotationTest extends TestCase
         self::assertSame(2, AuditLog::query()->where('action', 'platform_encryption.renewed')->sole()->context['opened_by_no_key']);
     }
 
+    /** Sealing older files was cut off, or a database from before it was put back: the row is behind the file. */
+    #[Test]
+    public function a_sealed_file_whose_row_does_not_say_so_is_brought_under_the_new_key_too(): void
+    {
+        $this->oneOfEach();
+        DB::table('ai_attachments')->update(['encryption' => null]);
+        DB::table('report_exports')->update(['encryption' => null]);
+        Storage::disk('local')->put('legal-documents/1/named-by-nobody.pdf', AiAttachment::seal(self::PAPER));
+        Storage::disk('local')->put('exports/named-by-nobody.csv', (string) Storage::disk('local')->get('exports/1-return.csv'));
+        $this->replaceTheKey();
+
+        $this->artisan('premier:reencrypt --check')->expectsOutputToContain('are still under an older key')->assertFailed();
+        self::assertNull(DB::table('report_exports')->value('encryption'), 'looking wrote something down');
+        $this->artisan('premier:reencrypt')->assertSuccessful();
+
+        config(['app.previous_keys' => []]);
+        $this->forgetTheKey();
+        self::assertSame(['app_key', 'app_key'], [DB::table('ai_attachments')->value('encryption'), DB::table('report_exports')->value('encryption')]);
+        self::assertSame(self::PAPER, AiAttachment::unsealed((string) Storage::disk('local')->get((string) DB::table('ai_attachments')->value('path'))));
+        self::assertSame(self::PAPER, AiAttachment::unsealed((string) Storage::disk('local')->get('legal-documents/1/named-by-nobody.pdf')));
+
+        foreach (['exports/1-return.csv', 'exports/named-by-nobody.csv'] as $path) {
+            self::assertSame(self::RETURN, KeptFile::on('local', $path)?->contents());
+        }
+
+        $this->artisan('premier:reencrypt --check')->assertSuccessful();
+    }
+
+    /** One that is sealed under a key nobody has any more is counted, whatever its row says. A plain one is no matter for a key. */
+    #[Test]
+    public function a_file_no_key_opens_is_counted_although_its_row_says_nothing_of_a_seal(): void
+    {
+        $this->oneOfEach();
+        DB::table('ai_attachments')->update(['encryption' => null]);
+        Storage::disk('local')->put('exports/1-return.csv', self::RETURN);
+        DB::table('report_exports')->update(['encryption' => null]);
+        $this->replaceTheKey();
+        config(['app.previous_keys' => []]);
+        $this->forgetTheKey();
+
+        $found = app(EncryptedAtRest::class)->run(false);
+        self::assertSame(1, $found[EncryptedAtRest::FILES][EncryptedAtRest::UNREADABLE]);
+        self::assertSame(0, array_sum($found[EncryptedAtRest::MADE]));
+    }
+
     /** A digest of a name is keyed, so that the name cannot be guessed from it. The key is not what was agreed to. */
     #[Test]
     public function what_somebody_approved_is_still_what_they_approved(): void

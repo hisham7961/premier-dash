@@ -9,7 +9,9 @@ use App\Domain\Ai\Attachments\Recognition\BoundedProgram;
 use App\Domain\Ai\Attachments\Recognition\ReadsPageByPage;
 use App\Domain\Ai\Attachments\Recognition\RecognisedPage;
 use App\Domain\Ai\Attachments\Recognition\RecognisedPages;
+use App\Domain\Ai\Attachments\Recognition\RecognitionFailed;
 use App\Domain\Ai\Attachments\Recognition\TesseractPage;
+use App\Domain\Ai\Attachments\Recognition\TesseractRecognition;
 use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
@@ -101,6 +103,48 @@ final class TextRecognitionTest extends TestCase
         });
     }
 
+    /** How many pages a file has is what the file says of itself. */
+    #[Test]
+    public function a_file_that_claims_millions_of_pages_is_looked_at_as_far_as_any_other(): void
+    {
+        if (! (new TesseractRecognition(2, 10, 30))->available()) {
+            $this->markTestSkipped('Text recognition is not installed here.');
+        }
+
+        $path = TemporaryFolder::during(static function (string $folder): string {
+            $objects = [
+                '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 20000000 >>',
+                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>',
+            ];
+            $file = "%PDF-1.4\n";
+
+            foreach ($objects as $before => $object) {
+                $file .= ($before + 1)." 0 obj\n".$object."\nendobj\n";
+            }
+
+            $path = (string) tempnam(sys_get_temp_dir(), 'claims');
+            file_put_contents($path, $file."trailer << /Size 4 /Root 1 0 R >>\n%%EOF\n");
+
+            return $path;
+        });
+
+        try {
+            $before = memory_get_peak_usage();
+            $seen = null;
+
+            try {
+                $seen = (new TesseractRecognition(2, 10, 30))->recognise($path, 'pdf');
+            } catch (RecognitionFailed) {
+                // Nothing on the page is an answer too.
+            }
+
+            self::assertLessThan(64 * 1024 * 1024, memory_get_peak_usage() - $before);
+            self::assertTrue($seen === null || $seen->left > 1_000_000);
+        } finally {
+            unlink($path);
+        }
+    }
+
     #[Test]
     public function what_is_read_from_a_picture_is_a_proposal_no_surer_than_its_page(): void
     {
@@ -190,7 +234,7 @@ final class TextRecognitionTest extends TestCase
         self::assertStringContainsString('Never guess it', $said);
         self::assertStringContainsString('do not say of any figure that the file does not give it', $said);
         self::assertStringContainsString('Hard to read: page 2.', $said);
-        self::assertStringContainsString('on page 3 was not read', $said);
+        self::assertStringContainsString('Not everything on page 3 was read', $said);
         self::assertStringContainsString('-----PREMIER ATTACHMENT BEGIN-----', $said, 'and all of it is a quotation');
     }
 

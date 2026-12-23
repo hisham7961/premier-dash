@@ -9,6 +9,7 @@ use App\Domain\Reporting\ReportRunner;
 use App\Domain\Support\KeptFile;
 use App\Domain\Support\TemporaryFolder;
 use App\Models\AiAttachment;
+use App\Models\AiConversation;
 use App\Models\AuditLog;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -209,7 +210,7 @@ final class StoredFilesAreSealedTest extends TestCase
 
     private function made(string $format, int $rows = 3): ReportExport
     {
-        $export = app(ReportRunner::class)->runView($this->owner, $format, [], ['locale' => 'en'], static fn (): array => [
+        $export = app(ReportRunner::class)->runView($this->owner, $format, ['view' => 'budget_variance', 'companies' => $this->owner->companies->modelKeys()], ['locale' => 'en'], static fn (): array => [
             'title' => 'Invented', 'columns' => ['customer'], 'types' => ['text'], 'headers' => ['Customer'], 'notes' => [],
             'rows' => (static function () use ($rows): \Generator {
                 for ($i = 0; $i < $rows; $i++) {
@@ -237,7 +238,8 @@ final class StoredFilesAreSealedTest extends TestCase
     {
         Storage::disk('local')->put('ai-attachments/before.csv', self::BEFORE);
         $paper = (new AiAttachment)->forceFill([
-            'user_id' => $this->owner->id, 'company_ids' => [], 'original_name' => 'before.csv', 'mime' => 'text/csv', 'extension' => 'csv',
+            'user_id' => $this->owner->id, 'ai_conversation_id' => AiConversation::query()->create(['user_id' => $this->owner->id, 'locale' => 'en', 'company_ids' => []])->id,
+            'company_ids' => [], 'original_name' => 'before.csv', 'mime' => 'text/csv', 'extension' => 'csv',
             'bytes' => strlen(self::BEFORE), 'sha256' => hash('sha256', self::BEFORE), 'path' => 'ai-attachments/before.csv', 'kind' => 'csv',
             'state' => AiAttachment::EXTRACTED,
         ]);

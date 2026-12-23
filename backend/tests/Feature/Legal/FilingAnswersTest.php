@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilitySwitches;
 use App\Domain\Legal\Filings\FilingConnectors;
 use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Notifications\NotificationTypes;
@@ -303,7 +305,9 @@ final class FilingAnswersTest extends TestCase
     public function a_register_that_is_off_is_not_worked_on_and_still_hears_what_is_asked(): void
     {
         [, $sent] = $this->sent();
-        $this->callAs($this->owner, 'PUT', '/api/v1/legal/modules/filings', ['on' => false])->assertOk();
+        // Somebody else agrees to it. What becomes of the register then is what is asked here.
+        $this->callAs($this->owner, 'PUT', '/api/v1/legal/modules/filings', ['on' => false, 'reason' => 'An outside firm keeps it'])->assertAccepted();
+        app(CapabilitySwitches::class)->decide(CapabilityRegister::FILINGS, false, $this->owner, null, null, 'An outside firm keeps it');
         $this->travelTo($sent->ask_again_at);
         $this->theHourComes();
         self::assertSame([], StandInConnector::$asked);
