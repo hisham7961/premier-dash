@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Models\Concerns\CanBeNamedAsProof;
 use App\Models\Concerns\LegalEntityScoped;
 use App\Models\Concerns\MadeByTheOfficer;
+use App\Models\Scopes\PrivilegeScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -92,6 +93,21 @@ class LegalCorrespondence extends Model
     public function document(): BelongsTo
     {
         return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
+
+    /**
+     * The same paper, for the one question under which companies it arrived.
+     *
+     * Past the marker of privilege, which keeps the paper from a reader and not the letter. Asked through it,
+     * the paper would have arrived under nobody, and marking it would open the letter to whoever had lost it.
+     * No more is read of it than says whose it is.
+     */
+    public function paperAsFiled(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id')
+            ->withoutGlobalScope(PrivilegeScope::class)
+            ->select(['id', 'legal_entity_id', 'ai_attachment_id'])
+            ->with(LegalDocument::FILED_UNDER);
     }
 
     /** The incoming notice this outgoing reply answers. */
@@ -277,6 +293,20 @@ class LegalCorrespondence extends Model
     }
 
     /**
+     * The companies it is kept under: the one it came to, and every one its paper arrived under. Whoever
+     * does not hold them all has lost it ({@see self::stillReachedBy()}).
+     *
+     * @return list<int>
+     */
+    public function filedUnder(): array
+    {
+        return array_values(array_unique([
+            ...($this->company_id === null ? [] : [(int) $this->company_id]),
+            ...($this->paperAtHand()?->loadMissing(LegalDocument::FILED_UNDER)->attachment?->companyIds() ?? []),
+        ]));
+    }
+
+    /**
      * Whether whoever may open these companies still has this letter: the company it came to, and every one
      * its paper arrived under ({@see LegalDocument::stillReachedBy()}). For whoever was given the entity as a
      * whole its own companies keep nothing back.
@@ -288,7 +318,13 @@ class LegalCorrespondence extends Model
         return ($this->company_id === null
                 || in_array((int) $this->company_id, $companies, true)
                 || in_array((int) $this->company_id, app(LegalEntityContext::class)->givenWhole()[(int) $this->legal_entity_id] ?? [], true))
-            && $this->loadMissing('document')->document?->stillReachedBy($companies) !== false;
+            && $this->paperAtHand()?->stillReachedBy($companies) !== false;
+    }
+
+    /** Its paper where that was read already, and otherwise no more of it than {@see self::paperAsFiled()} has. */
+    private function paperAtHand(): ?LegalDocument
+    {
+        return ($this->relationLoaded('document') ? $this->document : null) ?? $this->loadMissing('paperAsFiled')->paperAsFiled;
     }
 
     /**
@@ -310,7 +346,7 @@ class LegalCorrespondence extends Model
                     ->whereColumn('own.company_id', 'legal_correspondence.company_id')
                     ->where('own.link_state', 'verified')
                     ->whereIn('own.legal_entity_id', $given)))
-            ->whereDoesntHave('document', static fn (Builder $paper): Builder => $paper
+            ->whereDoesntHave('paperAsFiled', static fn (Builder $paper): Builder => $paper
                 ->whereNotNull('ai_attachment_id')
                 ->whereDoesntHave('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companies)));
     }

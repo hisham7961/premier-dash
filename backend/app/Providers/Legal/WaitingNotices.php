@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyAuthority;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -20,6 +21,7 @@ use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\ConsolidationGroup;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalEntity;
 use App\Models\LegalSource;
 use App\Models\Scopes\ApprovalScope;
@@ -74,10 +76,14 @@ final class WaitingNotices
             ->orderBy('id')->get();
         // One about a product is for whoever reaches the company that keeps it, and not for the whole entity.
         $companies = $this->products->companiesOf($requests);
+        // And one about a letter for whoever reaches the letter, which can have come under several companies.
+        $aboutLetters = $requests->where('subject_type', LegalCorrespondence::class)->pluck('subject_id', 'id');
+        $letters = LegalCorrespondence::query()->with('paperAsFiled')->findMany($aboutLetters->unique()->values()->all())->keyBy('id');
 
         return $requests
             ->map(fn (Approval $request): Candidate => $this->decision(
                 NotificationTypes::LEGAL_APPROVAL_PENDING, $request, $whose, keptBy: $companies[(int) $request->id] ?? null,
+                filedUnder: $letters->get((int) $aboutLetters->get($request->id))?->filedUnder() ?? [],
             ))
             ->all();
     }
@@ -208,8 +214,9 @@ final class WaitingNotices
      * @param  ?string  $page  where it is decided, if that is a page of the business
      * @param  list<int>  $needsCompanies
      * @param  ?int  $keptBy  the company that keeps what it is about, where the request itself names only the entity
+     * @param  list<int>  $filedUnder  what the letter it is about came under
      */
-    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = [], ?int $keptBy = null): Candidate
+    private function decision(string $type, Approval $request, ?array $whose, ?string $page = null, array $needsCompanies = [], ?int $keptBy = null, array $filedUnder = []): Candidate
     {
         $operation = (string) $request->operation;
         $company = $keptBy ?? ($request->company_id === null ? null : (int) $request->company_id);
@@ -224,7 +231,8 @@ final class WaitingNotices
             $locale,
         );
         $theirs = $this->people()->filter(fn (User $person): bool => $this->gate->mayAnswer($person, $request)
-            && ($page === null || self::opensItsPage($person, $request) === $onItsPage));
+            && ($page === null || self::opensItsPage($person, $request) === $onItsPage)
+            && LegalEntityContext::keptFrom($person, (int) $request->legal_entity_id, $filedUnder) === []);
 
         return new Candidate(
             type: $type,

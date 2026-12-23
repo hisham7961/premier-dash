@@ -640,10 +640,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
             // Removing a file at the end of its retention, and reading one again because somebody asked.
             '->runUpkeepOf(' => ['Console/Commands/PruneLegalDocuments.php', 'Jobs/ReadLegalDocument.php'],
             // Whether a statement rests on a paper marked since, what a new version inherits, and whether the file
-            // a status rests on is still the one that was accepted. None of them names the paper to anybody. And the
-            // day one ends, which is told without its title and only to whoever holds the key to such papers.
+            // a status rests on is still the one that was accepted. None of them names the paper to anybody. The
+            // day one ends, which is told without its title and only to whoever holds the key to such papers. And
+            // under which companies the paper of a letter arrived, so that marking it opens the letter to nobody.
             'withoutGlobalScope(PrivilegeScope::class)' => [
-                'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Models/LegalObligationEvidence.php',
+                'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php',
+                'Models/LegalCorrespondence.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
     }
